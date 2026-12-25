@@ -438,6 +438,8 @@
     "generalPlaceholder": "Escreva sua nota...",
     "generalPrintTitle": "Uma nota geral só pode ser impressa no final do roteiro",
     "deleteGeneralConfirm": "Excluir esta nota geral?",
+    "readerBadge": "Leitor",
+    "readerBadgeTitle": "De uma cópia de leitura. O nome é o que a pessoa digitou.",
     "setupBadge": "Preparação",
     "unpaidSetupBadge": "Preparação · sem pagamento",
     "payoffBadge": "Pagamento",
@@ -450,7 +452,8 @@
     "storyLinkUntitled": "Preparação sem título",
     "contentAdd": "Adicionar um aviso de conteúdo",
     "contentPortrayal": "Representação a verificar",
-    "contentRemove": "Remover: {{warning}}"
+    "contentRemove": "Remover: {{warning}}",
+    "contentRemoved": "Removido: {{warning}}"
   },
   "cowrite": {
     "useCode": "Usar um código de convite",

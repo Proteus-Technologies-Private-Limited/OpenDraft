@@ -28,6 +28,7 @@ import { resolveFootnotes, type NotePlacement } from '../stores/editorStore';
 import { noteEntryLabel } from '../utils/noteNumbering';
 import {
   isNoteResolved,
+  isReaderNote,
   knownPeople,
   noteIsForPerson,
   samePerson,
@@ -35,11 +36,11 @@ import {
   type NoteThreadUpdate,
 } from '../utils/noteThreads';
 import { useSettingsStore } from '../stores/settingsStore';
-import { CONTENT_MARKS, contentMarkLabel, readContentMarks } from '../utils/contentNotes';
+import { CONTENT_MARKS, contentMarkLabel, readContentMarks, type ContentMark } from '../utils/contentNotes';
 import { storyLinkLabel, storyLinks, storyLinkUpdate, storyLinkValue } from '../utils/setupPayoff';
 import { takeCharacters } from '../utils/textSegmentation';
 import Select from './Select';
-import NoteThread, { MentionDropdown } from './NoteThread';
+import NoteThread, { MentionDropdown, ReaderBadge } from './NoteThread';
 import {
   buildMentionSuggestions,
   insertSuggestion,
@@ -104,16 +105,25 @@ const toEmbedUrl = (url: string): string | null => {
  * - URLs that look like videos render as <video> or iframe embed
  * - @AssetName references render as clickable asset links
  * - @Person_Name mentions of a known collaborator render as a name chip
+ * With `plain` it is all text: anyone with a reader copy's link can write that.
  */
-const NoteContentDisplay: React.FC<{
+export const NoteContentDisplay: React.FC<{
   content: string;
   assets: Asset[];
   projectId: string | null;
   people?: string[];
   me?: string;
-}> = ({ content, assets, projectId, people = [], me = '' }) => {
+  plain?: boolean;
+}> = ({ content, assets, projectId, people = [], me = '', plain = false }) => {
   const { t } = useTranslation('collab');
   if (!content) return null;
+  if (plain) {
+    return (
+      <div className="note-content-rendered">
+        {content.split('\n').map((line, i) => <div key={i} className="note-content-line">{line}</div>)}
+      </div>
+    );
+  }
 
   const lines = content.split('\n');
   const elements: React.ReactNode[] = [];
@@ -258,7 +268,7 @@ const NoteContentDisplay: React.FC<{
 };
 
 const ScriptNotes: React.FC<ScriptNotesProps> = ({ editor, style }) => {
-  const { t } = useTranslation(['collab', 'common', 'editor']);
+  const { t } = useTranslation(['collab', 'common', 'editor', 'menu']);
   const {
     notes,
     scriptNotesOpen,
@@ -399,6 +409,18 @@ const ScriptNotes: React.FC<ScriptNotesProps> = ({ editor, style }) => {
   const handleStoryLinkChange = useCallback((id: string, value: string) => {
     updateNote(id, storyLinkUpdate(value));
   }, [updateNote]);
+
+  const setContentMark = useCallback((id: string, mark: ContentMark, on: boolean) => {
+    const current = useEditorStore.getState().notes.find((n) => n.id === id);
+    if (!current) return;
+    const others = readContentMarks(current.contentMarks).filter((m) => m !== mark);
+    updateNote(id, { contentMarks: on ? readContentMarks([...others, mark]) : others });
+  }, [updateNote]);
+  const removeContentMark = (id: string, mark: ContentMark) => {
+    setContentMark(id, mark, false);
+    showToast(t('notes.contentRemoved', { warning: contentMarkLabel(mark) }), 'info',
+      { label: t('menu:edit.undo'), run: () => setContentMark(id, mark, true) });
+  };
 
   // Track which note is being edited (shows textarea), null = preview mode for all
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
@@ -687,8 +709,8 @@ const ScriptNotes: React.FC<ScriptNotesProps> = ({ editor, style }) => {
     minute: '2-digit',
   });
 
-  const renderThreadContent = (text: string) => (
-    <NoteContentDisplay content={text} assets={assets} projectId={projectId} people={people} me={me} />
+  const renderThreadContent = (text: string, plain: boolean) => (
+    <NoteContentDisplay content={text} assets={assets} projectId={projectId} people={people} me={me} plain={plain} />
   );
 
   const { shouldRender, animationState } = useDelayedUnmount(scriptNotesOpen, panelCloseDelay());
@@ -949,7 +971,7 @@ const ScriptNotes: React.FC<ScriptNotesProps> = ({ editor, style }) => {
                         <button
                           key={mark}
                           className="note-item-fn-badge note-item-content-mark"
-                          onClick={() => updateNote(note.id, { contentMarks: contentMarks.filter((m) => m !== mark) })}
+                          onClick={() => removeContentMark(note.id, mark)}
                           title={remove}
                           aria-label={remove}
                         >
@@ -959,6 +981,7 @@ const ScriptNotes: React.FC<ScriptNotesProps> = ({ editor, style }) => {
                     })}
                   </div>
                   <span className="note-item-date">
+                    {isReaderNote(note) && <ReaderBadge />}
                     {note.author && <span className="note-item-author">{note.author} &middot; </span>}
                     {formatDate(note.createdAt)}
                   </span>
@@ -1018,6 +1041,7 @@ const ScriptNotes: React.FC<ScriptNotesProps> = ({ editor, style }) => {
                         projectId={projectId}
                         people={people}
                         me={me}
+                        plain={isReaderNote(note)}
                       />
                     ) : (
                       <span className="note-item-placeholder">{t('notes.clickToAdd')}</span>
@@ -1103,7 +1127,7 @@ const ScriptNotes: React.FC<ScriptNotesProps> = ({ editor, style }) => {
                       className="note-print-select"
                       value=""
                       disabled={contentMarks.length === CONTENT_MARKS.length}
-                      onChange={(e) => updateNote(note.id, { contentMarks: readContentMarks([...contentMarks, e.target.value]) })}
+                      onChange={(e) => setContentMark(note.id, e.target.value as ContentMark, true)}
                       title={t('notes.contentAdd')}
                       aria-label={t('notes.contentAdd')}
                     >
@@ -1166,6 +1190,7 @@ const ScriptNotes: React.FC<ScriptNotesProps> = ({ editor, style }) => {
                         <span className="note-item-fn-badge muted">{t('notes.notPrinted')}</span>
                       )}
                       <span className="note-item-date">
+                        {isReaderNote(gn) && <ReaderBadge />}
                         {gn.author && <span className="note-item-author">{gn.author} &middot; </span>}
                         {formatDate(gn.createdAt)}
                       </span>
@@ -1196,7 +1221,7 @@ const ScriptNotes: React.FC<ScriptNotesProps> = ({ editor, style }) => {
                       >
                         {gn.title && <div className="general-note-title">{gn.title}</div>}
                         {gn.content ? (
-                          <NoteContentDisplay content={gn.content} assets={assets} projectId={projectId} people={people} me={me} />
+                          <NoteContentDisplay content={gn.content} assets={assets} projectId={projectId} people={people} me={me} plain={isReaderNote(gn)} />
                         ) : (
                           <span className="note-item-placeholder">
                             {gn.title ? '' : t('notes.clickToAdd')}

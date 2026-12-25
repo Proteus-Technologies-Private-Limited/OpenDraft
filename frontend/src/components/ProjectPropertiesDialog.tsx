@@ -8,6 +8,7 @@ import { showToast } from './Toast';
 import Select from './Select';
 import SubmissionStatusSelect from './SubmissionStatusSelect';
 import { uuid } from '../utils/uuid';
+import { withoutStoryBible } from '../utils/seriesBible';
 import { logDate, withStatus } from '../utils/submissionTracker';
 
 const EMPTY_PROPS: ProjectProperties = {
@@ -185,7 +186,7 @@ const ProjectPropertiesDialog: React.FC<Props> = ({ project, onClose, onSaved })
   const handleSave = async () => {
     setSaving(true);
     try {
-      const updated = await api.updateProject(project.id, { name, properties: props });
+      const updated = await api.updateProject(project.id, { name, properties: withoutStoryBible(props) });
       onSaved(updated);
       onClose();
     } catch (err) {

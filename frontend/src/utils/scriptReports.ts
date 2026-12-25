@@ -15,14 +15,22 @@ import { isNonPrintingType } from './nonPrinting';
 import { computeSceneTiming, formatSceneDuration, type TimingOptions } from './scriptTiming';
 import { cueName, parseHeading } from './scriptStatistics';
 import { t } from '../i18n';
+import { formatList } from '../i18n/format';
 import { noteAnchors } from './noteAnchors';
+import { isReaderNote, isReaderReply } from './noteThreads';
 import type { HealthFinding } from './scriptHealth';
 import { lengthLevel } from './lengthTarget';
 import { sceneUidOf } from './beatScenes';
 import { readSceneDetails, SCENE_DETAILS_ATTR } from './sceneDetails';
 import { layOutSchedule, type ScheduleScene, type ShootDay } from './shootingSchedule';
+import { scheduleConflictsReport } from './scheduleConflicts';
+import type { ProductionContact } from './productionContacts';
+import { budgetDays, budgetDetail, startingBudget, topSheet, type Budget } from './budget';
+import { cashFlowTable } from './budgetCashFlow';
+import { formatNumber } from '../i18n/format';
 import { dayOutOfDays } from './dayOutOfDays';
 import { shotListReport, storyDaysReport } from './continuityReports';
+import { characterAgesReport } from './characterAgesReport';
 import { elementReport, textReport } from './elementReports';
 import { repeatedPhrasesReport, wordUsageReport } from './wordUsage';
 import { episodesReport } from './episodesReport';
@@ -38,6 +46,7 @@ import { sceneStatusReport } from './sceneStatusReport';
 import { intimacyStuntReport } from './intimacyStuntReport';
 import { contentNotesReport } from './contentNotesReport';
 import type { SceneFieldSetup } from './sceneStatus';
+import { knowledgeReport, type KnowledgeGroup } from './storyKnowledge';
 
 export { cueName };
 
@@ -57,8 +66,14 @@ export interface ReportInput {
   healthDialogueChecks?: boolean;
   /** The shoot days, for the shooting schedule. Absent reads as none. */
   shootingSchedule?: ShootDay[];
+  /** Cast and crew with the dates they can work, for schedule conflicts. Absent reads as none. */
+  productionContacts?: ProductionContact[];
+  /** The production budget; absent or null reads as an empty one. */
+  budget?: Budget | null;
   /** The script's scene statuses and fields; absent or null reads as the defaults. */
   sceneFieldSetup?: SceneFieldSetup | null;
+  /** The Story Bible entries and the scripts they are read against. Absent reads as none. */
+  knowledge?: KnowledgeGroup[];
 }
 
 /**
@@ -79,7 +94,8 @@ export interface ReportNote {
   resolved?: boolean;
   resolvedBy?: string;
   resolvedAt?: string;
-  replies?: Array<{ author?: string; content?: string; createdAt?: string }>;
+  replies?: Array<{ author?: string; content?: string; createdAt?: string; readerFeedbackId?: string }>;
+  readerFeedbackIds?: string[];
   /** What the note marks in its text (utils/contentNotes). */
   contentMarks?: readonly string[];
 }
@@ -531,6 +547,15 @@ function scheduleReport(input: ReportInput): ReportTable {
   };
 }
 
+/** What a report on the schedule says while there are no shoot days: where to plan them. */
+const noScheduleText = () => t('messages:reports.dayOutOfDays.noSchedule', { path: [t('menu:tools.tools'), t('menu:tools.analytics'), t('menu:tools.shootingSchedule').replace(/(…|\.\.\.)$/, '')].join(' > ') });
+
+function conflictsReport(input: ReportInput): ReportTable {
+  const { days } = layOutSchedule(input.shootingSchedule ?? [], scheduleScenes(input));
+  const table = scheduleConflictsReport(days, input.productionContacts ?? []);
+  return days.length ? table : { ...table, summary: noScheduleText() };
+}
+
 /** The cast against the shoot days, from the Shooting Schedule: who works when, and who is held between. */
 function dayOutOfDaysReport(input: ReportInput): ReportTable {
   const { days } = layOutSchedule(input.shootingSchedule ?? [], scheduleScenes(input));
@@ -539,7 +564,7 @@ function dayOutOfDaysReport(input: ReportInput): ReportTable {
   const people = dayOutOfDays(days.map((d) => new Set(d.scenes.flatMap((scene) => scene.cast))));
   const empty = days.filter((d) => d.scenes.length === 0).length;
   const summary = days.length === 0
-    ? t('messages:reports.dayOutOfDays.noSchedule', { path: [t('menu:tools.tools'), t('menu:tools.analytics'), t('menu:tools.shootingSchedule').replace(/(…|\.\.\.)$/, '')].join(' > ') })
+    ? noScheduleText()
     : [
       t('messages:reports.dayOutOfDays.summary', { cast: plural(people.length, 'castMember'), days: plural(days.length, 'shootDay') }),
       ...(empty ? [plural(empty, 'emptyDay')] : []),
@@ -560,6 +585,10 @@ function dayOutOfDaysReport(input: ReportInput): ReportTable {
     repeatColumns: 2,
   };
 }
+
+const shootDaysOf = (input: ReportInput) => layOutSchedule(input.shootingSchedule ?? [], scheduleScenes(input)).days;
+/** The budget's days, from the Shooting Schedule. */
+const daysOf = (input: ReportInput) => budgetDays(shootDaysOf(input));
 
 function tagBreakdownReport(input: ReportInput): ReportTable {
   const scenes = collectReportScenes(input.doc, input.timing);
@@ -614,8 +643,9 @@ function mentionsAsNames(notes: ReportNote[]): (text: string) => string {
     if (n && !people.has(n.toLowerCase())) people.set(n.toLowerCase(), n);
   };
   for (const n of notes) {
-    add(n.author); add(n.assignee); add(n.resolvedBy);
-    for (const r of repliesOf(n)) add(r.author);
+    if (!isReaderNote(n)) add(n.author);
+    add(n.assignee); add(n.resolvedBy);
+    for (const r of repliesOf(n)) if (!isReaderReply(r)) add(r.author);
   }
   return (text) => text.replace(/@(\S+)/g, (token, word: string) => {
     const trimmed = word.replace(/[.,;:!?)]+$/, '');
@@ -626,6 +656,13 @@ function mentionsAsNames(notes: ReportNote[]): (text: string) => string {
     return token;
   });
 }
+
+/** Who wrote it, marked when that is only the name a reader of a shared copy gave. */
+const writtenBy = (author: string | undefined, reader: boolean) =>
+  [author, reader && t('collab:notes.readerBadge')].filter(Boolean).join(' · ');
+
+/** Who wrote a note, as the reports print it. */
+export const noteAuthorText = (note: ReportNote) => writtenBy(note.author, isReaderNote(note));
 
 /** A date as a report prints it: the day, which sorts as text. */
 const reportDate = (iso: string | undefined) => (iso ?? '').slice(0, 10);
@@ -686,10 +723,10 @@ function buildNotesReport(input: ReportInput, openOnly: boolean): ReportTable {
   listed.forEach((entry, i) => {
     const n = i + 1;
     const { note } = entry;
-    rows.push([String(n), entry.scene, entry.on, note.author ?? '', text(note.content), noteStatusText(note), note.assignee ?? '', reportDate(note.createdAt)]);
+    rows.push([String(n), entry.scene, entry.on, noteAuthorText(note), text(note.content), noteStatusText(note), note.assignee ?? '', reportDate(note.createdAt)]);
     repliesOf(note).forEach((r, k) => {
       replyCount++;
-      rows.push([`${n}.${k + 1}`, '', '', r.author ?? '', text(r.content ?? ''), '', '', reportDate(r.createdAt)]);
+      rows.push([`${n}.${k + 1}`, '', '', writtenBy(r.author, isReaderReply(r)), text(r.content ?? ''), '', '', reportDate(r.createdAt)]);
     });
   });
 
@@ -713,7 +750,7 @@ export function healthFindingMessage(finding: HealthFinding): string {
   // Past the target but inside what contests accept is the lighter warning.
   const level = length && length.looseMaxPages !== undefined ? lengthLevel(length, length.pages) : 'ok';
   const suffix = level === 'loose' ? 'Loose' : level === 'beyond' ? 'Beyond' : '';
-  return t(`tools:scriptHealth.${finding.check}${suffix}` as `tools:scriptHealth.${HealthFinding['check']}`, { reference: finding.reference, ...length });
+  return t(`tools:scriptHealth.${finding.check}${suffix}` as `tools:scriptHealth.${HealthFinding['check']}`, { reference: finding.reference, names: finding.names && formatList(finding.names), ...length });
 }
 
 export function scriptHealthReport(findings: readonly HealthFinding[], dialogueChecks = true): ReportTable {
@@ -736,17 +773,26 @@ export const BUILT_IN_REPORTS: BuiltInReport[] = [
   { id: 'scenes', get label() { return t('messages:reports.scenes.label'); }, get description() { return t('messages:reports.scenes.description'); }, build: sceneReport },
   { id: 'characters', get label() { return t('messages:reports.characters.label'); }, get description() { return t('messages:reports.characters.description'); }, build: characterReport },
   { id: 'character-arcs', get label() { return t('messages:reports.characterArcs.label'); }, get description() { return t('messages:reports.characterArcs.description'); }, build: (input) => characterArcsReport(input) },
+  { id: 'who-knows-what', get label() { return t('story:storyBible.report.label'); }, get description() { return t('story:storyBible.report.description'); }, build: (input) => knowledgeReport(input.knowledge ?? []) },
   { id: 'locations', get label() { return t('messages:reports.locations.label'); }, get description() { return t('messages:reports.locations.description'); }, build: locationReport },
   { id: 'cast', get label() { return t('messages:reports.cast.label'); }, get description() { return t('messages:reports.cast.description'); }, build: castReport },
   { id: 'representation', get label() { return t('messages:reports.representation.label'); }, get description() { return t('messages:reports.representation.description'); }, build: (input) => representationReport(input) },
   { id: 'first-appearances', get label() { return t('messages:reports.firstAppearances.label'); }, get description() { return t('messages:reports.firstAppearances.description'); }, build: (input) => firstAppearancesReport(input) },
   { id: 'schedule', get label() { return t('messages:reports.schedule.label'); }, get description() { return t('messages:reports.schedule.description'); }, build: scheduleReport },
   { id: 'day-out-of-days', get label() { return t('messages:reports.dayOutOfDays.label'); }, get description() { return t('messages:reports.dayOutOfDays.description'); }, build: dayOutOfDaysReport },
+  { id: 'schedule-conflicts', get label() { return t('messages:reports.conflicts.label'); }, get description() { return t('messages:reports.conflicts.description'); }, build: conflictsReport },
+  { id: 'budget', get label() { return t('tools:budget.title'); }, get description() { return t('tools:budget.reportDescription'); }, build: (input) => topSheet(input.budget ?? startingBudget(), daysOf(input)) },
+  { id: 'budget-detail', get label() { return t('tools:budget.detailTitle'); }, get description() { return t('tools:budget.detailDescription'); }, build: (input) => budgetDetail(input.budget ?? startingBudget(), daysOf(input)) },
+  {
+    id: 'budget-cash-flow', get label() { return t('tools:budget.cashFlowTitle'); }, get description() { return t('tools:budget.cashFlowDescription'); },
+    build: (input) => { const days = shootDaysOf(input); return cashFlowTable(input.budget ?? startingBudget(), budgetDays(days), days); },
+  },
   { id: 'breakdown', get label() { return t('messages:reports.breakdown.label'); }, get description() { return t('messages:reports.breakdown.description'); }, build: tagBreakdownReport },
   { id: 'intimacy-stunts', get label() { return t('messages:reports.intimacyStunts.label'); }, get description() { return t('messages:reports.intimacyStunts.description'); }, build: (input) => intimacyStuntReport(input) },
   { id: 'scene-status', get label() { return t('messages:reports.sceneStatus.label'); }, get description() { return t('messages:reports.sceneStatus.description'); }, build: (input) => sceneStatusReport(input) },
   { id: 'omitted-scenes', get label() { return t('messages:reports.omitted.label'); }, get description() { return t('messages:reports.omitted.description'); }, build: omittedScenesReport },
   { id: 'story-days', get label() { return t('messages:reports.storyDays.label'); }, get description() { return t('messages:reports.storyDays.description'); }, build: (input) => storyDaysReport(input) },
+  { id: 'character-ages', get label() { return t('messages:reports.characterAges.label'); }, get description() { return t('messages:reports.characterAges.description'); }, build: (input) => characterAgesReport(input) },
   { id: 'shot-list', get label() { return t('messages:reports.shotList.label'); }, get description() { return t('messages:reports.shotList.description'); }, build: (input) => shotListReport(input) },
   { id: 'word-usage', get label() { return t('messages:reports.wordUsage.label'); }, get description() { return t('messages:reports.wordUsage.description'); }, build: (input) => wordUsageReport(input) },
   { id: 'bechdel', get label() { return t('messages:reports.bechdel.label'); }, get description() { return t('messages:reports.bechdel.description'); }, build: (input) => bechdelReport(input) },
@@ -805,6 +851,23 @@ function drawReportImage(pdf: import('jspdf').jsPDF, picture: ReportPicture | nu
   }
 }
 
+/** Whether a cell is a figure of a table that formats its numbers. */
+export const isFigure = (table: ReportTable, value: string | number): value is number => !!table.numberFormat && typeof value === 'number';
+
+/** A cell as the preview and the PDF show it. */
+export function reportCellText(table: ReportTable, value: string | number): string {
+  return isFigure(table, value) ? formatNumber(value, table.numberFormat) : String(value ?? '');
+}
+
+/**
+ * A cell as the PDF can print it: its standard font has no narrow or
+ * non-breaking space, which French and others group digits with, and only
+ * Western digits.
+ */
+const pdfCellText = (table: ReportTable, value: string | number): string => (isFigure(table, value)
+  ? formatNumber(value, { ...table.numberFormat, numberingSystem: 'latn' }).replace(/[\u00a0\u202f]/g, ' ').replace(/\u2212/g, '-').replace(/[\u200e\u200f\u061c]/g, '')
+  : String(value ?? ''));
+
 /**
  * A report as CSV: RFC 4180 quoting, CRLF line ends, and a byte-order mark so
  * Excel opens it as UTF-8 rather than mangling every accented name.
@@ -822,7 +885,7 @@ export function reportToCsv(table: ReportTable): string {
 }
 
 /**
- * A report as a landscape PDF table, wrapped to the page and repeating its
+ * A report as a PDF table, landscape unless it asks for upright pages, wrapped to the page and repeating its
  * header on every page. A table too wide for the page, and that names columns
  * to repeat, is split into vertical sections that follow each other, each
  * with those leading columns again.
@@ -838,7 +901,7 @@ export async function reportToPdf(
   const { tagPdf, untaggedPdf } = await import('./pdfTags');
   type PdfElement = import('./pdfTags').PdfElement;
   const { setDocumentInfo } = await import('./pdfDocumentInfo');
-  const pdf = new jsPDF({ unit: 'pt', format: 'letter', orientation: 'landscape' });
+  const pdf = new jsPDF({ unit: 'pt', format: 'letter', orientation: (Array.isArray(tables) ? tables[0] : tables)?.portrait ? 'portrait' : 'landscape' });
   const fileTitle = [(Array.isArray(tables) ? tables[0]?.title : tables.title) ?? '', scriptTitle].filter(Boolean).join(' — ');
   // Tagged as tables (utils/pdfTags): a screen reader reads each heading, then
   // the table with its column headers; the header repeated on later pages,
@@ -872,7 +935,7 @@ export async function reportToPdf(
     // rounding. Every other table keeps the widths it always had.
     const natural = table.columns.map((col, c) => {
       const header = repeat ? Math.max(...col.split(/\s+/).map(measure)) : measure(col);
-      const widest = Math.max(header, ...table.rows.slice(0, 200).map((r) => measure(String(r[c] ?? ''))));
+      const widest = Math.max(header, ...table.rows.slice(0, 200).map((r) => measure(pdfCellText(table, r[c]))));
       return Math.min(Math.max(widest + pad * 2 + (repeat ? 1 : 0), 36), textUsable * 0.4);
     });
     const sum = (cols: number[]) => cols.reduce((n, c) => n + natural[c], 0);
@@ -902,6 +965,14 @@ export async function reportToPdf(
     const wrap = (text: string, width: number): string[] =>
       pdf.splitTextToSize(text, Math.max(8, width - pad * 2)) as string[];
 
+    // The summary is printed whole once, up to a page of it; the header repeated on later pages has its first line.
+    const summaryLineH = 9 * 1.2;
+    pdf.setFontSize(9);
+    const sub = [index === 0 ? scriptTitle : '', table.summary].filter(Boolean).join(' — ');
+    const cutLines = (lines: string[], most: number) => (lines.length > most ? [...lines.slice(0, most - 1), `${lines[most - 1]}…`] : lines);
+    const summary = cutLines(sub ? pdf.splitTextToSize(sub, usable) as string[] : [], Math.floor((pageH - margin * 2 - 90) / summaryLineH));
+    pdf.setFontSize(fontSize);
+
     sections.forEach((cols, section) => {
       // One section fills the width, as a table always has; sections of a split table keep their natural widths.
       const scale = sections.length === 1 ? textUsable / sum(cols) : Math.min(1, textUsable / sum(cols));
@@ -921,10 +992,9 @@ export async function reportToPdf(
         tagIf(section === 0 ? 'H1' : 'P', () => pdf.text(table.title, margin, headingY + 12));
         pdf.setFont('helvetica', 'normal');
         pdf.setFontSize(9);
-        const sub = [index === 0 ? scriptTitle : '', table.summary].filter(Boolean).join(' — ');
-        const subLines = sub ? pdf.splitTextToSize(sub, usable) as string[] : [];
-        if (sub) tagIf('P', () => pdf.text(subLines, margin, headingY + 26, { lineHeightFactor: 1.2 }));
-        y += 36 + Math.max(0, subLines.length - 1) * 9 * 1.2;
+        const shown = read && section === 0 ? summary : cutLines(summary, 1);
+        if (shown.length) tagIf('P', () => pdf.text(shown, margin, headingY + 26, { lineHeightFactor: summaryLineH / 9 }));
+        y += 36 + Math.max(0, shown.length - 1) * summaryLineH;
         pdf.setFontSize(fontSize);
         pdf.setFont('helvetica', 'bold');
         const cells = cols.map((c, i) => wrap(table.columns[c], widths[i]));
@@ -949,14 +1019,15 @@ export async function reportToPdf(
           tags.close();
         }
         y += h;
-        headerH = 36 + h;
+        repeatedH = 36 + h;
         pdf.setFont('helvetica', 'normal');
       };
-      let headerH = 0;
-      const freshRoom = () => Math.floor((pageH - margin * 2 - headerH - pad * 2) / lineH);
+      // The header as later pages repeat it, with one line of summary: what a fresh page has to give up.
+      let repeatedH = 0;
+      const freshRoom = () => Math.floor((pageH - margin * 2 - repeatedH - pad * 2) / lineH);
 
       // A table after the first starts below the one before when its heading and a row fit.
-      if (section > 0 || (index > 0 && y + 90 > pageH - margin)) {
+      if (section > 0 || (index > 0 && y + 90 + Math.max(0, summary.length - 1) * summaryLineH > pageH - margin)) {
         pdf.addPage();
         y = margin;
       } else if (index > 0) {
@@ -969,7 +1040,7 @@ export async function reportToPdf(
         y += lineH + pad * 2;
       }
       table.rows.forEach((row, r) => {
-        let cells = cols.map((c, i) => wrap(String(row[c] ?? ''), widths[i]));
+        let cells = cols.map((c, i) => wrap(pdfCellText(table, row[c]), widths[i]));
         // Each cell is one element, however many pages its lines run over.
         tags.open(tableElement!);
         tags.open(tags.element('TR'));
@@ -1002,7 +1073,11 @@ export async function reportToPdf(
           let x = margin + imgW;
           cells.forEach((cell, i) => {
             const left = x;
-            tags.mark(cellElements[i], () => cell.slice(0, lines).forEach((line, k) => pdf.text(line, left + pad, y + pad + fontSize + k * lineH)));
+            tags.mark(cellElements[i], () => cell.slice(0, lines).forEach((line, k) => {
+              const baseline = y + pad + fontSize + k * lineH;
+              if (isFigure(table, row[cols[i]])) pdf.text(line, left + widths[i] - pad, baseline, { align: 'right' });
+              else pdf.text(line, left + pad, baseline);
+            }));
             x += widths[i];
           });
           y += h;

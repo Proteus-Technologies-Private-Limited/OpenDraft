@@ -13,7 +13,8 @@
  * - characters who are there without speaking;
  * - which of the location's looks the scene shows, and a note on how the place
  *   differs in this scene;
- * - the day of the story it happens on ("DAY 2", "NIGHT 1"), for continuity.
+ * - the day of the story it happens on ("DAY 2", "NIGHT 1"), for continuity,
+ *   and the date, for how old everyone is.
  *
  * Costumes belong to the character profile and looks to the location record;
  * a scene names them by id, so renaming a costume or replacing its image
@@ -26,6 +27,7 @@ import type { Transaction } from '@tiptap/pm/state';
 import { characterKey, singleLine } from './nodeText';
 import { parseHeadingLocation, type LocationType } from './locationData';
 import { sceneUidOf } from './beatScenes';
+import { cleanStoryDate } from './characterAges';
 import { SHOT_DETAILS_ATTR, readShotDetails, type ShotDetails } from './shotDetails';
 import { storyboardFramesIn, type StoryboardFrame } from './storyboard';
 
@@ -55,6 +57,8 @@ export interface SceneDetails {
    * story days existed read exactly as they did.
    */
   storyDay?: string;
+  /** The date the scene happens ("1994", "1994-06-12"), for the characters' ages (utils/characterAges). Absent for none. */
+  storyDate?: string;
   /** Id of the scene's status (utils/sceneStatus). Absent for none. */
   status?: string;
   /** The scene's field values, by field id (utils/sceneStatus). Absent when none is filled in. */
@@ -84,7 +88,7 @@ function text(value: unknown): string {
   return typeof value === 'string' ? value : '';
 }
 
-const KNOWN_KEYS = new Set(['costumes', 'present', 'lookId', 'setting', 'storyDay', 'status', 'fields', 'arcs', 'pageTarget', 'leadsTo', 'storyAfter']);
+const KNOWN_KEYS = new Set(['costumes', 'present', 'lookId', 'setting', 'storyDay', 'storyDate', 'status', 'fields', 'arcs', 'pageTarget', 'leadsTo', 'storyAfter']);
 /** Never kept: names that mean an object's prototype to code that copies keys one by one. */
 const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
@@ -131,6 +135,7 @@ export function readSceneDetails(raw: unknown): SceneDetails {
   const lookId = text(r.lookId) || null;
   const setting = text(r.setting);
   const storyDay = cleanStoryDay(text(r.storyDay));
+  const storyDate = cleanStoryDate(r.storyDate);
   const arcs: Record<string, string> = {};
   if (r.arcs && typeof r.arcs === 'object' && !Array.isArray(r.arcs)) {
     for (const [name, note] of Object.entries(r.arcs as Record<string, unknown>)) {
@@ -148,6 +153,7 @@ export function readSceneDetails(raw: unknown): SceneDetails {
   const details: SceneDetails = {
     ...unknownKeys(r), costumes, present, lookId, setting,
     ...(storyDay ? { storyDay } : {}),
+    ...(storyDate ? { storyDate } : {}),
     ...(status ? { status } : {}),
     ...(fields ? { fields } : {}),
     ...(pageTarget ? { pageTarget } : {}),
@@ -160,7 +166,7 @@ export function readSceneDetails(raw: unknown): SceneDetails {
 
 /** Whether there is nothing to store. */
 export function isEmptySceneDetails(d: SceneDetails): boolean {
-  return !Object.keys(d.costumes).length && !d.present.length && !d.lookId && !d.setting && !d.storyDay && !d.pageTarget
+  return !Object.keys(d.costumes).length && !d.present.length && !d.lookId && !d.setting && !d.storyDay && !d.storyDate && !d.pageTarget
     && !d.status && !Object.keys(d.fields ?? {}).length
     && !Object.keys(d.arcs ?? {}).length
     && !d.leadsTo?.length && !d.storyAfter
@@ -268,6 +274,16 @@ export function withStoryDay(d: SceneDetails, value: string): SceneDetails {
   const next: SceneDetails = { ...d };
   if (storyDay) next.storyDay = storyDay;
   else delete next.storyDay;
+  return next;
+}
+
+/** The scene with its date set; anything that is not a date clears it. */
+export function withStoryDate(d: SceneDetails, value: string): SceneDetails {
+  const storyDate = cleanStoryDate(value);
+  if (storyDate === (d.storyDate ?? '')) return d;
+  const next: SceneDetails = { ...d };
+  if (storyDate) next.storyDate = storyDate;
+  else delete next.storyDate;
   return next;
 }
 

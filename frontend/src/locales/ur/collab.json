@@ -429,6 +429,8 @@
     "generalPlaceholder": "اپنا نوٹ لکھیں...",
     "generalPrintTitle": "عمومی نوٹ صرف اسکرپٹ کے آخر میں پرنٹ ہو سکتا ہے",
     "deleteGeneralConfirm": "یہ عمومی نوٹ حذف کریں؟",
+    "readerBadge": "قاری",
+    "readerBadgeTitle": "ریڈر کاپی سے۔ نام وہی ہے جو قاری نے لکھا۔",
     "setupBadge": "سیٹ اپ",
     "unpaidSetupBadge": "سیٹ اپ · کوئی پے آف نہیں",
     "payoffBadge": "پے آف",
@@ -441,7 +443,8 @@
     "storyLinkUntitled": "بے عنوان سیٹ اپ",
     "contentAdd": "مواد کا انتباہ شامل کریں",
     "contentPortrayal": "جانچنے والی عکاسی",
-    "contentRemove": "ہٹائیں: {{warning}}"
+    "contentRemove": "ہٹائیں: {{warning}}",
+    "contentRemoved": "ہٹا دیا گیا: {{warning}}"
   },
   "cowrite": {
     "useCode": "دعوتی کوڈ استعمال کریں",

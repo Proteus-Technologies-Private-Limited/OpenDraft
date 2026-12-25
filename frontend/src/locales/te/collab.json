@@ -429,6 +429,8 @@
     "generalPlaceholder": "మీ నోట్ రాయండి...",
     "generalPrintTitle": "సాధారణ నోట్ స్క్రిప్ట్ చివరన మాత్రమే ప్రింట్ అవుతుంది",
     "deleteGeneralConfirm": "ఈ సాధారణ నోట్‌ను తొలగించాలా?",
+    "readerBadge": "పాఠకులు",
+    "readerBadgeTitle": "రీడర్ కాపీ నుండి. పేరు పాఠకులు టైప్ చేసినది.",
     "setupBadge": "సెటప్",
     "unpaidSetupBadge": "సెటప్ · పేఆఫ్ లేదు",
     "payoffBadge": "పేఆఫ్",
@@ -441,7 +443,8 @@
     "storyLinkUntitled": "శీర్షిక లేని సెటప్",
     "contentAdd": "కంటెంట్ హెచ్చరికను జోడించండి",
     "contentPortrayal": "పరిశీలించాల్సిన చిత్రణ",
-    "contentRemove": "తీసివేయండి: {{warning}}"
+    "contentRemove": "తీసివేయండి: {{warning}}",
+    "contentRemoved": "తీసివేయబడింది: {{warning}}"
   },
   "cowrite": {
     "useCode": "ఆహ్వాన కోడ్ ఉపయోగించు",

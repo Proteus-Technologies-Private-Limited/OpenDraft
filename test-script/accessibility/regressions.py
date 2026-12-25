@@ -1454,5 +1454,96 @@ class Accessibility(unittest.TestCase):
         self.press("Escape")
         expect(menu).to_have_count(0)
 
+class ReaderCopy(unittest.TestCase):
+    """The page a reader copy's link opens, used by touch, with a stand-in server."""
+
+    LINE = "We can't stay here. Not here, not tonight."
+    audit = Accessibility.audit
+
+    @classmethod
+    def setUpClass(cls):
+        cls.playwright = sync_playwright().start()
+        cls.browser = fixture.launch_browser(cls.playwright)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.browser.close()
+        cls.playwright.stop()
+
+    def setUp(self):
+        self.context = self.browser.new_context(
+            viewport={"width": 390, "height": 800}, has_touch=True
+        )
+        self.page = self.context.new_page()
+        self.errors = []
+        self.sent = []
+        self.page.on("pageerror", lambda error: self.errors.append(str(error)))
+        self.page.route("**/api/demo-info", lambda route: route.fulfill(json={"demo": False, "message": None}))
+        self.page.route("**/api/read/copy1", lambda route: route.fulfill(json={
+            "title": "Night Kitchen", "mode": "frozen", "created_at": "2026-12-01T10:00:00Z",
+            "expires_at": None, "show_credit": False,
+            "blocks": [{"type": "character", "text": "MAYA"}, {"type": "dialogue", "text": self.LINE},
+                       {"type": "action", "text": "Headlights sweep the trees."}],
+        }))
+        self.page.route("**/api/read/copy1/feedback", self.feedback)
+        self.page.goto(os.environ.get("OPENDRAFT_TEST_URL", "http://127.0.0.1:5173/") + "read/copy1")
+        expect(self.page.locator(".reader-script")).to_be_visible()
+
+    def tearDown(self):
+        self.context.close()
+        self.assertEqual(self.errors, [])
+
+    def feedback(self, route):
+        self.sent.append(route.request.post_data_json)
+        route.fulfill(json={"id": "f1", "created_at": "2026-12-01T10:00:00Z"})
+
+    def select(self, start, end):
+        self.page.evaluate("""([start, end]) => {
+            const text = document.querySelector('[data-paragraph="1"]').firstChild;
+            getSelection().setBaseAndExtent(text, start, text, end);
+        }""", [start, end])
+
+    def test_press_on_the_selection_bar_when_the_press_clears_the_selection(self):
+        # Some phone browsers drop the selection as soon as a finger lands on
+        # anything else, before the tap counts as a click.
+        self.page.evaluate("""() => document.addEventListener('pointerdown',
+            () => getSelection().removeAllRanges(), true)""")
+        start = self.LINE.index("here,")
+        self.select(start, start + 4)
+        button = self.page.locator(".reader-selection-bar button")
+        expect(button).to_contain_text("here")
+        self.audit()
+        # Held as long as a finger stays down, so the page has seen the selection go.
+        button.click(delay=200)
+        expect(self.page.locator(".reader-block-text mark")).to_have_text("here")
+        expect(self.page.locator(".reader-feedback")).to_have_count(1)
+        expect(button).to_have_count(0)
+        self.page.locator(".reader-feedback textarea").fill("Cut?")
+        self.page.locator(".reader-feedback button[type=submit]").tap()
+        expect(self.page.locator(".reader-block-sent")).to_have_count(1)
+        self.assertEqual(self.sent[0]["paragraph"], 1)
+        self.assertEqual((self.sent[0]["quote"], self.sent[0]["quote_start"]), ("here", start))
+
+    def test_selection_bar_goes_when_the_selection_does(self):
+        self.select(0, 8)
+        bar = self.page.locator(".reader-selection-bar")
+        expect(bar).to_have_count(1)
+        self.page.evaluate("getSelection().removeAllRanges()")
+        expect(bar).to_have_count(0)
+        expect(self.page.locator(".reader-feedback")).to_have_count(0)
+
+    def test_note_on_the_whole_script(self):
+        self.page.locator(".reader-whole-script button").tap()
+        box = self.page.locator(".reader-whole-script textarea")
+        expect(box).to_be_focused()
+        self.audit()
+        box.fill("Tense from the first line.")
+        self.page.locator(".reader-whole-script button[type=submit]").tap()
+        expect(self.page.locator(".reader-whole-script .reader-block-sent")).to_be_visible()
+        self.assertEqual(self.sent[0]["text"], "Tense from the first line.")
+        self.assertIsNone(self.sent[0].get("paragraph"))
+        self.assertNotIn("quote", self.sent[0])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

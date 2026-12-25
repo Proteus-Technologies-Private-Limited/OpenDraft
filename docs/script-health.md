@@ -51,6 +51,16 @@ The first version covers:
   payoff anchored before its setup. These notes are story structure rather than
   review tasks, so they are never reported as open notes and resolving one does
   not hide it from these checks.
+- Similar character names (`utils/similarNames.ts`), among characters with a cue:
+  names that sound alike (same rough sound and at least half the letters, using
+  the profile's pronunciation when it has one), names spelled almost the same (one
+  letter apart from three letters up, or three quarters the same), and names with the same first two
+  letters. Titles, ranks, trailing numbers and words both names share are left
+  out first. Each pair gets one finding, at the first cue of the second name;
+  names that start alike share one finding however many they are, and it is
+  dropped when all its pairs are already listed. Sound needs the Latin alphabet.
+  The dialog's checkbox turns the check off on this device (`utils/similarNamesInput.ts`),
+  for the Reports version too. `utils/nameLikeness.ts` is shared with dictation.
 
 **Go to finding** closes the report and selects the current text location.
 An unresolved note whose mark is missing offers **Open notes**, filtered to that

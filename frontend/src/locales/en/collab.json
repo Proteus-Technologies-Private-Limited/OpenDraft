@@ -429,6 +429,8 @@
     "generalPlaceholder": "Write your note...",
     "generalPrintTitle": "A general note can only print at the end of the script",
     "deleteGeneralConfirm": "Delete this general note?",
+    "readerBadge": "Reader",
+    "readerBadgeTitle": "From a reader copy. The name is whatever the reader typed.",
     "setupBadge": "Setup",
     "unpaidSetupBadge": "Setup · no payoff",
     "payoffBadge": "Payoff",
@@ -441,7 +443,8 @@
     "storyLinkUntitled": "Untitled setup",
     "contentAdd": "Add a content warning",
     "contentPortrayal": "Portrayal to check",
-    "contentRemove": "Remove: {{warning}}"
+    "contentRemove": "Remove: {{warning}}",
+    "contentRemoved": "Removed: {{warning}}"
   },
   "cowrite": {
     "useCode": "Use an invite code instead",

@@ -465,6 +465,8 @@
     "generalPlaceholder": "اكتب ملاحظتك...",
     "generalPrintTitle": "لا يمكن طباعة الملاحظة العامة إلا في نهاية السيناريو",
     "deleteGeneralConfirm": "حذف هذه الملاحظة العامة؟",
+    "readerBadge": "قارئ",
+    "readerBadgeTitle": "من نسخة قراءة. الاسم هو ما كتبه القارئ بنفسه.",
     "setupBadge": "تمهيد",
     "unpaidSetupBadge": "تمهيد · بلا ثمرة",
     "payoffBadge": "ثمرة",
@@ -477,7 +479,8 @@
     "storyLinkUntitled": "تمهيد بلا عنوان",
     "contentAdd": "إضافة تحذير من المحتوى",
     "contentPortrayal": "تصوير يحتاج إلى مراجعة",
-    "contentRemove": "إزالة: {{warning}}"
+    "contentRemove": "إزالة: {{warning}}",
+    "contentRemoved": "أُزيل: {{warning}}"
   },
   "cowrite": {
     "useCode": "استخدام كود دعوة",

@@ -429,6 +429,8 @@
     "generalPlaceholder": "உங்கள் குறிப்பை எழுதுங்கள்...",
     "generalPrintTitle": "பொதுக் குறிப்பு ஸ்கிரிப்டின் இறுதியில் மட்டுமே அச்சாகும்",
     "deleteGeneralConfirm": "இந்தப் பொதுக் குறிப்பை நீக்கவா?",
+    "readerBadge": "வாசகர்",
+    "readerBadgeTitle": "வாசிப்புப் பிரதியிலிருந்து. பெயர் வாசகர் தட்டச்சு செய்தது.",
     "setupBadge": "செட்அப்",
     "unpaidSetupBadge": "செட்அப் · பேஆஃப் இல்லை",
     "payoffBadge": "பேஆஃப்",
@@ -441,7 +443,8 @@
     "storyLinkUntitled": "தலைப்பில்லாத செட்அப்",
     "contentAdd": "உள்ளடக்க எச்சரிக்கையைச் சேர்",
     "contentPortrayal": "சரிபார்க்க வேண்டிய சித்தரிப்பு",
-    "contentRemove": "நீக்கு: {{warning}}"
+    "contentRemove": "நீக்கு: {{warning}}",
+    "contentRemoved": "நீக்கப்பட்டது: {{warning}}"
   },
   "cowrite": {
     "useCode": "அழைப்புக் குறியீட்டைப் பயன்படுத்து",

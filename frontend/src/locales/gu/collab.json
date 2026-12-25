@@ -429,6 +429,8 @@
     "generalPlaceholder": "આપની નોંધ લખો...",
     "generalPrintTitle": "સામાન્ય નોંધ ફક્ત સ્ક્રિપ્ટના અંતે છપાઈ શકે",
     "deleteGeneralConfirm": "આ સામાન્ય નોંધ કાઢી નાખવી છે?",
+    "readerBadge": "વાચક",
+    "readerBadgeTitle": "રીડર કૉપીમાંથી. નામ વાચકે પોતે લખ્યું છે.",
     "setupBadge": "સેટઅપ",
     "unpaidSetupBadge": "સેટઅપ · પેઑફ નથી",
     "payoffBadge": "પેઑફ",
@@ -441,7 +443,8 @@
     "storyLinkUntitled": "શીર્ષક વિનાનું સેટઅપ",
     "contentAdd": "સામગ્રી ચેતવણી ઉમેરો",
     "contentPortrayal": "ચકાસવાનું નિરૂપણ",
-    "contentRemove": "દૂર કરો: {{warning}}"
+    "contentRemove": "દૂર કરો: {{warning}}",
+    "contentRemoved": "દૂર કર્યું: {{warning}}"
   },
   "cowrite": {
     "useCode": "આમંત્રણ કોડ વાપરો",

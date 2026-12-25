@@ -429,6 +429,8 @@
     "generalPlaceholder": "നിങ്ങളുടെ കുറിപ്പ് എഴുതുക...",
     "generalPrintTitle": "പൊതുവായ കുറിപ്പ് സ്ക്രിപ്റ്റിന്റെ അവസാനത്തിൽ മാത്രമേ പ്രിന്റ് ചെയ്യാനാകൂ",
     "deleteGeneralConfirm": "ഈ പൊതുവായ കുറിപ്പ് ഇല്ലാതാക്കണോ?",
+    "readerBadge": "വായനക്കാർ",
+    "readerBadgeTitle": "വായനാ പകർപ്പിൽ നിന്ന്. പേര് വായിച്ചയാൾ എഴുതിയതാണ്.",
     "setupBadge": "സെറ്റപ്പ്",
     "unpaidSetupBadge": "സെറ്റപ്പ് · പേഓഫ് ഇല്ല",
     "payoffBadge": "പേഓഫ്",
@@ -441,7 +443,8 @@
     "storyLinkUntitled": "പേരില്ലാത്ത സെറ്റപ്പ്",
     "contentAdd": "ഉള്ളടക്ക മുന്നറിയിപ്പ് ചേർക്കുക",
     "contentPortrayal": "പരിശോധിക്കേണ്ട ചിത്രീകരണം",
-    "contentRemove": "നീക്കുക: {{warning}}"
+    "contentRemove": "നീക്കുക: {{warning}}",
+    "contentRemoved": "നീക്കി: {{warning}}"
   },
   "cowrite": {
     "useCode": "ക്ഷണ കോഡ് ഉപയോഗിക്കുക",

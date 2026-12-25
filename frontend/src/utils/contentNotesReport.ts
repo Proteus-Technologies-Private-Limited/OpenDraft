@@ -7,7 +7,7 @@ import type { ReportTable } from '../plugins/registry';
 import { CONTENT_MARKS, contentMarkLabel, readContentMarks } from './contentNotes';
 import { noteAnchors } from './noteAnchors';
 import { singleLine } from './nodeText';
-import { collectReportScenes, noteStatusText, plainNoteText, sceneAtNode, type ReportInput } from './scriptReports';
+import { collectReportScenes, noteAuthorText, noteStatusText, plainNoteText, sceneAtNode, type ReportInput } from './scriptReports';
 import { t } from '../i18n';
 
 export function contentNotesReport(input: ReportInput): ReportTable {
@@ -42,7 +42,7 @@ export function contentNotesReport(input: ReportInput): ReportTable {
       marks.map(contentMarkLabel).join(', '),
       singleLine(note.anchorText ?? '').trim(),
       text(note.content),
-      note.author ?? '',
+      noteAuthorText(note),
       noteStatusText(note),
     ]),
   };

@@ -429,6 +429,8 @@
     "generalPlaceholder": "ଆପଣଙ୍କ ଟିପ୍ପଣୀ ଲେଖନ୍ତୁ...",
     "generalPrintTitle": "ଏକ ସାଧାରଣ ଟିପ୍ପଣୀ କେବଳ ସ୍କ୍ରିପ୍ଟର ଶେଷରେ ଛପା ହୋଇପାରେ",
     "deleteGeneralConfirm": "ଏହି ସାଧାରଣ ଟିପ୍ପଣୀ ଡିଲିଟ୍ କରିବେ?",
+    "readerBadge": "ପାଠକ",
+    "readerBadgeTitle": "ରିଡର୍ କପିରୁ। ନାମଟି ପାଠକ ନିଜେ ଲେଖିଛନ୍ତି।",
     "setupBadge": "ସେଟଅପ",
     "unpaidSetupBadge": "ସେଟଅପ · ପେଅଫ ନାହିଁ",
     "payoffBadge": "ପେଅଫ",
@@ -441,7 +443,8 @@
     "storyLinkUntitled": "ଶୀର୍ଷକହୀନ ସେଟଅପ",
     "contentAdd": "ବିଷୟବସ୍ତୁ ଚେତାବନୀ ଯୋଡ଼ନ୍ତୁ",
     "contentPortrayal": "ଯାଞ୍ଚ କରିବାକୁ ଥିବା ଚିତ୍ରଣ",
-    "contentRemove": "ହଟାନ୍ତୁ: {{warning}}"
+    "contentRemove": "ହଟାନ୍ତୁ: {{warning}}",
+    "contentRemoved": "ହଟାଗଲା: {{warning}}"
   },
   "cowrite": {
     "useCode": "ଆମନ୍ତ୍ରଣ କୋଡ୍ ବ୍ୟବହାର କରନ୍ତୁ",

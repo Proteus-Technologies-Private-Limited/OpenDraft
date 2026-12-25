@@ -429,6 +429,8 @@
     "generalPlaceholder": "Notunuzu yazın...",
     "generalPrintTitle": "Genel not yalnızca senaryonun sonunda yazdırılabilir",
     "deleteGeneralConfirm": "Bu genel not silinsin mi?",
+    "readerBadge": "Okur",
+    "readerBadgeTitle": "Bir okuma kopyasından. Ad, okurun yazdığı addır.",
     "setupBadge": "Hazırlık",
     "unpaidSetupBadge": "Hazırlık · karşılıksız",
     "payoffBadge": "Karşılık",
@@ -441,7 +443,8 @@
     "storyLinkUntitled": "Adsız hazırlık",
     "contentAdd": "İçerik uyarısı ekle",
     "contentPortrayal": "Kontrol edilecek temsil",
-    "contentRemove": "Kaldır: {{warning}}"
+    "contentRemove": "Kaldır: {{warning}}",
+    "contentRemoved": "Kaldırıldı: {{warning}}"
   },
   "cowrite": {
     "useCode": "Davet kodu kullan",

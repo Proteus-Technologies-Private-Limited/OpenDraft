@@ -429,6 +429,8 @@
     "generalPlaceholder": "ਆਪਣਾ ਨੋਟ ਲਿਖੋ...",
     "generalPrintTitle": "ਆਮ ਨੋਟ ਸਿਰਫ਼ ਸਕ੍ਰਿਪਟ ਦੇ ਅੰਤ 'ਤੇ ਪ੍ਰਿੰਟ ਹੋ ਸਕਦਾ ਹੈ",
     "deleteGeneralConfirm": "ਇਹ ਆਮ ਨੋਟ ਮਿਟਾਉਣਾ ਹੈ?",
+    "readerBadge": "ਪਾਠਕ",
+    "readerBadgeTitle": "ਰੀਡਰ ਕਾਪੀ ਤੋਂ। ਨਾਮ ਉਹੀ ਹੈ ਜੋ ਪਾਠਕ ਨੇ ਲਿਖਿਆ।",
     "setupBadge": "ਸੈੱਟਅੱਪ",
     "unpaidSetupBadge": "ਸੈੱਟਅੱਪ · ਪੇਆਫ਼ ਨਹੀਂ",
     "payoffBadge": "ਪੇਆਫ਼",
@@ -441,7 +443,8 @@
     "storyLinkUntitled": "ਬਿਨਾਂ ਸਿਰਲੇਖ ਸੈੱਟਅੱਪ",
     "contentAdd": "ਸਮੱਗਰੀ ਚੇਤਾਵਨੀ ਜੋੜੋ",
     "contentPortrayal": "ਜਾਂਚਣ ਵਾਲਾ ਚਿਤਰਣ",
-    "contentRemove": "ਹਟਾਓ: {{warning}}"
+    "contentRemove": "ਹਟਾਓ: {{warning}}",
+    "contentRemoved": "ਹਟਾਇਆ ਗਿਆ: {{warning}}"
   },
   "cowrite": {
     "useCode": "ਸੱਦਾ ਕੋਡ ਵਰਤੋ",

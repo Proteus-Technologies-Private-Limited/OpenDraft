@@ -438,6 +438,8 @@
     "generalPlaceholder": "Écrivez votre note…",
     "generalPrintTitle": "Une note générale ne peut être imprimée qu’à la fin du scénario",
     "deleteGeneralConfirm": "Supprimer cette note générale ?",
+    "readerBadge": "Lecteur",
+    "readerBadgeTitle": "Vient d’une copie de lecture. Le nom est celui que la personne a saisi.",
     "setupBadge": "Préparation",
     "unpaidSetupBadge": "Préparation · sans paiement",
     "payoffBadge": "Paiement",
@@ -450,7 +452,8 @@
     "storyLinkUntitled": "Préparation sans titre",
     "contentAdd": "Ajouter un avertissement sur le contenu",
     "contentPortrayal": "Représentation à vérifier",
-    "contentRemove": "Retirer : {{warning}}"
+    "contentRemove": "Retirer : {{warning}}",
+    "contentRemoved": "Retiré : {{warning}}"
   },
   "cowrite": {
     "useCode": "Utiliser un code d’invitation",

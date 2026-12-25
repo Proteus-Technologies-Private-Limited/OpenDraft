@@ -429,6 +429,8 @@
     "generalPlaceholder": "আপনার নোট লিখুন...",
     "generalPrintTitle": "সাধারণ নোট শুধু স্ক্রিপ্টের শেষে ছাপা যায়",
     "deleteGeneralConfirm": "এই সাধারণ নোট মুছবেন?",
+    "readerBadge": "পাঠক",
+    "readerBadgeTitle": "রিডার কপি থেকে। নামটি পাঠক নিজে যা লিখেছেন তা-ই।",
     "setupBadge": "সেটআপ",
     "unpaidSetupBadge": "সেটআপ · পেঅফ নেই",
     "payoffBadge": "পেঅফ",
@@ -441,7 +443,8 @@
     "storyLinkUntitled": "শিরোনামহীন সেটআপ",
     "contentAdd": "বিষয়বস্তু সতর্কতা যোগ করুন",
     "contentPortrayal": "যে চিত্রায়ণ যাচাই করতে হবে",
-    "contentRemove": "সরান: {{warning}}"
+    "contentRemove": "সরান: {{warning}}",
+    "contentRemoved": "সরানো হয়েছে: {{warning}}"
   },
   "cowrite": {
     "useCode": "আমন্ত্রণ কোড ব্যবহার করুন",

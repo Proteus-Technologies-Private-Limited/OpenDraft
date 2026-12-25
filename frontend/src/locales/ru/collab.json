@@ -447,6 +447,8 @@
     "generalPlaceholder": "Напишите заметку...",
     "generalPrintTitle": "Общая заметка печатается только в конце сценария",
     "deleteGeneralConfirm": "Удалить эту общую заметку?",
+    "readerBadge": "Читатель",
+    "readerBadgeTitle": "Из копии для чтения. Имя указал сам читатель.",
     "setupBadge": "Подготовка",
     "unpaidSetupBadge": "Подготовка · без отыгрыша",
     "payoffBadge": "Отыгрыш",
@@ -459,7 +461,8 @@
     "storyLinkUntitled": "Подготовка без названия",
     "contentAdd": "Добавить предупреждение о содержании",
     "contentPortrayal": "Проверить изображение",
-    "contentRemove": "Убрать: {{warning}}"
+    "contentRemove": "Убрать: {{warning}}",
+    "contentRemoved": "Убрано: {{warning}}"
   },
   "cowrite": {
     "useCode": "Использовать код приглашения",
