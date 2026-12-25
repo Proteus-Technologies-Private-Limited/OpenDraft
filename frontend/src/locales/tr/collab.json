@@ -429,6 +429,8 @@
     "generalPlaceholder": "Notunuzu yazın...",
     "generalPrintTitle": "Genel not yalnızca senaryonun sonunda yazdırılabilir",
     "deleteGeneralConfirm": "Bu genel not silinsin mi?",
+    "readerBadge": "Okur",
+    "readerBadgeTitle": "Bir okuma kopyasından. Ad, okurun yazdığı addır.",
     "setupBadge": "Hazırlık",
     "unpaidSetupBadge": "Hazırlık · karşılıksız",
     "payoffBadge": "Karşılık",

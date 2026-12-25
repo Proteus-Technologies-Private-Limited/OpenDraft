@@ -15,7 +15,7 @@
  */
 import type { SpeakOptions, TtsEngine, VoiceInfo } from './types';
 import { estimateDurationMs, WordClock } from './wordClock';
-import { adjustmentFor } from './delivery';
+import { NO_ADJUSTMENT } from './delivery';
 import { isNoveltyVoice, voiceGender } from './voiceTraits';
 import { t } from '../../i18n';
 
@@ -82,7 +82,7 @@ export class NativeEngine implements TtsEngine {
     if (opts.signal.aborted) return;
     const id = nextUtteranceId++;
     // The platform engines take a speed and a pitch, but no loudness.
-    const adjust = adjustmentFor(opts.direction);
+    const adjust = opts.adjust ?? NO_ADJUSTMENT;
     const rate = opts.rate * adjust.rate;
     // Drop anything left over from an earlier utterance.
     await invoke<NativeEvent[]>('tts_native_poll').catch(() => []);

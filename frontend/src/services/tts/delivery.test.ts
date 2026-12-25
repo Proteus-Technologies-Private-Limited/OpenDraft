@@ -17,6 +17,11 @@ describe('deliveryOf', () => {
     ['com raiva', 'angry'], ['très triste', 'sad'],
   ])('knows "%s" in other languages', (said, id) => expect(deliveryOf(said)?.id).toBe(id));
 
+  it.each([
+    ['whispering to Ben', 'whisper'], ['laughing hysterically', 'laugh'], ['angry at her', 'angry'], ['smiling through it', 'happy'],
+    ['gritando a Juan', 'shout'], ['quick', 'fast'],
+  ])('still hears it when the clause carries on: "%s"', (said, id) => expect(deliveryOf(said)?.id).toBe(id));
+
   it('finds the delivery among other directions', () => {
     expect(deliveryOf('to John, whispering')?.id).toBe('whisper');
     expect(deliveryOf('beat; then angry')?.id).toBe('angry');
@@ -27,7 +32,7 @@ describe('deliveryOf', () => {
   it.each([
     'to John', 'into phone', 'beat', 'quick beat', 'slow clap', 'low battery', 'not angry', 'no longer shouting',
     'to the angry man', 'seeing the screaming child', 'shaking his head', 'snapping his fingers', 'drying a glass',
-    'madly in love', 'in Spanish', 'O.S.', '',
+    'bright light', 'screaming child offstage', 'low rumble', 'soft music', 'happy crowd', 'dry cough', 'in Spanish', 'O.S.', '',
   ])('leaves "%s" alone', (said) => {
     expect(deliveryOf(said)).toBeNull();
     expect(adjustmentFor(said)).toEqual(NO_ADJUSTMENT);

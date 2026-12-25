@@ -15,10 +15,11 @@
 import type { AiProviderId, VoiceSettingsState } from '../../stores/voiceSettingsStore';
 import type { SpeakOptions, TtsEngine, VoiceInfo } from './types';
 import { TtsUnavailableError } from './types';
-import { NO_ADJUSTMENT, adjustmentFor, deliveryOf, type VoiceAdjustment } from './delivery';
+import { NO_ADJUSTMENT, deliveryOf } from './delivery';
 import { WordClock, estimateDurationMs } from './wordClock';
 import { wordRanges } from './script';
 import { kokoroGenerate, kokoroVoices } from './kokoroClient';
+import { RealtimeSpeechError, realtimeSpeech, saidTheLine } from './openaiRealtime';
 import { isTauri } from '../platform';
 import { t } from '../../i18n';
 
@@ -26,7 +27,6 @@ type ProviderConfig = Pick<VoiceSettingsState,
   | 'aiProvider' | 'apiKeys' | 'openaiModel' | 'elevenlabsModel' | 'geminiModel' | 'azureRegion'
   | 'compatibleBaseUrl' | 'compatibleModel' | 'compatibleVoices'>;
 
-const OPENAI_BASE = 'https://api.openai.com/v1';
 const ELEVENLABS_BASE = 'https://api.elevenlabs.io/v1';
 const GEMINI_BASE = 'https://generativelanguage.googleapis.com/v1beta';
 
@@ -71,15 +71,27 @@ const OPENAI_VOICES: { id: string; gender?: 'female' | 'male'; detail?: string }
   { id: 'ballad', gender: 'male' },
   { id: 'coral', gender: 'female' },
   { id: 'echo', gender: 'male' },
-  { id: 'fable', gender: 'male', detail: 'British' },
+  { id: 'sage', gender: 'female' },
+  { id: 'shimmer', gender: 'female' },
+  { id: 'verse', gender: 'male' },
+  { id: 'marin', gender: 'female' },
+  { id: 'cedar', gender: 'male' },
+];
+
+/** The names OpenAI's own speech endpoint took, which servers that copy it accept. */
+const SPEECH_SERVER_VOICES: typeof OPENAI_VOICES = [
+  { id: 'alloy' },
+  { id: 'ash', gender: 'male' },
+  { id: 'ballad', gender: 'male' },
+  { id: 'coral', gender: 'female' },
+  { id: 'echo', gender: 'male' },
+  { id: 'fable', gender: 'male' },
   { id: 'nova', gender: 'female' },
   { id: 'onyx', gender: 'male' },
   { id: 'sage', gender: 'female' },
   { id: 'shimmer', gender: 'female' },
   { id: 'verse', gender: 'male' },
 ];
-/** Voices tts-1 and tts-1-hd do not have. */
-const NEWER_OPENAI_VOICES = new Set(['ballad', 'verse']);
 
 /** A 44-byte silent WAV, played inside the click that starts a read so Safari lets later audio play. */
 const SILENT_WAV = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQAAAAA=';
@@ -171,6 +183,9 @@ export function parseServerVoices(voices: unknown): { id: string; name: string }
   return out;
 }
 
+/** A WAV header with nothing after it. */
+const EMPTY_WAV_BYTES = 44;
+
 /** `openai:alloy` → `alloy`; ids from another provider are not ours to use. */
 function bareVoice(provider: AiProviderId, id: string | null): string | null {
   if (!id) return null;
@@ -195,15 +210,28 @@ async function describeHttpError(res: Response, name: string): Promise<string> {
       detail = body.slice(0, 200);
     }
   } catch { /* body unreadable */ }
+  return describeStatus(res.status, detail, provider);
+}
+
+/** OpenAI's Realtime errors carry a code where an HTTP answer has a status. */
+function describeRealtimeError({ code, message }: RealtimeSpeechError): string {
+  if (code === 'invalid_api_key') return describeStatus(401, message, 'OpenAI');
+  if (code === 'insufficient_quota' || code === 'rate_limit_exceeded') return describeStatus(429, message, 'OpenAI');
+  if (code === 'content_filter') return t('messages:tts.openaiReworded');
+  if (!code || code === 'timeout') return 'Could not reach OpenAI, or it stopped answering. Check the network connection.';
+  return `OpenAI returned an error (${code})${message ? `: ${message}` : '.'}`;
+}
+
+function describeStatus(status: number, detail: string, provider: string): string {
   // 403 is not always about the key: a local server refuses requests from an
   // origin it does not know with 403 too, and calling that a bad key sends
   // the writer looking in the wrong place.
-  if (res.status === 401 || (res.status === 403 && /key|token|auth|credential|permission/i.test(detail))) {
+  if (status === 401 || (status === 403 && /key|token|auth|credential|permission/i.test(detail))) {
     return `${provider} rejected the API key${detail ? `: ${detail}` : '.'} Check it in Settings → Table Read Voices.`;
   }
-  if (res.status === 403) return `${provider} refused the request${detail ? `: ${detail}` : ' (403).'}`;
-  if (res.status === 429) return `${provider} says the account is over its rate limit or quota${detail ? `: ${detail}` : '.'}`;
-  return `${provider} returned an error (${res.status})${detail ? `: ${detail}` : '.'}`;
+  if (status === 403) return `${provider} refused the request${detail ? `: ${detail}` : ' (403).'}`;
+  if (status === 429) return `${provider} says the account is over its rate limit or quota${detail ? `: ${detail}` : '.'}`;
+  return `${provider} returned an error (${status})${detail ? `: ${detail}` : '.'}`;
 }
 
 /**
@@ -345,10 +373,7 @@ export class AiEngine implements TtsEngine {
     const p = this.provider;
     let list: VoiceInfo[];
     if (p === 'openai') {
-      const older = this.cfg.openaiModel.startsWith('tts-1');
-      list = OPENAI_VOICES
-        .filter((v) => !(older && NEWER_OPENAI_VOICES.has(v.id)))
-        .map((v) => ({ id: `openai:${v.id}`, name: capitalise(v.id), lang: '', gender: v.gender, detail: v.detail }));
+      list = OPENAI_VOICES.map((v) => ({ id: `openai:${v.id}`, name: capitalise(v.id), lang: '', gender: v.gender, detail: v.detail }));
     } else if (p === 'elevenlabs') {
       list = await this.elevenLabsVoices();
     } else if (p === 'gemini') {
@@ -430,12 +455,12 @@ export class AiEngine implements TtsEngine {
     } catch (err) {
       console.info('[tableRead] speech server does not list voices; offering the standard names', err);
     }
-    return OPENAI_VOICES.map((v) => ({ id: `openai-compatible:${v.id}`, name: capitalise(v.id), lang: '', gender: v.gender }));
+    return SPEECH_SERVER_VOICES.map((v) => ({ id: `openai-compatible:${v.id}`, name: capitalise(v.id), lang: '', gender: v.gender }));
   }
 
-  /** Gemini, and OpenAI's models after tts-1, are told in words how to say the line. */
+  /** Gemini and OpenAI are told in words how to say the line. */
   private get takesInstructions(): boolean {
-    return this.provider === 'gemini' || (this.provider === 'openai' && !this.cfg.openaiModel.startsWith('tts-1'));
+    return this.provider === 'gemini' || this.provider === 'openai';
   }
 
   /** ElevenLabs v3 and v4 act on [tags] in the text; older models would read them out. */
@@ -449,15 +474,11 @@ export class AiEngine implements TtsEngine {
     return has && deliveryOf(direction)?.azureStyles.find((s) => has.includes(s));
   }
 
-  /**
-   * What playback has to do for the parenthetical: nothing when the voice
-   * already performed it, otherwise a change of speed and loudness. (Pitch is
-   * left alone: shifting finished audio makes a voice sound like another.)
-   */
-  private playbackAdjustment(voiceId: string, direction?: string): VoiceAdjustment {
-    const performed = this.takesInstructions || this.takesAudioTags
+  /** Whether the voice itself performs the parenthetical. */
+  private performs(voiceId: string, direction?: string): boolean {
+    return this.takesInstructions
+      || (this.takesAudioTags && !!deliveryOf(direction)?.tag)
       || (this.provider === 'azure' && !!this.azureStyleFor(bareVoice('azure', voiceId) ?? '', direction));
-    return performed ? NO_ADJUSTMENT : adjustmentFor(direction);
   }
 
   private cacheKey(text: string, voice: string, style?: string, direction?: string): string {
@@ -585,19 +606,17 @@ export class AiEngine implements TtsEngine {
       return { url, words };
     }
 
-    const base = p === 'openai' ? OPENAI_BASE : this.compatibleBase;
     const voice = bareVoice(p, voiceId);
     if (!voice) throw new Error(t('messages:tts.noVoice'));
-    const model = p === 'openai' ? this.cfg.openaiModel : this.cfg.compatibleModel;
+    if (p === 'openai') return this.openAiClip(text, voice, style, signal);
+
+    const model = this.cfg.compatibleModel;
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
     if (this.key) headers.Authorization = `Bearer ${this.key}`;
-    const send = () => request(`${base}/audio/speech`, {
+    const send = () => request(`${this.compatibleBase}/audio/speech`, {
       method: 'POST',
       headers,
-      body: JSON.stringify({
-        model, voice, input: text, response_format: 'mp3',
-        ...(this.takesInstructions && style ? { instructions: style } : {}),
-      }),
+      body: JSON.stringify({ model, voice, input: text, response_format: 'mp3' }),
       signal,
     }, this.providerName, this.fromApp);
     let res = await send();
@@ -605,7 +624,7 @@ export class AiEngine implements TtsEngine {
     // asks for the next line while this one plays — so it answers "busy, try
     // again in a few seconds" with 429 (VoiceStudio says exactly that). That is
     // not a quota; wait as asked and try again rather than fail the line.
-    for (let attempt = 0; p === 'openai-compatible' && res.status === 429 && attempt < COMPATIBLE_BUSY_RETRIES; attempt++) {
+    for (let attempt = 0; res.status === 429 && attempt < COMPATIBLE_BUSY_RETRIES; attempt++) {
       const after = Number(res.headers.get('Retry-After'));
       const ms = Number.isFinite(after) && after > 0 ? Math.min(after, 30) * 1000 : COMPATIBLE_BUSY_WAIT_MS;
       console.info(`[tableRead] the speech server is busy; trying the line again in ${ms / 1000}s`);
@@ -618,6 +637,26 @@ export class AiEngine implements TtsEngine {
     return { url: URL.createObjectURL(blob.type ? blob : new Blob([blob], { type: 'audio/mpeg' })) };
   }
 
+  /** A line from OpenAI, asked for once more when what came back was not the line. */
+  private async openAiClip(text: string, voice: string, style?: string, signal?: AbortSignal): Promise<Clip> {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      let speech;
+      try {
+        speech = await realtimeSpeech({ key: this.key, model: this.cfg.openaiModel, voice, text, style, signal });
+      } catch (err) {
+        if (!(err instanceof RealtimeSpeechError)) throw err;
+        console.error('[tableRead] OpenAI speech failed:', err.code, err.message);
+        throw new Error(describeRealtimeError(err));
+      }
+      if (speech.wav.byteLength <= EMPTY_WAV_BYTES) throw new Error(`${this.providerName} returned no audio.`);
+      if (saidTheLine(text, speech.transcript)) {
+        return { url: URL.createObjectURL(new Blob([speech.wav], { type: 'audio/wav' })) };
+      }
+      console.warn('[tableRead] OpenAI did not read the line as written');
+    }
+    throw new Error(t('messages:tts.openaiReworded'));
+  }
+
   prefetch(text: string, opts: { voiceId: string | null; style?: string; direction?: string }): void {
     const run = async () => {
       const voice = opts.voiceId ?? await this.defaultVoice();
@@ -626,13 +665,26 @@ export class AiEngine implements TtsEngine {
     run().catch((err) => console.info('[tableRead] prefetch failed; will retry when the line comes up:', err));
   }
 
+  async render(text: string, opts: { voiceId: string | null; style?: string; direction?: string; signal?: AbortSignal }): Promise<ArrayBuffer> {
+    const voice = opts.voiceId ?? await this.defaultVoice();
+    // Straight from the provider, not through the playback cache: an export
+    // walks the whole script and would only push out the lines a read needs.
+    const clip = await this.synthesise(text, voice, opts.style, opts.signal, opts.direction);
+    try {
+      return await (await fetch(clip.url)).arrayBuffer();
+    } finally {
+      URL.revokeObjectURL(clip.url);
+    }
+  }
+
   async speak(text: string, opts: SpeakOptions): Promise<void> {
     if (opts.signal.aborted) return;
     const voice = opts.voiceId ?? await this.defaultVoice();
     const clip = await this.fetchClip(text, voice, opts.style, undefined, opts.direction);
     if (opts.signal.aborted) return;
 
-    const adjust = this.playbackAdjustment(voice, opts.direction);
+    // Pitch is left alone: shifting finished audio makes a voice sound like another.
+    const adjust = opts.adjust && !this.performs(voice, opts.direction) ? opts.adjust : NO_ADJUSTMENT;
     const rate = Math.min(4, Math.max(0.25, opts.rate * adjust.rate));
 
     if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {

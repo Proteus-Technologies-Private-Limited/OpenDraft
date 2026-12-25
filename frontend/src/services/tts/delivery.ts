@@ -9,8 +9,10 @@
  *
  * Most parentheticals are not deliveries: "(to John)", "(into phone)",
  * "(seeing the angry crowd)". A clause counts only when it opens with the
- * delivery, so those leave the line as it was. Words that also describe things
- * ("quick beat", "slow clap") have to end the clause as well.
+ * delivery, so those leave the line as it was. What
+ * follows it must carry on from it ("angry at her", "laughing hysterically"):
+ * in "(quick beat)", "(bright light)" and "(screaming child offstage)" the
+ * word describes something else.
  */
 
 export interface VoiceAdjustment {
@@ -27,7 +29,7 @@ export interface Delivery {
   adjust: VoiceAdjustment;
   /** Azure speaking styles that suit it, best first. */
   azureStyles: readonly string[];
-  /** ElevenLabs v3/v4 audio tag, without the brackets. */
+  /** ElevenLabs v3/v4 audio tag, without the brackets (https://elevenlabs.io/blog/elevenlabs-audio-tags-list; plain words work too). */
   tag: string;
 }
 
@@ -38,25 +40,29 @@ interface DeliveryRule extends Delivery {
   words: RegExp;
 }
 
+// i18n-ignore-start: words writers type in parentheticals, matched rather than shown.
+/** What may follow a delivery and still belong to it: an adverb, or a word that leads on to whom or how. */
+const CARRIES_ON = '(?:\\p{L}+(?:ly|mente|ment)|to|at|into|in|with|through|about|over|under|as|but|because|for|by|now|again|still|too|enough|hard|out'
+  + '|a|al|con|en|para|por|hacia|como|au|aux|avec|dans|pour|sur|com|em|ao|no|na)';
+
 const rule = (
   id: string, [rate, pitch, volume]: [number, number, number], azureStyles: string[], tag: string, words: string,
-): DeliveryRule => ({ id, adjust: { rate, pitch, volume }, azureStyles, tag, words: new RegExp(`^(?:${words})(?![\\p{L}\\p{N}])`, 'u') });
+): DeliveryRule => ({ id, adjust: { rate, pitch, volume }, azureStyles, tag, words: new RegExp(`^(?:${words})(?:$| ${CARRIES_ON}(?![\\p{L}\\p{N}]))`, 'u') });
 
-// i18n-ignore-start: words writers type in parentheticals, matched rather than shown.
 const RULES: readonly DeliveryRule[] = [
   rule('whisper', [0.9, 0.95, 0.45], ['whispering'], 'whispers',
     'whisper(?:s|ed|ing)?|sotto(?: voce)?|(?:under|below) (?:his|her|their|my|your) breath'
     + '|susurr(?:a|ando|o)|en voz baja|chuchot(?:e|ant)|a voix basse|em voz baixa|sussurr(?:a|ando)|cochich(?:a|ando)'),
   rule('quiet', [0.93, 0.97, 0.65], ['gentle', 'calm'], 'quietly',
-    'quiet(?:ly)?|softly|hushed|(?:soft|low)(?: voice| tone)?$|murmur(?:s|ed|ing)?|mumbl(?:es|ed|ing)|mutter(?:s|ed|ing)?|gentl[ey]|tender(?:ly)?'
+    'quiet(?:ly)?|softly|hushed|(?:soft|low)(?: voice| tone)?|murmur(?:s|ed|ing)?|mumbl(?:es|ed|ing)|mutter(?:s|ed|ing)?|gentl[ey]|tender(?:ly)?'
     + '|to (?:himself|herself|themselves|themself|self|myself)|(?:barely|hardly) audible'
     + '|suave(?:mente)?|murmur(?:a|ando|e|ant)|para si(?: mism[oa]| mesm[oa])?|doucement|pour (?:lui|elle)-meme|baixinho'),
   rule('shout', [1.08, 1.15, 1], ['shouting', 'angry'], 'shouts',
     'shout(?:s|ed|ing)?|yell(?:s|ed|ing)?|scream(?:s|ed|ing)?|holler(?:s|ed|ing)?|bellow(?:s|ed|ing)?|roar(?:s|ed|ing)?'
-    + '|calling out|louder|loudly|loud(?: voice)?$|at the top of (?:his|her|their) (?:lungs|voice)'
+    + '|calling out|louder|loudly|loud(?: voice)?|at the top of (?:his|her|their) (?:lungs|voice)'
     + '|grit(?:a|ando)|a gritos|cri(?:e|ant)|hurl(?:e|ant)|aos gritos|berrando'),
   rule('angry', [1.07, 0.95, 1], ['angry', 'unfriendly', 'disgruntled'], 'angry',
-    'ang(?:er|ry|rily|ered)|furious(?:ly)?|mad$|enraged|livid|irate|seething|fuming|snap(?:s|ped|ping)$|irritated|annoyed|bitter(?:ly)?'
+    'ang(?:er|ry|rily|ered)|furious(?:ly)?|mad|enraged|livid|irate|seething|fuming|snap(?:s|ped|ping)|irritated|annoyed|bitter(?:ly)?'
     + '|enfadad[oa]|enojad[oa]|furios[oa]|en colere|fach[ee]e?|furieu(?:x|se)|zangad[oa]|com raiva|irritad[oa]'),
   rule('cry', [0.87, 1.05, 0.85], ['sad', 'depressed'], 'crying',
     'voice (?:breaking|cracking)|cry(?:ing)?|cries|sob(?:s|bed|bing)|weep(?:s|ing|y)?|tearful(?:ly)?|(?:in|through|near|close to) tears|tearing up|chok(?:ed|ing) up'
@@ -75,17 +81,17 @@ const RULES: readonly DeliveryRule[] = [
     'afraid|scared|frightened|terrified|fearful(?:ly)?|nervous(?:ly)?|anxious(?:ly)?|panick(?:ed|ing|y)|trembling|stammer(?:s|ing)|stutter(?:s|ing)'
     + '|asustad[oa]|aterrad[oa]|nervios[oa]|con miedo|effraye[e]?|apeure[e]?|nerveu(?:x|se)|assustad[oa]|nervos[oa]|com medo'),
   rule('sarcastic', [0.93, 0.96, 1], [], 'sarcastic',
-    'sarcastic(?:ally)?|sarcasm|dry$|dryly|drily|deadpan|wry(?:ly)?|ironic(?:ally)?|mocking(?:ly)?|sardonic(?:ally)?'
+    'sarcastic(?:ally)?|sarcasm|dry|dryly|drily|deadpan|wry(?:ly)?|ironic(?:ally)?|mocking(?:ly)?|sardonic(?:ally)?'
     + '|sarcastic[oa]|con sarcasmo|ironic[oa]|sarcastique|ironique|com sarcasmo'),
   rule('calm', [0.93, 0.98, 0.95], ['calm', 'gentle'], 'calm',
-    'calm(?:ly|er)?|soothing(?:ly)?|reassuring(?:ly)?|patiently|patient$|evenly|even$|calmad[oa]|con calma|calmement|calme|calm[oa]|com calma'),
+    'calm(?:ly|er)?|soothing(?:ly)?|reassuring(?:ly)?|patiently|patient|evenly|even|calmad[oa]|con calma|calmement|calme|calm[oa]|com calma'),
   rule('tired', [0.85, 0.94, 0.85], ['depressed'], 'tired',
-    'tired(?:ly)?|exhausted|wear(?:y|ily)|sleep(?:y|ily)|groggy|groggily|drunk(?:enly)?|slurring|weakly|weak$|cansad[oa]|fatigue[e]?|epuise[e]?'),
+    'tired(?:ly)?|exhausted|wear(?:y|ily)|sleep(?:y|ily)|groggy|groggily|drunk(?:enly)?|slurring|weakly|weak|cansad[oa]|fatigue[e]?|epuise[e]?'),
   rule('fast', [1.25, 1.03, 1], [], 'rushed',
-    'faster|quicker|quickly|(?:fast|quick)$|rapid(?:ly)?|hurried(?:ly)?|rushed|rushing|urgent(?:ly)?|frantic(?:ally)?|breathless(?:ly)?'
+    'faster|quicker|quickly|(?:fast|quick)|rapid(?:ly)?|hurried(?:ly)?|rushed|rushing|urgent(?:ly)?|frantic(?:ally)?|breathless(?:ly)?'
     + '|rapido|deprisa|de prisa|vite|rapidement|rapidamente|depressa|urgente'),
   rule('slow', [0.78, 0.98, 1], [], 'slowly',
-    'slower|slowly|(?:slow|deliberate|measured)$|deliberately|haltingly|hesitant(?:ly)?|hesitating|lento|lentamente|despacio|lentement|devagar'),
+    'slower|slowly|(?:slow|deliberate|measured)|deliberately|haltingly|hesitant(?:ly)?|hesitating|lento|lentamente|despacio|lentement|devagar'),
 ];
 
 /** Words that come before a delivery without changing which one it is. */

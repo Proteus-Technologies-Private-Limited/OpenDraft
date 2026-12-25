@@ -8,7 +8,8 @@ import { useEditorDoc } from '../hooks/useEditorTransactions';
 import { useEditorStore } from '../stores/editorStore';
 import { useFormattingTemplateStore } from '../stores/formattingTemplateStore';
 import { useLocationStore } from '../stores/locationStore';
-import { accessibilityChecksOn, accessibilityHealthOptions, setAccessibilityChecksOn } from '../utils/accessibilityInput';
+import { accessibilityHealthOptions, accessibilitySwitch } from '../utils/accessibilityInput';
+import { similarNamesHealthOptions, similarNamesSwitch } from '../utils/similarNamesInput';
 import { analyzeScriptHealth, healthOptionsForFormat, scriptLengthFor, type HealthFinding } from '../utils/scriptHealth';
 import { healthFindingMessage, reportToCsv, scriptHealthReport } from '../utils/scriptReports';
 import { sanitizeExportFilename } from '../utils/exportFilename';
@@ -35,12 +36,14 @@ export default function ScriptHealthDialog({ editor, onClose }: { editor: Editor
   const characters = useEditorStore((state) => state.characterProfiles);
   const profile = useEditorStore((state) => state.scriptProfile);
   const locations = useLocationStore((state) => state.locations);
-  const [accessibilityOn, setAccessibilityOn] = useState(accessibilityChecksOn);
+  const [accessibilityOn, setAccessibilityOn] = useState(accessibilitySwitch.isOn);
+  const [similarNamesOn, setSimilarNamesOn] = useState(similarNamesSwitch.isOn);
   const options = useMemo(() => ({
     ...healthOptionsForFormat(template.rules, sceneNumbersVisible, notes, scriptLengthFor(template, pageCount)),
     ...(doc ? accessibilityHealthOptions(doc, accessibilityOn) : {}),
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- the project data is read through accessibilityHealthOptions; these name it as a dependency
-  }), [template, sceneNumbersVisible, notes, pageCount, doc, accessibilityOn, beats, boards, characters, profile, locations]);
+    ...similarNamesHealthOptions(similarNamesOn),
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- the project data is read through accessibilityHealthOptions and similarNamesHealthOptions; these name it as a dependency
+  }), [template, sceneNumbersVisible, notes, pageCount, doc, accessibilityOn, similarNamesOn, beats, boards, characters, profile, locations]);
   const { findings, error } = useMemo(() => {
     try {
       return { findings: doc ? analyzeScriptHealth(doc, options) : [], error: null };
@@ -119,8 +122,13 @@ export default function ScriptHealthDialog({ editor, onClose }: { editor: Editor
       <p>{t('scriptHealth.excerpts')}</p>
       <label className="script-health-switch">
         <input type="checkbox" checked={accessibilityOn}
-          onChange={(event) => { setAccessibilityChecksOn(event.target.checked); setAccessibilityOn(event.target.checked); }} />
+          onChange={(event) => { accessibilitySwitch.set(event.target.checked); setAccessibilityOn(event.target.checked); }} />
         {t('scriptHealth.accessibilityChecks')}
+      </label>
+      <label className="script-health-switch">
+        <input type="checkbox" checked={similarNamesOn}
+          onChange={(event) => { similarNamesSwitch.set(event.target.checked); setSimilarNamesOn(event.target.checked); }} />
+        {t('scriptHealth.similarNamesCheck')}
       </label>
       {visibleFeedback && <p role={visibleFeedback.error ? 'alert' : 'status'}>{visibleFeedback.text}</p>}
       <ol className="script-health-findings">

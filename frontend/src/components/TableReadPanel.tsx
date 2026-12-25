@@ -53,7 +53,7 @@ function readToggles(t: TFunction<'tools'>): { key: keyof TableReadOptions; labe
     { key: 'readSceneHeadings', label: t('tableRead.toggles.sceneHeadings') },
     { key: 'readAction', label: t('tableRead.toggles.action') },
     { key: 'readParentheticals', label: t('tableRead.toggles.parentheticals') },
-    { key: 'followDirections', label: t('tableRead.toggles.followDirections') },
+    { key: 'adjustForDirections', label: t('tableRead.toggles.adjustForDirections') },
     { key: 'readTransitions', label: t('tableRead.toggles.transitions') },
     { key: 'announceCharacters', label: t('tableRead.toggles.characterNames') },
   ];

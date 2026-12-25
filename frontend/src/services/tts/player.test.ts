@@ -16,7 +16,7 @@ const fixture = vi.hoisted(() => ({
   invoke: vi.fn(),
   lineIndexAt: vi.fn((_lines: unknown, _pos: number) => 0),
   engineGate: null as Promise<void> | null,
-  options: { rate: 1, followScript: false, followDirections: true },
+  options: { rate: 1, followScript: false, adjustForDirections: false },
   lines: [
     { index: 0, kind: 'action', speaker: null, from: 1, to: 12, spoken: 'First line', text: 'First line' },
     { index: 1, kind: 'dialogue', speaker: 'SARAH', from: 14, to: 30, spoken: 'Second line', text: 'Second line' },
@@ -96,8 +96,8 @@ describe('Table Read native queue integration', () => {
     expect(fixture.invoke.mock.calls.filter(([, args]) => args.request.action === 'start')).toHaveLength(1);
   });
 
-  it.each([true, false])('follows a parenthetical only while that is on (%s)', async (on) => {
-    fixture.options.followDirections = on;
+  it.each([true, false])('changes a line for its parenthetical only once that is turned on (%s)', async (on) => {
+    fixture.options.adjustForDirections = on;
     fixture.lines[1].direction = 'shouting';
     try {
       player.play(editor, 0);
@@ -107,7 +107,7 @@ describe('Table Read native queue integration', () => {
       expect(speech.pitch > 1).toBe(on);
       expect(speech.rate > 1).toBe(on);
     } finally {
-      fixture.options.followDirections = true;
+      fixture.options.adjustForDirections = false;
       delete fixture.lines[1].direction;
     }
   });

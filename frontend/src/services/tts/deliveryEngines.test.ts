@@ -4,16 +4,20 @@ const invoke = vi.fn();
 vi.mock('@tauri-apps/api/core', () => ({ invoke: (...args: unknown[]) => invoke(...args) }));
 vi.mock('./kokoroClient', () => ({ kokoroGenerate: vi.fn(async () => new ArrayBuffer(4)), kokoroVoices: vi.fn() }));
 
+const realtime = vi.hoisted(() => vi.fn());
+vi.mock('./openaiRealtime', async (original) => ({ ...await original<object>(), realtimeSpeech: realtime }));
+
 import { AiEngine } from './aiEngine';
+import { adjustmentFor } from './delivery';
 import { NativeEngine } from './nativeEngine';
 import { WebSpeechEngine } from './webSpeechEngine';
 
 const config = {
   apiKeys: { gemini: 'k', openai: 'k', elevenlabs: 'k', azure: 'k' },
-  openaiModel: 'gpt-4o-mini-tts', elevenlabsModel: 'eleven_v3', geminiModel: 'g', azureRegion: 'eastus',
+  openaiModel: 'gpt-realtime-2.1-mini', elevenlabsModel: 'eleven_v3', geminiModel: 'g', azureRegion: 'eastus',
   compatibleBaseUrl: 'http://127.0.0.1:1/v1', compatibleModel: 'm', compatibleVoices: '',
 };
-type Provider = 'kokoro' | 'openai' | 'elevenlabs' | 'azure';
+type Provider = 'kokoro' | 'openai' | 'elevenlabs' | 'azure' | 'openai-compatible';
 
 /** An audio element that finishes as soon as it is played. */
 class FakeAudio {
@@ -47,10 +51,12 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-async function say(provider: Provider, voice: string, direction?: string, over: Partial<typeof config> = {}) {
+/** Says one line; `adjusting` is the writer's option for voices that cannot act. */
+async function say(provider: Provider, voice: string, direction?: string, over: Partial<typeof config> = {}, adjusting = true) {
   const engine = new AiEngine({ ...config, ...over, aiProvider: provider });
   await engine.speak('Go away.', {
-    voiceId: `${provider}:${voice}`, rate: 1, pitch: 1, direction, style: direction, signal: new AbortController().signal,
+    voiceId: `${provider}:${voice}`, rate: 1, pitch: 1, direction, style: direction,
+    adjust: adjusting ? adjustmentFor(direction) : undefined, signal: new AbortController().signal,
   });
   return bodies.at(-1);
 }
@@ -75,10 +81,29 @@ describe('AI voices act on a parenthetical', () => {
     expect(audio.volume).toBeLessThan(0.6);
   });
 
-  it('OpenAI: as instructions, except for the models that take none', async () => {
-    expect(JSON.parse((await say('openai', 'alloy', 'to John, coldly'))!).instructions).toBe('to John, coldly');
-    expect(JSON.parse((await say('openai', 'alloy', 'angry', { openaiModel: 'tts-1-hd' }))!)).not.toHaveProperty('instructions');
+  it('OpenAI: in words, with playback left alone', async () => {
+    realtime.mockResolvedValue({ wav: new ArrayBuffer(100), transcript: 'Go away.' });
+    await say('openai', 'marin', 'angry');
+    expect(realtime).toHaveBeenCalledWith(expect.objectContaining({ text: 'Go away.', style: 'angry' }));
+    expect(audio).toMatchObject({ volume: 1, playbackRate: 1 });
+  });
+
+  it('a speech server is asked for the plain line', async () => {
+    expect(JSON.parse((await say('openai-compatible', 'alloy', 'angry'))!)).toEqual({ model: 'm', voice: 'alloy', input: 'Go away.', response_format: 'mp3' });
     expect(audio.playbackRate).toBeGreaterThan(1);
+  });
+
+  it('voices that cannot act read the line as ever unless the writer asked for more', async () => {
+    for (const [provider, voice] of [['kokoro', 'af'], ['azure', 'Plain'], ['openai-compatible', 'alloy']] as const) {
+      await say(provider, voice, 'whispering', {}, false);
+      expect(audio).toMatchObject({ volume: 1, playbackRate: 1 });
+    }
+  });
+
+  it('a recording is told about the parenthetical too', async () => {
+    const engine = new AiEngine({ ...config, aiProvider: 'elevenlabs' });
+    await engine.render('Go away.', { voiceId: 'elevenlabs:x', direction: 'whispering' });
+    expect(JSON.parse(bodies[0]).text).toBe('[whispers] Go away.');
   });
 
   it('Kokoro: by speed and loudness, and only for that line', async () => {
@@ -131,7 +156,7 @@ describe('system voices act on a parenthetical', () => {
       if (cmd === 'tts_native_speak') id = args!.id;
       return cmd === 'tts_native_poll' ? [{ id, kind: 'done' }] : undefined;
     });
-    await new NativeEngine().speak('Stop!', { ...opts, direction: 'shouting' });
+    await new NativeEngine().speak('Stop!', { ...opts, adjust: adjustmentFor('shouting') });
     const sent = invoke.mock.calls.find(([cmd]) => cmd === 'tts_native_speak')![1];
     expect(sent.pitch).toBeGreaterThan(1);
     expect(sent.rate).toBeGreaterThan(1);
@@ -147,7 +172,7 @@ describe('system voices act on a parenthetical', () => {
     };
     vi.stubGlobal('window', { speechSynthesis, SpeechSynthesisUtterance: Utterance });
     const engine = new WebSpeechEngine();
-    await engine.speak('Hush.', { ...opts, direction: 'whispering' });
+    await engine.speak('Hush.', { ...opts, adjust: adjustmentFor('whispering') });
     await engine.speak('Hush.', opts);
     expect(said[0].volume).toBeLessThan(0.6);
     expect(said[1]).toMatchObject({ volume: 1, rate: 1 });

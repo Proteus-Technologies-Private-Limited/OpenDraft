@@ -17,7 +17,7 @@
  */
 import type { SpeakOptions, TtsEngine, VoiceInfo } from './types';
 import { estimateDurationMs, WordClock } from './wordClock';
-import { adjustmentFor } from './delivery';
+import { NO_ADJUSTMENT } from './delivery';
 import { isNoveltyVoice, voiceGender } from './voiceTraits';
 
 const VOICE_WAIT_MS = 2500;
@@ -140,7 +140,7 @@ export class WebSpeechEngine implements TtsEngine {
     const synth = window.speechSynthesis;
     const voice = voiceForLanguage(this.voices, this.findVoice(opts.voiceId) ?? null, opts.lang);
     const chunks = chunkText(text);
-    const adjust = adjustmentFor(opts.direction);
+    const adjust = opts.adjust ?? NO_ADJUSTMENT;
     let started = false;
 
     for (const chunk of chunks) {
