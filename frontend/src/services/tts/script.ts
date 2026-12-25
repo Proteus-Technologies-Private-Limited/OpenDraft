@@ -301,6 +301,22 @@ function announcedName(cue: string): string {
   return characterKey(cue).replace(/[A-Z][A-Z'’]+/g, (w) => titleCase(w));
 }
 
+/**
+ * The text of each scene heading, by the scene number `buildReadLines` gives
+ * its lines: the same walk, so headings Table Read skips (inside an AV block,
+ * the title page, notes …) are never counted.
+ */
+export function sceneHeadingTitles(doc: PMNode): string[] {
+  const titles: string[] = [];
+  doc.descendants((node) => {
+    if (SKIPPED.has(node.type.name)) return false;
+    if (!node.isTextblock) return true;
+    if (node.type.name === 'sceneHeading') titles.push(singleLine(node.textContent));
+    return false;
+  });
+  return titles;
+}
+
 export function buildReadLines(doc: PMNode, opts: BuildOptions): ReadLine[] {
   const lines: ReadLine[] = [];
   let speaker: string | null = null;

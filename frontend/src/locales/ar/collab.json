@@ -465,6 +465,8 @@
     "generalPlaceholder": "اكتب ملاحظتك...",
     "generalPrintTitle": "لا يمكن طباعة الملاحظة العامة إلا في نهاية السيناريو",
     "deleteGeneralConfirm": "حذف هذه الملاحظة العامة؟",
+    "readerBadge": "قارئ",
+    "readerBadgeTitle": "من نسخة قراءة. الاسم هو ما كتبه القارئ بنفسه.",
     "setupBadge": "تمهيد",
     "unpaidSetupBadge": "تمهيد · بلا ثمرة",
     "payoffBadge": "ثمرة",

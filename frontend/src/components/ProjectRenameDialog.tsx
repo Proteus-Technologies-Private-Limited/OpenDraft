@@ -39,6 +39,8 @@ interface Props {
     list: () => Promise<LocationEntry[]>;
     update: (id: string, patch: Partial<LocationEntry>) => Promise<unknown>;
   };
+  /** Rename the character in the Story Bible entries the project's scripts share. */
+  renameInBible: (from: string, to: string) => Promise<void>;
   /** Scripts whose text is a live session's, and so not renamed here. */
   isLive: (script: ScriptMeta) => boolean;
   /** Whether a script is open in an editor, here or in another window. */
@@ -59,8 +61,8 @@ interface Loaded {
 
 const keyOf = (scriptId: string, change: RenameChange) => `${scriptId}|${change.id}`;
 
-const ProjectRenameDialog: React.FC<Props> = ({ scripts: opened, readScript, saveScript, locations, isLive, isOpen, checkin, onRenamed, onClose }) => {
-  const { t } = useTranslation(['projects', 'tools', 'common']);
+const ProjectRenameDialog: React.FC<Props> = ({ scripts: opened, readScript, saveScript, locations, renameInBible, isLive, isOpen, checkin, onRenamed, onClose }) => {
+  const { t } = useTranslation(['projects', 'tools', 'story', 'common']);
   // The scripts as they were when the dialog opened: a refresh of the project
   // list must not read them again and lose the writer's ticks.
   const [scripts] = useState(opened);
@@ -241,6 +243,17 @@ const ProjectRenameDialog: React.FC<Props> = ({ scripts: opened, readScript, sav
         } catch (err) {
           console.error('[rename] could not update the Location Database', err);
           showToast(t('projectRename.locationsFailed', { message: err instanceof Error ? err.message : String(err) }), 'error');
+        }
+      }
+      // The shared entries follow once no script is left with the old name.
+      const everywhere = !live.length && !unread.length && !moved.length && !open.length && !failed.length
+        && plan.every((p) => p.changing && !p.keepsDetails);
+      if (kind === 'character' && renamed.length && everywhere) {
+        try {
+          await renameInBible(from, target);
+        } catch (err) {
+          console.error('[rename] could not update the shared Story Bible', err);
+          showToast(t('story:storyBible.series.saveFailed'), 'error');
         }
       }
       if (renamed.length) {

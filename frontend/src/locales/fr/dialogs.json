@@ -132,7 +132,12 @@
     "saveExpiry": "Enregistrer",
     "expiryFailed": "Impossible de modifier l’expiration.",
     "creditLabel": "Afficher le lien « Écrit avec OpenDraft » sur la page de lecture",
-    "creditFailed": "Impossible de mettre à jour la mention sur la page de lecture."
+    "creditFailed": "Impossible de mettre à jour la mention sur la page de lecture.",
+    "addToNotes": "Ajouter aux notes du scénario",
+    "addAllToNotes": "Tout ajouter aux notes du scénario",
+    "inNotes": "dans les notes du scénario",
+    "noteTitle": "Retour de lecture",
+    "onWholeScript": "Sur tout le scénario"
   },
   "readerPage": {
     "untitled": "Scénario sans titre",
@@ -156,7 +161,10 @@
     "expired": "Ce lien a expiré. Demandez-en un nouveau à son auteur.",
     "refused": "Cette copie de lecture ne peut pas être ouverte ici.",
     "changed": "L’auteur a enregistré une nouvelle version pendant votre lecture, et ce paragraphe a changé. Voici la dernière version : retrouvez la ligne pour envoyer votre note.",
-    "writtenIn": "Écrit avec <brand>OpenDraft</brand>"
+    "writtenIn": "Écrit avec <brand>OpenDraft</brand>",
+    "hintSelect": "Vous pouvez aussi sélectionner seulement les mots concernés, ou laisser une note sur tout le scénario à la fin.",
+    "wholeScript": "Laisser une note sur tout le scénario",
+    "wholeScriptPlaceholder": "Ce que vous pensez du scénario…"
   },
   "pitch": {
     "title": "Dossier de présentation",
@@ -331,6 +339,38 @@
       "letterOption": "Lettre de présentation (texte, à coller dans un e-mail)",
       "letter": "Lettre de présentation",
       "resume": "CV théâtral (PDF)"
+    },
+    "novel": {
+      "intro": "Ce que demande en général un agent littéraire : une lettre de présentation, un synopsis et le début du manuscrit, réunis dans un fichier ZIP. Chaque agent a ses exigences : vérifiez ses consignes.",
+      "about": "À propos du livre",
+      "manuscript": "Le manuscrit",
+      "howMuch": "Quelle part du manuscrit",
+      "howMany": "Combien",
+      "amount": {
+        "chapters": "Premiers chapitres",
+        "pages": "Premières pages",
+        "whole": "Manuscrit complet"
+      },
+      "allOfIt": "Tout le manuscrit",
+      "synopsisHint": "Toute l’histoire en une page environ, fin comprise",
+      "synopsisLong": "La plupart des agents demandent une page, environ 500 mots.",
+      "synopsisEmpty": "Ajoutez un synopsis pour l’inclure.",
+      "fileType": "Type de fichier",
+      "asText": "Texte, à coller dans un e-mail ou un formulaire",
+      "letterLong": "Une lettre de présentation devrait tenir sur une page, soit 450 mots au plus environ.",
+      "letterTip": "Avant l’envoi, développez le pitch en un ou deux paragraphes sur l’histoire et ajoutez une ligne expliquant pourquoi vous avez choisi cet agent.",
+      "letterText": {
+        "intro": "Je cherche une représentation pour mon roman, {{title}}.",
+        "introGenre": "Je cherche une représentation pour {{title}}, un roman. Genre : {{genre}}.",
+        "words": "Il est terminé et compte environ {{words}} mots.",
+        "synopsisIncluded": "Un synopsis est joint.",
+        "included": {
+          "chapters": "Les premiers chapitres sont joints.",
+          "pages": "Les premières pages sont jointes.",
+          "whole": "Le manuscrit est joint."
+        },
+        "ask": "Puis-je vous envoyer le manuscrit complet ?"
+      }
     }
   },
   "pdfNotes": {

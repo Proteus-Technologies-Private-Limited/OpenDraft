@@ -13,18 +13,27 @@ import { reportsFor } from '../utils/scriptReports';
 import { useFormattingTemplateStore } from '../stores/formattingTemplateStore';
 import { analyzeScriptHealth, healthOptionsForFormat, scriptLengthFor } from '../utils/scriptHealth';
 import { accessibilityHealthOptions } from '../utils/accessibilityInput';
+import { similarNamesHealthOptions } from '../utils/similarNamesInput';
 import { docJSON } from '../hooks/useEditorTransactions';
+import { useOpenScripts, useOwnProject, useSeriesBible } from '../hooks/useSeriesBible';
+import { usePluginDataStore } from '../stores/pluginDataStore';
+import { STORY_BIBLE_KEY, readStoryBible } from '../utils/storyBible';
 import { activeTimingOptions } from '../utils/scriptTiming';
 import ReportBrowser, { type ReportChoice } from './ReportBrowser';
 
 interface Props {
   editor: Editor | null;
+  isCollabGuest?: boolean;
   onClose: () => void;
 }
 
-const ReportsDialog: React.FC<Props> = ({ editor, onClose }) => {
+const ReportsDialog: React.FC<Props> = ({ editor, isCollabGuest = false, onClose }) => {
   const { t } = useTranslation(['tools', 'common']);
   const documentTitle = useEditorStore((s) => s.documentTitle);
+
+  const bible = useSeriesBible(useOwnProject(isCollabGuest));
+  const openDoc = editor ? docJSON(editor.state.doc) : null;
+  const scripts = useOpenScripts(openDoc, bible?.projectId ?? null);
 
   const choices = useMemo<ReportChoice[]>(() => {
     const editorDoc = editor?.state.doc;
@@ -48,10 +57,16 @@ const ReportsDialog: React.FC<Props> = ({ editor, onClose }) => {
           notes: s.notes,
           generalNotes: s.generalNotes,
           healthFindings: healthOptions && editorDoc
-            ? analyzeScriptHealth(editorDoc, { ...healthOptions, ...accessibilityHealthOptions(editorDoc) }) : undefined,
+            ? analyzeScriptHealth(editorDoc, { ...healthOptions, ...accessibilityHealthOptions(editorDoc), ...similarNamesHealthOptions() }) : undefined,
           healthDialogueChecks: healthOptions?.dialogueChecks,
           shootingSchedule: s.shootingSchedule,
+          productionContacts: s.productionContacts,
+          budget: s.budget,
           sceneFieldSetup: s.sceneFieldSetup,
+          knowledge: [
+            { entries: bible?.entries ?? [], scripts: scripts.series },
+            { entries: readStoryBible(usePluginDataStore.getState().data[STORY_BIBLE_KEY]), scripts: scripts.own },
+          ],
         });
       },
     }));
@@ -63,7 +78,7 @@ const ReportsDialog: React.FC<Props> = ({ editor, onClose }) => {
       build: () => r.build({ editor, doc: editorDoc?.toJSON() ?? { type: 'doc', content: [] }, title: useEditorStore.getState().documentTitle }),
     }));
     return [...builtIn, ...fromPlugins];
-  }, [editor]);
+  }, [editor, bible, scripts]);
 
   return (
     <ReportBrowser

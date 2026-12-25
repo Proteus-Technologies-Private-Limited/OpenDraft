@@ -128,7 +128,12 @@
     "saveExpiry": "Save",
     "expiryFailed": "Could not change the expiry.",
     "creditLabel": "Show \"Written in OpenDraft\" link on the reader page",
-    "creditFailed": "Could not update the reader page credit."
+    "creditFailed": "Could not update the reader page credit.",
+    "addToNotes": "Add to Script Notes",
+    "addAllToNotes": "Add All to Script Notes",
+    "inNotes": "in Script Notes",
+    "noteTitle": "Reader feedback",
+    "onWholeScript": "On the whole script"
   },
   "readerPage": {
     "untitled": "Untitled script",
@@ -152,7 +157,10 @@
     "expired": "This link has expired. Ask the writer for a new one.",
     "refused": "This reader copy cannot be opened here.",
     "changed": "The writer saved a new version while you were reading, and that paragraph changed. Here is the latest version: find the line again to send your note.",
-    "writtenIn": "Written in <brand>OpenDraft</brand>"
+    "writtenIn": "Written in <brand>OpenDraft</brand>",
+    "hintSelect": "You can also select just the words you mean, or leave a note on the whole script at the end.",
+    "wholeScript": "Leave a note on the whole script",
+    "wholeScriptPlaceholder": "What you think of the script…"
   },
   "pitch": {
     "title": "Pitch Document",
@@ -326,6 +334,38 @@
       "letterOption": "Cover letter (text, to paste into an email)",
       "letter": "Cover letter",
       "resume": "Production resume (PDF)"
+    },
+    "novel": {
+      "intro": "What a literary agent usually asks for: a query letter, a synopsis and the opening of the manuscript, saved together in one ZIP file. Agents differ, so check each one’s guidelines.",
+      "about": "About the book",
+      "manuscript": "The manuscript",
+      "howMuch": "How much of the manuscript",
+      "howMany": "How many",
+      "amount": {
+        "chapters": "First chapters",
+        "pages": "First pages",
+        "whole": "Whole manuscript"
+      },
+      "allOfIt": "All of the manuscript",
+      "synopsisHint": "The whole story in about a page, the ending included",
+      "synopsisLong": "Most agents ask for one page, about 500 words.",
+      "synopsisEmpty": "Add a synopsis to include it.",
+      "fileType": "File type",
+      "asText": "Text, to paste into an email or a form",
+      "letterLong": "A query letter should fit on one page, about 450 words at most.",
+      "letterTip": "Before you send it, expand the logline into a paragraph or two about the story, and add a line on why you chose this agent.",
+      "letterText": {
+        "intro": "I’m looking for representation for my novel, {{title}}.",
+        "introGenre": "I’m looking for representation for my novel, {{title}} ({{genre}}).",
+        "words": "It is complete at about {{words}} words.",
+        "synopsisIncluded": "A synopsis is included.",
+        "included": {
+          "chapters": "The opening chapters are included.",
+          "pages": "The opening pages are included.",
+          "whole": "The manuscript is included."
+        },
+        "ask": "May I send you the full manuscript?"
+      }
     }
   },
   "pdfNotes": {

@@ -636,6 +636,7 @@
       "description": "Description",
       "gender": "Gender",
       "age": "Age",
+      "birthDate": "Date of birth",
       "role": "Role",
       "backstory": "Backstory",
       "arc": "Character Arc",
@@ -759,6 +760,7 @@
     "removeTraitTitle": "Remove field",
     "removeTraitConfirm": "Remove the {{field}} field, and what it says, from every character?",
     "pronunciationHint": "Table Read says the name this way wherever it appears.",
+    "birthDateHint": "A year is enough. Scenes with a date then show how old they are.",
     "interview": {
       "help": "Add a set of questions, then answer them as the character would.",
       "add": "Add questions:",
@@ -832,6 +834,12 @@
     "storyDayPlaceholder": "e.g. DAY 1, NIGHT 1",
     "storyDaySame": "Same as before: {{day}}",
     "storyDayNext": "Next: {{day}}",
+    "storyDate": "Date in the story",
+    "storyDatePlaceholder": "e.g. 1994 or 1994-06-12",
+    "storyDateHint": "For the characters’ ages. Later scenes use it too, until one has a date of its own.",
+    "storyDateHeading": "{{date}}, from the scene heading",
+    "storyDateScene": "{{date}}, as in scene {{scene}}",
+    "storyDateInvalid": "Write the date as a year, a year and month, or a full date, e.g. 1994, 1994-06 or 1994-06-12",
     "location": "Location",
     "noLocation": "The scene heading names no location.",
     "locationNotRecorded": "Not in Location Profiles yet.",
@@ -1377,8 +1385,44 @@
       "rule": "Rules",
       "event": "History & Events",
       "lore": "Lore",
+      "secret": "Secrets",
       "research": "Research",
       "other": "Other"
+    },
+    "knows": {
+      "title": "Who knows this",
+      "none": "Nobody is listed yet.",
+      "add": "Add a character…",
+      "start": "From the start",
+      "learns": "Where {{name}} learns this",
+      "remove": "Remove {{name}}",
+      "somewhere": "Somewhere in {{title}}",
+      "missing": "{{place}} (not found)",
+      "speaksEarly": "{{name}} already speaks of it in {{place}}",
+      "tooSoon": "Speaks of it before learning it",
+      "gone": "Scene not found",
+      "notListed": "Not listed as knowing it"
+    },
+    "series": {
+      "title": "Series Bible",
+      "empty": "No shared entries yet. Entries added here show in the Story Bible of every script in this project.",
+      "shared": "Shared with the whole project",
+      "keepIn": "Keep in",
+      "thisScript": "This script",
+      "wholeProject": "Every script in the project",
+      "saveFailed": "Could not save the shared entries to the project.",
+      "unsupported": "The server this project is on is too old to keep shared entries. Nothing was changed.",
+      "loadFailed": "The project’s shared entries could not be read.",
+      "ownerOnly": "Only the project’s owner can change shared entries.",
+      "confirmDelete": "Delete “{{name}}” from every script in the project?"
+    },
+    "report": {
+      "label": "Who Knows What",
+      "description": "Who learns each Story Bible entry and where, and who speaks of it too soon.",
+      "summary": "Entries: {{entries}} · To check: {{toCheck}}",
+      "learns": "Learns it",
+      "speaks": "First speaks of it",
+      "check": "To check"
     },
     "fields": {
       "owner": "Who has it",
@@ -1405,6 +1449,12 @@
       "cause": "What caused it",
       "consequences": "What it changed"
     }
+  },
+  "storyLinks": {
+    "character": "Character",
+    "location": "Location",
+    "noDescription": "No description yet.",
+    "noneHere": "No character, location or Story Bible entry is named here."
   },
   "storyTools": {
     "readOnly": "This script is read-only here, so these notes can be read but not changed.",
