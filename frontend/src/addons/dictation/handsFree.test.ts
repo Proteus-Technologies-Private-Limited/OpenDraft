@@ -2,6 +2,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { Editor } from '@tiptap/core';
 import { EditorState, TextSelection, type Transaction } from '@tiptap/pm/state';
 import { showToast } from '../../components/Toast';
+import { useVoiceNoteStore } from '../../services/voiceNotes';
 import { useTableReadStore } from '../../stores/tableReadStore';
 import { block, doc, testSchema } from '../../test/screenplaySchema';
 import { IDLE_MINUTES, startHandsFree, useHandsFree } from './handsFree';
@@ -165,7 +166,7 @@ it('writes what was said before Stop, and nothing after cancel', async () => {
   expect(isDictating()).toBe(false);
 });
 
-it('ignores coughs, blank audio and Table Read’s voices', async () => {
+it('ignores coughs, blank audio, Table Read’s voices and a voice note being recorded', async () => {
   const { editor, cursor, lines } = fakeEditor('');
   cursor(1);
   await on(editor);
@@ -174,6 +175,9 @@ it('ignores coughs, blank audio and Table Read’s voices', async () => {
   useTableReadStore.getState().patch({ status: 'playing' });
   say();
   useTableReadStore.getState().patch({ status: 'idle' });
+  useVoiceNoteStore.setState({ status: 'recording' });
+  say();
+  useVoiceNoteStore.setState({ status: 'idle' });
   expect(clips).toHaveLength(0);
   say();
   await answer('[BLANK_AUDIO]');

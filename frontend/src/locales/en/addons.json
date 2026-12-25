@@ -110,6 +110,12 @@
     "field": {
       "speak": "Speak"
     },
+    "clip": {
+      "write": "Write It Out",
+      "help": "Writes down what is said, on this device. The first use downloads the speech model.",
+      "writing": "Writing it out… {{part}} of {{total}}",
+      "unreadable": "The sound in this recording could not be read."
+    },
     "handsFree": {
       "title": "Hands-free dictation",
       "help": "Listens until you stop it, and writes each phrase at the script cursor when you pause, without a review step. Your voice stays on this device. First use also downloads a 2 MiB speech detector from huggingface.co.",

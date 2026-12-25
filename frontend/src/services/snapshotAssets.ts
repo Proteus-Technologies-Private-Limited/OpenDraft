@@ -21,6 +21,7 @@ import { collectScratchIds } from '../utils/scratchRefs';
 import { storedDraftBlocks } from '../utils/draftTree';
 import { getScratchBytes, getScratchMeta, putScratchAssetWithId } from './scratchAssets';
 import { boardAssetIds } from '../utils/visualBoards';
+import { AUDIO_TYPES, voiceNotesIn } from '../utils/voiceNotes';
 
 /** Default ceiling on embedded image bytes per snapshot. */
 export const DEFAULT_ASSET_CAP_BYTES = 25 * 1024 * 1024;
@@ -39,10 +40,12 @@ function addRef(out: Map<string, AssetRef>, id: unknown, filename: unknown): voi
 /**
  * Every asset the payload references: inline screenplay images, title-page
  * images, storyboard frames, character-profile images, the images on visual boards,
- * Beat Board photos, and the pictures in the script's other drafts.
+ * Beat Board photos, and the pictures in the script's other drafts. Voice notes
+ * come last, so a long recording never takes a picture's place under the cap.
  */
 export function collectAssetRefs(content: Record<string, unknown> | null | undefined): AssetRef[] {
   const out = new Map<string, AssetRef>();
+  const recordings = new Map<string, AssetRef>();
   if (!content) return [];
 
   const walk = (node: JSONContent | null | undefined): void => {
@@ -51,6 +54,7 @@ export function collectAssetRefs(content: Record<string, unknown> | null | undef
     if (attrs) {
       addRef(out, attrs.assetId, attrs.filename);
       for (const frame of storyboardFramesIn(attrs)) addRef(out, frame.assetId, frame.filename);
+      for (const note of voiceNotesIn(attrs)) addRef(recordings, note.assetId, note.filename);
     }
     if (Array.isArray(node.content)) node.content.forEach(walk);
   };
@@ -83,6 +87,8 @@ export function collectAssetRefs(content: Record<string, unknown> | null | undef
       if (rec && typeof rec === 'object') addRef(out, rec.imageAssetId, rec.imageFilename);
     }
   }
+
+  for (const ref of recordings.values()) addRef(out, ref.id, ref.filename);
 
   return Array.from(out.values());
 }
@@ -122,6 +128,7 @@ export function mimeFor(filename: string): string {
   if (ext === 'gif') return 'image/gif';
   if (ext === 'webp') return 'image/webp';
   if (ext === 'svg') return 'image/svg+xml';
+  if (Object.hasOwn(AUDIO_TYPES, ext)) return AUDIO_TYPES[ext];
   return 'application/octet-stream';
 }
 

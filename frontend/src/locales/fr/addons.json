@@ -110,6 +110,12 @@
     "field": {
       "speak": "Parler"
     },
+    "clip": {
+      "write": "Transcrire",
+      "help": "Écrit ce qui est dit, sur cet appareil. La première utilisation télécharge le modèle vocal.",
+      "writing": "Transcription… {{part}} sur {{total}}",
+      "unreadable": "Le son de cet enregistrement n’a pas pu être lu."
+    },
     "handsFree": {
       "title": "Dictée mains libres",
       "help": "Écoute jusqu’à ce que vous l’arrêtiez et écrit chaque phrase au curseur du scénario quand vous faites une pause, sans étape de relecture. Votre voix reste sur cet appareil. La première utilisation télécharge aussi un détecteur de parole de 2 Mio depuis huggingface.co.",

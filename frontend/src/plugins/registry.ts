@@ -111,8 +111,13 @@ export interface PluginPanelEntry {
    * as the Idea Inbox's, for another way to fill it in; passed `{ insertText,
    * editor }` (`insertText(text)` adds to the box, `editor` is the open script
    * or null).
+   *
+   * `audio-clip`: a control beside a recording that has no text yet, such as a
+   * scene's voice note, for turning it into text; passed `{ readClip,
+   * insertText, editor }` (`readClip()` resolves to the recording as a `Blob`,
+   * `insertText(text)` puts the text with it).
    */
-  slot: 'right-sidebar' | 'bottom-panel' | 'toolbar' | 'status-bar' | 'reader-gate' | 'reader-page' | 'reader-copy-row' | 'text-field';
+  slot: 'right-sidebar' | 'bottom-panel' | 'toolbar' | 'status-bar' | 'reader-gate' | 'reader-page' | 'reader-copy-row' | 'text-field' | 'audio-clip';
   component: React.ComponentType<any>;
   label: string;
   /** Translation key; `label` is the English default. */
