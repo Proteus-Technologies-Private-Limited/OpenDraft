@@ -1,4 +1,10 @@
 {
+  "build": {
+    "beforeBundleCommand": {
+      "script": "bash preview/build-macos.sh",
+      "cwd": "."
+    }
+  },
   "app": {
     "windows": [
       {
@@ -26,5 +32,12 @@
         "create": false
       }
     ]
+  },
+  "bundle": {
+    "macOS": {
+      "files": {
+        "PlugIns/OpenDraftPreview.appex": "preview/dist/OpenDraftPreview.appex"
+      }
+    }
   }
 }

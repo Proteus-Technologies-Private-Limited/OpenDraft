@@ -1,0 +1,7 @@
+titlePage | THE LAST TRAIN
+titlePage | Written by\nAlex Example\nFrom the novel
+titlePage | Third
+titlePage | alex@example.com
+titlePage | (c) 2026
+sceneHeading [#7] | INT. STATION - NIGHT
+action | A <b:loud ><bi:train> pulls in.\nSteam rises.
