@@ -27,4 +27,58 @@
 </array>
 <key>NSMicrophoneUsageDescription</key>
 <string>Record your voice when you start screenplay dictation.</string>
+<!-- Names for the script files, which Quick Look needs to find the preview
+     extension (preview/macos/Info.plist lists the same ones). Imported,
+     so each gives way to the app that owns the format. -->
+<key>UTImportedTypeDeclarations</key>
+<array>
+<dict>
+<key>UTTypeIdentifier</key><string>com.proteus.opendraft.document</string>
+<key>UTTypeDescription</key><string>OpenDraft Screenplay</string>
+<key>UTTypeConformsTo</key><array><string>public.json</string></array>
+<key>UTTypeTagSpecification</key><dict><key>public.filename-extension</key><array><string>odraft</string></array></dict>
+</dict>
+<dict>
+<key>UTTypeIdentifier</key><string>com.finaldraft.fdx</string>
+<key>UTTypeDescription</key><string>Final Draft Screenplay</string>
+<key>UTTypeConformsTo</key><array><string>public.xml</string></array>
+<key>UTTypeTagSpecification</key><dict><key>public.filename-extension</key><array><string>fdx</string></array></dict>
+</dict>
+<dict>
+<key>UTTypeIdentifier</key><string>com.proteus.opendraft.fountain</string>
+<key>UTTypeDescription</key><string>Fountain Screenplay</string>
+<key>UTTypeConformsTo</key><array><string>public.plain-text</string></array>
+<key>UTTypeTagSpecification</key><dict><key>public.filename-extension</key><array><string>fountain</string></array></dict>
+</dict>
+<dict>
+<key>UTTypeIdentifier</key><string>com.kentt.fadein</string>
+<key>UTTypeDescription</key><string>Fade In Screenplay</string>
+<key>UTTypeConformsTo</key><array><string>public.zip-archive</string></array>
+<key>UTTypeTagSpecification</key><dict><key>public.filename-extension</key><array><string>fadein</string></array></dict>
+</dict>
+<dict>
+<key>UTTypeIdentifier</key><string>com.proteus.opendraft.highland</string>
+<key>UTTypeDescription</key><string>Highland Screenplay</string>
+<key>UTTypeConformsTo</key><array><string>public.zip-archive</string></array>
+<key>UTTypeTagSpecification</key><dict><key>public.filename-extension</key><array><string>highland</string></array></dict>
+</dict>
+<dict>
+<key>UTTypeIdentifier</key><string>com.proteus.opendraft.osf</string>
+<key>UTTypeDescription</key><string>Open Screenplay Format</string>
+<key>UTTypeConformsTo</key><array><string>public.xml</string></array>
+<key>UTTypeTagSpecification</key><dict><key>public.filename-extension</key><array><string>osf</string></array></dict>
+</dict>
+<dict>
+<key>UTTypeIdentifier</key><string>com.proteus.opendraft.wdz</string>
+<key>UTTypeDescription</key><string>WriterDuet Screenplay</string>
+<key>UTTypeConformsTo</key><array><string>public.zip-archive</string></array>
+<key>UTTypeTagSpecification</key><dict><key>public.filename-extension</key><array><string>wdz</string></array></dict>
+</dict>
+<dict>
+<key>UTTypeIdentifier</key><string>com.proteus.opendraft.celtx</string>
+<key>UTTypeDescription</key><string>Celtx Screenplay</string>
+<key>UTTypeConformsTo</key><array><string>public.zip-archive</string></array>
+<key>UTTypeTagSpecification</key><dict><key>public.filename-extension</key><array><string>celtx</string></array></dict>
+</dict>
+</array>
 </dict></plist>

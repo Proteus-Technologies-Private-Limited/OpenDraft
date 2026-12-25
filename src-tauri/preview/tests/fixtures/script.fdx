@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no" ?>
+<FinalDraft DocumentType="Script" Template="No" Version="5">
+  <Content>
+    <Paragraph Type="Outline 1"><Text>Not in the script</Text></Paragraph>
+    <Paragraph Type="New Act" Alignment="Center"><Text>Act One</Text></Paragraph>
+    <Paragraph Number="1A" Type="Scene Heading">
+      <SceneProperties Length="1/8" Page="1" Title=""><Summary><Paragraph><Text>A summary</Text></Paragraph></Summary></SceneProperties>
+      <Text>INT. STATION &amp; YARD - NIGHT</Text>
+    </Paragraph>
+    <Paragraph Type="Action"><Text>Rain. </Text><Text Style="Bold+Underline">A train</Text><Text> pulls&#10;in.</Text></Paragraph>
+    <Paragraph Type="Character"><Text>MARA</Text></Paragraph>
+    <Paragraph Type="Parenthetical"><Text>(whispering)</Text></Paragraph>
+    <Paragraph Type="Dialogue"><Text Style="Italic">Is it him?</Text></Paragraph>
+    <DualDialogue>
+      <Paragraph Type="Character"><Text>JOHN</Text></Paragraph>
+      <Paragraph Type="Dialogue"><Text>Go.</Text></Paragraph>
+      <Paragraph Type="Character"><Text>MARA</Text></Paragraph>
+      <Paragraph Type="Dialogue"><Text>Stay.</Text></Paragraph>
+    </DualDialogue>
+    <Paragraph Type="Sound Effect"><Text>WHISTLE</Text></Paragraph>
+    <Paragraph Type="Something New" StartsNewPage="Yes"><Text>Kept as general.</Text></Paragraph>
+    <Paragraph Type="Transition"><Text>CUT TO:</Text></Paragraph>
+  </Content>
+  <TitlePage>
+    <Content>
+      <Paragraph Alignment="Center"><Text> </Text></Paragraph>
+      <Paragraph Alignment="Center"><Text>THE LAST TRAIN</Text></Paragraph>
+      <Paragraph Alignment="Center"><Text>A Comedy in Two Acts</Text></Paragraph>
+      <Paragraph Alignment="Center"><Text>Written by</Text></Paragraph>
+      <Paragraph Alignment="Center"><Text>Alex Example</Text></Paragraph>
+      <Paragraph><Text>Based on the novel</Text></Paragraph>
+      <Paragraph><Text>Second draft</Text></Paragraph>
+      <Paragraph><Text>alex@example.com</Text></Paragraph>
+      <Paragraph><Text>555-123-4567</Text></Paragraph>
+      <Paragraph><Text>Copyright 2026</Text></Paragraph>
+    </Content>
+  </TitlePage>
+</FinalDraft>

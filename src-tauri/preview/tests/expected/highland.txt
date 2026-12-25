@@ -1,0 +1,12 @@
+action | FADE IN:
+sceneHeading | INT. KITCHEN - DAY
+action | Sam pours coffee.
+character | SAM
+dialogue | Morning.
+parenthetical | (beat)
+dialogue | You're late.
+character | JO
+dialogue | I know.
+dialogue | THE KETTLE SCREAMS.
+sceneHeading | EXT. STREET - DAY
+action | Traffic.

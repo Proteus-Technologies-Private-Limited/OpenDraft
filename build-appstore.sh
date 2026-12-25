@@ -36,6 +36,10 @@ APP_PATH="$TAURI_DIR/target/release/bundle/macos/OpenDraft.app"
     "$APP_PATH/Contents/Info.plist"
 echo "  Bundle ID set to com.proteus.opendraft"
 
+# The Quick Look extension needs an App ID and provisioning profile of its own
+# before the store accepts it (docs/RELEASE.md).
+rm -rf "$APP_PATH/Contents/PlugIns"
+
 # Step 3: Sign with App Store identity and entitlements
 echo ""
 echo "=== Step 3/5: Signing for App Store ==="
