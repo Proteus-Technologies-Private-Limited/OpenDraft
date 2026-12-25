@@ -114,6 +114,8 @@
     "capitalizeWords": "Poner En Mayúsculas Cada Palabra",
     "font": "Fuente...",
     "sceneProperties": "Propiedades de la escena...",
+    "aboutStoryElement": "Acerca de {{name}}…",
+    "storyElement": "Mostrar elemento de la historia",
     "character": "Personaje",
     "characterProfile": "Ficha de personaje...",
     "renameCharacter": "Renombrar personaje...",

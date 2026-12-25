@@ -1,0 +1,63 @@
+/** A report's table on screen: the preview in Reports, and in dialogs that show one of their own. */
+import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import type { ReportTable } from '../plugins/registry';
+import { isFigure, reportCellText } from '../utils/scriptReports';
+import { toLoadableUrl } from '../utils/imageAsset';
+
+/** A row's picture in the preview, loaded the way the PDF loads it. */
+const ReportThumb: React.FC<{ url: string | null | undefined }> = ({ url }) => {
+  // The picture as a blob URL (the asset endpoint needs a token), let go when the row goes.
+  const [loaded, setLoaded] = useState<{ url: string; src: string | null } | null>(null);
+  useEffect(() => {
+    if (!url) return;
+    let cancelled = false;
+    let revoke = () => {};
+    toLoadableUrl(url)
+      .then((picture) => {
+        if (cancelled) { picture?.revoke(); return; }
+        revoke = picture?.revoke ?? revoke;
+        setLoaded({ url, src: picture?.url ?? null });
+      })
+      .catch((err) => {
+        console.warn('[reports] could not load a picture for the preview', err);
+        if (!cancelled) setLoaded({ url, src: null });
+      });
+    return () => { cancelled = true; revoke(); };
+  }, [url]);
+  const src = loaded && loaded.url === url ? loaded.src : null;
+  return <td className="reports-thumb">{src && <img src={src} alt="" />}</td>;
+};
+
+/** Rows drawn in the preview. The export always carries every row. */
+const PREVIEW_ROWS = 300;
+
+export const ReportTableView: React.FC<{ table: ReportTable }> = ({ table }) => {
+  const { t } = useTranslation(['tools']);
+  // A column of figures has its heading over them.
+  const figures = table.columns.map((_, i) => table.rows.length > 0 && isFigure(table, table.rows[0][i]));
+  return (
+    <div className="reports-table-wrap">
+      <table className="reports-table">
+        <thead>
+          <tr>
+            {table.rowImages && <th className="reports-thumb" aria-label={t('reports.picture')} />}
+            {table.columns.map((c, i) => <th key={i} className={figures[i] ? 'report-figure' : undefined}>{c}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {table.rows.slice(0, PREVIEW_ROWS).map((row, r) => (
+            <tr key={r}>
+              {table.rowImages && <ReportThumb url={table.rowImages[r]} />}
+              {row.map((v, c) => <td key={c} className={isFigure(table, v) ? 'report-figure' : undefined}>{reportCellText(table, v)}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {table.rows.length === 0 && <p className="reports-empty">{t('reports.empty')}</p>}
+      {table.rows.length > PREVIEW_ROWS && (
+        <p className="reports-empty">{t('reports.previewLimit', { shown: PREVIEW_ROWS, total: table.rows.length })}</p>
+      )}
+    </div>
+  );
+};

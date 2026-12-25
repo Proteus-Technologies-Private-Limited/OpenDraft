@@ -174,6 +174,11 @@
           <td>The character's age or age range (e.g., 30s, 45).</td>
         </tr>
         <tr>
+          <td><strong>Date of birth</strong></td>
+          <td>Date</td>
+          <td>A year (1982), a year and month (1982-06) or a full date (1982-06-12). Optional. Scenes with a <a href="scene-details.html#story-date">date in the story</a> then show how old the character is, in Scene Details, on the Scenes tab and in the Character Ages report.</td>
+        </tr>
+        <tr>
           <td><strong>Backstory</strong></td>
           <td>Rich text</td>
           <td>Character history, motivations, secrets &mdash; rich text with the same formatting options as Description.</td>
@@ -464,14 +469,42 @@
 
     <h2 id="story-bible">Story Bible</h2>
 
-    <p><strong>Tools &gt; Story Bible&hellip;</strong> keeps the rest of the story&rsquo;s world beside the character profiles: the props and items that matter, places, groups, species and creatures, cultures, religions, languages, governments, magic, technology, the rules of the world, history, lore and research.</p>
+    <p><strong>Tools &gt; Story Bible&hellip;</strong> keeps the rest of the story&rsquo;s world beside the character profiles: the props and items that matter, places, groups, species and creatures, cultures, religions, languages, governments, magic, technology, the rules of the world, history, lore, secrets and research.</p>
     <ul>
       <li>Choose <strong>+ Entry</strong>, give it a name and a kind, and describe it. The list on the left is grouped by kind; the search box looks through everything written in an entry.</li>
       <li>Most kinds ask a few questions of their own under the description: a magic asks where it comes from, how it works and what it costs, a culture what its people value, and an event when it happened and what it changed. Answer the ones that help and leave the rest empty. If you change an entry&rsquo;s kind, the answers you already wrote stay with it.</li>
       <li>For a category of your own, such as Ships or Prophecies, choose <strong>Other</strong> and type its name. It then has its own group in the list, and you can pick it for other entries.</li>
       <li><strong>Linked to</strong> joins an entry to other entries and to characters. A link shows on both entries; click a linked entry to open it, or <strong>&times;</strong> to unlink it. Beside each link you can say how the two are linked, such as &ldquo;at war with&rdquo; or &ldquo;stole it from&rdquo;; the note shows on both entries. Renaming a character carries its links to the new name.</li>
       <li><strong>Named in scenes</strong> lists every scene whose heading or lines use the entry&rsquo;s name, in any case. Click one to go there.</li>
-      <li>The Story Bible is saved with the script, goes with it into .odraft files, backups, Final Draft and Fountain exports, and is shared with collaborators.</li>
+      <li>An entry kept in <strong>This script</strong> is saved with the script, goes with it into .odraft files, backups, Final Draft and Fountain exports, and is shared with collaborators.</li>
+    </ul>
+
+    <h3 id="series-bible">Sharing entries across a series</h3>
+    <p>For the episodes of a show or the books of a series kept in one project, set <strong>Keep in</strong> to <strong>Every script in the project</strong>. The entry then shows, with a small stack beside its name, in the Story Bible of every script there, and a change made in one shows in all of them.</p>
+    <ul>
+      <li>Set it back to <strong>This script</strong> to keep the entry in the open script only. The other scripts no longer show it.</li>
+      <li>Shared entries can link to a script&rsquo;s own entries; only that script shows the link. Deleting a shared entry asks first, because it goes from every script.</li>
+      <li><strong>Series Bible&hellip;</strong>, in the <strong>Project</strong> menu inside the project, opens the shared entries without opening a script. It lists the scenes of every script that name an entry, and offers the characters of all of them.</li>
+      <li>Shared entries are saved with the project, not in the script: they are in the project&rsquo;s ZIP export and sync with it, but not in a single script&rsquo;s .odraft, Final Draft or Fountain file, and someone who joins one script as a guest does not see them. In a project someone shared with you, you can read them; only its owner can change them.</li>
+      <li><a href="projects.html#rename-across-scripts">Rename Across Scripts</a> carries a character&rsquo;s shared entries to the new name once every script has it.</li>
+    </ul>
+
+    <h3 id="who-knows-what">Who knows what</h3>
+    <p>Under <strong>Who knows this</strong>, list the characters who know an entry, and choose where each learns it: <strong>From the start</strong>, a scene, or, for a shared entry, any script of the project. To choose a scene in another episode, open that one, or use <strong>Series Bible&hellip;</strong>.</p>
+    <ul>
+      <li>When a character&rsquo;s dialogue uses the entry&rsquo;s name in a scene before the one they learn it in, or in an earlier episode, a line under their name says where.</li>
+      <li>The choice follows the scene when it is moved or renumbered. If the scene is deleted, it is shown as not found.</li>
+      <li><strong>Tools &gt; Analytics &gt; Reports&hellip; &gt; Who Knows What</strong> lists every entry somebody knows: who, where they learn it, where they first speak of it, and what to check, including characters who speak of it without being listed. <a href="projects.html#series-reports">Series Reports</a> has the same report across every episode.</li>
+    </ul>
+
+    <h2 id="story-links">Story Links</h2>
+
+    <p><strong>View &gt; Highlights &gt; Story Links</strong> underlines the names of characters, locations and Story Bible entries wherever the script uses them. Rest the pointer on a name to see what it is: a character&rsquo;s role, age and description, a location&rsquo;s description, or the Story Bible entry, with every scene that names it. Click a scene to go to the first place it does, or the link at the top right to open the full profile or entry.</p>
+    <ul>
+      <li>Character cues and scene headings have no underline, since each of them is a name, but resting the pointer on one works the same way.</li>
+      <li>To see the same card without the pointer, right-click a name and choose <strong>About&hellip;</strong> To open it for the name at the cursor from the keyboard, give <em>Show Story Element</em> a key in <strong>Settings &rarr; Writing Tools &rarr; Keyboard Shortcuts</strong>. Both work with Story Links off. Press <kbd>Esc</kbd> to close the card.</li>
+      <li>A character or location with a one-word name is found only where the word starts with a capital, so WILL is found in &ldquo;Will waits&rdquo; but not in &ldquo;he will wait&rdquo;. Longer names, and all Story Bible entries, are found in any case. A location&rsquo;s aliases count as the location.</li>
+      <li>Nothing is added to the script. The underlines are never printed or exported, and they follow the names as you add, rename or delete profiles and entries.</li>
     </ul>
 
     <h2 id="search-characters">Searching Characters</h2>

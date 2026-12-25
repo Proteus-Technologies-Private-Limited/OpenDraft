@@ -22,7 +22,8 @@
  */
 import type { Editor } from '@tiptap/core';
 import type { Node as PMNode, MarkType } from '@tiptap/pm/model';
-import { useEditorStore, NOTE_COLORS, type NoteColor } from '../stores/editorStore';
+import type { Transaction } from '@tiptap/pm/state';
+import { useEditorStore, NOTE_COLORS, type NoteColor, type NoteInfo } from '../stores/editorStore';
 import type { NoteReply } from './noteThreads';
 import { sceneIdAtAnnotation } from './annotationSelection';
 import { noteContextAt } from './addScriptNote';
@@ -602,10 +603,36 @@ function toReplies(replies: MarkupReply[]): NoteReply[] {
 }
 
 /** Keep the date the reader wrote the note, not the date it was imported. */
-function stampDate(list: 'notes' | 'generalNotes', id: string, createdAt: string): void {
+export function stampNoteDate(list: 'notes' | 'generalNotes', id: string, createdAt: string): void {
   useEditorStore.setState((s) => ({
     [list]: (s[list] as Array<{ id: string }>).map((n) => (n.id === id ? { ...n, createdAt } : n)),
   }));
+}
+
+/**
+ * Add a note on `range` of `doc`, marking it through `tr`. Marks only the text
+ * that has no note yet, and returns null, adding nothing, when all of it does.
+ */
+export function anchorNote(
+  tr: Transaction,
+  doc: PMNode,
+  range: { from: number; to: number },
+  color: { hex: string },
+  note: Omit<NoteInfo, 'id' | 'createdAt' | 'anchorText' | 'elementType' | 'contextLabel' | 'sceneId'>,
+): string | null {
+  const markType = doc.type.schema.marks.scriptNote;
+  const free = unnotedRanges(tr.doc, range.from, range.to, markType);
+  if (!free.length) return null;
+  const { elementType, contextLabel } = noteContextAt(doc, range.from);
+  const id = useEditorStore.getState().addNote({
+    ...note,
+    anchorText: doc.textBetween(range.from, range.to, ' ').slice(0, 120),
+    elementType,
+    contextLabel,
+    sceneId: sceneIdAtAnnotation(doc, range.from),
+  });
+  for (const piece of free) tr.addMark(piece.from, piece.to, markType.create({ noteId: id, color: color.hex }));
+  return id;
 }
 
 /**
@@ -636,25 +663,15 @@ export function addMarkupNotes(
       ...(markup.replies.length ? { replies: toReplies(markup.replies) } : {}),
     };
     const color = colorFor(markup.kind);
-    const free = range && markType ? unnotedRanges(tr.doc, range.from, range.to, markType) : [];
-    if (range && markType && free.length) {
-      const text = doc.textBetween(range.from, range.to, ' ');
-      const { elementType, contextLabel } = noteContextAt(doc, range.from);
-      const id = store.addNote({
-        content: bodyFor(markup),
-        anchorText: text.slice(0, 120),
-        elementType,
-        contextLabel,
-        color: color.name,
-        sceneId: sceneIdAtAnnotation(doc, range.from),
-        ...thread,
-      });
-      if (markup.date) stampDate('notes', id, markup.date);
-      for (const piece of free) tr.addMark(piece.from, piece.to, markType.create({ noteId: id, color: color.hex }));
+    const id = range && markType
+      ? anchorNote(tr, doc, range, color, { content: bodyFor(markup), color: color.name, ...thread })
+      : null;
+    if (id) {
+      if (markup.date) stampNoteDate('notes', id, markup.date);
       anchored++;
     } else {
       const id = store.addGeneralNote({ title: unanchoredTitle(markup), content: bodyFor(markup), color: color.name, ...thread });
-      if (markup.date) stampDate('generalNotes', id, markup.date);
+      if (markup.date) stampNoteDate('generalNotes', id, markup.date);
       general++;
     }
   }

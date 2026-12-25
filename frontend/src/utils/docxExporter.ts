@@ -50,13 +50,13 @@ import { resolveHeaderFooter, printedPageNumber } from '../stores/editorStore';
 import type { PageLayout, HeaderFooterContent } from '../stores/editorStore';
 import { getForceBreakIds, jsonStartsOwnPage, printingIdBefore, elementIdOf, withLayoutBreaks } from './pageBreaks';
 import { getSpaceBefore, DEFAULT_SPACE_BEFORE } from './elementSpacing';
-import { getLineSpacing } from './lineSpacing';
+import { getLineSpacing, lineSpacingResolver } from './lineSpacing';
 import { firstLineIndentIn, type FirstLineIndentSource } from './firstLineIndent';
 import { activeTemplate, printStyleResolver, type PrintStyle } from './printStyle';
 import { sanitizeExportFilename } from './exportFilename';
 import { findTitlePageRegion, titlePageNodeInfo } from './titlePageRegion';
 import { titlePageAlignment, titlePageStyleField } from './customTitlePage';
-import { titlePageRuleId } from '../stores/formattingTypes';
+import { titlePageRuleId, type FormattingTemplate } from '../stores/formattingTypes';
 import { extractAvBodies } from './avDocument';
 import { buildAvTable, buildAvTotalParagraph, type AvDocxImage } from './avDocxTable';
 import { avRowNodes, avFrameKey } from './avPdfTable';
@@ -616,6 +616,9 @@ export interface DocxExportOptions {
    *  own highlights in the nearest of its colours, which Word can remove.
    *  Absent or false: Word highlights. See utils/docxColors. */
   exactHighlights?: boolean;
+  /** The format to lay the document out by, for one that is not the open
+   *  script (a synopsis). Absent: the editor's format. */
+  template?: FormattingTemplate | null;
 }
 
 /**
@@ -640,6 +643,16 @@ export async function exportDocx(
 ): Promise<void> {
   const { saveFile } = await import('./fileOps');
   const filename = `${sanitizeExportFilename(title)}.docx`;
+  await saveFile(await renderDocx(doc, title, layout, options), filename, [{ name: 'Word Document', extensions: ['docx'] }]);
+}
+
+/** The Word document's bytes, for a caller that puts the file somewhere itself. */
+export async function renderDocx(
+  doc: JSONContent,
+  title: string,
+  layout: PageLayout,
+  options?: DocxExportOptions,
+): Promise<Uint8Array> {
   // Read before the copy below, which keeps only the document.
   // Only a language the writer set: Word marks every run with it, and a guess would be wrong in spell-check too.
   const language = writerLanguage(doc);
@@ -839,8 +852,8 @@ export async function exportDocx(
   const spaceBeforeLines = getSpaceBefore();
   // How far apart each element's lines are drawn — the template's line
   // spacing, which the editor's pagination reads too.
-  const lineSpacing = getLineSpacing();
-  const template = activeTemplate();
+  const lineSpacing = options?.template ? lineSpacingResolver(options.template) : getLineSpacing();
+  const template = options?.template ?? activeTemplate();
   const firstLineIndents = template;
   printStyle = printStyleResolver(template);
   elementColumns = templateColumns(template);
@@ -1181,8 +1194,7 @@ export async function exportDocx(
   });
 
   const blob = await Packer.toBlob(document);
-  const buf = new Uint8Array(await blob.arrayBuffer());
-  await saveFile(buf, filename, [{ name: 'Word Document', extensions: ['docx'] }]);
+  return new Uint8Array(await blob.arrayBuffer());
 }
 
 export async function downloadDocx(

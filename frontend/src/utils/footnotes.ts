@@ -46,7 +46,7 @@ import {
   noteMarkerText,
   type FootnoteMarkerStyle,
 } from './noteNumbering';
-import { parseNoteContent, noteBlockText, type NoteBlock, type NoteRenderContext } from './noteContent';
+import { noteBlocks, noteBlockText, type NoteBlock, type NoteRenderContext } from './noteContent';
 import { getTextLines } from './wrapText';
 
 /** The mark that anchors a script note to its text. */
@@ -360,7 +360,7 @@ export function buildFootnotePlan(
     const list = refsByNode.get(o.srcIndex);
     if (list) list.push(ref); else refsByNode.set(o.srcIndex, [ref]);
 
-    const blocks = parseNoteContent(note.content, ctx);
+    const blocks = noteBlocks(note, ctx);
     const entry: FootnoteEntry = {
       noteId: o.noteId,
       number,
@@ -384,7 +384,7 @@ export function buildFootnotePlan(
   // numbered after the anchored ones and collect at the end of the script.
   const generalEntries: FootnoteEntry[] = printingGeneral.map((note, i) => {
     const number = settings.startAt + ordered.length + i;
-    const blocks = parseNoteContent(note.content, ctx);
+    const blocks = noteBlocks(note, ctx);
     const entry: FootnoteEntry = {
       noteId: note.id,
       number,

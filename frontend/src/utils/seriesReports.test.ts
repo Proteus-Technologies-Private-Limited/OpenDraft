@@ -6,7 +6,7 @@ import { describe, it, expect } from 'vitest';
 import type { JSONContent } from '@tiptap/react';
 import type { ScriptMeta } from '../services/api';
 import { DEFAULT_TIMING_OPTIONS, computeSceneTiming, formatSceneDuration, savedTimingOptions } from './scriptTiming';
-import { episodeScripts, seriesCharacterReport, seriesEpisodeReport, seriesLocationReport, type Episode } from './seriesReports';
+import { episodeScripts, seriesCharacterReport, seriesEpisodeReport, seriesKnowledgeReport, seriesLocationReport, type Episode } from './seriesReports';
 
 const text = (type: string, value: string, attrs?: Record<string, unknown>): JSONContent => ({
   type, ...(attrs ? { attrs } : {}), content: [{ type: 'text', text: value }],
@@ -113,6 +113,21 @@ describe('timing a saved script', () => {
   });
 });
 
+describe('who knows what', () => {
+  it('reads the shared entries against every episode, and each script’s own against itself', () => {
+    const own = { ...PILOT, id: 's1', doc: { ...PILOT.doc, _pluginData: { 'opendraft.storyBible': { entries: [
+      { id: 'o', name: 'Ferry', kind: 'place', knownBy: [{ character: 'SAM' }] },
+    ] } } } as JSONContent };
+    const shared = [{ id: 'x', name: 'burning', kind: 'secret' as const, description: '', links: [], characters: [],
+      knownBy: [{ character: 'MAYA', scriptId: 's2', script: 'Episode 2' }] }];
+    const { rows } = seriesKnowledgeReport([own, { ...EP2, id: 's2' }], shared);
+    expect(rows).toEqual([
+      ['burning', 'Secrets', 'MAYA', 'Episode 2', 'Pilot · 2 EXT. LIGHTHOUSE - NIGHT', 'Speaks of it before learning it'],
+      ['Ferry', 'Places', 'SAM', 'Pilot · From the start', '', ''],
+    ]);
+  });
+});
+
 describe('which scripts are episodes', () => {
   const meta = (id: string, sort_order: number, extra: Partial<ScriptMeta> = {}) => ({ id, sort_order, format: 'screenplay', pinned: false, ...extra }) as ScriptMeta;
 
@@ -120,5 +135,10 @@ describe('which scripts are episodes', () => {
     const listed = [meta('c', 2, { pinned: true }), meta('t', 1, { format: 'treatment' }), meta('b', 3), meta('a', 0)];
     expect(episodeScripts(listed).map((s) => s.id)).toEqual(['a', 'c', 'b']);
     expect(listed.map((s) => s.id)).toEqual(['c', 't', 'b', 'a']);
+  });
+
+  it('reads scripts nobody has arranged oldest first', () => {
+    const listed = [meta('two', 0, { created_at: '2026-12-02T10:00:00Z' }), meta('one', 0, { created_at: '2026-12-01T10:00:00+00:00' })];
+    expect(episodeScripts(listed).map((s) => s.id)).toEqual(['one', 'two']);
   });
 });

@@ -429,6 +429,8 @@
     "generalPlaceholder": "अपना नोट लिखें...",
     "generalPrintTitle": "सामान्य नोट सिर्फ़ स्क्रिप्ट के अंत में प्रिंट हो सकता है",
     "deleteGeneralConfirm": "यह सामान्य नोट हटाएँ?",
+    "readerBadge": "पाठक",
+    "readerBadgeTitle": "रीडर कॉपी से। नाम वही है जो पाठक ने लिखा।",
     "setupBadge": "सेटअप",
     "unpaidSetupBadge": "सेटअप · पेऑफ़ नहीं",
     "payoffBadge": "पेऑफ़",

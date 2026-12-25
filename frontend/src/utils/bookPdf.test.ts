@@ -89,6 +89,12 @@ describe('bookToPdf', () => {
   });
 
 
+  it('tells how many pages the book came to', async () => {
+    let pages = 0;
+    const bytes = await bookToPdf(scriptToBook(doc, 'x'), { ...plain, onPageCount: (n) => { pages = n; } });
+    expect(pages).toBe((await pdfjs.getDocument({ data: bytes.slice(), useSystemFonts: false }).promise).numPages);
+  });
+
   it('embeds its serif, so print-on-demand services accept the file', async () => {
     const raw = new TextDecoder('latin1').decode(await bookToPdf(scriptToBook(doc, 'x'), plain));
     expect(raw).toMatch(/\/BaseFont \/LiberationSerif/);
