@@ -4,6 +4,7 @@ import { create } from 'zustand';
 import { showToast } from '../../components/Toast';
 import { t } from '../../i18n';
 import { useTableReadStore } from '../../stores/tableReadStore';
+import { useVoiceNoteStore } from '../../services/voiceNotes';
 import { dictationTransaction, insertDictation } from './editor/dictation';
 import { moves, replacesScript } from './editor/place';
 import { scriptNames } from './names';
@@ -38,8 +39,8 @@ const cursor = ({ state }: Editor) => Selection.near(state.selection.$to, -1);
 
 interface Phrase { place: SelectionBookmark; audio: Float32Array | null }
 
-/** Table Read's voices, and lines said aloud in Run Lines, are not dictation. */
-const tableReadSpeaking = () => useTableReadStore.getState().status === 'playing';
+/** Table Read's voices, lines said aloud in Run Lines, and a voice note being recorded are not dictation. */
+const notForScript = () => useTableReadStore.getState().status === 'playing' || useVoiceNoteStore.getState().status === 'recording';
 
 /**
  * Listen until stopped, and write each phrase where the cursor was when the
@@ -192,13 +193,13 @@ export async function startHandsFree(editor: Editor): Promise<void> {
 
   useHandsFree.setState({ status: t('addons:dictation.pushToTalk.starting'), stop, cancel, scriptReplaced, setAway });
   editor.on('transaction', follow);
-  /** Table Read was speaking when this phrase began. */
+  /** Table Read or a voice note had the writer's voice when this phrase began. */
   let ignored = false;
   try {
     const opened = await openListener(PAUSE_MS[pause], {
       speech: () => {
         clearTimeout(idle);
-        ignored = tableReadSpeaking();
+        ignored = notForScript();
         if (ignored) return;
         hearing = true;
         phrases.push({ place: cursor(editor).getBookmark(), audio: null });

@@ -32,6 +32,7 @@ import { goToPosition, useNarrowPanel, writeSceneDetails, jumpToPanel } from '..
 import { characterRoleLabel } from './RelationshipMap';
 import { DraftText, StoryPanelHeader } from './StoryPanelParts';
 import SceneIdeas from './SceneIdeas';
+import VoiceNotes from './VoiceNotes';
 import SceneStatusFields from './SceneStatusFields';
 import { sceneFieldsInUse } from '../utils/sceneStatus';
 import Select from './Select';
@@ -572,6 +573,11 @@ const SceneDetailsPanel: React.FC<Props> = ({ editor, projectId, isCollabGuest =
       </div>
 
       {editor && !isCollabGuest && <SceneIdeas editor={editor} projectId={projectId} scenePos={scene.pos} />}
+
+      {editor && (
+        <VoiceNotes editor={editor} projectId={projectId} scenePos={scene.pos} notes={details.voiceNotes ?? []}
+          canEdit={editable && !suggesting && !isCollabGuest} onChange={(change) => writeDetails(scene.pos, change)} />
+      )}
 
       <SceneStatusFields sceneKey={scene.index} details={details} onChange={(change) => writeDetails(scene.pos, change)}
         canEdit={editable && !suggesting} inUse={fieldsInUse} />

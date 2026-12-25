@@ -57,6 +57,26 @@ export function transcribeClip(
   return cancel;
 }
 
+/** A recording as Whisper reads it: 16 kHz, one channel. */
+export async function decodeSpeech(recording: Blob): Promise<Float32Array> {
+  const context = new AudioContext({ sampleRate: 16000 });
+  try {
+    const buffer = await context.decodeAudioData(await recording.arrayBuffer());
+    const audio = new Float32Array(buffer.length);
+    for (let c = 0; c < buffer.numberOfChannels; c++) {
+      const channel = buffer.getChannelData(c);
+      for (let i = 0; i < audio.length; i++) audio[i] += channel[i] / buffer.numberOfChannels;
+    }
+    return audio;
+  } finally {
+    try {
+      await context.close();
+    } catch (error) {
+      console.warn('[dictation] could not close the audio context', error);
+    }
+  }
+}
+
 /** A bounded push-to-talk clip. Cancel also cancels a pending permission prompt. */
 export async function startLocalRecognition(
   language: string,
@@ -120,17 +140,8 @@ export async function startLocalRecognition(
     release();
     if (cancelled) return;
     callbacks.interim(t('addons:dictation.status.preparing'));
-    let context: AudioContext | null = null;
     try {
-      context = new AudioContext({ sampleRate: 16000 });
-      const buffer = await context.decodeAudioData(
-        await new Blob(chunks, { type: recorder.mimeType }).arrayBuffer(),
-      );
-      const audio = new Float32Array(buffer.length);
-      for (let c = 0; c < buffer.numberOfChannels; c++) {
-        const channel = buffer.getChannelData(c);
-        for (let i = 0; i < audio.length; i++) audio[i] += channel[i] / buffer.numberOfChannels;
-      }
+      const audio = await decodeSpeech(new Blob(chunks, { type: recorder.mimeType }));
       if (cancelled) return;
       stopInference = transcribeClip(audio, language, names, {
         ...callbacks,
@@ -141,12 +152,6 @@ export async function startLocalRecognition(
         finish();
         callbacks.error(error instanceof Error ? error.message : String(error));
         callbacks.end();
-      }
-    } finally {
-      try {
-        await context?.close();
-      } catch (error) {
-        console.warn('[dictation] could not close the audio context', error);
       }
     }
   };

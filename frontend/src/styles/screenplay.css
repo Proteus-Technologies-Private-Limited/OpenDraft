@@ -9934,6 +9934,25 @@ body.selection-bands-active .page .ProseMirror::selection { background: transpar
   }
 }
 
+/* ============ VOICE NOTES ============ */
+.voice-notes { margin-bottom: 12px; font-size: 13px; }
+.voice-note { padding: 8px 0; border-bottom: 1px solid var(--fd-border); }
+.voice-note-row, .voice-note-actions, .voice-note-recording { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.voice-note-when { flex: 1; min-width: 0; font-size: 12px; color: var(--fd-text-muted); overflow-wrap: anywhere; }
+.voice-note audio { display: block; width: 100%; height: 36px; margin-top: 8px; }
+.voice-note .sp-textarea { width: 100%; margin-top: 8px; field-sizing: content; min-height: 34px; max-height: 40vh; }
+.voice-note-text { margin: 8px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.voice-note-actions, .voice-note-recording { margin-top: 8px; }
+.voice-notes .sp-btn { display: inline-flex; align-items: center; gap: 6px; }
+.voice-note-dot { width: 10px; height: 10px; flex: none; border-radius: 50%; background: var(--error-color, #b00020); }
+.voice-note-time { font-variant-numeric: tabular-nums; }
+.voice-note-recording [role="status"] { flex: 1 1 160px; min-width: 0; overflow-wrap: anywhere; }
+.voice-notes [role="alert"] { color: var(--error-color, #b00020); overflow-wrap: anywhere; }
+@media (pointer: coarse) {
+  .voice-notes .sp-btn, .voice-notes .sp-icon-btn { min-height: 44px; min-width: 44px; }
+  .voice-notes .sp-textarea { font-size: 16px; }
+}
+
 /* ============ IDEA INBOX ============ */
 .idea-inbox { max-width: 760px; color: var(--fd-text); font-size: 13px; }
 .idea-inbox-dialog { width: min(640px, 94vw); }

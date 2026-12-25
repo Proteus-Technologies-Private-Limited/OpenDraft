@@ -342,6 +342,7 @@ calls. A host with its own registration module forwards to it.
 | panel `reader-page` | `components/ReaderPage.tsx` | `{ token, copy }`; at the top of a reader copy's page |
 | panel `reader-copy-row` | `components/ReaderCopiesDialog.tsx` | `{ copy, refresh }`; under each copy in the writer's Reader Copies dialog. `refresh()` reloads the list |
 | panel `text-field` | `components/IdeaInbox.tsx` | `{ insertText, editor }`; beside a plain text box outside the script. `insertText(text)` adds text to the box; `editor` is the open script, or `null` on the project screens |
+| panel `audio-clip` | `components/VoiceNotes.tsx` | `{ readClip, insertText, editor }`; beside a recording that has no text yet, such as a scene's voice note. `readClip()` resolves to the recording as a `Blob`; `insertText(text)` puts the text with it, and still finds it if the writer has moved to another scene |
 | `routes` | `App.tsx` | an override can replace only `/projects`, `/project/:projectId` or `/settings` |
 | `editorExtensions` | `components/ScreenplayEditor.tsx` | take effect the next time a script is opened |
 | `importers` | `utils/importScreenplay.ts` | set `binary: true` for any archive/binary format |
