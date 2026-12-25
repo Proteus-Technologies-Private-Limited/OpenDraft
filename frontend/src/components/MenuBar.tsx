@@ -2014,12 +2014,12 @@ const MenuBar: React.FC<MenuBarProps> = ({
         {
           label: hook?.marked ? t('story:episodeMarkers.removeHook') : t('story:episodeMarkers.markHook'),
           action: () => { if (hook) run((tr) => toggleHook(tr, hook)); },
-          disabled: !hook || !editor.isEditable,
+          disabled: !hook || !editor.isEditable || suggesting,
         },
         {
           label: paywall?.marked ? t('story:episodeMarkers.removePaywall') : t('story:episodeMarkers.addPaywall'),
           action: () => { if (paywall) run((tr) => togglePaywall(tr, paywall)); },
-          disabled: !paywall || !editor.isEditable,
+          disabled: !paywall || !editor.isEditable || suggesting,
         },
       ],
     }];
@@ -2351,6 +2351,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     store.setBudget(null);
     store.setProductionContacts([]);
     store.setSceneFieldSetup(null);
+    store.setDismissedTagSuggestions([]);
     store.setDraftTree(null);
     store.setVisualBoards([]);
     store.setBeatArrangeMode('auto');
@@ -3007,6 +3008,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
         structureBands: choice.structureBands,
         highlightCharacters: choice.highlightCharacters,
         pageColors: choice.pageColors,
+        contentCredentials: choice.contentCredentials,
         pageLabels: keepsPageLabels ? base.pageLabels : null,
         firstPages: choice.firstPages,
         watermark: choice.watermark
@@ -5614,20 +5616,27 @@ const MenuBar: React.FC<MenuBarProps> = ({
               {/* i18n-ignore-start: release notes stay English in phase 1 */}
               <div className="about-subsection-title">v2.21.0</div>
               <ul className="about-list">
+                <li><strong>Table Read Acts on Parentheticals</strong> &mdash; A line marked <em>(whispering)</em> or <em>(angry)</em> is said that way by more AI voices: ElevenLabs&rsquo; v3 and v4 models, which can now be chosen, and Azure voices that have speaking styles. For voices that cannot act, such as the ones on your device, tick <em>Vary speed and pitch by parentheticals</em> in the Table Read options.</li>
                 <li><strong>New OpenAI Voices for Table Read</strong> &mdash; OpenAI shuts down the models behind its Table Read voices on January 6, 2027, so OpenDraft now uses the ones that replace them, with your existing API key and nothing to change in settings. They follow parentheticals and each character&rsquo;s <em>Speech Pattern</em>, and there are two new voices, Marin and Cedar. The new models do not have Fable, Nova and Onyx, so a character with one of those is given another voice until you pick one. In <em>Settings &rarr; Table Read Voices</em>, <em>gpt-realtime-2.1</em> is a larger model that costs more.</li>
+                <li><strong>Voices That Suit the Character</strong> &mdash; Automatic Table Read voices now follow the <em>Age</em> on a character&rsquo;s profile, and an accent or tone in <em>Speech Pattern</em>, as well as the gender. If your voices say their age or accent, as ElevenLabs voices do, some characters may sound different after this update. Voices you chose yourself stay as they are. When you like the cast, choose <em>Keep these voices</em> under <em>Cast</em> in the Table Read options, and it stays the same every time.</li>
                 <li><strong>Scheduling File for Movie Magic and Gorilla</strong> &mdash; <em>File &rarr; Export &rarr; Story and Production &rarr; Scheduling File (.sex)&hellip;</em> saves the breakdown of every scene as a Scheduling Export file: its number, page, heading and length in eighths, its cast, and everything tagged in it by category. Movie Magic Scheduling and Gorilla Scheduling import it as breakdown sheets, so the tags do not have to be entered again.</li>
                 <li><strong>Budget Top Sheet</strong> &mdash; <em>Tools &rarr; Analytics &rarr; Budget Top Sheet&hellip;</em> costs the production account by account, with fringes, contingency and a running total. Add the script&rsquo;s cast, locations and tagged items in one click and fill in the rates; their days come from the Shooting Schedule and change with it. Export the top sheet on one page, or every line, as CSV or PDF.</li>
                 <li><strong>Budget cash flow, comparison and fringes</strong> &mdash; the budget now shows what it spends each week, from the dates in the Shooting Schedule, and can be compared account by account with a checkpoint, another script in the project or a file. Payroll taxes, benefits and sales taxes can be named, given a cutoff and ticked line by line.</li>
                 <li><strong>Audiobook Narration Script</strong> &mdash; <em>File &rarr; Export &rarr; Book &rarr; Audiobook Narration Script&hellip;</em> sets a manuscript out for whoever records it, as Word or PDF: opening and closing credits, one numbered recording for each chapter with its estimated length, and a pronunciation guide and character notes in front. Say whether a person, an AI voice or an authorized copy of a real voice reads it, and ONIX and JSON-LD label the audiobook that way for shops. <em>Book Details</em> also has an audiobook ISBN.</li>
+                <li><strong>Content and Sensitivity Notes</strong> &mdash; Mark a passage in Script Notes with the content warnings it needs, or as a portrayal for a sensitivity reader to check. The new report in <em>Tools &rarr; Analytics &rarr; Reports</em> lists them scene by scene or chapter by chapter, and <em>Book Details</em> offers the warnings for the whole book.</li>
                 <li><strong>Choose Which Formatting to Remove</strong> &mdash; <em>Format &rarr; Remove Formatting&hellip;</em> takes off all formatting, or only the styles you tick: highlight, text colour, font, font size, bold, italic, underline, strikethrough, subscript or superscript. Select the text first, or leave the cursor in a line to clean up the whole line. It is also in the right-click menu under <em>Style</em>.</li>
                 <li><strong>One Click to Highlight, One to Remove It</strong> &mdash; The toolbar&rsquo;s <em>Highlight</em> button now works like Bold: click it to highlight the selected text, and again to take the highlight off. With nothing selected, it removes the highlight the cursor is in. The arrow beside it opens the colours, and the last one you chose is remembered. It is also in <em>Format &rarr; Style</em>, with <kbd>&#8984;&#8679;H</kbd> (<kbd>Ctrl+Shift+H</kbd> on Windows and Linux).</li>
+                <li><strong>Content Credentials</strong> &mdash; Tick <em>Add Content Credentials (C2PA)</em> in <em>File &rarr; Export &rarr; PDF</em>, or when you publish a book as an EPUB, to sign the file. A C2PA checker then shows changes made without signing the file again, and what you chose to say about AI in the text. Anyone can sign a changed copy with a certificate of their own, so give your readers yours (<em>Save Certificate&hellip;</em>) if they need to know a file came from you. It is all done on your device.</li>
                 <li><strong>Reader Feedback in Your Script</strong> &mdash; Notes readers leave on a <em>Reader Copy</em> can now be added to your script as Script Notes, on the same words and under the reader&rsquo;s name. Readers can also select just the words they mean, or leave a note on the whole script, still without an account.</li>
                 <li><strong>Story Links</strong> &mdash; <em>View &rarr; Highlights &rarr; Story Links</em> underlines the characters, locations and Story Bible entries named in the script. Rest the pointer on a name to see its description and every scene that names it, and click a scene to go there. <em>About&hellip;</em> in the right-click menu shows the same, and <em>Settings &rarr; Writing Tools &rarr; Keyboard Shortcuts</em> can give it a key.</li>
                 <li><strong>Answer KDP&rsquo;s AI Questions</strong> &mdash; Amazon KDP asks about AI at every upload. <em>File &rarr; Export &rarr; Book &rarr; KDP AI Questions&hellip;</em>, in a Manuscript, shows what was logged for the script, including any words the AI Assistant inserted, and keeps your answers for the next edition.</li>
                 <li><strong>Hooks and Paywall for Vertical Series</strong> &mdash; Mark the lines that hook the viewer and the episode the paywall comes before: right-click in a Vertical Series script, or use <em>Edit &rarr; Episode Markers</em>. A badge in the margin shows each one, and it never prints. The new <em>Episodes</em> report in <em>Tools &rarr; Analytics &rarr; Reports</em> lists every episode with its running time, its hooks and when they land, and whether it is free or paid, and points out episodes with no hook.</li>
+                <li><strong>Suggested Tags</strong> &mdash; <em>View &rarr; Panels &rarr; Tags</em> has a new <em>Suggestions</em> tab. It lists the props, vehicles, costumes, animals, stunts, effects and sounds it finds in an English script, with the scenes they are in, and any untagged mentions of what you have already tagged. Tag them one by one or a category at a time, or turn them down. It runs on your device.</li>
                 <li><strong>One Story Bible for the Whole Series</strong> &mdash; In <em>Tools &rarr; Story Bible&hellip;</em>, keep an entry in <em>Every script in the project</em> and each episode or book shows the same one. <em>Who knows this</em> records which characters know an entry and the scene they learn it in, and warns you when one speaks of it too soon. Inside a project, <em>Project &rarr; Series Bible&hellip;</em> opens the shared entries, and Reports and Series Reports have a new <em>Who Knows What</em>.</li>
                 <li><strong>Cast Availability and Schedule Conflicts</strong> &mdash; Give cast and crew the dates they can or cannot work, with the calendar button in <em>Cast &amp; Crew</em>. <em>Tools &rarr; Analytics &rarr; Shooting Schedule&hellip;</em> then warns you when a shoot day falls on a date someone cannot work, or when a person works two days with the same date, and the new <em>Schedule Conflicts</em> report lists every one.</li>
                 <li><strong>Read a Script Without Opening It</strong> &mdash; On a Mac, select a script in Finder and press <kbd>Space</kbd>. On Windows, turn on Explorer&rsquo;s preview pane with <kbd>Alt+P</kbd> and click a script. Either way you see the whole script laid out as a screenplay, title page included. It works for OpenDraft, Final Draft, Fountain, Fade In, Highland, Open Screenplay Format, WriterDuet and Celtx files. The Mac App Store version does not have it yet.</li>
+                <li><strong>Dictate Without the &ldquo;Um&rdquo;s</strong> &mdash; The <em>Dictation</em> add-on can leave out sounds such as &ldquo;um&rdquo; and &ldquo;uh&rdquo;. Turn on <em>Leave out filler sounds</em> in its settings, under <em>System Settings &rarr; Add-ons</em>. Real words always stay, the panel lists what was left out, and <em>Use what was heard</em> puts it back.</li>
+                <li><strong>Location Maps</strong> &mdash; In <em>View &rarr; Panels &rarr; Location Profiles</em>, a location&rsquo;s new <em>Map</em> tab holds a picture of the area, such as a town plan or a map of your story&rsquo;s world, with your other locations pinned on it. Each pin shows how many scenes are set there and lists them, and can lead to a map of its own. <em>Show on a map</em> beside an address opens it on OpenStreetMap.</li>
               </ul>
               <div className="about-subsection-title">v2.20.0</div>
               <ul className="about-list">

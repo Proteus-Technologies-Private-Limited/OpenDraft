@@ -195,6 +195,21 @@
     "exportPdf": "PDF olarak dışa aktar…",
     "picture": "Resim"
   },
+  "contentCredentials": {
+    "option": "Content Credentials ekle (C2PA)",
+    "hint": "Dosyayı imzalar; böylece denetleme araçları yeniden imzalanmadan yapılan değişiklikleri gösterir. Bu, dosyanın size ait olduğunu kanıtlamaz: herkes değiştirilmiş bir kopyayı kendi sertifikasıyla imzalayabilir, bu yüzden okurların bunu anlamak için sizin sertifikanıza da ihtiyacı vardır. Sertifika bu cihazda oluşturulur, bu yüzden denetleme araçları imzalayanı tanınmıyor olarak gösterir. Adınızı içermez, ancak imzaladığınız her dosyada aynı sertifika bulunur.",
+    "unavailable": "Content Credentials için bu sunucuya güvenli (https) bağlantı gerekir.",
+    "ai": "Metinde yapay zekâ",
+    "statements": {
+      "unsaid": "Belirtme",
+      "none": "Üretken yapay zekâ olmadan yazıldı",
+      "some": "Kısmen üretken yapay zekâ ile yazıldı",
+      "all": "Üretken yapay zekâ tarafından yazıldı"
+    },
+    "aiHint": "Bu, dosyaya sizin kendi beyanınız olarak yazılır. OpenDraft bunu denetlemez.",
+    "saveCertificate": "Sertifikayı kaydet…",
+    "saveUnsigned": "Dosya imzalanamadı ({{message}}). Content Credentials olmadan kaydedilsin mi?"
+  },
   "pdfExport": {
     "untitledScene": "Adsız sahne",
     "title": "PDF olarak dışa aktar",
@@ -448,6 +463,7 @@
       "sceneHeadings": "Sahne başlıkları",
       "action": "Aksiyon",
       "parentheticals": "Parantezler",
+      "adjustForDirections": "Hızı ve perdeyi parantezlere göre değiştir",
       "transitions": "Geçişler",
       "characterNames": "Karakter adları"
     },
@@ -477,6 +493,8 @@
     "cast": "Oyuncular",
     "narrator": "Anlatıcı",
     "noSpeakers": "Henüz konuşan karakter yok.",
+    "keepVoices": "Bu sesleri koru",
+    "keepVoicesTitle": "Her otomatik sesi karakterin profiline kaydeder; bu senaryo her okunduğunda aynı kalır",
     "previousScene": "Önceki sahne",
     "previousLine": "Önceki satır",
     "pauseTitle": "Duraklat (Boşluk)",
@@ -1125,6 +1143,8 @@
       "suicide": "İntihar"
     },
     "adviceNote": "Diğer uyarılar",
+    "adviceMarked": "Senaryo notlarında işaretlenen: {{warnings}}",
+    "adviceTick": "Bunları da işaretle",
     "adviceText": "İçerik uyarıları: {{warnings}}",
     "exportHint": "ONIX, dağıtıcıların ve mağazaların kabul ettiği dosyadır. Fiyat içermez; fiyatları her biriyle ayrı ayrı kararlaştırırsınız. JSON-LD web sitenize konur, böylece arama motorları kitabı tanır.",
     "exportOnix": "ONIX olarak dışa aktar…",

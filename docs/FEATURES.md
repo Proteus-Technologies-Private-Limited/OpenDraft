@@ -47,7 +47,7 @@ A complete list of features in OpenDraft.
 - **Global Character Rename** -- Rename a character everywhere in one undoable step: cues keep their extensions, the profile, relationships and Cast tags follow, and mentions in action and dialogue are offered for review
 - **Dialogue Tuner** -- Every line one character speaks, in order and with the line before for context, editable in place and playable in Table Read
 - **Casting / Reference Images** -- Attach headshots or reference images to characters
-- **Table Read** -- Hear the script read aloud with a voice per character and a live, word-by-word preview; device voices, free on-device Kokoro, or Gemini, OpenAI, ElevenLabs, Azure or your own speech server
+- **Table Read** -- Hear the script read aloud with a voice per character, matched to the gender, age, accent and tone on their profile, and a live, word-by-word preview; device voices, free on-device Kokoro, or Gemini, OpenAI, ElevenLabs, Azure or your own speech server
 
 ## Project Management
 
@@ -56,9 +56,10 @@ A complete list of features in OpenDraft.
 - **Asset Management** -- Attach reference images, research docs, and notes to projects
 - **Series Bible** -- Share Story Bible entries with every script in a project, so the episodes or books of a series read the same ones; record who knows each entry and the scene they learn it in, with a warning and a Who Knows What report for anyone who speaks of it too soon
 - **Project Archives** -- Export a whole project as one ZIP to move it to another computer or account: every script, the project's properties, its whole file library, the Location Database and, if you choose, the version history. Both export and import show what the archive holds first and name anything that could not be read or brought in; import always makes a new project
-- **Location Profiles** -- A record of every place in the story, discovered from scene headings or added by hand, and kept with the project on every platform: what it looks like, named looks (Day, Night, Dressed for the party) with their own images, address, contact, availability, notes, aliases, tags, reference images with a main image shown in the list, and a Scenes tab with the look, setting note and who is there for every scene set there
+- **Location Profiles** -- A record of every place in the story, discovered from scene headings or added by hand, and kept with the project on every platform: what it looks like, named looks (Day, Night, Dressed for the party) with their own images, address, contact, availability, notes, aliases, tags, reference images with a main image shown in the list, a Scenes tab with the look, setting note and who is there for every scene set there, and a Map tab: a picture of the area (a town plan, a floor plan, a map of the story's world) with other locations pinned on it, each pin showing its scenes and leading to the location or to a map of its own
 - **Scene Details** -- A panel that follows the cursor and shows the scene it is in: synopsis, location and the look it shows, a setting note, every character with the costumes they wear in order (including changes during the scene) and people there without speaking, production tags in the scene, and its shots with the references each needs. Add-ons can add buttons per scene or per shot (`sceneActions`), e.g. to make a clip from those references
 - **Sidekick** -- Track rewrites, collect ideas, and keep cut passages with the screenplay. File a selection into a task type, jump to its source, or put the text back. Built into every release as an add-on; turn it on in Settings → Add-ons. See the [Sidekick manual](../user-manual/sidekick.html).
+- **Content and Sensitivity Notes** -- Mark a passage in Script Notes with content warnings, or as a portrayal for a sensitivity reader to check; a report lists them by scene or chapter, and Book Details offers the warnings for the whole book
 - **Script Notes** -- Inline annotations for review and feedback, with threaded replies, resolve and reopen, assigning to a collaborator, and @mentions
 
 ## Version Control
@@ -99,6 +100,7 @@ A complete list of features in OpenDraft.
 - **Paste as Fountain** -- Paste Fountain markup straight into the script as real elements
 - **PDF** -- Export with proper screenplay formatting, with bookmarks for every act and scene and the script's title, author and language in the file, and import a screenplay PDF back into editable elements, checking and bulk-fixing misread lines in an Import Preview first
 - **Book details** -- Keep a manuscript's ISBNs, series, BISAC or Thema subjects, keywords, description, reading age and content warnings; they go into its EPUB and export as ONIX 3 or Schema.org JSON-LD. For an audiobook, its ISBN and whether a person, an AI voice or an authorized voice replica reads it
+- **Content Credentials** -- Sign an exported PDF or EPUB with C2PA, on the device, so that a checker shows changes made without signing it again, with the writer's own statement on AI if they choose to make one. Readers who were given the writer's certificate can also tell that the file is theirs
 - **Audiobook Narration Script** -- A manuscript set out for recording, as Word or PDF: opening and closing credits, one numbered recording for each chapter with its estimated length, a pronunciation guide, names still to check and character notes (File → Export → Book → Audiobook Narration Script…)
 - **Serial chapters** -- Copy a manuscript chapter by chapter into Substack or Royal Road, with author's notes, planned release dates and a record of what is posted; or save the chapters as web pages with a schedule
 - **KDP AI Questions** -- File → Export → Book → KDP AI Questions works out what to answer when Amazon KDP asks whether AI made any of a book's text, images or translations, beside the writing sessions and AI Assistant insertions logged on this device; the answers stay in the script and appear in the Authorship Record
@@ -113,6 +115,7 @@ A complete list of features in OpenDraft.
 - **Spell Check** -- Built-in spell checker with custom dictionary support
 - **Thesaurus** -- Offline English thesaurus: synonyms on a right-click, and Tools → Thesaurus for every meaning with its synonyms, related words and opposites
 - **Production Tags** -- Tag elements for production planning
+- **Suggested Tags** -- The Tags panel lists props, vehicles, costumes, animals, stunts, effects and sounds it finds in an English script, plus untagged mentions of existing tags in any language, to accept or turn down one by one or by category; runs on the device
 
 ## Analysis & Reports
 
@@ -181,6 +184,7 @@ device speech services on iOS/Android. Native Android offers only its device
 engine; native Linux WebKit capture is unsupported. Review the transcript before inserting,
 or choose a push-to-talk shortcut to hold while speaking straight into the script.
 Names of characters and places in the script are recognised and spelled the script's way.
+Sounds such as "um" and "uh" can be left out.
 Opt-in English commands start scenes and named character cues. Local audio stays
 on-device; platform/browser providers may process it remotely. See
 [Dictation](DICTATION.md) for usage, limits and the remaining native-device checks.

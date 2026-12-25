@@ -440,7 +440,11 @@
     "storyLinkSetup": "سیٹ اپ",
     "storyLinkPayoff": "پے آف، کوئی سیٹ اپ منسلک نہیں",
     "storyLinkPaysOff": "پے آف برائے: {{setup}}",
-    "storyLinkUntitled": "بے عنوان سیٹ اپ"
+    "storyLinkUntitled": "بے عنوان سیٹ اپ",
+    "contentAdd": "مواد کا انتباہ شامل کریں",
+    "contentPortrayal": "جانچنے والی عکاسی",
+    "contentRemove": "ہٹائیں: {{warning}}",
+    "contentRemoved": "ہٹا دیا گیا: {{warning}}"
   },
   "cowrite": {
     "useCode": "دعوتی کوڈ استعمال کریں",

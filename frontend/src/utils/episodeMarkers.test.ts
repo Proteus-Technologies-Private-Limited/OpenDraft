@@ -147,5 +147,7 @@ describe('episodes report', () => {
     expect(ids(doc(block('action', 'x')), VERTICAL_SERIES_ID)).toContain('episodes');
     expect(ids(doc(marked('action', 'x', 'hook')), 'mine')).toContain('episodes');
     expect(ids(doc(block('newAct', 'ACT ONE')), '__one_hour_drama__')).not.toContain('episodes');
+    const copy = { ...VERTICAL_SERIES_TEMPLATE, id: 'my-copy' };
+    expect(reportsFor(doc(block('action', 'x')), copy).map((r) => r.id)).toContain('episodes');
   });
 });

@@ -23,6 +23,12 @@ describe('savedProfileFields', () => {
     expect(savedProfileFields({ name: 'A', voice: { ai: 'gemini:Kore' } }).voice).toEqual({ ai: 'gemini:Kore' });
   });
 
+  it('remembers that a voice was kept rather than chosen, while it is still that voice', () => {
+    const kept = { ai: 'gemini:Kore', keptAi: 'gemini:Kore' };
+    expect(savedProfileFields({ name: 'A', voice: kept }).voice).toEqual(kept);
+    expect(savedProfileFields({ name: 'A', voice: { ...kept, ai: 'gemini:Puck' } }).voice).toEqual({ ai: 'gemini:Puck' });
+  });
+
   it('keeps the interview, and adds none to a profile without one', () => {
     const interview = '<div><b>What do you want?</b></div><div>To go home.</div>';
     expect(savedProfileFields({ name: 'A', interview }).interview).toBe(interview);

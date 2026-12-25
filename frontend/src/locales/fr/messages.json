@@ -450,6 +450,12 @@
       "title": "Notes ouvertes",
       "summary": "{{notes}} · {{replies}}"
     },
+    "contentNotes": {
+      "label": "Notes de contenu et de sensibilité",
+      "description": "Chaque passage qu’une note du scénario marque d’un avertissement sur le contenu ou d’une représentation à vérifier, avec sa scène, la note et son auteur",
+      "empty": "Aucune note ne marque de contenu pour l’instant. Dans les notes du scénario, choisissez « Ajouter un avertissement sur le contenu » au bas d’une note.",
+      "cut": "Le texte n’est plus dans le scénario"
+    },
     "nothing": "Rien à signaler.",
     "callSheet": {
       "title": "Feuille de service : {{day}}",

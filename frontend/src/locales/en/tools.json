@@ -195,6 +195,21 @@
     "exportPdf": "Export PDF…",
     "picture": "Picture"
   },
+  "contentCredentials": {
+    "option": "Add Content Credentials (C2PA)",
+    "hint": "Signs the file, so checkers show changes made to it without signing it again. This does not prove the file is yours: anyone can sign a changed copy with a certificate of their own, so readers also need your certificate to tell. The certificate is made on this device, so checkers show the signer as not recognized. It does not name you, but every file you sign carries the same one.",
+    "unavailable": "Content Credentials need a secure (https) connection to this server.",
+    "ai": "AI in the text",
+    "statements": {
+      "unsaid": "Don't say",
+      "none": "Written without generative AI",
+      "some": "Partly written with generative AI",
+      "all": "Written by generative AI"
+    },
+    "aiHint": "This goes in the file as your own statement. OpenDraft does not check it.",
+    "saveCertificate": "Save Certificate…",
+    "saveUnsigned": "The file could not be signed ({{message}}). Save it without Content Credentials?"
+  },
   "pdfExport": {
     "untitledScene": "Untitled scene",
     "title": "Export PDF",
@@ -448,6 +463,7 @@
       "sceneHeadings": "Scene headings",
       "action": "Action",
       "parentheticals": "Parentheticals",
+      "adjustForDirections": "Vary speed and pitch by parentheticals",
       "transitions": "Transitions",
       "characterNames": "Character names"
     },
@@ -477,6 +493,8 @@
     "cast": "Cast",
     "narrator": "Narrator",
     "noSpeakers": "No speaking characters yet.",
+    "keepVoices": "Keep these voices",
+    "keepVoicesTitle": "Save each automatic voice on the character’s profile, so it stays the same every time this script is read",
     "previousScene": "Previous scene",
     "previousLine": "Previous line",
     "pauseTitle": "Pause (Space)",
@@ -1125,6 +1143,8 @@
       "suicide": "Suicide"
     },
     "adviceNote": "Other warnings",
+    "adviceMarked": "Marked in Script Notes: {{warnings}}",
+    "adviceTick": "Tick these too",
     "adviceText": "Content warnings: {{warnings}}",
     "exportHint": "ONIX is the file distributors and shops take. It carries no prices; you agree those with each of them. JSON-LD goes on your website, so search engines recognise the book.",
     "exportOnix": "Export ONIX…",

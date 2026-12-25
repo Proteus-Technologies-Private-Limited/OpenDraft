@@ -211,6 +211,15 @@ describe('local script health', () => {
       .toMatchObject([{ check: 'openNote', noteId: 'reply', position: null, excerpt: 'Check the door.' }]);
   });
 
+  it('leaves out a content mark with nothing written, and keeps one that asks something', () => {
+    const contentMarks = ['violence'];
+    expect(checks([block('action', 'A fight.')], { notes: [
+      { id: 'mark', content: '', contentMarks },
+      { id: 'asks', content: 'Too much?', contentMarks },
+      { id: 'assigned', content: '', contentMarks, assignee: 'Sam' },
+    ] }).map((finding) => finding.noteId)).toEqual(['asks', 'assigned']);
+  });
+
   it('uses production scene numbers with an ordinal fallback', () => {
     const findings = checks([heading('INT. ROOM - DAY', '12A'), block('dialogue', 'First orphan.'),
       heading('EXT. STREET - DAY'), block('dialogue', 'Second orphan.')]);

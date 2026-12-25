@@ -35,6 +35,7 @@ import {
 } from '../utils/noteNumbering';
 import { normalizeNoteThread, type NoteThread } from '../utils/noteThreads';
 import type { StoryRole } from '../utils/setupPayoff';
+import type { ContentMark } from '../utils/contentNotes';
 import {
   defaultToolbarLayout,
   findToolbarPreset,
@@ -647,6 +648,9 @@ export interface NoteInfo extends NoteThread {
    *  (utils/setupPayoff). Optional, so older documents read back as neither. */
   storyRole?: StoryRole;
   setupId?: string;
+  /** What readers may want to be warned about in the text, or a portrayal to
+   *  check (utils/contentNotes). Read through `readContentMarks`. */
+  contentMarks?: ContentMark[];
 }
 
 /** Where a printing note goes. */
@@ -853,7 +857,15 @@ export interface CharacterVoice {
   system?: string;
   /** `<provider>:<voice id>` of an AI provider's voice. */
   ai?: string;
+  /**
+   * The `ai` voice, when "Keep these voices" saved it rather than the writer
+   * choosing it.
+   */
+  keptAi?: string;
 }
+
+/** The voices of a CharacterVoice a picker can set. */
+export type VoiceSlot = 'system' | 'ai';
 
 /**
  * A character profile read back from a saved script, as the fields
@@ -896,6 +908,7 @@ export function savedProfileFields(prof: Record<string, unknown>): Partial<Omit<
     const rec = v as Record<string, unknown>;
     if (typeof rec.system === 'string' && rec.system) voice.system = rec.system;
     if (typeof rec.ai === 'string' && rec.ai) voice.ai = rec.ai;
+    if (voice.ai && rec.keptAi === voice.ai) voice.keptAi = voice.ai;
     if (voice.system || voice.ai) fields.voice = voice;
   }
   return fields;
@@ -1088,6 +1101,9 @@ interface EditorState {
   /** The navigator's named scene filters (utils/sceneFilters). */
   savedSceneFilters: SavedSceneFilter[];
   setSavedSceneFilters: (filters: unknown) => void;
+  /** Suggested tags the writer turned down, by suggestion key (utils/tagSuggestions). */
+  dismissedTagSuggestions: string[];
+  setDismissedTagSuggestions: (keys: unknown) => void;
   /** The script's other drafts and passes (utils/draftTree); null until it has any. */
   draftTree: DraftTree | null;
   setDraftTree: (tree: DraftTree | null) => void;
@@ -1867,6 +1883,10 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
   setSceneFieldSetup: (setup) => set({ sceneFieldSetup: normalizeSceneFieldSetup(setup) }),
   savedSceneFilters: [],
   setSavedSceneFilters: (filters) => set({ savedSceneFilters: normalizeSavedSceneFilters(filters) }),
+  dismissedTagSuggestions: [],
+  setDismissedTagSuggestions: (keys) => set({
+    dismissedTagSuggestions: Array.isArray(keys) ? [...new Set(keys.filter((k): k is string => typeof k === 'string'))] : [],
+  }),
   draftTree: null,
   setDraftTree: (draftTree) => set({ draftTree }),
   addPlotline: () => {

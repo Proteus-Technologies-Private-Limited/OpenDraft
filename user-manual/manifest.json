@@ -1,5 +1,5 @@
 {
-  "version": "f8b333504c579fad",
+  "version": "a3e46ed607017763",
   "pages": [
     {
       "slug": "index.html",
@@ -23,13 +23,13 @@
       "slug": "writing-screenplay.html",
       "title": "Writing Your Screenplay",
       "section": "Writing",
-      "hash": "ce650e25caa58047"
+      "hash": "b903c6b352a067ac"
     },
     {
       "slug": "formatting.html",
       "title": "Formatting",
       "section": "Writing",
-      "hash": "033a675425b6ae89"
+      "hash": "989a9bf1da51106e"
     },
     {
       "slug": "title-page.html",
@@ -89,7 +89,7 @@
       "slug": "script-notes.html",
       "title": "Script Notes",
       "section": "Characters & Notes",
-      "hash": "eb350e22db69d3c8"
+      "hash": "6c10c3e2c548538a"
     },
     {
       "slug": "sidekick.html",
@@ -101,25 +101,25 @@
       "slug": "script-statistics.html",
       "title": "Script Statistics & Timing",
       "section": "Analysis",
-      "hash": "4d1032370501bee5"
+      "hash": "f96dcb4f6735164a"
     },
     {
       "slug": "table-read.html",
       "title": "Table Read",
       "section": "Analysis",
-      "hash": "adb0fa98ff139309"
+      "hash": "d6456bc32657288a"
     },
     {
       "slug": "tags.html",
       "title": "Tags & Entities",
       "section": "Production",
-      "hash": "42eb4231798af261"
+      "hash": "af6421704bbe65a9"
     },
     {
       "slug": "locations.html",
       "title": "Location Profiles",
       "section": "Production",
-      "hash": "e3fcfdba380072e6"
+      "hash": "07bd1517e06680b4"
     },
     {
       "slug": "scene-details.html",
@@ -155,7 +155,7 @@
       "slug": "import-export.html",
       "title": "Import & Export",
       "section": "Projects & Files",
-      "hash": "64e3b4e48c31b2a1"
+      "hash": "115c9de3159af02e"
     },
     {
       "slug": "format-compatibility.html",

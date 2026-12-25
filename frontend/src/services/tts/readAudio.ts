@@ -99,6 +99,7 @@ export async function recordRead(voicing: ReadVoicing, opts: RecordOptions): Pro
     const bytes = await engine.render(line.spoken, {
       voiceId: voicing.voiceFor(line),
       style: voicing.styleFor(line),
+      direction: voicing.directionFor(line),
       signal,
     });
     const samples = await decode(bytes);

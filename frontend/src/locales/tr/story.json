@@ -351,7 +351,8 @@
     "tab": {
       "details": "Ayrıntılar",
       "production": "Yapım",
-      "scenes": "Sahneler"
+      "scenes": "Sahneler",
+      "map": "Harita"
     },
     "noProject": "Mekân profillerini saklamak için senaryoyu bir projeye kaydedin.",
     "new": "Yeni",
@@ -391,7 +392,24 @@
     "noCostumeSet": "kostüm belirlenmedi",
     "pronunciation": "Telaffuz",
     "pronunciationPlaceholder": "Adın söylenişi, ör. THLAN-vire",
-    "pronunciationHint": "Sesli Okuma adı geçtiği her yerde böyle söyler."
+    "pronunciationHint": "Sesli Okuma adı geçtiği her yerde böyle söyler.",
+    "showOnMap": "Haritada göster",
+    "showOnMapTitle": "Bu adresi tarayıcıda OpenStreetMap üzerinde ara",
+    "map": {
+      "help": "Bölgenin bir resmini ekleyin: şehir planı, kat planı ya da hikâyenizin dünyasının haritası. Ardından diğer mekânları üzerinde işaretleyin.",
+      "missing": "Bu haritanın resmi yüklenemedi. Projeden kaldırıldıysa başka bir resim seçin, işaretler geri gelir.",
+      "imageName": "Harita: {{name}}",
+      "onMapOf": "Şu haritada:",
+      "addPin": "Mekân işaretle…",
+      "moving": "Haritada şu mekânın yerine tıklayın ya da işaretini sürükleyin: {{name}}. Ok tuşları da işareti taşır.",
+      "openLocation": "Mekânı aç",
+      "openMap": "Haritasını aç",
+      "move": "İşareti taşı",
+      "removePin": "İşareti kaldır",
+      "replace": "Resmi değiştir",
+      "remove": "Haritayı kaldır",
+      "confirmRemove": "“{{name}}” haritası ve işaretleri kaldırılsın mı? Resim projede kalır."
+    }
   },
   "tags": {
     "title": "Yapım etiketleri",
@@ -400,6 +418,24 @@
     "closePanel": "Yapım etiketleri panelini kapat",
     "tabView": "Görünüm",
     "tabManage": "Yönet",
+    "tabSuggestions": "Öneriler",
+    "suggestions": {
+      "open": "Etiket öner",
+      "intro": "Senaryonun betimlemelerinde, bu cihazda bulundu. Etiketle’yi seçene kadar hiçbir şey etiketlenmez.",
+      "introOtherLanguage": "Daha önce etiketlediklerinizin diğer geçişleri. Yeni ögeler yalnızca İngilizce senaryolar için önerilir.",
+      "none": "Önerilecek bir şey yok.",
+      "tag": "Etiketle",
+      "tagNamed": "{{name}} geçen her yeri etiketle",
+      "tagAll": "Tümünü etiketle",
+      "tagAllIn": "{{category}} için önerilen her şeyi etiketle",
+      "category": "Kategori:",
+      "dismiss": "Bunu önerme",
+      "dismissNamed": "{{name}} önerme",
+      "restore": "Kapatılan önerileri geri getir",
+      "tagged": "{{name}} etiketlendi: {{occurrences}}",
+      "dismissed": "{{name}} bir daha önerilmeyecek.",
+      "restored": "Kapatılan öneriler geri geldi."
+    },
     "createTag": "Etiket oluştur",
     "empty": "Henüz etiket yok.",
     "selectText": "Bir etiket oluşturmak için senaryodan metin seçin.",

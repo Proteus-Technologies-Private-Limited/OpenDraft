@@ -15,6 +15,7 @@
 import type { AiProviderId, VoiceSettingsState } from '../../stores/voiceSettingsStore';
 import type { SpeakOptions, TtsEngine, VoiceInfo } from './types';
 import { TtsUnavailableError } from './types';
+import { NO_ADJUSTMENT, deliveryOf } from './delivery';
 import { WordClock, estimateDurationMs } from './wordClock';
 import { wordRanges } from './script';
 import { kokoroGenerate, kokoroVoices } from './kokoroClient';
@@ -342,6 +343,8 @@ export class AiEngine implements TtsEngine {
 
   /** Locale of each Azure voice, which its SSML has to name. */
   private azureLocales = new Map<string, string>();
+  /** Speaking styles each Azure voice offers ("whispering", "angry" …). */
+  private azureStyles = new Map<string, string[]>();
 
   private get azureHost(): string {
     return `https://${encodeURIComponent(this.cfg.azureRegion)}.tts.speech.microsoft.com`;
@@ -416,12 +419,13 @@ export class AiEngine implements TtsEngine {
     if (!res.ok) throw new Error(await describeHttpError(res, 'Azure Speech'));
     const json = await res.json() as {
       ShortName: string; DisplayName?: string; LocalName?: string; Locale: string;
-      Gender?: string; LocaleName?: string; VoiceType?: string; Status?: string;
+      Gender?: string; LocaleName?: string; VoiceType?: string; Status?: string; StyleList?: string[];
     }[];
     return json
       .filter((v) => v.ShortName && v.Status !== 'Deprecated')
       .map((v) => {
         this.azureLocales.set(v.ShortName, v.Locale);
+        if (v.StyleList?.length) this.azureStyles.set(v.ShortName, v.StyleList);
         const g = (v.Gender || '').toLowerCase();
         return {
           id: `azure:${v.ShortName}`,
@@ -459,9 +463,30 @@ export class AiEngine implements TtsEngine {
     return this.provider === 'gemini' || this.provider === 'openai';
   }
 
-  private cacheKey(text: string, voice: string, style?: string): string {
-    // Only a provider that is told about delivery may split the cache by it.
-    return `${voice}\u0000${this.takesInstructions ? style ?? '' : ''}\u0000${text}`;
+  /** ElevenLabs v3 and v4 act on [tags] in the text; older models would read them out. */
+  private get takesAudioTags(): boolean {
+    return this.provider === 'elevenlabs' && /^eleven_v[34]/.test(this.cfg.elevenlabsModel);
+  }
+
+  /** The Azure style for a parenthetical, if this voice has one that suits it. */
+  private azureStyleFor(voice: string, direction?: string): string | undefined {
+    const has = this.azureStyles.get(voice);
+    return has && deliveryOf(direction)?.azureStyles.find((s) => has.includes(s));
+  }
+
+  /** Whether the voice itself performs the parenthetical. */
+  private performs(voiceId: string, direction?: string): boolean {
+    return this.takesInstructions
+      || (this.takesAudioTags && !!deliveryOf(direction)?.tag)
+      || (this.provider === 'azure' && !!this.azureStyleFor(bareVoice('azure', voiceId) ?? '', direction));
+  }
+
+  private cacheKey(text: string, voice: string, style?: string, direction?: string): string {
+    // Only what the provider is told about delivery may split the cache.
+    let note = '';
+    if (this.takesInstructions) note = style ?? '';
+    else if (this.takesAudioTags || this.provider === 'azure') note = deliveryOf(direction)?.id ?? '';
+    return `${voice}\u0000${note}\u0000${text}`;
   }
 
   private async defaultVoice(): Promise<string> {
@@ -469,11 +494,11 @@ export class AiEngine implements TtsEngine {
     return list[0].id;
   }
 
-  private fetchClip(text: string, voiceId: string, style?: string, signal?: AbortSignal): Promise<Clip> {
-    const key = this.cacheKey(text, voiceId, style);
+  private fetchClip(text: string, voiceId: string, style?: string, signal?: AbortSignal, direction?: string): Promise<Clip> {
+    const key = this.cacheKey(text, voiceId, style, direction);
     const hit = this.cache.get(key);
     if (hit) return hit;
-    const job = this.synthesise(text, voiceId, style, signal);
+    const job = this.synthesise(text, voiceId, style, signal, direction);
     this.cache.set(key, job);
     // A failed fetch must not poison the cache for a retry.
     job.catch(() => this.cache.delete(key));
@@ -486,7 +511,7 @@ export class AiEngine implements TtsEngine {
     return job;
   }
 
-  private async synthesise(text: string, voiceId: string, style?: string, signal?: AbortSignal): Promise<Clip> {
+  private async synthesise(text: string, voiceId: string, style?: string, signal?: AbortSignal, direction?: string): Promise<Clip> {
     const p = this.provider;
     if (p === 'kokoro') {
       const voice = bareVoice(p, voiceId);
@@ -532,8 +557,12 @@ export class AiEngine implements TtsEngine {
       if (!voice) throw new Error(t('messages:tts.noAzureVoice'));
       if (!this.azureLocales.size) await this.listVoices();
       const locale = this.azureLocales.get(voice) || 'en-US';
-      const ssml = `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="${locale}">`
-        + `<voice name="${escapeXml(voice)}">${escapeXml(text)}</voice></speak>`;
+      const express = this.azureStyleFor(voice, direction);
+      const said = express
+        ? `<mstts:express-as style="${escapeXml(express)}">${escapeXml(text)}</mstts:express-as>`
+        : escapeXml(text);
+      const ssml = `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xmlns:mstts="https://www.w3.org/2001/mstts" xml:lang="${locale}">`
+        + `<voice name="${escapeXml(voice)}">${said}</voice></speak>`;
       const res = await request(`${this.azureHost}/cognitiveservices/v1`, {
         method: 'POST',
         headers: {
@@ -552,10 +581,12 @@ export class AiEngine implements TtsEngine {
     if (p === 'elevenlabs') {
       const voice = bareVoice(p, voiceId);
       if (!voice) throw new Error(t('messages:tts.noElevenLabsVoice'));
+      const tag = this.takesAudioTags ? deliveryOf(direction)?.tag : undefined;
+      const sent = tag ? `[${tag}] ${text}` : text;
       const res = await request(`${ELEVENLABS_BASE}/text-to-speech/${encodeURIComponent(voice)}/with-timestamps`, {
         method: 'POST',
         headers: { 'xi-api-key': this.key, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text, model_id: this.cfg.elevenlabsModel }),
+        body: JSON.stringify({ text: sent, model_id: this.cfg.elevenlabsModel }),
         signal,
       }, 'ElevenLabs');
       if (!res.ok) throw new Error(await describeHttpError(res, 'ElevenLabs'));
@@ -567,8 +598,10 @@ export class AiEngine implements TtsEngine {
       const url = URL.createObjectURL(new Blob([bytes], { type: 'audio/mpeg' }));
       let words: Clip['words'];
       const al = json.alignment;
-      if (al && al.characters?.length === text.length) {
-        words = wordRanges(text).map((w) => ({ start: w.start, end: w.end, t: al.character_start_times_seconds[w.start] ?? 0 }));
+      // The timings may or may not count the tag; both are lined up with the text.
+      const lead = (al?.characters?.length ?? 0) - text.length;
+      if (al && (lead === 0 || lead === sent.length - text.length)) {
+        words = wordRanges(text).map((w) => ({ start: w.start, end: w.end, t: al.character_start_times_seconds[lead + w.start] ?? 0 }));
       }
       return { url, words };
     }
@@ -624,19 +657,19 @@ export class AiEngine implements TtsEngine {
     throw new Error(t('messages:tts.openaiReworded'));
   }
 
-  prefetch(text: string, opts: { voiceId: string | null; style?: string }): void {
+  prefetch(text: string, opts: { voiceId: string | null; style?: string; direction?: string }): void {
     const run = async () => {
       const voice = opts.voiceId ?? await this.defaultVoice();
-      await this.fetchClip(text, voice, opts.style);
+      await this.fetchClip(text, voice, opts.style, undefined, opts.direction);
     };
     run().catch((err) => console.info('[tableRead] prefetch failed; will retry when the line comes up:', err));
   }
 
-  async render(text: string, opts: { voiceId: string | null; style?: string; signal?: AbortSignal }): Promise<ArrayBuffer> {
+  async render(text: string, opts: { voiceId: string | null; style?: string; direction?: string; signal?: AbortSignal }): Promise<ArrayBuffer> {
     const voice = opts.voiceId ?? await this.defaultVoice();
     // Straight from the provider, not through the playback cache: an export
     // walks the whole script and would only push out the lines a read needs.
-    const clip = await this.synthesise(text, voice, opts.style, opts.signal);
+    const clip = await this.synthesise(text, voice, opts.style, opts.signal, opts.direction);
     try {
       return await (await fetch(clip.url)).arrayBuffer();
     } finally {
@@ -647,18 +680,23 @@ export class AiEngine implements TtsEngine {
   async speak(text: string, opts: SpeakOptions): Promise<void> {
     if (opts.signal.aborted) return;
     const voice = opts.voiceId ?? await this.defaultVoice();
-    const clip = await this.fetchClip(text, voice, opts.style);
+    const clip = await this.fetchClip(text, voice, opts.style, undefined, opts.direction);
     if (opts.signal.aborted) return;
+
+    // Pitch is left alone: shifting finished audio makes a voice sound like another.
+    const adjust = opts.adjust && !this.performs(voice, opts.direction) ? opts.adjust : NO_ADJUSTMENT;
+    const rate = Math.min(4, Math.max(0.25, opts.rate * adjust.rate));
 
     if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
       const ctx = audioContext();
-      if (ctx) return this.playInBackground(ctx, clip, text, opts);
+      if (ctx) return this.playInBackground(ctx, clip, text, opts, rate, adjust.volume);
     }
 
     const audio = audioElement();
     audio.src = clip.url;
     // The speed slider is applied at playback, so changing it never refetches.
-    audio.playbackRate = Math.min(4, Math.max(0.25, opts.rate));
+    audio.playbackRate = rate;
+    audio.volume = adjust.volume;
     (audio as HTMLAudioElement & { preservesPitch?: boolean }).preservesPitch = true;
 
     const clock = new WordClock(text, opts.onWord);
@@ -733,7 +771,7 @@ export class AiEngine implements TtsEngine {
    * Timers run at most once a second in a background tab, which is plenty for
    * a word highlight nobody is looking at.
    */
-  private async playInBackground(ctx: AudioContext, clip: Clip, text: string, opts: SpeakOptions): Promise<void> {
+  private async playInBackground(ctx: AudioContext, clip: Clip, text: string, opts: SpeakOptions, rate: number, volume: number): Promise<void> {
     if (ctx.state === 'suspended') await ctx.resume().catch(() => undefined);
     let buffer: AudioBuffer;
     try {
@@ -743,11 +781,12 @@ export class AiEngine implements TtsEngine {
       throw new Error(t('messages:tts.audioNoDecode', { provider: this.providerName, message: err instanceof Error ? err.message : String(err) }));
     }
     if (opts.signal.aborted) return;
-    const rate = Math.min(4, Math.max(0.25, opts.rate));
     const source = ctx.createBufferSource();
     source.buffer = buffer;
     source.playbackRate.value = rate;
-    source.connect(ctx.destination);
+    const gain = ctx.createGain();
+    gain.gain.value = volume;
+    source.connect(gain).connect(ctx.destination);
     const clock = new WordClock(text, opts.onWord);
     await new Promise<void>((resolve) => {
       let lastWord = -1;

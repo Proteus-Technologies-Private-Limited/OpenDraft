@@ -206,6 +206,21 @@
     "exportPdf": "Exporter en PDF…",
     "picture": "Image"
   },
+  "contentCredentials": {
+    "option": "Ajouter des Content Credentials (C2PA)",
+    "hint": "Signe le fichier : les outils de vérification signalent alors les changements faits sans le signer à nouveau. Cela ne prouve pas que le fichier vient de vous : n’importe qui peut signer une copie modifiée avec son propre certificat, vos lecteurs ont donc aussi besoin du vôtre pour le savoir. Le certificat est créé sur cet appareil, les outils de vérification indiquent donc un signataire non reconnu. Il ne donne pas votre nom, mais tous les fichiers que vous signez portent le même.",
+    "unavailable": "Les Content Credentials exigent une connexion sécurisée (https) à ce serveur.",
+    "ai": "IA dans le texte",
+    "statements": {
+      "unsaid": "Ne rien indiquer",
+      "none": "Écrit sans IA générative",
+      "some": "Écrit en partie avec une IA générative",
+      "all": "Écrit par une IA générative"
+    },
+    "aiHint": "Cette mention figure dans le fichier comme votre propre déclaration. OpenDraft ne la vérifie pas.",
+    "saveCertificate": "Enregistrer le certificat…",
+    "saveUnsigned": "Le fichier n’a pas pu être signé ({{message}}). L’enregistrer sans Content Credentials ?"
+  },
   "pdfExport": {
     "untitledScene": "Scène sans titre",
     "title": "Exporter en PDF",
@@ -467,6 +482,7 @@
       "sceneHeadings": "Intitulés de scène",
       "action": "Action",
       "parentheticals": "Parenthèses",
+      "adjustForDirections": "Varier la vitesse et la hauteur selon les parenthèses",
       "transitions": "Transitions",
       "characterNames": "Noms des personnages"
     },
@@ -496,6 +512,8 @@
     "cast": "Distribution",
     "narrator": "Narrateur",
     "noSpeakers": "Aucun personnage parlant pour l’instant.",
+    "keepVoices": "Garder ces voix",
+    "keepVoicesTitle": "Enregistre chaque voix automatique sur la fiche du personnage, pour qu’elle reste la même à chaque lecture de ce scénario",
     "previousScene": "Scène précédente",
     "previousLine": "Ligne précédente",
     "pauseTitle": "Pause (Espace)",
@@ -1165,6 +1183,8 @@
       "suicide": "Suicide"
     },
     "adviceNote": "Autres avertissements",
+    "adviceMarked": "Marqué dans les notes du scénario : {{warnings}}",
+    "adviceTick": "Cocher aussi ceux-ci",
     "adviceText": "Avertissements sur le contenu : {{warnings}}",
     "exportHint": "ONIX est le fichier qu'acceptent les distributeurs et les librairies. Il ne contient pas de prix, que vous convenez avec chacun d'eux. Le JSON-LD se place sur votre site web, pour que les moteurs de recherche reconnaissent le livre.",
     "exportOnix": "Exporter en ONIX…",

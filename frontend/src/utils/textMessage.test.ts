@@ -147,6 +147,13 @@ describe('exports', () => {
     expect(resolveFdxType('Text Message')).toEqual({ kind: 'custom', customTypeId: TEXT_MESSAGE_ID, customLabel: TEXT_MESSAGE_LABEL });
   });
 
+  it('Final Draft: Action in a format that has it switched off', () => {
+    const off = { ...INDUSTRY_STANDARD_TEMPLATE, rules: { ...INDUSTRY_STANDARD_TEMPLATE.rules, [TEXT_MESSAGE_ID]: { ...INDUSTRY_STANDARD_TEMPLATE.rules[TEXT_MESSAGE_ID], enabled: false } } };
+    const fdx = exportFDX(script(), 'Texts', undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, { template: off });
+    expect(fdx).not.toContain('Text Message');
+    expect(fdx.match(/<Paragraph [^>]*Type="Action"/g)?.length).toBeGreaterThanOrEqual(2);
+  });
+
   it('Fountain: Action, one paragraph a message, never a character cue', () => {
     const out = exportFountain(doc(block('action', 'A buzz.'), message('LOL'), message('MAYA: Stop.'), block('action', 'Silence.')));
     const back = parseFountain(out);

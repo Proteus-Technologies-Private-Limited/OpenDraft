@@ -476,7 +476,11 @@
     "storyLinkSetup": "تمهيد",
     "storyLinkPayoff": "ثمرة، بلا تمهيد مرتبط",
     "storyLinkPaysOff": "ثمرة لـ: {{setup}}",
-    "storyLinkUntitled": "تمهيد بلا عنوان"
+    "storyLinkUntitled": "تمهيد بلا عنوان",
+    "contentAdd": "إضافة تحذير من المحتوى",
+    "contentPortrayal": "تصوير يحتاج إلى مراجعة",
+    "contentRemove": "إزالة: {{warning}}",
+    "contentRemoved": "أُزيل: {{warning}}"
   },
   "cowrite": {
     "useCode": "استخدام كود دعوة",

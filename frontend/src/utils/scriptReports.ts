@@ -34,8 +34,8 @@ import { characterAgesReport } from './characterAgesReport';
 import { elementReport, textReport } from './elementReports';
 import { repeatedPhrasesReport, wordUsageReport } from './wordUsage';
 import { episodesReport } from './episodesReport';
-import { hasEpisodeMarkers } from './episodeMarkers';
-import { VERTICAL_SERIES_ID } from '../stores/templates/verticalSeriesTemplate';
+import { hasEpisodeMarkers, isEpisodeFormat } from './episodeMarkers';
+import type { FormattingTemplate } from '../stores/formattingTypes';
 import { omittedScenesReport } from './sceneLists';
 import { characterArcsReport } from './characterArcs';
 import { bechdelReport } from './bechdelReport';
@@ -44,6 +44,7 @@ import { collectMusicalNumbers } from './musicalNumbers';
 import { MUSICAL_ID } from '../stores/templates/musicalTemplate';
 import { sceneStatusReport } from './sceneStatusReport';
 import { intimacyStuntReport } from './intimacyStuntReport';
+import { contentNotesReport } from './contentNotesReport';
 import type { SceneFieldSetup } from './sceneStatus';
 import { knowledgeReport, type KnowledgeGroup } from './storyKnowledge';
 
@@ -95,6 +96,8 @@ export interface ReportNote {
   resolvedAt?: string;
   replies?: Array<{ author?: string; content?: string; createdAt?: string; readerFeedbackId?: string }>;
   readerFeedbackIds?: string[];
+  /** What the note marks in its text (utils/contentNotes). */
+  contentMarks?: readonly string[];
 }
 
 export interface BuiltInReport {
@@ -103,7 +106,7 @@ export interface BuiltInReport {
   description: string;
   build: (input: ReportInput) => ReportTable;
   /** Whether the report fits this script; left out, it always does. */
-  appliesTo?: (doc: JSONContent, templateId: string) => boolean;
+  appliesTo?: (doc: JSONContent, template: ReportTemplate) => boolean;
 }
 
 
@@ -658,8 +661,33 @@ function mentionsAsNames(notes: ReportNote[]): (text: string) => string {
 const writtenBy = (author: string | undefined, reader: boolean) =>
   [author, reader && t('collab:notes.readerBadge')].filter(Boolean).join(' · ');
 
+/** Who wrote a note, as the reports print it. */
+export const noteAuthorText = (note: ReportNote) => writtenBy(note.author, isReaderNote(note));
+
 /** A date as a report prints it: the day, which sorts as text. */
 const reportDate = (iso: string | undefined) => (iso ?? '').slice(0, 10);
+
+/** Whether a note is open, or resolved with who and when. */
+export function noteStatusText(note: ReportNote): string {
+  if (!isResolved(note)) return t('messages:reports.notes.open');
+  const status = note.resolvedBy
+    ? t('messages:reports.notes.resolvedBy', { name: note.resolvedBy })
+    : t('messages:reports.notes.resolved');
+  return note.resolvedAt ? t('messages:reports.notes.resolvedAt', { status, date: reportDate(note.resolvedAt) }) : status;
+}
+
+/** A note's text as the reports print it, with mentions as names. */
+export const plainNoteText = (input: ReportInput) => mentionsAsNames([...(input.notes ?? []), ...(input.generalNotes ?? [])]);
+
+/** The scene a top-level node is in; null before the first heading. */
+export function sceneAtNode(scenes: readonly ReportScene[], nodeIndex: number): ReportScene | null {
+  let found: ReportScene | null = null;
+  for (const scene of scenes) {
+    if (scene.nodeIndex > nodeIndex) break;
+    found = scene;
+  }
+  return found;
+}
 
 /**
  * Every note and its replies, one row each: the note numbered 1, 2, 3… in
@@ -669,14 +697,6 @@ const reportDate = (iso: string | undefined) => (iso ?? '').slice(0, 10);
 function buildNotesReport(input: ReportInput, openOnly: boolean): ReportTable {
   const scenes = collectReportScenes(input.doc, input.timing);
   const anchors = noteAnchors(input.doc);
-  const sceneAt = (nodeIndex: number) => {
-    let found: ReportScene | null = null;
-    for (const sc of scenes) {
-      if (sc.nodeIndex > nodeIndex) break;
-      found = sc;
-    }
-    return found;
-  };
 
   type Entry = { note: ReportNote; scene: string; on: string; order: number };
   const anchored: Entry[] = [];
@@ -687,7 +707,7 @@ function buildNotesReport(input: ReportInput, openOnly: boolean): ReportTable {
     if (at === undefined) {
       orphaned.push({ note, scene: '', on, order: i });
     } else {
-      anchored.push({ note, scene: sceneAt(at)?.number ?? '', on, order: at * 1e6 + i });
+      anchored.push({ note, scene: sceneAtNode(scenes, at)?.number ?? '', on, order: at * 1e6 + i });
     }
   });
   anchored.sort((a, b) => a.order - b.order);
@@ -703,14 +723,7 @@ function buildNotesReport(input: ReportInput, openOnly: boolean): ReportTable {
   listed.forEach((entry, i) => {
     const n = i + 1;
     const { note } = entry;
-    let status = t('messages:reports.notes.open');
-    if (isResolved(note)) {
-      status = note.resolvedBy
-        ? t('messages:reports.notes.resolvedBy', { name: note.resolvedBy })
-        : t('messages:reports.notes.resolved');
-      if (note.resolvedAt) status = t('messages:reports.notes.resolvedAt', { status, date: reportDate(note.resolvedAt) });
-    }
-    rows.push([String(n), entry.scene, entry.on, writtenBy(note.author, isReaderNote(note)), text(note.content), status, note.assignee ?? '', reportDate(note.createdAt)]);
+    rows.push([String(n), entry.scene, entry.on, noteAuthorText(note), text(note.content), noteStatusText(note), note.assignee ?? '', reportDate(note.createdAt)]);
     repliesOf(note).forEach((r, k) => {
       replyCount++;
       rows.push([`${n}.${k + 1}`, '', '', writtenBy(r.author, isReaderReply(r)), text(r.content ?? ''), '', '', reportDate(r.createdAt)]);
@@ -785,19 +798,24 @@ export const BUILT_IN_REPORTS: BuiltInReport[] = [
   { id: 'bechdel', get label() { return t('messages:reports.bechdel.label'); }, get description() { return t('messages:reports.bechdel.description'); }, build: (input) => bechdelReport(input) },
   { id: 'repeated-phrases', get label() { return t('messages:reports.repeatedPhrases.label'); }, get description() { return t('messages:reports.repeatedPhrases.description'); }, build: (input) => repeatedPhrasesReport(input) },
   { id: 'musical-numbers', get label() { return t('messages:reports.musicalNumbers.label'); }, get description() { return t('messages:reports.musicalNumbers.description'); }, build: musicalNumbersReport,
-    appliesTo: (doc, templateId) => templateId === MUSICAL_ID || collectMusicalNumbers(doc).length > 0 },
+    appliesTo: (doc, template) => template.id === MUSICAL_ID || collectMusicalNumbers(doc).length > 0 },
   { id: 'episodes', get label() { return t('messages:reports.episodes.label'); }, get description() { return t('messages:reports.episodes.description'); }, build: (input) => episodesReport(input),
-    appliesTo: (doc, templateId) => templateId === VERTICAL_SERIES_ID || hasEpisodeMarkers(doc) },
+    appliesTo: (doc, template) => isEpisodeFormat(template) || hasEpisodeMarkers(doc) },
   { id: 'elements', get label() { return t('messages:reports.elements.label'); }, get description() { return t('messages:reports.elements.description'); }, build: elementReport },
   { id: 'text', get label() { return t('messages:reports.text.label'); }, get description() { return t('messages:reports.text.description'); }, build: textReport },
   { id: 'notes', get label() { return t('messages:reports.notes.label'); }, get description() { return t('messages:reports.notes.description'); }, build: (input) => buildNotesReport(input, false) },
   { id: 'open-notes', get label() { return t('messages:reports.openNotes.label'); }, get description() { return t('messages:reports.openNotes.description'); }, build: (input) => buildNotesReport(input, true) },
+  { id: 'content-notes', get label() { return t('messages:reports.contentNotes.label'); }, get description() { return t('messages:reports.contentNotes.description'); }, build: (input) => contentNotesReport(input) },
 ];
 
 /** The built-in reports that fit this script, in menu order. */
-export function reportsFor(doc: JSONContent, templateId: string): BuiltInReport[] {
-  return BUILT_IN_REPORTS.filter((r) => !r.appliesTo || r.appliesTo(doc, templateId));
+export function reportsFor(doc: JSONContent, template: ReportTemplate | string): BuiltInReport[] {
+  const tpl = typeof template === 'string' ? { id: template, rules: {} } : template;
+  return BUILT_IN_REPORTS.filter((r) => !r.appliesTo || r.appliesTo(doc, tpl));
 }
+
+/** The format a report list is chosen for; a bare id has no rules to go by. */
+export type ReportTemplate = Pick<FormattingTemplate, 'id' | 'rules'>;
 
 // ── Output ──────────────────────────────────────────────────────────────────
 
@@ -951,6 +969,14 @@ export async function reportToPdf(
     const wrap = (text: string, width: number): string[] =>
       pdf.splitTextToSize(text, Math.max(8, width - pad * 2)) as string[];
 
+    // The summary is printed whole once, up to a page of it; the header repeated on later pages has its first line.
+    const summaryLineH = 9 * 1.2;
+    pdf.setFontSize(9);
+    const sub = [index === 0 ? scriptTitle : '', table.summary].filter(Boolean).join(' — ');
+    const cutLines = (lines: string[], most: number) => (lines.length > most ? [...lines.slice(0, most - 1), `${lines[most - 1]}…`] : lines);
+    const summary = cutLines(sub ? pdf.splitTextToSize(sub, usable) as string[] : [], Math.floor((pageH - margin * 2 - 90) / summaryLineH));
+    pdf.setFontSize(fontSize);
+
     sections.forEach((cols, section) => {
       // One section fills the width, as a table always has; sections of a split table keep their natural widths.
       const scale = sections.length === 1 ? textUsable / sum(cols) : Math.min(1, textUsable / sum(cols));
@@ -970,9 +996,9 @@ export async function reportToPdf(
         tagIf(section === 0 ? 'H1' : 'P', () => pdf.text(table.title, margin, headingY + 12));
         pdf.setFont('helvetica', 'normal');
         pdf.setFontSize(9);
-        const sub = [index === 0 ? scriptTitle : '', table.summary].filter(Boolean).join(' — ');
-        if (sub) tagIf('P', () => pdf.text(sub, margin, headingY + 26));
-        y += 36;
+        const shown = read && section === 0 ? summary : cutLines(summary, 1);
+        if (shown.length) tagIf('P', () => pdf.text(shown, margin, headingY + 26, { lineHeightFactor: summaryLineH / 9 }));
+        y += 36 + Math.max(0, shown.length - 1) * summaryLineH;
         pdf.setFontSize(fontSize);
         pdf.setFont('helvetica', 'bold');
         const cells = cols.map((c, i) => wrap(table.columns[c], widths[i]));
@@ -997,14 +1023,15 @@ export async function reportToPdf(
           tags.close();
         }
         y += h;
-        headerH = 36 + h;
+        repeatedH = 36 + h;
         pdf.setFont('helvetica', 'normal');
       };
-      let headerH = 0;
-      const freshRoom = () => Math.floor((pageH - margin * 2 - headerH - pad * 2) / lineH);
+      // The header as later pages repeat it, with one line of summary: what a fresh page has to give up.
+      let repeatedH = 0;
+      const freshRoom = () => Math.floor((pageH - margin * 2 - repeatedH - pad * 2) / lineH);
 
       // A table after the first starts below the one before when its heading and a row fit.
-      if (section > 0 || (index > 0 && y + 90 > pageH - margin)) {
+      if (section > 0 || (index > 0 && y + 90 + Math.max(0, summary.length - 1) * summaryLineH > pageH - margin)) {
         pdf.addPage();
         y = margin;
       } else if (index > 0) {

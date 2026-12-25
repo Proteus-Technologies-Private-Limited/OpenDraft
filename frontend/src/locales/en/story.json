@@ -351,7 +351,8 @@
     "tab": {
       "details": "Details",
       "production": "Production",
-      "scenes": "Scenes"
+      "scenes": "Scenes",
+      "map": "Map"
     },
     "noProject": "Save the script into a project to keep location profiles.",
     "new": "New",
@@ -391,7 +392,24 @@
     "noCostumeSet": "no costume set",
     "pronunciation": "Pronunciation",
     "pronunciationPlaceholder": "How to say the name, e.g. THLAN-vire",
-    "pronunciationHint": "Table Read says the name this way wherever it appears."
+    "pronunciationHint": "Table Read says the name this way wherever it appears.",
+    "showOnMap": "Show on a map",
+    "showOnMapTitle": "Look this address up on OpenStreetMap, in your browser",
+    "map": {
+      "help": "Add a picture of the area, such as a town plan, a floor plan or a map of your story’s world, then pin your other locations on it.",
+      "missing": "This map’s picture could not be loaded. If it was removed from the project, choose another and its pins come back.",
+      "imageName": "Map of {{name}}",
+      "onMapOf": "Shown on:",
+      "addPin": "Pin a location…",
+      "moving": "Click where {{name}} is on the map, or drag its pin. The arrow keys move it too.",
+      "openLocation": "Open location",
+      "openMap": "Open its map",
+      "move": "Move pin",
+      "removePin": "Remove pin",
+      "replace": "Replace picture",
+      "remove": "Remove map",
+      "confirmRemove": "Remove the map of \"{{name}}\" and its pins? The picture stays in the project."
+    }
   },
   "tags": {
     "title": "Production Tags",
@@ -400,6 +418,24 @@
     "closePanel": "Close production tags panel",
     "tabView": "View",
     "tabManage": "Manage",
+    "tabSuggestions": "Suggestions",
+    "suggestions": {
+      "open": "Suggest tags",
+      "intro": "Found in the script’s description, on this device. Nothing is tagged until you choose Tag.",
+      "introOtherLanguage": "More mentions of what you have already tagged. New items are suggested for scripts in English only.",
+      "none": "Nothing to suggest.",
+      "tag": "Tag",
+      "tagNamed": "Tag every mention of {{name}}",
+      "tagAll": "Tag all",
+      "tagAllIn": "Tag everything suggested for {{category}}",
+      "category": "Category:",
+      "dismiss": "Don’t suggest this",
+      "dismissNamed": "Don’t suggest {{name}}",
+      "restore": "Bring back dismissed suggestions",
+      "tagged": "Tagged {{name}}: {{occurrences}}",
+      "dismissed": "{{name}} will not be suggested again.",
+      "restored": "Dismissed suggestions are back."
+    },
     "createTag": "Create Tag",
     "empty": "No tags yet.",
     "selectText": "Select text in the editor to create a tag.",

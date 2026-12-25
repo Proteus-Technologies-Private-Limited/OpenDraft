@@ -449,7 +449,11 @@
     "storyLinkSetup": "Preparação",
     "storyLinkPayoff": "Pagamento, sem preparação vinculada",
     "storyLinkPaysOff": "Paga: {{setup}}",
-    "storyLinkUntitled": "Preparação sem título"
+    "storyLinkUntitled": "Preparação sem título",
+    "contentAdd": "Adicionar um aviso de conteúdo",
+    "contentPortrayal": "Representação a verificar",
+    "contentRemove": "Remover: {{warning}}",
+    "contentRemoved": "Removido: {{warning}}"
   },
   "cowrite": {
     "useCode": "Usar um código de convite",

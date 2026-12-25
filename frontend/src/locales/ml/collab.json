@@ -440,7 +440,11 @@
     "storyLinkSetup": "സെറ്റപ്പ്",
     "storyLinkPayoff": "പേഓഫ്, സെറ്റപ്പ് ബന്ധിപ്പിച്ചിട്ടില്ല",
     "storyLinkPaysOff": "ഇതിന്റെ പേഓഫ്: {{setup}}",
-    "storyLinkUntitled": "പേരില്ലാത്ത സെറ്റപ്പ്"
+    "storyLinkUntitled": "പേരില്ലാത്ത സെറ്റപ്പ്",
+    "contentAdd": "ഉള്ളടക്ക മുന്നറിയിപ്പ് ചേർക്കുക",
+    "contentPortrayal": "പരിശോധിക്കേണ്ട ചിത്രീകരണം",
+    "contentRemove": "നീക്കുക: {{warning}}",
+    "contentRemoved": "നീക്കി: {{warning}}"
   },
   "cowrite": {
     "useCode": "ക്ഷണ കോഡ് ഉപയോഗിക്കുക",

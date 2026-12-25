@@ -450,6 +450,12 @@
       "title": "Notas abiertas",
       "summary": "{{notes}} · {{replies}}"
     },
+    "contentNotes": {
+      "label": "Notas de contenido y sensibilidad",
+      "description": "Cada pasaje que una nota del guion marca con una advertencia de contenido o una representación por revisar, con su escena, la nota y quién la escribió",
+      "empty": "Ninguna nota marca contenido todavía. En Notas del guion, elige Añadir una advertencia de contenido al pie de una nota.",
+      "cut": "El texto ya no está en el guion"
+    },
     "nothing": "Nada que informar.",
     "callSheet": {
       "title": "Orden de rodaje: {{day}}",

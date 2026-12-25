@@ -22,8 +22,8 @@ function voicing(lines: ReadLine[], calls: unknown[] = []): ReadVoicing {
   const engine = {
     kind: 'ai', id: 'test', label: 'Test',
     listVoices: async () => [], speak: async () => undefined,
-    render: async (text: string, o: { voiceId: string | null; style?: string }) => {
-      calls.push([text, o.voiceId, o.style]);
+    render: async (text: string, o: { voiceId: string | null; style?: string; direction?: string }) => {
+      calls.push([text, o.voiceId, o.style, o.direction]);
       return new ArrayBuffer(4);
     },
   } satisfies TtsEngine;
@@ -31,6 +31,7 @@ function voicing(lines: ReadLine[], calls: unknown[] = []): ReadVoicing {
     engine, lines,
     voiceFor: (l) => (l.speaker ? 'anna-voice' : 'narrator'),
     styleFor: (l) => (l.speaker ? 'quietly' : undefined),
+    directionFor: (l) => (l.speaker ? 'whispering' : undefined),
     pauseAfter: (l) => (l.kind === 'sceneHeading' ? 500 : 250),
   };
 }
@@ -49,7 +50,7 @@ describe('recordRead', () => {
     const calls: unknown[] = [];
     const progress: number[] = [];
     await recordRead(voicing([line(0, 'action', 0), line(1, 'dialogue', 0, 'ANNA')], calls), opts([], { onProgress: (d) => progress.push(d) }));
-    expect(calls).toEqual([['line 0', 'narrator', undefined], ['line 1', 'anna-voice', 'quietly']]);
+    expect(calls).toEqual([['line 0', 'narrator', undefined, undefined], ['line 1', 'anna-voice', 'quietly', 'whispering']]);
     expect(progress).toEqual([0, 1, 2]);
   });
 

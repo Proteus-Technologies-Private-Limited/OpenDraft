@@ -4354,6 +4354,7 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
 }
 .pdf-export-field input:focus { border-color: var(--fd-accent); }
 .pdf-export-hint { margin: 0; font-size: 12px; color: var(--fd-text-muted); line-height: 1.4; }
+.content-credentials { display: flex; flex-direction: column; gap: 8px; }
 .pdf-export-empty { margin: 0; font-size: 13px; color: var(--fd-text-muted); }
 @media (max-width: 520px) {
   .pdf-export-checks { grid-template-columns: 1fr; }
@@ -5076,6 +5077,17 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
   white-space: nowrap;
 }
 .note-reader-badge { margin-inline-end: 5px; }
+.note-item-content-mark {
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: normal;
+  text-align: start;
+  min-height: 24px;
+}
+.note-item-content-mark:hover {
+  background: var(--fd-menu-hover);
+}
 .note-item-fn-badge.muted {
   border-color: var(--fd-border);
   color: var(--fd-text-muted);
@@ -11797,6 +11809,83 @@ body.selection-bands-active .page .ProseMirror::selection { background: transpar
 }
 .tags-occ-remove:hover { color: #ff6b6b; }
 
+/* Suggestions tab */
+.tags-suggest-open { display: block; margin-top: 12px; font-style: normal; }
+.tags-suggest-category {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px 4px;
+}
+.tags-suggest-category .tags-category-name { flex: 1; }
+.tags-suggest-item { padding-left: 12px; }
+.tags-suggest-name {
+  flex: 1;
+  min-width: 0;
+  min-height: 24px;
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--fd-text);
+  font: inherit;
+  font-size: 12px;
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.tags-suggest-name:hover { color: var(--fd-accent); }
+.tags-suggest-accept {
+  min-height: 24px;
+  padding: 2px 8px;
+  background: none;
+  border: 1px solid var(--fd-border);
+  border-radius: 4px;
+  color: var(--fd-text);
+  font-size: 11px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.tags-suggest-accept:hover { background: var(--fd-accent-fill); color: var(--fd-on-accent); }
+.tags-suggest-dismiss { min-width: 24px; min-height: 24px; }
+.tags-suggest-as {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 6px;
+  font-size: 11px;
+  color: var(--fd-text-muted);
+}
+.tags-suggest-as select {
+  flex: 1;
+  min-width: 0;
+  min-height: 24px;
+  background: var(--fd-input-bg);
+  color: var(--fd-text);
+  border: 1px solid var(--fd-border);
+  border-radius: 4px;
+}
+.tags-suggest-mention {
+  display: block;
+  width: 100%;
+  padding: 4px 0;
+  background: none;
+  border: none;
+  color: var(--fd-text);
+  font: inherit;
+  font-size: 11px;
+  line-height: 1.4;
+  text-align: start;
+  cursor: pointer;
+}
+.tags-suggest-mention:hover { text-decoration: underline; }
+.tags-suggest-mention mark { background: none; color: var(--fd-accent); font-weight: 600; }
+.tags-suggest-scene { display: block; font-size: 10px; color: var(--fd-text-muted); }
+.tags-suggest-restore { margin: 12px; }
+@media (pointer: coarse) {
+  .tags-suggest-name, .tags-suggest-accept, .tags-suggest-dismiss, .tags-suggest-as select { min-height: 40px; }
+  .tags-suggest-accept, .tags-suggest-dismiss { min-width: 40px; }
+}
+
 /* Pending tag: step 2 — entity creation / selection */
 .tags-entity-create {
   padding: 10px 14px;
@@ -18333,6 +18422,36 @@ input.sp-costume-when { border: 0; border-inline-start: 1px solid var(--fd-borde
 .sp-scard-head .sp-link { min-width: 0; overflow-wrap: anywhere; }
 .sp-change { font-size: 10px; font-weight: 700; color: var(--fd-accent); border: 1px solid var(--fd-accent); border-radius: 3px; padding: 0 4px; }
 .sp-table-wrap { overflow-x: auto; }
+/* A location's map (LocationMapView.tsx). Pins sit at a share of the picture's
+   size, from its left whatever the interface's direction. */
+.loc-map-tools { padding: 0; flex-wrap: nowrap; }
+.loc-map-tools .sp-select { flex: 1; min-width: 0; width: auto; max-width: 320px; }
+.loc-map-frame { flex: none; max-height: 70vh; overflow: auto; direction: ltr; border: 1px solid var(--fd-border); border-radius: 6px; background: var(--fd-overlay-subtle); }
+.loc-map-canvas { position: relative; overflow: hidden; container-type: inline-size; }
+.loc-map-canvas.moving { cursor: crosshair; }
+.loc-map-canvas > img { display: block; width: 100%; min-height: 80px; user-select: none; -webkit-user-drag: none; }
+.loc-map-pin {
+  position: absolute; width: 28px; height: 28px; margin: -14px 0 0 -14px; padding: 0; border: 0; background: none;
+  cursor: grab; touch-action: none; font: inherit;
+}
+.loc-map-pin:active { cursor: grabbing; }
+.loc-map-dot {
+  display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; margin: 2px; box-sizing: border-box;
+  border-radius: 50%; border: 2px solid #fff; background: #1565c0; color: #fff; font-size: 11px; font-weight: 700;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .5);
+}
+/* A square pin leads to a map of its own. */
+.loc-map-pin.has-map .loc-map-dot { border-radius: 5px; }
+.loc-map-pin.selected, .loc-map-pin:hover, .loc-map-pin:focus-visible { z-index: 1; }
+.loc-map-pin.selected .loc-map-dot { background: #b23c00; }
+.loc-map-name {
+  position: absolute; top: 100%; left: 50%; transform: translateX(-50%); padding: 1px 5px; border-radius: 3px;
+  background: rgba(0, 0, 0, .8); color: #fff; font-size: 11px; line-height: 1.35; white-space: nowrap; pointer-events: none;
+}
+/* On a small map the names would cover each other and the pins: one at a time. */
+@container (max-width: 480px) {
+  .loc-map-pin:not(.selected, :hover, :focus-visible) .loc-map-name { display: none; }
+}
 .sp-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
 .sp-table th { font-size: 10.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--fd-text-muted); padding: 6px 8px; border-bottom: 1px solid var(--fd-border); text-align: start; white-space: nowrap; }
 .sp-table td { padding: 8px; border-bottom: 1px solid var(--fd-border); vertical-align: top; }

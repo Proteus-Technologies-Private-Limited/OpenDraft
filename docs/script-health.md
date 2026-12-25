@@ -41,8 +41,9 @@ The first version covers:
   from another app carry no range. The
   switch and range are saved with the format in the template library (backend
   `formatting_template_service.py`, desktop `formatting_templates.length_target`).
-- All unresolved script notes, including empty roots with replies. Resolved
-  notes are excluded. General notes and Fountain notes are not threaded script notes and are not treated as open
+- All unresolved script notes, including empty roots with replies, except a
+  content warning with no text, reply or assignee. Resolved notes are excluded.
+  General notes and Fountain notes are not threaded script notes and are not treated as open
   review tasks by this report. Note anchors are shared with Open Notes and include
   Sections, Fountain notes, title-page content and nested blocks.
 - Setups and payoffs (`utils/setupPayoff.ts`): a script note marked as a setup

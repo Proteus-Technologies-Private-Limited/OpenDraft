@@ -195,7 +195,8 @@
   cursor: pointer;
   font: inherit;
 }
-.table-read-link:hover { text-decoration: underline; }
+.table-read-link:hover:not(:disabled) { text-decoration: underline; }
+.table-read-link:disabled { color: var(--fd-text-muted); cursor: default; }
 .table-read-cast-row {
   display: grid;
   grid-template-columns: minmax(70px, 110px) 1fr;

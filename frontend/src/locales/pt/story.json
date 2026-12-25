@@ -358,7 +358,8 @@
     "tab": {
       "details": "Detalhes",
       "production": "Produção",
-      "scenes": "Cenas"
+      "scenes": "Cenas",
+      "map": "Mapa"
     },
     "noProject": "Salve o roteiro em um projeto para manter as fichas de locações.",
     "new": "Nova",
@@ -398,7 +399,24 @@
     "noCostumeSet": "sem figurino definido",
     "pronunciation": "Pronúncia",
     "pronunciationPlaceholder": "Como dizer o nome, p. ex. THLAN-vire",
-    "pronunciationHint": "A Leitura em voz alta diz o nome assim onde quer que apareça."
+    "pronunciationHint": "A Leitura em voz alta diz o nome assim onde quer que apareça.",
+    "showOnMap": "Ver em um mapa",
+    "showOnMapTitle": "Procurar este endereço no OpenStreetMap, no navegador",
+    "map": {
+      "help": "Adicione uma imagem da área, como um mapa da cidade, uma planta baixa ou um mapa do mundo da sua história, e marque nela as outras locações.",
+      "missing": "Não foi possível carregar a imagem deste mapa. Se ela foi removida do projeto, escolha outra e os marcadores voltam.",
+      "imageName": "Mapa de {{name}}",
+      "onMapOf": "Aparece em:",
+      "addPin": "Marcar uma locação…",
+      "moving": "Clique no ponto do mapa onde fica {{name}} ou arraste o marcador. As setas do teclado também o movem.",
+      "openLocation": "Abrir locação",
+      "openMap": "Abrir o mapa dela",
+      "move": "Mover marcador",
+      "removePin": "Remover marcador",
+      "replace": "Trocar imagem",
+      "remove": "Remover mapa",
+      "confirmRemove": "Remover o mapa de \"{{name}}\" e os marcadores? A imagem continua no projeto."
+    }
   },
   "tags": {
     "title": "Tags de produção",
@@ -407,6 +425,24 @@
     "closePanel": "Fechar painel de tags de produção",
     "tabView": "Ver",
     "tabManage": "Gerenciar",
+    "tabSuggestions": "Sugestões",
+    "suggestions": {
+      "open": "Sugerir tags",
+      "intro": "Encontradas nas descrições do roteiro, neste dispositivo. Nada recebe tag até você escolher Marcar.",
+      "introOtherLanguage": "Mais menções do que você já marcou. Itens novos só são sugeridos em roteiros em inglês.",
+      "none": "Nada a sugerir.",
+      "tag": "Marcar",
+      "tagNamed": "Marcar todas as menções de {{name}}",
+      "tagAll": "Marcar tudo",
+      "tagAllIn": "Marcar tudo o que foi sugerido para {{category}}",
+      "category": "Categoria:",
+      "dismiss": "Não sugerir isto",
+      "dismissNamed": "Não sugerir {{name}}",
+      "restore": "Trazer de volta as sugestões dispensadas",
+      "tagged": "Tag aplicada a {{name}}: {{occurrences}}",
+      "dismissed": "{{name}} não será mais sugerido.",
+      "restored": "As sugestões dispensadas voltaram."
+    },
     "createTag": "Criar etiqueta",
     "empty": "Ainda não há etiquetas.",
     "selectText": "Selecione um trecho do roteiro para criar uma etiqueta.",

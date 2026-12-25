@@ -7,6 +7,8 @@
  * needs to know which one it is talking to.
  */
 
+import type { VoiceAdjustment } from './delivery';
+
 /** Which family an engine belongs to; also which slot of a CharacterVoice it reads. */
 export type EngineKind = 'system' | 'ai';
 
@@ -36,6 +38,16 @@ export interface SpeakOptions {
    * for engines that take a delivery instruction (Gemini, OpenAI). Never spoken.
    */
   style?: string;
+  /**
+   * The parenthetical alone ("angry"), for providers that take it as a named
+   * style or a tag rather than as an instruction (see delivery.ts). Never spoken.
+   */
+  direction?: string;
+  /**
+   * What a voice that cannot perform the parenthetical does instead. Set only
+   * when the writer has asked for it.
+   */
+  adjust?: VoiceAdjustment;
   /**
    * The language the line is marked as (BCP 47). Engines that choose among
    * installed voices use one that speaks it when the cast voice does not.
@@ -82,7 +94,7 @@ export interface TtsEngine {
    * read to a file. Only engines that receive audio can offer it: the
    * platform's own voices play straight to the speakers and cannot be recorded.
    */
-  render?(text: string, opts: { voiceId: string | null; style?: string; signal?: AbortSignal }): Promise<ArrayBuffer>;
+  render?(text: string, opts: { voiceId: string | null; style?: string; direction?: string; signal?: AbortSignal }): Promise<ArrayBuffer>;
   /** Drop any prefetched audio and stop anything in flight. */
   dispose?(): void;
 }

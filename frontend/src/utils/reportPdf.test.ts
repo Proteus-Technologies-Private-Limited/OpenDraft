@@ -170,3 +170,38 @@ describe('a report PDF for screen readers', () => {
     expect(info.Title).toBe('Scenes — Ferry');
   });
 });
+
+describe('a report with a long summary as PDF', () => {
+  const long = (words: number) => Array.from({ length: words }, (_, i) => `Warning ${i + 1} (Scene ${i + 1})`).join('; ');
+  const note = (lines: number) => Array.from({ length: lines }, (_, i) => `line ${i + 1}`).join('\n');
+  const table = (summary: string, lines: number): ReportTable => ({ title: 'Content', summary, columns: ['Scene', 'Comment'], rows: [['1', note(lines)], ['2', 'last']] });
+  const text = (page: Array<{ str: string }>) => page.map((i) => i.str).join(' ');
+
+  it('ends for rows up to and past a page tall, with every line of the row and all of the summary printed', async () => {
+    for (const lines of [38, 40, 42, 44, 45, 46, 60]) {
+      const pages = await read(table(long(60), lines));
+      expect(pages.length).toBeLessThan(5);
+      const all = text(pages.flat());
+      for (let n = 1; n <= lines; n++) expect(all.split(`line ${n} `).length + (all.endsWith(`line ${n}`) ? 1 : 0)).toBeGreaterThan(1);
+      expect(all).toContain('last');
+      expect(text(pages[0])).toContain('Warning 60 ');
+      // Later pages repeat the first line of the summary only.
+      expect(text(pages[1])).toContain('Warning 1 ');
+      expect(text(pages[1])).not.toContain('Warning 60 ');
+    }
+  });
+
+  it('keeps a summary longer than a page on the page, and still prints the rows', async () => {
+    const pages = await read(table(long(2000), 3));
+    expect(pages.length).toBeLessThan(4);
+    expect(Math.min(...pages.flat().map((i) => i.y))).toBeGreaterThan(0);
+    expect(text(pages.flat())).toContain('…');
+    expect(text(pages.flat())).toContain('last');
+  });
+
+  it('starts a later table on a new page when its summary does not fit under the one before', async () => {
+    const pages = await read([{ title: 'First', columns: ['A'], rows: Array.from({ length: 22 }, (_, i) => [`row ${i}`]) }, table(long(100), 2)]);
+    expect(text(pages[0])).not.toContain('Content');
+    expect(text(pages[1])).toContain('Warning 100 ');
+  });
+});

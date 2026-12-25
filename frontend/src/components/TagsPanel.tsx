@@ -1,13 +1,14 @@
 import React, { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import type { Editor } from '@tiptap/react';
 import { useTranslation } from 'react-i18next';
-import type { TFunction } from 'i18next';
 import { panelCloseDelay, useDelayedUnmount, useSwipeDismiss } from '../hooks/useTouch';
 import { useEditorStore, type TagPanelTarget } from '../stores/editorStore';
 import { useEditorDoc, useEditorSelector } from '../hooks/useEditorTransactions';
 import { annotationText, pendingTagForRange, readAnnotationSelection } from '../utils/annotationSelection';
 import { INTIMACY_CATEGORY_ID, INTIMACY_REQUIREMENTS, intimacyRequirementLabel, readIntimacyRequirements } from '../utils/intimacy';
+import { builtInCategoryName } from '../utils/tagCategoryName';
 import { PanelPopoutButton } from './PanelPopout';
+import TagSuggestions from './TagSuggestions';
 
 interface TagsPanelProps {
   editor: Editor | null;
@@ -23,35 +24,6 @@ interface TagOccurrence {
   sceneId: string | null;
   sceneName: string | null;
   elementType: string;
-}
-
-/** Built-in categories are stored under their English name; only the label shown is looked up by id. */
-function builtInCategoryName(t: TFunction<['story', 'common']>, cat: { id: string; name: string; isBuiltIn?: boolean }): string {
-  if (!cat.isBuiltIn) return cat.name;
-  switch (cat.id) {
-    case 'cast': return t('tags.category.cast');
-    case 'extras': return t('tags.category.extras');
-    case 'stunts': return t('tags.category.stunts');
-    case 'intimacy': return t('tags.category.intimacy');
-    case 'vehicles': return t('tags.category.vehicles');
-    case 'props': return t('tags.category.props');
-    case 'special-effects': return t('tags.category.specialEffects');
-    case 'costumes': return t('tags.category.costumes');
-    case 'makeup': return t('tags.category.makeup');
-    case 'animals': return t('tags.category.animals');
-    case 'animal-handler': return t('tags.category.animalHandler');
-    case 'music': return t('tags.category.music');
-    case 'sound': return t('tags.category.sound');
-    case 'set-dressing': return t('tags.category.setDressing');
-    case 'greenery': return t('tags.category.greenery');
-    case 'special-equipment': return t('tags.category.specialEquipment');
-    case 'security': return t('tags.category.security');
-    case 'additional-labor': return t('tags.category.additionalLabor');
-    case 'vfx': return t('tags.category.vfx');
-    case 'optical-fx': return t('tags.category.opticalFx');
-    case 'mechanical-fx': return t('tags.category.mechanicalFx');
-    default: return cat.name;
-  }
 }
 
 const TagsPanel: React.FC<TagsPanelProps> = ({ editor, style }) => {
@@ -75,7 +47,7 @@ const TagsPanel: React.FC<TagsPanelProps> = ({ editor, style }) => {
   } = useEditorStore();
   const selectedText = useEditorSelector(tagsPanelOpen ? editor : null, readAnnotationSelection, null, 'the tag selection');
 
-  const [activeTab, setActiveTab] = useState<'view' | 'manage'>('view');
+  const [activeTab, setActiveTab] = useState<'view' | 'manage' | 'suggestions'>('view');
   const [expandedCats, setExpandedCats] = useState<Set<string>>(new Set());
   const [expandedTagId, setExpandedTagId] = useState<string | null>(null);
   const tagItemRefs = useRef<Map<string, HTMLDivElement>>(new Map());
@@ -510,6 +482,14 @@ const TagsPanel: React.FC<TagsPanelProps> = ({ editor, style }) => {
           {t('tags.tabManage')}
           {pendingTagSelection && <span className="tags-tab-dot" />}
         </button>
+        {editor?.isEditable && (
+          <button
+            className={`tags-tab${activeTab === 'suggestions' ? ' tags-tab-active' : ''}`}
+            onClick={() => setActiveTab('suggestions')}
+          >
+            {t('tags.tabSuggestions')}
+          </button>
+        )}
       </div>
 
 
@@ -521,6 +501,11 @@ const TagsPanel: React.FC<TagsPanelProps> = ({ editor, style }) => {
           {tags.length === 0 ? (
             <div className="tags-panel-empty">
               {t('tags.empty')}
+              {editor?.isEditable && (
+                <button type="button" className="dialog-btn tags-suggest-open" onClick={() => setActiveTab('suggestions')}>
+                  {t('tags.suggestions.open')}
+                </button>
+              )}
             </div>
           ) : (
             tagCategories.map((cat) => {
@@ -610,6 +595,10 @@ const TagsPanel: React.FC<TagsPanelProps> = ({ editor, style }) => {
             })
           )}
         </div>
+      )}
+
+      {activeTab === 'suggestions' && editor?.isEditable && (
+        <TagSuggestions editor={editor} onNavigate={handleNavigateToOccurrence} />
       )}
 
       {/* ════════════════════════════════════════════════════════════════

@@ -23,6 +23,7 @@ import {
   BOOK_DETAILS_KEY, CONTENT_ADVICE, ISBN_FIELDS, SUBJECT_SCHEMES, bookDetailProblems, readBookDetails,
   type BookDetails, type BookField, type BookSubject, type BookTextField, type ContentAdvice, type SubjectScheme,
 } from '../utils/bookDetails';
+import { markedAdvice } from '../utils/contentNotes';
 import { bookLanguage, scriptToBook } from '../utils/bookModel';
 import { writerLanguage } from '../utils/documentLanguage';
 import { languageName } from '../utils/languageNames';
@@ -72,6 +73,11 @@ const BookDetailsDialog: React.FC<Props> = ({ doc, documentTitle, onClose }) => 
     set('subjects', details.subjects.map((s, i) => (i === index ? { ...s, ...change } : s)));
   const toggleAdvice = (advice: ContentAdvice, on: boolean) =>
     set('advice', CONTENT_ADVICE.filter((a) => (a === advice ? on : details.advice.includes(a))));
+
+  // Warnings marked on the text itself, in Script Notes, that the book does not list yet.
+  const notes = useEditorStore((s) => s.notes);
+  const marked = useMemo(() => markedAdvice(doc, notes), [doc, notes]);
+  const unlisted = marked.filter((a) => !details.advice.includes(a));
 
   /** Keep the details in the script, which is only touched when they changed. */
   const keep = () => {
@@ -237,6 +243,16 @@ const BookDetailsDialog: React.FC<Props> = ({ doc, documentTitle, onClose }) => 
                 </label>
               ))}
             </div>
+            {unlisted.length > 0 && (
+              <div className="book-details-links">
+                <span className="pdf-export-hint">
+                  {t('bookDetails.adviceMarked', { warnings: unlisted.map((a) => t(`bookDetails.advice.${a}`)).join('; ') })}
+                </span>
+                <button type="button" onClick={() => set('advice', CONTENT_ADVICE.filter((a) => details.advice.includes(a) || unlisted.includes(a)))}>
+                  {t('bookDetails.adviceTick')}
+                </button>
+              </div>
+            )}
           </div>
           {input('adviceNote')}
           <p className="pdf-export-hint">{t('bookDetails.exportHint')}</p>

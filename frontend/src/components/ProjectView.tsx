@@ -901,6 +901,7 @@ const ProjectView: React.FC = () => {
     edStore.setBudget(null);
     edStore.setProductionContacts([]);
     edStore.setSceneFieldSetup(null);
+    edStore.setDismissedTagSuggestions([]);
     edStore.setDraftTree(null);
     edStore.setVisualBoards([]);
     edStore.setBeatArrangeMode('auto');

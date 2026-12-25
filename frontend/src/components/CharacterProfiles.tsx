@@ -26,6 +26,7 @@ import { showToast } from './Toast';
 import MiniRichText from './MiniRichText';
 import { RelationshipMap, relTypeLabel, relDynamicLabel, characterRoleLabel } from './RelationshipMap';
 import VoicePicker from './VoicePicker';
+import { withChosenVoice } from '../services/tts/voiceAssign';
 import { useTableReadStore } from '../stores/tableReadStore';
 import Select from './Select';
 import { AssetImagePicker, ImageLightbox, ReferenceImageGallery } from './ReferenceImages';
@@ -964,12 +965,7 @@ const CharacterProfiles: React.FC<CharacterProfilesProps> = ({ editor, projectId
         <VoicePicker
           id={`tts-voice-${name}`}
           value={prof.voice}
-          onChange={(slot, id) => {
-            const voice = { ...(prof.voice ?? {}) };
-            if (id) voice[slot] = id;
-            else delete voice[slot];
-            upsertCharacterProfile(name, { voice });
-          }}
+          onChange={(slot, id) => upsertCharacterProfile(name, { voice: withChosenVoice(prof.voice, slot, id) })}
           sample={singleLine(prof.sampleDialogue ? stripHtml(prof.sampleDialogue) : '').slice(0, 160) || /* i18n-ignore: spoken sample text for the English voice engine */ `Hello, I'm ${name.charAt(0) + name.slice(1).toLowerCase()}.`}
           automaticVoiceId={tableReadCasting[name]}
         />
