@@ -4,7 +4,10 @@
 # Builds, signs, and notarizes the app for direct download distribution.
 #
 # Tauri handles signing and notarization automatically when the correct
-# environment variables are set. Credentials are loaded from .env.
+# environment variables are set. Notarization uses an App Store Connect API key,
+# described by APPLE_API_KEY (key ID), APPLE_API_ISSUER and APPLE_API_KEY_PATH in
+# ~/.private_keys/proteus-apple/asc-api.env (or the file named by
+# OPENDRAFT_APPLE_API_ENV).
 # ============================================================================
 
 set -e
@@ -20,12 +23,22 @@ if [ -f "$PROJECT_ROOT/.env" ]; then
     set +a
 fi
 
-if [ -z "$APPLE_PASSWORD" ] || [ "$APPLE_PASSWORD" = "REPLACE_WITH_APP_SPECIFIC_PASSWORD" ]; then
-    echo "Error: APPLE_PASSWORD not set."
-    echo "Set it in .env (project root) or as an environment variable."
-    echo "Generate an app-specific password at https://appleid.apple.com"
+# Load the App Store Connect API key details
+APPLE_API_ENV="${OPENDRAFT_APPLE_API_ENV:-$HOME/.private_keys/proteus-apple/asc-api.env}"
+if [ -f "$APPLE_API_ENV" ]; then
+    set -a
+    . "$APPLE_API_ENV"
+    set +a
+fi
+if [ -z "$APPLE_API_KEY" ] || [ -z "$APPLE_API_ISSUER" ] || [ ! -f "$APPLE_API_KEY_PATH" ]; then
+    echo "Error: No App Store Connect API key for notarization."
+    echo "Set APPLE_API_KEY, APPLE_API_ISSUER and APPLE_API_KEY_PATH in $APPLE_API_ENV,"
+    echo "and check that the .p8 file is at that path."
     exit 1
 fi
+# An Apple ID left in .env may belong to another team. Drop it, so the API key is
+# the only login Tauri can notarize with.
+unset APPLE_ID APPLE_PASSWORD
 
 # Signing identity — used by Tauri for app bundle. The team is set after .env is
 # loaded: the certificate and the notarization must belong to the same team, so
@@ -55,8 +68,8 @@ npm run build
 
 # ── Step 2: Build, sign, and notarize with Tauri ─────────────────────────────
 # Tauri automatically signs all binaries and notarizes when
-# APPLE_SIGNING_IDENTITY, APPLE_ID, APPLE_PASSWORD, and APPLE_TEAM_ID
-# are set in the environment.
+# APPLE_SIGNING_IDENTITY, APPLE_API_KEY, APPLE_API_ISSUER and
+# APPLE_API_KEY_PATH are set in the environment.
 echo ""
 echo "=== Step 2/2: Building Tauri app (with signing + notarization) ==="
 cd "$PROJECT_ROOT"
