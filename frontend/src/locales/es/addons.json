@@ -110,6 +110,12 @@
     "field": {
       "speak": "Hablar"
     },
+    "clip": {
+      "write": "Transcribir",
+      "help": "Escribe lo que se dice, en este dispositivo. La primera vez descarga el modelo de voz.",
+      "writing": "Transcribiendo… {{part}} de {{total}}",
+      "unreadable": "No se pudo leer el sonido de esta grabación."
+    },
     "handsFree": {
       "title": "Dictado manos libres",
       "help": "Escucha hasta que lo detienes y escribe cada frase en el cursor del guion cuando haces una pausa, sin paso de revisión. Tu voz permanece en este dispositivo. El primer uso descarga además un detector de voz de 2 MiB desde huggingface.co.",

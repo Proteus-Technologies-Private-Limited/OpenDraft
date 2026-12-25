@@ -110,6 +110,12 @@
     "field": {
       "speak": "Konuş"
     },
+    "clip": {
+      "write": "Yazıya Dök",
+      "help": "Söylenenleri bu cihazda yazıya döker. İlk kullanımda konuşma modeli indirilir.",
+      "writing": "Yazıya dökülüyor… {{part}}/{{total}}",
+      "unreadable": "Bu kayıttaki ses okunamadı."
+    },
     "handsFree": {
       "title": "Eller serbest dikte",
       "help": "Siz durdurana kadar dinler ve durakladığınızda her cümleyi inceleme adımı olmadan senaryo imlecine yazar. Sesiniz bu cihazda kalır. İlk kullanım ayrıca huggingface.co sitesinden 2 MiB boyutunda bir konuşma algılayıcı indirir.",

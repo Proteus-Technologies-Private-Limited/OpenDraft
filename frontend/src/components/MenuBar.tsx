@@ -262,6 +262,7 @@ import {
   FaBook,
   FaBarcode,
   FaRss,
+  FaPodcast,
   FaBookOpen,
   FaGlobe,
   FaDownload,
@@ -346,6 +347,7 @@ import PublishBookDialog from './PublishBookDialog';
 import BookDetailsDialog from './BookDetailsDialog';
 import PrintCheckDialog from './PrintCheckDialog';
 import SerialChaptersDialog from './SerialChaptersDialog';
+import PodcastExportDialog from './PodcastExportDialog';
 import KdpAiDialog from './KdpAiDialog';
 import NarrationScriptDialog from './NarrationScriptDialog';
 import { MANUSCRIPT_ID } from '../stores/templates/manuscriptTemplate';
@@ -1593,6 +1595,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [printCheckOpen, setPrintCheckOpen] = useState(false);
   const [serialDoc, setSerialDoc] = useState<JSONContent | null>(null);
   const [kdpAiOpen, setKdpAiOpen] = useState(false);
+  const [podcastDoc, setPodcastDoc] = useState<JSONContent | null>(null);
   const [narrationDoc, setNarrationDoc] = useState<JSONContent | null>(null);
   const [pdfExportOpen, setPdfExportOpen] = useState(false);
   /**
@@ -3845,6 +3848,12 @@ const MenuBar: React.FC<MenuBarProps> = ({
               },
             ],
           }] : []),
+          // Podcasts, radio plays and the BBC radio formats.
+          ...(isAudioOnlyTemplate(activeTemplate) ? [{
+            icon: <FaPodcast />, label: t('menu:file.podcastExport'), title: t('menu:file.podcastExportTip'),
+            action: () => { if (editor) setPodcastDoc(exportJSON(editor)); },
+            disabled: !editor || isCollabGuest,
+          }] : []),
           { separator: true, label: '' },
           {
             icon: <FaListUl />, label: t('menu:file.exportStory'),
@@ -5644,16 +5653,26 @@ const MenuBar: React.FC<MenuBarProps> = ({
               {/* i18n-ignore-start: release notes stay English in phase 1 */}
               <div className="about-subsection-title">v2.21.0</div>
               <ul className="about-list">
+                <li><strong>More Script Formats</strong> &mdash; New formats for <em>Half-Hour Single-Cam</em>, <em>Vertical Series</em>, <em>Animation</em>, <em>Musical</em>, <em>Stage Play (UK)</em>, <em>BBC Radio Drama</em> and <em>BBC Radio Sitcom</em>. In <em>Format &rarr; Script Format Preferences&hellip;</em>, tick the ones you want. A new Multi-Cam Sitcom script letters its scenes A, B, C, page lengths for TV formats are up to date, stage plays can print act, scene and page at the top of each page, and musicals get a <em>Musical Numbers</em> report.</li>
+                <li><strong>Write Together With an Invite Code</strong> &mdash; Let someone write with you without an account, for you or for them. Choose <em>Use an invite code instead</em> in <em>Tools &rarr; Collaborate&hellip;</em> and send them the code. The script is end-to-end encrypted, so the server cannot read it. You can have up to 5 codes in use at a time. The collaboration server you use has to offer invite codes.</li>
+                <li><strong>Drafts and Passes in One Script</strong> &mdash; <em>File &rarr; Versions &rarr; Drafts&hellip;</em> keeps every draft and pass inside the script, as a tree. Go back to any of them and keep writing, or open up to three side by side.</li>
+                <li><strong>Story Timeline: Cause and Effect</strong> &mdash; <em>View &rarr; Panels &rarr; Story Timeline</em> can now show which scenes lead to which, and lay the scenes out in the order the story happens instead of the order it is told. On a computer it can have a window of its own.</li>
+                <li><strong>Outline Beside the Script</strong> &mdash; <em>View &rarr; Panels &rarr; Outline Beside Script</em> puts a card next to each scene, level with its pages, with the synopsis and colour on it. The script and the cards scroll together.</li>
+                <li><strong>Text Messages on Screen</strong> &mdash; Pick <em>Text Message</em> from the element list for a text or chat the audience reads. Write one message a line, starting with the sender&rsquo;s name.</li>
                 <li><strong>Table Read Acts on Parentheticals</strong> &mdash; A line marked <em>(whispering)</em> or <em>(angry)</em> is said that way by more AI voices: ElevenLabs&rsquo; v3 and v4 models, which can now be chosen, and Azure voices that have speaking styles. For voices that cannot act, such as the ones on your device, tick <em>Vary speed and pitch by parentheticals</em> in the Table Read options.</li>
                 <li><strong>New OpenAI Voices for Table Read</strong> &mdash; OpenAI shuts down the models behind its Table Read voices on January 6, 2027, so OpenDraft now uses the ones that replace them, with your existing API key and settings. <strong>They cost more:</strong> by OpenAI&rsquo;s prices, a minute of reading is roughly twice what <em>tts-1</em> cost. They follow parentheticals and each character&rsquo;s <em>Speech Pattern</em>, and there are two new voices, Marin and Cedar. The new models do not have Fable, Nova and Onyx, so a character with one of those is given another voice until you pick one. In <em>Settings &rarr; Table Read Voices</em>, <em>gpt-realtime-2.1</em> is a larger model that costs more.</li>
                 <li><strong>Voices That Suit the Character</strong> &mdash; Automatic Table Read voices now follow the <em>Age</em> on a character&rsquo;s profile, and an accent or tone in <em>Speech Pattern</em>, as well as the gender. If your voices say their age or accent, as ElevenLabs voices do, some characters may sound different after this update. Voices you chose yourself stay as they are. When you like the cast, choose <em>Keep these voices</em> under <em>Cast</em> in the Table Read options, and it stays the same every time.</li>
                 <li><strong>Scheduling File for Movie Magic and Gorilla</strong> &mdash; <em>File &rarr; Export &rarr; Story and Production &rarr; Scheduling File (.sex)&hellip;</em> saves the breakdown of every scene as a Scheduling Export file: its number, page, heading and length in eighths, its cast, and everything tagged in it by category. The file follows the format Movie Magic Scheduling and Gorilla Scheduling read as breakdown sheets, so the tags need not be entered again; it has not yet been tried in either program.</li>
                 <li><strong>Budget Top Sheet</strong> &mdash; <em>Tools &rarr; Analytics &rarr; Budget Top Sheet&hellip;</em> costs the production account by account, with fringes, contingency and a running total. Add the script&rsquo;s cast, locations and tagged items in one click and fill in the rates; their days come from the Shooting Schedule and change with it. Export the top sheet on one page, or every line, as CSV or PDF.</li>
                 <li><strong>Budget cash flow, comparison and fringes</strong> &mdash; the budget now shows what it spends each week, from the dates in the Shooting Schedule, and can be compared account by account with a checkpoint, another script in the project or a file. Payroll taxes, benefits and sales taxes can be named, given a cutoff and ticked line by line. The budget can be left out of the OpenDraft files and project ZIPs you export, or removed from the script.</li>
+                <li><strong>Budget incentives, currencies and rates</strong> &mdash; add a tax credit or rebate, tick the lines that qualify, and the budget shows what it might pay and the net cost. Lines can be in other currencies, at an exchange rate you type. Import your own rate list from a CSV file and fill in lines from it; the list stays on your device and works in every script.</li>
                 <li><strong>Episode Budgets and a Series Total</strong> &mdash; Give each episode of a series its own budget, starting from another episode&rsquo;s if you like. Inside the project, <em>Project &rarr; Series Reports&hellip;</em> adds them up, account by account and episode by episode. A day shot for several episodes is shared between them, so the series pays for it once.</li>
                 <li><strong>Audiobook Narration Script</strong> &mdash; <em>File &rarr; Export &rarr; Book &rarr; Audiobook Narration Script&hellip;</em> sets a manuscript out for whoever records it, as Word or PDF: opening and closing credits, one numbered recording for each chapter with its estimated length, and a pronunciation guide and character notes in front. Say whether a person, an AI voice or an authorized copy of a real voice reads it, and ONIX and JSON-LD label the audiobook that way for shops. <em>Book Details</em> also has an audiobook ISBN.</li>
+                <li><strong>Podcast Chapters and Transcript</strong> &mdash; In a podcast or radio format, <em>File &rarr; Export &rarr; Podcast Chapters and Transcript&hellip;</em> makes what a podcast host asks for beside the audio: chapters to paste into the episode&rsquo;s description or save as a file, and a transcript with the speakers&rsquo; names. Once the episode is recorded, type the times you know and the rest are fitted to them.</li>
+                <li><strong>Table Read Audio and Talking Books</strong> &mdash; A new add-on saves a Table Read as an audio file, or as a talking-book EPUB that shows the script and highlights each line as it is read. Turn on <em>Table Read Audio and Talking Books</em> in <em>System Settings &rarr; Add-ons</em>, then find both under <em>File &rarr; Export &rarr; Add-ons</em>.</li>
                 <li><strong>Content and Sensitivity Notes</strong> &mdash; Mark a passage in Script Notes with the content warnings it needs, or as a portrayal for a sensitivity reader to check. The new report in <em>Tools &rarr; Analytics &rarr; Reports</em> lists them scene by scene or chapter by chapter, and <em>Book Details</em> offers the warnings for the whole book.</li>
                 <li><strong>Idea Inbox</strong> &mdash; Write an idea down before you know where it goes. Each project has an <em>Ideas</em> tab, and <em>Tools &rarr; Idea Inbox&hellip;</em> opens it over the script. File an idea under a script or a scene later, and Scene Details shows it when you get to that scene. With the Dictation add-on on, press <em>Speak</em> and say it instead.</li>
+                <li><strong>Voice Notes on Scenes</strong> &mdash; Say what you think about a scene instead of typing it. <em>Record</em> in Scene Details keeps the recording with the scene, wherever the scene moves, or add an audio file you already have. Play it back later and write down what it says; with the Dictation add-on on, <em>Write It Out</em> does that for you on your own device.</li>
                 <li><strong>Notes Rounds</strong> &mdash; <em>File &rarr; Import &rarr; Notes from a Letter&hellip;</em> turns a notes letter into a checklist, with each note on the scene it is about. <em>Notes Rounds&hellip;</em> in the Notes panel shows what different people said about the same scene side by side. Mark each note done, partly done or not taken, say what changed, and save the answers as a PDF or Word memo.</li>
                 <li><strong>Choose Which Formatting to Remove</strong> &mdash; <em>Format &rarr; Remove Formatting&hellip;</em> takes off all formatting, or only the styles you tick: highlight, text colour, font, font size, bold, italic, underline, strikethrough, subscript or superscript. Select the text first, or leave the cursor in a line to clean up the whole line. It is also in the right-click menu under <em>Style</em>.</li>
                 <li><strong>One Click to Highlight, One to Remove It</strong> &mdash; The toolbar&rsquo;s <em>Highlight</em> button now works like Bold: click it to highlight the selected text, and again to take the highlight off. With nothing selected, it removes the highlight the cursor is in. The arrow beside it opens the colours, and the last one you chose is remembered. It is also in <em>Format &rarr; Style</em>, with <kbd>&#8984;&#8679;H</kbd> (<kbd>Ctrl+Shift+H</kbd> on Windows and Linux).</li>
@@ -5674,6 +5693,26 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 <li><strong>Dictate Without the &ldquo;Um&rdquo;s</strong> &mdash; The <em>Dictation</em> add-on can leave out sounds such as &ldquo;um&rdquo; and &ldquo;uh&rdquo;. Turn on <em>Leave out filler sounds</em> in its settings, under <em>System Settings &rarr; Add-ons</em>. Real words always stay, the panel lists what was left out, and <em>Use what was heard</em> puts it back.</li>
                 <li><strong>Location Maps</strong> &mdash; In <em>View &rarr; Panels &rarr; Location Profiles</em>, a location&rsquo;s new <em>Map</em> tab holds a picture of the area, such as a town plan or a map of your story&rsquo;s world, with your other locations pinned on it. Each pin shows how many scenes are set there and lists them, and can lead to a map of its own. <em>Show on a map</em> beside an address opens it on OpenStreetMap.</li>
                 <li><strong>Hands-Free Dictation</strong> &mdash; Click <em>Start hands-free</em> in <em>Tools &rarr; Dictation&hellip;</em> and just talk: each phrase is written at the cursor when you pause, and typing or rain in the background is ignored. It waits while you are in another window or a dialog. Your voice stays on this device. It needs the <em>Local Whisper</em> engine.</li>
+                <li><strong>Scene Versions and Omitted Scenes</strong> &mdash; <em>Edit &rarr; Alternates &rarr; Scene Versions&hellip;</em> lists every scene that has other versions, and switches between them. The new <em>Omitted Scenes</em> report lists the scenes you omitted, by number.</li>
+                <li><strong>Find Lines You Cut</strong> &mdash; <em>Edit &rarr; Paragraph History&hellip;</em> now follows a line after it moves, and its <em>Cut lines</em> tab lists what has left the script. <em>Put back</em> returns a line to where it was.</li>
+                <li><strong>House Style</strong> &mdash; <em>Tools &rarr; House Style&hellip;</em> keeps the choices a publisher or editor settles, such as the comma before &ldquo;and&rdquo; or &ldquo;email&rdquo; without a hyphen, and lists the places that differ. Start with <em>Chicago 18</em> or your own list. It runs on your device.</li>
+                <li><strong>Script Coverage</strong> &mdash; <em>File &rarr; Export &rarr; Submissions and Pitch &rarr; Script Coverage&hellip;</em> is a reader&rsquo;s report on a script, the way studios, agencies and contests write it. What the script already says is filled in for you.</li>
+                <li><strong>Submission Packages for Plays and Books</strong> &mdash; The <em>Submission Package</em> now suits what you are sending: a cover letter and production resume for a play, or a query letter, synopsis and opening chapters for a book.</li>
+                <li><strong>More for Books</strong> &mdash; <em>File &rarr; Export &rarr; Book</em> has more trim sizes and a large print edition. <em>Book Details</em> holds the ISBNs and what shops and libraries list the book by, and exports it as ONIX or JSON-LD. <em>Check a Print PDF&hellip;</em> looks for what print services most often send back, and <em>Serial Chapters</em> helps you publish one chapter at a time.</li>
+                <li><strong>Captions, Dubbing and Audio Description</strong> &mdash; <em>File &rarr; Export &rarr; Subtitles, Captions and Dubbing</em> adds captions for deaf and hard-of-hearing viewers, a <em>Dialogue List and Dubbing Pack</em> in Excel, and a first draft of an audio description script.</li>
+                <li><strong>Files Everyone Can Read</strong> &mdash; Give pictures <em>Alt text</em>, and turn on <em>Tag exported PDFs for screen readers</em> in <em>Settings &rarr; Accessibility</em>. Word, OpenDocument and web page exports carry real headings, PDFs and sides can be made in large print, and <em>Script Health</em> lists what would get in a reader&rsquo;s way.</li>
+                <li><strong>Easier to See</strong> &mdash; In <em>Settings &rarr; Accessibility</em>, show the script in Atkinson Hyperlegible Mono or OpenDyslexic Mono, give the text cursor a colour of its own, or make the toolbar icons larger. Exports and printing keep the script&rsquo;s own font.</li>
+                <li><strong>Midnight Theme and Dark PDFs</strong> &mdash; <em>Midnight</em> is a softer version of <em>Dark Pages</em>. A PDF can use either one&rsquo;s page colours for reading on a screen, and <em>Focus Mode</em> can underline or frame the line you are writing.</li>
+                <li><strong>Say Names the Right Way</strong> &mdash; Fill in <em>Pronunciation</em> on a character or location profile, and Table Read says the name that way everywhere.</li>
+                <li><strong>Dictation: Push-to-Talk and Script Names</strong> &mdash; Set a <em>Push-to-talk</em> shortcut in the <em>Dictation</em> add-on&rsquo;s settings, then hold it, speak and let go. Dictation also spells the script&rsquo;s characters and places the way you do.</li>
+                <li><strong>Revision Colours and Cover Sheet</strong> &mdash; New revisions follow the standard colour order, up to Triple Tan; scripts already in revision keep the order they had. <em>Tools &rarr; Production &rarr; Revision Cover Sheet&hellip;</em> makes the memo that goes on top of revised pages, and <em>PDF (Revised Pages Only)</em> exports just those pages.</li>
+                <li><strong>Writing Sprints, Stats and Authorship</strong> &mdash; In <em>Tools &rarr; Writing Goals &amp; Sprints&hellip;</em>, run several sprints with breaks between them, set your own length, or write until a set time. <em>Words Written</em> covers any period you choose, and <em>Authorship record&hellip;</em> saves a dated PDF of how the script was written.</li>
+                <li><strong>Planning Your Story</strong> &mdash; The Story Bible has new kinds of entry for building a world, such as cultures, religions, languages and governments. The Beat Board has a <em>Snowflake Method</em> template, and <em>Interview</em> on a character&rsquo;s Story tab offers ready-made questions.</li>
+                <li><strong>Intimacy and Stunt Scenes</strong> &mdash; A new <em>Intimacy</em> tag category records what a scene requires, such as a closed set or an intimacy coordinator. The <em>Intimacy and Stunt Scenes</em> report lists those scenes for the people planning them.</li>
+                <li><strong>Element and Text Reports</strong> &mdash; Two new reports in <em>Tools &rarr; Analytics &rarr; Reports</em>: every element in order, and each scene&rsquo;s text ready to paste into a translation or subtitling sheet.</li>
+                <li><strong>Colour Several Index Cards at Once</strong> &mdash; Click <em>Select</em> in the cards header, tick the cards, then click a colour.</li>
+                <li><strong>A Tidier Export Menu</strong> &mdash; <em>File &rarr; Export</em> is now sorted into submenus, such as <em>Book</em>, <em>Story and Production</em>, and <em>Submissions and Pitch</em>.</li>
+                <li><strong>Fixes and Improvements</strong> &mdash; A script no longer takes on the scene numbering, character relationships or saved scene filters of the one you had open before it; if one of your scripts shows scene numbers you did not turn on, turn them off under <em>Tools &rarr; Production</em>. Long scripts no longer stall at page breaks while you scroll. Cloud treatments open and save in the desktop and mobile apps, and cloud sync carries on once your email address is verified. Long lines in capitals stay inside their column in Arial and large print. Scripts linked to a Final Draft or Fountain file keep their revision colours, pacing and genres. The Linux app takes up about half the space it did, and a self-hosted web app opens faster on a first visit.</li>
               </ul>
               <div className="about-subsection-title">v2.20.0</div>
               <ul className="about-list">
@@ -6464,6 +6503,13 @@ const MenuBar: React.FC<MenuBarProps> = ({
       />
     )}
     {kdpAiOpen && <KdpAiDialog onClose={() => setKdpAiOpen(false)} />}
+    {podcastDoc && (
+      <PodcastExportDialog
+        doc={podcastDoc}
+        documentTitle={documentTitle}
+        onClose={() => setPodcastDoc(null)}
+      />
+    )}
     {narrationDoc && (
       <NarrationScriptDialog
         doc={narrationDoc}

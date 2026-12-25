@@ -14,7 +14,8 @@
  * - which of the location's looks the scene shows, and a note on how the place
  *   differs in this scene;
  * - the day of the story it happens on ("DAY 2", "NIGHT 1"), for continuity,
- *   and the date, for how old everyone is.
+ *   and the date, for how old everyone is;
+ * - voice notes recorded about it.
  *
  * Costumes belong to the character profile and looks to the location record;
  * a scene names them by id, so renaming a costume or replacing its image
@@ -30,6 +31,7 @@ import { sceneUidOf } from './beatScenes';
 import { cleanStoryDate } from './characterAges';
 import { SHOT_DETAILS_ATTR, readShotDetails, type ShotDetails } from './shotDetails';
 import { storyboardFramesIn, type StoryboardFrame } from './storyboard';
+import { readVoiceNotes, type VoiceNote } from './voiceNotes';
 
 export const SCENE_DETAILS_ATTR = 'sceneDetails';
 export const SHOT_COSTUMES_ATTR = 'shotCostumes';
@@ -75,6 +77,8 @@ export interface SceneDetails {
    * STORY_START for before every other scene (utils/storyCauses). Absent: as in the script.
    */
   storyAfter?: string;
+  /** Recordings about the scene (utils/voiceNotes), in the order they were made. Absent for none. */
+  voiceNotes?: VoiceNote[];
 }
 
 export const EMPTY_SCENE_DETAILS: SceneDetails = Object.freeze({
@@ -88,7 +92,7 @@ function text(value: unknown): string {
   return typeof value === 'string' ? value : '';
 }
 
-const KNOWN_KEYS = new Set(['costumes', 'present', 'lookId', 'setting', 'storyDay', 'storyDate', 'status', 'fields', 'arcs', 'pageTarget', 'leadsTo', 'storyAfter']);
+const KNOWN_KEYS = new Set(['costumes', 'present', 'lookId', 'setting', 'storyDay', 'storyDate', 'status', 'fields', 'arcs', 'pageTarget', 'leadsTo', 'storyAfter', 'voiceNotes']);
 /** Never kept: names that mean an object's prototype to code that copies keys one by one. */
 const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
@@ -150,6 +154,7 @@ export function readSceneDetails(raw: unknown): SceneDetails {
     ? [...new Set(r.leadsTo.filter((x): x is string => typeof x === 'string' && x !== '' && !UNSAFE_KEYS.has(x)))]
     : [];
   const storyAfter = text(r.storyAfter);
+  const voiceNotes = readVoiceNotes(r.voiceNotes);
   const details: SceneDetails = {
     ...unknownKeys(r), costumes, present, lookId, setting,
     ...(storyDay ? { storyDay } : {}),
@@ -160,6 +165,7 @@ export function readSceneDetails(raw: unknown): SceneDetails {
     ...(Object.keys(arcs).length ? { arcs } : {}),
     ...(leadsTo.length ? { leadsTo } : {}),
     ...(storyAfter ? { storyAfter } : {}),
+    ...(voiceNotes.length ? { voiceNotes } : {}),
   };
   return isEmptySceneDetails(details) ? EMPTY_SCENE_DETAILS : details;
 }
@@ -169,7 +175,7 @@ export function isEmptySceneDetails(d: SceneDetails): boolean {
   return !Object.keys(d.costumes).length && !d.present.length && !d.lookId && !d.setting && !d.storyDay && !d.storyDate && !d.pageTarget
     && !d.status && !Object.keys(d.fields ?? {}).length
     && !Object.keys(d.arcs ?? {}).length
-    && !d.leadsTo?.length && !d.storyAfter
+    && !d.leadsTo?.length && !d.storyAfter && !d.voiceNotes?.length
     && !Object.keys(unknownKeys(d as unknown as Record<string, unknown>)).length;
 }
 
@@ -218,6 +224,16 @@ export function withSceneField(d: SceneDetails, fieldId: string, value: string):
   const next: SceneDetails = { ...d };
   if (Object.keys(fields).length) next.fields = fields;
   else delete next.fields;
+  return next;
+}
+
+// ── Voice notes ─────────────────────────────────────────────────────────────
+
+/** The scene with its voice notes changed; none left clears them. */
+export function withVoiceNotes(d: SceneDetails, change: (notes: VoiceNote[]) => VoiceNote[]): SceneDetails {
+  const voiceNotes = change(d.voiceNotes ?? []);
+  const next: SceneDetails = { ...d, voiceNotes };
+  if (!voiceNotes.length) delete next.voiceNotes;
   return next;
 }
 

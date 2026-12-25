@@ -36,7 +36,7 @@ on:
         default: ''
         type: string
       talkingbook_ref:
-        description: 'OD-TalkingBook branch, tag or commit to build in. Empty builds its main branch as it is now.'
+        description: 'OD-TalkingBook branch, tag or commit to build in. Empty builds the reviewed commit in TALKINGBOOK_COMMIT.'
         required: false
         default: ''
         type: string
@@ -67,6 +67,9 @@ env:
   SIDEKICK_REPOSITORY: Proteus-Technologies-Private-Limited/OD-Sidekick
   SCRIBE_REPOSITORY: Proteus-Technologies-Private-Limited/OD-Scribe
   TALKINGBOOK_REPOSITORY: softwaregames1/OD-TalkingBook
+  # Not under this organization, so a release builds this reviewed commit and
+  # never whatever is newest there. Review the changes before moving it.
+  TALKINGBOOK_COMMIT: 736370e1c459004560396692150d65c160101d06
   OPENDRAFT_PLUGINS: ../build-plugins/OD-Sidekick/src/register.ts:../build-plugins/OD-Scribe/src/register.ts:../build-plugins/OD-TalkingBook/src/register.ts
   OPENDRAFT_PLUGINS_WINDOWS: ../build-plugins/OD-Sidekick/src/register.ts;../build-plugins/OD-Scribe/src/register.ts;../build-plugins/OD-TalkingBook/src/register.ts
 
@@ -249,7 +252,7 @@ jobs:
       - name: Pin the TalkingBook commit
         id: talkingbook
         env:
-          TALKINGBOOK_REF: ${{ inputs.talkingbook_ref || 'main' }}
+          TALKINGBOOK_REF: ${{ inputs.talkingbook_ref || env.TALKINGBOOK_COMMIT }}
         run: |
           set -euo pipefail
           URL="https://github.com/${TALKINGBOOK_REPOSITORY}.git"

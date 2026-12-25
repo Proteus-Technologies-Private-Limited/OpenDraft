@@ -110,6 +110,12 @@
     "field": {
       "speak": "Falar"
     },
+    "clip": {
+      "write": "Transcrever",
+      "help": "Escreve o que é dito, neste dispositivo. O primeiro uso baixa o modelo de voz.",
+      "writing": "Transcrevendo… {{part}} de {{total}}",
+      "unreadable": "Não foi possível ler o som desta gravação."
+    },
     "handsFree": {
       "title": "Ditado sem as mãos",
       "help": "Ouve até você parar e escreve cada frase no cursor do roteiro quando você faz uma pausa, sem etapa de revisão. Sua voz fica neste dispositivo. No primeiro uso, também é baixado um detector de fala de 2 MiB de huggingface.co.",

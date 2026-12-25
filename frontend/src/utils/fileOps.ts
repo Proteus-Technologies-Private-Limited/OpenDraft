@@ -23,7 +23,7 @@ import { withTimeout, FILE_TIMEOUT_MS, timedOutMessage } from './withTimeout';
 import { fileFormat, withFileDiagnostics, type FileOperationContext } from '../services/fileDiagnostics';
 import { recordExport } from '../services/storeReview';
 
-interface FileFilter {
+export interface FileFilter {
   name: string;
   extensions: string[];
 }

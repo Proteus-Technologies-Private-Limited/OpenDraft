@@ -262,7 +262,9 @@
     "printCheck": "Revisar un PDF para imprenta…",
     "printCheckTip": "Buscar en el PDF de un libro lo que KDP o IngramSpark rechazarían",
     "narrationScript": "Guion de narración del audiolibro…",
-    "narrationScriptTip": "Prepara el manuscrito para grabarlo, con créditos, guía de pronunciación y la duración de cada capítulo"
+    "narrationScriptTip": "Prepara el manuscrito para grabarlo, con créditos, guía de pronunciación y la duración de cada capítulo",
+    "podcastExport": "Capítulos y transcripción del pódcast…",
+    "podcastExportTip": "Los capítulos del episodio con sus tiempos y una transcripción con los nombres de quienes hablan, para tu servicio de pódcast"
   },
   "edit": {
     "edit": "Editar",

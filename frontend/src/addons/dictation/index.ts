@@ -6,6 +6,7 @@ import { t } from '../../i18n';
 import { hidesOtherMobilePlatforms } from '../../services/platform';
 import DictationPanel from './panel';
 import DictateButton from './DictateButton';
+import WriteOutButton from './WriteOutButton';
 import PushToTalkKey from './PushToTalkKey';
 import HandsFreeStatus from './HandsFreeStatus';
 import DictationSettingsForm from './DictationSettingsForm';
@@ -36,6 +37,8 @@ const dictation: OpenDraftPlugin = {
     id: 'dictation-hands-free', slot: 'status-bar', get label() { return t('addons:dictation.handsFree.title'); }, component: HandsFreeStatus,
   }, {
     id: 'dictation-text-field', slot: 'text-field', get label() { return t('addons:dictation.field.speak'); }, component: DictateButton,
+  }, {
+    id: 'dictation-audio-clip', slot: 'audio-clip', get label() { return t('addons:dictation.clip.write'); }, component: WriteOutButton,
   }],
   menuItems: [{
     id: 'dictation-open', section: 'Tools', get label() { return t('addons:dictation.plugin.menu'); }, icon: createElement(FaMicrophone), order: 10,

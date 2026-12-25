@@ -10,7 +10,8 @@ Mac App Store and the web app in the Docker image.
 - `OD-Scribe/`: <https://github.com/Proteus-Technologies-Private-Limited/OD-Scribe>,
   likewise pinned, with its own runtime packages installed (`npm ci` below).
 - `OD-TalkingBook/`: <https://github.com/softwaregames1/OD-TalkingBook>,
-  likewise pinned; it has no packages of its own.
+  at the reviewed commit in the workflow's `TALKINGBOOK_COMMIT`; it has no
+  packages of its own.
 
 Everything here except this file is git-ignored. Nothing in this folder is
 built unless `OPENDRAFT_PLUGINS` names it, so local builds are unchanged. To

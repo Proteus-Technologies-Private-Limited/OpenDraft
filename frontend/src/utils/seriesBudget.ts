@@ -114,6 +114,8 @@ function episodeBudgets(episodes: readonly Episode[]): EpisodeBudget[] {
     (budget ? [{ label: title, budget, totals: budgetTotals(budget, days.get(scriptId)!) }] : []));
 }
 
+const hasCredit = (budgets: readonly EpisodeBudget[]) => budgets.some((b) => b.totals.credit !== 0);
+
 /** What both reports share. Amounts in several currencies are never added together. */
 function seriesTable(episodes: readonly Episode[], budgets: readonly EpisodeBudget[]) {
   const currencies = [...new Set(budgets.map((b) => b.budget.currency))];
@@ -165,6 +167,10 @@ export function seriesBudgetReport(episodes: Episode[]): ReportTable {
       row('', t('tools:budget.subtotal'), budgets.map((b) => b.totals.subtotal)),
       row('', t('projects:seriesReports.budget.contingency'), budgets.map((b) => b.totals.contingency)),
       row('', t('tools:budget.grandTotal'), budgets.map((b) => b.totals.total)),
+      ...(hasCredit(budgets) ? [
+        row('', t('tools:budget.incentives'), budgets.map((b) => (b.totals.credit === 0 ? 0 : -b.totals.credit))),
+        row('', t('tools:budget.netCost'), budgets.map((b) => b.totals.net)),
+      ] : []),
     );
   }
   return {
@@ -184,7 +190,9 @@ export function seriesBudgetReport(episodes: Episode[]): ReportTable {
 export function episodeBudgetsReport(episodes: Episode[]): ReportTable {
   const budgets = episodeBudgets(episodes);
   const { oneCurrency, sum, summary, numberFormat } = seriesTable(episodes, budgets);
-  const figures = budgets.map(({ totals }) => [...totals.sections.map((s) => s.total), totals.contingency, totals.total]);
+  const credit = hasCredit(budgets);
+  const figures = budgets.map(({ totals }) => [...totals.sections.map((s) => s.total), totals.contingency, totals.total,
+    ...(credit ? [totals.credit === 0 ? 0 : -totals.credit, totals.net] : [])]);
   const rows: ReportTable['rows'] = budgets.map((b, i) => [b.label, ...(oneCurrency ? [] : [b.budget.currency]), ...figures[i]]);
   if (oneCurrency && budgets.length > 1) {
     rows.push([t('projects:seriesReports.budget.seriesTotal'), ...figures[0].map((_, c) => sum(figures.map((f) => f[c])))]);
@@ -195,6 +203,7 @@ export function episodeBudgetsReport(episodes: Episode[]): ReportTable {
     columns: [
       t('projects:seriesReports.columns.episode'), ...(oneCurrency ? [] : [t('tools:budget.currency')]),
       ...BUDGET_SECTIONS.map(sectionName), t('projects:seriesReports.budget.contingency'), t('tools:budget.total'),
+      ...(credit ? [t('tools:budget.incentives'), t('tools:budget.netCost')] : []),
     ],
     rows,
     numberFormat,

@@ -495,5 +495,33 @@
     "sung": "Sung",
     "overlap": "At the same time as {{name}}",
     "inLanguage": "In {{language}}"
+  },
+  "podcast": {
+    "title": "Podcast Chapters and Transcript",
+    "intro": "Times are estimated from the script. When the episode is recorded, type the times you know and the rest are fitted between them.",
+    "start": "The script starts at",
+    "length": "Length of the finished audio",
+    "chapters": "Chapters",
+    "include": "Include the chapter {{title}}",
+    "titleOf": "Title of chapter {{number}}",
+    "timeOf": "Start of {{title}}",
+    "opening": "Introduction",
+    "badTime": "Write a time as minutes:seconds or hours:minutes:seconds, such as 4:05 or 1:02:30.",
+    "badOrder": "This has to be later than the time before it.",
+    "empty": "There are no chapters yet. Write a scene first.",
+    "chaptersHint": "A chapter that is not ticked joins the one before it. The first always starts at 0:00.",
+    "few": "Apple Podcasts and Spotify show chapters from a description only when there are at least three.",
+    "close": "Some chapters start less than 30 seconds apart, which Spotify does not accept.",
+    "copy": "Copy for the Description",
+    "copied": "Chapters copied. Paste them into the episode's description.",
+    "saveChapters": "Save Chapters (.json)…",
+    "transcript": "Transcript",
+    "format": "File type",
+    "vtt": "WebVTT (.vtt), with speaker names",
+    "html": "Web page (.html)",
+    "sounds": "Include sound effects and music",
+    "transcriptHint": "The transcript is what the script says. Correct it where the recording differs.",
+    "saveTranscript": "Save Transcript…",
+    "failed": "The podcast files could not be saved: {{message}}"
   }
 }

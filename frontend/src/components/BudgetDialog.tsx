@@ -6,7 +6,9 @@
  * running total on top. Lines can be added from the script's characters,
  * locations and tagged items, and can take their days from the Shooting
  * Schedule; in a project, the other episodes' schedules count too, and another
- * episode's budget can be the starting point. Two more views show the same
+ * episode's budget can be the starting point. The fringes, incentives,
+ * currencies and rates a line can use are lists of their own
+ * (components/BudgetLists). Two more views show the same
  * budget by week (utils/budgetCashFlow) and against another one
  * (utils/budgetCompare). Exports the view shown, or every line, as CSV or PDF.
  */
@@ -31,32 +33,19 @@ import { confirmAction } from '../utils/confirmAction';
 import { uuid } from '../utils/uuid';
 import { cashFlowTable } from '../utils/budgetCashFlow';
 import { compareBudgets } from '../utils/budgetCompare';
+import { lineAtRate, type RateItem } from '../utils/rateList';
+import { useRateListStore } from '../stores/rateListStore';
 import {
   ACCOUNT_FRINGE, accountName, addAccount, addScriptLines, BUDGET_CURRENCIES, BUDGET_PAID, BUDGET_UNITS, budgetDetail, budgetForScript,
-  budgetTotals, followChoices, formatMoney, fringeLabel, lineFringeIds, lineQuantity, linesToAdd, newBudgetFringe, newBudgetLine,
-  paidWhen, removeFringe, sectionName, startingBudget, topSheet,
-  type AccountTotal, type Budget, type BudgetAccount, type BudgetDays, type BudgetFollows, type BudgetFringe, type BudgetLine,
+  budgetTotals, chargeLabel, convertBudget, exchangeText, followChoices, formatMoney, lineExchange, lineFringeIds, lineQuantity, linesToAdd,
+  newBudgetLine, paidWhen, relabelBudget, sectionName, startingBudget, topSheet,
+  type AccountTotal, type Budget, type BudgetAccount, type BudgetDays, type BudgetFollows, type BudgetIncentive, type BudgetLine,
   type BudgetPaid, type BudgetScript, type BudgetSourceKind, type BudgetUnit,
 } from '../utils/budget';
 import { BudgetCompare, type PickedBudget } from './BudgetCompare';
+import { CurrencyList, FringeList, IncentiveList, NumberBox, RateList, RatePicker } from './BudgetLists';
 import { ReportTableView } from './ReportTableView';
 import '../styles/budget.css';
-
-/** A number box that keeps what is being typed ("", "1.") while the budget holds the number it reads as. */
-const NumberBox: React.FC<{ value: number; label: string; min?: number; onChange: (value: number) => void; className?: string }> =
-  ({ value, label, min, onChange, className }) => {
-    const [typed, setTyped] = useState<string | null>(null);
-    return (
-      <input type="number" step="any" min={min} inputMode="decimal" className={className} aria-label={label} title={label}
-        value={typed ?? value}
-        onChange={(e) => {
-          setTyped(e.target.value);
-          const next = e.target.value === '' ? 0 : Number(e.target.value);
-          if (Number.isFinite(next)) onChange(min === undefined ? next : Math.max(min, next));
-        }}
-        onBlur={() => setTyped(null)} />
-    );
-  };
 
 const VIEWS = ['budget', 'cashFlow', 'compare'] as const;
 type View = (typeof VIEWS)[number];
@@ -74,6 +63,9 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
   const [view, setView] = useState<View>('budget');
   const [other, setOther] = useState<PickedBudget | null>(null);
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
+  /** Where a rate from the list is being chosen: a line, or a new one for the account. */
+  const [picking, setPicking] = useState<{ accountId: string; lineId?: string } | null>(null);
+  const hasRates = useRateListStore((s) => s.rates.length > 0);
   const [everyLine, setEveryLine] = useState(false);
   const [busy, setBusy] = useState(false);
   /** The project's other episodes; null while they are being read. */
@@ -134,8 +126,24 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
     edit({ accounts: current().accounts.map((a) => (a.id === id ? change(a) : a)) });
   const editLine = (accountId: string, lineId: string, patch: Partial<BudgetLine>) =>
     editAccount(accountId, (a) => ({ ...a, lines: a.lines.map((l) => (l.id === lineId ? { ...l, ...patch } : l)) }));
-  const editFringe = (id: string, patch: Partial<BudgetFringe>) =>
-    edit({ fringes: current().fringes.map((f) => (f.id === id ? { ...f, ...patch } : f)) });
+  const change = (update: (b: Budget) => Budget) => setBudget(update(current()));
+  const changeCurrency = async (to: string) => {
+    const before = current();
+    const converted = convertBudget(before, to);
+    if (!converted && before.currencies.some((c) => c.rate > 0)
+      && !(await confirmAction(t('budget.changeCurrencyConfirm', { from: before.currency, to })))) return;
+    change((b) => convertBudget(b, to) ?? relabelBudget(b, to));
+  };
+  const pickRate = (item: RateItem) => {
+    if (!picking) return;
+    const { accountId, lineId } = picking;
+    const { currency } = current();
+    editAccount(accountId, (a) => ({
+      ...a,
+      lines: lineId ? a.lines.map((l) => (l.id === lineId ? lineAtRate(l, item, currency) : l)) : [...a.lines, lineAtRate(newBudgetLine(), item, currency)],
+    }));
+    setPicking(null);
+  };
   const show = (id: string, on: boolean) => setOpen((prev) => {
     const next = new Set(prev);
     if (on) next.add(id); else next.delete(id);
@@ -180,13 +188,44 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
 
   const cannotExport = view !== 'budget' && !table?.rows.length;
 
+  /** A tick for each fringe or incentive a line can name; `named` when its heading has to be seen. */
+  const ticks = (label: string, choices: ReadonlyArray<{ id: string; label: string }>, on: string[], onTick: (ids: string[]) => void, named = false) =>
+    choices.length > 0 && (
+      <div className="budget-line-extras" role="group" aria-label={label}>
+        {named && <span aria-hidden="true">{label}</span>}
+        {choices.map((c) => (
+          <label key={c.id}>
+            <input type="checkbox" checked={on.includes(c.id)}
+              onChange={(e) => onTick(e.target.checked ? [...on, c.id] : on.filter((id) => id !== c.id))} />{c.label}
+          </label>
+        ))}
+      </div>
+    );
+
+  /** One tick for all the account's lines; half-ticked while only some of them qualify. */
+  const everyLineTick = (account: BudgetAccount, x: BudgetIncentive) => {
+    const count = account.lines.filter((l) => l.incentives?.includes(x.id)).length;
+    return (
+      <label key={x.id}>
+        <input type="checkbox" checked={count === account.lines.length} ref={(box) => { if (box) box.indeterminate = count > 0 && count < account.lines.length; }}
+          onChange={(e) => {
+            const on = e.target.checked;
+            editAccount(account.id, (a) => ({ ...a, lines: a.lines.map((l) => {
+              const rest = (l.incentives ?? []).filter((id) => id !== x.id);
+              return { ...l, incentives: on ? [...rest, x.id] : rest };
+            }) }));
+          }} />{chargeLabel(x)}
+      </label>
+    );
+  };
+
   const lineRow = (account: BudgetAccount, line: BudgetLine, total: number, index: number) => {
     const change = (patch: Partial<BudgetLine>) => editLine(account.id, line.id, patch);
     const quantity = lineQuantity(line, days);
     const charged = lineFringeIds(line);
     const fringeChoices = [
       ...(account.fringe > 0 ? [{ id: ACCOUNT_FRINGE, label: t('budget.fringesAt', { percent: formatNumber(account.fringe) }) }] : []),
-      ...budget.fringes.map((f) => ({ id: f.id, label: fringeLabel(f) })),
+      ...budget.fringes.map((f) => ({ id: f.id, label: chargeLabel(f) })),
     ];
     const removeLabel = line.name.trim() ? t('castCrew.remove', { name: line.name.trim() }) : t('castCrew.removeRow', { number: index + 1 });
     return (
@@ -216,16 +255,26 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
         <button type="button" className="budget-remove" aria-label={removeLabel} title={removeLabel}
           onClick={() => editAccount(account.id, (a) => ({ ...a, lines: a.lines.filter((l) => l.id !== line.id) }))}><FaTimes /></button>
         {line.follows && quantity === 0 && <span className="budget-note">{t('budget.noDays')}</span>}
-        {fringeChoices.length > 0 && (
-          <div className="budget-line-fringes" role="group" aria-label={t('budget.lineFringes')}>
-            {fringeChoices.map((f) => (
-              <label key={f.id}>
-                <input type="checkbox" checked={charged.includes(f.id)}
-                  onChange={(e) => change({ fringes: e.target.checked ? [...charged, f.id] : charged.filter((id) => id !== f.id) })} />{f.label}
-              </label>
-            ))}
-          </div>
+        {line.currency && lineExchange(budget, line) === 0 && (
+          <span className="budget-note">{exchangeText(budget, { code: line.currency, rate: 0 })}</span>
         )}
+        <div className="budget-line-more">
+          {ticks(t('budget.lineFringes'), fringeChoices, charged, (fringes) => change({ fringes }))}
+          {ticks(t('budget.qualifiesFor'), budget.incentives.map((x) => ({ id: x.id, label: chargeLabel(x) })), line.incentives ?? [], (incentives) => change({ incentives }), true)}
+          {budget.currencies.length > 0 && (
+            <div className="budget-line-extras">
+              <label>{t('budget.currency')}
+                <select value={line.currency ?? budget.currency} onChange={(e) => change({ currency: e.target.value })}>
+                  {[budget.currency, ...budget.currencies.map((c) => c.code)].map((code) => <option key={code} value={code}>{code}</option>)}
+                </select>
+              </label>
+            </div>
+          )}
+          {hasRates && (
+            <button type="button" className="budget-link" onClick={() => setPicking({ accountId: account.id, lineId: line.id })}>{t('budget.useRate')}</button>
+          )}
+        </div>
+        {picking?.lineId === line.id && <RatePicker account={account} onPick={pickRate} onClose={() => setPicking(null)} />}
       </li>
     );
   };
@@ -263,6 +312,12 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
             </div>
             {account.lines.length > 0 && (
               <>
+                {budget.incentives.length > 0 && (
+                  <div className="budget-line-extras" role="group" aria-label={t('budget.everyLineQualifies')}>
+                    <span aria-hidden="true">{t('budget.everyLineQualifies')}</span>
+                    {budget.incentives.map((x) => everyLineTick(account, x))}
+                  </div>
+                )}
                 {/* Each box has its own label; this row is only for the eye. */}
                 <div className="budget-line budget-line-heads" aria-hidden="true">
                   <span>{t('budget.line')}</span><span>{t('budget.count')}</span><span />
@@ -276,41 +331,17 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
               <button type="button" className="budget-link" onClick={() => editAccount(account.id, (a) => ({ ...a, lines: [...a.lines, newBudgetLine()] }))}>
                 {t('budget.addLine')}
               </button>
+              {hasRates && (
+                <button type="button" className="budget-link" onClick={() => setPicking({ accountId: account.id })}>{t('budget.addFromRates')}</button>
+              )}
               <button type="button" className="budget-link" onClick={() => void removeAccount(account)}>{t('budget.removeAccount')}</button>
             </div>
+            {picking?.accountId === account.id && !picking.lineId && <RatePicker account={account} onPick={pickRate} onClose={() => setPicking(null)} />}
           </div>
         )}
       </li>
     );
   };
-
-  const fringeList = (
-    <details className="budget-fringes">
-      <summary>{t('budget.fringesAndTaxes', { number: formatNumber(budget.fringes.length) })}</summary>
-      <p className="budget-intro">{t('budget.fringesIntro')}</p>
-      <ul className="budget-lines">
-        {budget.fringes.map((f, i) => {
-          const removeLabel = f.name.trim() ? t('castCrew.remove', { name: f.name.trim() }) : t('castCrew.removeRow', { number: i + 1 });
-          return (
-            <li key={f.id} className="budget-fields">
-              <label className="budget-field-name">{t('budget.fringeName')}
-                <input value={f.name} onChange={(e) => editFringe(f.id, { name: e.target.value })} />
-              </label>
-              <label>{t('budget.fringeRate')}
-                <NumberBox className="budget-count" value={f.percent} min={0} label={t('budget.fringeRate')} onChange={(percent) => editFringe(f.id, { percent })} />
-              </label>
-              <label>{t('budget.cutoff')}
-                <NumberBox className="budget-rate" value={f.cutoff} min={0} label={t('budget.cutoff')} onChange={(cutoff) => editFringe(f.id, { cutoff })} />
-              </label>
-              <button type="button" className="budget-remove" aria-label={removeLabel} title={removeLabel}
-                onClick={() => setBudget(removeFringe(current(), f.id))}><FaTimes /></button>
-            </li>
-          );
-        })}
-      </ul>
-      <button type="button" className="budget-link" onClick={() => edit({ fringes: [...current().fringes, newBudgetFringe()] })}>{t('budget.addFringe')}</button>
-    </details>
-  );
 
   const weeksBox = (key: 'prepWeeks' | 'postWeeks') => (
     <label>{t(`budget.${key}`)}
@@ -353,7 +384,7 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
           <p className="budget-intro">{t('budget.intro')}</p>
           <div className="budget-fields">
             <label>{t('budget.currency')}
-              <select className="budget-currency" value={budget.currency} onChange={(e) => edit({ currency: e.target.value })}>
+              <select className="budget-currency" value={budget.currency} onChange={(e) => void changeCurrency(e.target.value)}>
                 {currencies.map((c) => <option key={c.code} value={c.code}>{c.label}</option>)}
               </select>
             </label>
@@ -389,7 +420,10 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
               <button type="button" className="budget-link" onClick={() => void removeBudget()}>{t('budget.removeBudget')}</button>
             </div>
           )}
-          {fringeList}
+          <FringeList budget={budget} onChange={change} />
+          <IncentiveList budget={budget} totals={totals.incentives} onChange={change} />
+          <CurrencyList budget={budget} currencies={currencies} onChange={change} />
+          <RateList currency={budget.currency} />
           {totals.sections.map((s) => (
             <section key={s.section} className="budget-section" aria-labelledby={`budget-section-${s.section}`}>
               <div className="budget-section-head">
@@ -410,6 +444,12 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
           <div><dt>{t('budget.subtotal')}</dt><dd>{money(totals.subtotal)}</dd></div>
           <div><dt>{t('budget.contingencyAt', { percent: formatNumber(budget.contingency) })}</dt><dd>{money(totals.contingency)}</dd></div>
           <div className="budget-grand"><dt>{t('budget.grandTotal')}</dt><dd>{money(totals.total)}</dd></div>
+          {totals.credit !== 0 && (
+            <>
+              <div><dt>{t('budget.incentives')}</dt><dd>{money(-totals.credit)}</dd></div>
+              <div className="budget-grand"><dt>{t('budget.netCost')}</dt><dd>{money(totals.net)}</dd></div>
+            </>
+          )}
         </dl>
         <div className="dialog-footer">
           <button type="button" className="dialog-btn" disabled={busy || !doc || !others || cannotExport} onClick={() => void exportAs('csv')}>{t('reports.exportCsv')}</button>

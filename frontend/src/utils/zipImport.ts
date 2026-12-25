@@ -22,6 +22,7 @@ import { t } from '../i18n';
 import { remapBoardAssets } from './visualBoards';
 import { withScriptIds } from './ideaInbox';
 import { STORYBOARD_ATTR, storyboardFramesIn } from './storyboard';
+import { readVoiceNotes } from './voiceNotes';
 
 /** The part of `api` the import writes through. */
 export interface ZipImportClient {
@@ -300,6 +301,13 @@ export function remapAssets<T>(
         ...('projectId' in attrs ? { projectId: newProjectId } : {}),
         ...(typeof attrs.filename === 'string' && filenames.has(newId) ? { filename: filenames.get(newId) } : {}),
       };
+    }
+    // A scene's voice notes (utils/voiceNotes).
+    if (Array.isArray(out.voiceNotes)) {
+      out.voiceNotes = readVoiceNotes(out.voiceNotes).map((note) => {
+        const newId = idMap.get(note.assetId);
+        return newId ? { ...note, assetId: newId, projectId: newProjectId, filename: filenames.get(newId) ?? note.filename } : note;
+      });
     }
     // Storyboard frames on a scene heading or shot (utils/storyboard).
     const frames = storyboardFramesIn(out.attrs as Record<string, unknown> | undefined);

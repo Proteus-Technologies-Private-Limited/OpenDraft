@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  ACCOUNT_FRINGE, budgetDays, budgetDetail, budgetTotals, newBudgetLine, normalizeBudget, removeFringe, startingBudget,
+  ACCOUNT_FRINGE, budgetDays, budgetDetail, budgetTotals, newBudgetLine, normalizeBudget, removeCharge, startingBudget,
   type Budget, type BudgetAccount,
 } from './budget';
 import { budgetCashFlow, cashFlowTable, type CashFlow } from './budgetCashFlow';
@@ -50,7 +50,7 @@ describe('fringes on a line', () => {
   it('comes off every line when it is removed, and survives a save', () => {
     const budget = withAccounts({ camera: { paid: 'prep', lines: [newBudgetLine({ fringes: ['fica', 'futa'] })] } }, { fringes });
     expect(normalizeBudget(JSON.parse(JSON.stringify(budget)))).toEqual(budget);
-    const without = removeFringe(budget, 'fica');
+    const without = removeCharge(budget, 'fringes', 'fica');
     expect(without.fringes.map((f) => f.id)).toEqual(['futa']);
     expect(account(without, 'camera').account.lines[0].fringes).toEqual(['futa']);
   });
