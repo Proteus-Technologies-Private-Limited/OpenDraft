@@ -308,7 +308,8 @@
     "tools:budget.accountColumn",
     "tools:budget.total",
     "tools:budget.section.production",
-    "tools:budget.view.budget"
+    "tools:budget.view.budget",
+    "messages:reports.departments.names.production"
   ],
   "pt": [
     "addons:assistant.settings.addressExamples",

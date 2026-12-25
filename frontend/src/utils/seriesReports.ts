@@ -10,18 +10,20 @@
  */
 import type { JSONContent } from '@tiptap/react';
 import type { ReportTable } from '../plugins/registry';
-import { collectReportScript, cueName, formatEighths, type ReportPreamble, type ReportScene } from './scriptReports';
+import { collectReportScript, cueName, formatEighths, type ReportPart, type ReportPreamble, type ReportScene } from './scriptReports';
 import type { ScriptMeta } from '../services/api';
 import { formatSceneDuration, type TimingOptions } from './scriptTiming';
 import { PLUGIN_DATA_KEY, normalizePluginData } from './pluginData';
 import { STORY_BIBLE_KEY, readStoryBible, type BibleEntry } from './storyBible';
 import { knowledgeReport, knowledgeScenes, type KnowledgeScript } from './storyKnowledge';
 import { t } from '../i18n';
+import { seriesDepartmentReport, seriesDepartments } from './departmentBreakdown';
 
 export interface Episode {
-  /** The script's id in its project. */
+  /** The script's id in the project, which another episode's schedule names its scenes by. */
   id?: string;
   title: string;
+  /** The script as saved: its document, with its tags and the rest as `_` keys. */
   doc: JSONContent;
   timing: TimingOptions;
 }
@@ -43,7 +45,7 @@ export function episodeScripts(scripts: ScriptMeta[]): ScriptMeta[] {
 }
 
 /** Episode labels for column headings: each script's title, made unique. */
-function episodeLabels(titles: string[]): string[] {
+export function episodeLabels(titles: string[]): string[] {
   const seen = new Map<string, number>();
   return titles.map((title) => {
     // i18n-ignore: a script's own name when it has none, as the project lists it
@@ -194,7 +196,9 @@ export interface SeriesReport {
   label: string;
   description: string;
   /** `shared` is the Story Bible the project's scripts share. */
-  build: (episodes: Episode[], shared?: BibleEntry[]) => ReportTable;
+  build: (episodes: Episode[], shared?: BibleEntry[], part?: string) => ReportTable;
+  /** The parts the report can be narrowed to, for these episodes. */
+  parts?: (episodes: Episode[]) => ReportPart[];
 }
 
 /** Who knows what across the series: the shared entries against every episode in order, then each episode's own. */
@@ -216,5 +220,6 @@ export const SERIES_REPORTS: SeriesReport[] = [
   { id: 'characters', get label() { return t('projects:seriesReports.characters.label'); }, get description() { return t('projects:seriesReports.characters.description'); }, build: seriesCharacterReport },
   { id: 'locations', get label() { return t('projects:seriesReports.locations.label'); }, get description() { return t('projects:seriesReports.locations.description'); }, build: seriesLocationReport },
   { id: 'episodes', get label() { return t('projects:seriesReports.episodes.label'); }, get description() { return t('projects:seriesReports.episodes.description'); }, build: seriesEpisodeReport },
+  { id: 'departments', get label() { return t('messages:reports.departments.label'); }, get description() { return t('projects:seriesReports.departments.description'); }, build: (episodes, _shared, part) => seriesDepartmentReport(episodes, part), parts: (episodes) => seriesDepartments(episodes) },
   { id: 'who-knows-what', get label() { return t('story:storyBible.report.label'); }, get description() { return t('story:storyBible.report.description'); }, build: seriesKnowledgeReport },
 ];

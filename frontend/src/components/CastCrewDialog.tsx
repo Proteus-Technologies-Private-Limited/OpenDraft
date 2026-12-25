@@ -13,6 +13,8 @@ import { useEditorStore } from '../stores/editorStore';
 import {
   newContact, newPeriod, uncastCharacters, type AvailabilityPeriod, type ContactDepartment, type ProductionContact,
 } from '../utils/productionContacts';
+import { scheduleUnits, unitKey } from '../utils/shootingSchedule';
+import { unitName } from '../utils/scriptReports';
 
 interface Props {
   /** The script's characters, in cast-number order, for "Add the Characters". */
@@ -26,6 +28,7 @@ const CastCrewDialog: React.FC<Props> = ({ characters, onClose }) => {
   const { t } = useTranslation(['tools', 'common']);
   const contacts = useEditorStore((s) => s.productionContacts);
   const setContacts = useEditorStore((s) => s.setProductionContacts);
+  const units = scheduleUnits(useEditorStore((s) => s.shootingSchedule));
   const [datesFor, setDatesFor] = useState<string | null>(null);
   const uncast = uncastCharacters(contacts, characters);
 
@@ -39,6 +42,9 @@ const CastCrewDialog: React.FC<Props> = ({ characters, onClose }) => {
 
   // A new period is kept here until it has a date, so opening the calendar or pressing Add saves nothing.
   const [draft, setDraft] = useState<AvailabilityPeriod | null>(null);
+  /** The schedule's units, and the one the person has when no day has it any more. */
+  const unitOptions = ({ unit }: ProductionContact) =>
+    (unit === undefined || units.some((u) => unitKey(u) === unitKey(unit)) ? units : [...units, unit]);
   const periodsOf = (id: string) => current().find((c) => c.id === id)?.availability ?? [];
   const addPeriod = () => setDraft((d) => d ?? newPeriod());
   const editPeriod = (id: string, periodId: string, patch: Partial<AvailabilityPeriod>) => {
@@ -92,6 +98,8 @@ const CastCrewDialog: React.FC<Props> = ({ characters, onClose }) => {
 
   const section = (department: ContactDepartment) => {
     const rows = contacts.filter((c) => c.department === department);
+    // Which unit someone works on, once the schedule has more than one, or they have one already.
+    const byUnit = department === 'crew' && (units.length > 1 || rows.some((c) => c.unit !== undefined));
     const label = (field: (typeof FIELDS)[number]) =>
       t(`castCrew.${field === 'role' ? `role.${department}` : field}` as 'castCrew.name');
     return (
@@ -99,7 +107,7 @@ const CastCrewDialog: React.FC<Props> = ({ characters, onClose }) => {
         <h3 id={`cast-crew-${department}`}>{t(`castCrew.${department}` as 'castCrew.cast')}</h3>
         {rows.length === 0 ? <p className="schedule-empty">{t(`castCrew.empty.${department}` as 'castCrew.empty.cast')}</p> : (
           <table>
-            <thead><tr>{FIELDS.map((f) => <th key={f}>{label(f)}</th>)}<th /><th /></tr></thead>
+            <thead><tr>{FIELDS.map((f) => <th key={f}>{label(f)}</th>)}{byUnit && <th>{t('schedule.unit')}</th>}<th /><th /></tr></thead>
             <tbody>
               {rows.map((c, i) => {
                 const removeLabel = c.name.trim() || c.role.trim()
@@ -120,6 +128,15 @@ const CastCrewDialog: React.FC<Props> = ({ characters, onClose }) => {
                       />
                     </td>
                   ))}
+                  {byUnit && (
+                    <td>
+                      <select value={c.unit === undefined ? '*' : unitKey(c.unit)} aria-label={t('schedule.unit')}
+                        onChange={(e) => edit(c.id, { unit: e.target.value === '*' ? undefined : unitOptions(c).find((u) => unitKey(u) === e.target.value) })}>
+                        <option value="*">{t('schedule.allUnits')}</option>
+                        {unitOptions(c).map((u) => <option key={unitKey(u)} value={unitKey(u)}>{unitName(u)}</option>)}
+                      </select>
+                    </td>
+                  )}
                   <td>
                     <button type="button" className={`cast-crew-remove cast-crew-calendar${c.availability?.some((p) => p.from || p.to) ? ' has-dates' : ''}`}
                       aria-expanded={datesOpen} onClick={() => toggleDates(c)}
@@ -130,7 +147,7 @@ const CastCrewDialog: React.FC<Props> = ({ characters, onClose }) => {
                       aria-label={removeLabel} title={removeLabel}>×</button>
                   </td>
                 </tr>
-                {datesOpen && <tr><td colSpan={FIELDS.length + 2}>{dates(c)}</td></tr>}
+                {datesOpen && <tr><td colSpan={FIELDS.length + (byUnit ? 3 : 2)}>{dates(c)}</td></tr>}
                 </React.Fragment>
                 );
               })}

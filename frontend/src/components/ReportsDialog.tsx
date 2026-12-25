@@ -9,7 +9,7 @@ import type { Editor } from '@tiptap/react';
 import { useTranslation } from 'react-i18next';
 import { useEditorStore } from '../stores/editorStore';
 import { pluginRegistry } from '../plugins/registry';
-import { reportsFor } from '../utils/scriptReports';
+import { reportsFor, type ReportInput } from '../utils/scriptReports';
 import { useFormattingTemplateStore } from '../stores/formattingTemplateStore';
 import { analyzeScriptHealth, healthOptionsForFormat, scriptLengthFor } from '../utils/scriptHealth';
 import { accessibilityHealthOptions } from '../utils/accessibilityInput';
@@ -38,16 +38,13 @@ const ReportsDialog: React.FC<Props> = ({ editor, isCollabGuest = false, onClose
   const choices = useMemo<ReportChoice[]>(() => {
     const editorDoc = editor?.state.doc;
     const doc = editorDoc ? docJSON(editorDoc) : { type: 'doc', content: [] };
-    const builtIn = reportsFor(doc, useFormattingTemplateStore.getState().getActiveTemplate()).map((r): ReportChoice => ({
-      key: `builtin:${r.id}`,
-      label: r.label,
-      description: r.description,
-      build: () => {
+    const builtIn = reportsFor(doc, useFormattingTemplateStore.getState().getActiveTemplate()).map((r): ReportChoice => {
+      const input = (part?: string): ReportInput => {
         const s = useEditorStore.getState();
         const template = useFormattingTemplateStore.getState().getActiveTemplate();
         const healthOptions = r.id === 'script-health'
           ? healthOptionsForFormat(template.rules, s.sceneNumbersVisible, s.notes, scriptLengthFor(template, s.scriptPageCount)) : undefined;
-        return r.build({
+        return {
           doc,
           characterProfiles: s.characterProfiles,
           tags: s.tags,
@@ -66,9 +63,18 @@ const ReportsDialog: React.FC<Props> = ({ editor, isCollabGuest = false, onClose
             { entries: bible?.entries ?? [], scripts: scripts.series },
             { entries: readStoryBible(usePluginDataStore.getState().data[STORY_BIBLE_KEY]), scripts: scripts.own },
           ],
-        });
-      },
-    }));
+          title: s.documentTitle,
+          part,
+        };
+      };
+      return {
+        key: `builtin:${r.id}`,
+        label: r.label,
+        description: r.description,
+        build: (part) => r.build(input(part)),
+        parts: r.parts ? () => r.parts!(input()) : undefined,
+      };
+    });
     const fromPlugins = pluginRegistry.getReports().map((r): ReportChoice => ({
       key: `plugin:${r.id}`,
       label: r.label,

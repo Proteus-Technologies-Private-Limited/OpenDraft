@@ -193,7 +193,9 @@
     "previewLimit": "Showing {{shown}} of {{total}} rows — the export includes them all.",
     "exportCsv": "Export CSV…",
     "exportPdf": "Export PDF…",
-    "picture": "Picture"
+    "picture": "Picture",
+    "show": "Show",
+    "everything": "Everything"
   },
   "contentCredentials": {
     "option": "Add Content Credentials (C2PA)",
@@ -685,6 +687,7 @@
     "shootLater": "Shoot later in the day",
     "unschedule": "Take off this day",
     "missing": "A scene no longer in the script",
+    "checkScene": "Check this scene: its script changed, and several scenes there have this heading. If this is not the right one, take it off and put the right one on the day.",
     "addDay": "Add a shoot day",
     "unscheduled": "Not scheduled ({{number}})",
     "putOn": "Put scene {{scene}} on a day",
@@ -716,7 +719,14 @@
       "scenes": "Scenes: {{scenes}}",
       "undated": "Set a date for this day to check who is available.",
       "dayOption": "{{day}} (not available: {{people}})"
-    }
+    },
+    "unit": "Unit",
+    "secondUnit": "2nd Unit",
+    "allUnits": "All units",
+    "scenesFrom": "Scenes from",
+    "thisScript": "This script",
+    "readingEpisode": "Reading the script…",
+    "episodeFailed": "“{{title}}” could not be read."
   },
   "budget": {
     "title": "Budget Top Sheet",

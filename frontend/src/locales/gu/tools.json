@@ -193,7 +193,9 @@
     "previewLimit": "{{total}} માંથી {{shown}} પંક્તિ બતાવી છે — એક્સપોર્ટમાં બધી સામેલ છે.",
     "exportCsv": "CSV એક્સપોર્ટ કરો…",
     "exportPdf": "PDF એક્સપોર્ટ કરો…",
-    "picture": "ચિત્ર"
+    "picture": "ચિત્ર",
+    "show": "બતાવો",
+    "everything": "બધું"
   },
   "contentCredentials": {
     "option": "Content Credentials (C2PA) ઉમેરો",
@@ -685,6 +687,7 @@
     "shootLater": "દિવસમાં પછી શૂટ કરો",
     "unschedule": "આ દિવસમાંથી દૂર કરો",
     "missing": "હવે સ્ક્રિપ્ટમાં ન હોય તેવો સીન",
+    "checkScene": "આ સીન તપાસો: તેની સ્ક્રિપ્ટ બદલાઈ છે અને તેમાં આ જ શીર્ષકવાળા એકથી વધુ સીન છે. જો આ સાચો સીન ન હોય, તો તેને દૂર કરો અને સાચો સીન આ દિવસે મૂકો.",
     "addDay": "શૂટિંગ દિવસ ઉમેરો",
     "unscheduled": "શેડ્યૂલ થયા નથી ({{number}})",
     "putOn": "સીન {{scene}} કોઈ દિવસ પર મૂકો",
@@ -716,7 +719,14 @@
       "scenes": "દૃશ્યો: {{scenes}}",
       "undated": "કોણ ઉપલબ્ધ છે તે તપાસવા આ દિવસની તારીખ આપો.",
       "dayOption": "{{day}} (ઉપલબ્ધ નથી: {{people}})"
-    }
+    },
+    "unit": "યુનિટ",
+    "secondUnit": "બીજું યુનિટ",
+    "allUnits": "બધાં યુનિટ",
+    "scenesFrom": "ક્યાંનાં દૃશ્યો",
+    "thisScript": "આ સ્ક્રિપ્ટ",
+    "readingEpisode": "સ્ક્રિપ્ટ વંચાઈ રહી છે…",
+    "episodeFailed": "“{{title}}” વાંચી ન શકાઈ."
   },
   "budget": {
     "title": "બજેટ સારાંશ",

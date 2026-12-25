@@ -21,7 +21,7 @@ import { uuid } from './uuid';
 import { characterKey } from './nodeText';
 import { dayOutOfDays } from './dayOutOfDays';
 import type { ReportTable } from '../plugins/registry';
-import type { ScheduledDay } from './shootingSchedule';
+import { calendarDays, type ScheduledDay } from './shootingSchedule';
 
 export const BUDGET_SECTIONS = ['above', 'production', 'post', 'other'] as const;
 export type BudgetSection = (typeof BUDGET_SECTIONS)[number];
@@ -226,15 +226,17 @@ export const placeKey = (name: string) => name.trim().toUpperCase();
 
 /** The days a budget can follow. A day with no scenes on it is still a shoot day. */
 export function budgetDays(days: readonly ScheduledDay[]): BudgetDays {
-  const people = dayOutOfDays(days.map((d) => new Set(d.scenes.flatMap((s) => s.cast.map(characterKey)))));
+  // Two units on one date are one day of a person's work, or at a location.
+  const dates = calendarDays(days).map((group) => group.flatMap((d) => d.scenes));
+  const people = dayOutOfDays(dates.map((scenes) => new Set(scenes.flatMap((s) => s.cast.map(characterKey)))));
   const location = new Map<string, number>();
-  for (const day of days) {
-    for (const place of new Set(day.scenes.map((s) => placeKey(s.location)).filter(Boolean))) {
+  for (const scenes of dates) {
+    for (const place of new Set(scenes.map((s) => placeKey(s.location)).filter(Boolean))) {
       location.set(place, (location.get(place) ?? 0) + 1);
     }
   }
   return {
-    shoot: days.length,
+    shoot: dates.length,
     work: new Map(people.map((p) => [p.name, p.work])),
     workHold: new Map(people.map((p) => [p.name, p.work + p.hold])),
     location,

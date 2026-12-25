@@ -193,7 +193,9 @@
     "previewLimit": "{{total}} satırın {{shown}} tanesi gösteriliyor — dışa aktarım hepsini içerir.",
     "exportCsv": "CSV olarak dışa aktar…",
     "exportPdf": "PDF olarak dışa aktar…",
-    "picture": "Resim"
+    "picture": "Resim",
+    "show": "Göster",
+    "everything": "Tümü"
   },
   "contentCredentials": {
     "option": "Content Credentials ekle (C2PA)",
@@ -685,6 +687,7 @@
     "shootLater": "Gün içinde daha sonra çek",
     "unschedule": "Bu günden çıkar",
     "missing": "Artık senaryoda olmayan bir sahne",
+    "checkScene": "Bu sahneyi kontrol edin: senaryosu değişti ve orada bu başlığı taşıyan birden çok sahne var. Doğru sahne bu değilse kaldırın ve doğrusunu bu güne koyun.",
     "addDay": "Çekim günü ekle",
     "unscheduled": "Planlanmamış ({{number}})",
     "putOn": "{{scene}}. sahneyi bir güne koy",
@@ -716,7 +719,14 @@
       "scenes": "Sahneler: {{scenes}}",
       "undated": "Kimin müsait olduğunu denetlemek için bu güne bir tarih verin.",
       "dayOption": "{{day}} (müsait değil: {{people}})"
-    }
+    },
+    "unit": "Ekip",
+    "secondUnit": "2. ekip",
+    "allUnits": "Tüm ekipler",
+    "scenesFrom": "Sahnelerin kaynağı",
+    "thisScript": "Bu senaryo",
+    "readingEpisode": "Senaryo okunuyor…",
+    "episodeFailed": "Okunamadı: “{{title}}”."
   },
   "budget": {
     "title": "Bütçe Özeti",

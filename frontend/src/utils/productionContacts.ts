@@ -6,6 +6,7 @@
  */
 import { uuid } from './uuid';
 import { characterKey } from './nodeText';
+import { cleanUnit, unitKey } from './shootingSchedule';
 
 export type ContactDepartment = 'cast' | 'crew';
 
@@ -28,6 +29,8 @@ export interface ProductionContact {
   name: string;
   phone: string;
   email: string;
+  /** The unit a crew member works on, "" for the main unit; absent for every unit. */
+  unit?: string;
   availability?: AvailabilityPeriod[];
 }
 
@@ -54,6 +57,7 @@ export function normalizeContacts(value: unknown): ProductionContact[] {
     const availability = normalizeAvailability(c.availability);
     return [{
       id: c.id, department: c.department, role: text(c.role), name: text(c.name), phone: text(c.phone), email: text(c.email),
+      ...(c.department === 'crew' && typeof c.unit === 'string' ? { unit: cleanUnit(c.unit) } : {}),
       ...(availability.length ? { availability } : {}),
     }];
   });
@@ -69,6 +73,17 @@ export const newPeriod = (): AvailabilityPeriod => ({ id: uuid(), kind: 'unavail
 export function castFor(contacts: readonly ProductionContact[], character: string): ProductionContact | undefined {
   const name = characterKey(character);
   return contacts.find((c) => c.department === 'cast' && characterKey(c.role) === name);
+}
+
+/**
+ * The crew on a unit's call sheet: its own and those on every unit. Someone
+ * on a unit with no day on the schedule (one since renamed) is on every sheet,
+ * so that nobody goes uncalled.
+ */
+export function crewFor(contacts: readonly ProductionContact[], unit: string | undefined, units: readonly string[]): ProductionContact[] {
+  const known = new Set(units.map(unitKey));
+  return contacts.filter((c) => c.department === 'crew'
+    && (c.unit === undefined || unitKey(c.unit) === unitKey(unit) || !known.has(unitKey(c.unit))));
 }
 
 /** The characters, in order and once each, that no cast contact plays yet. */

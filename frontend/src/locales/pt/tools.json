@@ -204,7 +204,9 @@
     "previewLimit": "Exibindo {{shown}} de {{total}} linhas — a exportação inclui todas.",
     "exportCsv": "Exportar CSV…",
     "exportPdf": "Exportar PDF…",
-    "picture": "Imagem"
+    "picture": "Imagem",
+    "show": "Mostrar",
+    "everything": "Tudo"
   },
   "contentCredentials": {
     "option": "Adicionar Content Credentials (C2PA)",
@@ -719,6 +721,7 @@
     "shootLater": "Filmar mais tarde no dia",
     "unschedule": "Tirar deste dia",
     "missing": "Uma cena que não está mais no roteiro",
+    "checkScene": "Confira esta cena: o roteiro dela mudou e tem várias cenas com este cabeçalho. Se não for a certa, tire-a e coloque a certa no dia.",
     "addDay": "Adicionar dia de filmagem",
     "unscheduled": "Não programadas ({{number}})",
     "putOn": "Colocar a cena {{scene}} em um dia",
@@ -750,7 +753,14 @@
       "scenes": "Cenas: {{scenes}}",
       "undated": "Defina uma data para este dia para verificar quem está disponível.",
       "dayOption": "{{day}} (não disponível: {{people}})"
-    }
+    },
+    "unit": "Unidade",
+    "secondUnit": "2ª unidade",
+    "allUnits": "Todas as unidades",
+    "scenesFrom": "Cenas de",
+    "thisScript": "Este roteiro",
+    "readingEpisode": "Lendo o roteiro…",
+    "episodeFailed": "Não foi possível ler “{{title}}”."
   },
   "budget": {
     "title": "Resumo do orçamento",

@@ -204,7 +204,9 @@
     "previewLimit": "Affichage de {{shown}} lignes sur {{total}} ; l’export les inclut toutes.",
     "exportCsv": "Exporter en CSV…",
     "exportPdf": "Exporter en PDF…",
-    "picture": "Image"
+    "picture": "Image",
+    "show": "Afficher",
+    "everything": "Tout"
   },
   "contentCredentials": {
     "option": "Ajouter des Content Credentials (C2PA)",
@@ -719,6 +721,7 @@
     "shootLater": "Tourner plus tard dans la journée",
     "unschedule": "Retirer de ce jour",
     "missing": "Une scène qui n’est plus dans le scénario",
+    "checkScene": "Vérifiez cette scène : son scénario a changé et plusieurs scènes y portent cet intitulé. Si ce n’est pas la bonne, retirez-la et placez la bonne ce jour-là.",
     "addDay": "Ajouter un jour de tournage",
     "unscheduled": "Non planifiées ({{number}})",
     "putOn": "Placer la scène {{scene}} sur un jour",
@@ -750,7 +753,14 @@
       "scenes": "Scènes : {{scenes}}",
       "undated": "Indiquez une date pour ce jour afin de vérifier qui est disponible.",
       "dayOption": "{{day}} (non disponible : {{people}})"
-    }
+    },
+    "unit": "Équipe",
+    "secondUnit": "2e équipe",
+    "allUnits": "Toutes les équipes",
+    "scenesFrom": "Scènes de",
+    "thisScript": "Ce scénario",
+    "readingEpisode": "Lecture du scénario…",
+    "episodeFailed": "Impossible de lire « {{title}} »."
   },
   "budget": {
     "title": "Récapitulatif du budget",

@@ -725,6 +725,9 @@
       "episode": "Épisode",
       "episodes": "Épisodes",
       "locations": "Décors"
+    },
+    "departments": {
+      "description": "Ce que chaque département apporte à chaque scène de tous les épisodes, dans l’ordre de tournage."
     }
   },
   "projectRename": {

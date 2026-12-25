@@ -288,7 +288,8 @@
         "pages": "Pages",
         "cast": "Cast"
       },
-      "banner": "Banner"
+      "banner": "Banner",
+      "mainUnit": "Main unit"
     },
     "dayOutOfDays": {
       "label": "Day Out of Days",
@@ -515,6 +516,24 @@
       "columns": {
         "scene": "Scene",
         "follows": "Follows"
+      }
+    },
+    "departments": {
+      "label": "Department Breakdown",
+      "description": "What each department brings to each scene, in shooting order. Choose a department to export its own list.",
+      "columns": {
+        "department": "Department",
+        "shootDay": "Shoot day"
+      },
+      "names": {
+        "art": "Art and Set Dressing",
+        "costume": "Costume",
+        "makeup": "Hair and Makeup",
+        "stunts": "Stunts and Intimacy",
+        "camera": "Camera and Grip",
+        "sound": "Sound and Music",
+        "transport": "Transport",
+        "production": "Production"
       }
     }
   },

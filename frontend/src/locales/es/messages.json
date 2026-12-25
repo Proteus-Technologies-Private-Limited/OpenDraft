@@ -303,7 +303,8 @@
         "pages": "Páginas",
         "cast": "Reparto"
       },
-      "banner": "Rótulo"
+      "banner": "Rótulo",
+      "mainUnit": "Unidad principal"
     },
     "dayOutOfDays": {
       "label": "Días de trabajo del reparto (Day Out of Days)",
@@ -530,6 +531,24 @@
       "columns": {
         "scene": "Escena",
         "follows": "Sigue a"
+      }
+    },
+    "departments": {
+      "label": "Desglose por departamento",
+      "description": "Lo que cada departamento lleva a cada escena, en orden de rodaje. Elige un departamento para exportar solo su lista.",
+      "columns": {
+        "department": "Departamento",
+        "shootDay": "Día de rodaje"
+      },
+      "names": {
+        "art": "Arte y ambientación",
+        "costume": "Vestuario",
+        "makeup": "Peluquería y maquillaje",
+        "stunts": "Acrobacias e intimidad",
+        "camera": "Cámara y maquinaria",
+        "sound": "Sonido y música",
+        "transport": "Transporte",
+        "production": "Producción"
       }
     }
   },

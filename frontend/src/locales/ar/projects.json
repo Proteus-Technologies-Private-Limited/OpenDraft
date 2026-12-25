@@ -794,6 +794,9 @@
       "episode": "الحلقة",
       "episodes": "الحلقات",
       "locations": "المواقع"
+    },
+    "departments": {
+      "description": "ما يحضره كل قسم لكل مشهد في كل حلقة، بترتيب التصوير."
     }
   },
   "projectRename": {

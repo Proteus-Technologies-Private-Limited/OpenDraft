@@ -237,7 +237,9 @@
     "previewLimit": "يُعرض {{shown}} من {{total}} صفًا — ويتضمنها التصدير كلها.",
     "exportCsv": "تصدير CSV…",
     "exportPdf": "تصدير PDF…",
-    "picture": "صورة"
+    "picture": "صورة",
+    "show": "عرض",
+    "everything": "الكل"
   },
   "contentCredentials": {
     "option": "إضافة Content Credentials (C2PA)",
@@ -821,6 +823,7 @@
     "shootLater": "تصوير لاحقًا في اليوم",
     "unschedule": "إزالة من هذا اليوم",
     "missing": "مشهد لم يعد في النص",
+    "checkScene": "تحقّق من هذا المشهد: تغيّر نصّه، وفيه عدة مشاهد بهذا العنوان. إن لم يكن هو المشهد الصحيح، فأزله وضع الصحيح في هذا اليوم.",
     "addDay": "إضافة يوم تصوير",
     "unscheduled": "غير مجدولة ({{number}})",
     "putOn": "وضع المشهد {{scene}} في يوم",
@@ -852,7 +855,14 @@
       "scenes": "المشاهد: {{scenes}}",
       "undated": "حدّد تاريخًا لهذا اليوم للتحقق من المتاحين.",
       "dayOption": "{{day}} (غير متاح: {{people}})"
-    }
+    },
+    "unit": "الوحدة",
+    "secondUnit": "الوحدة الثانية",
+    "allUnits": "كل الوحدات",
+    "scenesFrom": "مشاهد من",
+    "thisScript": "هذا النص",
+    "readingEpisode": "جارٍ قراءة النص…",
+    "episodeFailed": "تعذّرت قراءة «{{title}}»."
   },
   "budget": {
     "title": "ملخص الميزانية",

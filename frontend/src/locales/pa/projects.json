@@ -702,6 +702,9 @@
       "episode": "ਐਪੀਸੋਡ",
       "episodes": "ਐਪੀਸੋਡ",
       "locations": "ਲੋਕੇਸ਼ਨ"
+    },
+    "departments": {
+      "description": "ਸ਼ੂਟਿੰਗ ਦੇ ਕ੍ਰਮ ਵਿੱਚ ਹਰ ਐਪੀਸੋਡ ਦੇ ਹਰ ਦ੍ਰਿਸ਼ ਲਈ ਕਿਹੜਾ ਵਿਭਾਗ ਕੀ ਲਿਆਵੇਗਾ।"
     }
   },
   "projectRename": {

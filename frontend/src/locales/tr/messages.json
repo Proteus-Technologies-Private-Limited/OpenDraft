@@ -288,7 +288,8 @@
         "pages": "Sayfa",
         "cast": "Oyuncular"
       },
-      "banner": "Ara bilgi"
+      "banner": "Ara bilgi",
+      "mainUnit": "Ana ekip"
     },
     "dayOutOfDays": {
       "label": "Oyuncu Çalışma Günleri (Day Out of Days)",
@@ -515,6 +516,24 @@
       "columns": {
         "scene": "Sahne",
         "follows": "Önceki sahne"
+      }
+    },
+    "departments": {
+      "label": "Departman dökümü",
+      "description": "Çekim sırasıyla, her departmanın her sahneye ne getireceği. Yalnızca bir departmanın listesini dışa aktarmak için onu seçin.",
+      "columns": {
+        "department": "Departman",
+        "shootDay": "Çekim günü"
+      },
+      "names": {
+        "art": "Sanat ve set dekoru",
+        "costume": "Kostüm",
+        "makeup": "Saç ve makyaj",
+        "stunts": "Dublör ve yakınlık",
+        "camera": "Kamera ve set teknik",
+        "sound": "Ses ve müzik",
+        "transport": "Ulaşım",
+        "production": "Yapım"
       }
     }
   },

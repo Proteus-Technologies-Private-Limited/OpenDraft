@@ -193,7 +193,9 @@
     "previewLimit": "{{total}} ਵਿੱਚੋਂ {{shown}} ਕਤਾਰਾਂ ਦਿਖਾਈਆਂ ਜਾ ਰਹੀਆਂ ਹਨ — ਐਕਸਪੋਰਟ ਵਿੱਚ ਸਾਰੀਆਂ ਹਨ।",
     "exportCsv": "CSV ਐਕਸਪੋਰਟ ਕਰੋ…",
     "exportPdf": "PDF ਐਕਸਪੋਰਟ ਕਰੋ…",
-    "picture": "ਤਸਵੀਰ"
+    "picture": "ਤਸਵੀਰ",
+    "show": "ਦਿਖਾਓ",
+    "everything": "ਸਭ ਕੁਝ"
   },
   "contentCredentials": {
     "option": "Content Credentials (C2PA) ਜੋੜੋ",
@@ -685,6 +687,7 @@
     "shootLater": "ਦਿਨ ਵਿੱਚ ਬਾਅਦ ਵਿੱਚ ਸ਼ੂਟ ਕਰੋ",
     "unschedule": "ਇਸ ਦਿਨ ਤੋਂ ਹਟਾਓ",
     "missing": "ਇੱਕ ਸੀਨ ਜੋ ਹੁਣ ਸਕ੍ਰਿਪਟ ਵਿੱਚ ਨਹੀਂ",
+    "checkScene": "ਇਹ ਸੀਨ ਜਾਂਚੋ: ਇਸ ਦੀ ਸਕ੍ਰਿਪਟ ਬਦਲ ਗਈ ਹੈ ਅਤੇ ਉੱਥੇ ਇਸੇ ਸਿਰਲੇਖ ਵਾਲੇ ਕਈ ਸੀਨ ਹਨ। ਜੇ ਇਹ ਸਹੀ ਸੀਨ ਨਹੀਂ, ਤਾਂ ਇਸਨੂੰ ਹਟਾਓ ਅਤੇ ਸਹੀ ਸੀਨ ਇਸ ਦਿਨ ’ਤੇ ਰੱਖੋ।",
     "addDay": "ਸ਼ੂਟਿੰਗ ਦਾ ਦਿਨ ਜੋੜੋ",
     "unscheduled": "ਸ਼ੈਡਿਊਲ ਨਹੀਂ ਹੋਏ ({{number}})",
     "putOn": "ਸੀਨ {{scene}} ਕਿਸੇ ਦਿਨ ’ਤੇ ਰੱਖੋ",
@@ -716,7 +719,14 @@
       "scenes": "ਦ੍ਰਿਸ਼: {{scenes}}",
       "undated": "ਕੌਣ ਉਪਲਬਧ ਹੈ, ਇਹ ਜਾਂਚਣ ਲਈ ਇਸ ਦਿਨ ਦੀ ਤਾਰੀਖ ਪਾਓ।",
       "dayOption": "{{day}} (ਉਪਲਬਧ ਨਹੀਂ: {{people}})"
-    }
+    },
+    "unit": "ਯੂਨਿਟ",
+    "secondUnit": "ਦੂਜੀ ਯੂਨਿਟ",
+    "allUnits": "ਸਾਰੀਆਂ ਯੂਨਿਟਾਂ",
+    "scenesFrom": "ਕਿੱਥੋਂ ਦੇ ਦ੍ਰਿਸ਼",
+    "thisScript": "ਇਹ ਸਕ੍ਰਿਪਟ",
+    "readingEpisode": "ਸਕ੍ਰਿਪਟ ਪੜ੍ਹੀ ਜਾ ਰਹੀ ਹੈ…",
+    "episodeFailed": "“{{title}}” ਪੜ੍ਹੀ ਨਹੀਂ ਜਾ ਸਕੀ।"
   },
   "budget": {
     "title": "ਬਜਟ ਸਾਰ",
