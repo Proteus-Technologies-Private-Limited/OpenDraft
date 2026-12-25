@@ -206,6 +206,21 @@
     "exportPdf": "Exportar PDF…",
     "picture": "Imagen"
   },
+  "contentCredentials": {
+    "option": "Añadir Content Credentials (C2PA)",
+    "hint": "Firma el archivo, así los verificadores muestran los cambios hechos sin volver a firmarlo. Esto no demuestra que el archivo sea tuyo: cualquiera puede firmar una copia modificada con un certificado propio, así que los lectores también necesitan tu certificado para saberlo. El certificado se crea en este dispositivo, por eso los verificadores muestran al firmante como no reconocido. No dice tu nombre, pero todos los archivos que firmes llevan el mismo.",
+    "unavailable": "Content Credentials necesita una conexión segura (https) con este servidor.",
+    "ai": "IA en el texto",
+    "statements": {
+      "unsaid": "No indicar",
+      "none": "Escrito sin IA generativa",
+      "some": "Escrito en parte con IA generativa",
+      "all": "Escrito por IA generativa"
+    },
+    "aiHint": "Esto va en el archivo como tu propia declaración. OpenDraft no la comprueba.",
+    "saveCertificate": "Guardar certificado…",
+    "saveUnsigned": "No se pudo firmar el archivo ({{message}}). ¿Guardarlo sin Content Credentials?"
+  },
   "pdfExport": {
     "untitledScene": "Escena sin título",
     "title": "Exportar PDF",

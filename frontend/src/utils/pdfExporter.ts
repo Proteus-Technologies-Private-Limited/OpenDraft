@@ -10,6 +10,7 @@ import {
   type PdfWatermark,
 } from './pdfSecurity';
 import { applyPdfPageColors, type PdfPageColors } from './pdfScreenColors';
+import { signPdf, signedOrPlain, type AiStatement } from './contentCredentials';
 
 export { pdfEncryption, watermarkFor, type PdfSecurity, type PdfWatermark };
 import type { PageLayout, HeaderFooterContent } from '../stores/editorStore';
@@ -678,6 +679,8 @@ export interface PDFExportOptions {
    * Midnight, for a PDF read on screen (utils/pdfScreenColors).
    */
   pageColors?: PdfPageColors;
+  /** Sign the saved file (utils/contentCredentials), saying this about AI. Only exportPDF does it: a printed copy has nowhere to carry it. */
+  contentCredentials?: AiStatement | null;
   /**
    * Print text in the colours the writer gave it, with its highlights behind
    * (#226). Absent or true prints them, as the Word export does; false prints
@@ -2435,7 +2438,10 @@ export async function exportPDF(
   doc: JSONContent, title: string, layout: PageLayout, options?: PDFExportOptions,
 ): Promise<string | undefined> {
   const { saveFile } = await import('./fileOps');
-  const { bytes, filename, warning } = await renderPDF(doc, title, layout, options);
+  const { bytes: rendered, filename, warning } = await renderPDF(doc, title, layout, options);
+  const ai = options?.contentCredentials;
+  const bytes = ai ? await signedOrPlain(rendered, () => signPdf(rendered, ai)) : rendered;
+  if (!bytes) return undefined;
   await saveFile(bytes, filename, [{ name: 'PDF', extensions: ['pdf'] }]);
   return warning;
 }

@@ -384,9 +384,29 @@
       <li><strong>Watermark</strong> &mdash; prints faint diagonal text across every page. The text starts as <code>CONFIDENTIAL</code> and can be changed. For a password or a separate copy for each recipient, use <a href="#export-pdf-secure">PDF with a Watermark or Password</a> instead.</li>
       <li id="large-print"><strong>Large print (18 pt)</strong> &mdash; a copy for a reader with low vision, following RNIB&rsquo;s clear print guidance: 18 point type in a plain sans-serif face, black on white. The paper, margins and indents stay as they are, so the lines wrap sooner and the script runs to more pages; the pages are numbered afresh, and locked page numbers are not used. Highlighted lines still print.</li>
       <li><strong>Only the first pages</strong> &mdash; saves just the opening pages, for an excerpt such as the first 90 to 100 pages the Black List asks for. Enter the number of pages; it starts at 100. The title page goes with them when it is ticked, and the file name says what it holds, for example <em>My Script - First 100 Pages</em>. It works for screenplays and manuscripts alike.</li>
+      <li><strong>Add Content Credentials (C2PA)</strong> &mdash; signs the file, so that a checker shows changes made without signing it again. See <a href="#content-credentials">Content Credentials</a>.</li>
     </ul>
     <p>These choices apply only to this export. They don&rsquo;t change the script&rsquo;s own settings, and the dialog starts fresh each time. A partial export numbers its pages from 1, and its file name says what it holds, for example <em>My Script - Scenes 3-7</em> or <em>My Script - Selected Scenes</em>. The opening matter before the first scene heading is included only when scene 1 is. An act break just before a scene goes with that scene. To keep the full script&rsquo;s page and scene numbers on a few pages, for an actor&rsquo;s sides, use <a href="#export-sides">Sides &amp; Selected Pages</a>.</p>
     <p>Locked page numbers such as 12A appear only when you export the whole script without <strong>One scene per page</strong>. File &gt; Print and the other PDF exports don&rsquo;t use this dialog.</p>
+
+    <h3 id="content-credentials">Content Credentials</h3>
+    <p><strong>Content Credentials</strong> are an open standard, C2PA, for saying inside a file where it came from. Tick <strong>Add Content Credentials (C2PA)</strong> when you export a PDF, or when you <a href="formatting.html#publish-book">publish a manuscript as an EPUB</a>, and the file is signed. A tool that reads C2PA in PDF or EPUB files then shows changes made to it without signing it again, and says:</p>
+    <ul>
+      <li>that OpenDraft made the file, with the version, date and time;</li>
+      <li>what you chose under <strong>AI in the text</strong>: written without generative AI, partly with it, or by it. This is your own statement and is marked as one. OpenDraft does not check it, and with <em>Don&rsquo;t say</em> nothing about AI is put in the file.</li>
+    </ul>
+    <p>What to know before you use it:</p>
+    <ul>
+      <li><strong>A signature alone does not prove that a file is yours or unchanged.</strong> Someone can change the file, remove the credentials and sign it again with a certificate of their own. That certificate can carry the same general name as yours, and a checking tool then shows the same result. To tell the difference, a reader needs your certificate, and has to compare it with the one in the file. Don&rsquo;t rely on Content Credentials by themselves in a dispute.</li>
+      <li>The certificate is made on your device the first time and kept there. No authority vouches for it, so checking tools report the signer as not recognized or not trusted, even when the file itself checks out. It is not proof of who wrote the script.</li>
+      <li>To give a reader your certificate, use <strong>Save Certificate&hellip;</strong>, which saves it as a <code>.pem</code> file. It holds no secret. Send it in a way they trust, not only along with the file.</li>
+      <li>Clearing the browser&rsquo;s data for OpenDraft, or using another browser or device, makes a new certificate the next time you sign. One you shared earlier then no longer matches the files you sign, so save the new one and share it again.</li>
+      <li>The credentials don&rsquo;t name you, but every file you sign on this device carries the same certificate. Leave them off a submission that has to be anonymous if you sign other files under your name.</li>
+      <li>Saving the file again in another program, or adding a comment to the PDF, changes it, and the check then fails. Credentials can also be removed from a file, so a file without them tells you nothing.</li>
+      <li>Nothing is sent anywhere. In a browser, signing needs a secure (<code>https</code>) connection to the server.</li>
+      <li>They can&rsquo;t be added to a PDF with a password, or to a book&rsquo;s print PDF, since print services can refuse a file with something attached.</li>
+      <li>If the file can&rsquo;t be signed, OpenDraft asks whether to save it without the credentials.</li>
+    </ul>
 
     <h3 id="export-pdf-languages">Scripts in Other Languages</h3>
     <p>A script doesn&rsquo;t have to be in English to export. OpenDraft carries its own fonts for PDF export, so the PDF looks the same on every computer and phone you send it to, whether or not they have those fonts installed:</p>

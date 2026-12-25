@@ -195,6 +195,21 @@
     "exportPdf": "Export PDF…",
     "picture": "Picture"
   },
+  "contentCredentials": {
+    "option": "Add Content Credentials (C2PA)",
+    "hint": "Signs the file, so checkers show changes made to it without signing it again. This does not prove the file is yours: anyone can sign a changed copy with a certificate of their own, so readers also need your certificate to tell. The certificate is made on this device, so checkers show the signer as not recognized. It does not name you, but every file you sign carries the same one.",
+    "unavailable": "Content Credentials need a secure (https) connection to this server.",
+    "ai": "AI in the text",
+    "statements": {
+      "unsaid": "Don't say",
+      "none": "Written without generative AI",
+      "some": "Partly written with generative AI",
+      "all": "Written by generative AI"
+    },
+    "aiHint": "This goes in the file as your own statement. OpenDraft does not check it.",
+    "saveCertificate": "Save Certificate…",
+    "saveUnsigned": "The file could not be signed ({{message}}). Save it without Content Credentials?"
+  },
   "pdfExport": {
     "untitledScene": "Untitled scene",
     "title": "Export PDF",
