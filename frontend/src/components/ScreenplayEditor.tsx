@@ -3595,6 +3595,7 @@ const ScreenplayEditor: React.FC = () => {
     store.setBeats([]);
     store.setBeatColumns([]);
     store.setPlotlines([]);
+    store.setSavedSceneFilters([]);
     store.setShootingSchedule([]);
     store.setBudget(null);
     store.setVisualBoards([]);
@@ -4703,6 +4704,7 @@ const ScreenplayEditor: React.FC = () => {
           store.setBeats([]);
           store.setBeatColumns([]);
           store.setPlotlines([]);
+          store.setSavedSceneFilters([]);
           store.setShootingSchedule([]);
           store.setBudget(null);
           store.setVisualBoards([]);
@@ -5403,6 +5405,7 @@ const ScreenplayEditor: React.FC = () => {
         store.setBeats([]);
         store.setBeatColumns([]);
         store.setPlotlines([]);
+        store.setSavedSceneFilters([]);
         store.setShootingSchedule([]);
         store.setBudget(null);
         store.setVisualBoards([]);

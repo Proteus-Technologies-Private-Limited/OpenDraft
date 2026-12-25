@@ -898,6 +898,7 @@ const ProjectView: React.FC = () => {
     edStore.setBeats([]);
     edStore.setBeatColumns([]);
     edStore.setPlotlines([]);
+    edStore.setSavedSceneFilters([]);
     edStore.setShootingSchedule([]);
     edStore.setBudget(null);
     edStore.setProductionContacts([]);

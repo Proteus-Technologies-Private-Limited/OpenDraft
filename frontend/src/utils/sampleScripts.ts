@@ -489,6 +489,7 @@ export function applySampleMetadataToStores(sample: SampleScript): void {
   store.setCharacterProfiles(sample.characterProfiles.map((p) => ({ ...p })));
   store.setCharacterRelationships([]);
   store.setPlotlines([]);
+  store.setSavedSceneFilters([]);
   store.setShootingSchedule([]);
   store.setBudget(null);
   store.setProductionContacts([]);
