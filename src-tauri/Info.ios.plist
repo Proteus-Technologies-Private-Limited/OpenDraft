@@ -27,7 +27,7 @@
 <string>ur</string>
     </array>
     <key>NSMicrophoneUsageDescription</key>
-    <string>Record your voice when you start screenplay dictation.</string>
+    <string>Record your voice for dictation, voice notes and running lines.</string>
     <key>NSSpeechRecognitionUsageDescription</key>
     <string>Turn spoken words into screenplay text when you choose device dictation.</string>
 	<!--

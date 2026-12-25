@@ -26,7 +26,7 @@
 <string>ur</string>
 </array>
 <key>NSMicrophoneUsageDescription</key>
-<string>Record your voice when you start screenplay dictation.</string>
+<string>Record your voice for dictation, voice notes and running lines.</string>
 <!-- Names for the script files, which Quick Look needs to find the preview
      extension (preview/macos/Info.plist lists the same ones). Imported,
      so each gives way to the app that owns the format. -->

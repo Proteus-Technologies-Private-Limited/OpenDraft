@@ -50,8 +50,9 @@ it on in Settings → Add-ons:
 That covers the three dmgs, the Mac App Store, Windows, Linux, Android, iOS,
 the iOS launch check and the web app in the Docker image.
 
-- The `plan` job pins one commit of each (its `main`, unless the manual
-  re-run's `sidekick_ref` / `scribe_ref` / `talkingbook_ref` input names a branch, tag or commit)
+- The `plan` job pins one commit of each (its `main`, or for TalkingBook the
+  reviewed commit in `TALKINGBOOK_COMMIT`, unless the manual re-run's
+  `sidekick_ref` / `scribe_ref` / `talkingbook_ref` input names a branch, tag or commit)
   and writes them to the run summary. Every platform builds the same commits.
 - Each build job checks them out into `build-plugins/OD-Sidekick`,
   `build-plugins/OD-Scribe` and `build-plugins/OD-TalkingBook`. TalkingBook
@@ -68,11 +69,13 @@ the iOS launch check and the web app in the Docker image.
   never depends on packages installed outside it.
 - If an entry module is missing, the build fails instead of shipping without
   the add-on.
-- A manual re-run without the `_ref` inputs builds each add-on's `main` as it
-  is then. To rebuild exactly what a tag first shipped, pass the commits from
+- A manual re-run without the `_ref` inputs builds Sidekick's and Scribe's
+  `main` as it is then, and TalkingBook's `TALKINGBOOK_COMMIT`. To rebuild exactly what a tag first shipped, pass the commits from
   the original run's summary.
 - To ship an add-on change, merge it to that repository's `main` before
-  tagging. Nothing in this repo needs to change. A new built-in add-on needs a
+  tagging. Nothing in this repo needs to change, except for TalkingBook: its
+  repository is outside this organization, so review the change and move
+  `TALKINGBOOK_COMMIT` in `release.yml` to the new commit. A new built-in add-on needs a
   checkout step in each build job, a pin in `plan`, and an entry in both lists.
 
 **Before running**, manually update the "What's New" content (step 3 below) since that requires writing the changelog for the new version. The script refuses to start without it, because the GitHub release page is written from it.
