@@ -14,11 +14,15 @@
 #   APPLE_SIGNING_IDENTITY="-" frontend/node_modules/.bin/tauri ios build --target aarch64-sim --debug
 #
 # Environment:
-#   SETTLE_SECONDS  how long the app must stay up (default 30)
+#   SETTLE_SECONDS  how long the app must stay up once it has started (default 30)
+#   START_TIMEOUT   how long it may take to start (default 180). A busy CI runner
+#                   can need over 30s to act on the launch request, so the settle
+#                   time only counts from when the app is running.
 #   OUT_DIR         console log and screenshot (default test-script/output/ios-launch)
 #
-# Fails (exit 1) when the app is not running after SETTLE_SECONDS, when a new
-# OpenDraft crash report appears, or when the console shows a Rust panic.
+# Fails (exit 1) when the app never starts, when it is not running after
+# SETTLE_SECONDS, when a new OpenDraft crash report appears, or when the console
+# shows a Rust panic.
 # Exit 2 is a setup problem (no app, no iOS runtime).
 set -euo pipefail
 
@@ -26,6 +30,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 APP="${1:-$ROOT/src-tauri/gen/apple/build/arm64-sim/OpenDraft.app}"
 BUNDLE=com.proteus.opendraft
 SETTLE="${SETTLE_SECONDS:-30}"
+START_TIMEOUT="${START_TIMEOUT:-180}"
 OUT="${OUT_DIR:-$ROOT/test-script/output/ios-launch}"
 REPORTS="$HOME/Library/Logs/DiagnosticReports"
 mkdir -p "$OUT"
@@ -69,19 +74,46 @@ xcrun simctl install "$UDID" "$APP"
 crash_reports() { ls "$REPORTS"/OpenDraft-*.ips 2>/dev/null | sort || true; }
 BEFORE="$(crash_reports)"
 
-echo "==> Launching; the app must stay up for ${SETTLE}s"
+# Read the list first: `launchctl list | grep -q` under pipefail fails whenever
+# grep stops early and launchctl takes the SIGPIPE. The first column is the
+# process ID, or "-" when the app is registered but not running.
+app_running() {
+  local services
+  services="$(xcrun simctl spawn "$UDID" launchctl list 2>/dev/null || true)"
+  grep -qE "^[0-9]+[[:space:]].*UIKitApplication:$BUNDLE" <<<"$services"
+}
+
+echo "==> Launching; once started, the app must stay up for ${SETTLE}s"
 xcrun simctl launch --console-pty "$UDID" "$BUNDLE" > "$OUT/console.log" 2>&1 &
 CONSOLE_PID=$!
-sleep "$SETTLE"
+
+# Stop waiting early if the launch command ends: the app opened and closed again
+# between two looks, or simctl refused. The checks below report either.
+STARTED=0
+REQUESTED=$SECONDS
+while [ $((SECONDS - REQUESTED)) -lt "$START_TIMEOUT" ]; do
+  if app_running; then STARTED=1; break; fi
+  kill -0 "$CONSOLE_PID" 2>/dev/null || break
+  sleep 1
+done
+if [ "$STARTED" -eq 1 ]; then
+  echo "==> Started after $((SECONDS - REQUESTED))s"
+  sleep "$SETTLE"
+fi
 
 xcrun simctl io "$UDID" screenshot "$OUT/launch.png" >/dev/null 2>&1 || true
 
 FAILED=0
-# Read the list first: `launchctl list | grep -q` under pipefail fails whenever
-# grep stops early and launchctl takes the SIGPIPE.
-SERVICES="$(xcrun simctl spawn "$UDID" launchctl list 2>/dev/null || true)"
-if ! grep -q "UIKitApplication:$BUNDLE" <<<"$SERVICES"; then
-  echo "FAIL: OpenDraft is not running ${SETTLE}s after launch." >&2
+if [ "$STARTED" -eq 0 ]; then
+  if kill -0 "$CONSOLE_PID" 2>/dev/null; then
+    echo "FAIL: OpenDraft did not start within ${START_TIMEOUT}s; the simulator never acted on the launch." >&2
+  else
+    echo "FAIL: the launch ended without OpenDraft staying open. Console:" >&2
+    tail -5 "$OUT/console.log" >&2
+  fi
+  FAILED=1
+elif ! app_running; then
+  echo "FAIL: OpenDraft started, but is not running ${SETTLE}s later." >&2
   FAILED=1
 fi
 
