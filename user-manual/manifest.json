@@ -1,5 +1,5 @@
 {
-  "version": "8d11593d877798c6",
+  "version": "abdde687a1bd8dc7",
   "pages": [
     {
       "slug": "index.html",
@@ -125,7 +125,7 @@
       "slug": "scene-details.html",
       "title": "Scene Details",
       "section": "Production",
-      "hash": "ca75f93b1b45d1f2"
+      "hash": "a11d6da8a45a7bbb"
     },
     {
       "slug": "revision-mode.html",
@@ -137,7 +137,7 @@
       "slug": "projects.html",
       "title": "Managing Projects",
       "section": "Projects & Files",
-      "hash": "4a81f7408c765582"
+      "hash": "31966daf72f1ef07"
     },
     {
       "slug": "version-history.html",

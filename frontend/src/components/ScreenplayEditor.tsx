@@ -6400,7 +6400,7 @@ const ScreenplayEditor: React.FC = () => {
     dockPanels.characters.render = (w) => <CharacterProfiles editor={editor} projectId={currentProject?.id || ''} style={panelWidthStyle(w)} />;
     dockPanels.tags.render = (w) => <TagsPanel editor={editor} style={panelWidthStyle(w)} />;
     dockPanels['location-db'].render = (w) => <LocationDatabase editor={editor} style={panelWidthStyle(w)} />;
-    dockPanels['scene-details'].render = (w) => <SceneDetailsPanel editor={editor} projectId={currentProject?.id || ''} style={panelWidthStyle(w)} />;
+    dockPanels['scene-details'].render = (w) => <SceneDetailsPanel editor={editor} projectId={currentProject?.id || ''} isCollabGuest={isCollabGuest} style={panelWidthStyle(w)} />;
     dockPanels.tuner.render = (w) => <DialogueTuner editor={editor} style={panelWidthStyle(w)} />;
     dockPanels.suggestions.render = (w) => <SuggestionsPanel editor={editor} style={panelWidthStyle(w)} />;
     dockPanels['add-ons'] = {
@@ -7010,7 +7010,7 @@ const ScreenplayEditor: React.FC = () => {
               { id: 'characters', label: tg('menu:view.characters'), open: characterProfilesOpen, content: <CharacterProfiles editor={editor} projectId={currentProject?.id || ''} style={{ width: rightPanelWidth, minWidth: rightPanelWidth }} /> },
               { id: 'tags', label: tg('menu:view.tags'), open: tagsPanelOpen, content: <TagsPanel editor={editor} style={{ width: rightPanelWidth, minWidth: rightPanelWidth }} /> },
               { id: 'locations', label: tg('menu:view.locations'), open: locationDatabaseOpen, content: <LocationDatabase editor={editor} style={{ width: rightPanelWidth, minWidth: rightPanelWidth }} /> },
-              { id: 'scene-details', label: tg('menu:view.sceneDetails'), open: sceneDetailsOpen, content: <SceneDetailsPanel editor={editor} projectId={currentProject?.id || ''} style={{ width: rightPanelWidth, minWidth: rightPanelWidth }} /> },
+              { id: 'scene-details', label: tg('menu:view.sceneDetails'), open: sceneDetailsOpen, content: <SceneDetailsPanel editor={editor} projectId={currentProject?.id || ''} isCollabGuest={isCollabGuest} style={{ width: rightPanelWidth, minWidth: rightPanelWidth }} /> },
               { id: 'tuner', label: tg('menu:view.dialogueTuner'), open: dialogueTunerOpen, content: <DialogueTuner editor={editor} style={{ width: rightPanelWidth, minWidth: rightPanelWidth }} /> },
               { id: 'suggestions', label: tg('menu:view.suggestions'), open: suggestionsPanelOpen, content: <SuggestionsPanel editor={editor} style={{ width: rightPanelWidth, minWidth: rightPanelWidth }} /> },
               { id: 'plugin', label: foldPlugin?.label ?? tg('menu:pluginPanels.tabs'), open: !!foldPlugin, activationKey: foldPlugin?.activation, keepHomeWhenClosed: true,

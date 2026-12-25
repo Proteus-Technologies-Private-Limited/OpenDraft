@@ -107,6 +107,9 @@
       "notInserted": "No se pudo insertar esta frase: «{{text}}»",
       "notReady": "El micrófono no estaba listo. Permite su uso si se te pide y vuelve a mantener pulsado el atajo."
     },
+    "field": {
+      "speak": "Hablar"
+    },
     "handsFree": {
       "title": "Dictado manos libres",
       "help": "Escucha hasta que lo detienes y escribe cada frase en el cursor del guion cuando haces una pausa, sin paso de revisión. Tu voz permanece en este dispositivo. El primer uso descarga además un detector de voz de 2 MiB desde huggingface.co.",

@@ -107,6 +107,9 @@
       "notInserted": "Bu cümle eklenemedi: “{{text}}”",
       "notReady": "Mikrofon hazır değildi. Sorulursa izin verin, sonra kısayolu yeniden basılı tutun."
     },
+    "field": {
+      "speak": "Konuş"
+    },
     "handsFree": {
       "title": "Eller serbest dikte",
       "help": "Siz durdurana kadar dinler ve durakladığınızda her cümleyi inceleme adımı olmadan senaryo imlecine yazar. Sesiniz bu cihazda kalır. İlk kullanım ayrıca huggingface.co sitesinden 2 MiB boyutunda bir konuşma algılayıcı indirir.",

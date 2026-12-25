@@ -505,6 +505,8 @@
     "showElementNumbersTipNone": "{{name}} ne numérote aucun élément. Activez la numérotation d’un élément dans Numérotation des éléments…",
     "unlockPagesTip": "Libérer de nouveau la numérotation des pages ; les pages A sont renumérotées",
     "lockPagesTip": "Garder chaque numéro de page en place ; le nouveau texte déborde sur des pages A",
+    "ideaInbox": "Boîte à idées…",
+    "ideaInboxTip": "Notez des idées pour ce projet et classez-les plus tard dans une scène",
     "nameIdeas": "Idées de noms de personnages…",
     "storyboard": "Scénarimage…",
     "storyboardTip": "Des images pour chaque scène et chaque plan",

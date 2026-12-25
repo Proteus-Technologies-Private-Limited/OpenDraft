@@ -1572,5 +1572,31 @@
     "removePaywall": "Quitar muro de pago",
     "hook": "Gancho",
     "paywall": "Muro de pago: se paga a partir de este episodio"
+  },
+  "ideas": {
+    "title": "Bandeja de ideas",
+    "newIdea": "Idea nueva",
+    "placeholder": "¿Cuál es la idea?",
+    "add": "Añadir idea",
+    "voiceHint": "Para dictar tus ideas, activa Dictado en Ajustes → Complementos.",
+    "unsorted": "Sin clasificar",
+    "empty": "No hay nada pendiente. Escribe una idea arriba y archívala en un guion o una escena cuando sepas dónde va.",
+    "fileUnder": "Archivar…",
+    "move": "Mover…",
+    "script": "Guion",
+    "scene": "Escena",
+    "wholeScript": "Todo el guion",
+    "file": "Archivar",
+    "delete": "Eliminar idea",
+    "deleted": "Idea eliminada",
+    "sceneGone": "{{scene}} (ya no está en el guion)",
+    "loadFailed": "No se pudieron cargar las ideas: {{message}}",
+    "saveFailed": "No se pudo guardar la idea: {{message}}",
+    "serverTooOld": "Este servidor aún no tiene bandeja de ideas. Necesita una versión más reciente de OpenDraft.",
+    "scenesFailed": "No se pudieron leer las escenas del guion. Aun así puedes archivar la idea en todo el guion.",
+    "sceneSection": "Ideas",
+    "pick": "Archivar una idea aquí…",
+    "unfile": "Devolver a la bandeja",
+    "idea": "Idea"
   }
 }

@@ -107,6 +107,9 @@
       "notInserted": "This phrase could not be inserted: “{{text}}”",
       "notReady": "The microphone was not ready. Allow it if you are asked, then hold the shortcut again."
     },
+    "field": {
+      "speak": "Speak"
+    },
     "handsFree": {
       "title": "Hands-free dictation",
       "help": "Listens until you stop it, and writes each phrase at the script cursor when you pause, without a review step. Your voice stays on this device. First use also downloads a 2 MiB speech detector from huggingface.co.",

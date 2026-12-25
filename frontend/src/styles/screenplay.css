@@ -10853,6 +10853,32 @@ body.selection-bands-active .page .ProseMirror::selection { background: transpar
   }
 }
 
+/* ============ IDEA INBOX ============ */
+.idea-inbox { max-width: 760px; color: var(--fd-text); font-size: 13px; }
+.idea-inbox-dialog { width: min(640px, 94vw); }
+.idea-inbox .idea-new .sp-textarea { width: 100%; font-size: 14px; }
+.idea-new-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.idea-add { margin-inline-start: auto; }
+.idea-group { margin: 20px 0 6px; font-size: 13px; font-weight: 600; color: var(--fd-text); }
+.idea-list { list-style: none; margin: 0; padding: 0; }
+.idea-row { padding: 8px 0; border-bottom: 1px solid var(--fd-border); }
+.idea-row textarea.idea-text { width: 100%; field-sizing: content; min-height: 34px; max-height: 40vh; }
+.idea-row-foot { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.idea-place { flex: 1; min-width: 0; font-size: 12px; color: var(--fd-text-muted); overflow-wrap: anywhere; }
+.idea-row-scene { display: flex; align-items: flex-start; gap: 8px; }
+.idea-row-scene .idea-text { flex: 1; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.idea-file { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 12px; margin-top: 8px; }
+.idea-file label { flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--fd-text-muted); }
+.idea-file .sp-select { width: 100%; }
+.idea-file-actions { display: flex; gap: 8px; }
+.dictate-button { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; color: var(--fd-text-muted); }
+.dictate-button .sp-btn { display: inline-flex; align-items: center; gap: 6px; }
+.dictate-button [role="alert"], .idea-inbox [role="alert"] { color: var(--error-color, #b00020); }
+@media (pointer: coarse) {
+  .idea-inbox .sp-btn, .idea-inbox .sp-icon-btn { min-height: 44px; min-width: 44px; }
+  .idea-inbox textarea, .idea-inbox .idea-new .sp-textarea { font-size: 16px; }
+}
+
 /* ============ ASSET MANAGER ============ */
 .asset-manager.dialog {
   background: var(--fd-dropdown-bg);

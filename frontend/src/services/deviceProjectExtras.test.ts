@@ -44,6 +44,24 @@ describe('project details', () => {
     expect(mergeDetails(null, { name: 'Film', 'p.logline': '' }, { name: 'Film', 'p.logline': 'from cloud' }))
       .toEqual({ name: 'Film', 'p.logline': 'from cloud' });
   });
+
+  const ideas = (...ids: string[]) => ids.map(id => ({ id, text: id }));
+  const ids = (details: Record<string, unknown>) => (details['p.ideas'] as Array<{ id: string }>).map(i => i.id).sort();
+
+  it('keeps the ideas added on each side, and a deletion', () => {
+    const merged = mergeDetails({ 'p.ideas': ideas('a', 'b') }, { 'p.ideas': ideas('a', 'b', 'phone') }, { 'p.ideas': ideas('b', 'desk') });
+    expect(ids(merged)).toEqual(['b', 'desk', 'phone']);
+  });
+
+  it('keeps every idea on the first pass', () => {
+    expect(ids(mergeDetails(null, { 'p.ideas': ideas('a') }, { 'p.ideas': ideas('b') }))).toEqual(['a', 'b']);
+  });
+
+  it('leaves the ideas out for a server that keeps none, and sends them once it can', () => {
+    const device = { name: 'Film', 'p.ideas': ideas('a') };
+    expect(heldBy({ name: 'Film' }, device)).toEqual({ name: 'Film' });
+    expect(ids(mergeDetails({ name: 'Film' }, device, { 'p.ideas': [] }))).toEqual(['a']);
+  });
 });
 
 describe('the shared Story Bible', () => {

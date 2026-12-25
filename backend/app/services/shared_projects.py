@@ -133,6 +133,11 @@ def _summary(shared: SharedProject) -> dict:
     }
 
 
+def without_ideas(properties: dict | None) -> dict:
+    """A shared project's properties; the Idea Inbox stays the owner's own."""
+    return {k: v for k, v in (properties or {}).items() if k != "ideas"}
+
+
 def _read_project(shared: SharedProject) -> dict | None:
     project_file = user_projects_dir(shared.owner_id) / shared.project_id / "project.json"
     try:
@@ -143,7 +148,7 @@ def _read_project(shared: SharedProject) -> dict | None:
         logger.warning("Unreadable shared project %s of %s", shared.project_id, shared.owner_id)
         return None
     data["id"] = shared.ref
-    data.setdefault("properties", {})
+    data["properties"] = without_ideas(data.get("properties"))
     data.setdefault("color", "")
     data["pinned"] = False
     data.setdefault("sort_order", 0)

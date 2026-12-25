@@ -33,6 +33,10 @@ const MAX_ASSET_BYTES = 50 * 1024 * 1024;
 export type ProjectExtra = 'details' | 'locations' | 'assets';
 
 type Details = Record<string, unknown>;
+/** The Idea Inbox among a project's details. */
+const IDEAS = 'p.ideas';
+/** Details a server may be too old to keep. */
+const NEWER_DETAILS = ['p.story_bible', IDEAS];
 type AssetMeta = { id: string; filename: string; original_name?: string; mime_type: string; size_bytes?: number };
 type LocalAssets = {
   listAssets: (projectId: string) => Promise<AssetMeta[]>;
@@ -66,6 +70,10 @@ export function mergeDetails(base: Details | null, device: Details, cloud: Detai
   if (!base) {
     const out: Details = { ...cloud };
     for (const [key, value] of Object.entries(device)) if (!blank(value) || !(key in cloud)) out[key] = value;
+    // Ideas written down on both sides are all kept.
+    if (Array.isArray(device[IDEAS]) && Array.isArray(cloud[IDEAS])) {
+      out[IDEAS] = applyMerge(mergeScripts(null, prefixed({ [IDEAS]: device[IDEAS] }), prefixed({ [IDEAS]: cloud[IDEAS] })), {})[`_d.${IDEAS}`];
+    }
     return out;
   }
   const result = mergeScripts(
@@ -112,15 +120,14 @@ export function detailsToWrite(read: Details, now: Details, merged: Details): De
 }
 
 /**
- * Details a server may not keep. One that predates the shared Story Bible
- * answers without it, while one that has it always sends a list. Its silence
- * is not a deletion: the bible is left out of the merge, and out of what both
- * sides last agreed on, so it goes up whole once the server can hold it.
+ * Details a server may not keep. One that predates the shared Story Bible or
+ * the Idea Inbox answers without it, while one that has it always sends a list.
+ * Its silence is not a deletion: that list is left out of the merge, and out of
+ * what both sides last agreed on, so it goes up whole once the server can hold it.
  */
 export function heldBy(cloud: Details, details: Details): Details {
-  if ('p.story_bible' in cloud || !('p.story_bible' in details)) return details;
   const rest = { ...details };
-  delete rest['p.story_bible'];
+  for (const key of NEWER_DETAILS) if (!(key in cloud)) delete rest[key];
   return rest;
 }
 

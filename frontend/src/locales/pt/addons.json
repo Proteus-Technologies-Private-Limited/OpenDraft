@@ -107,6 +107,9 @@
       "notInserted": "Não foi possível inserir esta frase: “{{text}}”",
       "notReady": "O microfone não estava pronto. Permita o uso se for solicitado e mantenha o atalho pressionado de novo."
     },
+    "field": {
+      "speak": "Falar"
+    },
     "handsFree": {
       "title": "Ditado sem as mãos",
       "help": "Ouve até você parar e escreve cada frase no cursor do roteiro quando você faz uma pausa, sem etapa de revisão. Sua voz fica neste dispositivo. No primeiro uso, também é baixado um detector de fala de 2 MiB de huggingface.co.",

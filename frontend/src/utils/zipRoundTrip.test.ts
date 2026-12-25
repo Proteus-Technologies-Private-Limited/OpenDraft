@@ -258,6 +258,18 @@ describe('project zip round trip', () => {
     expect(result.propertiesRestored).toBe(true);
   });
 
+  it('keeps ideas filed under their script, which has a new id', async () => {
+    const actOne = source.scripts.get(pid)!.find((s) => s.meta.title === 'Act One')!.meta.id;
+    await source.updateProject(pid, { properties: { ideas: [{ id: 'i', text: 'Fog', script_id: actOne, scene_heading: 'EXT. QUAY' }] } });
+    const { result, target } = await roundTrip(source, pid);
+    const imported = target.scripts.get(result.projectId)!.find((s) => s.meta.title === 'Act One')!.meta.id;
+    expect(imported).not.toBe(actOne);
+    expect(target.projects.get(result.projectId)!.properties).toMatchObject({
+      logline: 'A writer fights a zip file.',
+      ideas: [{ id: 'i', script_id: imported, scene_heading: 'EXT. QUAY' }],
+    });
+  });
+
   const imageIn = (b: ReturnType<typeof makeBackend>, projectId: string) => {
     const actOne = b.scripts.get(projectId)!.find((s) => s.meta.title === 'Act One')!;
     return (actOne.content.content as Array<{ type: string; attrs?: Record<string, unknown> }>).find((n) => n.type === 'image')!;
