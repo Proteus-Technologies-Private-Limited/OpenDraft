@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="Open Screenplay Format document" version="40">
+  <styles>
+    <style name="Normal Text" builtin="1" builtin_index="0" font="Courier Prime" size="12"/>
+    <style name="Scene Heading" builtin="1" builtin_index="1"/>
+    <style name="Action" builtin="1" builtin_index="2"/>
+    <style name="Personaje" builtin="1" builtin_index="3"/>
+    <style name="Dialogue" builtin="1" builtin_index="5"/>
+    <style name="Sound" basestyle="Personaje"/>
+    <style name="Round" basestyle="Trip"/>
+    <style name="Trip" basestyle="Round"/>
+  </styles>
+  <titlepage>
+    <para bookmark="title"><style name="Normal Text" align="center"/><text>THE LAST TRAIN</text></para>
+    <para><style name="Normal Text"/><text>Story by</text></para>
+    <para bookmark="author"><style name="Normal Text"/><text>Alex Example</text></para>
+    <para bookmark="contact"><style name="Normal Text"/><text>alex@example.com</text></para>
+    <para><style name="Normal Text"/><text>Not for circulation</text></para>
+  </titlepage>
+  <paragraphs>
+    <para number="3"><style basestyle="Scene Heading"/><text>EXT. YARD - DAY</text></para>
+    <para><style basestyle="Action" align="right"/><text bold="1">Wind.</text><text italic="1" underline="1"> Dust.</text></para>
+    <para><style basestyle="Personaje" dualdialogue="1"/><text>JOHN</text></para>
+    <para><style basestyle="Parenthetical"/><text>excited</text></para>
+    <para number="9"><style basestyle="Dialogue"/><text>Go.</text></para>
+    <para><style basestyle="Personaje"/><text>MARA</text></para>
+    <para><style basestyle="Dialogue"/><text>Stay.</text></para>
+    <para><style basestyle="Sound"/><text>WHISTLE</text></para>
+    <para><style basestyle="Round" pagebreakbefore="1"/><text>Circular.</text></para>
+    <para><style name="Normal Text"/></para>
+  </paragraphs>
+</document>

@@ -1,0 +1,9 @@
+titlePage | THE LAST TRAIN
+titlePage | By\nAlex Example
+titlePage | alex@example.com
+sceneHeading [#4] | INT. STATION – NIGHT
+action | A <b:loud> <i:train> & steam.\nIt stops.
+character | MARA
+dialogue | Is it him?
+character [new-page] | WHISTLE
+action | Kept.

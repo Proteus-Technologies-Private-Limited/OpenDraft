@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="Open Screenplay Format document" version="12">
+  <info title="THE LAST TRAIN" subtitle="From the novel" written_by="Alex Example" copyright="(c) 2026" contact="alex@example.com" drafts="Third"/>
+  <paragraphs>
+    <para scene_number="7"><style basestylename="Scene Heading"/><text>INT. STATION - NIGHT</text></para>
+    <para><style basestylename="Action"/><text>A &lt;b&gt;loud &lt;i&gt;train&lt;/i&gt;&lt;/b&gt; pulls in.&lt;br&gt;Steam &lt;size="18"&gt;rises&lt;/size&gt;.</text></para>
+  </paragraphs>
+</document>

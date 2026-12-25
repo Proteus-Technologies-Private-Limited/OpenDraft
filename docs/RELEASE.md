@@ -133,6 +133,25 @@ Never submit to App Review or Play a build nobody has opened on that platform.
 
 ---
 
+### Script previews in Finder and Explorer
+
+The desktop builds carry a preview for Finder (a Quick Look extension) and one
+for Explorer (a preview handler), both from `src-tauri/preview`. Tauri runs
+their build scripts before it bundles the app, and they sign with the same
+certificates as the app: `APPLE_SIGNING_IDENTITY` on the Mac and
+`CERTIFICATE_THUMBPRINT` on Windows. No extra secret or step is needed.
+
+The Mac App Store build leaves the extension out, because the store wants an App
+ID and a provisioning profile for it. To add it: register
+`com.proteus.opendraft.preview`, make a Mac App Store profile for it, embed the
+profile in `Contents/PlugIns/OpenDraftPreview.appex`, and sign that with
+`src-tauri/preview/macos/preview.entitlements` before signing the app without
+`--deep`, which would replace the extension's entitlements with the app's. Then
+drop the `rm -rf "$APP_PATH/Contents/PlugIns"` from `release.yml` and
+`build-appstore.sh`.
+
+---
+
 ## Experimental releases (betas)
 
 A stable release is `X.Y.Z`. An experimental one is `X.Y.Z-beta.N`, a beta

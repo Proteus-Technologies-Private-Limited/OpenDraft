@@ -1,0 +1,10 @@
+titlePage | THE LAST TRAIN
+titlePage | Written by\nAlex Example
+titlePage | First draft - May 1, 2026
+titlePage | alex@example.com
+sceneHeading | INT. STATION - NIGHT
+action | > A train 🚂 pullss in
+character | MARA
+dialogue | Is it him?
+action [new-page] | <b:Bold> and <i:italic>.
+action | Kept.

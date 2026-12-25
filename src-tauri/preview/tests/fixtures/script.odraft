@@ -1,0 +1,25 @@
+{
+  "odraft_version": 2,
+  "format": "opendraft-script",
+  "exported_at": "2026-05-01T00:00:00Z",
+  "meta": { "title": "The Last Train", "author": "Alex Example", "color": "", "page_count": 1 },
+  "content": {
+    "type": "doc",
+    "_sceneNumbersVisible": true,
+    "content": [
+      { "type": "titlePage", "attrs": { "field": "blank" }, "content": [] },
+      { "type": "titlePage", "attrs": { "field": "title" }, "content": [{ "type": "text", "text": "THE LAST TRAIN" }] },
+      { "type": "titlePage", "attrs": { "field": "author" }, "content": [{ "type": "text", "text": "Written by" }, { "type": "hardBreak" }, { "type": "text", "text": "Alex Example" }] },
+      { "type": "section", "attrs": { "level": 1 }, "content": [{ "type": "text", "text": "Act One" }] },
+      { "type": "sceneHeading", "attrs": { "sceneNumber": "12A" }, "content": [{ "type": "text", "text": "INT. STATION - NIGHT" }] },
+      { "type": "action", "attrs": { "textAlign": "center", "startsNewPage": true }, "content": [{ "type": "text", "marks": [{ "type": "bold" }, { "type": "underline" }], "text": "Rain." }, { "type": "text", "text": " A train <pulls> in." }] },
+      { "type": "note", "content": [{ "type": "text", "text": "Not printed" }] },
+      { "type": "dualDialogue", "content": [
+        { "type": "dualDialogueColumn", "content": [{ "type": "character", "content": [{ "type": "text", "text": "JOHN" }] }, { "type": "dialogue", "content": [{ "type": "text", "text": "Go." }] }] },
+        { "type": "dualDialogueColumn", "content": [{ "type": "character", "content": [{ "type": "text", "text": "MARA" }] }, { "type": "dialogue", "content": [{ "type": "text", "text": "Stay." }] }] }
+      ] },
+      { "type": "customElement", "attrs": { "customTypeId": "soundEffect", "customLabel": "Sound Effect" }, "content": [{ "type": "text", "text": "WHISTLE" }] }
+    ]
+  },
+  "assets": [{ "id": "a", "filename": "a.png", "mime_type": "image/png", "data_base64": "AAAA" }]
+}
