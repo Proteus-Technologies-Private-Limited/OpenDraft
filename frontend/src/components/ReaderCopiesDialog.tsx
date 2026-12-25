@@ -1,17 +1,18 @@
 /**
- * File → Share a Reader Copy…
+ * File → Versions → Share a Reader Copy…
  *
  * Share the script by a link on the writer's cloud account
  * (services/readerCopies): a frozen copy of it as it stands (the default), or
  * a live one that always shows it as last saved, with an optional expiry. The
- * writer sees each copy's link, the feedback readers left on its paragraphs,
- * can change its expiry and stop sharing it.
+ * writer sees each copy's link and the feedback readers left, can add that to
+ * the open script's notes (utils/readerFeedbackNotes), change the copy's
+ * expiry and stop sharing it.
  *
  * Plugin slot `reader-copy-row` is drawn under each copy, with `{ copy, refresh }`.
  * When a plugin's gate refuses the writer with a 403 and a `detail.message`,
  * that message is shown in place of the generic failure.
  */
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Editor, JSONContent } from '@tiptap/react';
 import { ModalOverlay } from './ModalOverlay';
@@ -25,6 +26,7 @@ import { cloudCounterpart, supportsDeviceSync } from '../services/deviceProjectS
 import { PluginSlot } from './PluginSlot';
 import { useEditorStore } from '../stores/editorStore';
 import { useProjectStore } from '../stores/projectStore';
+import { addedFeedbackIds, addFeedbackNotes } from '../utils/readerFeedbackNotes';
 import { useSettingsStore } from '../stores/settingsStore';
 import '../styles/readerCopies.css';
 
@@ -62,6 +64,17 @@ const ExpiryPicker: React.FC<{ value: Expiry; onChange: (value: Expiry) => void;
   );
 };
 
+/** The paragraph a note is on, with the words the reader selected in it marked. */
+const QuotedParagraph: React.FC<{ item: ReaderFeedback }> = ({ item }) => {
+  const text = item.paragraph_text ?? '';
+  const { quote } = item;
+  if (!quote) return <>{text}</>;
+  const at = text.startsWith(quote, item.quote_start ?? 0) ? item.quote_start ?? 0 : text.indexOf(quote);
+  // Past the part of a long paragraph the server keeps.
+  if (at < 0) return <mark>{quote}</mark>;
+  return <>{text.slice(0, at)}<mark>{quote}</mark>{text.slice(at + quote.length)}</>;
+};
+
 /** What went wrong, in the writer's language; null when another dialog (sign-in, quota) already said so. */
 function failureKey(err: unknown, fallback: Failure, live = false) {
   if (err instanceof ApiError) {
@@ -79,6 +92,9 @@ const ReaderCopiesDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({
   const documentTitle = useEditorStore((s) => s.documentTitle);
   const projectId = useProjectStore((s) => s.currentProject?.id);
   const scriptId = useProjectStore((s) => s.currentScriptId);
+  const notes = useEditorStore((s) => s.notes);
+  const generalNotes = useEditorStore((s) => s.generalNotes);
+  const inNotes = useMemo(() => addedFeedbackIds([...notes, ...generalNotes]), [notes, generalNotes]);
   const [copies, setCopies] = useState<ReaderCopySummary[] | 'failed' | null>(null);
   const [thisScript, setThisScript] = useState(Boolean(scriptId));
   const [busy, setBusy] = useState(false);
@@ -231,6 +247,17 @@ const ReaderCopiesDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({
     }
   };
 
+  const addToNotes = (copy: ReaderCopySummary, items: ReaderFeedback[]) => {
+    const added = addFeedbackNotes(editor, items, copy.paragraphs, {
+      anonymous: t('readerCopies.anonymous'),
+      title: t('readerCopies.noteTitle'),
+      about: (quote, text) => `${t('pdfNotes.on', { text: quote })}\n\n${text}`,
+    });
+    showToast(t('pdfNotes.added', added), 'success');
+    const { scriptNotesOpen, toggleScriptNotes } = useEditorStore.getState();
+    if (!scriptNotesOpen) toggleScriptNotes();
+  };
+
   const revoke = async (token: string) => {
     setConfirming(null);
     try {
@@ -315,6 +342,7 @@ const ReaderCopiesDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({
                   <ul className="reader-copies-list">
                     {shown.map((copy) => {
                       const items = feedback[copy.token];
+                      const canAdd = copy.source.script_id === scriptId && editor.isEditable;
                       return (
                         <li key={copy.token}>
                           <div className="reader-copy-head">
@@ -381,15 +409,33 @@ const ReaderCopiesDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({
                           )}
                           <PluginSlot slot="reader-copy-row" props={{ copy, refresh: load }} />
                           {items === 'loading' && <p role="status" className="reader-copy-meta">{t('readerCopies.loading')}</p>}
+                          {Array.isArray(items) && canAdd && items.some((item) => !inNotes.has(item.id)) && (
+                            <div className="reader-copy-actions reader-copy-add">
+                              <button type="button" className="dialog-btn" onClick={() => addToNotes(copy, items)}>
+                                {t('readerCopies.addAllToNotes')}
+                              </button>
+                            </div>
+                          )}
                           {Array.isArray(items) && (
                             <ul className="reader-copy-feedback">
                               {items.map((item) => (
                                 <li key={item.id}>
-                                  {item.paragraph_text && <blockquote>{item.paragraph_text}</blockquote>}
+                                  <blockquote>
+                                    {item.paragraph === null ? t('readerCopies.onWholeScript') : <QuotedParagraph item={item} />}
+                                  </blockquote>
                                   <span>{item.text}</span>
                                   <span className="reader-copy-meta">
                                     {item.name || t('readerCopies.anonymous')} · {new Date(item.created_at).toLocaleString()}
+                                    {inNotes.has(item.id) && <> · {t('readerCopies.inNotes')}</>}
                                     {' '}
+                                    {canAdd && !inNotes.has(item.id) && (
+                                      <>
+                                        <button type="button" className="dialog-btn" onClick={() => addToNotes(copy, [item])}>
+                                          {t('readerCopies.addToNotes')}
+                                        </button>
+                                        {' '}
+                                      </>
+                                    )}
                                     <button type="button" className="dialog-btn" onClick={() => void deleteNote(copy.token, item.id)}>
                                       {t('readerCopies.deleteNote')}
                                     </button>

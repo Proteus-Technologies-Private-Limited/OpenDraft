@@ -15,6 +15,11 @@ import { cloudApi } from './cloudApi';
 import { offlineCloud } from './offlineCloud';
 import { forgetLastSessionFor } from './lastSession';
 import { forgetDeviceSyncStatus } from './deviceProjectSync';
+import { readStoryBible, type BibleEntry } from '../utils/storyBible';
+import { withoutStoryBible } from '../utils/seriesBible';
+
+/** The project is kept on a server that predates the shared Story Bible and dropped it. */
+export class StoryBibleUnsupportedError extends Error {}
 
 function pick(projectId: string) {
   return useProjectStore.getState().isCloudProject(projectId) ? cloudApi : api;
@@ -29,7 +34,25 @@ export const projectApi = {
   updateProject: (
     id: string,
     data: { name?: string; color?: string; pinned?: boolean; sort_order?: number; properties?: Partial<ProjectProperties> },
-  ) => pick(id).updateProject(id, data),
+  ) => pick(id).updateProject(id, data.properties ? { ...data, properties: withoutStoryBible(data.properties) } : data),
+
+  /**
+   * Change the Story Bible the project's scripts share, and return it as
+   * stored. The change is made to the list as it is now, not as the caller
+   * last saw it, so an entry added elsewhere in the meantime stays. Read past
+   * the offline copy, which could be older.
+   */
+  changeStoryBible: async (id: string, edit: (entries: BibleEntry[]) => BibleEntry[]): Promise<BibleEntry[]> => {
+    const client = pick(id);
+    const { properties } = await client.getProject(id);
+    const before = readStoryBible({ entries: properties?.story_bible });
+    const next = edit(before);
+    // Nothing to save, and nothing a server that cannot keep it would lose.
+    if (JSON.stringify(next) === JSON.stringify(before)) return before;
+    const saved = await client.updateProject(id, { properties: { ...properties, story_bible: next } });
+    if (!saved.properties?.story_bible) throw new StoryBibleUnsupportedError('This server does not keep a shared Story Bible.');
+    return readStoryBible({ entries: saved.properties.story_bible });
+  },
 
   deleteProject: async (id: string) => {
     const client = pick(id) === cloudApi ? offlineCloud : api;

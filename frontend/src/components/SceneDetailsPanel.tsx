@@ -21,9 +21,10 @@ import {
   SCENE_DETAILS_ATTR, SHOT_COSTUMES_ATTR,
   addPresentCharacter, addSceneCostume, collectSceneBriefs, costumesIn, moveSceneCostume,
   readSceneDetails, readShotCostumes, removePresentCharacter, removeSceneCostume, sceneAt,
-  setSceneCostumeWhen, shotCostumeFor, shotShowsCharacter, storyDayChoices, withStoryDay,
+  setSceneCostumeWhen, shotCostumeFor, shotShowsCharacter, storyDayChoices, withStoryDate, withStoryDay,
   type SceneBrief, type SceneDetails,
 } from '../utils/sceneDetails';
+import { ageLabel, ageOn, briefDates, cleanStoryDate } from '../utils/characterAges';
 import { lookForScene, locationNamed } from '../utils/locationData';
 import { newCostumeId, type CharacterCostume } from '../utils/characterCostumes';
 import { characterKey } from '../utils/nodeText';
@@ -194,6 +195,7 @@ const SceneDetailsPanel: React.FC<Props> = ({ editor, projectId, style }) => {
   const doc = useEditorDoc(editor, shouldRender);
   const head = useEditorSelector(shouldRender ? editor : null, (ed) => ed.state.selection.head, 0, 'the cursor', Object.is);
   const briefs = useMemo(() => (doc ? collectSceneBriefs(doc) : []), [doc]);
+  const dates = useMemo(() => briefDates(briefs), [briefs]);
   const scene = sceneAt(briefs, head) ?? briefs[0] ?? null;
 
   useEffect(() => {
@@ -389,6 +391,7 @@ const SceneDetailsPanel: React.FC<Props> = ({ editor, projectId, style }) => {
   const brief = pluginBrief(scene, profiles, record);
   const assetUrl = (id: string) => (projectId ? api.getAssetUrl(projectId, id) : '');
   const prev = briefs[scene.index - 1];
+  const dated = dates[scene.index];
   const days = storyDayChoices(briefs.slice(0, scene.index).map((b) => b.details.storyDay), scene.details.storyDay);
   const next = briefs[scene.index + 1];
 
@@ -399,6 +402,7 @@ const SceneDetailsPanel: React.FC<Props> = ({ editor, projectId, style }) => {
     const unused = owned.filter((c) => !worn.some((w) => w.costumeId === c.id));
     const isNaming = naming && naming.scene === scene.index && naming.character === member.name;
     const avatar = prof?.images?.[0];
+    const age = ageOn(prof?.birthDate, dated?.date);
     return (
       <div key={member.name} className="sp-cast">
         {avatar && projectId
@@ -408,7 +412,7 @@ const SceneDetailsPanel: React.FC<Props> = ({ editor, projectId, style }) => {
           <div className="sp-cast-name-row">
             <button type="button" className="sp-link" onClick={() => openCharacter(member.name)}>{member.name}</button>
             <span className="sp-note">
-              {[prof?.role ? characterRoleLabel(t, prof.role) : null,
+              {[prof?.role ? characterRoleLabel(t, prof.role) : null, age && ageLabel(age),
                 member.silent ? t('sceneDetails.doesNotSpeak') : t('sceneDetails.lines', { count: member.lines })].filter(Boolean).join(' · ')}
             </span>
             {member.silent && (
@@ -590,6 +594,29 @@ const SceneDetailsPanel: React.FC<Props> = ({ editor, projectId, style }) => {
             )}
           </div>
         ) : null}
+      </div>
+
+      <div className="sp-field">
+        <label className="sp-label" htmlFor={`sd-date-${scene.index}`}>{t('sceneDetails.storyDate')}</label>
+        <DraftText
+          id={`sd-date-${scene.index}`}
+          value={details.storyDate ?? ''}
+          placeholder={t('sceneDetails.storyDatePlaceholder')}
+          aria-describedby={`sd-date-${scene.index}-note`}
+          onCommit={(v) => {
+            if (v.trim() && !cleanStoryDate(v)) {
+              showToast(t('sceneDetails.storyDateInvalid'), 'error');
+              return false;
+            }
+            writeDetails(scene.pos, (d) => withStoryDate(d, v));
+            return true;
+          }}
+        />
+        <span className="sp-note" id={`sd-date-${scene.index}-note`}>
+          {dated?.source === 'heading' ? t('sceneDetails.storyDateHeading', { date: dated.date })
+            : dated?.source === 'scene' ? t('sceneDetails.storyDateScene', { date: dated.date, scene: dated.scene })
+              : t('sceneDetails.storyDateHint')}
+        </span>
       </div>
 
       <div className="sp-sec">{t('sceneDetails.location')}</div>

@@ -1,5 +1,5 @@
 """Reader copies: a script shared by a link that anyone can read, and leave
-feedback on a paragraph of.
+feedback on: the whole of it, a paragraph, or words the reader selected in one.
 
 A copy is one of two kinds (``mode``):
 
@@ -598,11 +598,17 @@ def _match_paragraph(blocks: list[dict[str, str]], paragraph: int, seen: str) ->
     return min(same, key=lambda i: abs(i - paragraph))
 
 
+def _shortened(text: Optional[str]) -> Optional[str]:
+    return text if text is None or len(text) <= MAX_QUOTED else text[: MAX_QUOTED - 1] + "…"
+
+
 def add_feedback(
     token: str, paragraph: Any, text: Any, name: Any = "", live_blocks: Optional[list[dict[str, str]]] = None,
-    seen: Optional[str] = None,
+    seen: Optional[str] = None, quote: Optional[str] = None, quote_start: Optional[int] = None,
 ) -> dict[str, Any]:
-    """A reader's note on one paragraph of a shared copy, appended to its notes.
+    """A reader's note on one paragraph of a shared copy, appended to its notes;
+    on the whole script when `paragraph` is None. `quote` is the part of the
+    paragraph the reader selected, if any, and `quote_start` where it starts.
     A live copy's paragraphs are passed in as the script stands now
     (`live_blocks`); `seen`, the paragraph_hash of the text the reader saw,
     finds it again there if the script was saved since (ReaderCopyChanged when
@@ -628,21 +634,27 @@ def add_feedback(
             blocks = content.get("blocks") if content else None
         if not isinstance(blocks, list):
             raise KeyError(token)
-        if not isinstance(paragraph, int) or isinstance(paragraph, bool):
-            raise ReaderCopyError("No such paragraph.")
-        if meta.get("mode") == "live" and seen:
-            paragraph = _match_paragraph(blocks, paragraph, seen)
-        if not 0 <= paragraph < len(blocks):
-            raise ReaderCopyError("No such paragraph.")
+        block = None
+        if paragraph is not None:
+            if not isinstance(paragraph, int) or isinstance(paragraph, bool):
+                raise ReaderCopyError("No such paragraph.")
+            if meta.get("mode") == "live" and seen:
+                paragraph = _match_paragraph(blocks, paragraph, seen)
+            if not 0 <= paragraph < len(blocks):
+                raise ReaderCopyError("No such paragraph.")
+            block = blocks[paragraph]
+        paragraph_text = str(block.get("text") or "") if block else None
+        if quote is not None and (not quote.strip() or quote not in (paragraph_text or "")):
+            raise ReaderCopyError("The selected words are not in this paragraph.")
         count = meta.get("feedback_count", 0)
         if count >= MAX_FEEDBACK_PER_COPY:
             raise ReaderCopyError("This copy has had as much feedback as it can take.")
-        quoted = str(blocks[paragraph].get("text") or "")
         item = {
             "id": uuid.uuid4().hex,
             "paragraph": paragraph,
-            "paragraph_type": blocks[paragraph].get("type"),
-            "paragraph_text": quoted if len(quoted) <= MAX_QUOTED else quoted[: MAX_QUOTED - 1] + "…",
+            "paragraph_type": block.get("type") if block else None,
+            "paragraph_text": _shortened(paragraph_text),
+            **({"quote": quote, "quote_start": quote_start} if quote else {}),
             "name": (name if isinstance(name, str) else "").strip()[:MAX_NAME],
             "text": text.strip(),
             "created_at": _now(),
