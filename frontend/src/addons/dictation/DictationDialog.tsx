@@ -7,8 +7,8 @@ import { availableEngines, engineName, enginePrivacy } from './capabilities';
 import { startHandsFree, useHandsFree } from './handsFree';
 import { onDeactivate } from './lifecycle';
 import { insertDictation } from './editor/dictation';
-import { nameChangesText, scriptNames } from './names';
-import type { NameChange } from './utils/names';
+import { scriptNames } from './names';
+import { tidiedText, tidyTranscript } from './transcript';
 import { parseDictation } from './utils/dictation';
 import { getOS } from '../../services/platform';
 import type { RecognitionSession } from './services/recognition';
@@ -27,8 +27,8 @@ export default function DictationDialog({ editor }: { editor: Editor }) {
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  /** The transcript before names were matched to the script, while it can still be put back. */
-  const [heard, setHeard] = useState<{ text: string; changes: NameChange[] } | null>(null);
+  /** The transcript before fillers were left out and names matched, and what changed, while it can still be put back. */
+  const [heard, setHeard] = useState<{ text: string; changed: string } | null>(null);
   const session = useRef<RecognitionSession | null>(null);
   const controller = useRef<AbortController | null>(null);
   const cancel = useCallback(() => {
@@ -74,9 +74,10 @@ export default function DictationDialog({ editor }: { editor: Editor }) {
     const callbacks = {
       result: (value: string) => {
         if (!abort.signal.aborted && !failed) {
-          const matched = names.correct(value);
-          setText(matched.text);
-          setHeard(matched.changes.length ? { text: value, changes: matched.changes } : null);
+          const tidied = tidyTranscript(value, settings, names);
+          const changed = tidiedText(tidied);
+          setText(tidied.text);
+          setHeard(changed ? { text: value, changed } : null);
           setStatus(t('dictation.status.review'));
         }
       },
@@ -176,7 +177,7 @@ export default function DictationDialog({ editor }: { editor: Editor }) {
       </div>
       <p role="status" aria-live="polite">
         {status}
-        {heard && ` ${nameChangesText(heard.changes)}`}
+        {heard && ` ${heard.changed}`}
       </p>
       {error && <p role="alert">{error}</p>}
       <label>

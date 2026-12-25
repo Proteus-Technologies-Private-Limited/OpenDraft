@@ -182,6 +182,7 @@ engine; native Linux WebKit capture is unsupported. Review the transcript before
 or choose a push-to-talk shortcut to hold while speaking straight into the script.
 Hands-free dictation listens on the device and writes each phrase when you pause.
 Names of characters and places in the script are recognised and spelled the script's way.
+Sounds such as "um" and "uh" can be left out.
 Opt-in English commands start scenes and named character cues. Local audio stays
 on-device; platform/browser providers may process it remotely. See
 [Dictation](DICTATION.md) for usage, limits and the remaining native-device checks.
