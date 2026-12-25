@@ -6,7 +6,7 @@
 import { t } from '../i18n';
 import type { ReportTable } from '../plugins/registry';
 import {
-  accountName, budgetTable, budgetTotals, sectionTotalName,
+  accountName, budgetTable, budgetTotals, convertBudget, exchangeText, sectionTotalName,
   type AccountTotal, type Budget, type BudgetDays,
 } from './budget';
 import { ownEpisodeDays, readSeriesScript, type SeriesScript } from './seriesBudget';
@@ -28,16 +28,27 @@ export function savedBudget(
 
 const accountKey = ({ account }: AccountTotal) => `${account.code.trim()}\u0000${accountName(account).trim().toLowerCase()}`;
 
+/** The other budget in this one's currency, at this one's exchange rate; null when it has none. */
+function inCurrencyOf(budget: Budget, other: Budget): Budget | null {
+  if (other.currency === budget.currency) return other;
+  const exchange = budget.currencies.find((c) => c.code === other.currency)?.rate ?? 0;
+  if (!(exchange > 0)) return null;
+  return convertBudget({
+    ...other, currencies: [{ code: budget.currency, rate: 1 / exchange }, ...other.currencies.filter((c) => c.code !== budget.currency)],
+  }, budget.currency);
+}
+
 /** Each account of either budget with its total in both, and this budget's total less the other's. */
 export function compareBudgets(budget: Budget, days: BudgetDays, other: OtherBudget): ReportTable {
   const table = budgetTable(budget, days, t('tools:budget.compareTitle'), [
     t('tools:budget.code'), t('tools:budget.accountColumn'), t('tools:budget.thisBudget'), t('tools:budget.otherBudget'), t('tools:budget.difference'),
   ]);
-  if (other.budget.currency !== budget.currency) {
+  const otherBudget = inCurrencyOf(budget, other.budget);
+  if (!otherBudget) {
     return { ...table, summary: t('tools:budget.otherCurrency', { other: other.budget.currency, currency: budget.currency }), rows: [] };
   }
   const mine = budgetTotals(budget, days);
-  const theirs = budgetTotals(other.budget, other.days);
+  const theirs = budgetTotals(otherBudget, other.days);
   // Whole cents again: 0.3 - 0.1 is 0.19999999999999998.
   const less = (a: number, b: number) => Number((a - b).toFixed(4));
   const row = (code: string, name: string, a: number, b: number) => [code, name, a, b, less(a, b)];
@@ -63,6 +74,17 @@ export function compareBudgets(budget: Budget, days: BudgetDays, other: OtherBud
     row('', t('tools:budget.subtotal'), mine.subtotal, theirs.subtotal),
     row('', t('tools:budget.contingency'), mine.contingency, theirs.contingency),
     row('', t('tools:budget.grandTotal'), mine.total, theirs.total),
+    ...(mine.credit === 0 && theirs.credit === 0 ? [] : [
+      row('', t('tools:budget.incentives'), mine.credit === 0 ? 0 : -mine.credit, theirs.credit === 0 ? 0 : -theirs.credit),
+      row('', t('tools:budget.netCost'), mine.net, theirs.net),
+    ]),
   );
-  return { ...table, summary: [t('tools:budget.comparedWith', { name: other.name }), t('tools:budget.amountsIn', { currency: budget.currency })].join(' · '), rows, portrait: true };
+  const converted = otherBudget === other.budget ? [] : budget.currencies.filter((c) => c.code === other.budget.currency);
+  return {
+    ...table, rows, portrait: true,
+    summary: [
+      t('tools:budget.comparedWith', { name: other.name }), t('tools:budget.amountsIn', { currency: budget.currency }),
+      ...converted.map((c) => exchangeText(budget, c)),
+    ].join(' · '),
+  };
 }

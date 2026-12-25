@@ -12,6 +12,10 @@
  * budget's list of fringes and taxes. What is spent in which week is worked
  * out from the same figures (utils/budgetCashFlow).
  *
+ * A line can be in another currency, at the exchange rate the writer typed for
+ * it. Tax incentives are estimated the same way fringes are charged: a
+ * percentage of the lines that name them, taken off the grand total.
+ *
  * Saved with the script as `_budget` (utils/saveContent); null until the
  * writer changes something. Pure: no store, no document.
  */
@@ -46,6 +50,25 @@ export interface BudgetFringe {
   cutoff: number;
 }
 
+/** A currency lines can be in besides the budget's own. */
+export interface BudgetCurrency {
+  /** ISO 4217. */
+  code: string;
+  /** What one of it is worth in the budget's currency; 0 until the writer types it. */
+  rate: number;
+}
+
+/** A tax credit or rebate, estimated on the lines that name it. */
+export interface BudgetIncentive {
+  id: string;
+  name: string;
+  percent: number;
+  /** The most it pays; 0 for no limit. */
+  cap: number;
+  /** Do the fringes on those lines qualify too? */
+  fringes: boolean;
+}
+
 /** Among a line's fringes, the account's own percentage. */
 export const ACCOUNT_FRINGE = 'account';
 
@@ -61,6 +84,10 @@ export interface BudgetLine {
   follows?: BudgetFollows;
   /** The fringes charged on the line, by id; without it, the account's percentage alone. */
   fringes?: string[];
+  /** What its rate is in, when not the budget's currency. */
+  currency?: string;
+  /** The incentives it qualifies for, by id. */
+  incentives?: string[];
   /** The script element the line was added for: a character, a location or a tagged item. */
   source?: { kind: 'cast' | 'location' | 'tag'; name: string; categoryId?: string };
 }
@@ -85,6 +112,9 @@ export interface Budget {
   contingency: number;
   /** The fringes and taxes a line can name. */
   fringes: BudgetFringe[];
+  /** The other currencies its lines can be in. */
+  currencies: BudgetCurrency[];
+  incentives: BudgetIncentive[];
   /** Weeks before the first shoot day's week, and after the last one's, for the cash flow. */
   prepWeeks: number;
   postWeeks: number;
@@ -128,7 +158,8 @@ const newAccount = (id: string, section: BudgetSection, code = ''): BudgetAccoun
 
 /** What a script without a budget starts from: the usual accounts, all empty. */
 export const startingBudget = (): Budget => ({
-  currency: 'USD', contingency: 10, fringes: [], prepWeeks: 4, postWeeks: 8, accounts: BUILT_IN_ACCOUNTS.map(([id, section, code]) => newAccount(id, section, code)),
+  currency: 'USD', contingency: 10, fringes: [], currencies: [], incentives: [], prepWeeks: 4, postWeeks: 8,
+  accounts: BUILT_IN_ACCOUNTS.map(([id, section, code]) => newAccount(id, section, code)),
 });
 
 export const newBudgetLine = (fields: Partial<BudgetLine> = {}): BudgetLine =>
@@ -139,13 +170,16 @@ export const addAccount = (budget: Budget, section: BudgetSection, id: string = 
 
 export const newBudgetFringe = (): BudgetFringe => ({ id: uuid(), name: '', percent: 0, cutoff: 0 });
 
-/** The budget without that fringe, on its lines too. */
-export const removeFringe = (budget: Budget, id: string): Budget => ({
+export const newBudgetIncentive = (): BudgetIncentive => ({ id: uuid(), name: '', percent: 0, cap: 0, fringes: false });
+
+const mapLines = (budget: Budget, change: (l: BudgetLine) => BudgetLine): BudgetAccount[] =>
+  budget.accounts.map((a) => ({ ...a, lines: a.lines.map(change) }));
+
+/** The budget without that fringe or incentive, on its lines too. */
+export const removeCharge = (budget: Budget, kind: 'fringes' | 'incentives', id: string): Budget => ({
   ...budget,
-  fringes: budget.fringes.filter((f) => f.id !== id),
-  accounts: budget.accounts.map((a) => ({
-    ...a, lines: a.lines.map((l) => (l.fringes?.includes(id) ? { ...l, fringes: l.fringes.filter((f) => f !== id) } : l)),
-  })),
+  [kind]: budget[kind].filter((c) => c.id !== id),
+  accounts: mapLines(budget, (l) => (l[kind]?.includes(id) ? { ...l, [kind]: l[kind].filter((c) => c !== id) } : l)),
 });
 
 const isRecord = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -154,6 +188,9 @@ const text = (v: unknown): string => (typeof v === 'string' ? v : '');
 const number = (v: unknown, fallback: number): number => (typeof v === 'number' && Number.isFinite(v) ? v : fallback);
 /** A number of weeks from 0 to 104, or `fallback`. */
 const weeks = (v: unknown, fallback: number): number => Math.min(104, Math.max(0, Math.round(number(v, fallback))));
+const isCurrency = (v: unknown): v is string => /^[A-Z]{3}$/.test(text(v));
+const idList = (v: unknown): string[] | undefined =>
+  (Array.isArray(v) ? [...new Set(v.filter((id): id is string => typeof id === 'string'))] : undefined);
 const oneOf = <T extends string>(list: readonly T[], v: unknown): T | undefined => list.find((x) => x === v);
 
 /** A budget as a file or a collaborator sent it, made safe to use; null when there is none. */
@@ -165,9 +202,20 @@ export function normalizeBudget(raw: unknown): Budget | null {
     ids.add(id);
     return id;
   };
+  const currency = isCurrency(raw.currency) ? raw.currency : 'USD';
+  const currencies = new Map<string, BudgetCurrency>();
+  for (const c of Array.isArray(raw.currencies) ? raw.currencies.filter(isRecord) : []) {
+    if (isCurrency(c.code) && c.code !== currency && !currencies.has(c.code)) {
+      currencies.set(c.code, { ...c, code: c.code, rate: Math.max(0, number(c.rate, 0)) });
+    }
+  }
   // Fields this version does not know are kept (the spreads), so an older app saving a newer file loses nothing.
   const line = (l: Record<string, unknown>): BudgetLine => {
-    const { follows, source, fringes, ...rest } = l;
+    const { follows, source, fringes: charged, incentives: qualifies, currency: paidIn, ...rest } = l;
+    const [fringes, incentives] = [idList(charged), idList(qualifies)];
+    const foreign = isCurrency(paidIn) && paidIn !== currency ? paidIn : undefined;
+    // Listed without a rate, so that the line says it needs one instead of counting as the budget's currency.
+    if (foreign && !currencies.has(foreign)) currencies.set(foreign, { code: foreign, rate: 0 });
     const follow = oneOf(BUDGET_FOLLOWS, follows);
     const kind = isRecord(source) ? oneOf(['cast', 'location', 'tag'] as const, source.kind) : undefined;
     return {
@@ -175,7 +223,9 @@ export function normalizeBudget(raw: unknown): Budget | null {
       id: uniqueId(l.id), name: text(l.name), count: Math.max(0, number(l.count, 1)), quantity: Math.max(0, number(l.quantity, 1)),
       unit: oneOf(BUDGET_UNITS, l.unit) ?? 'flat', rate: number(l.rate, 0),
       ...(follow ? { follows: follow } : {}),
-      ...(Array.isArray(fringes) ? { fringes: [...new Set(fringes.filter((f): f is string => typeof f === 'string'))] } : {}),
+      ...(fringes ? { fringes } : {}),
+      ...(incentives ? { incentives } : {}),
+      ...(foreign ? { currency: foreign } : {}),
       ...(kind && isRecord(source) ? { source: { ...source, kind, name: text(source.name) } } : {}),
     };
   };
@@ -189,17 +239,23 @@ export function normalizeBudget(raw: unknown): Budget | null {
     };
   };
   const { leaveOut, ...rest } = raw;
+  // Read before the currencies are listed: a line can add one.
+  const accounts = raw.accounts.filter(isRecord).map(account);
   return {
     ...rest,
     ...(leaveOut === true ? { leaveOut } : {}),
-    currency: /^[A-Z]{3}$/.test(text(raw.currency)) ? text(raw.currency) : 'USD',
+    currency,
     contingency: Math.max(0, number(raw.contingency, 0)),
     fringes: (Array.isArray(raw.fringes) ? raw.fringes : []).filter(isRecord).map((f) => ({
       ...f, id: uniqueId(f.id), name: text(f.name), percent: Math.max(0, number(f.percent, 0)), cutoff: Math.max(0, number(f.cutoff, 0)),
     })),
+    currencies: [...currencies.values()],
+    incentives: (Array.isArray(raw.incentives) ? raw.incentives : []).filter(isRecord).map((i) => ({
+      ...i, id: uniqueId(i.id), name: text(i.name), percent: Math.max(0, number(i.percent, 0)), cap: Math.max(0, number(i.cap, 0)), fringes: i.fringes === true,
+    })),
     prepWeeks: weeks(raw.prepWeeks, 4),
     postWeeks: weeks(raw.postWeeks, 8),
-    accounts: raw.accounts.filter(isRecord).map(account),
+    accounts,
   };
 }
 
@@ -299,6 +355,55 @@ export function currencyDigits(currency: string): number {
   }
 }
 
+/** What one unit of the line's currency is worth in the budget's; 0 while its rate is missing. */
+export const lineExchange = (budget: Budget, line: BudgetLine): number =>
+  (line.currency ? budget.currencies.find((c) => c.code === line.currency)?.rate ?? 0 : 1);
+
+/** The currencies the budget's lines are in, besides its own. */
+export const currenciesUsed = (budget: Budget): BudgetCurrency[] => {
+  const used = new Set(budget.accounts.flatMap((a) => a.lines.map((l) => l.currency)));
+  return budget.currencies.filter((c) => used.has(c.code));
+};
+
+/**
+ * The same budget in another of its currencies, or null when that one has no
+ * exchange rate. Every line keeps the rate it was typed in, so only the totals,
+ * the cutoffs and the limits are converted.
+ */
+export function convertBudget(budget: Budget, to: string): Budget | null {
+  const exchange = budget.currencies.find((c) => c.code === to)?.rate ?? 0;
+  if (!(exchange > 0)) return null;
+  const from = budget.currency;
+  // Ten digits are enough for any amount, and bring 1 / (1 / 1.08) back to 1.08.
+  const digits = (n: number) => Number(n.toPrecision(10));
+  const round = moneyRounder(to);
+  // A limit must not be rounded to 0, which means there is none.
+  const limit = (n: number) => round(n / exchange) || digits(n / exchange);
+  return {
+    ...budget,
+    currency: to,
+    currencies: [
+      { code: from, rate: digits(1 / exchange) },
+      ...budget.currencies.filter((c) => c.code !== to).map((c) => ({ ...c, rate: digits(c.rate / exchange) })),
+    ],
+    fringes: budget.fringes.map((f) => ({ ...f, cutoff: limit(f.cutoff) })),
+    incentives: budget.incentives.map((i) => ({ ...i, cap: limit(i.cap) })),
+    accounts: mapLines(budget, ({ currency, ...l }) => {
+      // A line still without a rate will be typed in the new currency.
+      const own = currency ?? (l.rate === 0 ? to : from);
+      return own === to ? l : { ...l, currency: own };
+    }),
+  };
+}
+
+/** The budget's own amounts read as another currency, not converted. The exchange rates were for the old one, so they go back to 0. */
+export const relabelBudget = (budget: Budget, to: string): Budget => ({
+  ...budget,
+  currency: to,
+  currencies: budget.currencies.filter((c) => c.code !== to).map((c) => ({ ...c, rate: 0 })),
+  accounts: mapLines(budget, ({ currency, ...l }) => (currency && currency !== to ? { ...l, currency } : l)),
+});
+
 /** One fringe's charge on an account: the account's own percentage, or one from the budget's list. */
 export interface FringeCharge { id: string; label: string; amount: number }
 export interface AccountTotal {
@@ -312,7 +417,18 @@ export interface AccountTotal {
   total: number;
 }
 export interface SectionTotal { section: BudgetSection; accounts: AccountTotal[]; amount: number; fringes: number; total: number }
-export interface BudgetTotals { sections: SectionTotal[]; subtotal: number; contingency: number; total: number }
+/** What an incentive is estimated to pay, on the spending that qualifies. */
+export interface IncentiveTotal { incentive: BudgetIncentive; qualifying: number; amount: number }
+export interface BudgetTotals {
+  sections: SectionTotal[];
+  subtotal: number;
+  contingency: number;
+  total: number;
+  incentives: IncentiveTotal[];
+  /** All the incentives together, and the total without them. */
+  credit: number;
+  net: number;
+}
 
 /** Rounds to the currency's smallest unit. */
 export function moneyRounder(currency: string): (n: number) => number {
@@ -323,8 +439,9 @@ export function moneyRounder(currency: string): (n: number) => number {
 
 export const lineFringeIds = (line: BudgetLine): string[] => line.fringes ?? [ACCOUNT_FRINGE];
 
-export const fringeLabel = (fringe: BudgetFringe): string => t('tools:budget.namedPercent', {
-  name: fringe.name.trim() || t('tools:budget.unnamedFringe'), percent: formatNumber(fringe.percent, { maximumFractionDigits: 4 }),
+/** A fringe or an incentive with its percentage. */
+export const chargeLabel = (charge: BudgetFringe | BudgetIncentive): string => t('tools:budget.namedPercent', {
+  name: charge.name.trim() || t('tools:budget.unnamedFringe'), percent: formatNumber(charge.percent, { maximumFractionDigits: 4 }),
 });
 
 /** Every figure is rounded to the currency before it is added, so a printed column adds up to its printed total. */
@@ -333,7 +450,7 @@ export function budgetTotals(budget: Budget, days: BudgetDays): BudgetTotals {
   const sum = (list: number[]) => round(list.reduce((a, b) => a + b, 0));
   const sections = BUDGET_SECTIONS.map((section): SectionTotal => {
     const accounts = budget.accounts.filter((a) => a.section === section).map((account): AccountTotal => {
-      const lines = account.lines.map((l) => round(l.count * lineQuantity(l, days) * l.rate));
+      const lines = account.lines.map((l) => round(l.count * lineQuantity(l, days) * l.rate * lineExchange(budget, l)));
       const amount = sum(lines);
       const lineFringes = lines.map(() => 0);
       const charges: FringeCharge[] = [];
@@ -349,7 +466,7 @@ export function budgetTotals(budget: Budget, days: BudgetDays): BudgetTotals {
         if (amountDue !== 0) charges.push({ id, label, amount: amountDue });
       };
       charge(ACCOUNT_FRINGE, t('tools:budget.fringesAt', { percent: formatNumber(account.fringe) }), account.fringe, 0);
-      for (const f of budget.fringes) charge(f.id, fringeLabel(f), f.percent, f.cutoff);
+      for (const f of budget.fringes) charge(f.id, chargeLabel(f), f.percent, f.cutoff);
       const fringes = sum(charges.map((c) => c.amount));
       return { account, lines, lineFringes, charges, amount, fringes, total: sum([amount, fringes]) };
     });
@@ -360,7 +477,16 @@ export function budgetTotals(budget: Budget, days: BudgetDays): BudgetTotals {
   });
   const subtotal = sum(sections.map((s) => s.total));
   const contingency = round((subtotal * budget.contingency) / 100);
-  return { sections, subtotal, contingency, total: sum([subtotal, contingency]) };
+  const total = sum([subtotal, contingency]);
+  const accounts = sections.flatMap((s) => s.accounts);
+  const incentives = budget.incentives.map((incentive): IncentiveTotal => {
+    const qualifying = sum(accounts.flatMap(({ account, lines, lineFringes }) => account.lines.map((l, i) =>
+      (l.incentives?.includes(incentive.id) ? lines[i] + (incentive.fringes ? lineFringes[i] : 0) : 0))));
+    const due = Math.max(0, (qualifying * incentive.percent) / 100);
+    return { incentive, qualifying, amount: round(incentive.cap > 0 ? Math.min(due, incentive.cap) : due) };
+  });
+  const credit = sum(incentives.map((i) => i.amount));
+  return { sections, subtotal, contingency, total, incentives, credit, net: sum([total, -credit]) };
 }
 
 export const formatMoney = (value: number, currency: string): string => formatNumber(value, { style: 'currency', currency });
@@ -481,6 +607,10 @@ export function renameInBudget(budget: Budget | null, from: string, to: string):
 /** A count to read: a share of a day has no end of digits. */
 const shown = (n: number) => Math.round(n * 1000) / 1000;
 
+export const exchangeText = (budget: Budget, { code, rate }: BudgetCurrency): string => (rate > 0
+  ? t('tools:budget.exchange', { code, rate: formatNumber(rate, { maximumSignificantDigits: 10 }), currency: budget.currency })
+  : t('tools:budget.noExchange', { code }));
+
 export function budgetTable(budget: Budget, days: BudgetDays, title: string, columns: string[]): Omit<ReportTable, 'rows'> {
   const digits = currencyDigits(budget.currency);
   return {
@@ -488,6 +618,7 @@ export function budgetTable(budget: Budget, days: BudgetDays, title: string, col
     summary: [
       t('tools:budget.amountsIn', { currency: budget.currency }),
       t('messages:reports.count.shootDay', { count: shown(days.shoot) }),
+      ...currenciesUsed(budget).map((c) => exchangeText(budget, c)),
     ].join(' · '),
     columns,
     numberFormat: { minimumFractionDigits: digits, maximumFractionDigits: digits },
@@ -503,6 +634,12 @@ function closingRows(budget: Budget, totals: BudgetTotals, width: number): Repor
     row(t('tools:budget.subtotal'), totals.subtotal),
     row(t('tools:budget.contingencyAt', { percent: formatNumber(budget.contingency) }), totals.contingency),
     row(t('tools:budget.grandTotal'), totals.total),
+    ...(totals.credit === 0 ? [] : [
+      ...totals.incentives.filter((i) => i.amount !== 0).map(({ incentive, qualifying, amount }) => row(t('tools:budget.incentiveOn', {
+        incentive: chargeLabel(incentive), amount: formatMoney(qualifying, budget.currency),
+      }), -amount)),
+      row(t('tools:budget.netCost'), totals.net),
+    ]),
   ];
 }
 
@@ -529,6 +666,17 @@ export function budgetDetail(budget: Budget, days: BudgetDays): ReportTable {
   const totals = budgetTotals(budget, days);
   // Counts are text: the table's number format is the currency's.
   const plain = (n: number) => String(shown(n));
+  const manyCurrencies = currenciesUsed(budget).length > 0;
+  const { incentives } = budget;
+  const columns = [
+    t('tools:budget.code'), t('tools:budget.accountColumn'), t('tools:budget.line'), t('tools:budget.count'),
+    t('tools:budget.quantity'), t('tools:budget.unitColumn'), t('tools:budget.rate'),
+    ...(manyCurrencies ? [t('tools:budget.currency')] : []),
+    ...(incentives.length > 0 ? [t('tools:budget.qualifiesFor')] : []),
+    t('tools:budget.total'),
+  ];
+  /** A row that is not a line: its names first and its figure last. */
+  const row = (names: string[], value: number) => [...names, ...Array<string>(columns.length - names.length - 1).fill(''), value];
   const rows: ReportTable['rows'] = [];
   for (const s of totals.sections) {
     if (s.accounts.length === 0) continue;
@@ -536,18 +684,18 @@ export function budgetDetail(budget: Budget, days: BudgetDays): ReportTable {
       if (lines.length === 0) continue;
       const name = accountName(account);
       account.lines.forEach((l, i) => rows.push([
-        account.code, name, l.name, plain(l.count), plain(lineQuantity(l, days)), t(`tools:budget.unit.${l.follows ? 'day' : l.unit}`), l.rate, lines[i],
+        account.code, name, l.name, plain(l.count), plain(lineQuantity(l, days)), t(`tools:budget.unit.${l.follows ? 'day' : l.unit}`), l.rate,
+        ...(manyCurrencies ? [l.currency ?? budget.currency] : []),
+        ...(incentives.length > 0 ? [incentives.filter((x) => l.incentives?.includes(x.id)).map(chargeLabel).join(', ')] : []),
+        lines[i],
       ]));
-      for (const c of charges) rows.push([account.code, name, c.label, '', '', '', '', c.amount]);
-      rows.push([account.code, t('tools:budget.sectionTotal', { section: name }), '', '', '', '', '', total]);
+      for (const c of charges) rows.push(row([account.code, name, c.label], c.amount));
+      rows.push(row([account.code, t('tools:budget.sectionTotal', { section: name })], total));
     }
-    rows.push(['', sectionTotalName(s.section), '', '', '', '', '', s.total]);
+    rows.push(row(['', sectionTotalName(s.section)], s.total));
   }
   return {
-    ...budgetTable(budget, days, t('tools:budget.detailTitle'), [
-      t('tools:budget.code'), t('tools:budget.accountColumn'), t('tools:budget.line'), t('tools:budget.count'),
-      t('tools:budget.quantity'), t('tools:budget.unitColumn'), t('tools:budget.rate'), t('tools:budget.total'),
-    ]),
-    rows: [...rows, ...closingRows(budget, totals, 8)],
+    ...budgetTable(budget, days, t('tools:budget.detailTitle'), columns),
+    rows: [...rows, ...closingRows(budget, totals, columns.length)],
   };
 }

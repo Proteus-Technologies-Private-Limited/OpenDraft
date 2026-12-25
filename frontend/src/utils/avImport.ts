@@ -29,7 +29,7 @@ import { parseTimecode, formatTimecode, MAX_TIMECODE_SECONDS } from '../editor/a
  * newlines inside quotes — a line of narration wrapped over two lines is one
  * cell, and splitting on "\n" first would tear it in half.
  */
-export function parseCsv(text: string): string[][] {
+export function parseCsv(text: string, delimiter = ','): string[][] {
   const rows: string[][] = [];
   if (typeof text !== 'string' || text === '') return rows;
 
@@ -53,7 +53,7 @@ export function parseCsv(text: string): string[][] {
     }
 
     if (ch === '"') { inQuotes = true; i++; continue; }
-    if (ch === ',') { endField(); i++; continue; }
+    if (ch === delimiter) { endField(); i++; continue; }
     if (ch === '\r') { i++; continue; }
     if (ch === '\n') { endRow(); i++; continue; }
     field += ch; i++;
