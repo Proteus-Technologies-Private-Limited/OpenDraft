@@ -89,7 +89,8 @@ jobs:
         run: bash test-script/test_build_plugin_paths.sh
 
       - name: Typecheck
-        run: npx tsc --noEmit -p tsconfig.app.json
+        # The same 4 GB as `npm run build`: Node's default is about 2 GB, and this ran out of it.
+        run: node --max-old-space-size=4096 node_modules/typescript/bin/tsc --noEmit -p tsconfig.app.json
 
       - name: Unit tests
         run: npm test
