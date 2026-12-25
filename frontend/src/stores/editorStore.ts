@@ -12,6 +12,7 @@ import { cleanTraits, mergeTraits } from '../utils/characterTraits';
 import { newPlotline, normalizePlotlines, type Plotline } from '../utils/plotlines';
 import { normalizeSceneFieldSetup, type SceneFieldSetup } from '../utils/sceneStatus';
 import { normalizeSavedSceneFilters, type SavedSceneFilter } from '../utils/sceneFilters';
+import { normalizeHouseStyle, type HouseStyle } from '../utils/houseStyleData';
 import type { DraftTree } from '../utils/draftTree';
 import { normalizeSchedule, type ShootDay } from '../utils/shootingSchedule';
 import { normalizeBudget, type Budget } from '../utils/budget';
@@ -701,6 +702,8 @@ export interface GeneralNote extends NoteThread {
   content: string;
   color: NoteColor;
   createdAt: string;
+  /** The scene it is about, by its heading's `sceneUid`. Absent for the whole script. */
+  sceneUid?: string;
   /** Print this note in the screenplay. A general note is anchored to nothing,
    *  so there is no place in the script to put a reference marker and no page
    *  it belongs to — it can only ever be an endnote, whatever the document's
@@ -1104,6 +1107,9 @@ interface EditorState {
   /** Suggested tags the writer turned down, by suggestion key (utils/tagSuggestions). */
   dismissedTagSuggestions: string[];
   setDismissedTagSuggestions: (keys: unknown) => void;
+  /** The script's house style (utils/houseStyle); null until the writer picks one. */
+  houseStyle: HouseStyle | null;
+  setHouseStyle: (style: unknown) => void;
   /** The script's other drafts and passes (utils/draftTree); null until it has any. */
   draftTree: DraftTree | null;
   setDraftTree: (tree: DraftTree | null) => void;
@@ -1471,6 +1477,9 @@ interface EditorState {
   setMoresContdsOpen: (open: boolean) => void;
   footnoteDialogOpen: boolean;
   setFootnoteDialogOpen: (open: boolean) => void;
+  /** Notes Rounds: closed, on the checklist, or on adding a letter. */
+  notesRoundsView: 'checklist' | 'letter' | null;
+  setNotesRoundsView: (view: 'checklist' | 'letter' | null) => void;
   removeFormattingOpen: boolean;
   setRemoveFormattingOpen: (open: boolean) => void;
   fontsDialogOpen: boolean;
@@ -1887,6 +1896,8 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
   setDismissedTagSuggestions: (keys) => set({
     dismissedTagSuggestions: Array.isArray(keys) ? [...new Set(keys.filter((k): k is string => typeof k === 'string'))] : [],
   }),
+  houseStyle: null,
+  setHouseStyle: (style) => set({ houseStyle: normalizeHouseStyle(style) }),
   draftTree: null,
   setDraftTree: (draftTree) => set({ draftTree }),
   addPlotline: () => {
@@ -2602,6 +2613,8 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
   setMoresContdsOpen: (open) => set({ moresContdsOpen: open }),
   footnoteDialogOpen: false,
   setFootnoteDialogOpen: (open) => set({ footnoteDialogOpen: open }),
+  notesRoundsView: null,
+  setNotesRoundsView: (notesRoundsView) => set({ notesRoundsView }),
   removeFormattingOpen: false,
   setRemoveFormattingOpen: (open) => set({ removeFormattingOpen: open }),
   fontsDialogOpen: false,

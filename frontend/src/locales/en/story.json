@@ -1554,5 +1554,31 @@
     "removePaywall": "Remove Paywall",
     "hook": "Hook",
     "paywall": "Paywall: viewers pay from this episode on"
+  },
+  "ideas": {
+    "title": "Idea Inbox",
+    "newIdea": "New idea",
+    "placeholder": "What’s the idea?",
+    "add": "Add Idea",
+    "voiceHint": "To speak your ideas, turn on Dictation in Settings → Add-ons.",
+    "unsorted": "Unsorted",
+    "empty": "Nothing waiting. Write an idea above, and file it under a script or a scene once you know where it belongs.",
+    "fileUnder": "File…",
+    "move": "Move…",
+    "script": "Script",
+    "scene": "Scene",
+    "wholeScript": "The whole script",
+    "file": "File",
+    "delete": "Delete idea",
+    "deleted": "Idea deleted",
+    "sceneGone": "{{scene}} (no longer in the script)",
+    "loadFailed": "Could not load the ideas: {{message}}",
+    "saveFailed": "Could not save the idea: {{message}}",
+    "serverTooOld": "This server has no Idea Inbox yet. It needs a newer version of OpenDraft.",
+    "scenesFailed": "Could not read the script’s scenes. You can still file the idea under the whole script.",
+    "sceneSection": "Ideas",
+    "pick": "File an idea here…",
+    "unfile": "Back to the inbox",
+    "idea": "Idea"
   }
 }

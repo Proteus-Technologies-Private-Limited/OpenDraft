@@ -401,6 +401,7 @@
     "properties": "Propriétés",
     "tab": {
       "scripts": "Scénarios",
+      "ideas": "Idées",
       "assets": "Ressources",
       "versions": "Versions",
       "submissions": "Envois"
@@ -725,6 +726,19 @@
       "episode": "Épisode",
       "episodes": "Épisodes",
       "locations": "Décors"
+    },
+    "departments": {
+      "description": "Ce que chaque département apporte à chaque scène de tous les épisodes, dans l’ordre de tournage."
+    },
+    "budget": {
+      "label": "Budget de la série",
+      "description": "Chaque poste sur tous les épisodes, charges sociales comprises, avec le total de la série.",
+      "episodesLabel": "Budgets par épisode",
+      "episodesDescription": "Le budget de chaque épisode par partie, avec ses imprévus et son total, puis le total de la série.",
+      "seriesTotal": "Total de la série",
+      "contingency": "Imprévus",
+      "counted": "Épisodes avec un budget : {{budgets}} sur {{total}}",
+      "mixed": "Ces épisodes sont budgétés dans des devises différentes, ils ne sont donc pas additionnés"
     }
   },
   "projectRename": {

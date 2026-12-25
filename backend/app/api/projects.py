@@ -71,6 +71,7 @@ async def get_project(project_id: str, user: AuthUser = Depends(require_verified
     shared = await shared_projects.project_summary(user, project_id)
     if shared:
         data["shared"] = shared
+        data["properties"] = shared_projects.without_ideas(data.get("properties"))
     return data
 
 
@@ -90,10 +91,12 @@ async def update_project(project_id: str, body: ProjectUpdate):
     try:
         props = body.properties.model_dump() if body.properties else None
         # Properties are written whole. A client that does not send the shared
-        # Story Bible did not mean to empty it.
-        if props is not None and "story_bible" not in body.properties.model_fields_set:
-            stored = project_service.get_project(project_id)["properties"]
-            props["story_bible"] = stored.get("story_bible", [])
+        # Story Bible or the Idea Inbox did not mean to empty it.
+        if props is not None:
+            kept = {"story_bible", "ideas"} - body.properties.model_fields_set
+            if kept:
+                stored = project_service.get_project(project_id).get("properties") or {}
+                props.update({key: stored.get(key) or [] for key in kept})
         old_name = project_name(project_id) if body.name is not None else None
         data = project_service.update_project(
             project_id, body.name, props,

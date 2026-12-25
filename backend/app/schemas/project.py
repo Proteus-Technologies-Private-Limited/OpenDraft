@@ -21,6 +21,17 @@ class SubmissionEntry(BaseModel):
     history: list[SubmissionUpdate] = []
 
 
+class IdeaEntry(BaseModel):
+    """An idea in the project's inbox, and the script and scene it is filed under."""
+    id: str = ""
+    text: str = ""
+    created: str = ""
+    script_id: str = ""          # "" while unsorted
+    scene_uid: str = ""
+    scene_heading: str = ""      # "" when filed under the whole script
+    scene_index: int = 0
+
+
 class ProjectProperties(BaseModel):
     """All editable project metadata fields."""
     genre: str = ""
@@ -52,6 +63,8 @@ class ProjectProperties(BaseModel):
     submissions: list[SubmissionEntry] = []
     # Shared dictionary words for spell-check, applied to every script in this project.
     dictionary_words: list[str] = []
+    # The Idea Inbox. An update that leaves it out keeps the stored list.
+    ideas: list[IdeaEntry] = []
     # Story Bible entries shared by every script in this project. Kept as the
     # client sent them, so an entry with newer fields is not trimmed here.
     story_bible: list[dict[str, Any]] = []

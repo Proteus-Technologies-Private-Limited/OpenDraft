@@ -389,6 +389,7 @@
     "properties": "Properties",
     "tab": {
       "scripts": "Scripts",
+      "ideas": "Ideas",
       "assets": "Assets",
       "versions": "Versions",
       "submissions": "Submissions"
@@ -702,6 +703,19 @@
       "episode": "Episode",
       "episodes": "Episodes",
       "locations": "Locations"
+    },
+    "departments": {
+      "description": "What each department brings to each scene of every episode, in shooting order."
+    },
+    "budget": {
+      "label": "Series Budget",
+      "description": "Every account across the episodes, fringes included, with the series total.",
+      "episodesLabel": "Episode Budgets",
+      "episodesDescription": "Each episode’s budget by part, with its contingency and total, and the series total.",
+      "seriesTotal": "Series total",
+      "contingency": "Contingency",
+      "counted": "Episodes with a budget: {{budgets}} of {{total}}",
+      "mixed": "These episodes are budgeted in different currencies, so they are not added together"
     }
   },
   "projectRename": {

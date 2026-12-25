@@ -204,7 +204,10 @@
     "previewLimit": "Exibindo {{shown}} de {{total}} linhas — a exportação inclui todas.",
     "exportCsv": "Exportar CSV…",
     "exportPdf": "Exportar PDF…",
-    "picture": "Imagem"
+    "picture": "Imagem",
+    "building": "Preparando o relatório…",
+    "show": "Mostrar",
+    "everything": "Tudo"
   },
   "contentCredentials": {
     "option": "Adicionar Content Credentials (C2PA)",
@@ -719,6 +722,7 @@
     "shootLater": "Filmar mais tarde no dia",
     "unschedule": "Tirar deste dia",
     "missing": "Uma cena que não está mais no roteiro",
+    "checkScene": "Confira esta cena: o roteiro dela mudou e tem várias cenas com este cabeçalho. Se não for a certa, tire-a e coloque a certa no dia.",
     "addDay": "Adicionar dia de filmagem",
     "unscheduled": "Não programadas ({{number}})",
     "putOn": "Colocar a cena {{scene}} em um dia",
@@ -750,7 +754,14 @@
       "scenes": "Cenas: {{scenes}}",
       "undated": "Defina uma data para este dia para verificar quem está disponível.",
       "dayOption": "{{day}} (não disponível: {{people}})"
-    }
+    },
+    "unit": "Unidade",
+    "secondUnit": "2ª unidade",
+    "allUnits": "Todas as unidades",
+    "scenesFrom": "Cenas de",
+    "thisScript": "Este roteiro",
+    "readingEpisode": "Lendo o roteiro…",
+    "episodeFailed": "Não foi possível ler “{{title}}”."
   },
   "budget": {
     "title": "Resumo do orçamento",
@@ -837,6 +848,11 @@
       "legal": "Jurídico e contabilidade",
       "general": "Escritório e diversos"
     },
+    "startFrom": "Começar pelo orçamento de outro episódio",
+    "chooseEpisode": "Escolha um episódio…",
+    "startFromConfirm": "Copiar as contas, as linhas e os valores de “{{title}}”? Elenco, locações e itens marcados que não estão neste roteiro ficam de fora.",
+    "startFromReplaces": "Isto substitui o orçamento que você tem aqui.",
+    "sharedDays": "Alguns dias de filmagem são compartilhados com outros episódios. Cada episódio conta a sua parte, pelo número de páginas.",
     "view": {
       "budget": "Orçamento",
       "cashFlow": "Fluxo de caixa",
@@ -1051,6 +1067,56 @@
     "locked": "As páginas estão bloqueadas, então uma linha economizada só libera espaço na própria página. O número de páginas cai depois que as páginas são desbloqueadas.",
     "spaceMark": "Espaço a mais",
     "previewLimit": "Mostrando os primeiros {{shown}} de {{total}} parágrafos em cada lista."
+  },
+  "houseStyle": {
+    "title": "Estilo da casa",
+    "intro": "Escolha como este roteiro trata vírgulas, números e grafias e veja onde ele foge disso. O estilo é salvo com o roteiro.",
+    "startFrom": "Começar com",
+    "own": "Lista própria",
+    "open": "Abrir estilo…",
+    "save": "Salvar estilo…",
+    "chicagoHint": "Chicago 18 ativa as opções que seguem as regras gerais de The Chicago Manual of Style, 18ª edição. Mude qualquer uma. Não tem ligação com o manual nem com a editora.",
+    "scriptHint": "Em um roteiro, as regras de travessões, reticências e aspas começam desativadas.",
+    "notEnglish": "Este roteiro não está em inglês, então só a lista de palavras e as palavras escritas de duas formas são verificadas.",
+    "readOnly": "Este roteiro é somente leitura aqui, então nada pode ser alterado.",
+    "confirmReplace": "Substituir o estilo da casa deste roteiro?",
+    "badFile": "Esse arquivo não é um estilo da casa.",
+    "fileFailed": "Não foi possível usar o arquivo: {{message}}",
+    "saved": "Estilo salvo.",
+    "rules": "Regras",
+    "skipDialogue": "Deixar os diálogos de fora",
+    "wordList": "Lista de palavras ({{n}})",
+    "wordHint": "Uma entrada por linha: a grafia a usar, um sinal de igual e as que devem ser evitadas.",
+    "badLines": "Estas linhas não foram entendidas: {{lines}}",
+    "found": "Diferenças encontradas: {{n}}",
+    "clean": "O roteiro segue este estilo.",
+    "fix": "Corrigir",
+    "fixAll": "Corrigir tudo ({{n}})",
+    "fixed": "Alterações feitas: {{n}}",
+    "unsure": "Leia uma de cada vez: a regra não serve para todas as frases.",
+    "change": "Mudar para",
+    "reword": "Reescreva esta você mesmo.",
+    "leave": "Deixar como está",
+    "left": "Deixadas como estão: {{n}}",
+    "showLeft": "Mostrar de novo",
+    "preview": "Mostrando as primeiras {{shown}} de {{total}}.",
+    "checks": {
+      "words": "Palavras preferidas",
+      "serialComma": "Vírgula antes de “and”",
+      "numbers": "Números por extenso",
+      "sentenceNumber": "Algarismo no início da frase",
+      "percent": "Porcentagens",
+      "time": "Horas do dia",
+      "decades": "Décadas",
+      "dash": "Travessões",
+      "ellipsis": "Reticências",
+      "quotes": "Aspas",
+      "quotePunctuation": "Pontos e vírgulas dentro das aspas",
+      "sentenceSpace": "Espaço depois da frase",
+      "initials": "Iniciais",
+      "possessive": "Possessivo de nomes terminados em s",
+      "consistency": "Palavras escritas de duas formas"
+    }
   },
   "characterHighlight": {
     "label": "Destacar as falas de"
@@ -1489,5 +1555,21 @@
   },
   "pluginExport": {
     "notSaved": "Ainda não foi salvo. O arquivo foi mantido: escolha {{save}} para salvá-lo."
+  },
+  "contributions": {
+    "intro": "Liste as versões anteriores, da mais antiga à mais recente, e quem escreveu cada uma. Cada palavra do roteiro conta para a versão em que apareceu primeiro.",
+    "now": "O roteiro atual",
+    "earlier": "Mover {{draft}} para antes",
+    "later": "Mover {{draft}} para depois",
+    "remove": "Remover {{draft}}",
+    "add": "Adicionar uma versão anterior…",
+    "noSources": "Nenhuma versão anterior para adicionar",
+    "show": "Mostrar",
+    "byWriter": "Por roteirista",
+    "byScene": "Por cena",
+    "byCharacter": "Por personagem",
+    "scripts": "Outros roteiros do projeto",
+    "listFailed": "Não foi possível listar algumas versões anteriores.",
+    "unreadable": "Não foi possível ler “{{draft}}”. Remova da lista ou tente de novo."
   }
 }

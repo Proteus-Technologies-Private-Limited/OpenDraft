@@ -204,7 +204,10 @@
     "previewLimit": "Se muestran {{shown}} de {{total}} filas; la exportación las incluye todas.",
     "exportCsv": "Exportar CSV…",
     "exportPdf": "Exportar PDF…",
-    "picture": "Imagen"
+    "picture": "Imagen",
+    "building": "Preparando el informe…",
+    "show": "Mostrar",
+    "everything": "Todo"
   },
   "contentCredentials": {
     "option": "Añadir Content Credentials (C2PA)",
@@ -719,6 +722,7 @@
     "shootLater": "Rodar después en el día",
     "unschedule": "Quitar de este día",
     "missing": "Una escena que ya no está en el guion",
+    "checkScene": "Comprueba esta escena: su guion ha cambiado y tiene varias escenas con este encabezado. Si no es la correcta, quítala y pon la correcta en el día.",
     "addDay": "Añadir día de rodaje",
     "unscheduled": "Sin programar ({{number}})",
     "putOn": "Asignar la escena {{scene}} a un día",
@@ -750,7 +754,14 @@
       "scenes": "Escenas: {{scenes}}",
       "undated": "Pon una fecha a este día para comprobar quién está disponible.",
       "dayOption": "{{day}} (no disponible: {{people}})"
-    }
+    },
+    "unit": "Unidad",
+    "secondUnit": "2.ª unidad",
+    "allUnits": "Todas las unidades",
+    "scenesFrom": "Escenas de",
+    "thisScript": "Este guion",
+    "readingEpisode": "Leyendo el guion…",
+    "episodeFailed": "No se pudo leer “{{title}}”."
   },
   "budget": {
     "title": "Resumen de presupuesto",
@@ -837,6 +848,11 @@
       "legal": "Asesoría legal y contable",
       "general": "Oficina y varios"
     },
+    "startFrom": "Partir del presupuesto de otro episodio",
+    "chooseEpisode": "Elige un episodio…",
+    "startFromConfirm": "¿Copiar las cuentas, líneas y tarifas de «{{title}}»? Se dejan fuera el reparto, las localizaciones y los elementos etiquetados que no están en este guion.",
+    "startFromReplaces": "Esto sustituye el presupuesto que tienes aquí.",
+    "sharedDays": "Algunos días de rodaje se comparten con otros episodios. Cada episodio cuenta su parte, según el número de páginas.",
     "view": {
       "budget": "Presupuesto",
       "cashFlow": "Flujo de caja",
@@ -1051,6 +1067,56 @@
     "locked": "Las páginas están bloqueadas, así que una línea ahorrada solo libera espacio en su propia página. El número de páginas baja cuando se desbloquean.",
     "spaceMark": "Espacio de más",
     "previewLimit": "Se muestran los primeros {{shown}} de {{total}} párrafos de cada lista."
+  },
+  "houseStyle": {
+    "title": "Estilo de la casa",
+    "intro": "Elige cómo trata este guion las comas, los números y la ortografía, y mira dónde se aparta. El estilo se guarda con el guion.",
+    "startFrom": "Partir de",
+    "own": "Lista propia",
+    "open": "Abrir estilo…",
+    "save": "Guardar estilo…",
+    "chicagoHint": "Chicago 18 activa las opciones que siguen las reglas generales de The Chicago Manual of Style, 18.ª edición. Puedes cambiar cualquiera. No tiene relación con el manual ni con su editorial.",
+    "scriptHint": "En un guion, las reglas de rayas, puntos suspensivos y comillas empiezan desactivadas.",
+    "notEnglish": "Este guion no está en inglés, así que solo se comprueban la lista de palabras y las palabras escritas de dos formas.",
+    "readOnly": "Este guion es de solo lectura aquí, así que no se puede cambiar nada.",
+    "confirmReplace": "¿Reemplazar el estilo de la casa de este guion?",
+    "badFile": "Ese archivo no es un estilo de la casa.",
+    "fileFailed": "No se pudo usar el archivo: {{message}}",
+    "saved": "Estilo guardado.",
+    "rules": "Reglas",
+    "skipDialogue": "Dejar fuera los diálogos",
+    "wordList": "Lista de palabras ({{n}})",
+    "wordHint": "Una entrada por línea: la forma que se usa, un signo igual y las que se evitan.",
+    "badLines": "No se entendieron estas líneas: {{lines}}",
+    "found": "Diferencias encontradas: {{n}}",
+    "clean": "El guion sigue este estilo.",
+    "fix": "Corregir",
+    "fixAll": "Corregir todo ({{n}})",
+    "fixed": "Cambios hechos: {{n}}",
+    "unsure": "Léelas una por una: la regla no encaja en todas las frases.",
+    "change": "Cambiar por",
+    "reword": "Reformula esta tú mismo.",
+    "leave": "Dejar como está",
+    "left": "Dejadas como están: {{n}}",
+    "showLeft": "Mostrar de nuevo",
+    "preview": "Se muestran las primeras {{shown}} de {{total}}.",
+    "checks": {
+      "words": "Palabras preferidas",
+      "serialComma": "Coma antes de «and»",
+      "numbers": "Números en letras",
+      "sentenceNumber": "Cifra al comienzo de una frase",
+      "percent": "Porcentajes",
+      "time": "Horas del día",
+      "decades": "Décadas",
+      "dash": "Rayas",
+      "ellipsis": "Puntos suspensivos",
+      "quotes": "Comillas",
+      "quotePunctuation": "Puntos y comas dentro de las comillas",
+      "sentenceSpace": "Espacio tras una frase",
+      "initials": "Iniciales",
+      "possessive": "Posesivo de nombres acabados en s",
+      "consistency": "Palabras escritas de dos formas"
+    }
   },
   "characterHighlight": {
     "label": "Resaltar las líneas de"
@@ -1489,5 +1555,21 @@
   },
   "pluginExport": {
     "notSaved": "Aún no se ha guardado. El archivo se conserva: elige {{save}} para guardarlo."
+  },
+  "contributions": {
+    "intro": "Indica los borradores anteriores, del más antiguo al más reciente, y quién escribió cada uno. Cada palabra del guion cuenta para el borrador en el que apareció primero.",
+    "now": "El guion actual",
+    "earlier": "Mover {{draft}} antes",
+    "later": "Mover {{draft}} después",
+    "remove": "Quitar {{draft}}",
+    "add": "Añadir un borrador anterior…",
+    "noSources": "No hay borradores anteriores que añadir",
+    "show": "Mostrar",
+    "byWriter": "Por guionista",
+    "byScene": "Por escena",
+    "byCharacter": "Por personaje",
+    "scripts": "Otros guiones del proyecto",
+    "listFailed": "No se pudieron listar algunos borradores anteriores.",
+    "unreadable": "No se pudo leer «{{draft}}». Quítalo de la lista o inténtalo de nuevo."
   }
 }

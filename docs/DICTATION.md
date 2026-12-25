@@ -31,6 +31,42 @@ review step** the panel has. English voice commands work if they are turned on.
 - Not offered in the native Android app, where the system speech dialog takes the
   keyboard and the key's release never reaches OpenDraft.
 
+## Hands-free
+
+**Start hands-free** in the Dictation panel keeps the microphone on until the
+writer stops it. It hears when speech starts and, after a pause, writes the
+phrase where the cursor was when the phrase began, as one undo step and **without
+the review step**. Selected text is kept, and the phrase goes in after it. The panel closes; a label at the bottom of the window shows
+that the microphone is on, with a Stop button.
+
+- **Local Whisper only.** The microphone is on between phrases too, so nothing it
+  hears may leave the device. With another engine the panel says so. It is
+  therefore not available in the native Android or Linux apps.
+- **Hearing speech** is done by Silero VAD (MIT), which scores every 32 ms of audio
+  in its own worker. The first use downloads it from huggingface.co (2,243,022 bytes,
+  `onnx-community/silero-vad` at revision `e71cae966052b992a7eca6b17738916ce0eca4ec`).
+  Audio is held in memory only, and only speech reaches Whisper.
+- **The pause that ends a phrase** is 0.6, 1.2 (default) or 2.5 seconds, chosen in the
+  add-on's settings. Less than a quarter of a second of speech is dropped as a cough or
+  a click. A phrase over 20 seconds ends at the next small gap, and at 28 seconds in any case.
+- Phrases said while an earlier one is being recognised wait their turn and are
+  written in order. Names from the script, left-out filler sounds and English voice commands
+  work as in push-to-talk. With commands on, “stop listening” or “stop dictation” turns it off.
+- **Stop** turns the microphone off at once and still writes what was said before it.
+  Hiding the app does the same, as do 5 minutes without speech. Opening another script,
+  replacing this one or turning the add-on off drops what is not written yet. Saving an
+  untitled script for the first time changes nothing.
+- **Paused in another window or a dialog.** What is said there, such as a phone call or a
+  note for a dialog, is not heard. The phrase under way is finished, and listening goes on
+  when the writer is back in the script. The microphone itself stays open meanwhile, and
+  its audio is thrown away.
+- A phrase the engine fails on is reported and skipped. A second failure in a row ends the session.
+- Speech that starts while Table Read is playing, or in Run Lines, is ignored.
+- The panel and push-to-talk cannot record while hands-free is on.
+
+The code is `handsFree.ts`, `services/listen.ts`, `services/speechWorker.ts` and
+`utils/phrases.ts` in `frontend/src/addons/dictation/`.
+
 ## Recognition choices
 
 - **Local Whisper** (default wherever supported): records up to 30 seconds, releases
@@ -129,8 +165,13 @@ A Chromium UI check with controlled recognition events covers activation privacy
 no model fetch before starting, remembered settings, command insertion, modal
 focus/Escape, script-switch cancellation, disabling/forgetting and a 375px-wide viewport. This is not an acoustic accuracy test.
 
+Hands-free was run in Chromium against a production build, under the desktop app's
+content security policy, with a recording as the microphone: synthesised speech with
+typing and rain between the phrases.
+
 Before release, test on real supported devices:
 
+- Hands-free: a real microphone in Safari, Firefox and the macOS, Windows and iOS apps.
 - Web and desktop: microphone allow/deny, actual Whisper model download/cache and
   inference, offline reuse, language choice and cancelling during download.
 - macOS: signed app and Mac App Store sandbox microphone permissions.

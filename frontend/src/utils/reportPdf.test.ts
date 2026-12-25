@@ -205,3 +205,19 @@ describe('a report with a long summary as PDF', () => {
     expect(text(pages[1])).toContain('Warning 100 ');
   });
 });
+
+describe('notes under a report', () => {
+  it('are printed whole after the last row, on a new page when they do not fit', async () => {
+    const limits = 'The writers and the order of the drafts were typed in and have not been checked. '.repeat(4).trim();
+    for (const count of [2, 32]) {
+      const pages = await read({
+        title: 'Credit', columns: ['Line'], rows: Array.from({ length: count }, (_, i) => [`row ${i + 1}`]),
+        notes: ['Drafts compared:', limits],
+      });
+      const text = pages.flat().map((i) => i.str).join(' ');
+      expect(text).toContain(limits);
+      expect(text.indexOf('Drafts compared:')).toBeGreaterThan(text.indexOf(`row ${count}`));
+      expect(Math.min(...pages.flat().filter((i) => !i.str.includes(' / ')).map((i) => i.y))).toBeGreaterThan(36);
+    }
+  });
+});

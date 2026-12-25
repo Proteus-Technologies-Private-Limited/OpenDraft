@@ -27,6 +27,7 @@ A complete list of features in OpenDraft.
 - **Focus Mode** -- Full screen with panels and menus out of the way, typewriter scrolling, and optional dimming of all but the current element or scene
 - **Writing Goals & Sprints** -- Daily and session goals in words or pages with a status bar progress ring, a draft target with a deadline that works out what to write each day, timed sprints of any length or until a set time, with breaks in between, a sound when time is up and an optional no-backspace mode, and a words-written-per-day calendar in Script Statistics with words and pages over any period, kept on your device only
 - **Authorship Record** -- Script Statistics → Words Written → Authorship record saves a dated PDF of a saved script's writing sessions, words per day, check-ins with their version ids, Who Wrote What and a SHA-256 fingerprint of its text, made on the device with no network and no AI; it states that it is the writer's own record, not proof of authorship
+- **Writer Contributions** -- A report of how much of the script comes from each writer's draft (check-ins, drafts of the script or other scripts in the project), by writer, scene or character, following edited, moved, split and joined lines word by word; every view and export lists the drafts compared and what the count cannot tell; a count, not a decision on credit
 - **Storyboard** -- Picture frames with captions for each scene and each shot, kept with the scene through reordering, collaboration, backups and archives, never printed with the script, and exportable as a landscape PDF
 - **Smart Quotes and Dashes** -- Optional curly quotes and apostrophes, and two hyphens to an em dash, as you type (Settings → Editing)
 - **Remove Elements** -- Take every element of chosen types out of the script in one undoable step (all parentheticals, notes, transitions, images…), or make a copy without them, such as a dialogue-only script for a table read
@@ -60,6 +61,7 @@ A complete list of features in OpenDraft.
 - **Scene Details** -- A panel that follows the cursor and shows the scene it is in: synopsis, location and the look it shows, a setting note, every character with the costumes they wear in order (including changes during the scene) and people there without speaking, production tags in the scene, and its shots with the references each needs. Add-ons can add buttons per scene or per shot (`sceneActions`), e.g. to make a clip from those references
 - **Sidekick** -- Track rewrites, collect ideas, and keep cut passages with the screenplay. File a selection into a task type, jump to its source, or put the text back. Built into every release as an add-on; turn it on in Settings → Add-ons. See the [Sidekick manual](../user-manual/sidekick.html).
 - **Content and Sensitivity Notes** -- Mark a passage in Script Notes with content warnings, or as a portrayal for a sensitivity reader to check; a report lists them by scene or chapter, and Book Details offers the warnings for the whole book
+- **Notes Rounds** -- Paste a notes letter and get a checklist, each note on its scene; see notes from different people on one scene side by side, answer each one, and save a memo of what changed as PDF or Word
 - **Script Notes** -- Inline annotations for review and feedback, with threaded replies, resolve and reopen, assigning to a collaborator, and @mentions
 
 ## Version Control
@@ -113,6 +115,7 @@ A complete list of features in OpenDraft.
 - **Shorten Script** -- Find the lines a script can lose without changing its margins: extra spaces between words, closed up in one undoable step, and paragraphs that end in a word or two, to trim yourself, with the page count before and after
 - **Search & Replace** -- Find and replace across your screenplay, or only in one kind of element (dialogue, action, scene headings…) and only in one character's lines
 - **Spell Check** -- Built-in spell checker with custom dictionary support
+- **House Style** -- Tools → House Style checks a script against a chosen style: start from the general rules of The Chicago Manual of Style (18th edition) or an empty list, set each rule, add preferred words, and find words spelled two ways. Fix findings one at a time or together, and share the style as a file
 - **Thesaurus** -- Offline English thesaurus: synonyms on a right-click, and Tools → Thesaurus for every meaning with its synonyms, related words and opposites
 - **Production Tags** -- Tag elements for production planning
 - **Suggested Tags** -- The Tags panel lists props, vehicles, costumes, animals, stunts, effects and sounds it finds in an English script, plus untagged mentions of existing tags in any language, to accept or turn down one by one or by category; runs on the device
@@ -121,9 +124,12 @@ A complete list of features in OpenDraft.
 
 - **Script Health** -- Tools → Analytics provides local checks for duplicate production references, empty scene headings, incomplete dialogue blocks, unresolved script notes, setups without a payoff or payoffs without (or before) their setup, and character names that sound alike, are spelled almost the same or start alike. Jump to findings in Script Health, or export CSV and PDF from Reports. No account, API key or network connection required; story-quality grading is outside the report’s scope.
 - **Stripboard & Call Sheets** -- The Shooting Schedule shows scenes as coloured strips (interior/exterior, day/night) you drag between days, with banners and day breaks; each day prints a call sheet with crew call, scenes, numbered cast, location addresses and notes
+- **Multi-Unit & Multi-Episode Scheduling** -- Give shoot days to a second unit, show and export one unit alone, and put scenes from the project's other episodes on the same schedule; Day Out of Days counts by date across units
+- **Department Breakdown** -- What each department (props, costume, stunts and so on) brings to each scene, in shooting order, for a script or a whole series, exported per department as CSV or PDF
 - **Cast & Crew** -- A contact list kept in the script: the actor and phone for each character, and the crew with their jobs; call sheets list both
 - **Availability & Schedule Conflicts** -- Give cast and crew the dates they can or cannot work; the Shooting Schedule warns when a shoot day falls on a date someone cannot work, or a person works two days with the same date, and a report lists every conflict
 - **Budget Top Sheet** -- Cost the production by account (above the line, production, post-production, other) with fringes and contingency; lines come from the script's cast, locations and tagged items, and their days from the Shooting Schedule; named fringes and taxes per line with cutoffs, a weekly cash flow, and a comparison with a checkpoint, another script or a file; can be left out of exported files or removed; exports as CSV or PDF (Tools → Analytics → Budget Top Sheet…)
+- **Episode Budgets** -- Each episode of a series keeps its own budget, started from another episode's if you like; Series Reports adds them up by account and by episode, with a day shot for several episodes shared by page count between those that have a budget
 - **Reports** -- Scene, character, location, cast, shooting schedule, Day Out of Days, breakdown, story days (with costume continuity), shot list, word usage, repeated phrases and notes reports, exported as CSV or PDF
 - **Story Days** -- Mark which day of the story each scene happens on (DAY 1, NIGHT 1…) in Scene Details, with one-click same day and next day
 - **Character Ages** -- Give characters a date of birth and scenes a date (or a year in the heading), and see how old everyone is in each scene, on the breakdown sheets and in a Character Ages report for casting
@@ -183,6 +189,7 @@ Whisper where microphone capture is supported, browser speech recognition, or
 device speech services on iOS/Android. Native Android offers only its device
 engine; native Linux WebKit capture is unsupported. Review the transcript before inserting,
 or choose a push-to-talk shortcut to hold while speaking straight into the script.
+Hands-free dictation listens on the device and writes each phrase when you pause.
 Names of characters and places in the script are recognised and spelled the script's way.
 Sounds such as "um" and "uh" can be left out.
 Opt-in English commands start scenes and named character cues. Local audio stays

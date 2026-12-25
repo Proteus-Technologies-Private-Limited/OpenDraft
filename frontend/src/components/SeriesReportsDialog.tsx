@@ -58,7 +58,8 @@ const SeriesReportsDialog: React.FC<Props> = ({ project, projectName, scripts: o
     key: r.id,
     label: r.label,
     description: r.description,
-    build: () => r.build(episodes ?? [], bible?.entries),
+    build: (part) => r.build(episodes ?? [], bible?.entries, part),
+    parts: r.parts ? () => r.parts!(episodes ?? []) : undefined,
   })), [episodes, bible]);
 
   return (

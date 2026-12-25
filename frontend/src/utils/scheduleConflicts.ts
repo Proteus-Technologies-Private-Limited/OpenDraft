@@ -7,15 +7,16 @@
  * People are matched by name, so an actor playing two characters is one
  * person: dates given beside either character count for both. A character with
  * no actor yet is a person of their own, and so is each part whose actor is
- * written as TBC or the like. The crew are taken to work every shoot day, but
- * only dates they are not available are checked: a day player's "only
- * available" dates are the days they are booked.
+ * written as TBC or the like. The crew are taken to work every shoot day of
+ * their unit, but only dates they are not available are checked: a day
+ * player's "only available" dates are the days they are booked.
  */
 import type { ReportTable } from '../plugins/registry';
 import { t } from '../i18n';
 import { characterKey } from './nodeText';
-import type { AvailabilityPeriod, ProductionContact } from './productionContacts';
-import type { ScheduledDay } from './shootingSchedule';
+import { crewFor, type AvailabilityPeriod, type ProductionContact } from './productionContacts';
+import { shootDayTitle } from './scriptReports';
+import { sceneLabel, scheduleUnits, type ScheduledDay } from './shootingSchedule';
 
 interface Person {
   name: string;
@@ -28,7 +29,7 @@ export interface ScheduleConflict {
   person: string;
   /** The characters played that day, or the crew member's jobs. */
   roles: string[];
-  /** The numbers of the scenes they are in that day; none for crew. */
+  /** The numbers of the scenes they are in that day, another episode's with its title; none for crew. */
   scenes: string[];
   /** Why they are not available, when a reason was given. */
   note: string;
@@ -69,7 +70,7 @@ export function awayOn(periods: readonly AvailabilityPeriod[], date: string): { 
 /** A name written while the part is still open: TBC, TBD, TBA, ?, a dash. */
 const PLACEHOLDER = /^(?:tb[acd]\.?|n\/?a|to be (?:cast|confirmed|decided|announced)|[?\-–—.]+)$/i;
 
-/** The people behind the contacts: who plays each character, and each crew member's jobs. */
+/** The people behind the contacts: who plays each character, and who each crew contact is. */
 function collectPeople(contacts: readonly ProductionContact[]) {
   const named = new Map<string, Person>();
   const personFor = (c: ProductionContact): Person => {
@@ -83,11 +84,10 @@ function collectPeople(contacts: readonly ProductionContact[]) {
     return person;
   };
   const cast = new Map<string, Person>();
-  const crew = new Map<Person, string[]>();
+  const crew = new Map<ProductionContact, Person>();
   for (const c of contacts) {
     if (c.department === 'crew') {
-      const person = personFor(c);
-      crew.set(person, [...(crew.get(person) ?? []), c.role.trim()].filter(Boolean));
+      crew.set(c, personFor(c));
       continue;
     }
     // The first contact listed for a character plays them, as on a call sheet (castFor).
@@ -100,6 +100,7 @@ function collectPeople(contacts: readonly ProductionContact[]) {
 /** Each day's conflicts, in the order of `days`. */
 export function scheduleConflicts(days: readonly ScheduledDay[], contacts: readonly ProductionContact[]): DayConflicts[] {
   const { cast, crew } = collectPeople(contacts);
+  const units = scheduleUnits(days.map((d) => d.day));
   const uncast = new Map<string, Person>();
   const playing = (character: string): Person => {
     const key = characterKey(character);
@@ -115,7 +116,7 @@ export function scheduleConflicts(days: readonly ScheduledDay[], contacts: reado
         const person = playing(character);
         const work = people.get(person) ?? { roles: new Set<string>(), scenes: [] };
         work.roles.add(character);
-        if (!work.scenes.includes(scene.number)) work.scenes.push(scene.number);
+        if (!work.scenes.includes(sceneLabel(scene))) work.scenes.push(sceneLabel(scene));
         people.set(person, work);
       }
     }
@@ -125,7 +126,12 @@ export function scheduleConflicts(days: readonly ScheduledDay[], contacts: reado
   return days.map(({ day, scenes }, index) => {
     const called = [...working[index]].map(([person, work]) => ({ person, roles: [...work.roles], scenes: work.scenes, crew: false }));
     if (scenes.length > 0) {
-      for (const [person, roles] of crew) {
+      const jobs = new Map<Person, string[]>();
+      for (const c of crewFor(contacts, day.unit, units)) {
+        const person = crew.get(c)!;
+        jobs.set(person, [...(jobs.get(person) ?? []), c.role.trim()].filter(Boolean));
+      }
+      for (const [person, roles] of jobs) {
         if (!working[index].has(person)) called.push({ person, roles, scenes: [], crew: true });
       }
     }
@@ -166,15 +172,14 @@ export function conflictPerson({ person, roles }: Pick<ScheduleConflict, 'person
 /** Tools → Analytics → Reports → Schedule Conflicts. */
 export function scheduleConflictsReport(days: readonly ScheduledDay[], contacts: readonly ProductionContact[]): ReportTable {
   const found = scheduleConflicts(days, contacts);
-  const dayName = (d: ScheduledDay) => d.day.label || t('messages:reports.schedule.dayN', { number: d.number });
   const rows = days.flatMap((d, i) => {
-    const start = [dayName(d), d.day.date];
+    const start = [shootDayTitle(d), d.day.date];
     if (found[i].unchecked) return [[...start, t('messages:reports.conflicts.undated'), '', '', '', '']];
     return found[i].conflicts.map((c) => [
       ...start,
       c.kind === 'unavailable' ? t('messages:reports.conflicts.unavailable') : t('messages:reports.conflicts.doubleBooked'),
       c.person, c.roles.join(', '), c.scenes.join(', '),
-      c.kind === 'unavailable' ? c.note : c.otherDays.map((o) => dayName(days[o])).join(', '),
+      c.kind === 'unavailable' ? c.note : c.otherDays.map((o) => shootDayTitle(days[o])).join(', '),
     ]);
   });
   return {

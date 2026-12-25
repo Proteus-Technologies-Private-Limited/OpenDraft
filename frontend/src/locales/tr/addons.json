@@ -106,6 +106,34 @@
       "nothingHeard": "Konuşma duyulmadı.",
       "notInserted": "Bu cümle eklenemedi: “{{text}}”",
       "notReady": "Mikrofon hazır değildi. Sorulursa izin verin, sonra kısayolu yeniden basılı tutun."
+    },
+    "field": {
+      "speak": "Konuş"
+    },
+    "handsFree": {
+      "title": "Eller serbest dikte",
+      "help": "Siz durdurana kadar dinler ve durakladığınızda her cümleyi inceleme adımı olmadan senaryo imlecine yazar. Sesiniz bu cihazda kalır. İlk kullanım ayrıca huggingface.co sitesinden 2 MiB boyutunda bir konuşma algılayıcı indirir.",
+      "start": "Eller serbest dikteyi başlat",
+      "stop": "Eller serbest dikteyi durdur",
+      "needsLocal": "Eller serbest dikte mikrofonu açık tutar, bu yüzden yalnızca Yerel Whisper ile çalışır. Ayarlar → Eklentiler → Dikte bölümünden seçin.",
+      "stopCommand": "Kapatmak için “stop listening” deyin.",
+      "waiting": "Konuşmanız bekleniyor",
+      "hearing": "Sizi duyuyor…",
+      "writing": "Söyledikleriniz yazılıyor…",
+      "tableRead": "Masa okumasının bitmesi bekleniyor",
+      "on": "Eller serbest dikte açık.",
+      "busy": "Eller serbest dikte açık. Önce onu durdurun.",
+      "idle": "Eller serbest dikte, {{minutes}} dakika konuşma olmayınca durdu.",
+      "microphoneLost": "Mikrofon bağlantısı kesildiği için eller serbest dikte durdu.",
+      "paused": "Duraklatıldı. Devam etmek için senaryoya dönün.",
+      "scriptReplaced": "Senaryo değiştirildiği için eller serbest dikte durdu.",
+      "pause": "Eller serbest: cümleyi bitiren duraklama",
+      "pauseHint": "Siz düşünürken cümleleriniz kesiliyorsa daha uzun bir duraklama seçin.",
+      "pauses": {
+        "short": "Kısa ({{seconds}} saniye)",
+        "normal": "Normal ({{seconds}} saniye)",
+        "long": "Uzun ({{seconds}} saniye)"
+      }
     }
   },
   "assistant": {

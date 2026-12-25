@@ -107,6 +107,7 @@ function metadataUnchanged(a: StoreState, b: StoreState): boolean {
     a.sceneFieldSetup === b.sceneFieldSetup &&
     a.savedSceneFilters === b.savedSceneFilters &&
     a.dismissedTagSuggestions === b.dismissedTagSuggestions &&
+    a.houseStyle === b.houseStyle &&
     a.draftTree === b.draftTree &&
     a.beatArrangeMode === b.beatArrangeMode &&
     a.spellCheckEnabled === b.spellCheckEnabled &&

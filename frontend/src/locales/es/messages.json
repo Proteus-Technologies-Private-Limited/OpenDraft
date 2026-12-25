@@ -303,7 +303,8 @@
         "pages": "Páginas",
         "cast": "Reparto"
       },
-      "banner": "Rótulo"
+      "banner": "Rótulo",
+      "mainUnit": "Unidad principal"
     },
     "dayOutOfDays": {
       "label": "Días de trabajo del reparto (Day Out of Days)",
@@ -530,6 +531,43 @@
       "columns": {
         "scene": "Escena",
         "follows": "Sigue a"
+      }
+    },
+    "contributions": {
+      "label": "Contribución de cada guionista",
+      "description": "Qué parte del guion procede del borrador de cada guionista, por guionista, escena o personaje",
+      "summary": "Palabras contadas: {{words}}, sin los nombres de personajes. Es un recuento de palabras, no una decisión sobre los créditos.",
+      "compared": "Borradores comparados, del más antiguo al más reciente:",
+      "limits": "Los guionistas y el orden de los borradores se escribieron a mano y no se han comprobado. El texto pegado o importado cuenta para el primer borrador que lo contiene, sin importar quién lo escribió. El trabajo de un borrador que no está en la lista cuenta para el guionista del siguiente borrador que sí está. Este informe no es una prueba de autoría.",
+      "writerOf": "Guionista de {{draft}}",
+      "beforeFirst": "Antes de la primera escena",
+      "columns": {
+        "startedBy": "Escrito primero por",
+        "writer": "Guionista",
+        "share": "Parte",
+        "dialogue": "Palabras de diálogo",
+        "dialogueShare": "Parte del diálogo",
+        "other": "Otras palabras",
+        "scenes": "Escenas iniciadas",
+        "characters": "Personajes presentados"
+      }
+    },
+    "departments": {
+      "label": "Desglose por departamento",
+      "description": "Lo que cada departamento lleva a cada escena, en orden de rodaje. Elige un departamento para exportar solo su lista.",
+      "columns": {
+        "department": "Departamento",
+        "shootDay": "Día de rodaje"
+      },
+      "names": {
+        "art": "Arte y ambientación",
+        "costume": "Vestuario",
+        "makeup": "Peluquería y maquillaje",
+        "stunts": "Acrobacias e intimidad",
+        "camera": "Cámara y maquinaria",
+        "sound": "Sonido y música",
+        "transport": "Transporte",
+        "production": "Producción"
       }
     }
   },

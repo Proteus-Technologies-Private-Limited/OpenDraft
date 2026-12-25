@@ -10,7 +10,7 @@ import { compareWithFile, type FileComparison } from '../utils/compareWithFile';
 import NotOnApple from './NotOnApple';
 import { isTauri as isNativeApp, getOS as nativeOS } from '../services/platform';
 import { ExternalSaveCancelled, externalScreenplay } from '../services/externalSave';
-import React, { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo, useId } from 'react';
+import React, { lazy, Suspense, useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo, useId } from 'react';
 import { ModalOverlay } from './ModalOverlay';
 import { useMenuKeyboard } from '../hooks/useMenuKeyboard';
 import { menuKeyShortcuts } from '../utils/menuKeyboard';
@@ -145,6 +145,8 @@ import DocumentOpenElsewhereDialog from './DocumentOpenElsewhereDialog';
  * (utils/osfExporter); before that, opening one would have promised a Save it
  * could not honour.
  */
+const HouseStyleDialog = lazy(() => import('./HouseStyleDialog'));
+
 const IN_PLACE_EDITABLE_EXTENSIONS = ['odraft', 'fdx', 'fountain', 'fadein', 'osf', 'txt'];
 
 /** Of those, the ones that are containers rather than text. */
@@ -211,10 +213,11 @@ import {
   FaBookmark,
   FaKeyboard,
   FaBullseye,
-  FaUserTag,
+  FaInbox, FaUserTag,
   FaImages,
   FaFilter,
   FaCompressAlt,
+  FaCheckDouble,
   FaComments,
   FaSpellCheck,
   FaListOl,
@@ -320,6 +323,7 @@ import VisualBoardsDialog from './VisualBoardsDialog';
 import ReaderCopiesDialog from './ReaderCopiesDialog';
 import ReportsDialog from './ReportsDialog';
 import StoryExportDialog, { type StoryExportKind } from './StoryExportDialog';
+import IdeaInboxDialog from './IdeaInboxDialog';
 import NameIdeasDialog from './NameIdeasDialog';
 import CharacterArcsDialog from './CharacterArcsDialog';
 import StoryBibleDialog from './StoryBibleDialog';
@@ -1559,6 +1563,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [readerCopiesOpen, setReaderCopiesOpen] = useState(false);
   const [draftsOpen, setDraftsOpen] = useState(false);
   const [storyExport, setStoryExport] = useState<StoryExportKind | null>(null);
+  const [ideaInboxOpen, setIdeaInboxOpen] = useState(false);
   const [nameIdeasOpen, setNameIdeasOpen] = useState(false);
   const [arcsOpen, setArcsOpen] = useState(false);
   const [bibleOpen, setBibleOpen] = useState(false);
@@ -1573,6 +1578,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [removeElementsOpen, setRemoveElementsOpen] = useState(false);
   const [teleprompterOpen, setTeleprompterOpen] = useState(false);
   const [shortenOpen, setShortenOpen] = useState(false);
+  const [houseStyleOpen, setHouseStyleOpen] = useState(false);
   const [submission, setSubmission] = useState<{ doc: JSONContent; pages: number; pageEnds: number[] } | null>(null);
   const [pitch, setPitch] = useState<{ doc: JSONContent; pages: number } | null>(null);
   const [coverage, setCoverage] = useState<{ doc: JSONContent; pages: number; canKeep: boolean } | null>(null);
@@ -2354,6 +2360,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     store.setShootingSchedule([]);
     store.setBudget(null);
     store.setProductionContacts([]);
+    store.setHouseStyle(null);
     store.setSceneFieldSetup(null);
     store.setDismissedTagSuggestions([]);
     store.setDraftTree(null);
@@ -3665,6 +3672,11 @@ const MenuBar: React.FC<MenuBarProps> = ({
           label: t('menu:file.notesFromPdf'),
           action: () => setPdfNotesOpen(true),
           disabled: !editor?.isEditable,
+        }, {
+          icon: <FaStickyNote />,
+          label: t('menu:file.notesFromLetter'),
+          action: () => useEditorStore.getState().setNotesRoundsView('letter'),
+          disabled: !editor?.isEditable,
         }] : []),
         ...(!inEditor && importItems && importItems.length > 0 ? [{ separator: true, label: '' }, ...importItems] : []),
       ],
@@ -4562,6 +4574,11 @@ const MenuBar: React.FC<MenuBarProps> = ({
           icon: <FaBullseye />, label: t('menu:tools.writingGoalsSprints'),
           action: () => useWritingGoalsStore.getState().setDialogOpen(true),
         },
+        {
+          icon: <FaInbox />, label: t('menu:tools.ideaInbox'), title: t('menu:tools.ideaInboxTip'), action: () => setIdeaInboxOpen(true),
+          // The inbox belongs to the project, and to its owner.
+          disabled: !editor || !currentProject || !!currentProject.shared || isCollabGuest,
+        },
         { icon: <FaUserTag />, label: t('menu:tools.nameIdeas'), action: () => setNameIdeasOpen(true), disabled: !editor },
         { icon: <FaChartLine />, label: t('menu:tools.characterArcs'), title: t('menu:tools.characterArcsTip'), action: () => setArcsOpen(true), disabled: !editor },
         { icon: <FaBook />, label: t('menu:tools.storyBible'), title: t('menu:tools.storyBibleTip'), action: () => setBibleOpen(true), disabled: !editor },
@@ -4569,6 +4586,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
         { icon: <FaFilter />, label: t('menu:tools.removeElements'), title: t('menu:tools.removeElementsTip'), action: () => setRemoveElementsOpen(true), disabled: !editor },
         { icon: <FaBookOpen />, label: t('menu:tools.thesaurus'), action: () => useThesaurusStore.getState().setOpen(true), disabled: !editor },
         { icon: <FaCompressAlt />, label: t('menu:tools.shortenScript'), title: t('menu:tools.shortenScriptTip'), action: () => setShortenOpen(true), disabled: !editor },
+        { icon: <FaCheckDouble />, label: t('menu:tools.houseStyle'), title: t('menu:tools.houseStyleTip'), action: () => setHouseStyleOpen(true), disabled: !editor },
         {
           icon: <FaStream />, label: t('menu:tools.analytics'),
           children: [
@@ -5627,8 +5645,11 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 <li><strong>Scheduling File for Movie Magic and Gorilla</strong> &mdash; <em>File &rarr; Export &rarr; Story and Production &rarr; Scheduling File (.sex)&hellip;</em> saves the breakdown of every scene as a Scheduling Export file: its number, page, heading and length in eighths, its cast, and everything tagged in it by category. The file follows the format Movie Magic Scheduling and Gorilla Scheduling read as breakdown sheets, so the tags need not be entered again; it has not yet been tried in either program.</li>
                 <li><strong>Budget Top Sheet</strong> &mdash; <em>Tools &rarr; Analytics &rarr; Budget Top Sheet&hellip;</em> costs the production account by account, with fringes, contingency and a running total. Add the script&rsquo;s cast, locations and tagged items in one click and fill in the rates; their days come from the Shooting Schedule and change with it. Export the top sheet on one page, or every line, as CSV or PDF.</li>
                 <li><strong>Budget cash flow, comparison and fringes</strong> &mdash; the budget now shows what it spends each week, from the dates in the Shooting Schedule, and can be compared account by account with a checkpoint, another script in the project or a file. Payroll taxes, benefits and sales taxes can be named, given a cutoff and ticked line by line. The budget can be left out of the OpenDraft files and project ZIPs you export, or removed from the script.</li>
+                <li><strong>Episode Budgets and a Series Total</strong> &mdash; Give each episode of a series its own budget, starting from another episode&rsquo;s if you like. Inside the project, <em>Project &rarr; Series Reports&hellip;</em> adds them up, account by account and episode by episode. A day shot for several episodes is shared between them, so the series pays for it once.</li>
                 <li><strong>Audiobook Narration Script</strong> &mdash; <em>File &rarr; Export &rarr; Book &rarr; Audiobook Narration Script&hellip;</em> sets a manuscript out for whoever records it, as Word or PDF: opening and closing credits, one numbered recording for each chapter with its estimated length, and a pronunciation guide and character notes in front. Say whether a person, an AI voice or an authorized copy of a real voice reads it, and ONIX and JSON-LD label the audiobook that way for shops. <em>Book Details</em> also has an audiobook ISBN.</li>
                 <li><strong>Content and Sensitivity Notes</strong> &mdash; Mark a passage in Script Notes with the content warnings it needs, or as a portrayal for a sensitivity reader to check. The new report in <em>Tools &rarr; Analytics &rarr; Reports</em> lists them scene by scene or chapter by chapter, and <em>Book Details</em> offers the warnings for the whole book.</li>
+                <li><strong>Idea Inbox</strong> &mdash; Write an idea down before you know where it goes. Each project has an <em>Ideas</em> tab, and <em>Tools &rarr; Idea Inbox&hellip;</em> opens it over the script. File an idea under a script or a scene later, and Scene Details shows it when you get to that scene. With the Dictation add-on on, press <em>Speak</em> and say it instead.</li>
+                <li><strong>Notes Rounds</strong> &mdash; <em>File &rarr; Import &rarr; Notes from a Letter&hellip;</em> turns a notes letter into a checklist, with each note on the scene it is about. <em>Notes Rounds&hellip;</em> in the Notes panel shows what different people said about the same scene side by side. Mark each note done, partly done or not taken, say what changed, and save the answers as a PDF or Word memo.</li>
                 <li><strong>Choose Which Formatting to Remove</strong> &mdash; <em>Format &rarr; Remove Formatting&hellip;</em> takes off all formatting, or only the styles you tick: highlight, text colour, font, font size, bold, italic, underline, strikethrough, subscript or superscript. Select the text first, or leave the cursor in a line to clean up the whole line. It is also in the right-click menu under <em>Style</em>.</li>
                 <li><strong>One Click to Highlight, One to Remove It</strong> &mdash; The toolbar&rsquo;s <em>Highlight</em> button now works like Bold: click it to highlight the selected text, and again to take the highlight off. With nothing selected, it removes the highlight the cursor is in. The arrow beside it opens the colours, and the last one you chose is remembered. It is also in <em>Format &rarr; Style</em>, with <kbd>&#8984;&#8679;H</kbd> (<kbd>Ctrl+Shift+H</kbd> on Windows and Linux).</li>
                 <li><strong>Content Credentials</strong> &mdash; Tick <em>Add Content Credentials (C2PA)</em> in <em>File &rarr; Export &rarr; PDF</em>, or when you publish a book as an EPUB, to sign the file. A C2PA checker then shows changes made without signing the file again, and what you chose to say about AI in the text. Anyone can sign a changed copy with a certificate of their own, so give your readers yours (<em>Save Certificate&hellip;</em>) if they need to know a file came from you. It is all done on your device.</li>
@@ -5637,6 +5658,9 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 <li><strong>Answer KDP&rsquo;s AI Questions</strong> &mdash; Amazon KDP asks about AI at every upload. <em>File &rarr; Export &rarr; Book &rarr; KDP AI Questions&hellip;</em>, in a Manuscript, shows what was logged for the script, including any words the AI Assistant inserted, and keeps your answers for the next edition.</li>
                 <li><strong>Hooks and Paywall for Vertical Series</strong> &mdash; Mark the lines that hook the viewer and the episode the paywall comes before: right-click in a Vertical Series script, or use <em>Edit &rarr; Episode Markers</em>. A badge in the margin shows each one, and it never prints. The new <em>Episodes</em> report in <em>Tools &rarr; Analytics &rarr; Reports</em> lists every episode with its running time, its hooks and when they land, and whether it is free or paid, and points out episodes with no hook.</li>
                 <li><strong>Suggested Tags</strong> &mdash; <em>View &rarr; Panels &rarr; Tags</em> has a new <em>Suggestions</em> tab. It lists the props, vehicles, costumes, animals, stunts, effects and sounds it finds in an English script, with the scenes they are in, and any untagged mentions of what you have already tagged. Tag them one by one or a category at a time, or turn them down. It runs on your device.</li>
+                <li><strong>Schedules for Bigger Shoots</strong> &mdash; In <em>Tools &rarr; Analytics &rarr; Shooting Schedule&hellip;</em> a shoot day can belong to a second unit, with its own day numbers, call sheets and crew, and one schedule can hold scenes from the project&rsquo;s other episodes.</li>
+                <li><strong>Department Breakdown</strong> &mdash; A new report under <em>Tools &rarr; Analytics &rarr; Reports&hellip;</em> lists what each department brings to each scene, in shooting order. Choose a department to export its own list. Series Reports has it for all the episodes together.</li>
+                <li><strong>Who Wrote How Much</strong> &mdash; Taking over a script, or working out credit? The new <em>Writer Contributions</em> report in <em>Tools &rarr; Analytics &rarr; Reports</em> compares the script with its earlier drafts and shows how much of it comes from each writer: overall, in the dialogue, scene by scene and character by character. It follows lines that were edited, moved, split or joined, and says what it cannot tell.</li>
                 <li><strong>One Story Bible for the Whole Series</strong> &mdash; In <em>Tools &rarr; Story Bible&hellip;</em>, keep an entry in <em>Every script in the project</em> and each episode or book shows the same one. <em>Who knows this</em> records which characters know an entry and the scene they learn it in, and warns you when one speaks of it too soon. Inside a project, <em>Project &rarr; Series Bible&hellip;</em> opens the shared entries, and Reports and Series Reports have a new <em>Who Knows What</em>.</li>
                 <li><strong>Character Ages</strong> &mdash; Give a character a date of birth in their profile and a scene a date in the story, and <em>Scene Details</em>, the Scenes tab and the breakdown sheets show how old they are in it.</li>
                 <li><strong>Names That Are Easy to Mix Up</strong> &mdash; <em>Script Health</em> now points out character names that sound alike, are spelled almost the same or start the same way, such as SARAH and SARA. It is on by default; untick it in Script Health&rsquo;s checks if you do not want it.</li>
@@ -5644,6 +5668,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 <li><strong>Read a Script Without Opening It</strong> &mdash; On a Mac, select a script in Finder and press <kbd>Space</kbd>. On Windows, turn on Explorer&rsquo;s preview pane with <kbd>Alt+P</kbd> and click a script. Either way you see the whole script laid out as a screenplay, title page included. It works for OpenDraft, Final Draft, Fountain, Fade In, Highland, Open Screenplay Format, WriterDuet and Celtx files. The Mac App Store version does not have it yet.</li>
                 <li><strong>Dictate Without the &ldquo;Um&rdquo;s</strong> &mdash; The <em>Dictation</em> add-on can leave out sounds such as &ldquo;um&rdquo; and &ldquo;uh&rdquo;. Turn on <em>Leave out filler sounds</em> in its settings, under <em>System Settings &rarr; Add-ons</em>. Real words always stay, the panel lists what was left out, and <em>Use what was heard</em> puts it back.</li>
                 <li><strong>Location Maps</strong> &mdash; In <em>View &rarr; Panels &rarr; Location Profiles</em>, a location&rsquo;s new <em>Map</em> tab holds a picture of the area, such as a town plan or a map of your story&rsquo;s world, with your other locations pinned on it. Each pin shows how many scenes are set there and lists them, and can lead to a map of its own. <em>Show on a map</em> beside an address opens it on OpenStreetMap.</li>
+                <li><strong>Hands-Free Dictation</strong> &mdash; Click <em>Start hands-free</em> in <em>Tools &rarr; Dictation&hellip;</em> and just talk: each phrase is written at the cursor when you pause, and typing or rain in the background is ignored. It waits while you are in another window or a dialog. Your voice stays on this device. It needs the <em>Local Whisper</em> engine.</li>
               </ul>
               <div className="about-subsection-title">v2.20.0</div>
               <ul className="about-list">
@@ -6364,6 +6389,9 @@ const MenuBar: React.FC<MenuBarProps> = ({
     {storyExport && (
       <StoryExportDialog editor={editor} kind={storyExport} onClose={() => setStoryExport(null)} />
     )}
+    {ideaInboxOpen && editor && currentProject && (
+      <IdeaInboxDialog editor={editor} projectId={currentProject.id} scriptId={currentScriptId} onClose={() => setIdeaInboxOpen(false)} />
+    )}
     {nameIdeasOpen && <NameIdeasDialog editor={editor} onClose={() => setNameIdeasOpen(false)} />}
     {arcsOpen && <CharacterArcsDialog editor={editor} onClose={() => setArcsOpen(false)} />}
     {(bibleOpen || bibleEntryAsked !== null) && (
@@ -6382,6 +6410,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     {teleprompterOpen && <TeleprompterView editor={editor} onClose={() => setTeleprompterOpen(false)} />}
     {removeElementsOpen && <RemoveElementsDialog editor={editor} isCollabGuest={isCollabGuest} onClose={() => setRemoveElementsOpen(false)} />}
     {shortenOpen && <ShortenScriptDialog editor={editor} onClose={() => setShortenOpen(false)} />}
+    {houseStyleOpen && <Suspense fallback={null}><HouseStyleDialog editor={editor} onClose={() => setHouseStyleOpen(false)} /></Suspense>}
     {submission && (
       <SubmissionPackageDialog {...submission} onClose={() => setSubmission(null)} />
     )}

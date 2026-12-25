@@ -168,6 +168,7 @@ import { stripNoteBackgrounds } from '../editor/stripNoteBackgrounds';
 import { sweepStrayNoteHighlights } from '../editor/scriptNoteMarks';
 import FootnoteBlock from './FootnoteBlock';
 import FootnoteDialog from './FootnoteDialog';
+import NotesRoundsDialog from './NotesRoundsDialog';
 import EndnotePages from './EndnotePages';
 
 /** Things on screen that close on Esc, and so keep Esc from leaving Focus Mode. */
@@ -1494,13 +1495,14 @@ const ScreenplayEditor: React.FC = () => {
     titlePageEditorOpen, setTitlePageEditorOpen,
     moresContdsOpen, setMoresContdsOpen,
     footnoteDialogOpen, setFootnoteDialogOpen,
+    notesRoundsView, setNotesRoundsView,
     fontsDialogOpen, setFontsDialogOpen,
     compareVersionOpen, setCompareVersionOpen,
     setTrackChangesEnabled, setTrackChangesLabel,
   } = useEditorFields(
     'openFileOpen', 'setOpenFileOpen', 'saveAsOpen', 'setSaveAsOpen', 'titlePageEditorOpen',
     'setTitlePageEditorOpen', 'moresContdsOpen', 'setMoresContdsOpen', 'footnoteDialogOpen',
-    'setFootnoteDialogOpen', 'fontsDialogOpen', 'setFontsDialogOpen', 'compareVersionOpen',
+    'setFootnoteDialogOpen', 'notesRoundsView', 'setNotesRoundsView', 'fontsDialogOpen', 'setFontsDialogOpen', 'compareVersionOpen',
     'setCompareVersionOpen', 'setTrackChangesEnabled', 'setTrackChangesLabel',
   );
 
@@ -3597,6 +3599,7 @@ const ScreenplayEditor: React.FC = () => {
     store.setBudget(null);
     store.setVisualBoards([]);
     store.setProductionContacts([]);
+    store.setHouseStyle(null);
     store.setSceneFieldSetup(null);
     store.setDismissedTagSuggestions([]);
     store.setDraftTree(null);
@@ -4181,6 +4184,7 @@ const ScreenplayEditor: React.FC = () => {
         state.sceneFieldSetup === prev.sceneFieldSetup &&
         state.savedSceneFilters === prev.savedSceneFilters &&
         state.dismissedTagSuggestions === prev.dismissedTagSuggestions &&
+        state.houseStyle === prev.houseStyle &&
         state.draftTree === prev.draftTree &&
         state.scriptProfile === prev.scriptProfile &&
         state.spellCheckEnabled === prev.spellCheckEnabled &&
@@ -4703,6 +4707,7 @@ const ScreenplayEditor: React.FC = () => {
           store.setBudget(null);
           store.setVisualBoards([]);
           store.setProductionContacts([]);
+          store.setHouseStyle(null);
           store.setSceneFieldSetup(null);
           store.setDismissedTagSuggestions([]);
           store.setDraftTree(readDraftTree(content));
@@ -4749,6 +4754,7 @@ const ScreenplayEditor: React.FC = () => {
             store.setSceneFieldSetup(c._sceneFields ?? null);
             store.setSavedSceneFilters(c._sceneFilters);
             store.setDismissedTagSuggestions(c._dismissedTagSuggestions);
+            store.setHouseStyle(c._houseStyle);
             if (c._beatArrangeMode === 'auto' || c._beatArrangeMode === 'custom') {
               store.setBeatArrangeMode(c._beatArrangeMode);
             }
@@ -5401,6 +5407,7 @@ const ScreenplayEditor: React.FC = () => {
         store.setBudget(null);
         store.setVisualBoards([]);
         store.setProductionContacts([]);
+        store.setHouseStyle(null);
         store.setSceneFieldSetup(null);
         store.setDismissedTagSuggestions([]);
         store.setDraftTree(readDraftTree(content));
@@ -5447,6 +5454,7 @@ const ScreenplayEditor: React.FC = () => {
           store.setBudget(c._budget);
           store.setVisualBoards(parseAttr2(c._visualBoards));
           store.setProductionContacts(parseAttr2(c._productionContacts));
+          store.setHouseStyle(c._houseStyle);
           store.setSceneFieldSetup(c._sceneFields ?? null);
           store.setSavedSceneFilters(c._sceneFilters);
           store.setDismissedTagSuggestions(c._dismissedTagSuggestions);
@@ -6394,7 +6402,7 @@ const ScreenplayEditor: React.FC = () => {
     dockPanels.characters.render = (w) => <CharacterProfiles editor={editor} projectId={currentProject?.id || ''} style={panelWidthStyle(w)} />;
     dockPanels.tags.render = (w) => <TagsPanel editor={editor} style={panelWidthStyle(w)} />;
     dockPanels['location-db'].render = (w) => <LocationDatabase editor={editor} style={panelWidthStyle(w)} />;
-    dockPanels['scene-details'].render = (w) => <SceneDetailsPanel editor={editor} projectId={currentProject?.id || ''} style={panelWidthStyle(w)} />;
+    dockPanels['scene-details'].render = (w) => <SceneDetailsPanel editor={editor} projectId={currentProject?.id || ''} isCollabGuest={isCollabGuest} style={panelWidthStyle(w)} />;
     dockPanels.tuner.render = (w) => <DialogueTuner editor={editor} style={panelWidthStyle(w)} />;
     dockPanels.suggestions.render = (w) => <SuggestionsPanel editor={editor} style={panelWidthStyle(w)} />;
     dockPanels['add-ons'] = {
@@ -7004,7 +7012,7 @@ const ScreenplayEditor: React.FC = () => {
               { id: 'characters', label: tg('menu:view.characters'), open: characterProfilesOpen, content: <CharacterProfiles editor={editor} projectId={currentProject?.id || ''} style={{ width: rightPanelWidth, minWidth: rightPanelWidth }} /> },
               { id: 'tags', label: tg('menu:view.tags'), open: tagsPanelOpen, content: <TagsPanel editor={editor} style={{ width: rightPanelWidth, minWidth: rightPanelWidth }} /> },
               { id: 'locations', label: tg('menu:view.locations'), open: locationDatabaseOpen, content: <LocationDatabase editor={editor} style={{ width: rightPanelWidth, minWidth: rightPanelWidth }} /> },
-              { id: 'scene-details', label: tg('menu:view.sceneDetails'), open: sceneDetailsOpen, content: <SceneDetailsPanel editor={editor} projectId={currentProject?.id || ''} style={{ width: rightPanelWidth, minWidth: rightPanelWidth }} /> },
+              { id: 'scene-details', label: tg('menu:view.sceneDetails'), open: sceneDetailsOpen, content: <SceneDetailsPanel editor={editor} projectId={currentProject?.id || ''} isCollabGuest={isCollabGuest} style={{ width: rightPanelWidth, minWidth: rightPanelWidth }} /> },
               { id: 'tuner', label: tg('menu:view.dialogueTuner'), open: dialogueTunerOpen, content: <DialogueTuner editor={editor} style={{ width: rightPanelWidth, minWidth: rightPanelWidth }} /> },
               { id: 'suggestions', label: tg('menu:view.suggestions'), open: suggestionsPanelOpen, content: <SuggestionsPanel editor={editor} style={{ width: rightPanelWidth, minWidth: rightPanelWidth }} /> },
               { id: 'plugin', label: foldPlugin?.label ?? tg('menu:pluginPanels.tabs'), open: !!foldPlugin, activationKey: foldPlugin?.activation, keepHomeWhenClosed: true,
@@ -7197,6 +7205,9 @@ const ScreenplayEditor: React.FC = () => {
       )}
       {!isHistoryMode && footnoteDialogOpen && (
         <FootnoteDialog onClose={() => setFootnoteDialogOpen(false)} />
+      )}
+      {!isHistoryMode && notesRoundsView && editor && (
+        <NotesRoundsDialog editor={editor} view={notesRoundsView} onView={setNotesRoundsView} />
       )}
       {!isHistoryMode && headerFooterOpen && (
         <HeaderFooterDialog

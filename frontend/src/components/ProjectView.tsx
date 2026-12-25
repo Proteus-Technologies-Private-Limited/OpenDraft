@@ -52,6 +52,7 @@ import { useProjectStore } from '../stores/projectStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import AssetManager from './AssetManager';
 import ProjectPropertiesDialog from './ProjectPropertiesDialog';
+import IdeaInbox from './IdeaInbox';
 import SubmissionTracker from './SubmissionTracker';
 import { followUpDue } from '../utils/submissionTracker';
 import SeriesReportsDialog from './SeriesReportsDialog';
@@ -205,7 +206,7 @@ const ScriptActionsMenu: React.FC<{
   );
 };
 
-type TabKey = 'scripts' | 'assets' | 'versions' | 'submissions';
+type TabKey = 'scripts' | 'assets' | 'versions' | 'ideas' | 'submissions';
 type ScriptSortKey = 'custom' | 'title' | 'created' | 'updated' | 'color' | 'size' | 'pages';
 
 // ── Sortable script row ──────────────────────────────────────────────────
@@ -900,6 +901,7 @@ const ProjectView: React.FC = () => {
     edStore.setShootingSchedule([]);
     edStore.setBudget(null);
     edStore.setProductionContacts([]);
+    edStore.setHouseStyle(null);
     edStore.setSceneFieldSetup(null);
     edStore.setDismissedTagSuggestions([]);
     edStore.setDraftTree(null);
@@ -1394,7 +1396,7 @@ const ProjectView: React.FC = () => {
 
       {/* Tabs */}
       <div className="project-view-tabs">
-        {(['scripts', 'assets', 'versions', ...(sharedProject ? [] : ['submissions'])] as TabKey[]).map((tab) => (
+        {(['scripts', ...(sharedProject ? [] : ['ideas']), 'assets', 'versions', ...(sharedProject ? [] : ['submissions'])] as TabKey[]).map((tab) => (
           <button
             key={tab}
             className={`project-tab ${activeTab === tab ? 'active' : ''}`}
@@ -1630,6 +1632,8 @@ const ProjectView: React.FC = () => {
             canDelete={!sharedInfo}
           />
         )}
+
+        {activeTab === 'ideas' && project && !sharedProject && <IdeaInbox key={project.id} projectId={project.id} />}
 
         {activeTab === 'submissions' && project && !sharedProject && (
           <SubmissionTracker key={`${project.id}:${propertiesSaves}`} project={project} onSaved={setProject} />

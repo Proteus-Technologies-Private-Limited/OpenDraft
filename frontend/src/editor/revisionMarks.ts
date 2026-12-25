@@ -141,11 +141,16 @@ const setRevision = (tr: Transaction, type: MarkType, from: number, to: number, 
 
 /** A ReplaceStep over the whole document: setContent on load, import, a
  *  template switch. Never a revision — but a paste is, even over everything. */
-function isWholeDocReplace(tr: Transaction): boolean {
+export function isWholeDocReplace(tr: Transaction): boolean {
   const ui = tr.getMeta('uiEvent');
   if (ui === 'paste' || ui === 'drop') return false;
   const size = tr.before.content.size;
   return tr.steps.some((s) => s instanceof ReplaceStep && (s as ReplaceStep).from === 0 && (s as ReplaceStep).to === size);
+}
+
+/** Someone else's edit in a co-writing session, or an undo there. Always a replacement of the whole document. */
+export function isRemoteChange(tr: Transaction): boolean {
+  return !!(tr.getMeta(Y_SYNC_META) as { isChangeOrigin?: boolean } | undefined)?.isChangeOrigin;
 }
 
 export function isRevisableTransaction(tr: Transaction): boolean {
@@ -154,8 +159,7 @@ export function isRevisableTransaction(tr: Transaction): boolean {
   if (tr.getMeta(revisionPluginKey)) return false;
   if (tr.getMeta('addToHistory') === false) return false;
   if (isHistoryTransaction(tr)) return false;
-  const ySync = tr.getMeta(Y_SYNC_META) as { isChangeOrigin?: boolean } | undefined;
-  if (ySync?.isChangeOrigin) return false;
+  if (isRemoteChange(tr)) return false;
   if (isWholeDocReplace(tr)) return false;
   return true;
 }

@@ -106,8 +106,13 @@ export interface PluginPanelEntry {
    *   `{ token, copy }`.
    * - `reader-copy-row`: under each copy in the writer's Reader Copies
    *   dialog; passed `{ copy, refresh }` (`refresh` reloads the list).
+   *
+   * `text-field`: a control beside a plain text box outside the script, such
+   * as the Idea Inbox's, for another way to fill it in; passed `{ insertText,
+   * editor }` (`insertText(text)` adds to the box, `editor` is the open script
+   * or null).
    */
-  slot: 'right-sidebar' | 'bottom-panel' | 'toolbar' | 'status-bar' | 'reader-gate' | 'reader-page' | 'reader-copy-row';
+  slot: 'right-sidebar' | 'bottom-panel' | 'toolbar' | 'status-bar' | 'reader-gate' | 'reader-page' | 'reader-copy-row' | 'text-field';
   component: React.ComponentType<any>;
   label: string;
   /** Translation key; `label` is the English default. */
@@ -264,6 +269,8 @@ export interface ReportTable {
    * before the first column in the preview and the PDF. CSV leaves it out.
    */
   rowImages?: Array<string | null>;
+  /** Lines under the table, on screen and in both exports: what it was made from, and what it cannot tell. */
+  notes?: string[];
 }
 
 export interface PluginReport {

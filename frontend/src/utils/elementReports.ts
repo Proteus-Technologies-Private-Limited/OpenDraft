@@ -21,7 +21,7 @@ import { withoutSuggestionsJSON } from '../editor/suggestions';
 import { t } from '../i18n';
 
 /** Wrappers whose children are the elements: dual dialogue, and a two-column AV script's rows and cells (video, then audio). */
-const CONTAINERS = new Set(['dualDialogue', 'dualDialogueColumn', 'avBlock', 'avRow', 'avCell']);
+export const CONTAINERS: ReadonlySet<string> = new Set(['dualDialogue', 'dualDialogueColumn', 'avBlock', 'avRow', 'avCell']);
 
 interface ReportElement {
   scene: string;

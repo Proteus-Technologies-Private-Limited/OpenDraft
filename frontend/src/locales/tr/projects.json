@@ -389,6 +389,7 @@
     "properties": "Özellikler",
     "tab": {
       "scripts": "Senaryolar",
+      "ideas": "Fikirler",
       "assets": "Varlıklar",
       "versions": "Sürümler",
       "submissions": "Gönderimler"
@@ -702,6 +703,19 @@
       "episode": "Bölüm",
       "episodes": "Bölümler",
       "locations": "Mekânlar"
+    },
+    "departments": {
+      "description": "Çekim sırasıyla, her departmanın her bölümün her sahnesine ne getireceği."
+    },
+    "budget": {
+      "label": "Dizi bütçesi",
+      "description": "Bölümler boyunca her hesap, yan ödemeler dahil, dizi toplamıyla birlikte.",
+      "episodesLabel": "Bölüm bütçeleri",
+      "episodesDescription": "Her bölümün kısımlara göre bütçesi, beklenmeyen giderleri ve toplamı, ardından dizi toplamı.",
+      "seriesTotal": "Dizi toplamı",
+      "contingency": "Beklenmeyen giderler",
+      "counted": "Bütçesi olan bölümler: {{budgets}} / {{total}}",
+      "mixed": "Bu bölümlerin bütçeleri farklı para birimlerinde olduğundan birbirine eklenmez"
     }
   },
   "projectRename": {

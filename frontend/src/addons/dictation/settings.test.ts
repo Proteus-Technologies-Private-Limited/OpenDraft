@@ -7,7 +7,7 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 it('defaults to local and remembers device-only preferences until forgotten', () => {
   expect(loadSettings()).toEqual(DEFAULT_SETTINGS);
-  const choices = { engine: 'browser' as const, language: 'pl', commands: true, fillers: true, pushToTalk: 'Mod-Shift-d' };
+  const choices = { engine: 'browser' as const, language: 'pl', commands: true, fillers: true, pushToTalk: 'Mod-Shift-d', pause: 'long' as const };
   saveSettings(choices); expect(loadSettings()).toEqual(choices);
   forgetSettings(); expect(loadSettings()).toEqual(DEFAULT_SETTINGS);
 });
@@ -18,6 +18,6 @@ it('leaves push-to-talk off for settings saved before it existed', () => {
 it('recovers from malformed stored preferences', () => {
   localStorage.setItem('opendraft:addon:dictation', 'null');
   expect(loadSettings()).toEqual(DEFAULT_SETTINGS);
-  localStorage.setItem('opendraft:addon:dictation', '{"engine":"remote","language":42,"commands":"true"}');
+  localStorage.setItem('opendraft:addon:dictation', '{"engine":"remote","language":42,"commands":"true","pause":"constructor"}');
   expect(loadSettings()).toEqual(DEFAULT_SETTINGS);
 });

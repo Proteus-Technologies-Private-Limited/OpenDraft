@@ -28,6 +28,7 @@ import { resolveFootnotes, type NotePlacement } from '../stores/editorStore';
 import { noteEntryLabel } from '../utils/noteNumbering';
 import {
   isNoteResolved,
+  noteOutcome,
   isReaderNote,
   knownPeople,
   noteIsForPerson,
@@ -52,6 +53,7 @@ import { PanelPopoutButton } from './PanelPopout';
 import { useEditorSelector } from '../hooks/useEditorTransactions';
 import { readAnnotationSelection } from '../utils/annotationSelection';
 import { addScriptNoteAtSelection } from '../utils/addScriptNote';
+import { linkableScenes } from '../utils/beatScenes';
 
 /** Open a URL in the default browser. Uses Tauri invoke on desktop, window.open on web. */
 const openInBrowser = (url: string) => {
@@ -268,7 +270,7 @@ export const NoteContentDisplay: React.FC<{
 };
 
 const ScriptNotes: React.FC<ScriptNotesProps> = ({ editor, style }) => {
-  const { t } = useTranslation(['collab', 'common', 'editor', 'menu']);
+  const { t } = useTranslation(['collab', 'common', 'editor', 'menu', 'dialogs']);
   const {
     notes,
     scriptNotesOpen,
@@ -332,6 +334,7 @@ const ScriptNotes: React.FC<ScriptNotesProps> = ({ editor, style }) => {
   const pageLayout = useEditorStore((st) => st.pageLayout);
   const setPageLayout = useEditorStore((st) => st.setPageLayout);
   const setFootnoteDialogOpen = useEditorStore((st) => st.setFootnoteDialogOpen);
+  const setNotesRoundsView = useEditorStore((st) => st.setNotesRoundsView);
   const footnoteSettings = resolveFootnotes(pageLayout);
   /** Where a note goes: its own choice, or the document's if it has none. */
   const notePlacementOf = useCallback(
@@ -719,6 +722,24 @@ const ScriptNotes: React.FC<ScriptNotesProps> = ({ editor, style }) => {
 
   if (!shouldRender) return null;
 
+  /** The round a note came in with, and how it was answered when not simply done. */
+  const roundBadges = (note: NoteThreadUpdate) => {
+    const outcome = noteOutcome(note);
+    return (
+      <>
+        {note.round && <span className="note-item-fn-badge">{note.round}</span>}
+        {(outcome === 'partly' || outcome === 'declined') && (
+          <span className="note-item-fn-badge muted">{t(`dialogs:notesRounds.outcome.${outcome}`)}</span>
+        )}
+      </>
+    );
+  };
+  // General notes from a letter name their scene by its stable id.
+  const headings = new Map(
+    editor && activeTab === 'general' && generalNotes.some((n) => n.sceneUid)
+      ? linkableScenes(editor.state.doc).map((s) => [s.uid, `${s.number}. ${s.heading}`]) : [],
+  );
+
   const panelClass = animationState === 'entered'
     ? 'panel-open' : animationState === 'exiting' ? 'panel-closing' : '';
 
@@ -733,6 +754,9 @@ const ScriptNotes: React.FC<ScriptNotesProps> = ({ editor, style }) => {
           title={t('notes.footnoteSettings')}
         >
           &#9881;
+        </button>
+        <button className="note-link-btn" onClick={() => setNotesRoundsView('checklist')}>
+          {t('dialogs:notesRounds.open')}
         </button>
         <PanelPopoutButton panel="notes" className="script-notes-close" />
         <button className="script-notes-close" onClick={toggleScriptNotes} title={t('common:close')}>
@@ -979,6 +1003,7 @@ const ScriptNotes: React.FC<ScriptNotesProps> = ({ editor, style }) => {
                         </button>
                       );
                     })}
+                    {roundBadges(note)}
                   </div>
                   <span className="note-item-date">
                     {isReaderNote(note) && <ReaderBadge />}
@@ -1188,6 +1213,14 @@ const ScriptNotes: React.FC<ScriptNotesProps> = ({ editor, style }) => {
                       )}
                       {!gnMarker && gn.printInScript && (
                         <span className="note-item-fn-badge muted">{t('notes.notPrinted')}</span>
+                      )}
+                      {(gn.round || gn.sceneUid || gn.outcome) && (
+                        <div className="note-item-context">
+                          {gn.sceneUid && headings.has(gn.sceneUid) && (
+                            <span className="note-item-scene">{headings.get(gn.sceneUid)}</span>
+                          )}
+                          {roundBadges(gn)}
+                        </div>
                       )}
                       <span className="note-item-date">
                         {isReaderNote(gn) && <ReaderBadge />}

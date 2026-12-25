@@ -31,6 +31,7 @@ import { characterKey } from '../utils/nodeText';
 import { goToPosition, useNarrowPanel, writeSceneDetails, jumpToPanel } from '../utils/storyPanels';
 import { characterRoleLabel } from './RelationshipMap';
 import { DraftText, StoryPanelHeader } from './StoryPanelParts';
+import SceneIdeas from './SceneIdeas';
 import SceneStatusFields from './SceneStatusFields';
 import { sceneFieldsInUse } from '../utils/sceneStatus';
 import Select from './Select';
@@ -51,6 +52,7 @@ import {
 interface Props {
   editor: Editor | null;
   projectId: string;
+  isCollabGuest?: boolean;
   style?: React.CSSProperties;
 }
 
@@ -172,7 +174,7 @@ const ShotFrameButton: React.FC<{
   );
 };
 
-const SceneDetailsPanel: React.FC<Props> = ({ editor, projectId, style }) => {
+const SceneDetailsPanel: React.FC<Props> = ({ editor, projectId, isCollabGuest = false, style }) => {
   const { t } = useTranslation(['story', 'common', 'tools']);
   const sceneDetailsOpen = useEditorStore((s) => s.sceneDetailsOpen);
   const toggleSceneDetails = useEditorStore((s) => s.toggleSceneDetails);
@@ -568,6 +570,8 @@ const SceneDetailsPanel: React.FC<Props> = ({ editor, projectId, style }) => {
           onCommit={(v) => writeSynopsis(scene, v)}
         />
       </div>
+
+      {editor && !isCollabGuest && <SceneIdeas editor={editor} projectId={projectId} scenePos={scene.pos} />}
 
       <SceneStatusFields sceneKey={scene.index} details={details} onChange={(change) => writeDetails(scene.pos, change)}
         canEdit={editable && !suggesting} inUse={fieldsInUse} />

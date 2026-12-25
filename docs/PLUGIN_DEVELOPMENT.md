@@ -340,6 +340,7 @@ calls. A host with its own registration module forwards to it.
 | panel `reader-gate` | `components/ReaderPage.tsx` | `{ token, status, detail, retry }`; on a reader copy's page when the server refuses it with 401 or 403 (a `reader_copy:check:open` gate), in place of core's message. `detail` is the server's; `retry(headers?)` loads the copy again, sending `headers` with this and every later request from the page. Requests also carry the site's cookies |
 | panel `reader-page` | `components/ReaderPage.tsx` | `{ token, copy }`; at the top of a reader copy's page |
 | panel `reader-copy-row` | `components/ReaderCopiesDialog.tsx` | `{ copy, refresh }`; under each copy in the writer's Reader Copies dialog. `refresh()` reloads the list |
+| panel `text-field` | `components/IdeaInbox.tsx` | `{ insertText, editor }`; beside a plain text box outside the script. `insertText(text)` adds text to the box; `editor` is the open script, or `null` on the project screens |
 | `routes` | `App.tsx` | an override can replace only `/projects`, `/project/:projectId` or `/settings` |
 | `editorExtensions` | `components/ScreenplayEditor.tsx` | take effect the next time a script is opened |
 | `importers` | `utils/importScreenplay.ts` | set `binary: true` for any archive/binary format |

@@ -1554,5 +1554,31 @@
     "removePaywall": "Ödeme duvarını kaldır",
     "hook": "Kanca",
     "paywall": "Ödeme duvarı: izleyiciler bu bölümden itibaren öder"
+  },
+  "ideas": {
+    "title": "Fikir Kutusu",
+    "newIdea": "Yeni fikir",
+    "placeholder": "Fikriniz nedir?",
+    "add": "Fikir Ekle",
+    "voiceHint": "Fikirlerinizi söyleyerek yazmak için Ayarlar → Eklentiler bölümünden Dikte’yi açın.",
+    "unsorted": "Yerleştirilmemiş",
+    "empty": "Bekleyen fikir yok. Yukarıya bir fikir yazın, yerini bulduğunuzda bir senaryoya veya sahneye yerleştirin.",
+    "fileUnder": "Yerleştir…",
+    "move": "Taşı…",
+    "script": "Senaryo",
+    "scene": "Sahne",
+    "wholeScript": "Senaryonun tamamı",
+    "file": "Yerleştir",
+    "delete": "Fikri sil",
+    "deleted": "Fikir silindi",
+    "sceneGone": "{{scene}} (artık senaryoda yok)",
+    "loadFailed": "Fikirler yüklenemedi: {{message}}",
+    "saveFailed": "Fikir kaydedilemedi: {{message}}",
+    "serverTooOld": "Bu sunucuda henüz Fikir Kutusu yok. Daha yeni bir OpenDraft sürümü gerekiyor.",
+    "scenesFailed": "Senaryonun sahneleri okunamadı. Fikri yine de senaryonun tamamına yerleştirebilirsiniz.",
+    "sceneSection": "Fikirler",
+    "pick": "Buraya bir fikir yerleştir…",
+    "unfile": "Fikir kutusuna geri gönder",
+    "idea": "Fikir"
   }
 }

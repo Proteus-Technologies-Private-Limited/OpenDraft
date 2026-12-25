@@ -20,6 +20,7 @@ import { remapPins, sanitizeLocations } from './locationData';
 import { uuid } from './uuid';
 import { t } from '../i18n';
 import { remapBoardAssets } from './visualBoards';
+import { withScriptIds } from './ideaInbox';
 import { STORYBOARD_ATTR, storyboardFramesIn } from './storyboard';
 
 /** The part of `api` the import writes through. */
@@ -570,6 +571,17 @@ export async function importProjectArchive(
 
     if (importedTitles.length === 0 && failed.length > 0) {
       throw new Error(t('messages:import.zipNoneImported', { count: failed.length }));
+    }
+
+    // ── Ideas ── filed under the scripts' new ids.
+    const properties = isRecord(projectData.properties) ? projectData.properties as Partial<ProjectProperties> : {};
+    if (propertiesRestored && Array.isArray(properties.ideas) && properties.ideas.some((i) => i?.script_id)) {
+      try {
+        await client.updateProject(project.id, { properties: { ...properties, ideas: withScriptIds(properties.ideas, scriptIds) } });
+      } catch (err) {
+        console.warn('[zipImport] could not file the ideas under the new scripts', err);
+        propertiesRestored = false;
+      }
     }
 
     // ── Locations ──

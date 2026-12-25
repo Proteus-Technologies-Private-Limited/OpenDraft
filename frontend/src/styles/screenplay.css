@@ -3927,7 +3927,8 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
 
 /* ============ REPORTS / SIDES / SECURED PDF DIALOGS ============ */
 .reports-dialog { max-width: 1040px; width: 100%; }
-.reports-body { display: flex; gap: 16px; min-height: 0; }
+/* The list and the preview scroll apart, so a report far down the list still shows its top. */
+.reports-body { display: flex; gap: 16px; min-height: 0; overflow: hidden; }
 .reports-list { list-style: none; margin: 0; padding: 0; width: 220px; flex-shrink: 0; display: flex; flex-direction: column; gap: 4px; }
 .reports-list li {
   padding: 8px 10px; border-radius: 6px; cursor: pointer; border: 1px solid transparent;
@@ -3940,8 +3941,17 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
 .reports-list li.selected { border-color: var(--fd-accent); background: var(--fd-menu-hover); }
 .reports-list-label { font-size: 14px; font-weight: 600; color: var(--fd-text); }
 .reports-list-desc { font-size: 12px; color: var(--fd-text-muted); line-height: 1.35; }
+.reports-part { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 13px; }
+.reports-part select {
+  font: inherit; padding: 4px 6px; border-radius: 4px; max-width: 100%;
+  border: 1px solid var(--fd-border); background: var(--fd-input-bg); color: var(--fd-text);
+}
+.reports-list, .reports-preview { min-height: 0; overflow: auto; }
+.reports-list li, .reports-preview > * { flex-shrink: 0; }
 .reports-preview { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .reports-summary { margin: 0 0 8px; font-size: 13px; color: var(--fd-text-muted); }
+.reports-notes { margin-top: 10px; font-size: 12px; color: var(--fd-text-muted); }
+.reports-notes p { margin: 0 0 4px; }
 .reports-table-wrap { overflow: auto; max-height: 55vh; border: 1px solid var(--fd-border); border-radius: 6px; }
 .reports-table { border-collapse: collapse; width: 100%; font-size: 12px; color: var(--fd-text); }
 .reports-table th {
@@ -3955,8 +3965,37 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
 .reports-table .reports-thumb img { width: 64px; aspect-ratio: 16 / 9; object-fit: contain; display: block; }
 .reports-empty { margin: 10px; font-size: 13px; color: var(--fd-text-muted); }
 .reports-error { margin: 0 0 8px; font-size: 13px; color: #dc2626; }
+/* The list is longer than the dialog: the preview stays in view beside the reports far down it. */
+@media (min-width: 701px) {
+  .reports-dialog .reports-preview { position: sticky; top: 0; align-self: flex-start; }
+}
+/* Writer Contributions: the drafts it compares, oldest first, and who wrote each. */
+.writer-drafts { margin-bottom: 12px; }
+.writer-drafts-list { list-style: none; margin: 0 0 8px; padding: 2px; display: flex; flex-direction: column; gap: 4px; max-height: 24vh; overflow: auto; }
+.writer-drafts-list li { display: flex; align-items: center; gap: 6px; }
+.writer-drafts-name { flex: 1; min-width: 0; font-size: 13px; color: var(--fd-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.writer-drafts-list input, .writer-drafts-actions select {
+  padding: 5px 8px; font-size: 13px; color: var(--fd-text); background: var(--fd-input-bg);
+  border: 1px solid var(--fd-border); border-radius: 6px;
+}
+.writer-drafts-list input { width: 200px; max-width: 45%; }
+.writer-drafts-list li:last-child input { margin-inline-end: 102px; }
+.writer-drafts ~ .reports-table-wrap th { white-space: normal; vertical-align: bottom; }
+.writer-drafts-list button {
+  width: 28px; height: 28px; padding: 0; color: var(--fd-text); background: none;
+  border: 1px solid var(--fd-border); border-radius: 6px; cursor: pointer;
+}
+.writer-drafts-list button:disabled { opacity: 0.4; cursor: default; }
+.writer-drafts-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.writer-drafts-actions select { max-width: 100%; }
 @media (max-width: 700px) {
-  .reports-body { flex-direction: column; }
+  .writer-drafts-list li { flex-wrap: wrap; }
+  .writer-drafts-name { flex-basis: 100%; }
+  .writer-drafts-list input { flex: 1; width: auto; max-width: none; }
+  .writer-drafts-list li:last-child input { margin-inline-end: 0; }
+  .writer-drafts-list { max-height: none; }
+  .reports-body { flex-direction: column; overflow: auto; }
+  .reports-list, .reports-preview { flex-shrink: 0; overflow: visible; }
   .reports-list { width: 100%; }
 }
 
@@ -10844,6 +10883,32 @@ body.selection-bands-active .page .ProseMirror::selection { background: transpar
   }
 }
 
+/* ============ IDEA INBOX ============ */
+.idea-inbox { max-width: 760px; color: var(--fd-text); font-size: 13px; }
+.idea-inbox-dialog { width: min(640px, 94vw); }
+.idea-inbox .idea-new .sp-textarea { width: 100%; font-size: 14px; }
+.idea-new-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.idea-add { margin-inline-start: auto; }
+.idea-group { margin: 20px 0 6px; font-size: 13px; font-weight: 600; color: var(--fd-text); }
+.idea-list { list-style: none; margin: 0; padding: 0; }
+.idea-row { padding: 8px 0; border-bottom: 1px solid var(--fd-border); }
+.idea-row textarea.idea-text { width: 100%; field-sizing: content; min-height: 34px; max-height: 40vh; }
+.idea-row-foot { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.idea-place { flex: 1; min-width: 0; font-size: 12px; color: var(--fd-text-muted); overflow-wrap: anywhere; }
+.idea-row-scene { display: flex; align-items: flex-start; gap: 8px; }
+.idea-row-scene .idea-text { flex: 1; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.idea-file { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 12px; margin-top: 8px; }
+.idea-file label { flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--fd-text-muted); }
+.idea-file .sp-select { width: 100%; }
+.idea-file-actions { display: flex; gap: 8px; }
+.dictate-button { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; color: var(--fd-text-muted); }
+.dictate-button .sp-btn { display: inline-flex; align-items: center; gap: 6px; }
+.dictate-button [role="alert"], .idea-inbox [role="alert"] { color: var(--error-color, #b00020); }
+@media (pointer: coarse) {
+  .idea-inbox .sp-btn, .idea-inbox .sp-icon-btn { min-height: 44px; min-width: 44px; }
+  .idea-inbox textarea, .idea-inbox .idea-new .sp-textarea { font-size: 16px; }
+}
+
 /* ============ ASSET MANAGER ============ */
 .asset-manager.dialog {
   background: var(--fd-dropdown-bg);
@@ -17387,6 +17452,16 @@ button.beat-scene-chip:hover { border-color: var(--fd-accent); color: var(--fd-a
 .shorten-buttons { display: inline-flex; gap: 8px; flex-wrap: wrap; }
 .shorten-limit { display: inline-flex; align-items: center; gap: 8px; }
 .shorten-limit input { width: 4.5rem; padding: 4px 6px; border: 1px solid var(--fd-border); border-radius: 4px; color: var(--fd-text); background: var(--fd-bg); font: inherit; }
+.house-style-start { display: flex; flex-wrap: wrap; gap: 8px; }
+.house-style-hint { font-size: 13px; color: var(--fd-text-muted); }
+.house-style-section { border-top: 1px solid var(--fd-border); padding: 4px 0; }
+.house-style-section > summary { min-height: 44px; display: list-item; align-content: center; cursor: pointer; font-weight: 600; }
+.house-style-rules { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr)); column-gap: 24px; }
+.house-style-rules label { align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.house-style-dialog select, .house-style-dialog textarea { box-sizing: border-box; max-width: 100%; padding: 6px 8px; border: 1px solid var(--fd-border); border-radius: 4px; color: var(--fd-text); background: var(--fd-bg); font: inherit; }
+.house-style-dialog textarea { width: 100%; resize: vertical; }
+.house-style-dialog mark { background: rgba(214, 120, 30, .35); color: inherit; border-radius: 2px; }
+.house-style-dialog .shorten-buttons { margin-top: 8px; }
 /* Proposed character styling remains distinguishable from accepted styling. */
 .suggestion-format { background: rgba(180, 130, 30, .14); border-bottom: 1px dotted #a27312; }
 .suggestions-navigation { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }

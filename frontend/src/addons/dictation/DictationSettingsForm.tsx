@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { PluginSettingsProps } from '../../plugins/registry';
+import { formatNumber } from '../../i18n/format';
 import { availableEngines, engineName, enginePrivacy, localCaptureProblem } from './capabilities';
 import ShortcutField from '../../components/ShortcutField';
 import { pushToTalkAvailable, shortcutTaken } from './pushToTalk';
-import { loadSettings, saveSettings, type Engine } from './settings';
+import { PAUSE_MS, loadSettings, saveSettings, type Engine, type Pause } from './settings';
 export default function DictationSettingsForm({ registerSave }: PluginSettingsProps) {
   const { t } = useTranslation('addons');
   const engines = availableEngines();
@@ -42,6 +43,12 @@ export default function DictationSettingsForm({ registerSave }: PluginSettingsPr
       <ShortcutField id="dictation-push-to-talk" value={settings.pushToTalk} onChange={pushToTalk => setSettings(s => ({ ...s, pushToTalk }))} />
       {shortcutTaken(settings.pushToTalk) && <p className="settings-hint settings-hint-warning" role="status">{t('dictation.pushToTalk.clash')}</p>}
       <p>{t('dictation.pushToTalk.hint')}</p>
+    </>}
+    {settings.engine === 'local' && engines.includes('local') && <>
+      <label style={{ display: 'block', marginTop: 12 }}>{t('dictation.handsFree.pause')} <select aria-label={t('dictation.handsFree.pause')} value={settings.pause} onChange={e => setSettings({ ...settings, pause: e.target.value as Pause })}>
+        {(Object.keys(PAUSE_MS) as Pause[]).map(pause => <option key={pause} value={pause}>{t(`dictation.handsFree.pauses.${pause}`, { seconds: formatNumber(PAUSE_MS[pause] / 1000) })}</option>)}
+      </select></label>
+      <p>{t('dictation.handsFree.pauseHint')}</p>
     </>}
     {error && <p role="alert">{error}</p>}
   </div>;

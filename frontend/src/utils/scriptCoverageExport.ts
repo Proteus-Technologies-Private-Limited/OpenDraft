@@ -34,6 +34,8 @@ const fileTitle = (report: CoverageReport) => [report.title, report.heading].fil
 /** Whether a paragraph reads right to left: by its first letter, as Word and a browser decide it. */
 const readsRtl = (text: string) => hasRtl(/\p{L}/u.exec(text)?.[0] ?? '');
 
+const reportLists = (report: CoverageReport) => [...(report.characters ? [report.characters] : []), ...(report.lists ?? [])];
+
 const paragraphs = (body: string) => body.split(/\n+/).map((p) => p.trim()).filter(Boolean);
 
 /** The mark in the grid: a letter, so it needs no symbol font and a screen reader says it. */
@@ -56,15 +58,16 @@ export async function coveragePdf(report: CoverageReport, options: CoveragePdfOp
   const usable = pageW - MARGIN * 2;
   const bottom = pageH - MARGIN;
 
-  const { grid, characters, texts } = report;
+  const { grid, texts } = report;
+  const lists = reportLists(report);
   const sections = [texts.logline, texts.synopsis, texts.comments].filter((s) => s !== null);
   const drawn: StyledText[] = [
-    ...[report.heading, report.title, MARK, grid?.heading, characters?.heading,
+    ...[report.heading, report.title, MARK, grid?.heading, ...lists.map((l) => l.heading),
       ...report.facts.map((f) => f.label), ...report.verdicts.flatMap((v) => [v.label, v.value]),
-      ...sections.map((s) => s.heading), ...(grid?.ratings ?? []), ...(characters?.list ?? []).map((c) => c.name),
+      ...sections.map((s) => s.heading), ...(grid?.ratings ?? []), ...lists.flatMap((l) => l.list.map((c) => c.name)),
     ].map((text) => ({ text: text ?? '', bold: true })),
     ...[report.title, options.pageLabel(1, 1), ...report.facts.map((f) => f.value), ...sections.map((s) => s.body),
-      ...(grid?.rows ?? []).map((r) => r.label), ...(characters?.list ?? []).map((c) => c.about),
+      ...(grid?.rows ?? []).map((r) => r.label), ...lists.flatMap((l) => l.list.map((c) => c.about)),
     ].map((text) => ({ text })),
   ].map((item) => ({ ...item, sans: true }));
   const fonts = await embedUnicodeFonts(pdf, requiredUnicodeFaces(drawn), 0);
@@ -220,12 +223,12 @@ export async function coveragePdf(report: CoverageReport, options: CoveragePdfOp
   section(texts.synopsis);
   section(texts.comments);
 
-  if (characters) {
-    heading(characters.heading);
-    for (const c of characters.list) {
+  for (const { heading: title, list } of lists) {
+    heading(title);
+    for (const c of list) {
       room(LINE * (c.about ? 2 : 1));
       block('P', c.name, MARGIN, usable, 'bold');
-      if (c.about) block('P', c.about, MARGIN, usable, 'normal');
+      for (const para of paragraphs(c.about)) block('P', para, MARGIN, usable, 'normal');
       y += 5;
     }
   }
@@ -294,7 +297,7 @@ export async function coverageDocx(report: CoverageReport, options: CoverageFile
     });
   };
 
-  const { grid, characters, texts } = report;
+  const { grid, texts } = report;
   const children = [heading(report.heading, true), ...(report.facts.length ? [pairs(report.facts)] : []), ...section(texts.logline)];
   if (report.verdicts.length) children.push(new Paragraph({ spacing: { after: 60 }, children: [] }), pairs(report.verdicts, 28));
   if (grid) {
@@ -317,11 +320,14 @@ export async function coverageDocx(report: CoverageReport, options: CoverageFile
     }));
   }
   children.push(...section(texts.synopsis), ...section(texts.comments));
-  if (characters) {
-    children.push(heading(characters.heading), ...characters.list.flatMap((c) => [
-      body(c.name, { bold: true, keepNext: !!c.about, after: c.about ? 0 : 100 }),
-      ...(c.about ? [body(c.about)] : []),
-    ]));
+  for (const { heading: title, list } of reportLists(report)) {
+    children.push(heading(title), ...list.flatMap((c) => {
+      const about = paragraphs(c.about);
+      return [
+        body(c.name, { bold: true, keepNext: !!about.length, after: about.length ? 0 : 100 }),
+        ...about.map((para, i) => body(para, { after: i < about.length - 1 ? 0 : 100 })),
+      ];
+    }));
   }
 
   return Packer.toBlob(new Document({

@@ -42,6 +42,7 @@ const ReportsToolPanel: React.FC<Props> = ({ loaded, onError }) => {
         productionContacts: loaded.productionContacts,
         budget: loaded.budget,
         sceneFieldSetup: loaded.sceneFieldSetup,
+        title: loaded.title,
         knowledge: [{
           entries: readStoryBible(normalizePluginData(loaded.payload?._pluginData)[STORY_BIBLE_KEY]),
           scripts: [{ title: loaded.title, scenes: knowledgeScenes(loaded.doc) }],
