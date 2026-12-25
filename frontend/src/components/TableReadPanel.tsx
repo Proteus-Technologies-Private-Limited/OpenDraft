@@ -26,7 +26,7 @@ import * as player from '../services/tts/player';
 import { tableReadMediaSession } from '../services/tts/mediaSession';
 import { hasAndroidBackgroundRead } from '../services/tts/androidBackground';
 import type { ReadLine } from '../services/tts/script';
-import { slotOf, voicesToKeep } from '../services/tts/voiceAssign';
+import { slotOf, voicesToKeep, withChosenVoice, withKeptVoice } from '../services/tts/voiceAssign';
 import { lineOwner, listeningSupported, maskLine, rehearsalCharacters } from '../services/tts/rehearsal';
 import { REHEARSAL_MASKS, type RehearsalMask } from '../stores/voiceSettingsStore';
 import VoicePicker from './VoicePicker';
@@ -164,7 +164,7 @@ const TableReadPanel: React.FC<{ editor: Editor }> = ({ editor }) => {
   );
   const keepVoices = () => {
     for (const [name, id] of keepable) {
-      upsertCharacterProfile(name, { voice: { ...profiles.find((p) => p.name === name)?.voice, [slotOf(engineKind)]: id } });
+      upsertCharacterProfile(name, { voice: withKeptVoice(profiles.find((p) => p.name === name)?.voice, slotOf(engineKind), id) });
     }
     panelRef.current?.focus();
   };
@@ -479,10 +479,7 @@ const TableReadPanel: React.FC<{ editor: Editor }> = ({ editor }) => {
                       compact
                       value={profile?.voice}
                       onChange={(slot, id) => {
-                        const voice = { ...(profile?.voice ?? {}) };
-                        if (id) voice[slot] = id;
-                        else delete voice[slot];
-                        upsertCharacterProfile(name, { voice });
+                        upsertCharacterProfile(name, { voice: withChosenVoice(profile?.voice, slot, id) });
                         player.restartCurrentLine();
                       }}
                       sample={`Hello, I'm ${titleCase(name)}.`} /* i18n-ignore: sample spoken aloud by the voice */

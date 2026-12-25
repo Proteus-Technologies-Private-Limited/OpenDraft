@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { castVoices, genderOf, inferGenders, voicesToKeep, type Casting } from './voiceAssign';
+import { castVoices, genderOf, inferGenders, voicesToKeep, withChosenVoice, withKeptVoice, type Casting } from './voiceAssign';
 import type { CharacterProfile } from '../../stores/editorStore';
 import type { VoiceInfo } from './types';
 
@@ -173,6 +173,16 @@ describe('casting from the character profile', () => {
     expect(Object.fromEntries(c.bySpeaker)).toEqual({ ANYONE: 'us', BEN: 'gb' });
   });
 
+  it('leaves the order of speaking alone when no free voice matches the profile', () => {
+    const voices = [v('a'), v('b'), v('c')];
+    const ben = profile('BEN', { age: '40', speechPattern: 'Irish' });
+    expect(Object.fromEntries(cast(voices, ['ANNA', 'BEN'], [ben]).bySpeaker)).toEqual({ ANNA: 'b', BEN: 'c' });
+    // Nor for a match nobody can be given: the narrator's voice, or one of another gender.
+    const taken = [labelled('n', 'male', 'irish'), labelled('m1', 'male', ''), labelled('m2', 'male', ''), labelled('f', 'female', 'irish')];
+    const men = [profile('ANNA', { gender: 'Male' }), { ...ben, gender: 'Male' }];
+    expect(Object.fromEntries(cast(taken, ['ANNA', 'BEN'], men).bySpeaker)).toEqual({ ANNA: 'm1', BEN: 'm2' });
+  });
+
   it('puts gender before accent', () => {
     const voices = [v('n', 'en-US', 'male'), v('gb', 'en-GB', 'male'), v('us', 'en-US', 'female')];
     const c = cast(voices, ['ANNA'], [profile('ANNA', { gender: 'Female', speechPattern: 'British' })]);
@@ -211,5 +221,28 @@ describe('voicesToKeep', () => {
     const casting = { '': 'a', ANNA: 'b', BEN: 'c', CAL: 'd', DEE: null, EVE: 'other-source' };
     expect(voicesToKeep(casting, [v('a'), v('b'), v('c'), v('d')], ['ANNA', 'BEN', 'CAL', 'DEE', 'EVE'], profiles, 'system'))
       .toEqual([['BEN', 'c'], ['CAL', 'd']]);
+  });
+
+  it('offers a kept AI voice again after a change of provider, but not a chosen one', () => {
+    const profiles = [
+      profile('ANNA', { voice: withKeptVoice({ system: 's' }, 'ai', 'gemini:Kore') }),
+      profile('BEN', { voice: { ai: 'gemini:Puck' } }),
+      profile('CAL', { voice: withChosenVoice(withKeptVoice(undefined, 'ai', 'gemini:Orus'), 'ai', 'gemini:Fenrir') }),
+    ];
+    const speakers = ['ANNA', 'BEN', 'CAL'];
+    const offered = (provider: string) => {
+      const casting = Object.fromEntries(speakers.map((n) => [n, `${provider}:x`]));
+      return voicesToKeep(casting, [v(`${provider}:x`)], speakers, profiles, 'ai').map(([n]) => n);
+    };
+    expect(offered('kokoro')).toEqual(['ANNA']);
+    expect(offered('gemini')).toEqual([]);
+    expect(profiles[0].voice).toEqual({ system: 's', ai: 'gemini:Kore', keptAi: 'gemini:Kore' });
+  });
+
+  it('counts a voice as chosen once the writer picks it, and goes back to Automatic', () => {
+    const kept = withKeptVoice({ system: 's' }, 'ai', 'gemini:Kore');
+    expect(withChosenVoice(kept, 'ai', 'gemini:Kore')).toEqual({ system: 's', ai: 'gemini:Kore' });
+    expect(withChosenVoice(kept, 'ai', undefined)).toEqual({ system: 's' });
+    expect(withChosenVoice(kept, 'system', 't')).toEqual({ ...kept, system: 't' });
   });
 });

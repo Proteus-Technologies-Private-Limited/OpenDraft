@@ -7,10 +7,10 @@
  * on the profile when the engine says what a voice is, and each character a
  * different voice for as long as there are voices to go round.
  */
-import type { CharacterProfile, CharacterVoice } from '../../stores/editorStore';
+import type { CharacterProfile, CharacterVoice, VoiceSlot } from '../../stores/editorStore';
 import type { EngineKind, VoiceInfo } from './types';
 import type { ReadLine } from './script';
-import { profileSound, saysHowTheySound, voiceFit } from './profileVoice';
+import { profileSound, voiceFit } from './profileVoice';
 
 export interface Casting {
   narrator: string | null;
@@ -62,7 +62,7 @@ export function inferGenders(lines: ReadLine[], speakers: string[]): Map<string,
   return out;
 }
 
-export function slotOf(kind: EngineKind): keyof CharacterVoice {
+export function slotOf(kind: EngineKind): VoiceSlot {
   return kind === 'ai' ? 'ai' : 'system';
 }
 
@@ -154,13 +154,19 @@ export function castVoices(args: {
     return !voice;
   });
 
-  // Characters whose profile says how they sound pick before the rest, or the
-  // only Irish voice could go to someone who does not need it.
-  waiting.sort((a, b) => Number(saysHowTheySound(b.sound)) - Number(saysHowTheySound(a.sound)));
+  const fitsGender = (gender: string | undefined, v: VoiceInfo) => !gender || !v.gender || v.gender === gender;
+
+  // Characters a voice here was made for pick before the rest, or the only
+  // Irish voice could go to someone who does not need it. Where no free voice
+  // matches the profile, the order of speaking stands.
+  const free = pool.filter((v) => !used.has(v.id));
+  const suited = new Set(waiting.filter(({ gender, sound }) =>
+    free.some((v) => fitsGender(gender, v) && voiceFit(sound, v) > 0)));
+  const inOrder = [...waiting.filter((c) => suited.has(c)), ...waiting.filter((c) => !suited.has(c))];
 
   let cursor = 0;
-  for (const { name, gender, sound, castFor } of waiting) {
-    const fits = (v: VoiceInfo) => !gender || !v.gender || v.gender === gender;
+  for (const { name, gender, sound, castFor } of inOrder) {
+    const fits = (v: VoiceInfo) => fitsGender(gender, v);
     const fresh = pool.filter((v) => !used.has(v.id));
     // Out of unused voices: reuse, still respecting gender where known, but
     // never the narrator unless it is the only voice there is.
@@ -192,12 +198,34 @@ function bestOf(voices: VoiceInfo[], score: (v: VoiceInfo) => number): VoiceInfo
  * A character with a voice chosen already is left out, even when that voice is
  * missing here: it is kept for the computer that has it. So is a casting left
  * over from another voice source, whose voices are not in `voices`.
+ *
+ * An AI voice that was itself saved this way is offered again once the writer
+ * has moved to another provider: nobody chose it, and it cannot be used there.
  */
 export function voicesToKeep(
-  casting: Record<string, string | null>, voices: VoiceInfo[], speakers: string[], profiles: CharacterProfile[], slot: keyof CharacterVoice,
+  casting: Record<string, string | null>, voices: VoiceInfo[], speakers: string[], profiles: CharacterProfile[], slot: VoiceSlot,
 ): [string, string][] {
+  const providerOf = (id: string) => id.split(':')[0];
   return speakers.flatMap((name): [string, string][] => {
     const id = casting[name];
-    return id && voices.some((v) => v.id === id) && !profiles.find((p) => p.name === name)?.voice?.[slot] ? [[name, id]] : [];
+    if (!id || !voices.some((v) => v.id === id)) return [];
+    const voice = profiles.find((p) => p.name === name)?.voice;
+    const saved = voice?.[slot];
+    const outdated = slot === 'ai' && !!saved && saved === voice?.keptAi && providerOf(saved) !== providerOf(id);
+    return !saved || outdated ? [[name, id]] : [];
   });
+}
+
+/** The profile's voices with the writer's choice for one source set, or cleared for Automatic. */
+export function withChosenVoice(voice: CharacterVoice | undefined, slot: VoiceSlot, id: string | undefined): CharacterVoice {
+  const next = { ...voice };
+  if (id) next[slot] = id;
+  else delete next[slot];
+  if (slot === 'ai') delete next.keptAi;
+  return next;
+}
+
+/** The profile's voices with an automatic one saved into them. */
+export function withKeptVoice(voice: CharacterVoice | undefined, slot: VoiceSlot, id: string): CharacterVoice {
+  return { ...voice, [slot]: id, ...(slot === 'ai' ? { keptAi: id } : {}) };
 }

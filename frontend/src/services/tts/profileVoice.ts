@@ -86,7 +86,7 @@ export function profileSound(profile: CharacterProfile | undefined): SoundsLike 
 }
 
 /** Has the profile anything to match a voice by? */
-export function saysHowTheySound(s: SoundsLike): boolean {
+function saysHowTheySound(s: SoundsLike): boolean {
   return !!s.age || s.accents.length > 0 || s.tones.length > 0;
 }
 
