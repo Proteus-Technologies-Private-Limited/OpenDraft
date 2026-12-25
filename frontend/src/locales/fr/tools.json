@@ -555,7 +555,8 @@
       "usage": "Chaque réplique est envoyée, ce qui peut compter dans votre consommation.",
       "preparing": "Préparation des voix…",
       "recording": "Enregistrement de la ligne {{done}} sur {{total}}…",
-      "nothingToRead": "Rien à lire pour l’instant. Écrivez quelques scènes ou activez plus d’éléments dans les options de la lecture."
+      "nothingToRead": "Rien à lire pour l’instant. Écrivez quelques scènes ou activez plus d’éléments dans les options de la lecture.",
+      "skipped": "Répliques omises parce que la voix ne les a pas lues telles qu’elles sont écrites : {{count}}. Le reste du fichier est complet."
     }
   },
   "goals": {

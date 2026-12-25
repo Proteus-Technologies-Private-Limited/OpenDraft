@@ -147,7 +147,9 @@ export function schedulingExport(input: ReportInput, pages: ReadonlyArray<string
     const tab = 9;
     const page = pages[headings.get(scene.nodeIndex) ?? -1] ?? '';
     record(KIND.heading, i + 1, [...text(scene.number), tab, ...text(String(page)), tab, ...text(scene.heading), 0]);
-    record(KIND.length, i + 1, u32(scene.eighths));
+    // An omitted scene keeps its number in the schedule but takes no time to shoot.
+    const omitted = input.doc.content?.[scene.nodeIndex]?.attrs?.omitted === true;
+    record(KIND.length, i + 1, u32(omitted ? 0 : scene.eighths));
     for (const { category, name } of elements) record(KIND.element, i + 1, [...u16(category), ...text(name)]);
   });
   return { bytes: Uint8Array.from(out), scenes: scenes.length, lettersChanged };

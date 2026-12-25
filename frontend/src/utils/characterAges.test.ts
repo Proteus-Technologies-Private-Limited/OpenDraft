@@ -66,13 +66,13 @@ describe('an age', () => {
 
 describe('a heading’s year', () => {
   it('is read in brackets or between dashes', () => {
-    for (const h of ['INT. BARN - DAY (1994)', 'EXT. FARM - 1994 - DAY', 'INT. BARN [1994] - DAY', 'INT. BARN - DAY (FLASHBACK, 1994)', 'INT. BARN – FLASHBACK 1994', 'INT. BARN (FLASHBACK - 1994) - DAY']) {
+    for (const h of ['INT. BARN - DAY (1994)', 'EXT. FARM - DAY - 1994', 'EXT. FARM - FLASHBACK 1994 - DAY', 'INT. BARN [1994] - DAY', 'INT. BARN - DAY (FLASHBACK, 1994)', 'INT. BARN – FLASHBACK 1994', 'INT. BARN (FLASHBACK - 1994) - DAY']) {
       expect(headingYear(h), h).toBe('1994');
     }
   });
 
   it('is not any other number', () => {
-    for (const h of ['INT. ROOM 1802 - DAY', 'INT. HOTEL - ROOM 1802 - DAY', 'INT. HOTEL (ROOM 1802)', 'INT. BARN - DAY', '1994 HONDA - DAY', 'INT. BARN (1994) - 1996', 'INT. BARN - 1408']) {
+    for (const h of ['INT. ROOM 1802 - DAY', 'INT. HOTEL - ROOM 1802 - DAY', 'INT. HOTEL (ROOM 1802)', 'INT. BARN - DAY', '1994 HONDA - DAY', 'INT. BARN (1994) - 1996', 'INT. BARN - 1408', 'INT. HOTEL - 1802 - DAY', 'EXT. FARM - 1994 - DAY']) {
       expect(headingYear(h), h).toBe('');
     }
   });
@@ -81,7 +81,7 @@ describe('a heading’s year', () => {
 describe('scene dates', () => {
   const S = (number: string, extra: { heading?: string; storyDate?: string; storyDay?: string } = {}) => ({ number, heading: 'INT. BARN - DAY', ...extra });
 
-  it('come from the scene, its heading, its story day, then the scene before', () => {
+  it('come from the scene, its heading, its story day, then the scene before; a heading\'s year stays with its scene', () => {
     expect(sceneDates([
       S('1'),
       S('2', { storyDate: '2024', storyDay: 'DAY 1' }),
@@ -96,7 +96,7 @@ describe('scene dates', () => {
       { date: '2024', source: 'own' },
       { date: '2024', source: 'scene', scene: '2' },
       { date: '1994', source: 'heading' },
-      { date: '1994', source: 'scene', scene: '4' },
+      { date: '2024', source: 'scene', scene: '2' },
       { date: '2024', source: 'scene', scene: '2' },
       { date: '2024', source: 'scene', scene: '2' },
       { date: '1995', source: 'own' },
@@ -143,5 +143,10 @@ describe('the Character Ages report', () => {
     expect(lines).toContain('• TOM · Not born yet');
     expect(lines).toContain('• SAM (not speaking)');
     expect(lines.filter((l) => l.startsWith('Date in the story'))).toEqual(['Date in the story: 2024-09-01', 'Date in the story: 1994']);
+  });
+
+  it('leaves a heading\'s year off the sheets when no one has a date of birth', () => {
+    const lines = (breakdownSheetDocument({ ...INPUT, characterProfiles: [] }, 'Harvest').content ?? []).map((n) => jsonBlockText(n));
+    expect(lines.filter((l) => l.startsWith('Date in the story'))).toEqual(['Date in the story: 2024-09-01']);
   });
 });

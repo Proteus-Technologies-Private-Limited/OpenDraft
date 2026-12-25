@@ -37,22 +37,35 @@ const CastCrewDialog: React.FC<Props> = ({ characters, onClose }) => {
   const add = (department: ContactDepartment) => setContacts([...current(), newContact(department)]);
   const addCharacters = () => setContacts([...current(), ...uncastCharacters(current(), characters).map((c) => newContact('cast', c))]);
 
+  // A new period is kept here until it has a date, so opening the calendar or pressing Add saves nothing.
+  const [draft, setDraft] = useState<AvailabilityPeriod | null>(null);
   const periodsOf = (id: string) => current().find((c) => c.id === id)?.availability ?? [];
-  const addPeriod = (id: string) => edit(id, { availability: [...periodsOf(id), newPeriod()] });
-  const editPeriod = (id: string, periodId: string, patch: Partial<AvailabilityPeriod>) =>
+  const addPeriod = () => setDraft((d) => d ?? newPeriod());
+  const editPeriod = (id: string, periodId: string, patch: Partial<AvailabilityPeriod>) => {
+    if (draft?.id === periodId) {
+      const next = { ...draft, ...patch };
+      if (next.from || next.to) {
+        edit(id, { availability: [...periodsOf(id), next] });
+        setDraft(null);
+      } else setDraft(next);
+      return;
+    }
     edit(id, { availability: periodsOf(id).map((p) => (p.id === periodId ? { ...p, ...patch } : p)) });
-  const removePeriod = (id: string, periodId: string) =>
-    edit(id, { availability: periodsOf(id).filter((p) => p.id !== periodId) });
+  };
+  const removePeriod = (id: string, periodId: string) => {
+    if (draft?.id === periodId) setDraft(null);
+    else edit(id, { availability: periodsOf(id).filter((p) => p.id !== periodId) });
+  };
   const toggleDates = (c: ProductionContact) => {
     const opening = datesFor !== c.id;
-    if (opening && !c.availability?.length) addPeriod(c.id);
+    setDraft(opening && !c.availability?.length ? newPeriod() : null);
     setDatesFor(opening ? c.id : null);
   };
 
   const dates = (c: ProductionContact) => (
     <div className="cast-crew-dates">
       <p className="schedule-summary">{t('castCrew.availability.hint')}</p>
-      {(c.availability ?? []).map((p) => (
+      {[...(c.availability ?? []), ...(draft ? [draft] : [])].map((p) => (
         <div key={p.id} className="cast-crew-period" role="group" aria-label={t('castCrew.availability.kind')}>
           <select value={p.kind} aria-label={t('castCrew.availability.kind')}
             onChange={(e) => editPeriod(c.id, p.id, { kind: e.target.value as AvailabilityPeriod['kind'] })}>
@@ -72,7 +85,7 @@ const CastCrewDialog: React.FC<Props> = ({ characters, onClose }) => {
         </div>
       ))}
       <div className="cast-crew-add">
-        <button type="button" onClick={() => addPeriod(c.id)}>{t('castCrew.availability.add')}</button>
+        <button type="button" onClick={addPeriod}>{t('castCrew.availability.add')}</button>
       </div>
     </div>
   );

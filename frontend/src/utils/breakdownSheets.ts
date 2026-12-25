@@ -15,7 +15,7 @@ import { collectReportScenes, formatEighths, scheduleScenes, type ReportInput, t
 import { formatSceneDuration } from './scriptTiming';
 import { blankLine, generalLine } from './storyExport';
 import { readSceneDetails, SCENE_DETAILS_ATTR } from './sceneDetails';
-import { ageLabel, ageOn } from './characterAges';
+import { ageLabel, ageOn, birthDates } from './characterAges';
 import { reportSceneDates } from './characterAgesReport';
 import { characterKey } from './nodeText';
 import { t } from '../i18n';
@@ -75,6 +75,8 @@ export function breakdownSheetDocument(input: ReportInput, scriptTitle: string):
   const casts = scheduleScenes(input).map((s) => s.cast);
   const scenes = collectReportScenes(input.doc, input.timing);
   const dates = reportSceneDates(input, scenes);
+  // A year in a heading is printed only where it is used, for ages; a date typed for the scene always is.
+  const anyBirth = birthDates(input.characterProfiles).size > 0;
   scenes.forEach((scene, i) => {
     const attrs = input.doc.content?.[scene.nodeIndex]?.attrs ?? {};
     const details = readSceneDetails(attrs[SCENE_DETAILS_ATTR]);
@@ -85,8 +87,8 @@ export function breakdownSheetDocument(input: ReportInput, scriptTitle: string):
     content.push(...field(t('messages:reports.locations.columns.intExt'), scene.prefix));
     content.push(...field(t('messages:breakdownSheets.location'), scene.location));
     content.push(...field(t('messages:breakdownSheets.timeOfDay'), scene.timeOfDay));
-    // A date is worth a line where the writer or the heading gives one; one carried from another scene is not.
-    if (dates[i] && dates[i].source !== 'scene') content.push(...field(t('story:sceneDetails.storyDate'), dates[i].date));
+    // A date is worth a line where the writer gives one, or the heading does and ages use it; one carried from another scene is not.
+    if (dates[i] && (dates[i].source === 'own' || (dates[i].source === 'heading' && anyBirth))) content.push(...field(t('story:sceneDetails.storyDate'), dates[i].date));
     content.push(...field(t('messages:breakdownSheets.length'), t('messages:breakdownSheets.lengthValue', {
       pages: formatEighths(scene.eighths), time: formatSceneDuration(scene.seconds),
     })));
