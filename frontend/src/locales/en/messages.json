@@ -303,6 +303,20 @@
         "finish": "Finish"
       }
     },
+    "conflicts": {
+      "label": "Schedule Conflicts",
+      "description": "Shoot days on dates when cast or crew are not available, and people working two days with the same date",
+      "summary": "Conflicts: {{number}} · Days without a date to check: {{undated}}",
+      "unavailable": "Not available",
+      "doubleBooked": "Two days with the same date",
+      "undated": "No date to check",
+      "columns": {
+        "problem": "Problem",
+        "person": "Person",
+        "role": "Role",
+        "details": "Details"
+      }
+    },
     "breakdown": {
       "label": "Breakdown Report",
       "description": "Tagged props, costumes, vehicles and more, with their scenes",
@@ -340,6 +354,18 @@
         "day": "Story Day",
         "costumes": "Costumes (scene)",
         "check": "To Check"
+      }
+    },
+    "characterAges": {
+      "label": "Character Ages",
+      "description": "How old each character is in each scene, from their date of birth and the scene’s date",
+      "summary": "Characters: {{characters}} · No date of birth: {{without}} · Scenes without a date: {{undated}}",
+      "notBorn": "Not born yet",
+      "aged": "Age {{age}}",
+      "noDate": "(no date)",
+      "columns": {
+        "born": "Born",
+        "storyDate": "Date in the story"
       }
     },
     "shotList": {
@@ -712,6 +738,7 @@
     "noElevenLabsVoice": "No ElevenLabs voice is selected.",
     "noVoice": "No voice is selected.",
     "geminiNoAudio": "Gemini returned no audio for this line.",
+    "openaiReworded": "OpenAI did not read this line as written. Skip the line, or choose another voice provider.",
     "azureNoAudio": "Azure Speech returned no audio.",
     "audioNoStart": "The audio from {{provider}} did not start playing. This browser may not support its format.",
     "audioNoPlay": "The audio from {{provider}} could not be played.",
@@ -720,6 +747,9 @@
     "kokoroUnknown": "unknown error",
     "backgroundStopped": "The read could not continue. Check the system voice and try again.",
     "systemStopped": "The system speech engine stopped responding: {{message}}"
+  },
+  "schedulingExport": {
+    "lettersChanged": "The scheduling file has no room for some letters in this script, so they lost their accents or became “?”. Check the names after you import it."
   },
   "breakdownSheets": {
     "sheetTitle": "{{title}}: Breakdown Sheet",

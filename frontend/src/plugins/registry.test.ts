@@ -160,3 +160,14 @@ describe('resolvePluginText', () => {
     }
   });
 });
+
+describe('exporterNeedsDialog', () => {
+  const base = { id: 'x', label: 'X', extension: 'x', export: async () => '' };
+  it('sends quick exporters straight to the save prompt and slow ones through the export dialog', async () => {
+    const { exporterNeedsDialog } = await import('./registry');
+    expect(exporterNeedsDialog(base)).toBe(false);
+    expect(exporterNeedsDialog({ ...base, longRunning: true })).toBe(true);
+    expect(exporterNeedsDialog({ ...base, usesTableRead: true })).toBe(true);
+    expect(exporterNeedsDialog({ ...base, prepare: async () => ({}) })).toBe(true);
+  });
+});

@@ -28,6 +28,7 @@ import { resolveFootnotes, type NotePlacement } from '../stores/editorStore';
 import { noteEntryLabel } from '../utils/noteNumbering';
 import {
   isNoteResolved,
+  isReaderNote,
   knownPeople,
   noteIsForPerson,
   samePerson,
@@ -38,7 +39,7 @@ import { useSettingsStore } from '../stores/settingsStore';
 import { storyLinkLabel, storyLinks, storyLinkUpdate, storyLinkValue } from '../utils/setupPayoff';
 import { takeCharacters } from '../utils/textSegmentation';
 import Select from './Select';
-import NoteThread, { MentionDropdown } from './NoteThread';
+import NoteThread, { MentionDropdown, ReaderBadge } from './NoteThread';
 import {
   buildMentionSuggestions,
   insertSuggestion,
@@ -103,16 +104,25 @@ const toEmbedUrl = (url: string): string | null => {
  * - URLs that look like videos render as <video> or iframe embed
  * - @AssetName references render as clickable asset links
  * - @Person_Name mentions of a known collaborator render as a name chip
+ * With `plain` it is all text: anyone with a reader copy's link can write that.
  */
-const NoteContentDisplay: React.FC<{
+export const NoteContentDisplay: React.FC<{
   content: string;
   assets: Asset[];
   projectId: string | null;
   people?: string[];
   me?: string;
-}> = ({ content, assets, projectId, people = [], me = '' }) => {
+  plain?: boolean;
+}> = ({ content, assets, projectId, people = [], me = '', plain = false }) => {
   const { t } = useTranslation('collab');
   if (!content) return null;
+  if (plain) {
+    return (
+      <div className="note-content-rendered">
+        {content.split('\n').map((line, i) => <div key={i} className="note-content-line">{line}</div>)}
+      </div>
+    );
+  }
 
   const lines = content.split('\n');
   const elements: React.ReactNode[] = [];
@@ -686,8 +696,8 @@ const ScriptNotes: React.FC<ScriptNotesProps> = ({ editor, style }) => {
     minute: '2-digit',
   });
 
-  const renderThreadContent = (text: string) => (
-    <NoteContentDisplay content={text} assets={assets} projectId={projectId} people={people} me={me} />
+  const renderThreadContent = (text: string, plain: boolean) => (
+    <NoteContentDisplay content={text} assets={assets} projectId={projectId} people={people} me={me} plain={plain} />
   );
 
   const { shouldRender, animationState } = useDelayedUnmount(scriptNotesOpen, panelCloseDelay());
@@ -943,6 +953,7 @@ const ScriptNotes: React.FC<ScriptNotesProps> = ({ editor, style }) => {
                     )}
                   </div>
                   <span className="note-item-date">
+                    {isReaderNote(note) && <ReaderBadge />}
                     {note.author && <span className="note-item-author">{note.author} &middot; </span>}
                     {formatDate(note.createdAt)}
                   </span>
@@ -1002,6 +1013,7 @@ const ScriptNotes: React.FC<ScriptNotesProps> = ({ editor, style }) => {
                         projectId={projectId}
                         people={people}
                         me={me}
+                        plain={isReaderNote(note)}
                       />
                     ) : (
                       <span className="note-item-placeholder">{t('notes.clickToAdd')}</span>
@@ -1135,6 +1147,7 @@ const ScriptNotes: React.FC<ScriptNotesProps> = ({ editor, style }) => {
                         <span className="note-item-fn-badge muted">{t('notes.notPrinted')}</span>
                       )}
                       <span className="note-item-date">
+                        {isReaderNote(gn) && <ReaderBadge />}
                         {gn.author && <span className="note-item-author">{gn.author} &middot; </span>}
                         {formatDate(gn.createdAt)}
                       </span>
@@ -1165,7 +1178,7 @@ const ScriptNotes: React.FC<ScriptNotesProps> = ({ editor, style }) => {
                       >
                         {gn.title && <div className="general-note-title">{gn.title}</div>}
                         {gn.content ? (
-                          <NoteContentDisplay content={gn.content} assets={assets} projectId={projectId} people={people} me={me} />
+                          <NoteContentDisplay content={gn.content} assets={assets} projectId={projectId} people={people} me={me} plain={isReaderNote(gn)} />
                         ) : (
                           <span className="note-item-placeholder">
                             {gn.title ? '' : t('notes.clickToAdd')}

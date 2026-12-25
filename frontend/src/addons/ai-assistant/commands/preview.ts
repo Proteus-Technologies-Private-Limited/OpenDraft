@@ -12,6 +12,7 @@ import type {
   EditorAdapter,
   ScriptContext,
 } from './types';
+import { countWords } from '../../../utils/writingGoals';
 
 export type PreviewOp =
   | { kind: 'blocks'; blocks: BlockSpec[] }
@@ -26,6 +27,14 @@ export type PreviewOp =
  */
 export function previewTextLines(op: Extract<PreviewOp, { kind: 'text' | 'replace' }>): string[] {
   return op.text.split(/\r?\n/);
+}
+
+/** How many words the ops put in the script. */
+export function previewWords(ops: PreviewOp[]): number {
+  return ops.reduce((n, op) => {
+    if (op.kind === 'element') return n;
+    return n + (op.kind === 'blocks' ? op.blocks.reduce((m, b) => m + countWords(b.text), 0) : countWords(op.text));
+  }, 0);
 }
 
 export interface PreviewAdapter {

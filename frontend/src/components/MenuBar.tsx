@@ -18,7 +18,7 @@ import { createPortal } from 'react-dom';
 import { Editor } from '@tiptap/react';
 import type { JSONContent } from '@tiptap/core';
 import { useEditorStore, DEFAULT_PAGE_LAYOUT, printedPageNumber, resolveHeaderFooter, useEditorFields } from '../stores/editorStore';
-import { activeTemplateHints, computeBreaks } from '../editor/pagination';
+import { activeTemplateHints, computeBreaks, sceneStartPages } from '../editor/pagination';
 import type { DocumentOrigin } from '../stores/editorStore';
 import { useProjectStore } from '../stores/projectStore';
 import { useAssetStore } from '../stores/assetStore';
@@ -85,6 +85,7 @@ import {
 } from '../utils/importScreenplay';
 import { trackChangesPluginKey } from '../editor/trackChanges';
 import PageSetupDialog from './PageSetupDialog';
+import PluginExportDialog from './PluginExportDialog';
 import TemplateSelectDialog from './TemplateSelectDialog';
 import LineSpacingDialog from './LineSpacingDialog';
 import DraftStyleDialog from './DraftStyleDialog';
@@ -103,7 +104,7 @@ import { isTitlePageRuleId, AV_BLOCK_RULE_ID } from '../stores/formattingTypes';
 import { INDUSTRY_STANDARD_ID } from '../stores/formattingTypes';
 import { getCurrentElementRule, getLockedFormatting } from '../utils/effectiveFormatting';
 import { selectionStartsNewPage } from '../editor/extensions';
-import { pluginRegistry, resolvePluginText } from '../plugins/registry';
+import { exporterNeedsDialog, pluginRegistry, resolvePluginText } from '../plugins/registry';
 import { useTableReadStore } from '../stores/tableReadStore';
 import { isAiProviderConfigured, useVoiceSettingsStore } from '../stores/voiceSettingsStore';
 import { activeEngineKind } from '../services/tts/engines';
@@ -254,6 +255,7 @@ import {
   FaInfoCircle,
   FaBook,
   FaBarcode,
+  FaRss,
   FaBookOpen,
   FaGlobe,
   FaDownload,
@@ -266,6 +268,7 @@ import {
   FaUpload,
   FaHistory,
   FaCalendarAlt,
+  FaCoins,
   FaShareAlt,
   FaExchangeAlt,
   FaCompressArrowsAlt,
@@ -311,6 +314,7 @@ import { nextRevisionColor, pickerColors, revisionSequenceFor } from '../editor/
 import RevisionSettingsDialog from './RevisionSettingsDialog';
 import RevisionCoverSheetDialog from './RevisionCoverSheetDialog';
 import ShootingScheduleDialog from './ShootingScheduleDialog';
+import BudgetDialog from './BudgetDialog';
 import VisualBoardsDialog from './VisualBoardsDialog';
 import ReaderCopiesDialog from './ReaderCopiesDialog';
 import ReportsDialog from './ReportsDialog';
@@ -323,6 +327,7 @@ import RemoveElementsDialog from './RemoveElementsDialog';
 import TeleprompterView from './TeleprompterView';
 import { useThesaurusStore } from '../stores/thesaurusStore';
 import SubmissionPackageDialog from './SubmissionPackageDialog';
+import { pageEndBlocks } from '../utils/novelSubmission';
 import PitchDocumentDialog from './PitchDocumentDialog';
 import ScriptCoverageDialog from './ScriptCoverageDialog';
 import DubbingPackDialog from './DubbingPackDialog';
@@ -332,6 +337,9 @@ import SidesDialog, { type SidesIntent } from './SidesDialog';
 import PdfSecurityDialog, { type PdfSecurityRequest } from './PdfSecurityDialog';
 import PublishBookDialog from './PublishBookDialog';
 import BookDetailsDialog from './BookDetailsDialog';
+import PrintCheckDialog from './PrintCheckDialog';
+import SerialChaptersDialog from './SerialChaptersDialog';
+import KdpAiDialog from './KdpAiDialog';
 import NarrationScriptDialog from './NarrationScriptDialog';
 import { MANUSCRIPT_ID } from '../stores/templates/manuscriptTemplate';
 import DeleteScriptDialog from './DeleteScriptDialog';
@@ -557,6 +565,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
     setAuthorsVisible,
     structureBandsVisible,
     setStructureBandsVisible,
+    storyLinksVisible,
+    setStoryLinksVisible,
     revisionMode,
     setRevisionMode,
     revisionColor,
@@ -656,6 +666,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
     'setAuthorsVisible',
     'structureBandsVisible',
     'setStructureBandsVisible',
+    'storyLinksVisible',
+    'setStoryLinksVisible',
     'revisionMode',
     'setRevisionMode',
     'revisionColor',
@@ -830,30 +842,30 @@ const MenuBar: React.FC<MenuBarProps> = ({
   } = useEditorFields('workspacePreset', 'applyWorkspacePreset', 'savedWorkspaceLayouts', 'setLayoutDialog');
   const workspaceDocksAvailable = useWorkspaceDocksAvailable();
 
-  const handleSave = useCallback(async () => {
-    if (!editor) return;
+  /** Resolves to whether what is on screen reached the file or the library. */
+  const handleSave = useCallback(async (): Promise<boolean> => {
+    if (!editor) return false;
 
     // A document opened in place belongs to the user's file, not the library —
     // Save means "update that file". Checked before the project branch so it
     // works for a Dropbox screenplay that was never added to a project, which
     // is the whole point of opening in place.
     const origin = useEditorStore.getState().documentOrigin;
-    if (origin) {
-      await saveInPlace(origin, false);
-      return;
-    }
+    if (origin) return saveInPlace(origin, false);
 
     if (!currentProject || !currentScriptId) {
       // No project yet — prompt user for project & file name
       setSaveAsOpen(true);
-      return;
+      return false;
     }
+    let saved = false;
     const { setSaveStatus } = useEditorStore.getState();
     setSaveStatus('saving');
     try {
       const content = buildSaveContent();
       const writingSaved = content ? captureWritingSave?.() : undefined;
       await scriptApi.saveScript(currentProject.id, currentScriptId, { content });
+      saved = true;
       writingSaved?.();
       setSaveStatus('saved');
       // Tell the editor what is saved now. Without it the recovery snapshot
@@ -899,6 +911,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
       // get the blocking modal so the user can't miss them.
       reportSaveError(err, 'manual-save');
     }
+    return saved;
   }, [editor, currentProject, currentScriptId, buildSaveContent, setSaveAsOpen, saveInPlace, onDocumentSaved, captureWritingSave]);
 
   /**
@@ -1261,6 +1274,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
 
   // ── Page Setup ──
   const [pageSetupOpen, setPageSetupOpen] = useState(false);
+  const [pluginExportDialog, setPluginExportDialog] = useState<PluginExporter | null>(null);
   const [templateSelectOpen, setTemplateSelectOpen] = useState(false);
   const [lineSpacingOpen, setLineSpacingOpen] = useState(false);
   const [draftStyleOpen, setDraftStyleOpen] = useState(false);
@@ -1539,6 +1553,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [coverSheetOpen, setCoverSheetOpen] = useState(false);
   const [reportsOpen, setReportsOpen] = useState(false);
   const [scheduleOpen, setScheduleOpen] = useState(false);
+  const [budgetOpen, setBudgetOpen] = useState(false);
   const [boardsOpen, setBoardsOpen] = useState(false);
   const [readerCopiesOpen, setReaderCopiesOpen] = useState(false);
   const [draftsOpen, setDraftsOpen] = useState(false);
@@ -1546,11 +1561,18 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [nameIdeasOpen, setNameIdeasOpen] = useState(false);
   const [arcsOpen, setArcsOpen] = useState(false);
   const [bibleOpen, setBibleOpen] = useState(false);
+  // An entry asked for by name, from its card in the script (components/StoryLinks).
+  const bibleEntryAsked = useEditorStore((s) => (s.profileFocus?.panel === 'story-bible' ? s.profileFocus.name : null));
+  // Left open when the editor closes, the request would open the next script's Story Bible.
+  useEffect(() => () => {
+    const { profileFocus, setProfileFocus } = useEditorStore.getState();
+    if (profileFocus?.panel === 'story-bible') setProfileFocus(null);
+  }, []);
   const [storyboardOpen, setStoryboardOpen] = useState(false);
   const [removeElementsOpen, setRemoveElementsOpen] = useState(false);
   const [teleprompterOpen, setTeleprompterOpen] = useState(false);
   const [shortenOpen, setShortenOpen] = useState(false);
-  const [submission, setSubmission] = useState<{ doc: JSONContent; pages: number } | null>(null);
+  const [submission, setSubmission] = useState<{ doc: JSONContent; pages: number; pageEnds: number[] } | null>(null);
   const [pitch, setPitch] = useState<{ doc: JSONContent; pages: number } | null>(null);
   const [coverage, setCoverage] = useState<{ doc: JSONContent; pages: number; canKeep: boolean } | null>(null);
   const [dubbing, setDubbing] = useState<JSONContent | null>(null);
@@ -1559,6 +1581,9 @@ const MenuBar: React.FC<MenuBarProps> = ({
   /** File → Export → Book: the script it was opened on. */
   const [bookDoc, setBookDoc] = useState<JSONContent | null>(null);
   const [bookDetailsDoc, setBookDetailsDoc] = useState<JSONContent | null>(null);
+  const [printCheckOpen, setPrintCheckOpen] = useState(false);
+  const [serialDoc, setSerialDoc] = useState<JSONContent | null>(null);
+  const [kdpAiOpen, setKdpAiOpen] = useState(false);
   const [narrationDoc, setNarrationDoc] = useState<JSONContent | null>(null);
   const [pdfExportOpen, setPdfExportOpen] = useState(false);
   /**
@@ -2064,6 +2089,39 @@ const MenuBar: React.FC<MenuBarProps> = ({
     }
   }, [editor]);
 
+  // File → Export → Scheduling File: the breakdown for a scheduling program (utils/schedulingExport).
+  const handleExportScheduling = useCallback(async () => {
+    if (!editor) return;
+    try {
+      const s = useEditorStore.getState();
+      const [{ schedulingExport }, { activeTimingOptions }, { saveFile }] = await Promise.all([
+        import('../utils/schedulingExport'), import('../utils/scriptTiming'), import('../utils/fileOps'),
+      ]);
+      const doc = exportJSON(editor);
+      const node = editor.schema.nodeFromJSON(doc);
+      const { breaks, pageLabels } = computeBreaks(node, s.pageLayout, activeTemplateHints());
+      const pages = sceneStartPages(node, breaks).map((page) => pageLabels?.[page - 1] ?? page);
+      const file = schedulingExport({
+        doc,
+        characterProfiles: s.characterProfiles,
+        tags: s.tags,
+        tagCategories: s.tagCategories,
+        timing: activeTimingOptions(s.pageLayout),
+      }, pages);
+      if (file.scenes === 0) {
+        showToast(t('messages:breakdownSheets.noScenes'), 'info');
+        return;
+      }
+      // i18n-ignore: the file name is written to disk, in the form the other exports use
+      const saved = await saveFile(file.bytes, `${sanitizeExportFilename(s.documentTitle || 'Untitled')}.sex`,
+        [{ name: 'Scheduling Export', extensions: ['sex'] }]); // i18n-ignore: format name
+      if (saved && file.lettersChanged) showToast(t('messages:schedulingExport.lettersChanged'), 'info');
+    } catch (err) {
+      console.error('Scheduling export failed:', err);
+      showToast(t('menu:toasts.exportFailed', { message: err instanceof Error ? err.message : String(err) }), 'error');
+    }
+  }, [editor]);
+
   const [fileComparison, setFileComparison] = useState<FileComparison | null>(null);
   const handleCompareWithFile = useCallback(async () => {
     if (!editor) return;
@@ -2290,6 +2348,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     store.setBeatColumns([]);
     store.setPlotlines([]);
     store.setShootingSchedule([]);
+    store.setBudget(null);
     store.setProductionContacts([]);
     store.setSceneFieldSetup(null);
     store.setDraftTree(null);
@@ -2774,6 +2833,10 @@ const MenuBar: React.FC<MenuBarProps> = ({
   /** File → Export → a format a plugin added. */
   const handlePluginExport = useCallback(async (exporter: PluginExporter) => {
     if (!editor) return;
+    if (exporterNeedsDialog(exporter)) {
+      setPluginExportDialog(exporter);
+      return;
+    }
     try {
       const json = exportJSON(editor);
       const title = documentTitle || 'Untitled';
@@ -3733,6 +3796,11 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 disabled: !editor || isCollabGuest,
               },
               {
+                icon: <FaRss />, label: t('menu:file.serialChapters'), title: t('menu:file.serialChaptersTip'),
+                action: () => { if (editor) setSerialDoc(exportJSON(editor)); },
+                disabled: !editor || isCollabGuest,
+              },
+              {
                 icon: <FaMicrophoneAlt />, label: t('menu:file.narrationScript'), title: t('menu:file.narrationScriptTip'),
                 action: () => { if (editor) setNarrationDoc(exportJSON(editor)); },
                 disabled: !editor || isCollabGuest,
@@ -3740,6 +3808,15 @@ const MenuBar: React.FC<MenuBarProps> = ({
               {
                 icon: <FaBarcode />, label: t('menu:file.bookDetails'), title: t('menu:file.bookDetailsTip'),
                 action: () => { if (editor) setBookDetailsDoc(exportJSON(editor)); },
+                disabled: !editor || isCollabGuest,
+              },
+              {
+                icon: <FaPrint />, label: t('menu:file.printCheck'), title: t('menu:file.printCheckTip'),
+                action: () => setPrintCheckOpen(true),
+              },
+              {
+                icon: <FaClipboardList />, label: t('menu:file.kdpAi'), title: t('menu:file.kdpAiTip'),
+                action: () => setKdpAiOpen(true),
                 disabled: !editor || isCollabGuest,
               },
             ],
@@ -3772,6 +3849,12 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 action: () => { void handleExportBreakdownSheets(); },
                 disabled: !editor,
               },
+              {
+                icon: <FaCalendarAlt />, label: t('menu:file.exportScheduling'),
+                title: t('menu:file.exportSchedulingTip'),
+                action: () => { void handleExportScheduling(); },
+                disabled: !editor,
+              },
             ],
           },
           {
@@ -3782,9 +3865,10 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 title: t('menu:file.exportSubmissionTip'),
                 action: () => {
                   if (!editor) return;
-                  // The reading copy prints no notes, so its length leaves out the endnote pages.
-                  const pages = computeBreaks(editor.state.doc, useEditorStore.getState().pageLayout, activeTemplateHints()).pageCount;
-                  setSubmission({ doc: exportJSON(editor), pages });
+                  // Paginated as it is sent: without suggestions, or the notes a reading copy leaves out.
+                  const doc = exportJSON(editor);
+                  const pagination = computeBreaks(editor.schema.nodeFromJSON(doc), useEditorStore.getState().pageLayout, activeTemplateHints());
+                  setSubmission({ doc, pages: pagination.pageCount, pageEnds: pageEndBlocks(pagination) });
                 },
                 disabled: !editor,
               },
@@ -4297,6 +4381,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
             { icon: <FaHighlighter />, ...check(tagsVisible, t('menu:view.tagHighlights')), action: () => setTagsVisible(!tagsVisible) },
             { icon: <FaHighlighter />, ...check(authorsVisible, t('menu:view.whoWroteWhat')), title: t('menu:view.whoWroteWhatTip'), action: () => setAuthorsVisible(!authorsVisible) },
             { icon: <FaHighlighter />, ...check(structureBandsVisible, t('menu:view.structureColors')), title: t('menu:view.structureColorsTip'), action: () => setStructureBandsVisible(!structureBandsVisible) },
+            { icon: <FaHighlighter />, ...check(storyLinksVisible, t('menu:view.storyLinks')), title: t('menu:view.storyLinksTip'), action: () => setStoryLinksVisible(!storyLinksVisible) },
           ],
         },
         {
@@ -4499,6 +4584,11 @@ const MenuBar: React.FC<MenuBarProps> = ({
             {
               icon: <FaCalendarAlt />, label: t('menu:tools.shootingSchedule'), action: () => setScheduleOpen(true),
               title: t('menu:tools.shootingScheduleTip'),
+              disabled: !editor || isCollabGuest,
+            },
+            {
+              icon: <FaCoins />, label: t('menu:tools.budget'), action: () => setBudgetOpen(true),
+              title: t('menu:tools.budgetTip'),
               disabled: !editor || isCollabGuest,
             },
           ],
@@ -5404,6 +5494,15 @@ const MenuBar: React.FC<MenuBarProps> = ({
         </div>
       </ModalOverlay>
     )}
+    {pluginExportDialog && editor && (
+      <PluginExportDialog
+        exporter={pluginExportDialog}
+        editor={editor}
+        title={documentTitle || 'Untitled'}
+        snapshot={() => exportJSON(editor)}
+        onClose={() => setPluginExportDialog(null)}
+      />
+    )}
     {pageSetupOpen && canEditDocumentFormat && (
       <PageSetupDialog onClose={() => setPageSetupOpen(false)} />
     )}
@@ -5515,11 +5614,20 @@ const MenuBar: React.FC<MenuBarProps> = ({
               {/* i18n-ignore-start: release notes stay English in phase 1 */}
               <div className="about-subsection-title">v2.21.0</div>
               <ul className="about-list">
+                <li><strong>New OpenAI Voices for Table Read</strong> &mdash; OpenAI shuts down the models behind its Table Read voices on January 6, 2027, so OpenDraft now uses the ones that replace them, with your existing API key and nothing to change in settings. They follow parentheticals and each character&rsquo;s <em>Speech Pattern</em>, and there are two new voices, Marin and Cedar. The new models do not have Fable, Nova and Onyx, so a character with one of those is given another voice until you pick one. In <em>Settings &rarr; Table Read Voices</em>, <em>gpt-realtime-2.1</em> is a larger model that costs more.</li>
+                <li><strong>Scheduling File for Movie Magic and Gorilla</strong> &mdash; <em>File &rarr; Export &rarr; Story and Production &rarr; Scheduling File (.sex)&hellip;</em> saves the breakdown of every scene as a Scheduling Export file: its number, page, heading and length in eighths, its cast, and everything tagged in it by category. Movie Magic Scheduling and Gorilla Scheduling import it as breakdown sheets, so the tags do not have to be entered again.</li>
+                <li><strong>Budget Top Sheet</strong> &mdash; <em>Tools &rarr; Analytics &rarr; Budget Top Sheet&hellip;</em> costs the production account by account, with fringes, contingency and a running total. Add the script&rsquo;s cast, locations and tagged items in one click and fill in the rates; their days come from the Shooting Schedule and change with it. Export the top sheet on one page, or every line, as CSV or PDF.</li>
+                <li><strong>Budget cash flow, comparison and fringes</strong> &mdash; the budget now shows what it spends each week, from the dates in the Shooting Schedule, and can be compared account by account with a checkpoint, another script in the project or a file. Payroll taxes, benefits and sales taxes can be named, given a cutoff and ticked line by line.</li>
                 <li><strong>Audiobook Narration Script</strong> &mdash; <em>File &rarr; Export &rarr; Book &rarr; Audiobook Narration Script&hellip;</em> sets a manuscript out for whoever records it, as Word or PDF: opening and closing credits, one numbered recording for each chapter with its estimated length, and a pronunciation guide and character notes in front. Say whether a person, an AI voice or an authorized copy of a real voice reads it, and ONIX and JSON-LD label the audiobook that way for shops. <em>Book Details</em> also has an audiobook ISBN.</li>
                 <li><strong>Choose Which Formatting to Remove</strong> &mdash; <em>Format &rarr; Remove Formatting&hellip;</em> takes off all formatting, or only the styles you tick: highlight, text colour, font, font size, bold, italic, underline, strikethrough, subscript or superscript. Select the text first, or leave the cursor in a line to clean up the whole line. It is also in the right-click menu under <em>Style</em>.</li>
                 <li><strong>One Click to Highlight, One to Remove It</strong> &mdash; The toolbar&rsquo;s <em>Highlight</em> button now works like Bold: click it to highlight the selected text, and again to take the highlight off. With nothing selected, it removes the highlight the cursor is in. The arrow beside it opens the colours, and the last one you chose is remembered. It is also in <em>Format &rarr; Style</em>, with <kbd>&#8984;&#8679;H</kbd> (<kbd>Ctrl+Shift+H</kbd> on Windows and Linux).</li>
+                <li><strong>Reader Feedback in Your Script</strong> &mdash; Notes readers leave on a <em>Reader Copy</em> can now be added to your script as Script Notes, on the same words and under the reader&rsquo;s name. Readers can also select just the words they mean, or leave a note on the whole script, still without an account.</li>
+                <li><strong>Story Links</strong> &mdash; <em>View &rarr; Highlights &rarr; Story Links</em> underlines the characters, locations and Story Bible entries named in the script. Rest the pointer on a name to see its description and every scene that names it, and click a scene to go there. <em>About&hellip;</em> in the right-click menu shows the same, and <em>Settings &rarr; Writing Tools &rarr; Keyboard Shortcuts</em> can give it a key.</li>
+                <li><strong>Answer KDP&rsquo;s AI Questions</strong> &mdash; Amazon KDP asks about AI at every upload. <em>File &rarr; Export &rarr; Book &rarr; KDP AI Questions&hellip;</em>, in a Manuscript, shows what was logged for the script, including any words the AI Assistant inserted, and keeps your answers for the next edition.</li>
                 <li><strong>Hooks and Paywall for Vertical Series</strong> &mdash; Mark the lines that hook the viewer and the episode the paywall comes before: right-click in a Vertical Series script, or use <em>Edit &rarr; Episode Markers</em>. A badge in the margin shows each one, and it never prints. The new <em>Episodes</em> report in <em>Tools &rarr; Analytics &rarr; Reports</em> lists every episode with its running time, its hooks and when they land, and whether it is free or paid, and points out episodes with no hook.</li>
                 <li><strong>Who Wrote How Much</strong> &mdash; Taking over a script, or working out credit? The new <em>Writer Contributions</em> report in <em>Tools &rarr; Analytics &rarr; Reports</em> compares the script with its earlier drafts and shows how much of it comes from each writer: overall, in the dialogue, scene by scene and character by character. It follows lines that were edited or moved.</li>
+                <li><strong>One Story Bible for the Whole Series</strong> &mdash; In <em>Tools &rarr; Story Bible&hellip;</em>, keep an entry in <em>Every script in the project</em> and each episode or book shows the same one. <em>Who knows this</em> records which characters know an entry and the scene they learn it in, and warns you when one speaks of it too soon. Inside a project, <em>Project &rarr; Series Bible&hellip;</em> opens the shared entries, and Reports and Series Reports have a new <em>Who Knows What</em>.</li>
+                <li><strong>Cast Availability and Schedule Conflicts</strong> &mdash; Give cast and crew the dates they can or cannot work, with the calendar button in <em>Cast &amp; Crew</em>. <em>Tools &rarr; Analytics &rarr; Shooting Schedule&hellip;</em> then warns you when a shoot day falls on a date someone cannot work, or when a person works two days with the same date, and the new <em>Schedule Conflicts</em> report lists every one.</li>
               </ul>
               <div className="about-subsection-title">v2.20.0</div>
               <ul className="about-list">
@@ -6231,6 +6339,9 @@ const MenuBar: React.FC<MenuBarProps> = ({
       <DraftsDialog editor={editor} live={isCollabActive === true} onClose={() => { setDraftsOpen(false); editor.commands.focus(); }} />
     )}
     {boardsOpen && <VisualBoardsDialog onClose={() => setBoardsOpen(false)} />}
+    {budgetOpen && editor && (
+      <BudgetDialog editor={editor} onClose={() => setBudgetOpen(false)} />
+    )}
     {scheduleOpen && editor && (
       <ShootingScheduleDialog editor={editor} onClose={() => setScheduleOpen(false)} />
     )}
@@ -6239,19 +6350,30 @@ const MenuBar: React.FC<MenuBarProps> = ({
     )}
     {nameIdeasOpen && <NameIdeasDialog editor={editor} onClose={() => setNameIdeasOpen(false)} />}
     {arcsOpen && <CharacterArcsDialog editor={editor} onClose={() => setArcsOpen(false)} />}
-    {bibleOpen && <StoryBibleDialog editor={editor} onClose={() => setBibleOpen(false)} />}
+    {(bibleOpen || bibleEntryAsked !== null) && (
+      <StoryBibleDialog
+        editor={editor}
+        isCollabGuest={isCollabGuest}
+        onSave={handleSave}
+        initialId={bibleEntryAsked ?? undefined}
+        onClose={() => {
+          setBibleOpen(false);
+          if (bibleEntryAsked !== null) useEditorStore.getState().setProfileFocus(null);
+        }}
+      />
+    )}
     {storyboardOpen && <StoryboardDialog editor={editor} onClose={() => setStoryboardOpen(false)} />}
     {teleprompterOpen && <TeleprompterView editor={editor} onClose={() => setTeleprompterOpen(false)} />}
     {removeElementsOpen && <RemoveElementsDialog editor={editor} isCollabGuest={isCollabGuest} onClose={() => setRemoveElementsOpen(false)} />}
     {shortenOpen && <ShortenScriptDialog editor={editor} onClose={() => setShortenOpen(false)} />}
     {submission && (
-      <SubmissionPackageDialog doc={submission.doc} pages={submission.pages} onClose={() => setSubmission(null)} />
+      <SubmissionPackageDialog {...submission} onClose={() => setSubmission(null)} />
     )}
     {pitch && <PitchDocumentDialog doc={pitch.doc} pages={pitch.pages} onClose={() => setPitch(null)} />}
     {coverage && <ScriptCoverageDialog {...coverage} onClose={() => setCoverage(null)} />}
     {dubbing && <DubbingPackDialog doc={dubbing} onClose={() => setDubbing(null)} />}
     {reportsOpen && (
-      <ReportsDialog editor={editor} onClose={() => setReportsOpen(false)} />
+      <ReportsDialog editor={editor} isCollabGuest={isCollabGuest} onClose={() => setReportsOpen(false)} />
     )}
     {pdfSecurityOpen && (
       <PdfSecurityDialog onExport={handleExportSecured} onClose={() => setPdfSecurityOpen(false)} />
@@ -6276,6 +6398,14 @@ const MenuBar: React.FC<MenuBarProps> = ({
         onClose={() => setBookDoc(null)}
       />
     )}
+    {printCheckOpen && <PrintCheckDialog onClose={() => setPrintCheckOpen(false)} />}
+    {serialDoc && (
+      <SerialChaptersDialog
+        doc={serialDoc}
+        documentTitle={documentTitle}
+        onClose={() => setSerialDoc(null)}
+      />
+    )}
     {bookDetailsDoc && (
       <BookDetailsDialog
         doc={bookDetailsDoc}
@@ -6283,6 +6413,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
         onClose={() => setBookDetailsDoc(null)}
       />
     )}
+    {kdpAiOpen && <KdpAiDialog onClose={() => setKdpAiOpen(false)} />}
     {narrationDoc && (
       <NarrationScriptDialog
         doc={narrationDoc}
