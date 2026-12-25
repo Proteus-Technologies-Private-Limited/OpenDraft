@@ -112,7 +112,7 @@ describe('the cover letter', () => {
 
 describe('a play’s files', () => {
   it('names the cover letter for the play and the resume for the writer', () => {
-    const names = packageFileNames(DETAILS, { anonymous: false, recipient: '' }, true);
+    const names = packageFileNames(DETAILS, { anonymous: false, recipient: '' }, { play: true });
     expect(names.letter).toBe('The Harbour Light - Cover Letter.txt');
     expect(names.resume).toBe('Jane Doe - Production Resume.pdf');
   });

@@ -22,11 +22,13 @@ import type { TFunction } from 'i18next';
 import { FaRobot, FaPaperPlane, FaTrashAlt } from 'react-icons/fa';
 import { elementLabel } from '../../editor/elementLabels';
 import {
-  createPreviewAdapter, createTiptapAdapter, executeCommand, previewTextLines,
+  createPreviewAdapter, createTiptapAdapter, executeCommand, previewTextLines, previewWords,
   type PreviewOp, type ScriptContext,
 } from './commands';
 import { isModelCommand, modelTools } from './modelTools';
 import { parseQuickDialogue } from './quickIntent';
+import { useProjectStore } from '../../stores/projectStore';
+import { useWritingGoalsStore } from '../../stores/writingGoalsStore';
 import { parseQuickScene, parseSceneWithDialogue } from './quickScene';
 import {
   callModel,
@@ -209,6 +211,8 @@ const AssistantPanel: React.FC<Props> = ({ editor }) => {
   const [pending, setPending] = useState<{
     calls: AiToolCall[];
     ops: PreviewOp[];
+    /** False when the panel laid out the writer's own words without asking a model. */
+    fromModel: boolean;
   } | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -285,17 +289,20 @@ const AssistantPanel: React.FC<Props> = ({ editor }) => {
     const lines: string[] = [];
     const failures: string[] = [];
     let applied = 0;
+    /** What the calls that worked put in the script; a proposal can apply in part. */
+    const placed = createPreviewAdapter(adapter.context());
     for (const call of calls) {
       const result = executeCommand(resolveCommand(call.name), call.args, adapter);
       if (result.ok) {
         lines.push(result.message);
         applied++;
+        executeCommand(resolveCommand(call.name), call.args, placed.adapter);
       } else {
         lines.push(t('assistant.couldNot', { message: result.message }));
         failures.push(result.message);
       }
     }
-    return { lines, failures, applied };
+    return { lines, failures, applied, words: previewWords(placed.ops) };
   }, [resolveCommand, t]);
 
   /**
@@ -309,6 +316,7 @@ const AssistantPanel: React.FC<Props> = ({ editor }) => {
   const stageCalls = useCallback((
     adapter: ReturnType<typeof createTiptapAdapter>,
     calls: AiToolCall[],
+    fromModel = true,
   ) => {
     if (calls.length > 60) {
       return {
@@ -361,7 +369,7 @@ const AssistantPanel: React.FC<Props> = ({ editor }) => {
       };
     }
     // Always show the proposal: nothing reaches the script without the writer.
-    setPending({ calls: valid, ops: preview.ops });
+    setPending({ calls: valid, ops: preview.ops, fromModel });
     return { staged: true, lines: [] as string[], failures, count: valid.length };
   }, [resolveCommand, commandForTool, allowed, t]);
 
@@ -389,6 +397,10 @@ const AssistantPanel: React.FC<Props> = ({ editor }) => {
     }
     const adapter = createTiptapAdapter(editor);
     const ran = runCalls(adapter, pending.calls);
+    const { currentScriptId } = useProjectStore.getState();
+    if (pending.fromModel && currentScriptId) {
+      useWritingGoalsStore.getState().recordAiInsert(currentScriptId, ran.words);
+    }
     setPending(null);
     addMessage('assistant', ran.lines.join(' ') || t('assistant.done'));
     if (ran.failures.length > 0) {
@@ -444,7 +456,7 @@ const AssistantPanel: React.FC<Props> = ({ editor }) => {
         const staged = stageCalls(adapter, [{
           name: 'script.insertDialogue',
           args: { character: quick.character, text: quick.text },
-        }]);
+        }], false);
         if (!finishStaged(staged)) {
           setError(t('assistant.error.prepareDialogue'));
           addMessage('assistant', t('assistant.error.prepareDialogue'));
@@ -459,7 +471,7 @@ const AssistantPanel: React.FC<Props> = ({ editor }) => {
         const staged = stageCalls(adapter, [{
           name: 'script.insertBlocks',
           args: { blocks: script.blocks },
-        }]);
+        }], false);
         if (!finishStaged(staged)) {
           setError(t('assistant.error.prepareScene'));
           addMessage('assistant', t('assistant.error.prepareScene'));
@@ -477,7 +489,7 @@ const AssistantPanel: React.FC<Props> = ({ editor }) => {
             heading: scene.heading,
             ...(scene.action ? { action: scene.action } : {}),
           },
-        }]);
+        }], false);
         if (!finishStaged(staged)) {
           setError(t('assistant.error.prepareScene'));
           addMessage('assistant', t('assistant.error.prepareScene'));

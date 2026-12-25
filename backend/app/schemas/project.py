@@ -1,3 +1,5 @@
+from typing import Any
+
 from pydantic import BaseModel
 
 
@@ -63,6 +65,9 @@ class ProjectProperties(BaseModel):
     dictionary_words: list[str] = []
     # The Idea Inbox. An update that leaves it out keeps the stored list.
     ideas: list[IdeaEntry] = []
+    # Story Bible entries shared by every script in this project. Kept as the
+    # client sent them, so an entry with newer fields is not trimmed here.
+    story_bible: list[dict[str, Any]] = []
 
 
 class ProjectCreate(BaseModel):

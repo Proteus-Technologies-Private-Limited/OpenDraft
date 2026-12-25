@@ -649,6 +649,7 @@
       "description": "Descripción",
       "gender": "Género",
       "age": "Edad",
+      "birthDate": "Fecha de nacimiento",
       "role": "Papel",
       "backstory": "Antecedentes",
       "arc": "Arco del personaje",
@@ -775,6 +776,7 @@
     "removeTraitTitle": "Quitar campo",
     "removeTraitConfirm": "¿Quitar el campo {{field}}, y lo que dice, de todos los personajes?",
     "pronunciationHint": "La Lectura en voz alta dice el nombre así dondequiera que aparezca.",
+    "birthDateHint": "Basta con el año. Las escenas con fecha muestran entonces su edad.",
     "interview": {
       "help": "Añade un grupo de preguntas y respóndelas como lo haría el personaje.",
       "add": "Añadir preguntas:",
@@ -848,6 +850,12 @@
     "storyDayPlaceholder": "p. ej. DÍA 1, NOCHE 1",
     "storyDaySame": "Igual que antes: {{day}}",
     "storyDayNext": "Siguiente: {{day}}",
+    "storyDate": "Fecha en la historia",
+    "storyDatePlaceholder": "p. ej. 1994 o 1994-06-12",
+    "storyDateHint": "Para las edades de los personajes. Las escenas siguientes también la usan, hasta que una tenga su propia fecha.",
+    "storyDateHeading": "{{date}}, del encabezado de escena",
+    "storyDateScene": "{{date}}, como en la escena {{scene}}",
+    "storyDateInvalid": "Escribe la fecha como un año, un año y mes, o una fecha completa, p. ej. 1994, 1994-06 o 1994-06-12",
     "location": "Localización",
     "noLocation": "El encabezado de escena no indica ninguna localización.",
     "locationNotRecorded": "Aún no está en Fichas de localizaciones.",
@@ -1395,8 +1403,44 @@
       "rule": "Reglas",
       "event": "Historia y sucesos",
       "lore": "Trasfondo",
+      "secret": "Secretos",
       "research": "Investigación",
       "other": "Otros"
+    },
+    "knows": {
+      "title": "Quién lo sabe",
+      "none": "Aún no hay nadie en la lista.",
+      "add": "Añadir un personaje…",
+      "start": "Desde el principio",
+      "learns": "Dónde lo descubre {{name}}",
+      "remove": "Quitar {{name}}",
+      "somewhere": "En algún punto de {{title}}",
+      "missing": "{{place}} (no se encuentra)",
+      "speaksEarly": "{{name}} ya habla de ello en {{place}}",
+      "tooSoon": "Habla de ello antes de saberlo",
+      "gone": "Escena no encontrada",
+      "notListed": "No figura entre quienes lo saben"
+    },
+    "series": {
+      "title": "Biblia de la serie",
+      "empty": "Aún no hay entradas compartidas. Las que añadas aquí aparecen en la biblia de la historia de todos los guiones de este proyecto.",
+      "shared": "Compartida con todo el proyecto",
+      "keepIn": "Guardar en",
+      "thisScript": "Este guion",
+      "wholeProject": "Todos los guiones del proyecto",
+      "saveFailed": "No se pudieron guardar las entradas compartidas en el proyecto.",
+      "unsupported": "El servidor de este proyecto es demasiado antiguo para guardar entradas compartidas. No se cambió nada.",
+      "loadFailed": "No se pudieron leer las entradas compartidas del proyecto.",
+      "ownerOnly": "Solo el propietario del proyecto puede cambiar las entradas compartidas.",
+      "confirmDelete": "¿Eliminar «{{name}}» de todos los guiones del proyecto?"
+    },
+    "report": {
+      "label": "Quién sabe qué",
+      "description": "Quién descubre cada entrada de la biblia de la historia y dónde, y quién habla de ella demasiado pronto.",
+      "summary": "Entradas: {{entries}} · Por revisar: {{toCheck}}",
+      "learns": "Lo descubre",
+      "speaks": "Habla de ello por primera vez",
+      "check": "Por revisar"
     },
     "fields": {
       "owner": "Quién lo tiene",
@@ -1423,6 +1467,12 @@
       "cause": "Qué lo causó",
       "consequences": "Qué cambió"
     }
+  },
+  "storyLinks": {
+    "character": "Personaje",
+    "location": "Localización",
+    "noDescription": "Aún no hay descripción.",
+    "noneHere": "Aquí no se nombra ningún personaje, localización ni entrada de la Biblia de la historia."
   },
   "storyTools": {
     "readOnly": "Este guion es de solo lectura aquí: estas notas se pueden leer pero no cambiar.",

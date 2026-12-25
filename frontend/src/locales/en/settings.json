@@ -107,7 +107,7 @@
     "cost": {
       "kokoro": "Free, with no account. English voices only.",
       "gemini": "Free tier with a Google account (with daily limits); paid tier billed by Google.",
-      "openai": "Paid, billed by OpenAI per character.",
+      "openai": "Paid, billed by OpenAI.",
       "elevenlabs": "Small free allowance each month; paid plans beyond it.",
       "azure": "Free tier of 500,000 characters a month; paid beyond it.",
       "compatible": "Whatever your server costs — free when it runs on your own machine."
@@ -143,6 +143,7 @@
     "keyKeptBrowser": "The key is kept only in this browser and sent only to {{provider}}.",
     "model": "Model",
     "geminiHint": "Gemini takes each character’s parentheticals and Speech Pattern as directions for how to say their lines.",
+    "openaiHint": "OpenAI takes each character’s parentheticals and Speech Pattern as directions for how to say their lines.",
     "region": "Region",
     "regionPlaceholder": "e.g. eastus",
     "regionHint": "The region of your Speech resource, shown with its keys in the Azure portal.",

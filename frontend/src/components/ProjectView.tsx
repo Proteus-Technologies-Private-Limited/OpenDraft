@@ -9,7 +9,7 @@ import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
 import { compareText, formatDate as formatDateLocale, formatNumber } from '../i18n/format';
 import { t as translate } from '../i18n';
-import { FaFolder, FaExclamationTriangle, FaUserFriends, FaExchangeAlt, FaChartBar, FaFileArchive, FaFileExport, FaInfoCircle, FaLink, FaHdd, FaFileAlt, FaFileImport, FaThList, FaThLarge, FaBookOpen } from 'react-icons/fa';
+import { FaFolder, FaExclamationTriangle, FaUserFriends, FaExchangeAlt, FaChartBar, FaFileArchive, FaFileExport, FaInfoCircle, FaLink, FaHdd, FaFileAlt, FaFileImport, FaThList, FaThLarge, FaBook, FaBookOpen } from 'react-icons/fa';
 import {
   DndContext,
   closestCenter,
@@ -57,6 +57,9 @@ import SubmissionTracker from './SubmissionTracker';
 import { followUpDue } from '../utils/submissionTracker';
 import SeriesReportsDialog from './SeriesReportsDialog';
 import { episodeScripts } from '../utils/seriesReports';
+import SeriesBibleDialog from './SeriesBibleDialog';
+import { useSeriesBibleStore } from '../stores/seriesBibleStore';
+import { renameBibleCharacter } from '../utils/storyBible';
 import ProjectRenameDialog from './ProjectRenameDialog';
 import { scriptOpenAnywhere } from '../services/openDocuments';
 import ProjectStorageDialog from './ProjectStorageDialog';
@@ -856,6 +859,7 @@ const ProjectView: React.FC = () => {
     [pinnedScripts, unpinnedScripts],
   );
   const [seriesReportsOpen, setSeriesReportsOpen] = useState(false);
+  const [seriesBibleOpen, setSeriesBibleOpen] = useState(false);
   const seriesEpisodes = React.useMemo(() => episodeScripts(scripts), [scripts]);
   const readEpisode = React.useCallback((scriptId: string) => client.getScript(projectId!, scriptId), [client, projectId]);
   // Rename a character or location in every script (ProjectRenameDialog). Treatments have no cues or headings.
@@ -895,6 +899,7 @@ const ProjectView: React.FC = () => {
     edStore.setBeatColumns([]);
     edStore.setPlotlines([]);
     edStore.setShootingSchedule([]);
+    edStore.setBudget(null);
     edStore.setProductionContacts([]);
     edStore.setSceneFieldSetup(null);
     edStore.setDraftTree(null);
@@ -1235,6 +1240,12 @@ const ProjectView: React.FC = () => {
       action: () => setSeriesReportsOpen(true),
       disabled: loading,
     }] : []),
+    {
+      icon: <FaBook />,
+      label: translate('menu:file.seriesBible'),
+      action: () => setSeriesBibleOpen(true),
+      disabled: !project || loading,
+    },
     { separator: true, label: '' },
     ...(exportableScripts.length > 0 ? [{
       icon: <FaFileExport />,
@@ -1784,8 +1795,18 @@ const ProjectView: React.FC = () => {
         />
       )}
 
-      {seriesReportsOpen && projectId && (
+      {seriesBibleOpen && project && (
+        <SeriesBibleDialog
+          project={project}
+          scripts={seriesEpisodes}
+          readScript={readEpisode}
+          onClose={() => setSeriesBibleOpen(false)}
+        />
+      )}
+
+      {seriesReportsOpen && project && (
         <SeriesReportsDialog
+          project={project}
           projectName={project?.name ?? ''}
           scripts={seriesEpisodes}
           readScript={readEpisode}
@@ -1802,6 +1823,7 @@ const ProjectView: React.FC = () => {
             list: () => api.listLocations(projectId),
             update: (id, patch) => api.updateLocation(projectId, id, patch),
           }}
+          renameInBible={(from, to) => useSeriesBibleStore.getState().change(projectId, (entries) => renameBibleCharacter(entries, from, to))}
           isLive={isLiveScript}
           isOpen={(scriptId) => scriptOpenAnywhere(projectId, scriptId)}
           // In the apps, versions are kept on the device, where a cloud

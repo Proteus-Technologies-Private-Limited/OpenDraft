@@ -110,7 +110,7 @@
     "cost": {
       "kokoro": "Gratuito, sem conta. Apenas vozes em inglês.",
       "gemini": "Plano gratuito com uma conta do Google (com limites diários); plano pago cobrado pelo Google.",
-      "openai": "Pago, cobrado pela OpenAI por caractere.",
+      "openai": "Pago, cobrado pela OpenAI.",
       "elevenlabs": "Pequena franquia gratuita por mês; planos pagos acima dela.",
       "azure": "Plano gratuito de 500.000 caracteres por mês; pago acima disso.",
       "compatible": "O que o seu servidor custar — de graça quando roda na sua própria máquina."
@@ -147,6 +147,7 @@
     "keyKeptBrowser": "A chave é guardada apenas neste navegador e enviada somente a {{provider}}.",
     "model": "Modelo",
     "geminiHint": "O Gemini usa os parentéticos e o Jeito de falar de cada personagem como orientação de como dizer as falas.",
+    "openaiHint": "A OpenAI usa os parentéticos e o Jeito de falar de cada personagem como orientação de como dizer as falas.",
     "region": "Região",
     "regionPlaceholder": "ex.: eastus",
     "regionHint": "A região do seu recurso Speech, exibida junto com as chaves no portal do Azure.",

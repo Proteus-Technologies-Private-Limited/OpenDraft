@@ -120,6 +120,19 @@ export function detailsToWrite(read: Details, now: Details, merged: Details): De
   return same(now, read) ? merged : mergeDetails(read, now, merged);
 }
 
+/**
+ * Details a server may not keep. One that predates the shared Story Bible
+ * answers without it, while one that has it always sends a list. Its silence
+ * is not a deletion: the bible is left out of the merge, and out of what both
+ * sides last agreed on, so it goes up whole once the server can hold it.
+ */
+export function heldBy(cloud: Details, details: Details): Details {
+  if ('p.story_bible' in cloud || !('p.story_bible' in details)) return details;
+  const rest = { ...details };
+  delete rest['p.story_bible'];
+  return rest;
+}
+
 /** The project's details are written whole, and neither side's update can be
  * made conditional on what was read (the project routes take no revision). So
  * each side is read again just before it is written, and an edit that landed
@@ -127,8 +140,8 @@ export function detailsToWrite(read: Details, now: Details, merged: Details): De
 async function syncDetails(binding: DeviceBinding, scope: CloudRequestScope, remoteId: string,
   baseRaw: string | null): Promise<boolean> {
   const [project, cloud] = await Promise.all([api.getProject(binding.project_id), cloudApi.getProject(remoteId, scope)]);
-  const device = projectDetails(project);
   const remote = projectDetails(cloud);
+  const device = heldBy(remote, projectDetails(project));
   const merged = mergeDetails(parse<Details | null>(baseRaw, null), device, remote);
   // A server that keeps no ideas is not sent them on every pass, nor remembered
   // as having them: once it is updated its empty list would read as a deletion.
@@ -141,8 +154,9 @@ async function syncDetails(binding: DeviceBinding, scope: CloudRequestScope, rem
   // Re-read just before writing: the writer may have edited the details here
   // during the pass, and the write replaces them all.
   const current = await api.getProject(binding.project_id);
-  const local = detailsToWrite(device, projectDetails(current), merged);
-  if (!same(local, projectDetails(current))) {
+  const here = heldBy(remote, projectDetails(current));
+  const local = detailsToWrite(device, here, merged);
+  if (!same(local, here)) {
     const next = unflatten(local);
     // Keep this device's own properties (a linked folder) alongside the synced ones.
     const own = Object.fromEntries(Object.entries(current.properties ?? {}).filter(([key]) => DEVICE_ONLY.has(key)));
@@ -315,7 +329,7 @@ export async function keepProjectPart(binding: DeviceBinding, scope: CloudReques
   part: 'details' | 'locations', side: 'device' | 'cloud'): Promise<void> {
   if (part === 'details') {
     const [project, cloud] = await Promise.all([api.getProject(binding.project_id), cloudApi.getProject(remoteId, scope)]);
-    const chosen = projectDetails(side === 'device' ? project : cloud);
+    const chosen = heldBy(projectDetails(cloud), projectDetails(side === 'device' ? project : cloud));
     if (side === 'device') await cloudApi.updateProject(remoteId, unflatten(chosen), scope);
     else {
       const next = unflatten(chosen);

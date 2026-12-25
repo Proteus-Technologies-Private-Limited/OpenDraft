@@ -30,7 +30,6 @@ import { saveDocumentInPlace } from '../utils/fileOps';
  * restores, duplicates — reaches the file without each caller knowing.
  */
 import { api } from './api';
-import { withoutIdeas } from '../utils/ideaInbox';
 import type { ProjectInfo, ScriptMeta } from './api';
 import { isDesktopTauri } from './platform';
 import { useEditorStore } from '../stores/editorStore';
@@ -993,10 +992,8 @@ export async function attachProjectFolder(
       : t('messages:linkedFiles.cannotWrite', { folder }));
   }
 
-  const project = await api.getProject(projectId);
-  await api.updateProject(projectId, {
-    properties: { ...withoutIdeas(project.properties), folder_path: folder, file_format: format },
-  });
+  // Only what changes here: the rest may have been edited since it was read.
+  await api.updateProject(projectId, { properties: { folder_path: folder, file_format: format } });
 
   // Scripts the project already has, written out first so the scan below
   // sees their files as taken rather than importing them a second time.
@@ -1107,9 +1104,7 @@ export async function detachProjectFolder(projectId: string): Promise<void> {
     }
   }
   await (await db()).execute('DELETE FROM project_folder_ignores WHERE project_id = $1', [projectId]);
-  await api.updateProject(projectId, {
-    properties: { ...withoutIdeas(project.properties), folder_path: '', file_format: project.properties.file_format },
-  });
+  await api.updateProject(projectId, { properties: { folder_path: '' } });
 }
 
 /**
@@ -1147,14 +1142,13 @@ export async function moveProjectFolder(projectId: string, newFolder: string): P
     });
   }
   await (await db()).execute('DELETE FROM project_folder_ignores WHERE project_id = $1', [projectId]);
-  await api.updateProject(projectId, { properties: { ...withoutIdeas(project.properties), folder_path: newFolder } });
+  await api.updateProject(projectId, { properties: { folder_path: newFolder } });
   return { moved, failed };
 }
 
 /** Change the format new scripts in a folder project are written in. */
 export async function setProjectFileFormat(projectId: string, format: LinkedFileFormat): Promise<ProjectInfo> {
-  const project = await api.getProject(projectId);
-  return api.updateProject(projectId, { properties: { ...withoutIdeas(project.properties), file_format: format } });
+  return api.updateProject(projectId, { properties: { file_format: format } });
 }
 
 /** Ask for a folder. Null when the writer cancelled. */
