@@ -1,3 +1,5 @@
+from typing import Any
+
 from pydantic import BaseModel
 
 
@@ -50,6 +52,9 @@ class ProjectProperties(BaseModel):
     submissions: list[SubmissionEntry] = []
     # Shared dictionary words for spell-check, applied to every script in this project.
     dictionary_words: list[str] = []
+    # Story Bible entries shared by every script in this project. Kept as the
+    # client sent them, so an entry with newer fields is not trimmed here.
+    story_bible: list[dict[str, Any]] = []
 
 
 class ProjectCreate(BaseModel):

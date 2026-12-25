@@ -61,7 +61,10 @@
     "tools:goals.sprint.title",
     "tools:sides.modes.sides",
     "tools:statistics.scenes.interiorExterior",
-    "tools:statistics.timing.total"
+    "tools:statistics.timing.total",
+    "tools:budget.total",
+    "tools:budget.sectionTotal",
+    "tools:budget.subtotal"
   ],
   "fr": [
     "a11y:colors.indigo",
@@ -88,6 +91,7 @@
     "dialogs:coverage.date",
     "dialogs:coverage.format",
     "dialogs:coverage.rating.excellent",
+    "dialogs:dubbing.dropFrame",
     "dialogs:pdfNotes.kind.other",
     "dialogs:pdfNotes.page",
     "dialogs:readerCopies.feedbackCount_other",
@@ -113,6 +117,7 @@
     "format:headerFooter.field.date.label",
     "format:headerFooter.pageN",
     "format:pageSetup.orientation",
+    "format:pageSetup.pages",
     "format:pageSetup.portrait",
     "format:revisions.cover.date",
     "format:revisions.cover.notesHeading",
@@ -231,6 +236,7 @@
     "story:scriptProfile.genres.western",
     "story:scriptProfile.genresGroup",
     "story:scriptProfile.pace.standard.label",
+    "story:storyBible.kinds.secret",
     "story:storyMap.pages",
     "story:storyMap.pagesTotal",
     "story:synopsis.auto",
@@ -268,6 +274,8 @@
     "tools:authorship.hoursMinutes",
     "tools:authorship.minutes",
     "tools:authorship.row.script",
+    "tools:bookDetails.advice.suicide",
+    "tools:bookDetails.description",
     "tools:bookExport.format",
     "tools:goals.draft.pages_other",
     "tools:goals.pages",
@@ -292,9 +300,15 @@
     "dialogs:dubbing.dropFrame",
     "tools:bookDetails.advice.suicide",
     "tools:bookDetails.description",
+    "tools:serial.site",
     "story:storyBible.kinds.culture",
     "tools:narration.pause",
-    "story:tags.tabSuggestions"
+    "story:tags.tabSuggestions",
+    "tools:kdpAi.images",
+    "tools:budget.accountColumn",
+    "tools:budget.total",
+    "tools:budget.section.production",
+    "tools:budget.view.budget"
   ],
   "pt": [
     "addons:assistant.settings.addressExamples",
@@ -372,9 +386,14 @@
     "tools:authorship.minutes",
     "tools:authorship.row.checkIns",
     "tools:goals.sprint.title",
+    "tools:serial.site",
     "tools:sides.modes.sides",
     "tools:sides.tag",
-    "tools:statistics.timing.total"
+    "tools:statistics.timing.total",
+    "tools:budget.total",
+    "tools:budget.sectionTotal",
+    "tools:budget.subtotal",
+    "tools:budget.namedPercent"
   ],
   "tr": [
     "addons:assistant.settings.addressExamples",
@@ -407,10 +426,12 @@
     "tools:sides.modes.sides"
   ],
   "hi": [
-    "common:altText.short"
+    "common:altText.short",
+    "tools:budget.namedPercent"
   ],
   "ur": [
-    "common:altText.short"
+    "common:altText.short",
+    "tools:budget.namedPercent"
   ],
   "mr": [
     "addons:assistant.settings.addressExamples",
@@ -420,7 +441,8 @@
     "settings:dictionaryConfig.affPlaceholder",
     "settings:dictionaryConfig.dicPlaceholder",
     "story:navigator.intExtFilter",
-    "toolbar:fontPicker.group.cjk"
+    "toolbar:fontPicker.group.cjk",
+    "tools:budget.namedPercent"
   ],
   "gu": [
     "addons:assistant.settings.addressExamples",
@@ -429,17 +451,20 @@
     "settings:auth.emailPlaceholder",
     "settings:dictionaryConfig.affPlaceholder",
     "settings:dictionaryConfig.dicPlaceholder",
-    "toolbar:fontPicker.group.cjk"
+    "toolbar:fontPicker.group.cjk",
+    "tools:budget.namedPercent"
   ],
   "te": [
     "collab:login.emailPlaceholder",
     "common:altText.short",
     "settings:auth.emailPlaceholder",
     "story:navigator.intExtFilter",
-    "toolbar:fontPicker.group.cjk"
+    "toolbar:fontPicker.group.cjk",
+    "tools:budget.namedPercent"
   ],
   "ta": [
-    "common:altText.short"
+    "common:altText.short",
+    "tools:budget.namedPercent"
   ],
   "pa": [
     "addons:assistant.settings.addressExamples",
@@ -451,7 +476,8 @@
     "settings:dictionaryConfig.affPlaceholder",
     "settings:dictionaryConfig.dicPlaceholder",
     "story:navigator.intExtFilter",
-    "toolbar:fontPicker.group.cjk"
+    "toolbar:fontPicker.group.cjk",
+    "tools:budget.namedPercent"
   ],
   "ml": [
     "addons:assistant.settings.addressExamples",
@@ -461,7 +487,8 @@
     "settings:dictionaryConfig.affPlaceholder",
     "settings:dictionaryConfig.dicPlaceholder",
     "story:navigator.intExtFilter",
-    "toolbar:fontPicker.group.cjk"
+    "toolbar:fontPicker.group.cjk",
+    "tools:budget.namedPercent"
   ],
   "kn": [
     "addons:assistant.settings.addressExamples",
@@ -471,17 +498,26 @@
     "settings:dictionaryConfig.affPlaceholder",
     "settings:dictionaryConfig.dicPlaceholder",
     "story:navigator.intExtFilter",
-    "toolbar:fontPicker.group.cjk"
+    "toolbar:fontPicker.group.cjk",
+    "tools:budget.namedPercent"
   ],
   "bn": [
-    "common:altText.short"
+    "common:altText.short",
+    "tools:budget.namedPercent"
   ],
   "or": [
     "collab:login.emailPlaceholder",
     "common:altText.short",
-    "settings:auth.emailPlaceholder"
+    "settings:auth.emailPlaceholder",
+    "tools:budget.namedPercent"
   ],
   "ru": [
     "dialogs:dubbing.dropFrame"
+  ],
+  "fa": [
+    "tools:budget.namedPercent"
+  ],
+  "ar": [
+    "tools:budget.namedPercent"
   ]
 }

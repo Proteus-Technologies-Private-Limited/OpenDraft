@@ -654,6 +654,7 @@
       "description": "Açıklama",
       "gender": "Cinsiyet",
       "age": "Yaş",
+      "birthDate": "Doğum tarihi",
       "role": "Rol",
       "backstory": "Geçmiş hikâye",
       "arc": "Karakter yayı",
@@ -777,6 +778,7 @@
     "removeTraitTitle": "Alanı kaldır",
     "removeTraitConfirm": "{{field}} alanı ve içeriği tüm karakterlerden kaldırılsın mı?",
     "pronunciationHint": "Sesli Okuma adı geçtiği her yerde böyle söyler.",
+    "birthDateHint": "Yıl yeterli. Tarihi olan sahneler o zaman yaşını gösterir.",
     "interview": {
       "help": "Bir soru grubu ekleyin, sonra karakterin vereceği gibi yanıtlayın.",
       "add": "Soru ekle:",
@@ -850,6 +852,12 @@
     "storyDayPlaceholder": "ör. GÜN 1, GECE 1",
     "storyDaySame": "Öncekiyle aynı: {{day}}",
     "storyDayNext": "Sonraki: {{day}}",
+    "storyDate": "Hikâyedeki tarih",
+    "storyDatePlaceholder": "ör. 1994 veya 1994-06-12",
+    "storyDateHint": "Karakterlerin yaşı için. Kendi tarihi olan bir sahne gelene kadar sonraki sahneler de bunu kullanır.",
+    "storyDateHeading": "{{date}}, sahne başlığından",
+    "storyDateScene": "{{date}}, {{scene}}. sahnedeki gibi",
+    "storyDateInvalid": "Tarihi yıl, yıl ve ay ya da tam tarih olarak yazın, ör. 1994, 1994-06 veya 1994-06-12",
     "location": "Mekân",
     "noLocation": "Sahne başlığında mekân adı yok.",
     "locationNotRecorded": "Henüz Mekân profilleri'nde yok.",
@@ -1395,8 +1403,44 @@
       "rule": "Kurallar",
       "event": "Tarih ve Olaylar",
       "lore": "Evren bilgisi",
+      "secret": "Sırlar",
       "research": "Araştırma",
       "other": "Diğer"
+    },
+    "knows": {
+      "title": "Bunu kimler biliyor",
+      "none": "Henüz kimse eklenmedi.",
+      "add": "Karakter ekle…",
+      "start": "En baştan beri",
+      "learns": "Öğrendiği yer: {{name}}",
+      "remove": "Kaldır: {{name}}",
+      "somewhere": "Şu senaryonun bir yerinde: {{title}}",
+      "missing": "{{place}} (bulunamadı)",
+      "speaksEarly": "{{name}} bundan daha önce söz ediyor: {{place}}",
+      "tooSoon": "Öğrenmeden önce söz ediyor",
+      "gone": "Sahne bulunamadı",
+      "notListed": "Bilenler arasında yok"
+    },
+    "series": {
+      "title": "Dizi kılavuzu",
+      "empty": "Henüz ortak kayıt yok. Buraya eklenen kayıtlar bu projedeki her senaryonun hikâye kılavuzunda görünür.",
+      "shared": "Tüm projeyle paylaşılıyor",
+      "keepIn": "Saklandığı yer",
+      "thisScript": "Bu senaryo",
+      "wholeProject": "Projedeki tüm senaryolar",
+      "saveFailed": "Ortak kayıtlar projeye kaydedilemedi.",
+      "unsupported": "Bu projenin sunucusu ortak kayıtları saklayamayacak kadar eski. Hiçbir şey değiştirilmedi.",
+      "loadFailed": "Projenin ortak kayıtları okunamadı.",
+      "ownerOnly": "Ortak kayıtları yalnızca projenin sahibi değiştirebilir.",
+      "confirmDelete": "“{{name}}” projedeki tüm senaryolardan silinsin mi?"
+    },
+    "report": {
+      "label": "Kim neyi biliyor",
+      "description": "Hikâye kılavuzundaki her kaydı kimin nerede öğrendiği ve kimin ondan erken söz ettiği.",
+      "summary": "Kayıtlar: {{entries}} · Kontrol edilecek: {{toCheck}}",
+      "learns": "Öğreniyor",
+      "speaks": "İlk söz ettiği yer",
+      "check": "Kontrol edilecek"
     },
     "fields": {
       "owner": "Kimde",
@@ -1423,6 +1467,12 @@
       "cause": "Nedeni ne",
       "consequences": "Neyi değiştirdi"
     }
+  },
+  "storyLinks": {
+    "character": "Karakter",
+    "location": "Mekân",
+    "noDescription": "Henüz açıklama yok.",
+    "noneHere": "Burada bir karakter, mekân ya da Hikâye kılavuzu kaydı adı geçmiyor."
   },
   "storyTools": {
     "readOnly": "Bu senaryo burada salt okunur: bu notlar okunabilir ama değiştirilemez.",

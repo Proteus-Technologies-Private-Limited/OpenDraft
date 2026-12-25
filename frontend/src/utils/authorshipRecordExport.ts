@@ -8,6 +8,7 @@ import { authorsIn } from '../editor/authorship';
 import { authorshipRecord, type CheckIn } from './authorshipRecord';
 import { saveTablesPdf } from './reportExport';
 import { countWords } from './writingGoals';
+import { aiWordsIn, readKdpAiUse } from './kdpAiUse';
 import { t } from '../i18n';
 import { showToast } from '../components/Toast';
 
@@ -35,6 +36,8 @@ export async function exportAuthorshipRecord(editor: Editor, now = new Date()): 
     sessions: useWritingGoalsStore.getState().sessions.filter((s) => s.script === currentScriptId),
     checkIns,
     authors: authorsIn(doc),
+    aiWords: aiWordsIn(currentScriptId),
+    kdpAi: readKdpAiUse(),
     generatedAt: now,
   });
   return saveTablesPdf(tables, t('tools:authorship.title'), documentTitle);

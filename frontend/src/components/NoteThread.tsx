@@ -16,9 +16,11 @@ import {
   deleteNoteReply,
   editNoteReply,
   isNoteResolved,
+  isReaderReply,
   noteReplies,
   samePerson,
   setNoteResolved,
+  type NoteReply,
   type NoteThread as NoteThreadData,
   type NoteThreadUpdate,
 } from '../utils/noteThreads';
@@ -147,6 +149,12 @@ export const MentionTextarea: React.FC<{
   );
 };
 
+/** Marks what a reader of a shared copy wrote, whatever name they gave. */
+export const ReaderBadge: React.FC = () => {
+  const { t } = useTranslation('collab');
+  return <span className="note-item-fn-badge note-reader-badge" title={t('notes.readerBadgeTitle')}>{t('notes.readerBadge')}</span>;
+};
+
 // ── The thread ──────────────────────────────────────────────────────────────
 
 interface NoteThreadProps {
@@ -157,8 +165,9 @@ interface NoteThreadProps {
   people: string[];
   assets: Asset[];
   onUpdate: (updates: NoteThreadUpdate) => void;
-  /** Draws note text the way the panel draws a note — links, media, mentions. */
-  renderContent: (text: string) => React.ReactNode;
+  /** Draws note text the way the panel draws a note — links, media, mentions —
+   *  or, with `plain`, as nothing but text. */
+  renderContent: (text: string, plain: boolean) => React.ReactNode;
   formatDate: (iso: string) => string;
 }
 
@@ -204,8 +213,9 @@ const NoteThread: React.FC<NoteThreadProps> = ({
   };
 
   /** A reply is yours when it carries your name — or, with nobody signed in
-   *  on this copy, when it carries none either. */
-  const isMine = (author: string) => (me ? samePerson(author, me) : !author);
+   *  on this copy, when it carries none either. A reader who typed your name
+   *  is not you. */
+  const isMine = (r: NoteReply) => !isReaderReply(r) && (me ? samePerson(r.author, me) : !r.author);
 
   // The assignee may be someone this window has never seen online; keep them
   // in the list so the pulldown still shows who it is.
@@ -222,7 +232,7 @@ const NoteThread: React.FC<NoteThreadProps> = ({
               <div className="note-reply-header">
                 {/* Signed out, a writer has no name to put here; their notes
                     leave it out too rather than calling them "Unknown". */}
-                <span className="note-reply-author">{r.author}</span>
+                <span className="note-reply-author">{isReaderReply(r) && <ReaderBadge />}{r.author}</span>
                 <span className="note-reply-date">
                   {r.createdAt ? formatDate(r.createdAt) : ''}
                   {r.editedAt ? t('thread.edited') : ''}
@@ -244,16 +254,20 @@ const NoteThread: React.FC<NoteThreadProps> = ({
                   onBlur={submitEdit}
                 />
               ) : (
-                <div className="note-reply-content">{renderContent(r.content)}</div>
+                <div className="note-reply-content">{renderContent(r.content, isReaderReply(r))}</div>
               )}
-              {isMine(r.author) && editingReplyId !== r.id && (
+              {(isMine(r) || isReaderReply(r)) && editingReplyId !== r.id && (
                 <div className="note-reply-actions">
-                  <button
-                    className="note-link-btn"
-                    onClick={() => startEdit(r.id, r.content)}
-                  >
-                    {t('common:edit')}
-                  </button>
+                  {/* A reader has no account to delete their reply with, so
+                      the writer can; changing their words is another matter. */}
+                  {isMine(r) && (
+                    <button
+                      className="note-link-btn"
+                      onClick={() => startEdit(r.id, r.content)}
+                    >
+                      {t('common:edit')}
+                    </button>
+                  )}
                   <button
                     className="note-link-btn note-link-danger"
                     onClick={() => onUpdate(deleteNoteReply(note, r.id))}

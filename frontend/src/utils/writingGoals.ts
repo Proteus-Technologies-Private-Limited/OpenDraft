@@ -422,3 +422,22 @@ export function normalizeSessions(raw: unknown): WritingSession[] {
     return [{ script: o.script, start, end, words: n(o.words), pages: n(o.pages) }];
   }).slice(-MAX_SESSIONS);
 }
+
+/** Text a language model wrote that the AI Assistant add-on put in a script. */
+export interface AiInsert {
+  script: string;
+  /** Epoch ms. */
+  at: number;
+  words: number;
+}
+
+/** Normalizes a stored log of AI insertions, dropping anything malformed. */
+export function normalizeAiInserts(raw: unknown): AiInsert[] {
+  if (!Array.isArray(raw)) return [];
+  const positive = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v > 0;
+  return raw.flatMap((r): AiInsert[] => {
+    const o = (r && typeof r === 'object' ? r : {}) as Record<string, unknown>;
+    return typeof o.script === 'string' && o.script && positive(o.at) && positive(o.words)
+      ? [{ script: o.script, at: o.at, words: o.words }] : [];
+  }).slice(-MAX_SESSIONS);
+}

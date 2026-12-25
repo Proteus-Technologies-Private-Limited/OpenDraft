@@ -228,6 +228,7 @@ const VoiceProviderSettings: React.FC<{ autoFocus?: boolean }> = ({ autoFocus })
               <Select id="voice-openai-model" value={s.openaiModel} onChange={(e) => changed(s.setOpenaiModel)(e.target.value)}>
                 {OPENAI_MODELS.map((m) => <option key={m} value={m}>{m}</option>)}
               </Select>
+              <div className="settings-hint">{t('voice.openaiHint')}</div>
             </div>
           )}
 

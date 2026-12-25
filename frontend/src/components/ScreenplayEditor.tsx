@@ -32,6 +32,8 @@ import { useCaretAnnouncements } from '../hooks/useCaretAnnouncements';
 import { Authorship } from '../editor/extensions/Authorship';
 import AuthorLegend from './AuthorLegend';
 import StructureBandsOverlay from './StructureBandsOverlay';
+import StoryLinks from './StoryLinks';
+import { useStoryLinksStore } from '../stores/storyLinksStore';
 import { LockedPages } from '../editor/extensions/LockedPages';
 import { assignSceneNumbers, plainSceneNumber } from '../utils/sceneNumbers';
 import FontFamily from '../editor/extensions/ScreenplayFontFamily';
@@ -125,6 +127,7 @@ import { FOLD_CHANGE_EVENT, FOLD_WILL_CHANGE_EVENT, isFoldableDevice } from '../
 import { foldLayout, FOLD_NAV_WIDTH } from '../utils/foldLayout';
 import VoiceProviderDialog from './VoiceProviderDialog';
 import { TableReadHighlight } from '../editor/extensions/TableReadHighlight';
+import { StoryLinks as StoryLinksExtension } from '../editor/extensions/StoryLinks';
 import { useTableReadStore } from '../stores/tableReadStore';
 import ScriptNotes from './ScriptNotes';
 import CharacterProfiles from './CharacterProfiles';
@@ -169,12 +172,12 @@ import EndnotePages from './EndnotePages';
 
 /** Things on screen that close on Esc, and so keep Esc from leaving Focus Mode. */
 const ESC_OWNERS = '.dialog-overlay, .menu-dropdown, .menu-bar--floating, .smarttype-popup, '
-  + '.element-picker, .spell-context-menu, .script-context-menu, .search-replace-panel, .teleprompter';
+  + '.story-link-card, .element-picker, .spell-context-menu, .script-context-menu, .search-replace-panel, .teleprompter';
 
 /** Shared empty list, so "nothing prints" never re-renders the overlays. */
 const NO_FOOTNOTE_PAGES: FootnotePageAssignment[] = [];
 const EDITOR_SHORTCUT_COMMANDS: ShortcutCommandId[] = [
-  ...ELEMENT_SHORTCUT_TYPES.map((type) => `element-${type}` as const), 'paste-fountain', 'dual-dialogue',
+  ...ELEMENT_SHORTCUT_TYPES.map((type) => `element-${type}` as const), 'paste-fountain', 'dual-dialogue', 'story-element',
 ];
 const NO_ENDNOTE_PAGES: EndnotePage[] = [];
 /** What Focus Mode's strip shows along the bottom (View → Focus Mode → Word count strip). */
@@ -2460,8 +2463,8 @@ const ScreenplayEditor: React.FC = () => {
   );
 
   // The editor's remappable shortcuts (Settings → Writing Tools → Keyboard
-  // Shortcuts): the eight element shortcuts, Paste as Fountain and Dual
-  // Dialogue. Read from the settings store on each key, so a remap applies at
+  // Shortcuts): the eight element shortcuts, Paste as Fountain, Dual Dialogue
+  // and Show Story Element. Read from the settings store on each key, so a remap applies at
   // once without rebuilding the editor.
   const [CommandShortcutExtension] = React.useState(() =>
     Extension.create({
@@ -2481,6 +2484,10 @@ const ScreenplayEditor: React.FC = () => {
                 pasteAsFountain(editor).then((result) => {
                   if (!result.ok && result.error) showToast(result.error, 'error');
                 });
+                return true;
+              }
+              if (command === 'story-element') {
+                useStoryLinksStore.getState().ask(editor.state.selection.head);
                 return true;
               }
               if (command === 'dual-dialogue') return editor.commands.toggleDualDialogue();
@@ -2682,6 +2689,7 @@ const ScreenplayEditor: React.FC = () => {
       ...(isHistoryMode ? [] : [EnforceGuardExtension, EnterHandlerExtension, TabHandlerExtension, CommandShortcutExtension]),
       SpellCheck,
       Grammar,
+      StoryLinksExtension,
       ...pluginRegistry.getEditorExtensions(),
     ],
     // In collab mode, pass fetched content so TipTap seeds the Yjs doc on first connect.
@@ -3586,6 +3594,7 @@ const ScreenplayEditor: React.FC = () => {
     store.setBeatColumns([]);
     store.setPlotlines([]);
     store.setShootingSchedule([]);
+    store.setBudget(null);
     store.setVisualBoards([]);
     store.setProductionContacts([]);
     store.setSceneFieldSetup(null);
@@ -4166,6 +4175,7 @@ const ScreenplayEditor: React.FC = () => {
         state.beatColumns === prev.beatColumns &&
         state.plotlines === prev.plotlines &&
         state.shootingSchedule === prev.shootingSchedule &&
+        state.budget === prev.budget &&
         state.visualBoards === prev.visualBoards &&
         state.productionContacts === prev.productionContacts &&
         state.sceneFieldSetup === prev.sceneFieldSetup &&
@@ -4690,6 +4700,7 @@ const ScreenplayEditor: React.FC = () => {
           store.setBeatColumns([]);
           store.setPlotlines([]);
           store.setShootingSchedule([]);
+          store.setBudget(null);
           store.setVisualBoards([]);
           store.setProductionContacts([]);
           store.setSceneFieldSetup(null);
@@ -4732,6 +4743,7 @@ const ScreenplayEditor: React.FC = () => {
             store.setBeatColumns(beatColsArr as import('../stores/editorStore').BeatColumn[]);
             store.setPlotlines(parseAttr(c._plotlines) as import('../utils/plotlines').Plotline[]);
             store.setShootingSchedule(parseAttr(c._shootingSchedule));
+            store.setBudget(c._budget);
             store.setVisualBoards(parseAttr(c._visualBoards));
             store.setProductionContacts(parseAttr(c._productionContacts));
             store.setSceneFieldSetup(c._sceneFields ?? null);
@@ -5387,6 +5399,7 @@ const ScreenplayEditor: React.FC = () => {
         store.setBeatColumns([]);
         store.setPlotlines([]);
         store.setShootingSchedule([]);
+        store.setBudget(null);
         store.setVisualBoards([]);
         store.setProductionContacts([]);
         store.setSceneFieldSetup(null);
@@ -5432,6 +5445,7 @@ const ScreenplayEditor: React.FC = () => {
           store.setBeatColumns(beatCols2 as import('../stores/editorStore').BeatColumn[]);
           store.setPlotlines(parseAttr2(c._plotlines) as import('../utils/plotlines').Plotline[]);
           store.setShootingSchedule(parseAttr2(c._shootingSchedule));
+          store.setBudget(c._budget);
           store.setVisualBoards(parseAttr2(c._visualBoards));
           store.setProductionContacts(parseAttr2(c._productionContacts));
           store.setSceneFieldSetup(c._sceneFields ?? null);
@@ -7064,6 +7078,7 @@ const ScreenplayEditor: React.FC = () => {
           isCollabGuest={isCollabGuest}
         />
       )}
+      {!isHistoryMode && editor && <StoryLinks editor={editor} isCollabGuest={isCollabGuest} />}
       {!isHistoryMode && writingGoalsOpen && <WritingGoalsDialog editor={editor} />}
       {!isHistoryMode && thesaurusOpen && editor && <ThesaurusDialog editor={editor} onClose={closeThesaurus} />}
       {!isHistoryMode && formatPanelOpen && editor && (

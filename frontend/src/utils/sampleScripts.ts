@@ -490,6 +490,7 @@ export function applySampleMetadataToStores(sample: SampleScript): void {
   store.setCharacterRelationships([]);
   store.setPlotlines([]);
   store.setShootingSchedule([]);
+  store.setBudget(null);
   store.setProductionContacts([]);
   store.setSceneFieldSetup(null);
   store.setDismissedTagSuggestions([]);
