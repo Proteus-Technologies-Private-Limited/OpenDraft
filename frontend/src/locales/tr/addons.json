@@ -61,6 +61,9 @@
       "undo": "Duyulanı kullan",
       "help": "Dikte ederken bu senaryodaki karakter ve yer adları tanınır. Bir ad hâlâ yanlış duyuluyorsa telaffuzunu karakterin veya mekânın profiline ekleyin. Adlar bu cihazda kalır."
     },
+    "fillers": {
+      "removed": "Çıkarılanlar: {{words}}."
+    },
     "changeSettings": "Motoru, dili veya sesli komutları Ayarlar → Eklentiler → Dikte bölümünden değiştirin.",
     "commandsHelp": "İngilizce tam bir komut söyleyin: “new scene”, “character Sarah”, “action”, “dialogue”, “parenthetical”, “transition” veya “new paragraph”. Bu sözcükleri komut olarak değil metin olarak dikte etmek için başına “literal” ekleyin.",
     "start": "Kaydı başlat",
@@ -76,6 +79,8 @@
       "language": "Dil",
       "commands": "İngilizce sesli komutları yorumla",
       "commandsHint": "Komutlar isteğe bağlıdır. Eklemeden önce her yazıya dökümü gözden geçirin. Ayarlar bu cihazda kalır.",
+      "fillers": "“um” ve “uh” gibi duraksama seslerini çıkar",
+      "fillersHint": "Yalnızca dikte dilinde sözcük olmayan sesler çıkarılır. Bir karakterin duraksamasını dikte etmek için bunu kapatın.",
       "noEngine": "Bu platformda desteklenen bir tanıma motoru yok.",
       "noEngineBrowser": "Bu tarayıcıda desteklenen bir konuşma motoru yok.",
       "saveFailed": "Dikte ayarları kaydedilemedi: {{error}}"

@@ -23,7 +23,7 @@ review step** the panel has. English voice commands work if they are turned on.
 - Losing the keyboard (another window or tab) ends the phrase as letting go does.
 - Local Whisper still stops at 30 seconds; the browser and device engines stop
   at 60. Unlike the panel, the browser engine keeps listening through pauses.
-- A message lists the words changed to match a name in the script. Undo takes
+- A message lists the words left out as fillers or changed to match a name in the script. Undo takes
   the whole phrase out.
 - The shortcut is stored with the other dictation preferences. If a command, fixed shortcut, macro or the element
   menu has the same keys, that one runs and push-to-talk does not; the settings
@@ -76,6 +76,17 @@ A name spelled unlike it sounds needs its **Pronunciation** filled in on the cha
 
 The code is `utils/names.ts` (collecting and correcting), `names.ts` (the open script) and `services/whisperPrompt.ts`, all in `frontend/src/addons/dictation/`.
 
+## Leaving out fillers
+
+**Leave out filler sounds** is **off by default**, because a character may be meant to hesitate. When it is on, every engine's final transcript loses sounds such as *um*, *uh* and *erm*, with the pause commas around them, before names are matched. The panel lists what went, and **Use what was heard** puts it back; push-to-talk shows the same list as a message.
+
+- Each language has its own short list of sounds that are not words in it (English, French, German, Spanish, Italian, Portuguese, Polish and Japanese). *Um* goes in English but stays in German and Portuguese, where it is a word.
+- Real words are never removed: *like*, *you know*, *hmm*, *ah* and repeated words stay. So do *uh-huh*, *uh-oh*, *the ER*, *get 'er done*, a questioning *Um?*, a quoted "um", and a name in the script such as MR. UM.
+- A phrase that is only a filler is kept, and with voice commands on, `literal` keeps the phrase as spoken.
+- Of the commas around a filler, one stays (*No, um, I won't* → *No, I won't*), unless the word before runs straight on into the next: *the, uh, door* → *the door*. Each language has a short list of such words; Japanese always keeps one.
+
+Many recognisers, Whisper among them, already drop some of these sounds themselves. The code is `utils/fillers.ts` and `transcript.ts` in `frontend/src/addons/dictation/`.
+
 ## English voice commands
 
 Commands are **off by default**. Enable **Interpret English voice commands** in the add-on settings,
@@ -109,7 +120,7 @@ asset configuration as Table Read's Kokoro worker.
 
 ## Verification
 
-Tests cover matching misheard names and leaving ordinary words alone, command matching, literal text, selection preservation, a single undo
+Tests cover leaving out fillers and the words that must stay, matching misheard names and leaving ordinary words alone, command matching, literal text, selection preservation, a single undo
 step, unsupported elements, final/interim separation, cancellation during a
 permission prompt, microphone cleanup, late native callbacks and session isolation.
 Tests also cover settings persistence/forgetting, platform engine availability,
