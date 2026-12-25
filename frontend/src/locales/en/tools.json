@@ -4,9 +4,10 @@
     "requiresScript": "Open a script to build this report.",
     "excerpts": "Excerpts are shortened to 180 characters; exports include every finding.",
     "accessibilityChecks": "Check pictures, colour and language for accessibility",
+    "similarNamesCheck": "Check for similar character names",
     "dialogueSkipped": "Dialogue checks are skipped. This format must enable Character and Dialogue, with Character → Enter set to Dialogue.",
     "title": "Script Health",
-    "intro": "Local checks for references, dialogue, open notes, setups and payoffs, and accessibility. This report does not grade story quality or certify submission readiness.",
+    "intro": "Local checks for references, dialogue, open notes, setups and payoffs, similar character names, and accessibility. This report does not grade story quality or certify submission readiness.",
     "summary": "Findings to review: {{count}}",
     "clean": "No findings in these checks.",
     "emptyScript": "The script has no printable text.",
@@ -41,7 +42,10 @@
     "locationPictureNoAlt": "A picture of the location {{reference}} has no alt text.",
     "colourOnly": "This line is coloured or highlighted. If the colour means something, say it in words too: some readers can't see it.",
     "missingLanguage": "The script's language isn't set and can't be told from its text. Set it in Format › Genre & Pacing.",
-    "emptyAct": "This act heading is empty."
+    "emptyAct": "This act heading is empty.",
+    "namesSoundAlike": "These names sound alike: {{names}}.",
+    "namesLookAlike": "These names are spelled almost the same: {{names}}.",
+    "namesStartAlike": "These names start alike: {{names}}."
   },
   "statistics": {
     "title": "Script Statistics",

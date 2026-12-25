@@ -116,7 +116,7 @@ A complete list of features in OpenDraft.
 
 ## Analysis & Reports
 
-- **Script Health** -- Tools → Analytics provides local checks for duplicate production references, empty scene headings, incomplete dialogue blocks, unresolved script notes, and setups without a payoff or payoffs without (or before) their setup. Jump to findings in Script Health, or export CSV and PDF from Reports. No account, API key or network connection required; story-quality grading is outside the report’s scope.
+- **Script Health** -- Tools → Analytics provides local checks for duplicate production references, empty scene headings, incomplete dialogue blocks, unresolved script notes, setups without a payoff or payoffs without (or before) their setup, and character names that sound alike, are spelled almost the same or start alike. Jump to findings in Script Health, or export CSV and PDF from Reports. No account, API key or network connection required; story-quality grading is outside the report’s scope.
 - **Stripboard & Call Sheets** -- The Shooting Schedule shows scenes as coloured strips (interior/exterior, day/night) you drag between days, with banners and day breaks; each day prints a call sheet with crew call, scenes, numbered cast, location addresses and notes
 - **Cast & Crew** -- A contact list kept in the script: the actor and phone for each character, and the crew with their jobs; call sheets list both
 - **Reports** -- Scene, character, location, cast, shooting schedule, Day Out of Days, breakdown, story days (with costume continuity), shot list, word usage, repeated phrases and notes reports, exported as CSV or PDF

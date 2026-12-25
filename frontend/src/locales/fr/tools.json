@@ -4,9 +4,10 @@
     "requiresScript": "Ouvrez un scénario pour créer ce rapport.",
     "excerpts": "Les extraits sont limités à 180 caractères ; les exports incluent tous les résultats.",
     "accessibilityChecks": "Vérifier l’accessibilité des images, des couleurs et de la langue",
+    "similarNamesCheck": "Rechercher les noms de personnages qui se ressemblent",
     "dialogueSkipped": "Les vérifications des dialogues sont ignorées. Le format doit activer Personnage et Dialogue, avec Entrée après Personnage réglée sur Dialogue.",
     "title": "État du scénario",
-    "intro": "Vérifications locales des références, dialogues, notes ouvertes, préparations et paiements, et de l’accessibilité. Ce rapport ne juge pas la qualité du récit et ne certifie pas que le scénario est prêt à être soumis.",
+    "intro": "Vérifications locales des références, dialogues, notes ouvertes, préparations et paiements, noms de personnages qui se ressemblent, et de l’accessibilité. Ce rapport ne juge pas la qualité du récit et ne certifie pas que le scénario est prêt à être soumis.",
     "summary": "Points à examiner : {{count}}",
     "clean": "Aucun point relevé par ces vérifications.",
     "emptyScript": "Le scénario ne contient aucun texte imprimable.",
@@ -41,7 +42,10 @@
     "locationPictureNoAlt": "Une image du lieu {{reference}} n’a pas de texte alternatif.",
     "colourOnly": "Cette ligne est colorée ou surlignée. Si la couleur a un sens, dites-le aussi en mots : certains lecteurs ne la voient pas.",
     "missingLanguage": "La langue du script n’est pas définie et ne se déduit pas du texte. Définissez-la dans Format › Genre et rythme.",
-    "emptyAct": "Cet intitulé d’acte est vide."
+    "emptyAct": "Cet intitulé d’acte est vide.",
+    "namesSoundAlike": "Ces noms se prononcent presque pareil : {{names}}.",
+    "namesLookAlike": "Ces noms s’écrivent presque pareil : {{names}}.",
+    "namesStartAlike": "Ces noms commencent de la même façon : {{names}}."
   },
   "statistics": {
     "title": "Statistiques du scénario",

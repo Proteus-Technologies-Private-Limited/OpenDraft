@@ -4,9 +4,10 @@
     "requiresScript": "Abre un guion para generar este informe.",
     "excerpts": "Los fragmentos se limitan a 180 caracteres; las exportaciones incluyen todos los resultados.",
     "accessibilityChecks": "Revisar imágenes, color e idioma por accesibilidad",
+    "similarNamesCheck": "Revisar nombres de personajes parecidos",
     "dialogueSkipped": "Se omiten las comprobaciones de diálogo. El formato debe activar Personaje y Diálogo, y establecer Diálogo como acción de Intro después de Personaje.",
     "title": "Estado del guion",
-    "intro": "Comprobaciones locales de referencias, diálogos, notas abiertas, preparaciones y recompensas, y accesibilidad. Este informe no califica la calidad de la historia ni certifica que esté lista para enviarse.",
+    "intro": "Comprobaciones locales de referencias, diálogos, notas abiertas, preparaciones y recompensas, nombres de personajes parecidos y accesibilidad. Este informe no califica la calidad de la historia ni certifica que esté lista para enviarse.",
     "summary": "Resultados por revisar: {{count}}",
     "clean": "Sin resultados en estas comprobaciones.",
     "emptyScript": "El guion no tiene texto imprimible.",
@@ -41,7 +42,10 @@
     "locationPictureNoAlt": "Una imagen de la localización {{reference}} no tiene texto alternativo.",
     "colourOnly": "Esta línea tiene color o resaltado. Si el color significa algo, dilo también con palabras: algunos lectores no lo ven.",
     "missingLanguage": "El idioma del guion no está definido y no se deduce del texto. Defínelo en Formato › Género y ritmo.",
-    "emptyAct": "Este encabezado de acto está vacío."
+    "emptyAct": "Este encabezado de acto está vacío.",
+    "namesSoundAlike": "Estos nombres suenan parecido: {{names}}.",
+    "namesLookAlike": "Estos nombres se escriben casi igual: {{names}}.",
+    "namesStartAlike": "Estos nombres empiezan igual: {{names}}."
   },
   "statistics": {
     "title": "Estadísticas del guion",
