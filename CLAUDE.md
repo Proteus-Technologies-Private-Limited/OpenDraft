@@ -51,7 +51,7 @@ The macOS `.dmg` is built via **GitHub Actions** (in `.github/workflows/release.
 
 ### Local build (optional)
 
-`./build-desktop.sh` can still build a signed `.dmg` locally if you have Apple credentials in `.env`.
+`./build-desktop.sh` can still build a signed `.dmg` locally if the Developer ID certificate is in your keychain. It notarizes with an App Store Connect API key: `APPLE_API_KEY` (key ID), `APPLE_API_ISSUER` and `APPLE_API_KEY_PATH`, read from `~/.private_keys/proteus-apple/asc-api.env` or the file named by `OPENDRAFT_APPLE_API_ENV`. `build-ios-device.sh` signs with the same key, and falls back to the accounts signed in to Xcode without it. The device must be registered with the team.
 
 ### Common mistakes to avoid
 

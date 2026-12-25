@@ -45,6 +45,29 @@ if [ "$SIM_MODE" = false ]; then
     echo "  Simulator builds need no certificate: ./build-ios-device.sh --sim"
     exit 1
   fi
+
+  # With an App Store Connect API key, Xcode fetches the development certificate
+  # and profile for the team itself. Without one it uses the accounts signed in
+  # under Xcode → Settings → Accounts.
+  APPLE_API_ENV="${OPENDRAFT_APPLE_API_ENV:-$HOME/.private_keys/proteus-apple/asc-api.env}"
+  if [ -f "$APPLE_API_ENV" ]; then
+    set -a
+    . "$APPLE_API_ENV"
+    set +a
+  fi
+  XCODE_AUTH=(-allowProvisioningUpdates)
+  if [ -n "$APPLE_API_KEY" ] && [ -n "$APPLE_API_ISSUER" ] && [ -n "$APPLE_API_KEY_PATH" ]; then
+    if [ ! -f "$APPLE_API_KEY_PATH" ]; then
+      echo "Error: App Store Connect API key not found at $APPLE_API_KEY_PATH"
+      exit 1
+    fi
+    XCODE_AUTH+=(-authenticationKeyID "$APPLE_API_KEY"
+      -authenticationKeyIssuerID "$APPLE_API_ISSUER"
+      -authenticationKeyPath "$APPLE_API_KEY_PATH")
+    echo "==> Signing with the App Store Connect API key for team $TEAM_ID"
+  else
+    echo "==> No App Store Connect API key found; using the accounts signed in to Xcode"
+  fi
 fi
 
 # ── Step 1: Build the iOS app ───────────────────────────────────────────────
@@ -231,6 +254,7 @@ else
     -archivePath "$ARCHIVE" \
     -exportPath "$EXPORT_DIR" \
     -exportOptionsPlist "$EXPORT_OPTIONS" \
+    "${XCODE_AUTH[@]}" \
     -quiet
 
   PATCHED_IPA=$(find "$EXPORT_DIR" -name "*.ipa" | head -1)
