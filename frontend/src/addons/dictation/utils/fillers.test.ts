@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { removeFillers } from './fillers';
 const clean = (text: string, language = 'en', keep: string[] = []) => removeFillers(text, language, keep).text;
 
@@ -8,6 +8,15 @@ it.each([
   ['She um runs.', 'She runs.'],
   ['She uh, runs, erm.', 'She runs.'],
   ['Eggs, uh milk.', 'Eggs, milk.'],
+  ["No, um, I won't.", "No, I won't."],
+  ["No, um, uh, I won't.", "No, I won't."],
+  ['When he left, um, she cried.', 'When he left, she cried.'],
+  ['When he left um, she cried.', 'When he left, she cried.'],
+  ['She opens the, uh, door.', 'She opens the door.'],
+  ['She opens the, uh door.', 'She opens the door.'],
+  ['I’m, um, late.', 'I’m late.'],
+  ['The drum, um — stops.', 'The drum — stops.'],
+  ['A bum uh waits.', 'A bum waits.'],
   ['Um, uh, the door opens.', 'The door opens.'],
   ['She, um, uh, runs.', 'She runs.'],
   ['She runs. Um. He stops. Uhh, they wait.', 'She runs. He stops. They wait.'],
@@ -35,10 +44,10 @@ it.each([
   ['fr', 'Elle, euh, court.', 'Elle court.'],
   ['es', 'Ehm, ella corre, ¿eh?', 'Ella corre, ¿eh?'],
   ['it', 'Lei, ehm, corre.', 'Lei corre.'],
-  ['pt', 'Um homem, ahn, corre.', 'Um homem corre.'],
+  ['pt', 'Um homem, ahn, corre.', 'Um homem, corre.'],
   ['pl', 'Ona, yyy, biegnie.', 'Ona biegnie.'],
   ['ja', 'えーと、彼女は走る。', '彼女は走る。'],
-  ['ja', '彼女は、えっと、走る。', '彼女は走る。'],
+  ['ja', '彼女は、えっと、走る。', '彼女は、走る。'],
   ['ja', 'えっと思った。', 'えっと思った。'],
   ['ja', 'あの人は走る。', 'あの人は走る。'],
 ])('knows the fillers of %s: %j', (language, heard, wanted) => expect(clean(heard, language)).toBe(wanted));
@@ -46,4 +55,15 @@ it.each([
 it('says what it left out, and leaves an unlisted language alone', () => {
   expect(removeFillers('Um, she, uh, runs.', 'en').removed).toEqual(['um', 'uh']);
   expect(clean('Um, she runs.', 'nl')).toBe('Um, she runs.');
+});
+
+it('uses no lookbehind, which Safari before 16.4 cannot read', () => {
+  const Native = RegExp;
+  const built: string[] = [];
+  vi.stubGlobal('RegExp', class extends Native {
+    constructor(source: string | RegExp, flags?: string) { super(source, flags); built.push(String(source)); }
+  });
+  try { expect(clean('She, um, runs.')).toBe('She runs.'); } finally { vi.unstubAllGlobals(); }
+  expect(built.length).toBeGreaterThan(0);
+  expect(built.filter((source) => /\(\?<[=!]/.test(source))).toEqual([]);
 });
