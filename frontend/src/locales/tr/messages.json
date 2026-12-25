@@ -695,6 +695,7 @@
     "noElevenLabsVoice": "ElevenLabs sesi seçilmedi.",
     "noVoice": "Ses seçilmedi.",
     "geminiNoAudio": "Gemini bu satır için ses döndürmedi.",
+    "openaiReworded": "OpenAI bu satırı yazıldığı gibi okumadı. Satırı atlayın veya başka bir ses sağlayıcısı seçin.",
     "azureNoAudio": "Azure Speech ses döndürmedi.",
     "audioNoStart": "{{provider}} sesi oynatılmaya başlamadı. Bu tarayıcı biçimini desteklemiyor olabilir.",
     "audioNoPlay": "{{provider}} sesi oynatılamadı.",

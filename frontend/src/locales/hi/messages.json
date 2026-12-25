@@ -695,6 +695,7 @@
     "noElevenLabsVoice": "कोई ElevenLabs आवाज़ नहीं चुनी गई।",
     "noVoice": "कोई आवाज़ नहीं चुनी गई।",
     "geminiNoAudio": "Gemini ने इस लाइन के लिए कोई ऑडियो नहीं दिया।",
+    "openaiReworded": "OpenAI ने इस लाइन को लिखे अनुसार नहीं पढ़ा। लाइन छोड़ दें, या कोई दूसरा वॉइस प्रदाता चुनें।",
     "azureNoAudio": "Azure Speech ने कोई ऑडियो नहीं दिया।",
     "audioNoStart": "{{provider}} का ऑडियो चलना शुरू नहीं हुआ। हो सकता है यह ब्राउज़र उसके फ़ॉर्मैट का समर्थन न करता हो।",
     "audioNoPlay": "{{provider}} का ऑडियो चलाया नहीं जा सका।",

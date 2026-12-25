@@ -38,7 +38,8 @@ is held open for a whole sentence.
 | Kokoro | none — `kokoroWorker.ts` runs `kokoro-js` in a Web Worker | Model from Hugging Face (`onnx-community/Kokoro-82M-v1.0-ONNX`), cached by the browser. WebGPU when an adapter exists (fp16 if `shader-f16`, else fp32), else WebAssembly q8. The ONNX runtime's `.wasm` ships as an app asset (CSP, offline). Output re-encoded to 16-bit PCM WAV (`wav.ts`) because its own float WAV does not play in Chrome. English only. |
 | Gemini | `POST generativelanguage.googleapis.com/v1beta/interactions`, `x-goog-api-key` | 30 prebuilt voices. Delivery note in `speech_metadata.style` (parenthetical + profile Speech Pattern), never in the text. |
 | Azure Speech | `https://<region>.tts.speech.microsoft.com/cognitiveservices/{voices/list,v1}`, `Ocp-Apim-Subscription-Key` | SSML request, MP3 out. Needs key + region. |
-| OpenAI, ElevenLabs, OpenAI-compatible | as before | |
+| OpenAI | `wss://api.openai.com/v1/realtime` (`openaiRealtime.ts`), key as the `openai-insecure-api-key.` subprotocol | Its `/audio/speech` models shut down on 2027-01-06. One socket per line, 24 kHz PCM wrapped as WAV. The model is conversational, so its transcript is compared with the line (`saidTheLine`): one retry, then the read stops with an error. Delivery note in the session instructions. Settings saved with a retired model load as the default one; a retired voice (fable, nova, onyx) falls back to automatic casting. |
+| ElevenLabs, OpenAI-compatible | as before | |
 
 All of these accept direct browser requests (CORS checked). Lines are fetched
 one ahead (two for remote providers); the current line is requested first so a

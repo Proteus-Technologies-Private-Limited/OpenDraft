@@ -695,6 +695,7 @@
     "noElevenLabsVoice": "هیچ صدای ElevenLabs انتخاب نشده است.",
     "noVoice": "هیچ صدایی انتخاب نشده است.",
     "geminiNoAudio": "Gemini برای این خط صدایی برنگرداند.",
+    "openaiReworded": "OpenAI این خط را همان‌طور که نوشته شده نخواند. از این خط بگذرید یا ارائه‌دهندهٔ صدای دیگری انتخاب کنید.",
     "azureNoAudio": "Azure Speech صدایی برنگرداند.",
     "audioNoStart": "پخش صدای {{provider}} شروع نشد. ممکن است این مرورگر از قالب آن پشتیبانی نکند.",
     "audioNoPlay": "پخش صدای {{provider}} ممکن نشد.",

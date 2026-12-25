@@ -1,5 +1,5 @@
 {
-  "version": "eb38da441afcb769",
+  "version": "f5a9fe11c647eb90",
   "pages": [
     {
       "slug": "index.html",
@@ -107,7 +107,7 @@
       "slug": "table-read.html",
       "title": "Table Read",
       "section": "Analysis",
-      "hash": "c6a0e738401250a5"
+      "hash": "adb0fa98ff139309"
     },
     {
       "slug": "tags.html",
