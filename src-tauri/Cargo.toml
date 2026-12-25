@@ -113,5 +113,7 @@ opt-level = "s"
 # strip = false: keep symbols so Android crash reports can be symbolicated via
 # Play Console "Native debug symbols" upload and ndk-stack. Adds ~MBs to the
 # desktop binary but does not affect runtime performance.
+# The Linux release overrides this with CARGO_PROFILE_RELEASE_STRIP=debuginfo
+# (release.yml): there the debug info sits inside the program, about 39 MB of it.
 strip = false
 debug = "line-tables-only"
