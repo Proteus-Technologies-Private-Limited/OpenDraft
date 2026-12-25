@@ -358,7 +358,8 @@
     "tab": {
       "details": "Détails",
       "production": "Tournage",
-      "scenes": "Scènes"
+      "scenes": "Scènes",
+      "map": "Plan"
     },
     "noProject": "Enregistrez le scénario dans un projet pour conserver les fiches décors.",
     "new": "Nouveau",
@@ -398,7 +399,24 @@
     "noCostumeSet": "aucun costume défini",
     "pronunciation": "Prononciation",
     "pronunciationPlaceholder": "Comment dire le nom, p. ex. THLAN-vire",
-    "pronunciationHint": "La lecture à voix haute dit le nom ainsi partout où il apparaît."
+    "pronunciationHint": "La lecture à voix haute dit le nom ainsi partout où il apparaît.",
+    "showOnMap": "Voir sur une carte",
+    "showOnMapTitle": "Chercher cette adresse sur OpenStreetMap, dans votre navigateur",
+    "map": {
+      "help": "Ajoutez une image du secteur, comme un plan de ville, un plan d’étage ou une carte du monde de votre histoire, puis épinglez-y vos autres décors.",
+      "missing": "Impossible de charger l’image de ce plan. Si elle a été supprimée du projet, choisissez-en une autre et ses repères reviendront.",
+      "imageName": "Plan de {{name}}",
+      "onMapOf": "Figure sur :",
+      "addPin": "Épingler un décor…",
+      "moving": "Cliquez à l’endroit du plan où se trouve {{name}}, ou faites glisser son repère. Les touches fléchées le déplacent aussi.",
+      "openLocation": "Ouvrir le décor",
+      "openMap": "Ouvrir son plan",
+      "move": "Déplacer le repère",
+      "removePin": "Retirer le repère",
+      "replace": "Remplacer l’image",
+      "remove": "Retirer le plan",
+      "confirmRemove": "Retirer le plan de « {{name}} » et ses repères ? L’image reste dans le projet."
+    }
   },
   "tags": {
     "title": "Balises de production",

@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import math
 import re
 import threading
 from datetime import datetime, timezone
@@ -133,10 +134,44 @@ def _clean_looks(raw: Any) -> list[dict[str, Any]]:
     return looks
 
 
+def _clean_map(raw: Any) -> dict[str, Any] | None:
+    """A location's map with its pins, or None when it has no picture.
+
+    The device storages apply the same rule (frontend/src/utils/locationData.ts, mapOf).
+    """
+    if not isinstance(raw, dict):
+        return None
+    image = raw.get("imageAssetId")
+    if not isinstance(image, str) or not image:
+        return None
+    pins: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for pin in raw["pins"] if isinstance(raw.get("pins"), list) else []:
+        if not isinstance(pin, dict):
+            continue
+        loc_id, x, y = pin.get("locationId"), pin.get("x"), pin.get("y")
+        if not isinstance(loc_id, str) or not loc_id or loc_id in seen:
+            continue
+        if not all(isinstance(n, (int, float)) and math.isfinite(n) for n in (x, y)):
+            continue
+        seen.add(loc_id)
+        pins.append({"locationId": loc_id, "x": min(1, max(0, x)), "y": min(1, max(0, y))})
+    return {"imageAssetId": image, "pins": pins}
+
+
+def _set_map(loc: dict[str, Any], raw: Any) -> None:
+    """Put a map on a location, or take it off when there is no picture."""
+    loc.pop("map", None)
+    cleaned = _clean_map(raw)
+    if cleaned:
+        loc["map"] = cleaned
+
+
 def _with_defaults(loc: dict[str, Any]) -> dict[str, Any]:
     """A stored location with the fields added since it was written."""
     loc.setdefault("description", "")
     loc["looks"] = _clean_looks(loc.get("looks"))
+    _set_map(loc, loc.get("map"))
     return loc
 
 
@@ -217,6 +252,7 @@ def create_location(project_id: str, payload: dict[str, Any]) -> dict[str, Any]:
         "created_at": now,
         "updated_at": now,
     }
+    _set_map(loc, payload.get("map"))
     locations.append(loc)
     _write(project_id, data)
     return loc
@@ -233,6 +269,8 @@ def update_location(project_id: str, loc_id: str, payload: dict[str, Any]) -> di
                     loc[key] = payload[key]
             if "looks" in payload:
                 loc["looks"] = _clean_looks(payload["looks"])
+            if "map" in payload:
+                _set_map(loc, payload["map"])
             if "imageAlts" in payload:
                 loc["imageAlts"] = _clean_image_alts(payload["imageAlts"])
             if "pronunciation" in payload:

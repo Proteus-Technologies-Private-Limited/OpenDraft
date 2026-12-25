@@ -6,11 +6,13 @@ import {
   cleanLooks,
   discoverNewLocations,
   lookForScene,
+  mapsShowing,
   newLocationId,
   newLookId,
   normalizeLocationName,
   parseHeadingLocation,
   parseLocationFromHeading,
+  remapPins,
   sanitizeLocations,
   sceneHeadingsOf,
 } from './locationData';
@@ -257,5 +259,40 @@ describe('locationNamed', () => {
     expect(locationNamed(list, 'Galley')?.id).toBe('a');
     expect(locationNamed(list, 'CELLAR')).toBeNull();
     expect(locationNamed(list, '')).toBeNull();
+  });
+});
+
+describe('a location\'s map', () => {
+  const pin = (locationId: string, x = 0.5, y = 0.5) => ({ locationId, x, y });
+
+  it('keeps one well-formed pin per location, on the picture', () => {
+    const [loc] = sanitizeLocations([{
+      id: 'loc-1', name: 'KINGDOM',
+      map: { imageAssetId: 'a1', pins: [pin('loc-2', 0.25, 1.4), pin('loc-2', 0, 0), pin(''), { locationId: 'loc-3', x: 'left', y: 0 }, null] },
+    }]);
+    expect(loc.map).toEqual({ imageAssetId: 'a1', pins: [{ locationId: 'loc-2', x: 0.25, y: 1 }] });
+  });
+
+  it('is left off a location without a picture', () => {
+    expect(sanitizeLocations([{ id: 'loc-1', name: 'KINGDOM', map: { imageAssetId: '', pins: [pin('loc-2')] } }])[0]).not.toHaveProperty('map');
+    expect(buildLocation({ name: 'x' }, 'loc-1', NOW)).not.toHaveProperty('map');
+  });
+
+  it('stays through other edits, and comes off with an empty picture', () => {
+    const map = { imageAssetId: 'a1', pins: [pin('loc-2')] };
+    const mapped = applyLocationUpdate(location(), { map }, NOW);
+    expect(applyLocationUpdate(mapped, { notes: 'x' }, NOW).map).toEqual(map);
+    expect(applyLocationUpdate(mapped, { map: { imageAssetId: '', pins: [] } }, NOW)).not.toHaveProperty('map');
+  });
+
+  it('is found from a location pinned on it', () => {
+    const kingdom = location({ id: 'loc-1', map: { imageAssetId: 'a1', pins: [pin('loc-2')] } });
+    expect(mapsShowing([kingdom, location({ id: 'loc-2' })], 'loc-2')).toEqual([kingdom]);
+    expect(mapsShowing([kingdom], 'loc-1')).toEqual([]);
+  });
+
+  it('follows its locations to new ids, without the ones that were left behind', () => {
+    const ids = new Map([['loc-2', 'loc-9']]);
+    expect(remapPins({ imageAssetId: 'a1', pins: [pin('loc-2'), pin('loc-3')] }, (id) => ids.get(id)).pins).toEqual([pin('loc-9')]);
   });
 });

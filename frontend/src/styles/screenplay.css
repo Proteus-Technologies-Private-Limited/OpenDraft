@@ -18410,6 +18410,36 @@ input.sp-costume-when { border: 0; border-inline-start: 1px solid var(--fd-borde
 .sp-scard-head .sp-link { min-width: 0; overflow-wrap: anywhere; }
 .sp-change { font-size: 10px; font-weight: 700; color: var(--fd-accent); border: 1px solid var(--fd-accent); border-radius: 3px; padding: 0 4px; }
 .sp-table-wrap { overflow-x: auto; }
+/* A location's map (LocationMapView.tsx). Pins sit at a share of the picture's
+   size, from its left whatever the interface's direction. */
+.loc-map-tools { padding: 0; flex-wrap: nowrap; }
+.loc-map-tools .sp-select { flex: 1; min-width: 0; width: auto; max-width: 320px; }
+.loc-map-frame { flex: none; max-height: 70vh; overflow: auto; direction: ltr; border: 1px solid var(--fd-border); border-radius: 6px; background: var(--fd-overlay-subtle); }
+.loc-map-canvas { position: relative; overflow: hidden; container-type: inline-size; }
+.loc-map-canvas.moving { cursor: crosshair; }
+.loc-map-canvas > img { display: block; width: 100%; min-height: 80px; user-select: none; -webkit-user-drag: none; }
+.loc-map-pin {
+  position: absolute; width: 28px; height: 28px; margin: -14px 0 0 -14px; padding: 0; border: 0; background: none;
+  cursor: grab; touch-action: none; font: inherit;
+}
+.loc-map-pin:active { cursor: grabbing; }
+.loc-map-dot {
+  display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; margin: 2px; box-sizing: border-box;
+  border-radius: 50%; border: 2px solid #fff; background: #1565c0; color: #fff; font-size: 11px; font-weight: 700;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .5);
+}
+/* A square pin leads to a map of its own. */
+.loc-map-pin.has-map .loc-map-dot { border-radius: 5px; }
+.loc-map-pin.selected, .loc-map-pin:hover, .loc-map-pin:focus-visible { z-index: 1; }
+.loc-map-pin.selected .loc-map-dot { background: #b23c00; }
+.loc-map-name {
+  position: absolute; top: 100%; left: 50%; transform: translateX(-50%); padding: 1px 5px; border-radius: 3px;
+  background: rgba(0, 0, 0, .8); color: #fff; font-size: 11px; line-height: 1.35; white-space: nowrap; pointer-events: none;
+}
+/* On a small map the names would cover each other and the pins: one at a time. */
+@container (max-width: 480px) {
+  .loc-map-pin:not(.selected, :hover, :focus-visible) .loc-map-name { display: none; }
+}
 .sp-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
 .sp-table th { font-size: 10.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--fd-text-muted); padding: 6px 8px; border-bottom: 1px solid var(--fd-border); text-align: start; white-space: nowrap; }
 .sp-table td { padding: 8px; border-bottom: 1px solid var(--fd-border); vertical-align: top; }

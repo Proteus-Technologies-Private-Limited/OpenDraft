@@ -358,7 +358,8 @@
     "tab": {
       "details": "Detalles",
       "production": "Producción",
-      "scenes": "Escenas"
+      "scenes": "Escenas",
+      "map": "Mapa"
     },
     "noProject": "Guarda el guion en un proyecto para conservar las fichas de localizaciones.",
     "new": "Nueva",
@@ -398,7 +399,24 @@
     "noCostumeSet": "sin vestuario asignado",
     "pronunciation": "Pronunciación",
     "pronunciationPlaceholder": "Cómo se dice el nombre, p. ej. THLAN-vire",
-    "pronunciationHint": "La Lectura en voz alta dice el nombre así dondequiera que aparezca."
+    "pronunciationHint": "La Lectura en voz alta dice el nombre así dondequiera que aparezca.",
+    "showOnMap": "Ver en un mapa",
+    "showOnMapTitle": "Buscar esta dirección en OpenStreetMap, en el navegador",
+    "map": {
+      "help": "Añade una imagen de la zona, como un plano de la ciudad, un plano de planta o un mapa del mundo de tu historia, y marca en ella tus otras localizaciones.",
+      "missing": "No se pudo cargar la imagen de este mapa. Si se eliminó del proyecto, elige otra y volverán sus marcadores.",
+      "imageName": "Mapa de {{name}}",
+      "onMapOf": "Aparece en:",
+      "addPin": "Marcar una localización…",
+      "moving": "Haz clic en el lugar del mapa donde está {{name}} o arrastra su marcador. También se mueve con las teclas de flecha.",
+      "openLocation": "Abrir localización",
+      "openMap": "Abrir su mapa",
+      "move": "Mover marcador",
+      "removePin": "Quitar marcador",
+      "replace": "Cambiar imagen",
+      "remove": "Quitar mapa",
+      "confirmRemove": "¿Quitar el mapa de «{{name}}» y sus marcadores? La imagen se queda en el proyecto."
+    }
   },
   "tags": {
     "title": "Etiquetas de producción",

@@ -19,6 +19,19 @@ class LocationLook(BaseModel):
     imageAssetId: str | None = None
 
 
+class LocationPin(BaseModel):
+    """Where a location is on a map, as fractions of the picture from its top left corner."""
+    locationId: str
+    x: float
+    y: float
+
+
+class LocationMap(BaseModel):
+    """A picture of an area with other locations pinned on it. No picture means no map."""
+    imageAssetId: str = ""
+    pins: list[LocationPin] = []
+
+
 class LocationCreate(BaseModel):
     name: str
     fullName: str = ""
@@ -36,6 +49,7 @@ class LocationCreate(BaseModel):
     pronunciation: str = ""
     aliases: list[str] = []
     looks: list[LocationLook] = []
+    map: LocationMap | None = None
 
 
 class LocationUpdate(BaseModel):
@@ -53,6 +67,7 @@ class LocationUpdate(BaseModel):
     pronunciation: str | None = None
     aliases: list[str] | None = None
     looks: list[LocationLook] | None = None
+    map: LocationMap | None = None
 
 
 class LocationListReplace(BaseModel):
