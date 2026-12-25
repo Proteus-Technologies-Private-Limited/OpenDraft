@@ -3598,6 +3598,7 @@ const ScreenplayEditor: React.FC = () => {
     store.setVisualBoards([]);
     store.setProductionContacts([]);
     store.setSceneFieldSetup(null);
+    store.setDismissedTagSuggestions([]);
     store.setDraftTree(null);
     store.setBeatArrangeMode('auto');
     store.setNotes([]);
@@ -4179,6 +4180,7 @@ const ScreenplayEditor: React.FC = () => {
         state.productionContacts === prev.productionContacts &&
         state.sceneFieldSetup === prev.sceneFieldSetup &&
         state.savedSceneFilters === prev.savedSceneFilters &&
+        state.dismissedTagSuggestions === prev.dismissedTagSuggestions &&
         state.draftTree === prev.draftTree &&
         state.scriptProfile === prev.scriptProfile &&
         state.spellCheckEnabled === prev.spellCheckEnabled &&
@@ -4702,6 +4704,7 @@ const ScreenplayEditor: React.FC = () => {
           store.setVisualBoards([]);
           store.setProductionContacts([]);
           store.setSceneFieldSetup(null);
+          store.setDismissedTagSuggestions([]);
           store.setDraftTree(readDraftTree(content));
           store.setPageLayout({ ...DEFAULT_PAGE_LAYOUT });
           // Pacing and genres; a script without them opens as Standard.
@@ -4744,8 +4747,8 @@ const ScreenplayEditor: React.FC = () => {
             store.setVisualBoards(parseAttr(c._visualBoards));
             store.setProductionContacts(parseAttr(c._productionContacts));
             store.setSceneFieldSetup(c._sceneFields ?? null);
-          store.setSavedSceneFilters(c._sceneFilters);
             store.setSavedSceneFilters(c._sceneFilters);
+            store.setDismissedTagSuggestions(c._dismissedTagSuggestions);
             if (c._beatArrangeMode === 'auto' || c._beatArrangeMode === 'custom') {
               store.setBeatArrangeMode(c._beatArrangeMode);
             }
@@ -5399,6 +5402,7 @@ const ScreenplayEditor: React.FC = () => {
         store.setVisualBoards([]);
         store.setProductionContacts([]);
         store.setSceneFieldSetup(null);
+        store.setDismissedTagSuggestions([]);
         store.setDraftTree(readDraftTree(content));
         store.setPageLayout({ ...DEFAULT_PAGE_LAYOUT });
         store.setScriptProfile(normalizeScriptProfile((content as Record<string, unknown> | null | undefined)?._scriptProfile));
@@ -5444,6 +5448,8 @@ const ScreenplayEditor: React.FC = () => {
           store.setVisualBoards(parseAttr2(c._visualBoards));
           store.setProductionContacts(parseAttr2(c._productionContacts));
           store.setSceneFieldSetup(c._sceneFields ?? null);
+          store.setSavedSceneFilters(c._sceneFilters);
+          store.setDismissedTagSuggestions(c._dismissedTagSuggestions);
           // Restore per-document template
           useFormattingTemplateStore.getState().restoreDocumentTemplate(c._templateId, c._templateSnapshot);
           useEditorStore.setState({ sourceFidelity: readSourceFidelity(c._sourceFidelity) });

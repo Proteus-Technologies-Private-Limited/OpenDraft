@@ -1088,6 +1088,9 @@ interface EditorState {
   /** The navigator's named scene filters (utils/sceneFilters). */
   savedSceneFilters: SavedSceneFilter[];
   setSavedSceneFilters: (filters: unknown) => void;
+  /** Suggested tags the writer turned down, by suggestion key (utils/tagSuggestions). */
+  dismissedTagSuggestions: string[];
+  setDismissedTagSuggestions: (keys: unknown) => void;
   /** The script's other drafts and passes (utils/draftTree); null until it has any. */
   draftTree: DraftTree | null;
   setDraftTree: (tree: DraftTree | null) => void;
@@ -1867,6 +1870,10 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
   setSceneFieldSetup: (setup) => set({ sceneFieldSetup: normalizeSceneFieldSetup(setup) }),
   savedSceneFilters: [],
   setSavedSceneFilters: (filters) => set({ savedSceneFilters: normalizeSavedSceneFilters(filters) }),
+  dismissedTagSuggestions: [],
+  setDismissedTagSuggestions: (keys) => set({
+    dismissedTagSuggestions: Array.isArray(keys) ? [...new Set(keys.filter((k): k is string => typeof k === 'string'))] : [],
+  }),
   draftTree: null,
   setDraftTree: (draftTree) => set({ draftTree }),
   addPlotline: () => {

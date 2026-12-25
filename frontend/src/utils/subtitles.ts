@@ -299,10 +299,10 @@ const ALSO_THINGS = new Set(['CRACK', 'DRONE', 'FIRE', 'POP', 'RING', 'TAP']);
 /** Labels whose text is shown on screen, not heard: "SUPER: LONDON", "INSERT: THE LETTER". */
 const ON_SCREEN = new Set(['SUPER', 'SUPERIMPOSE', 'TITLE', 'TITLES', 'INSERT', 'CARD', 'SIGN', 'CHYRON', 'CAPTION', 'TEXT', 'SUBTITLE', 'SCREEN']);
 
-/** True when a word in capitals is a form of one of the sound words: RINGS, SLAMMED, CRIES, RINGING. */
-export function isSoundWord(word: string): boolean {
+/** The sound word a word is a form of (RINGS, SLAMMED, CRIES, RINGING), or null. */
+export function soundStem(word: string): string | null {
   const w = word.toUpperCase().replace(/[^\p{L}]/gu, '');
-  if (SOUND_WORDS.has(w)) return true;
+  if (SOUND_WORDS.has(w)) return w;
   const stems = [
     w.replace(/IE[SD]$/, 'Y'),
     w.replace(/S$/, ''),
@@ -312,7 +312,11 @@ export function isSoundWord(word: string): boolean {
     w.replace(/(?:ING|ED)$/, 'E'),
     w.replace(/([B-DF-HJ-NP-TV-Z])\1(?:ING|ED)$/, '$1'),
   ];
-  return stems.some((stem) => stem !== w && SOUND_WORDS.has(stem));
+  return stems.find((stem) => stem !== w && SOUND_WORDS.has(stem)) ?? null;
+}
+
+export function isSoundWord(word: string): boolean {
+  return soundStem(word) !== null;
 }
 
 /**

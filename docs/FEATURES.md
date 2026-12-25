@@ -113,6 +113,7 @@ A complete list of features in OpenDraft.
 - **Spell Check** -- Built-in spell checker with custom dictionary support
 - **Thesaurus** -- Offline English thesaurus: synonyms on a right-click, and Tools → Thesaurus for every meaning with its synonyms, related words and opposites
 - **Production Tags** -- Tag elements for production planning
+- **Suggested Tags** -- The Tags panel lists props, vehicles, costumes, animals, stunts, effects and sounds it finds in an English script, plus untagged mentions of existing tags in any language, to accept or turn down one by one or by category; runs on the device
 
 ## Analysis & Reports
 

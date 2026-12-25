@@ -303,6 +303,7 @@
     "tools:serial.site",
     "story:storyBible.kinds.culture",
     "tools:narration.pause",
+    "story:tags.tabSuggestions",
     "tools:kdpAi.images",
     "tools:budget.accountColumn",
     "tools:budget.total",

@@ -1,5 +1,5 @@
 {
-  "version": "468ec28108594b50",
+  "version": "eced9491d3400644",
   "pages": [
     {
       "slug": "index.html",
@@ -113,7 +113,7 @@
       "slug": "tags.html",
       "title": "Tags & Entities",
       "section": "Production",
-      "hash": "42eb4231798af261"
+      "hash": "af6421704bbe65a9"
     },
     {
       "slug": "locations.html",
