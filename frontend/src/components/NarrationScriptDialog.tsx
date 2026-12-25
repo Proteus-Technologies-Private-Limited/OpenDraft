@@ -50,7 +50,8 @@ const NarrationScriptDialog: React.FC<Props> = ({ doc, documentTitle, onClose })
 
   const book = useMemo(() => scriptToBook(doc, documentTitle), [doc, documentTitle]);
   const [matter] = useState(readBookMatter);
-  const [details, setDetails] = useState<BookDetails>(readBookDetails);
+  const [opened] = useState<BookDetails>(readBookDetails);
+  const [details, setDetails] = useState<BookDetails>(opened);
   const [credits, setCredits] = useState<Partial<Credits>>(() => normalizeCredits(pluginRegistry.getDocumentData(NARRATION_KEY)));
   const [choices, setChoices] = useState<NarrationChoices & { matter: boolean }>({ pronunciations: true, unsaid: true, characters: true, matter: false });
   const [busy, setBusy] = useState(false);
@@ -71,10 +72,12 @@ const NarrationScriptDialog: React.FC<Props> = ({ doc, documentTitle, onClose })
 
   /** Keep the answers in the script, which is only touched when they changed. */
   const keep = () => {
-    // Only the two fields asked here, over the details as they are now, so a
-    // co-writer's change to the rest while the dialog was open is kept.
+    // Only the fields changed here, over the details as they are now, so a
+    // co-writer's change to anything else while the dialog was open is kept.
     const saved = readBookDetails();
-    const next = { ...saved, narration: details.narration, narratorName: details.narratorName };
+    const next = { ...saved };
+    if (details.narration !== opened.narration) next.narration = details.narration;
+    if (details.narratorName !== opened.narratorName) next.narratorName = details.narratorName;
     if (JSON.stringify(next) !== JSON.stringify(saved)) pluginRegistry.setDocumentData(BOOK_DETAILS_KEY, next);
     if (JSON.stringify(credits) !== JSON.stringify(normalizeCredits(pluginRegistry.getDocumentData(NARRATION_KEY)))) {
       pluginRegistry.setDocumentData(NARRATION_KEY, Object.keys(credits).length ? credits : undefined);

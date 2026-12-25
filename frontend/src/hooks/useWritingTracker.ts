@@ -72,15 +72,18 @@ export function useWritingTracker(editor: Editor | null, scriptKey: string, enab
     const warn = left > 90_000 && !sprint.rounds?.onBreak
       ? setTimeout(() => announce(translate('a11y:timing.sprintMinuteLeft')), left - 60_000)
       : undefined;
-    // A timer doesn't run while the computer sleeps, so check the clock again on waking.
+    // A timer doesn't run while the computer sleeps, so check the clock again
+    // on waking. A window that stayed visible through sleep only gets focus.
     const onWake = () => {
       if (document.visibilityState === 'visible' && Date.now() >= sprint.endsAt) finish();
     };
     document.addEventListener('visibilitychange', onWake);
+    window.addEventListener('focus', onWake);
     return () => {
       clearTimeout(t);
       if (warn) clearTimeout(warn);
       document.removeEventListener('visibilitychange', onWake);
+      window.removeEventListener('focus', onWake);
     };
     // Re-armed only when a sprint starts, pauses, resumes or is extended, not as its word count grows.
     // eslint-disable-next-line react-hooks/exhaustive-deps

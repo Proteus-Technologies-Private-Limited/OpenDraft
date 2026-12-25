@@ -63,8 +63,8 @@ export function defaultCredits({ title, author, facts }: BookMetadata, book: Boo
   const last = book.sections[book.sections.length - 1]?.blocks ?? [];
   // A book that closes with THE END has already said so.
   const ended = last[last.length - 1]?.kind === 'closing';
-  // A title that ends in its own ? or ! takes no full stop after it.
-  const lines = (parts: string[]) => parts.filter(Boolean).map((line) => line.replace(/([.?!…。？！])[.。]$/u, '$1')).join('\n');
+  // A title that ends in its own ? or ! (in any script) takes no full stop after it.
+  const lines = (parts: string[]) => parts.filter(Boolean).map((line) => line.replace(/([.?!…。？！।۔؟])[.。।۔]$/u, '$1')).join('\n');
   return {
     opening: lines([t('tools:narration.credits.title', { title }), ...people]),
     closing: lines([t('tools:narration.credits.listening', { title }), ...people, ended ? '' : t('tools:narration.credits.end')]),

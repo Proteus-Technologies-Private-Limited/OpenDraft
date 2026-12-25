@@ -45,6 +45,7 @@ describe('defaultCredits', () => {
     const { opening, closing } = defaultCredits({ ...metadata(), title: 'Who Goes There?' }, novel());
     expect(opening.split('\n')[0]).toBe('Who Goes There?');
     expect(closing.split('\n')[0]).toBe('You have been listening to Who Goes There?');
+    expect(defaultCredits({ ...metadata(), title: 'کون؟' }, novel()).opening.split('\n')[0]).toBe('کون؟');
   });
 
   it('does not say the end twice when the book closes with it', () => {

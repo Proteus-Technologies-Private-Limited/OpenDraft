@@ -15,7 +15,8 @@
  */
 import { normalizePluginData } from './pluginData';
 import { savedLanguage } from './documentLanguage';
-import { findTemplate } from '../stores/formattingTemplateStore';
+import { findTemplate, templateForSavedContent } from '../stores/formattingTemplateStore';
+import { INDUSTRY_STANDARD_TEMPLATE } from '../stores/industryStandardTemplate';
 import type { FormattingTemplate } from '../stores/formattingTypes';
 import { withoutSuggestionsJSON } from '../editor/suggestions';
 import type { JSONContent } from '@tiptap/core';
@@ -167,7 +168,12 @@ export function serializeContentForFormat(
         { family: font.family, size: font.size },
         undefined,
         { mode: revision.revisionMode, color: revision.revisionColor, settings: revision.revisionSettings },
-        { sceneNumbersVisible, pluginData: normalizePluginData(m._pluginData), language },
+        {
+          sceneNumbersVisible, pluginData: normalizePluginData(m._pluginData), language,
+          // This script's own format, not the open one's: which elements it has
+          // decides how they are written (a text message stays one).
+          template: templateForSavedContent(content) ?? INDUSTRY_STANDARD_TEMPLATE,
+        },
       );
     case 'fountain':
     case 'txt':
