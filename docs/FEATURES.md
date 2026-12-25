@@ -101,6 +101,7 @@ A complete list of features in OpenDraft.
 - **Book details** -- Keep a manuscript's ISBNs, series, BISAC or Thema subjects, keywords, description, reading age and content warnings; they go into its EPUB and export as ONIX 3 or Schema.org JSON-LD. For an audiobook, its ISBN and whether a person, an AI voice or an authorized voice replica reads it
 - **Audiobook Narration Script** -- A manuscript set out for recording, as Word or PDF: opening and closing credits, one numbered recording for each chapter with its estimated length, a pronunciation guide, names still to check and character notes (File → Export → Book → Audiobook Narration Script…)
 - **Serial chapters** -- Copy a manuscript chapter by chapter into Substack or Royal Road, with author's notes, planned release dates and a record of what is posted; or save the chapters as web pages with a schedule
+- **KDP AI Questions** -- File → Export → Book → KDP AI Questions works out what to answer when Amazon KDP asks whether AI made any of a book's text, images or translations, beside the writing sessions and AI Assistant insertions logged on this device; the answers stay in the script and appear in the Authorship Record
 - **Highland (.highland), WriterDuet (.wdz), Celtx (.celtx)** -- Import, for writers switching from those apps
 - **Open in place** -- Edit a `.fdx`, `.fountain`, `.fadein`, `.osf`, `.odraft` or `.txt` where it lives and save straight back to it, on desktop and mobile
 

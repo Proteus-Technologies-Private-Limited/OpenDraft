@@ -299,7 +299,8 @@
     "tools:bookDetails.description",
     "tools:serial.site",
     "story:storyBible.kinds.culture",
-    "tools:narration.pause"
+    "tools:narration.pause",
+    "tools:kdpAi.images"
   ],
   "pt": [
     "addons:assistant.settings.addressExamples",

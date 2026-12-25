@@ -254,6 +254,8 @@
     "exportDubbingTip": "Chaque réplique avec ses timecodes, un glossaire des noms et un script à enregistrer, pour le sous-titrage et le doublage",
     "bookDetails": "Fiche du livre (ONIX, JSON-LD)…",
     "bookDetailsTip": "Modifier l'ISBN, la série, les sujets et la description du livre, et les exporter pour les librairies et les sites web",
+    "kdpAi": "Questions de KDP sur l’IA…",
+    "kdpAiTip": "Préparer la réponse à donner quand Amazon KDP demande si l’IA a servi pour le livre",
     "printCheck": "Vérifier un PDF pour l'impression…",
     "printCheckTip": "Rechercher dans le PDF d'un livre ce que KDP ou IngramSpark refuserait",
     "narrationScript": "Script de narration du livre audio…",

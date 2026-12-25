@@ -337,6 +337,7 @@ import PublishBookDialog from './PublishBookDialog';
 import BookDetailsDialog from './BookDetailsDialog';
 import PrintCheckDialog from './PrintCheckDialog';
 import SerialChaptersDialog from './SerialChaptersDialog';
+import KdpAiDialog from './KdpAiDialog';
 import NarrationScriptDialog from './NarrationScriptDialog';
 import { MANUSCRIPT_ID } from '../stores/templates/manuscriptTemplate';
 import DeleteScriptDialog from './DeleteScriptDialog';
@@ -1579,6 +1580,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [bookDetailsDoc, setBookDetailsDoc] = useState<JSONContent | null>(null);
   const [printCheckOpen, setPrintCheckOpen] = useState(false);
   const [serialDoc, setSerialDoc] = useState<JSONContent | null>(null);
+  const [kdpAiOpen, setKdpAiOpen] = useState(false);
   const [narrationDoc, setNarrationDoc] = useState<JSONContent | null>(null);
   const [pdfExportOpen, setPdfExportOpen] = useState(false);
   /**
@@ -3775,6 +3777,11 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 icon: <FaPrint />, label: t('menu:file.printCheck'), title: t('menu:file.printCheckTip'),
                 action: () => setPrintCheckOpen(true),
               },
+              {
+                icon: <FaClipboardList />, label: t('menu:file.kdpAi'), title: t('menu:file.kdpAiTip'),
+                action: () => setKdpAiOpen(true),
+                disabled: !editor || isCollabGuest,
+              },
             ],
           }] : []),
           { separator: true, label: '' },
@@ -5564,6 +5571,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 <li><strong>One Click to Highlight, One to Remove It</strong> &mdash; The toolbar&rsquo;s <em>Highlight</em> button now works like Bold: click it to highlight the selected text, and again to take the highlight off. With nothing selected, it removes the highlight the cursor is in. The arrow beside it opens the colours, and the last one you chose is remembered. It is also in <em>Format &rarr; Style</em>, with <kbd>&#8984;&#8679;H</kbd> (<kbd>Ctrl+Shift+H</kbd> on Windows and Linux).</li>
                 <li><strong>Reader Feedback in Your Script</strong> &mdash; Notes readers leave on a <em>Reader Copy</em> can now be added to your script as Script Notes, on the same words and under the reader&rsquo;s name. Readers can also select just the words they mean, or leave a note on the whole script, still without an account.</li>
                 <li><strong>Story Links</strong> &mdash; <em>View &rarr; Highlights &rarr; Story Links</em> underlines the characters, locations and Story Bible entries named in the script. Rest the pointer on a name to see its description and every scene that names it, and click a scene to go there. <em>About&hellip;</em> in the right-click menu shows the same, and <em>Settings &rarr; Writing Tools &rarr; Keyboard Shortcuts</em> can give it a key.</li>
+                <li><strong>Answer KDP&rsquo;s AI Questions</strong> &mdash; Amazon KDP asks about AI at every upload. <em>File &rarr; Export &rarr; Book &rarr; KDP AI Questions&hellip;</em>, in a Manuscript, shows what was logged for the script, including any words the AI Assistant inserted, and keeps your answers for the next edition.</li>
                 <li><strong>Hooks and Paywall for Vertical Series</strong> &mdash; Mark the lines that hook the viewer and the episode the paywall comes before: right-click in a Vertical Series script, or use <em>Edit &rarr; Episode Markers</em>. A badge in the margin shows each one, and it never prints. The new <em>Episodes</em> report in <em>Tools &rarr; Analytics &rarr; Reports</em> lists every episode with its running time, its hooks and when they land, and whether it is free or paid, and points out episodes with no hook.</li>
                 <li><strong>One Story Bible for the Whole Series</strong> &mdash; In <em>Tools &rarr; Story Bible&hellip;</em>, keep an entry in <em>Every script in the project</em> and each episode or book shows the same one. <em>Who knows this</em> records which characters know an entry and the scene they learn it in, and warns you when one speaks of it too soon. Inside a project, <em>Project &rarr; Series Bible&hellip;</em> opens the shared entries, and Reports and Series Reports have a new <em>Who Knows What</em>.</li>
               </ul>
@@ -6348,6 +6356,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
         onClose={() => setBookDetailsDoc(null)}
       />
     )}
+    {kdpAiOpen && <KdpAiDialog onClose={() => setKdpAiOpen(false)} />}
     {narrationDoc && (
       <NarrationScriptDialog
         doc={narrationDoc}

@@ -249,6 +249,8 @@
     "exportDubbingTip": "Altyazı ve dublaj için zaman kodlu her replik, bir ad sözlüğü ve kayıt metni",
     "bookDetails": "Kitap Bilgileri (ONIX, JSON-LD)…",
     "bookDetailsTip": "Kitabın ISBN'ini, dizisini, konularını ve açıklamasını düzenleyin; mağazalar ve web siteleri için dışa aktarın",
+    "kdpAi": "KDP Yapay Zekâ Soruları…",
+    "kdpAiTip": "Amazon KDP kitapta yapay zekâ kullanılıp kullanılmadığını sorduğunda ne yanıt vereceğinizi hazırlayın",
     "printCheck": "Baskı PDF'ini Denetle…",
     "printCheckTip": "Bir kitabın PDF'inde KDP veya IngramSpark'ın reddedeceği sorunları bulun",
     "narrationScript": "Sesli Kitap Seslendirme Metni…",

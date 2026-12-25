@@ -18494,6 +18494,9 @@ html.foldable.fold-laptop .fold-panel-dock { top: var(--fold-laptop-panel-top, c
 .book-details-links button:hover, .book-details-subject button:hover { background: var(--fd-menu-hover); }
 .book-details-dialog .book-details-error { margin: 0; padding: 10px 20px 0; }
 .book-details-actions { flex-wrap: wrap; }
+.kdp-ai-log { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; margin: 0; font-size: 14px; }
+.kdp-ai-log dd { margin: 0; text-align: end; font-variant-numeric: tabular-nums; }
+.kdp-ai-answer { margin: 0; font-size: 14px; font-weight: 600; }
 .narration-rewrite { margin-top: 6px; }
 
 /* File → Export → Book → Check a Print PDF */
