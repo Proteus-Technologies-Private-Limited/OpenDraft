@@ -45,10 +45,13 @@ const NODE_TO_FDX: Record<string, string> = {
 };
 
 /** Resolve the FDX paragraph Type for a Tiptap node.
- *  customElement nodes use their customTypeId to look up an FDX-equivalent name. */
-function resolveFdxExportType(node: JSONContent): string {
+ *  customElement nodes use their customTypeId to look up an FDX-equivalent name.
+ *  A text message in a format that has the element switched off has no
+ *  ElementSettings to point at, so it goes out as Action. */
+function resolveFdxExportType(node: JSONContent, textMessages: boolean): string {
   if (node.type === 'customElement') {
     const cid = (node.attrs as { customTypeId?: string } | undefined)?.customTypeId;
+    if (cid === TEXT_MESSAGE_ID && !textMessages) return NODE_TO_FDX.action;
     if (cid && CUSTOM_TYPE_TO_FDX[cid]) return CUSTOM_TYPE_TO_FDX[cid];
     return 'General';
   }
@@ -455,7 +458,8 @@ export function exportFDX(doc: JSONContent, _title: string = 'Untitled', charact
     (elementId) => fdxSpacing(lineSpacing.multiplierOf({ type: elementId })),
     (elementId) => firstLineIndentIn(options.template ?? activeTemplate(), elementId)));
   const messageRule = (options.template ?? activeTemplate())?.rules?.[TEXT_MESSAGE_ID];
-  if (messageRule?.enabled && hasTextMessage(doc)) {
+  const textMessages = !!messageRule?.enabled;
+  if (textMessages && hasTextMessage(doc)) {
     lines.push(textMessageSettings(messageRule, leftIndent, rightIndent, docFont, docFontSize,
       fdxSpacing(lineSpacing.multiplierOf({ type: 'customElement', attrs: { customTypeId: TEXT_MESSAGE_ID } }))));
   }
@@ -602,7 +606,7 @@ export function exportFDX(doc: JSONContent, _title: string = 'Untitled', charact
 
   // Helper: emit a single Paragraph element
   const emitParagraph = (node: JSONContent, indent: string, noteTexts: readonly string[] = []) => {
-    const fdxType = resolveFdxExportType(node);
+    const fdxType = resolveFdxExportType(node, textMessages);
     const paraAttrs: string[] = [`Type="${fdxType}"`];
 
     // Hidden numbers are not printed numbers. Locked ones are kept on the
@@ -766,7 +770,7 @@ export function exportFDX(doc: JSONContent, _title: string = 'Untitled', charact
                 // Character instead of one more line of General. The four AV
                 // paragraph types have no FDX equivalent and stay General,
                 // which is what this export has always degraded them to.
-                const fdxType = resolveFdxExportType(para);
+                const fdxType = resolveFdxExportType(para, textMessages);
                 const cellBookmark = bookmarkOf(para);
                 const bookmarkAttr = cellBookmark ? ` Bookmark="${esc(cellBookmark)}"` : '';
                 lines.push(`    <Paragraph Type="${esc(fdxType)}"${bookmarkAttr} data-av-side="${esc(side)}" data-av-row-id="${esc(rowId)}" data-av-style="${esc(para.type || 'avPara')}"><Text>${esc(text)}</Text></Paragraph>`);

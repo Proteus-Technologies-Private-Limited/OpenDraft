@@ -2,7 +2,7 @@
  * Feeds the writing-goals tracker (stores/writingGoalsStore) from the editor,
  * runs the sprint clock, and enforces a sprint's no-backspace rule.
  */
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import type { Editor } from '@tiptap/react';
 import type { Transaction } from '@tiptap/pm/state';
 import { useEditorStore } from '../stores/editorStore';
@@ -22,29 +22,17 @@ function isRemote(tr: Transaction): boolean {
 }
 
 export function useWritingTracker(editor: Editor | null, scriptKey: string, enabled: boolean): void {
+  // Set when a collaborator changed the script since the last count.
+  const remoteSeen = useRef(false);
+
   // Count what was written: a while after typing stops, compare the script's
   // totals with the last ones seen.
   useEffect(() => {
     if (!editor || !enabled) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    let remoteSeen = false;
-    const count = () => {
-      if (editor.isDestroyed) return;
-      const doc = editor.state.doc;
-      const words = countWords(doc.textBetween(0, doc.content.size, ' ', ' '));
-      const pages = useEditorStore.getState().pageCount;
-      const store = useWritingGoalsStore.getState();
-      if (remoteSeen) {
-        // A collaborator wrote in this pause too, and their words are not the
-        // writer's: start again from here rather than count them.
-        remoteSeen = false;
-        useWritingGoalsStore.setState({ baseline: { scriptKey, words, pages } });
-        return;
-      }
-      store.recordCount(scriptKey, words, pages);
-    };
+    const count = () => countScript(editor, scriptKey, remoteSeen);
     const onUpdate = ({ transaction }: { transaction: Transaction }) => {
-      if (isRemote(transaction)) remoteSeen = true;
+      if (isRemote(transaction)) remoteSeen.current = true;
       clearTimeout(timer);
       timer = setTimeout(count, IDLE_MS);
     };
@@ -61,14 +49,12 @@ export function useWritingTracker(editor: Editor | null, scriptKey: string, enab
   const sprint = useWritingGoalsStore((s) => s.sprint);
   useEffect(() => {
     if (!sprint) return;
+    let finished = false;
     const finish = () => {
+      if (finished) return;
+      finished = true;
       // Count the last few seconds before closing the sprint.
-      if (editor && !editor.isDestroyed) {
-        const doc = editor.state.doc;
-        useWritingGoalsStore.getState().recordCount(
-          scriptKey, countWords(doc.textBetween(0, doc.content.size, ' ', ' ')), useEditorStore.getState().pageCount,
-        );
-      }
+      if (editor) countScript(editor, scriptKey, remoteSeen);
       const store = useWritingGoalsStore.getState();
       const done = store.sprint;
       if (!done) return;
@@ -86,7 +72,19 @@ export function useWritingTracker(editor: Editor | null, scriptKey: string, enab
     const warn = left > 90_000 && !sprint.rounds?.onBreak
       ? setTimeout(() => announce(translate('a11y:timing.sprintMinuteLeft')), left - 60_000)
       : undefined;
-    return () => { clearTimeout(t); if (warn) clearTimeout(warn); };
+    // A timer doesn't run while the computer sleeps, so check the clock again
+    // on waking. A window that stayed visible through sleep only gets focus.
+    const onWake = () => {
+      if (document.visibilityState === 'visible' && Date.now() >= sprint.endsAt) finish();
+    };
+    document.addEventListener('visibilitychange', onWake);
+    window.addEventListener('focus', onWake);
+    return () => {
+      clearTimeout(t);
+      if (warn) clearTimeout(warn);
+      document.removeEventListener('visibilitychange', onWake);
+      window.removeEventListener('focus', onWake);
+    };
     // Re-armed only when a sprint starts, pauses, resumes or is extended, not as its word count grows.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sprint?.endsAt, sprint?.pausedAt, editor, scriptKey]);
@@ -113,4 +111,22 @@ export function useWritingTracker(editor: Editor | null, scriptKey: string, enab
       dom.removeEventListener('beforeinput', onBeforeInput, true);
     };
   }, [editor, noBackspace]);
+}
+
+/**
+ * Record what the writer wrote since the last count. When a collaborator also
+ * wrote in that time, their words are not the writer's: start again from here
+ * instead of counting them.
+ */
+function countScript(editor: Editor, scriptKey: string, remoteSeen: { current: boolean }): void {
+  if (editor.isDestroyed) return;
+  const doc = editor.state.doc;
+  const words = countWords(doc.textBetween(0, doc.content.size, ' ', ' '));
+  const pages = useEditorStore.getState().pageCount;
+  if (remoteSeen.current) {
+    remoteSeen.current = false;
+    useWritingGoalsStore.setState({ baseline: { scriptKey, words, pages } });
+    return;
+  }
+  useWritingGoalsStore.getState().recordCount(scriptKey, words, pages);
 }

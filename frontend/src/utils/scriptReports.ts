@@ -34,8 +34,8 @@ import { characterAgesReport } from './characterAgesReport';
 import { elementReport, textReport } from './elementReports';
 import { repeatedPhrasesReport, wordUsageReport } from './wordUsage';
 import { episodesReport } from './episodesReport';
-import { hasEpisodeMarkers } from './episodeMarkers';
-import { VERTICAL_SERIES_ID } from '../stores/templates/verticalSeriesTemplate';
+import { hasEpisodeMarkers, isEpisodeFormat } from './episodeMarkers';
+import type { FormattingTemplate } from '../stores/formattingTypes';
 import { omittedScenesReport } from './sceneLists';
 import { characterArcsReport } from './characterArcs';
 import { bechdelReport } from './bechdelReport';
@@ -103,7 +103,7 @@ export interface BuiltInReport {
   description: string;
   build: (input: ReportInput) => ReportTable;
   /** Whether the report fits this script; left out, it always does. */
-  appliesTo?: (doc: JSONContent, templateId: string) => boolean;
+  appliesTo?: (doc: JSONContent, template: ReportTemplate) => boolean;
 }
 
 
@@ -785,9 +785,9 @@ export const BUILT_IN_REPORTS: BuiltInReport[] = [
   { id: 'bechdel', get label() { return t('messages:reports.bechdel.label'); }, get description() { return t('messages:reports.bechdel.description'); }, build: (input) => bechdelReport(input) },
   { id: 'repeated-phrases', get label() { return t('messages:reports.repeatedPhrases.label'); }, get description() { return t('messages:reports.repeatedPhrases.description'); }, build: (input) => repeatedPhrasesReport(input) },
   { id: 'musical-numbers', get label() { return t('messages:reports.musicalNumbers.label'); }, get description() { return t('messages:reports.musicalNumbers.description'); }, build: musicalNumbersReport,
-    appliesTo: (doc, templateId) => templateId === MUSICAL_ID || collectMusicalNumbers(doc).length > 0 },
+    appliesTo: (doc, template) => template.id === MUSICAL_ID || collectMusicalNumbers(doc).length > 0 },
   { id: 'episodes', get label() { return t('messages:reports.episodes.label'); }, get description() { return t('messages:reports.episodes.description'); }, build: (input) => episodesReport(input),
-    appliesTo: (doc, templateId) => templateId === VERTICAL_SERIES_ID || hasEpisodeMarkers(doc) },
+    appliesTo: (doc, template) => isEpisodeFormat(template) || hasEpisodeMarkers(doc) },
   { id: 'elements', get label() { return t('messages:reports.elements.label'); }, get description() { return t('messages:reports.elements.description'); }, build: elementReport },
   { id: 'text', get label() { return t('messages:reports.text.label'); }, get description() { return t('messages:reports.text.description'); }, build: textReport },
   { id: 'notes', get label() { return t('messages:reports.notes.label'); }, get description() { return t('messages:reports.notes.description'); }, build: (input) => buildNotesReport(input, false) },
@@ -795,9 +795,13 @@ export const BUILT_IN_REPORTS: BuiltInReport[] = [
 ];
 
 /** The built-in reports that fit this script, in menu order. */
-export function reportsFor(doc: JSONContent, templateId: string): BuiltInReport[] {
-  return BUILT_IN_REPORTS.filter((r) => !r.appliesTo || r.appliesTo(doc, templateId));
+export function reportsFor(doc: JSONContent, template: ReportTemplate | string): BuiltInReport[] {
+  const tpl = typeof template === 'string' ? { id: template, rules: {} } : template;
+  return BUILT_IN_REPORTS.filter((r) => !r.appliesTo || r.appliesTo(doc, tpl));
 }
+
+/** The format a report list is chosen for; a bare id has no rules to go by. */
+export type ReportTemplate = Pick<FormattingTemplate, 'id' | 'rules'>;
 
 // ── Output ──────────────────────────────────────────────────────────────────
 

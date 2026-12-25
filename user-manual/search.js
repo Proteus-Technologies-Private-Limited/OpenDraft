@@ -58,6 +58,7 @@
 
     // Writing Your Screenplay
     { page: 'Writing Your Screenplay', title: 'Writing Your Screenplay', section: '', text: 'Editor screenplay elements auto-formatting. Paginated view page breaks. Page count status bar. Zoom control.', url: 'writing-screenplay.html' },
+    { page: 'Writing Your Screenplay', title: 'Text Messages', section: 'Elements', text: 'Text Message element text chat direct message SMS phone screen sender name italics dialogue column Enter next message Tab back to Action V.O. read aloud older version plain text Template Editor.', url: 'writing-screenplay.html#text-messages' },
     { page: 'Writing Your Screenplay', title: 'The Editor', section: 'Editor', text: 'Word processor designed for screenwriting. Formatted pages print view. Page count status bar. Go to page Cmd G. Zoom 50 to 200 percent.', url: 'writing-screenplay.html#the-editor' },
     { page: 'Writing Your Screenplay', title: 'Smart Quotes and Dashes', section: 'Editing', text: 'Smart quotes curly quotes apostrophe typographic em dash double hyphen settings editing punctuation.', url: 'writing-screenplay.html#smart-punctuation' },
     { page: 'Import & Export', title: 'Pitch Document', section: 'Export', text: 'Pitch document deck one-sheet PDF landscape cover logline synopsis story at a glance length runtime comparable titles characters pictures profile about the writer contact representation meeting present.', url: 'import-export.html#export-pitch' },

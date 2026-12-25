@@ -44,4 +44,8 @@ describe('character interview', () => {
     expect(html).toContain('<b>Love &amp; &lt;war&gt;?</b>');
     expect(missingQuestions(html, ['Love & <war>?'])).toEqual([]);
   });
+  it('treats an interview that is not text as empty instead of throwing', () => {
+    expect(missingQuestions(42, ['Q?'])).toEqual(['Q?']);
+    expect(addQuestions({ html: 1 }, ['Q?'])).toContain('<b>Q?</b>');
+  });
 });

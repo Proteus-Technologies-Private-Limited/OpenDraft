@@ -1,5 +1,5 @@
 {
-  "version": "f8b333504c579fad",
+  "version": "468ec28108594b50",
   "pages": [
     {
       "slug": "index.html",
@@ -23,13 +23,13 @@
       "slug": "writing-screenplay.html",
       "title": "Writing Your Screenplay",
       "section": "Writing",
-      "hash": "ce650e25caa58047"
+      "hash": "e488f09615e2bd5b"
     },
     {
       "slug": "formatting.html",
       "title": "Formatting",
       "section": "Writing",
-      "hash": "033a675425b6ae89"
+      "hash": "1f2f882fcccfd7a7"
     },
     {
       "slug": "title-page.html",
@@ -101,7 +101,7 @@
       "slug": "script-statistics.html",
       "title": "Script Statistics & Timing",
       "section": "Analysis",
-      "hash": "4d1032370501bee5"
+      "hash": "579a7427d44d7fff"
     },
     {
       "slug": "table-read.html",

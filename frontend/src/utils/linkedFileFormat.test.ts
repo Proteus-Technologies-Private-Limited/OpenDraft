@@ -7,6 +7,9 @@
  * collide with a file already in the folder.
  */
 import { describe, it, expect } from 'vitest';
+import { useFormattingTemplateStore } from '../stores/formattingTemplateStore';
+import { STAGE_PLAY_ID } from '../stores/templates/stagePlayTemplate';
+import { TEXT_MESSAGE_ID } from '../stores/formattingTypes';
 import {
   normalizeLinkedFormat, extensionOfPath, isLinkableExtension, formatForScript,
   linkedFileName, uniqueFileName, serializeContentForFormat, parseLinkedFileText,
@@ -104,6 +107,17 @@ describe('writing and reading back', () => {
     const text = serializeContentForFormat('fdx', SCREENPLAY, 'Rain');
     expect(text.startsWith('<?xml')).toBe(true);
     expect(text).toContain('INT. HOUSE - DAY');
+  });
+
+  it('writes Final Draft in the saved script\'s own format, not the open one\'s', () => {
+    const before = useFormattingTemplateStore.getState().activeTemplateId;
+    useFormattingTemplateStore.getState().setActiveTemplateId(STAGE_PLAY_ID);
+    try {
+      const texts = { ...SCREENPLAY, content: [...SCREENPLAY.content, { type: 'customElement', attrs: { customTypeId: TEXT_MESSAGE_ID }, content: [{ type: 'text', text: 'MAYA: Home?' }] }] };
+      expect(serializeContentForFormat('fdx', texts, 'Rain')).toMatch(/<Paragraph [^>]*Type="Text Message"/);
+    } finally {
+      useFormattingTemplateStore.getState().setActiveTemplateId(before);
+    }
   });
 
   it('recognises a treatment read back from .odraft', async () => {

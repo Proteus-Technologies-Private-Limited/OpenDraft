@@ -41,6 +41,13 @@ describe('defaultCredits', () => {
     expect(defaultCredits(metadata({ narration: 'human' }), novel()).opening).not.toContain('Narrated');
   });
 
+  it('puts no full stop after a title that ends in ? or !', () => {
+    const { opening, closing } = defaultCredits({ ...metadata(), title: 'Who Goes There?' }, novel());
+    expect(opening.split('\n')[0]).toBe('Who Goes There?');
+    expect(closing.split('\n')[0]).toBe('You have been listening to Who Goes There?');
+    expect(defaultCredits({ ...metadata(), title: 'کون؟' }, novel()).opening.split('\n')[0]).toBe('کون؟');
+  });
+
   it('does not say the end twice when the book closes with it', () => {
     expect(defaultCredits(metadata(), novel(p('endOfAct', 'THE END'))).closing).not.toContain('The end.');
   });
@@ -83,6 +90,13 @@ describe('narrationNames and narrationDocument', () => {
     expect(names.said).toEqual([{ name: 'Llanfair', say: 'HLAN-vire' }, { name: 'Siobhan', say: 'shiv-AWN' }]);
     expect(names.unsaid).toEqual(['Aoife', 'Globex']);
     expect(names.characters).toEqual([{ name: 'Siobhan', about: '34; Quick, dry' }]);
+  });
+
+  it('lists a first name the book uses when only the full name has a profile', () => {
+    const later = recordings(novel(p('action', 'Then Siobhan left.')), { opening: '', closing: '' }, null);
+    const full = narrationNames(later, { characters: [profile('SIOBHAN MURPHY', { pronunciation: 'shiv-AWN MUR-fee' })], locations: [] }, 'en');
+    expect(full.said).toEqual([]);
+    expect(full.unsaid).toContain('Siobhan');
   });
 
   it('starts a page for each recording, keeps emphasis, and brackets what is not read', () => {

@@ -312,8 +312,9 @@ const ScriptContextMenu: React.FC<ScriptContextMenuProps> = ({
   }, []);
   const storyShortcut = shortcutForCommand('story-element', shortcutOverrides);
   const bookmarkTarget = bookmarkTargetAt(editor.state.doc, safeSelFrom);
-  // Vertical Series only, or a script that already carries the markers.
-  const showEpisodeMarkers = editor.isEditable
+  // Vertical Series only, or a script that already carries the markers. A
+  // marker is formatting, which Suggest mode can't propose, so not while suggesting.
+  const showEpisodeMarkers = editor.isEditable && !useSuggestModeStore.getState().suggesting
     && (isEpisodeFormat(activeTemplate) || listEpisodeMarkers(editor.state.doc).length > 0);
   const hookTarget = showEpisodeMarkers ? hookTargetAt(editor.state.doc, safeSelFrom) : null;
   const paywallTarget = showEpisodeMarkers ? paywallTargetAt(editor.state.doc, safeSelFrom) : null;

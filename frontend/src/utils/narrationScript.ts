@@ -63,7 +63,8 @@ export function defaultCredits({ title, author, facts }: BookMetadata, book: Boo
   const last = book.sections[book.sections.length - 1]?.blocks ?? [];
   // A book that closes with THE END has already said so.
   const ended = last[last.length - 1]?.kind === 'closing';
-  const lines = (parts: string[]) => parts.filter(Boolean).join('\n');
+  // A title that ends in its own ? or ! (in any script) takes no full stop after it.
+  const lines = (parts: string[]) => parts.filter(Boolean).map((line) => line.replace(/([.?!…。？！।۔؟])[.。।۔]$/u, '$1')).join('\n');
   return {
     opening: lines([t('tools:narration.credits.title', { title }), ...people]),
     closing: lines([t('tools:narration.credits.listening', { title }), ...people, ended ? '' : t('tools:narration.credits.end')]),
@@ -151,7 +152,13 @@ export function narrationNames(list: readonly Recording[], { characters, locatio
   const inBook = present(profiled);
   const pronunciations = profilePronunciations(characters, locations).filter((p) => inBook(p.name));
   const hasSay = new Set(pronunciations.map((p) => p.name.trim().toUpperCase()));
-  const known = new Set(profiled.flatMap((name) => [name.toUpperCase(), ...name.toUpperCase().split(/\s+/)]));
+  // A part of a name counts as known only once the full name is in the book:
+  // a profile called SIOBHAN MURPHY in a book that only writes "Siobhan" leaves
+  // "Siobhan" to be listed as a name without a pronunciation.
+  const known = new Set(profiled.flatMap((name) => {
+    const upper = name.toUpperCase();
+    return inBook(name) ? [upper, ...upper.split(/\s+/)] : [upper];
+  }));
   const unsaid = [
     ...profiled.filter((name) => inBook(name) && !hasSay.has(name.trim().toUpperCase())).map((name) => writtenForm(name, text)),
     ...otherNames(prose, known, language),
