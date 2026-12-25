@@ -114,6 +114,8 @@
     "capitalizeWords": "Начинать С Прописной",
     "font": "Шрифт...",
     "sceneProperties": "Свойства сцены...",
+    "aboutStoryElement": "О «{{name}}»…",
+    "storyElement": "Показать элемент истории",
     "character": "Персонаж",
     "characterProfile": "Досье персонажа...",
     "renameCharacter": "Переименовать персонажа...",

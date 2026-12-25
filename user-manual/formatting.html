@@ -489,13 +489,43 @@
 
     <p>When a script uses the Manuscript format, <strong>File &gt; Export &gt; Book &gt; Book (EPUB or Print PDF)&hellip;</strong> turns it into a finished book rather than a submission copy. The title and author come from the title page; parts, chapters, scene breaks and <em>The End</em> come from the Manuscript elements, and notes never reach the book.</p>
     <ul>
-      <li><strong>Print PDF</strong> &mdash; at a trade trim size (5 &times; 8, 5.25 &times; 8, 5.5 &times; 8.5 or 6 &times; 9 inches), set in Liberation Serif (a free typeface with the same letter widths as Times) and justified, with a wider margin on the spine side, the author&rsquo;s name in the running head of left-hand pages and the title on right-hand ones, and page numbers from the first chapter. It opens with a half title, the title page, a copyright page and an optional dedication and contents, every part and chapter starts on a right-hand page (untick it to let chapters follow straight on), and the page count is always even. The typeface is embedded in the file, as print-on-demand services require. Polish, Czech, Turkish and Vietnamese stay in the same typeface. Right-to-left paragraphs are set from the right margin.</li>
+      <li><strong>Print PDF</strong> &mdash; at the trim size you choose, set in Liberation Serif (a free typeface with the same letter widths as Times) and justified, with a wider margin on the spine side (wider still above 700 pages), the author&rsquo;s name in the running head of left-hand pages and the title on right-hand ones, and page numbers from the first chapter. It opens with a half title, the title page, a copyright page and an optional dedication and contents, every part and chapter starts on a right-hand page (untick it to let chapters follow straight on), and the page count is always even. The typeface is embedded in the file, as print-on-demand services require. Polish, Czech, Turkish and Vietnamese stay in the same typeface. Right-to-left paragraphs are set from the right margin.</li>
+      <li><strong>Trim size</strong> &mdash; the size of the finished page. The most common for a novel come first: 5 &times; 8, 5.25 &times; 8, 5.5 &times; 8.5 and 6 &times; 9 inches. Below them are 4.25 &times; 7, 5.06 &times; 7.81, 5.83 &times; 8.27 (A5), 6.14 &times; 9.21, 6.69 &times; 9.61, 7 &times; 10, 7.44 &times; 9.69, 7.5 &times; 9.25, 8 &times; 10, 8.25 &times; 11, 8.27 &times; 11.69 (A4) and 8.5 &times; 11. Choose the same size here as in your printer&rsquo;s setup: a file at a different size is a common reason for a printer to turn it away. Not every printer offers every size for every paper and binding, hardcover above all, so check yours first: Amazon KDP, for one, does not list 4.25 &times; 7 or A5 for paperbacks, and prints 8.25 &times; 11 only in hardcover. The type size follows the page, and the widest pages get wider margins so lines stay easy to read.</li>
+      <li><strong>Large print</strong> &mdash; for a large print edition. All the type is 16 points or larger, page numbers and the copyright page included; lines are left ragged instead of justified, so the spaces between words stay even; and the running heads are not in capitals. The book runs to more pages, so a larger trim size such as 6 &times; 9 or 7 &times; 10 often costs less to print and is easier to read. The spine margin is 0.875 inches, wide enough for KDP&rsquo;s longest books, and long chapter names wrap in the contents instead of being cut. OpenDraft tells you when a book, large print or not, runs past the 828 pages KDP can print. Shops treat a large print edition as a separate book: give it its own ISBN and mark it as large print when you set it up.</li>
       <li><strong>EPUB</strong> &mdash; a reflowable EPUB 3 e-book with the same front and back matter and a table of contents every e-reader shows. A book written in Arabic, Persian, Urdu or Hebrew reads right to left, its pages turning the same way. Tick <strong>Add Content Credentials (C2PA)</strong> to sign it, so that anyone can <a href="import-export.html#content-credentials">check it has not changed</a>.</li>
       <li><strong>Chapter style</strong> &mdash; <em>Classic</em> centres the chapter title; <em>Modern</em> sets it bold on the left above a rule.</li>
       <li><strong>Scene break</strong> &mdash; asterisks, an asterism, dots, a short rule or a blank line, in place of the mark you typed in each Scene Break.</li>
       <li><strong>Drop cap</strong> &mdash; a large first letter, three lines deep, at the start of each chapter.</li>
       <li><strong>Copyright page, dedication and About the Author</strong> &mdash; typed in the dialog and remembered for that script; leave one empty to leave its page out.</li>
     </ul>
+
+    <h3 id="print-check">Checking a Print PDF</h3>
+
+    <p><strong>File &gt; Export &gt; Book &gt; Check a Print PDF&hellip;</strong> looks through the inside pages of a book for what Amazon KDP and IngramSpark most often send back. Choose any PDF, made in OpenDraft or in another program; it is read on your device and never uploaded. A Print PDF you export from <em>Publish as a Book</em> is checked straight after it is saved, unless you untick <em>Check the PDF for KDP and IngramSpark</em>. Pick the print service and each point is listed under <em>To fix</em>, <em>Worth improving</em> or <em>Fine</em>, with the pages it is on:</p>
+    <ul>
+      <li><strong>Pictures</strong> &mdash; the resolution each one prints at, at the size it is placed on the page. Both services ask for 300 dpi.</li>
+      <li><strong>Bleed</strong> &mdash; artwork that runs to the edge of the page needs 0.125 in of extra page past the trim line at the top, bottom and outside edge, but not at the spine. The page size tells OpenDraft whether the file has bleed; if it reads yours wrongly, change <em>Book size</em>.</li>
+      <li><strong>Margins</strong> &mdash; KDP&rsquo;s inside margin grows with the page count, from 0.375 in up to 150 pages to 0.875 in above 700, and its outside margins are at least 0.25 in. IngramSpark recommends 0.5 in on every side.</li>
+      <li><strong>Fonts</strong> &mdash; every font used must be embedded in the file.</li>
+      <li><strong>The file itself</strong> &mdash; the number of pages, pages of different sizes, and password protection.</li>
+    </ul>
+    <p>The cover is a separate file with rules of its own and is not checked. The services can change their rules, and page limits depend on the paper, ink and size you choose, so order a printed proof before you publish.</p>
+
+    <h3 id="serial-chapters">Publishing a Manuscript Chapter by Chapter</h3>
+
+    <p>Some sites publish fiction in instalments. <strong>File &gt; Export &gt; Book &gt; Serial Chapters (Substack, Royal Road)&hellip;</strong> gets a manuscript there one chapter at a time. Choose the site, then for each chapter:</p>
+    <ol>
+      <li><strong>Copy title</strong> and paste it into the site&rsquo;s title field.</li>
+      <li><strong>Copy chapter</strong> and paste it into the site&rsquo;s editor. Bold, italics and scene breaks are copied; paragraph indents are not, because web pages separate paragraphs with space instead. Substack has no underline, so underlined words are copied in italics. The first chapter of a part carries the part&rsquo;s title as a heading.</li>
+      <li>Tick <strong>Posted</strong>. If you edit or rename the chapter later, it is marked as changed since you posted it; copy it again, then choose <em>Updated on the site</em>.</li>
+    </ol>
+    <ul>
+      <li><strong>Author&rsquo;s notes</strong> &mdash; a few lines before and after every chapter, such as a welcome or a link to earlier chapters. For Substack they are copied with the chapter, in italics and set off by a line. Royal Road has separate fields for them, so each note has its own <em>Copy</em> button.</li>
+      <li><strong>Next release and days between chapters</strong> &mdash; give every chapter still to post a date, so you can see when the book will end. The dates are your own plan: set each chapter&rsquo;s release time on the site. Ticking the next chapter as posted moves the next release on.</li>
+      <li><strong>Length</strong> &mdash; for Royal Road, a chapter under its 500-character minimum or over the 10,000 words it recommends is pointed out.</li>
+      <li><strong>Save Chapters (ZIP)&hellip;</strong> &mdash; saves every chapter not yet ticked as a web page, with <em>Schedule.csv</em> for a spreadsheet.</li>
+    </ul>
+    <p>Each site keeps its own dates and posted chapters, so you can run ahead on one of them. All of it is kept in the script and travels with it. OpenDraft does not sign in to either site or post anything for you.</p>
 
     <h3 id="book-details">Book Details for Shops and Libraries</h3>
 
@@ -511,6 +541,17 @@
     </ul>
     <p><strong>Export ONIX&hellip;</strong> writes an ONIX for Books 3.0 file, the format distributors, wholesalers and shops take, with one record for each ISBN. It needs a publisher and at least one ISBN. It carries no prices or suppliers: those are agreed with each distributor, who may ask you to add them. <strong>Export JSON-LD&hellip;</strong> writes the same details as Schema.org data for your own website: paste the file&rsquo;s contents into a <code>&lt;script type="application/ld+json"&gt;</code> element on the book&rsquo;s page and search engines can recognise the book.</p>
     <p>A detail that needs correcting is marked in the dialog and kept as you typed it, but it is left out of the EPUB, and ONIX and JSON-LD wait until it is corrected.</p>
+
+    <h3 id="kdp-ai-questions">KDP AI Questions</h3>
+
+    <p>Amazon KDP asks, each time you upload a book, whether AI tools created any of its text, images or translations. <strong>File &gt; Export &gt; Book &gt; KDP AI Questions&hellip;</strong> lets you work out the answers once. They are kept in the script for the next edition, and nothing is sent to Amazon.</p>
+    <ul>
+      <li><strong>Logged for this script on this device</strong> &mdash; the writing sessions and words from the <a href="script-statistics.html#authorship-record">Authorship Record</a>, and how many words the <a href="ai-assistant.html">AI Assistant</a> add-on inserted from a language model. Lines it only formats for you, such as <em>Ada says: good morning</em>, are your own words and are not counted. Neither is text it inserted before OpenDraft began keeping this log, or before the script was saved in a project, so <em>None logged</em> does not mean none was inserted.</li>
+      <li><strong>Texts, Images and Translations</strong> &mdash; the same choices KDP offers for each: how much AI made, and how far it was edited. Images include the cover.</li>
+      <li><strong>AI tools used</strong> &mdash; a note for your own record.</li>
+    </ul>
+    <p>Once all three are answered, the dialog says whether to answer Yes or No, and <strong>Copy Answers</strong> copies them to keep beside the KDP form. OpenDraft never fills in an answer: it cannot see where pasted text came from, what other add-ons or devices added, or how your images were made. If the AI Assistant inserted text and you choose <em>None</em>, it asks you to check. KDP may reword its form, and its own rules decide what you must declare; the dialog links to them.</p>
+    <p>Your answers and the AI Assistant&rsquo;s word count also appear in the Authorship Record, once there is an answer or a count to show.</p>
 
     <h3 id="narration-script">Audiobook Narration Script</h3>
 

@@ -13,9 +13,14 @@ import type { ReportTable } from '../plugins/registry';
 import { collectReportScript, cueName, formatEighths, type ReportPreamble, type ReportScene } from './scriptReports';
 import type { ScriptMeta } from '../services/api';
 import { formatSceneDuration, type TimingOptions } from './scriptTiming';
+import { PLUGIN_DATA_KEY, normalizePluginData } from './pluginData';
+import { STORY_BIBLE_KEY, readStoryBible, type BibleEntry } from './storyBible';
+import { knowledgeReport, knowledgeScenes, type KnowledgeScript } from './storyKnowledge';
 import { t } from '../i18n';
 
 export interface Episode {
+  /** The script's id in its project. */
+  id?: string;
   title: string;
   doc: JSONContent;
   timing: TimingOptions;
@@ -29,10 +34,12 @@ interface ReadEpisode {
 
 /**
  * A project's scripts as a series' episodes: in the project's own order,
- * whatever the list is sorted or pinned by, leaving out treatments.
+ * whatever the list is sorted or pinned by, leaving out treatments. Scripts
+ * nobody has arranged share one place in it, and are read oldest first.
  */
 export function episodeScripts(scripts: ScriptMeta[]): ScriptMeta[] {
-  return scripts.filter((s) => s.format !== 'treatment').sort((a, b) => a.sort_order - b.sort_order);
+  return scripts.filter((s) => s.format !== 'treatment')
+    .sort((a, b) => a.sort_order - b.sort_order || Date.parse(a.created_at) - Date.parse(b.created_at));
 }
 
 /** Episode labels for column headings: each script's title, made unique. */
@@ -186,7 +193,22 @@ export interface SeriesReport {
   id: string;
   label: string;
   description: string;
-  build: (episodes: Episode[]) => ReportTable;
+  /** `shared` is the Story Bible the project's scripts share. */
+  build: (episodes: Episode[], shared?: BibleEntry[]) => ReportTable;
+}
+
+/** Who knows what across the series: the shared entries against every episode in order, then each episode's own. */
+export function seriesKnowledgeReport(episodes: Episode[], shared: BibleEntry[] = []): ReportTable {
+  const scripts = episodes.map((e): KnowledgeScript => ({ id: e.id, title: e.title, scenes: knowledgeScenes(e.doc) }));
+  return knowledgeReport([
+    { entries: shared, scripts },
+    ...episodes.map((e, i) => ({ entries: scriptBible(e.doc), scripts: [scripts[i]], label: scripts[i].title })),
+  ]);
+}
+
+/** A saved script's own Story Bible entries. */
+function scriptBible(content: JSONContent): BibleEntry[] {
+  return readStoryBible(normalizePluginData((content as Record<string, unknown>)[PLUGIN_DATA_KEY])[STORY_BIBLE_KEY]);
 }
 
 // Getters, so the labels follow the interface language.
@@ -194,4 +216,5 @@ export const SERIES_REPORTS: SeriesReport[] = [
   { id: 'characters', get label() { return t('projects:seriesReports.characters.label'); }, get description() { return t('projects:seriesReports.characters.description'); }, build: seriesCharacterReport },
   { id: 'locations', get label() { return t('projects:seriesReports.locations.label'); }, get description() { return t('projects:seriesReports.locations.description'); }, build: seriesLocationReport },
   { id: 'episodes', get label() { return t('projects:seriesReports.episodes.label'); }, get description() { return t('projects:seriesReports.episodes.description'); }, build: seriesEpisodeReport },
+  { id: 'who-knows-what', get label() { return t('story:storyBible.report.label'); }, get description() { return t('story:storyBible.report.description'); }, build: seriesKnowledgeReport },
 ];

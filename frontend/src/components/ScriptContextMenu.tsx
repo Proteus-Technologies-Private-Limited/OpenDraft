@@ -57,6 +57,10 @@ import { speakerAt } from '../utils/dialogueTuner';
 import { useEditorTransactions } from '../hooks/useEditorTransactions';
 import { loadThesaurus, lookUp, matchCase, thesaurusFits, topSynonyms, wordAtSelection } from '../utils/thesaurus';
 import { useThesaurusStore } from '../stores/thesaurusStore';
+import { useStoryLinksStore } from '../stores/storyLinksStore';
+import { storyNameAt } from '../utils/storyLinks';
+import { currentStoryNames, loadStoryNames } from '../utils/storyNames';
+import { shortcutForCommand } from '../utils/keyboardShortcuts';
 
 const isMac = typeof navigator !== 'undefined' && /Mac/.test(navigator.platform);
 const mod = isMac ? '⌘' : 'Ctrl+';
@@ -294,6 +298,19 @@ const ScriptContextMenu: React.FC<ScriptContextMenuProps> = ({
   // iPad this menu opens on a three-finger tap, so it is one of the row controls
   // that needs no hardware keyboard — issue #116.
   const showAvRow = isAvCellPos($from);
+  // The character, location or Story Bible entry named where the click was.
+  const [storyName, setStoryName] = useState(() => storyNameAt(editor.state.doc, safeSelFrom, currentStoryNames()));
+  useEffect(() => {
+    if (storyName) return;
+    let closed = false;
+    void loadStoryNames().then((names) => {
+      if (!closed && !editor.isDestroyed) setStoryName(storyNameAt(editor.state.doc, safeSelFrom, names));
+    });
+    return () => { closed = true; };
+    // Once, for the place the menu was opened on.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const storyShortcut = shortcutForCommand('story-element', shortcutOverrides);
   const bookmarkTarget = bookmarkTargetAt(editor.state.doc, safeSelFrom);
   // Vertical Series only, or a script that already carries the markers.
   const showEpisodeMarkers = editor.isEditable
@@ -1015,6 +1032,12 @@ const ScriptContextMenu: React.FC<ScriptContextMenuProps> = ({
       {showSceneProps && (
         <div className="ctx-item ctx-disabled">
           <span>{t('contextMenu.sceneProperties')}</span>
+        </div>
+      )}
+      {storyName && (
+        <div className="ctx-item" onClick={() => { useStoryLinksStore.getState().ask(storyName.from); onClose(); }}>
+          <span>{t('contextMenu.aboutStoryElement', { name: storyName.element.name })}</span>
+          {storyShortcut && <span className="ctx-shortcut">{formatShortcut(storyShortcut)}</span>}
         </div>
       )}
       {/* Character submenu: profile, rename (on a cue) and the Dialogue Tuner */}

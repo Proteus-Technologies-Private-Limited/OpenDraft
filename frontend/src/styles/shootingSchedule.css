@@ -11,6 +11,8 @@
   font: inherit; font-size: 13px; padding: 4px 6px; border-radius: 4px;
   border: 1px solid var(--fd-border); background: var(--fd-input-bg); color: var(--fd-text);
 }
+/* An option that names who is away must not widen the closed list. */
+.schedule-assign { width: 10em; }
 .schedule-day-total { font-size: 12px; color: var(--fd-text-muted); white-space: nowrap; }
 .schedule-day-tools, .schedule-scene-tools { display: inline-flex; gap: 2px; margin-inline-start: auto; }
 .schedule-day-tools button, .schedule-scene-tools button {
@@ -72,6 +74,17 @@
 .schedule-day.schedule-drop-end, .schedule-unscheduled.schedule-drop-end { outline: 2px dashed var(--fd-accent); outline-offset: 2px; }
 .schedule-unscheduled { border-radius: 6px; }
 
+/* Who cannot work a day (components/ScheduleConflictList.tsx). */
+.schedule-conflict-count { font-size: 13px; font-weight: 600; margin: 0 0 10px; }
+.schedule-conflict-count:empty { margin: 0; }
+.schedule-conflicts { list-style: none; margin: 0 0 8px; padding: 0; font-size: 12px; }
+.schedule-conflicts li {
+  display: flex; gap: 8px; align-items: baseline; padding: 4px 8px; margin-bottom: 2px; border-radius: 3px;
+  border-inline-start: 4px solid #d9822b; background: rgba(217, 130, 43, 0.16); overflow-wrap: anywhere;
+}
+.schedule-conflicts svg { flex: none; align-self: center; }
+.schedule-unchecked { font-size: 12px; color: var(--fd-text-muted); margin: 0 0 8px; }
+
 /* A day's call sheet (components/CallSheetDialog.tsx). */
 .dialog-box.call-sheet { width: min(760px, calc(100vw - 24px)); max-width: none; }
 .call-sheet .dialog-body { max-height: min(72vh, 720px); overflow-y: auto; }
@@ -92,9 +105,9 @@
 .cast-crew-section h3 { font-size: 14px; margin: 14px 0 6px; }
 .cast-crew-section table { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .cast-crew-section th { font-size: 11px; font-weight: 600; text-align: start; color: var(--fd-text-muted); padding: 0 4px 4px; }
-.cast-crew-section th:last-child { width: 28px; }
+.cast-crew-section th:nth-last-child(-n+2) { width: 28px; }
 .cast-crew-section td { padding: 2px 4px 2px 0; }
-.cast-crew-section input {
+.cast-crew-section input, .cast-crew-section select {
   width: 100%; box-sizing: border-box; padding: 4px 6px; font-size: 13px; border-radius: 4px;
   border: 1px solid var(--fd-border); background: var(--fd-input-bg); color: var(--fd-text);
 }
@@ -102,6 +115,13 @@
   width: 24px; height: 24px; border: none; border-radius: 4px; background: none;
   color: var(--fd-text-muted); cursor: pointer; font-size: 16px; line-height: 1;
 }
+.cast-crew-calendar { font-size: 13px; }
+.cast-crew-calendar.has-dates { color: var(--fd-accent); }
+.cast-crew-dates { padding: 6px 10px 10px; margin-bottom: 6px; border-inline-start: 3px solid var(--fd-accent); }
+.cast-crew-period { display: flex; flex-wrap: wrap; align-items: end; gap: 6px 8px; margin-bottom: 6px; }
+.cast-crew-period label { display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: var(--fd-text-muted); }
+.cast-crew-section .cast-crew-period select, .cast-crew-section .cast-crew-period input[type='date'] { width: auto; }
+.cast-crew-section .cast-crew-period .cast-crew-period-note { flex: 1 1 140px; width: auto; min-width: 0; }
 .cast-crew-remove:hover { background: var(--fd-menu-hover); color: var(--fd-text); }
 .cast-crew-add { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .cast-crew-add button {

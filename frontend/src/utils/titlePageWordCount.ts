@@ -10,7 +10,9 @@
  * Rounded as editors and agents ask for it: to the nearest hundred for short
  * fiction, to the nearest thousand for a novel.
  */
+import type { JSONContent } from '@tiptap/react';
 import type { Node as PMNode } from '@tiptap/pm/model';
+import { jsonBlockText } from './nodeText';
 import { findTitlePageRegion, titlePageNodeInfo } from './titlePageRegion';
 import { isNonPrintingType } from './nonPrinting';
 
@@ -24,23 +26,36 @@ function countWords(text: string): number {
   return text.trim().split(/\s+/).filter(Boolean).length;
 }
 
-/** Index of the first top-level node after the title page. */
-function bodyStart(doc: PMNode): number {
-  const nodes: PMNode[] = [];
-  doc.forEach((node) => { nodes.push(node); });
-  return findTitlePageRegion(nodes.map((node) => titlePageNodeInfo(node.type.name, node.textContent, node.attrs))).length;
+interface TextBlock {
+  type: string;
+  text: string;
+  attrs?: Record<string, unknown>;
 }
+
+/** Index of the first top-level block after the title page. */
+const bodyStart = (blocks: readonly TextBlock[]): number =>
+  findTitlePageRegion(blocks.map((block) => titlePageNodeInfo(block.type, block.text, block.attrs))).length;
+
+const jsonBlocks = (doc: JSONContent): TextBlock[] =>
+  (doc.content ?? []).map((node) => ({ type: node.type ?? '', text: jsonBlockText(node), attrs: node.attrs }));
+
+const wordsInBody = (blocks: readonly TextBlock[]): number => blocks
+  .slice(bodyStart(blocks))
+  .filter((block) => !isNonPrintingType(block.type))
+  .reduce((words, block) => words + countWords(block.text), 0);
 
 /** Words the printed body holds: no title page, no outline sections or notes. */
 export function bodyWordCount(doc: PMNode): number {
-  const start = bodyStart(doc);
-  let words = 0;
-  doc.forEach((node, _offset, index) => {
-    if (index < start || isNonPrintingType(node.type.name)) return;
-    words += countWords(node.textContent);
-  });
-  return words;
+  const blocks: TextBlock[] = [];
+  doc.forEach((node) => { blocks.push({ type: node.type.name, text: node.textContent, attrs: node.attrs }); });
+  return wordsInBody(blocks);
 }
+
+/** The same count for a document as an export holds it. */
+export const jsonBodyWordCount = (doc: JSONContent): number => wordsInBody(jsonBlocks(doc));
+
+/** Index of the first block after the title page, for a document as an export holds it. */
+export const jsonBodyStart = (doc: JSONContent): number => bodyStart(jsonBlocks(doc));
 
 /** The count as a title page states it. */
 export function roundWordCount(words: number): number {

@@ -31,6 +31,7 @@ import Select from './Select';
 import { AssetImagePicker, ImageLightbox, ReferenceImageGallery } from './ReferenceImages';
 import { useEditorDoc } from '../hooks/useEditorTransactions';
 import { collectSceneBriefs, costumesIn, type SceneBrief } from '../utils/sceneDetails';
+import { ageOn, ageText, briefDates, cleanStoryDate } from '../utils/characterAges';
 import { newCostumeId, type CharacterCostume } from '../utils/characterCostumes';
 import { lookForScene, locationNamed } from '../utils/locationData';
 import { goToPosition, useNarrowPanel, jumpToPanel } from '../utils/storyPanels';
@@ -343,6 +344,8 @@ const CharacterProfiles: React.FC<CharacterProfilesProps> = ({ editor, projectId
   const sideBySide = isWide || !narrowPanel;
 
   const briefs = useMemo(() => (doc ? collectSceneBriefs(doc) : []), [doc]);
+
+  const dates = useMemo(() => briefDates(briefs), [briefs]);
 
   // Per character: lines, scenes (speaking or noted as there), order of first appearance.
   const charStats = useMemo((): Map<string, CharStats> => {
@@ -746,6 +749,25 @@ const CharacterProfiles: React.FC<CharacterProfilesProps> = ({ editor, projectId
               onChange={(e) => upsertCharacterProfile(name, { age: e.target.value })} placeholder={t('characters.placeholder.age')} />
           </div>
         </div>
+        <div className="sp-field">
+          <label className="sp-label" htmlFor={`char-born-${name}`}>{t('characters.field.birthDate')}</label>
+          <DraftText
+            id={`char-born-${name}`}
+            value={prof.birthDate ?? ''}
+            placeholder={t('sceneDetails.storyDatePlaceholder')}
+            aria-describedby={`char-born-${name}-hint`}
+            onCommit={(v) => {
+              const birthDate = cleanStoryDate(v);
+              if (v.trim() && !birthDate) {
+                showToast(t('sceneDetails.storyDateInvalid'), 'error');
+                return false;
+              }
+              upsertCharacterProfile(name, { birthDate: birthDate || undefined });
+              return true;
+            }}
+          />
+          <span className="sp-note" id={`char-born-${name}-hint`}>{t('characters.birthDateHint')}</span>
+        </div>
 
         <div className="sp-field">
           <div className="sp-sec">{t('characters.traits')}<small>{t('characters.traitsHelp')}</small></div>
@@ -1037,6 +1059,13 @@ const CharacterProfiles: React.FC<CharacterProfilesProps> = ({ editor, projectId
       return { s, worn, changed, record, look, lines: member?.lines ?? 0, silent: !!member?.silent, with: s.cast.filter((m) => m.name !== name).map((m) => m.name) };
     }).filter((r) => !costumeFilter || r.worn.some((w) => w.costumeId === costumeFilter));
 
+    // Ages show once the character has a date of birth, with the scene's date behind each.
+    const showAges = !!prof.birthDate;
+    const ageCell = (r: typeof rows[number]) => {
+      const date = dates[r.s.index]?.date;
+      const age = ageOn(prof.birthDate, date);
+      return age ? <span title={date}>{ageText(age)}</span> : <span className="sp-note">—</span>;
+    };
     const costumesCell = (r: typeof rows[number]) => (r.worn.length ? (
       <span className="sp-chips">
         {r.worn.map((w, j) => (
@@ -1077,7 +1106,7 @@ const CharacterProfiles: React.FC<CharacterProfilesProps> = ({ editor, projectId
             <table className="sp-table">
               <thead>
                 <tr>
-                  <th>{t('characters.col.number')}</th><th>{t('characters.col.scene')}</th><th>{t('characters.col.location')}</th>
+                  <th>{t('characters.col.number')}</th><th>{t('characters.col.scene')}</th>{showAges && <th>{t('characters.field.age')}</th>}<th>{t('characters.col.location')}</th>
                   <th>{t('characters.col.costumes')}</th><th>{t('characters.col.with')}</th><th>{t('characters.col.lines')}</th>
                 </tr>
               </thead>
@@ -1086,6 +1115,7 @@ const CharacterProfiles: React.FC<CharacterProfilesProps> = ({ editor, projectId
                   <tr key={r.s.pos}>
                     <td className="sp-note">{r.s.number ?? r.s.index + 1}</td>
                     <td><button type="button" className="sp-link" onClick={() => openScene(r.s)}>{r.s.heading || t('sceneDetails.untitled')}</button></td>
+                    {showAges && <td style={{ whiteSpace: 'nowrap' }}>{ageCell(r)}</td>}
                     <td>{locationCell(r)}</td>
                     <td>{costumesCell(r)}</td>
                     <td>{withCell(r)}</td>
@@ -1106,6 +1136,7 @@ const CharacterProfiles: React.FC<CharacterProfilesProps> = ({ editor, projectId
                   <span className="sp-note" style={{ whiteSpace: 'nowrap' }}>{r.silent ? t('sceneDetails.doesNotSpeak') : t('characters.linesShort', { count: r.lines })}</span>
                 </div>
                 <dl className="sp-kv">
+                  {showAges && <><dt>{t('characters.field.age')}</dt><dd>{ageCell(r)}</dd></>}
                   <dt>{t('characters.costumes')}</dt><dd>{costumesCell(r)}</dd>
                   <dt>{t('characters.col.location')}</dt><dd>{locationCell(r)}</dd>
                   <dt>{t('characters.col.with')}</dt><dd>{withCell(r)}</dd>

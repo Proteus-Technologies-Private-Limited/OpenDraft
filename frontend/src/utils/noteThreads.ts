@@ -22,6 +22,8 @@ export interface NoteReply {
   createdAt: string;
   /** Set when the reply was changed after it was posted. */
   editedAt?: string;
+  /** Set on reader copy feedback: `author` is whatever the reader typed. */
+  readerFeedbackId?: string;
 }
 
 /** The thread fields an anchored note and a general note share. */
@@ -35,6 +37,9 @@ export interface NoteThread {
   resolvedAt?: string;
   /** Display name of the collaborator the note is assigned to. */
   assignee?: string;
+  /** Ids of the reader copy feedback in this note and its replies, so the same
+   *  feedback is not added twice (utils/readerFeedbackNotes). */
+  readerFeedbackIds?: string[];
 }
 
 /** The fields to write to a note, as `updateNote` takes them. */
@@ -99,6 +104,20 @@ export function isNoteResolved(note: NoteThread | null | undefined): boolean {
   return note?.resolved === true;
 }
 
+/**
+ * Whether a note was written by a reader of a shared copy. Anyone with the
+ * link can write one under any name, so its author is nobody to assign or
+ * mention, and its text is shown as plain text.
+ */
+export function isReaderNote(note: Pick<NoteThread, 'readerFeedbackIds'> | null | undefined): boolean {
+  return Array.isArray(note?.readerFeedbackIds) && note.readerFeedbackIds.length > 0;
+}
+
+/** Whether a reply was written by a reader of a shared copy. */
+export function isReaderReply(reply: Pick<NoteReply, 'readerFeedbackId'>): boolean {
+  return !!reply.readerFeedbackId;
+}
+
 /** Replies under a note, oldest first. */
 export function noteReplies(note: NoteThread | null | undefined): NoteReply[] {
   return Array.isArray(note?.replies) ? note!.replies! : [];
@@ -113,8 +132,12 @@ export function addNoteReply(
   author: string,
   content: string,
   now: Date = new Date(),
+  readerFeedbackId?: string,
 ): NoteThreadUpdate {
-  const reply: NoteReply = { id: uuid(), author, content, createdAt: now.toISOString() };
+  const reply: NoteReply = {
+    id: uuid(), author, content, createdAt: now.toISOString(),
+    ...(readerFeedbackId ? { readerFeedbackId } : {}),
+  };
   return {
     replies: [...noteReplies(note), reply],
     ...(isNoteResolved(note) ? reopened() : {}),
@@ -208,19 +231,21 @@ export function textMentions(text: string, person: string): boolean {
 
 /**
  * Whether a note is waiting on this person: assigned to them, or mentioning
- * them in the note or any reply.
+ * them in the note or any reply. What a reader of a shared copy wrote mentions
+ * nobody.
  */
 export function noteIsForPerson(note: NoteThread & { content: string }, person: string): boolean {
   if (!person.trim()) return false;
   if (samePerson(note.assignee, person)) return true;
-  if (textMentions(note.content, person)) return true;
-  return noteReplies(note).some((r) => textMentions(r.content, person));
+  if (!isReaderNote(note) && textMentions(note.content, person)) return true;
+  return noteReplies(note).some((r) => !isReaderReply(r) && textMentions(r.content, person));
 }
 
 /**
  * Everyone the notes panel can offer to assign or mention: the people passed
  * in (the writer, collaborators online now, those invited) and everyone who
  * has already written, been assigned or resolved something in these notes.
+ * Readers of a shared copy are left out: their names are only what they typed.
  * One entry per person, first spelling wins, sorted.
  */
 export function knownPeople(notes: NoteThread[], extra: Array<string | null | undefined>): string[] {
@@ -231,10 +256,10 @@ export function knownPeople(notes: NoteThread[], extra: Array<string | null | un
   };
   extra.forEach(add);
   for (const note of notes) {
-    add(note.author);
+    if (!isReaderNote(note)) add(note.author);
     add(note.assignee);
     add(note.resolvedBy);
-    for (const r of noteReplies(note)) add(r.author);
+    for (const r of noteReplies(note)) if (!isReaderReply(r)) add(r.author);
   }
   return out.sort((a, b) => a.localeCompare(b));
 }

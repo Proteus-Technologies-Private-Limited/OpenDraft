@@ -12,10 +12,11 @@ import { isTitlePageRuleId, TEXT_MESSAGE_ID } from '../stores/formattingTypes';
 import { takeCharacters } from './textSegmentation';
 import { storyLinkLabel, storyLinks, type StoryLinkNote } from './setupPayoff';
 import { accessibilityFindings, type AccessibilityCheck, type AccessibilityInput } from './accessibilityHealth';
+import { similarNames, type SimilarNamesCheck, type SimilarNamesInput } from './similarNames';
 
 export type HealthCheck = 'emptyScript' | 'emptyScene' | 'duplicateScene' | 'duplicateElement'
   | 'emptyCue' | 'missingDialogue' | 'orphanDialogue' | 'orphanParenthetical' | 'openNote'
-  | 'unpaidSetup' | 'payoffWithoutSetup' | 'payoffBeforeSetup' | 'tooShort' | 'tooLong' | AccessibilityCheck;
+  | 'unpaidSetup' | 'payoffWithoutSetup' | 'payoffBeforeSetup' | 'tooShort' | 'tooLong' | AccessibilityCheck | SimilarNamesCheck;
 
 export interface HealthFinding {
   check: HealthCheck;
@@ -28,6 +29,8 @@ export interface HealthFinding {
   noteId?: string;
   /** For tooShort/tooLong: the script's pages and the format's expected range. */
   length?: ScriptLength;
+  /** For the similar names checks: the names, in the order they first speak. */
+  names?: string[];
 }
 
 export interface ScriptLength extends PageRange {
@@ -49,6 +52,8 @@ export interface HealthOptions {
   length?: ScriptLength;
   /** The accessibility checks' view of the rest of the project; absent = those checks are off. */
   accessibility?: AccessibilityInput;
+  /** The characters' profiles, for the similar names check; absent = that check is off. */
+  similarNames?: SimilarNamesInput;
 }
 
 export function healthOptionsForFormat(
@@ -217,6 +222,11 @@ export function analyzeScriptHealth(doc: PmNode, options: HealthOptions): Health
   if (options.accessibility) {
     for (const finding of accessibilityFindings(doc, options.accessibility, excerpt)) {
       findings.push({ ...finding, scene: scenes.get(indexAt(finding.position)) ?? null });
+    }
+  }
+  if (options.similarNames) {
+    for (const finding of similarNames(doc, options.similarNames)) {
+      findings.push({ ...finding, scene: scenes.get(indexAt(finding.position)) ?? null, excerpt: '' });
     }
   }
   const positionOf = (note: HealthNote) => anchors.get(note.id)?.position ?? null;
