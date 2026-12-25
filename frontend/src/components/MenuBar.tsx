@@ -1,3 +1,4 @@
+import { restoreSceneNumbering } from '../utils/sceneNumbering';
 import ElementNumberDialog from './ElementNumberDialog';
 import { titlePageWordCountJSON } from '../editor/extensions/TitlePage';
 import { usePluginDataStore } from '../stores/pluginDataStore';
@@ -2375,6 +2376,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
     store.setTags([]);
     store.setTagCategories([]);
     store.setCharacterProfiles([]);
+    store.setCharacterRelationships([]);
+    restoreSceneNumbering(null);
     store.setScenes([]);
     store.setPageLayout({ ...DEFAULT_PAGE_LAYOUT });
     useEditorStore.setState({ sourceFidelity: null });

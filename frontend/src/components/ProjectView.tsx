@@ -1,3 +1,4 @@
+import { restoreSceneNumbering } from '../utils/sceneNumbering';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { normalizePluginData } from '../utils/pluginData';
 import { usePluginDataStore } from '../stores/pluginDataStore';
@@ -913,6 +914,8 @@ const ProjectView: React.FC = () => {
     edStore.setTags([]);
     edStore.setTagCategories([...DEFAULT_TAG_CATEGORIES]);
     edStore.setCharacterProfiles([]);
+    edStore.setCharacterRelationships([]);
+    restoreSceneNumbering(null);
     edStore.setScenes([]);
     edStore.resetRevisionState();
     edStore.setScriptProfile(DEFAULT_SCRIPT_PROFILE);
