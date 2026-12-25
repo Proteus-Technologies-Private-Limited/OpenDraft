@@ -8,7 +8,7 @@ configureBundledOnnxWasm(env as unknown as Parameters<typeof configureBundledOnn
 // No audio leaves the worker. Only model assets are fetched, on explicit start.
 let recognizer: Promise<AutomaticSpeechRecognitionPipeline> | null = null;
 const createRecognizer = pipeline as (task: 'automatic-speech-recognition', model: string, options: Record<string, unknown>) => Promise<AutomaticSpeechRecognitionPipeline>;
-self.onmessage = async (event: MessageEvent<{ id: string; audio: Float32Array; language: string; names?: string[] }>) => {
+self.onmessage = async (event: MessageEvent<{ id: string; audio: Float32Array | null; language: string; names?: string[] }>) => {
   const id = event.data.id;
   try {
     recognizer ??= createRecognizer('automatic-speech-recognition', 'onnx-community/whisper-tiny', {
@@ -19,7 +19,8 @@ self.onmessage = async (event: MessageEvent<{ id: string; audio: Float32Array; l
       },
     });
     const model = await recognizer;
-    const text = await transcribe(model, event.data.audio, event.data.language, event.data.names ?? []);
+    // No clip: the writer is about to speak, so have the model ready.
+    const text = event.data.audio === null ? '' : await transcribe(model, event.data.audio, event.data.language, event.data.names ?? []);
     self.postMessage({ id, kind: 'result', text });
   } catch (error) {
     recognizer = null;

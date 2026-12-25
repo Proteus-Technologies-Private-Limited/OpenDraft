@@ -1,9 +1,12 @@
 /** Device-only preferences. Never included in scripts or collaboration. */
 import { canonicalSpec } from '../../utils/keyboardShortcuts';
 export type Engine = 'local' | 'browser' | 'device';
-export interface DictationSettings { engine: Engine; language: string; commands: boolean; /** Leave out sounds such as "um". */ fillers: boolean; /** Shortcut spec held down to dictate; '' when off. */ pushToTalk: string }
+export type Pause = 'short' | 'normal' | 'long';
+/** Hands-free: how long a silence ends a phrase. */
+export const PAUSE_MS: Record<Pause, number> = { short: 600, normal: 1200, long: 2500 };
+export interface DictationSettings { engine: Engine; language: string; commands: boolean; /** Leave out sounds such as "um". */ fillers: boolean; /** Shortcut spec held down to dictate; '' when off. */ pushToTalk: string; pause: Pause }
 const KEY = 'opendraft:addon:dictation';
-export const DEFAULT_SETTINGS: DictationSettings = { engine: 'local', language: 'en', commands: false, fillers: false, pushToTalk: '' };
+export const DEFAULT_SETTINGS: DictationSettings = { engine: 'local', language: 'en', commands: false, fillers: false, pushToTalk: '', pause: 'normal' };
 export function loadSettings(): DictationSettings {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? '{}');
@@ -13,6 +16,7 @@ export function loadSettings(): DictationSettings {
       commands: saved.commands === true,
       fillers: saved.fillers === true,
       pushToTalk: typeof saved.pushToTalk === 'string' ? canonicalSpec(saved.pushToTalk) : DEFAULT_SETTINGS.pushToTalk,
+      pause: Object.keys(PAUSE_MS).includes(saved.pause) ? saved.pause : DEFAULT_SETTINGS.pause,
     };
   } catch { return { ...DEFAULT_SETTINGS }; }
 }

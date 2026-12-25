@@ -106,6 +106,31 @@
       "nothingHeard": "Aucune parole n’a été entendue.",
       "notInserted": "Cette phrase n’a pas pu être insérée : « {{text}} »",
       "notReady": "Le microphone n’était pas prêt. Autorisez-le si on vous le demande, puis maintenez à nouveau le raccourci."
+    },
+    "handsFree": {
+      "title": "Dictée mains libres",
+      "help": "Écoute jusqu’à ce que vous l’arrêtiez et écrit chaque phrase au curseur du scénario quand vous faites une pause, sans étape de relecture. Votre voix reste sur cet appareil. La première utilisation télécharge aussi un détecteur de parole de 2 Mio depuis huggingface.co.",
+      "start": "Démarrer le mode mains libres",
+      "stop": "Arrêter le mode mains libres",
+      "needsLocal": "La dictée mains libres garde le microphone allumé ; elle ne fonctionne donc qu’avec Whisper local. Choisissez-le dans Réglages → Modules complémentaires → Dictée.",
+      "stopCommand": "Dites « stop listening » pour l’arrêter.",
+      "waiting": "En attente de parole",
+      "hearing": "Je vous écoute…",
+      "writing": "Écriture de ce que vous avez dit…",
+      "tableRead": "En attente de la fin de la lecture à la table",
+      "on": "La dictée mains libres est activée.",
+      "busy": "La dictée mains libres est activée. Arrêtez-la d’abord.",
+      "idle": "La dictée mains libres s’est arrêtée après {{minutes}} minutes sans parole.",
+      "microphoneLost": "La dictée mains libres s’est arrêtée, car le microphone a été déconnecté.",
+      "paused": "En pause. Revenez au scénario pour continuer.",
+      "scriptReplaced": "La dictée mains libres s’est arrêtée, car le scénario a été remplacé.",
+      "pause": "Mains libres : pause qui termine une phrase",
+      "pauseHint": "Choisissez une pause plus longue si vos phrases sont coupées pendant que vous réfléchissez.",
+      "pauses": {
+        "short": "Courte ({{seconds}} secondes)",
+        "normal": "Normale ({{seconds}} secondes)",
+        "long": "Longue ({{seconds}} secondes)"
+      }
     }
   },
   "assistant": {

@@ -6,10 +6,11 @@ import { useSettingsStore } from '../../stores/settingsStore';
 import { getOS, isTauri } from '../../services/platform';
 import { RESERVED_SHORTCUTS, canonicalSpec, resolvedShortcuts } from '../../utils/keyboardShortcuts';
 import { dictationTransaction, insertDictation } from './editor/dictation';
+import { moves } from './editor/place';
 import { scriptNames } from './names';
 import { loadSettings } from './settings';
 import type { RecognitionSession } from './services/recognition';
-import { isDictating, startRecognition } from './services/start';
+import { busyMessage, isDictating, startRecognition } from './services/start';
 import { tidiedText, tidyTranscript } from './transcript';
 
 /** A press shorter than this is a slip, not a phrase. */
@@ -38,7 +39,7 @@ export function shortcutTaken(spec: string): boolean {
 }
 
 /** Whisper writes silence and noise as a bracketed note, such as [BLANK_AUDIO]. */
-const NOT_SPEECH = /^(?:\[[^\]]*\]|\([^)]*\))$/;
+export const NOT_SPEECH = /^(?:\[[^\]]*\]|\([^)]*\))$/;
 
 export interface PushToTalkFeedback {
   /** What is happening now, or null once the phrase is over. */
@@ -66,7 +67,7 @@ export function createPushToTalk(editor: Editor, feedback: PushToTalkFeedback): 
 
   const press = () => {
     if (held) return;
-    if (isDictating()) { feedback.hint(t('addons:dictation.pushToTalk.busy')); return; }
+    if (isDictating()) { feedback.hint(busyMessage()); return; }
     if (!editor.isEditable || !dictationTransaction(editor.state, 'x', false)) {
       feedback.hint(t('addons:dictation.error.placeCursor'));
       return;
@@ -81,7 +82,7 @@ export function createPushToTalk(editor: Editor, feedback: PushToTalkFeedback): 
     let over = false;
     // The writer can keep typing, or a collaborator can, before the words arrive.
     let place: SelectionBookmark = editor.state.selection.getBookmark();
-    const follow = ({ transaction }: { transaction: Transaction }) => { place = place.map(transaction.mapping); };
+    const follow = ({ transaction }: { transaction: Transaction }) => { place = place.map(moves(transaction)); };
     editor.on('transaction', follow);
 
     const finish = () => {

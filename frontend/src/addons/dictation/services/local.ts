@@ -9,6 +9,54 @@ export function disposeLocalRecognition(): void {
   cachedWorker = null;
 }
 
+/**
+ * Recognise 16 kHz mono audio with the local model, or only load the model when
+ * `audio` is null. `callbacks.end` runs once, after a result or an error. The
+ * returned function drops the clip; it stops the worker, which cannot be interrupted.
+ */
+export function transcribeClip(
+  audio: Float32Array | null,
+  language: string,
+  names: readonly string[],
+  callbacks: RecognitionCallbacks,
+): () => void {
+  const id = crypto.randomUUID();
+  let live = true;
+  const worker = cachedWorker ??= new Worker(new URL('./whisperWorker.ts', import.meta.url), { type: 'module' });
+  const finish = () => {
+    live = false;
+    clearTimeout(timeout);
+    worker.onmessage = null;
+    worker.onerror = null;
+  };
+  const cancel = () => {
+    if (!live) return;
+    finish();
+    if (worker === cachedWorker) disposeLocalRecognition();
+  };
+  const fail = (message: string) => {
+    if (!live) return;
+    cancel();
+    callbacks.error(message);
+    callbacks.end();
+  };
+  const timeout = setTimeout(() => fail(t('addons:dictation.error.localTimeout')), 180_000);
+  worker.onmessage = ({ data }) => {
+    if (!live || data.id !== id) return;
+    if (data.kind === 'progress')
+      callbacks.interim(t('addons:dictation.status.downloading', { percent: Math.round(data.progress) }));
+    if (data.kind === 'result') {
+      finish();
+      if (audio) callbacks.result(data.text);
+      callbacks.end();
+    }
+    if (data.kind === 'error') fail(data.message);
+  };
+  worker.onerror = () => fail(t('addons:dictation.error.workerFailed'));
+  worker.postMessage({ id, audio, language, names }, audio ? [audio.buffer as ArrayBuffer] : []);
+  return cancel;
+}
+
 /** A bounded push-to-talk clip. Cancel also cancels a pending permission prompt. */
 export async function startLocalRecognition(
   language: string,
@@ -33,10 +81,8 @@ export async function startLocalRecognition(
   }
   let cancelled = false;
   let completed = false;
-  const id = crypto.randomUUID();
-  let worker: Worker | null = null;
+  let stopInference: (() => void) | null = null;
   const timer: { value?: ReturnType<typeof setTimeout> } = {};
-  let timeout: ReturnType<typeof setTimeout> | undefined;
   let recorder: MediaRecorder;
   try {
     recorder = new MediaRecorder(stream);
@@ -50,19 +96,13 @@ export async function startLocalRecognition(
     stream.getTracks().forEach((t) => t.stop());
   };
   const finish = () => {
-    if (timeout) clearTimeout(timeout);
-    if (worker) {
-      worker.onmessage = null;
-      worker.onerror = null;
-    }
-    worker = null;
     completed = true;
     signal.removeEventListener('abort', cancel);
   };
   const cancel = () => {
     if (completed) return;
     cancelled = true;
-    if (worker === cachedWorker) disposeLocalRecognition();
+    stopInference?.();
     if (recorder.state !== 'inactive') recorder.stop();
     release();
     finish();
@@ -92,43 +132,10 @@ export async function startLocalRecognition(
         for (let i = 0; i < audio.length; i++) audio[i] += channel[i] / buffer.numberOfChannels;
       }
       if (cancelled) return;
-      cachedWorker ??= new Worker(new URL('./whisperWorker.ts', import.meta.url), {
-        type: 'module',
+      stopInference = transcribeClip(audio, language, names, {
+        ...callbacks,
+        end: () => { finish(); callbacks.end(); },
       });
-      worker = cachedWorker;
-      timeout = setTimeout(() => {
-        if (cancelled) return;
-        cancel();
-        callbacks.error(t('addons:dictation.error.localTimeout'));
-        callbacks.end();
-      }, 180_000);
-      worker.onmessage = (event) => {
-        if (cancelled) return;
-        const data = event.data;
-        if (data.id !== id) return;
-        if (data.kind === 'progress')
-          callbacks.interim(t('addons:dictation.status.downloading', { percent: Math.round(data.progress) }));
-        if (data.kind === 'result') {
-          finish();
-          callbacks.result(data.text);
-          callbacks.end();
-        }
-        if (data.kind === 'error') {
-          disposeLocalRecognition();
-          finish();
-          callbacks.error(data.message);
-          callbacks.end();
-        }
-      };
-      worker.onerror = () => {
-        if (!cancelled) {
-          disposeLocalRecognition();
-          finish();
-          callbacks.error(t('addons:dictation.error.workerFailed'));
-          callbacks.end();
-        }
-      };
-      worker.postMessage({ id, audio, language, names }, [audio.buffer]);
     } catch (error) {
       if (!cancelled) {
         finish();
