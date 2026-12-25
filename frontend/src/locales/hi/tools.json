@@ -830,7 +830,10 @@
     "difference": "अंतर",
     "comparedWith": "{{name}} से तुलना",
     "contingency": "आकस्मिक राशि",
-    "namedPercent": "{{name}} ({{percent}}%)"
+    "namedPercent": "{{name}} ({{percent}}%)",
+    "leaveOut": "एक्सपोर्ट की गई OpenDraft फ़ाइलों और प्रोजेक्ट ZIP में बजट शामिल न करें",
+    "removeBudget": "बजट हटाएँ",
+    "removeBudgetConfirm": "इस स्क्रिप्ट से बजट को उसके सभी खातों, पंक्तियों और दरों के साथ हटाएँ? इसे वापस नहीं लाया जा सकता। पहले के चेकपॉइंट और बैकअप में बजट बना रहेगा।"
   },
   "insertText": {
     "noLine": "पहले कर्सर को स्क्रिप्ट की किसी लाइन में रखें।",

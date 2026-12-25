@@ -830,7 +830,10 @@
     "difference": "পার্থক্য",
     "comparedWith": "{{name}}-এর সঙ্গে তুলনা",
     "contingency": "আপৎকালীন অর্থ",
-    "namedPercent": "{{name}} ({{percent}}%)"
+    "namedPercent": "{{name}} ({{percent}}%)",
+    "leaveOut": "এক্সপোর্ট করা OpenDraft ফাইল ও প্রকল্পের ZIP-এ বাজেট রাখবেন না",
+    "removeBudget": "বাজেট সরান",
+    "removeBudgetConfirm": "এই স্ক্রিপ্ট থেকে সব হিসাব, লাইন ও হারসহ বাজেট সরাবেন? এটি আর ফেরানো যাবে না। আগের চেকপয়েন্ট ও ব্যাকআপে বাজেট থেকে যাবে।"
   },
   "insertText": {
     "noLine": "আগে চিত্রনাট্যের একটি লাইনে কার্সর রাখুন।",

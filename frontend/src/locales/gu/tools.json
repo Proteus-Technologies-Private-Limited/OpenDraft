@@ -830,7 +830,10 @@
     "difference": "તફાવત",
     "comparedWith": "{{name}} સાથે સરખામણી",
     "contingency": "આકસ્મિક રકમ",
-    "namedPercent": "{{name}} ({{percent}}%)"
+    "namedPercent": "{{name}} ({{percent}}%)",
+    "leaveOut": "નિકાસ કરેલી OpenDraft ફાઇલો અને પ્રોજેક્ટ ZIPમાં બજેટ સામેલ ન કરો",
+    "removeBudget": "બજેટ દૂર કરો",
+    "removeBudgetConfirm": "આ સ્ક્રિપ્ટમાંથી બજેટને તેનાં બધાં ખાતાં, લાઇનો અને દર સાથે દૂર કરવું? આ પાછું લાવી શકાશે નહીં. અગાઉના ચેકપૉઇન્ટ અને બૅકઅપમાં બજેટ રહેશે."
   },
   "insertText": {
     "noLine": "પહેલાં સ્ક્રિપ્ટની કોઈ લાઇનમાં કર્સર મૂકો.",

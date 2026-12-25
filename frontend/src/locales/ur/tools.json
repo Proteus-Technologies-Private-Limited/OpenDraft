@@ -830,7 +830,10 @@
     "difference": "فرق",
     "comparedWith": "{{name}} سے موازنہ",
     "contingency": "ہنگامی رقم",
-    "namedPercent": "{{name}} ({{percent}}%)"
+    "namedPercent": "{{name}} ({{percent}}%)",
+    "leaveOut": "برآمد کی گئی OpenDraft فائلوں اور پروجیکٹ ZIP میں بجٹ شامل نہ کریں",
+    "removeBudget": "بجٹ ہٹائیں",
+    "removeBudgetConfirm": "کیا اس اسکرپٹ سے بجٹ اس کے تمام کھاتوں، سطروں اور شرحوں سمیت ہٹا دیا جائے؟ یہ واپس نہیں ہو سکتا۔ پہلے کے چیک پوائنٹس اور بیک اپ میں بجٹ موجود رہے گا۔"
   },
   "insertText": {
     "noLine": "پہلے کرسر کو اسکرپٹ کی کسی لائن میں رکھیں۔",

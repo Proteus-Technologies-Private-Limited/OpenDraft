@@ -864,7 +864,10 @@
     "difference": "Écart",
     "comparedWith": "Comparé à {{name}}",
     "contingency": "Imprévus",
-    "namedPercent": "{{name}} ({{percent}} %)"
+    "namedPercent": "{{name}} ({{percent}} %)",
+    "leaveOut": "Ne pas inclure le budget dans les fichiers OpenDraft et les ZIP de projet exportés",
+    "removeBudget": "Supprimer le budget",
+    "removeBudgetConfirm": "Supprimer le budget de ce scénario, avec tous ses postes, lignes et tarifs ? Cette action est irréversible. Les points de contrôle et sauvegardes antérieurs le contiennent toujours."
   },
   "insertText": {
     "noLine": "Placez d’abord le curseur sur une ligne du scénario.",

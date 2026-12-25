@@ -127,7 +127,8 @@ export function budgetCashFlow(budget: Budget, days: BudgetDays, schedule: reado
   const codes = new Map(dayOutOfDays(schedule.map((d) => new Set(d.scenes.flatMap((s) => s.cast.map(characterKey))))).map((p) => [p.name, p.codes]));
   const totals = budgetTotals(budget, days);
   const sections = totals.sections.map((s) => {
-    const accounts = s.accounts.filter((a) => a.total !== 0).map(({ account, lines, lineFringes, total }) => {
+    // By its lines: a cost and its refund cancel out in the total, but can fall in different weeks.
+    const accounts = s.accounts.filter((a) => a.lines.some((cost) => cost !== 0)).map(({ account, lines, lineFringes, total }) => {
       const parts = Array<number>(count).fill(0);
       account.lines.forEach((line, i) => {
         const cost = lines[i] + lineFringes[i];
@@ -148,7 +149,7 @@ export function budgetCashFlow(budget: Budget, days: BudgetDays, schedule: reado
   return { weeks, guessed, sections, contingency, total: totals.total, byWeek, toDate };
 }
 
-/** The cash flow as a table: a row per account with money in it, a column per week, and what is spent to date. */
+/** The cash flow as a table: a row per account with money going in or out, a column per week, and what is spent to date. */
 export function cashFlowTable(budget: Budget, days: BudgetDays, schedule: readonly ScheduledDay[]): ReportTable {
   const flow = budgetCashFlow(budget, days, schedule);
   const names = [t('tools:budget.code'), t('tools:budget.accountColumn'), t('tools:budget.total')];

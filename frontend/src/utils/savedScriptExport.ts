@@ -23,6 +23,7 @@ import { normalizePluginData } from './pluginData';
 import { renderPDF } from './pdfExporter';
 import { exportFDX } from './fdxExporter';
 import { serializeOdraft } from './odraftFormat';
+import { withoutPrivateBudget } from './budget';
 import { sanitizeExportFilename } from './exportFilename';
 import { READING_COPY, recipientWatermark } from './readingCopy';
 import type { SavedExportFormat } from './savedExportFormats';
@@ -64,7 +65,7 @@ export async function exportSavedScript(
   format: SavedExportFormat,
   options: SavedExportOptions = {},
 ): Promise<SavedScriptFile> {
-  if (format === 'odraft') return { data: serializeOdraft(meta, saved) };
+  if (format === 'odraft') return { data: serializeOdraft(meta, withoutPrivateBudget(saved)) };
 
   // Pending suggestions stay out of every file but .odraft (editor/suggestions).
   const content = { ...saved, ...(withoutSuggestionsJSON(saved as JSONContent) as Record<string, unknown>) };
