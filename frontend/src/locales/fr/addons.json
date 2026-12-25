@@ -122,6 +122,8 @@
       "busy": "La dictée mains libres est activée. Arrêtez-la d’abord.",
       "idle": "La dictée mains libres s’est arrêtée après {{minutes}} minutes sans parole.",
       "microphoneLost": "La dictée mains libres s’est arrêtée, car le microphone a été déconnecté.",
+      "paused": "En pause. Revenez au scénario pour continuer.",
+      "scriptReplaced": "La dictée mains libres s’est arrêtée, car le scénario a été remplacé.",
       "pause": "Mains libres : pause qui termine une phrase",
       "pauseHint": "Choisissez une pause plus longue si vos phrases sont coupées pendant que vous réfléchissez.",
       "pauses": {

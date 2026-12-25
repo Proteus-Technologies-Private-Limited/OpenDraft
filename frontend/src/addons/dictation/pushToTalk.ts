@@ -6,6 +6,7 @@ import { useSettingsStore } from '../../stores/settingsStore';
 import { getOS, isTauri } from '../../services/platform';
 import { RESERVED_SHORTCUTS, canonicalSpec, resolvedShortcuts } from '../../utils/keyboardShortcuts';
 import { dictationTransaction, insertDictation } from './editor/dictation';
+import { moves } from './editor/place';
 import { scriptNames } from './names';
 import { loadSettings } from './settings';
 import type { RecognitionSession } from './services/recognition';
@@ -81,7 +82,7 @@ export function createPushToTalk(editor: Editor, feedback: PushToTalkFeedback): 
     let over = false;
     // The writer can keep typing, or a collaborator can, before the words arrive.
     let place: SelectionBookmark = editor.state.selection.getBookmark();
-    const follow = ({ transaction }: { transaction: Transaction }) => { place = place.map(transaction.mapping); };
+    const follow = ({ transaction }: { transaction: Transaction }) => { place = place.map(moves(transaction)); };
     editor.on('transaction', follow);
 
     const finish = () => {

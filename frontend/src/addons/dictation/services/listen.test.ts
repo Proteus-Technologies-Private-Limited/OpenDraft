@@ -4,6 +4,7 @@ import { openListener } from './listen';
 const stopTrack = vi.fn();
 const closeAudio = vi.fn().mockResolvedValue(undefined);
 const worker = { onmessage: null as ((e: { data: unknown }) => void) | null, onerror: null as (() => void) | null, postMessage: vi.fn(), terminate: vi.fn() };
+const source = { connect: vi.fn(), disconnect: vi.fn() };
 const track = { stop: stopTrack, onended: null as (() => void) | null };
 let getUserMedia: ReturnType<typeof vi.fn>;
 const callbacks = () => ({ speech: vi.fn(), phrase: vi.fn(), dropped: vi.fn(), error: vi.fn(), done: vi.fn() });
@@ -15,7 +16,7 @@ beforeEach(() => {
   vi.stubGlobal('AudioContext', class {
     state = 'running'; sampleRate = 48_000; close = closeAudio;
     audioWorklet = { addModule: vi.fn().mockResolvedValue(undefined) };
-    createMediaStreamSource = () => ({ connect: vi.fn() });
+    createMediaStreamSource = () => source;
   });
   vi.stubGlobal('AudioWorkletNode', class { port = { onmessage: null }; });
   vi.stubGlobal('Worker', class { constructor() { return worker; } });
@@ -41,6 +42,24 @@ it('turns the microphone off at once on stop, and the detector off after the las
   expect(cb.phrase).toHaveBeenCalledOnce();
   expect(cb.done).toHaveBeenCalledOnce();
   expect(worker.terminate).toHaveBeenCalledOnce();
+});
+
+it('hears nothing while paused, and ends the phrase under way', async () => {
+  const { listener } = await open();
+  listener.pause();
+  expect(source.disconnect).not.toHaveBeenCalled();
+  listener.listen();
+  listener.pause();
+  listener.pause();
+  expect(source.disconnect).toHaveBeenCalledOnce();
+  expect(worker.postMessage).toHaveBeenLastCalledWith({ kind: 'cut' }, []);
+  expect(stopTrack).not.toHaveBeenCalled();
+  listener.listen();
+  expect(source.connect).toHaveBeenCalledTimes(2);
+  listener.stop();
+  expect(worker.postMessage).toHaveBeenLastCalledWith({ kind: 'flush' }, []);
+  listener.listen();
+  expect(source.connect).toHaveBeenCalledTimes(2);
 });
 
 it('releases everything when aborted, also during the permission prompt', async () => {

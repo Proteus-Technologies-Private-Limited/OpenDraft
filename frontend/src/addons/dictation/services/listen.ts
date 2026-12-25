@@ -15,8 +15,10 @@ export interface ListenCallbacks {
 }
 
 export interface Listener {
-  /** Pay attention from now on. Until then the audio is thrown away. */
+  /** Pay attention from now on. Until then, and while paused, the audio is thrown away. */
   listen(): void;
+  /** Stop paying attention, and finish the phrase under way. */
+  pause(): void;
   /** Turn the microphone off and finish the phrase under way. */
   stop(): void;
 }
@@ -92,8 +94,18 @@ export async function openListener(pauseMs: number, callbacks: ListenCallbacks, 
       if (context) send({ kind: 'audio', samples: data }, [data.buffer as ArrayBuffer]);
     };
     const source = audio.createMediaStreamSource(stream);
+    let connected = false;
     return {
-      listen: () => { source.connect(capture); },
+      listen: () => {
+        if (!connected && context) source.connect(capture);
+        connected = true;
+      },
+      pause: () => {
+        if (!connected || !context) return;
+        connected = false;
+        source.disconnect(capture);
+        send({ kind: 'cut' });
+      },
       stop: () => {
         if (!context) return;
         closeMicrophone();

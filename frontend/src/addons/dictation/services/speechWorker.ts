@@ -6,10 +6,11 @@ declare const self: DedicatedWorkerGlobalScope;
 env.allowLocalModels = false;
 configureBundledOnnxWasm(env as unknown as Parameters<typeof configureBundledOnnxWasm>[0], self.location.href);
 
-/** Page to worker. Audio is heard only after `ready` and up to `flush`. */
+/** Page to worker. Audio is heard only after `ready` and up to `flush`; `cut` ends the phrase under way. */
 export type SpeechRequest =
   | { kind: 'start'; rate: number; pauseMs: number }
   | { kind: 'audio'; samples: Float32Array }
+  | { kind: 'cut' }
   | { kind: 'flush' };
 export type SpeechReply = PhraseEvent | { kind: 'ready' } | { kind: 'done' } | { kind: 'error'; message: string };
 
@@ -57,7 +58,7 @@ async function handle(request: SpeechRequest): Promise<void> {
     await hear?.(request.samples);
   } else {
     flush();
-    reply({ kind: 'done' });
+    if (request.kind === 'flush') reply({ kind: 'done' });
   }
 }
 

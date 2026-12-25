@@ -36,7 +36,7 @@ review step** the panel has. English voice commands work if they are turned on.
 **Start hands-free** in the Dictation panel keeps the microphone on until the
 writer stops it. It hears when speech starts and, after a pause, writes the
 phrase where the cursor was when the phrase began, as one undo step and **without
-the review step**. The panel closes; a label at the bottom of the window shows
+the review step**. Selected text is kept, and the phrase goes in after it. The panel closes; a label at the bottom of the window shows
 that the microphone is on, with a Stop button.
 
 - **Local Whisper only.** The microphone is on between phrases too, so nothing it
@@ -50,11 +50,17 @@ that the microphone is on, with a Stop button.
   add-on's settings. Less than a quarter of a second of speech is dropped as a cough or
   a click. A phrase over 20 seconds ends at the next small gap, and at 28 seconds in any case.
 - Phrases said while an earlier one is being recognised wait their turn and are
-  written in order. Names from the script and English voice commands work as in
-  push-to-talk. With commands on, “stop listening” or “stop dictation” turns it off.
+  written in order. Names from the script, left-out filler sounds and English voice commands
+  work as in push-to-talk. With commands on, “stop listening” or “stop dictation” turns it off.
 - **Stop** turns the microphone off at once and still writes what was said before it.
-  Hiding the app does the same, as do 5 minutes without speech. Switching scripts or
-  turning the add-on off drops what is not written yet.
+  Hiding the app does the same, as do 5 minutes without speech. Opening another script,
+  replacing this one or turning the add-on off drops what is not written yet. Saving an
+  untitled script for the first time changes nothing.
+- **Paused in another window or a dialog.** What is said there, such as a phone call or a
+  note for a dialog, is not heard. The phrase under way is finished, and listening goes on
+  when the writer is back in the script. The microphone itself stays open meanwhile, and
+  its audio is thrown away.
+- A phrase the engine fails on is reported and skipped. A second failure in a row ends the session.
 - Speech that starts while Table Read is playing, or in Run Lines, is ignored.
 - The panel and push-to-talk cannot record while hands-free is on.
 

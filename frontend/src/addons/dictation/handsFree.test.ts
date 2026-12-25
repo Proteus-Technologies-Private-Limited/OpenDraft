@@ -17,7 +17,7 @@ vi.mock('./services/local', () => ({ transcribeClip: vi.fn(), startLocalRecognit
 
 let mic: ListenCallbacks;
 let signal: AbortSignal;
-const listener = { listen: vi.fn(), stop: vi.fn() };
+const listener = { listen: vi.fn(), pause: vi.fn(), stop: vi.fn() };
 /** Clips waiting for the model, oldest first. */
 let clips: Array<{ answer(text: string): void; fail(message: string): void }>;
 const drop = vi.fn();
@@ -204,9 +204,13 @@ it('shows the words it could not place, and stops when the engine or the microph
   expect(showToast).toHaveBeenLastCalledWith(expect.stringContaining('Homeless words.'), 'error');
   editor.isEditable = true;
   say();
+  say();
   clips.shift()!.fail('No model');
   await settle();
-  expect(showToast).toHaveBeenLastCalledWith('No model', 'error');
+  expect(status()).not.toBeNull();
+  clips.shift()!.fail('Still no model');
+  await settle();
+  expect(showToast).toHaveBeenLastCalledWith('Still no model', 'error');
   expect(status()).toBeNull();
   await on(editor);
   mic.error('Unplugged');
@@ -226,4 +230,92 @@ it('does not start without a place to write, and keeps push-to-talk out while it
   createPushToTalk(editor, feedback).press();
   expect(feedback.hint).toHaveBeenCalledWith('Hands-free dictation is on. Stop it first.');
   expect(isDictating()).toBe(true);
+});
+
+it('loses only the phrase the engine failed on', async () => {
+  const { editor, cursor, lines } = fakeEditor('');
+  cursor(1);
+  await on(editor);
+  say();
+  say();
+  clips.shift()!.fail('Out of memory');
+  await settle();
+  expect(showToast).toHaveBeenLastCalledWith('Out of memory', 'error');
+  await answer('Second.');
+  say();
+  clips.shift()!.fail('Out of memory');
+  await settle();
+  expect(status()).not.toBeNull();
+  expect(lines()).toEqual(['action: Second.']);
+});
+
+it('stops when the document is replaced, and drops what was waiting', async () => {
+  const { editor, cursor, lines } = fakeEditor('Old script.');
+  cursor(12);
+  await on(editor);
+  say();
+  // What setContent does. Neither an untitled script nor a file opened in place has an id to compare.
+  const { doc: old, tr } = editor.state;
+  editor.view.dispatch(tr.replaceWith(0, old.content.size, testSchema.nodeFromJSON(doc(block('action', 'New script.'))).content));
+  expect(status()).toBeNull();
+  expect(signal.aborted).toBe(true);
+  expect(showToast).toHaveBeenLastCalledWith('Hands-free dictation stopped because the script was replaced.');
+  await answer('Meant for the old one.');
+  expect(lines()).toEqual(['action: New script.']);
+});
+
+it('keeps its place when a co-writer’s edit arrives as a whole new document', async () => {
+  const { editor, cursor, lines } = fakeEditor('One.', 'Two.', 'Three.');
+  cursor(11);
+  await on(editor);
+  say();
+  const { doc: old, tr } = editor.state;
+  const edited = testSchema.nodeFromJSON(doc(block('action', 'Number One.'), block('action', 'Two.'), block('action', 'Three.')));
+  editor.view.dispatch(tr.replaceWith(0, old.content.size, edited.content).setMeta('y-sync$', { isChangeOrigin: true }));
+  await answer('Here.');
+  expect(lines()).toEqual(['action: Number One.', 'action: Two. Here.', 'action: Three.']);
+});
+
+it('writes after selected text and keeps it', async () => {
+  const { editor, lines } = fakeEditor('Keep this.');
+  editor.view.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc, 1, 11)));
+  await on(editor);
+  say();
+  await answer('And this.');
+  expect(lines()).toEqual(['action: Keep this. And this.']);
+});
+
+it('does not listen while the writer is somewhere else', async () => {
+  const { editor, cursor, lines } = fakeEditor('');
+  cursor(1);
+  const started = startHandsFree(editor);
+  useHandsFree.getState().setAway(true);
+  await settle();
+  await answer('');
+  await started;
+  expect(listener.listen).not.toHaveBeenCalled();
+  expect(status()).toBe('Paused. Return to the script to continue.');
+  useHandsFree.getState().setAway(false);
+  expect(listener.listen).toHaveBeenCalledOnce();
+  mic.speech();
+  useHandsFree.getState().setAway(true);
+  useHandsFree.getState().setAway(true);
+  expect(listener.pause).toHaveBeenCalledOnce();
+  mic.phrase(AUDIO);
+  await answer('Said before leaving.');
+  expect(lines()).toEqual(['action: Said before leaving.']);
+});
+
+it('leaves out filler sounds, also around “stop listening”', async () => {
+  saveSettings({ ...DEFAULT_SETTINGS, commands: true, fillers: true });
+  const { editor, cursor, lines } = fakeEditor('');
+  cursor(1);
+  await on(editor);
+  say();
+  await answer('Um, she waits.');
+  expect(showToast).toHaveBeenLastCalledWith(expect.stringMatching(/um/i));
+  say();
+  await answer('Um, stop listening.');
+  expect(listener.stop).toHaveBeenCalledOnce();
+  expect(lines()).toEqual(['action: She waits.']);
 });

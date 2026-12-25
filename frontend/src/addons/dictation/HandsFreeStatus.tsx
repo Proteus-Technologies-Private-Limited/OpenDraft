@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import type { Editor } from '@tiptap/core';
 import { useTranslation } from 'react-i18next';
@@ -6,12 +6,15 @@ import { FaMicrophone } from 'react-icons/fa';
 import { showToast } from '../../components/Toast';
 import { useProjectStore } from '../../stores/projectStore';
 import { useTableReadStore } from '../../stores/tableReadStore';
+import { modalPortalContainer, subscribeModalLayers } from '../../utils/modalAccessibility';
 import { useHandsFree } from './handsFree';
 import { onDeactivate } from './lifecycle';
 import { disposeLocalRecognition } from './services/local';
 import { isDictating } from './services/start';
 import './DictationDialog.css';
 
+/** Another window or a dialog is in front, so what is said is not meant for the script. */
+const awayFromScript = () => !document.hasFocus() || modalPortalContainer() !== document.body;
 const cancel = () => useHandsFree.getState().cancel();
 
 /** Shows that the microphone is on, with a way to turn it off, and ends hands-free with the script. */
@@ -23,11 +26,20 @@ export default function HandsFreeStatus({ editor }: { editor: Editor | null }) {
   const stop = useHandsFree((s) => s.stop);
   const reading = useTableReadStore((s) => s.status === 'playing');
   const on = status !== null;
+  // Everything behind an open dialog is inert, and Stop has to keep working.
+  const container = useSyncExternalStore(subscribeModalLayers, modalPortalContainer);
 
   useEffect(() => {
     const unsubscribe = onDeactivate(cancel);
     return () => { unsubscribe(); cancel(); };
-  }, [editor, project, script]);
+  }, [editor]);
+  // An untitled script gets its id when it is first saved, and is still the same script.
+  const open = useRef({ project, script });
+  useEffect(() => {
+    const before = open.current;
+    open.current = { project, script };
+    if (before.script && (before.script !== script || before.project !== project)) useHandsFree.getState().scriptReplaced();
+  }, [project, script]);
   useEffect(() => () => { if (!isDictating()) disposeLocalRecognition(); }, []);
   useEffect(() => {
     if (!on) return;
@@ -36,8 +48,21 @@ export default function HandsFreeStatus({ editor }: { editor: Editor | null }) {
       showToast(t('dictation.status.hidden'));
       stop();
     };
+    const look = () => useHandsFree.getState().setAway(awayFromScript());
+    look();
     document.addEventListener('visibilitychange', hide);
-    return () => document.removeEventListener('visibilitychange', hide);
+    window.addEventListener('blur', look);
+    window.addEventListener('focus', look);
+    // A dialog takes the focus when it opens and gives it back when it closes.
+    document.addEventListener('focusin', look);
+    const unsubscribe = subscribeModalLayers(look);
+    return () => {
+      document.removeEventListener('visibilitychange', hide);
+      window.removeEventListener('blur', look);
+      window.removeEventListener('focus', look);
+      document.removeEventListener('focusin', look);
+      unsubscribe();
+    };
   }, [on, stop, t]);
 
   return createPortal(
@@ -52,6 +77,6 @@ export default function HandsFreeStatus({ editor }: { editor: Editor | null }) {
         </span>
       )}
     </div>,
-    document.body,
+    container,
   );
 }

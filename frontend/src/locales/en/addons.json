@@ -122,6 +122,8 @@
       "busy": "Hands-free dictation is on. Stop it first.",
       "idle": "Hands-free dictation stopped after {{minutes}} minutes without speech.",
       "microphoneLost": "Hands-free dictation stopped because the microphone was disconnected.",
+      "paused": "Paused. Return to the script to continue.",
+      "scriptReplaced": "Hands-free dictation stopped because the script was replaced.",
       "pause": "Hands-free: pause that ends a phrase",
       "pauseHint": "Choose a longer pause if your phrases are cut off while you think.",
       "pauses": {

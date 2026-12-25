@@ -122,6 +122,8 @@
       "busy": "El dictado manos libres está activado. Detenlo primero.",
       "idle": "El dictado manos libres se detuvo tras {{minutes}} minutos sin voz.",
       "microphoneLost": "El dictado manos libres se detuvo porque se desconectó el micrófono.",
+      "paused": "En pausa. Vuelve al guion para continuar.",
+      "scriptReplaced": "El dictado manos libres se detuvo porque se reemplazó el guion.",
       "pause": "Manos libres: pausa que termina una frase",
       "pauseHint": "Elige una pausa más larga si tus frases se cortan mientras piensas.",
       "pauses": {

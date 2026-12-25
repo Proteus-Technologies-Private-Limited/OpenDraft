@@ -122,6 +122,8 @@
       "busy": "Eller serbest dikte açık. Önce onu durdurun.",
       "idle": "Eller serbest dikte, {{minutes}} dakika konuşma olmayınca durdu.",
       "microphoneLost": "Mikrofon bağlantısı kesildiği için eller serbest dikte durdu.",
+      "paused": "Duraklatıldı. Devam etmek için senaryoya dönün.",
+      "scriptReplaced": "Senaryo değiştirildiği için eller serbest dikte durdu.",
       "pause": "Eller serbest: cümleyi bitiren duraklama",
       "pauseHint": "Siz düşünürken cümleleriniz kesiliyorsa daha uzun bir duraklama seçin.",
       "pauses": {

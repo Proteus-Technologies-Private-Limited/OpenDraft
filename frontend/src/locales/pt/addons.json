@@ -122,6 +122,8 @@
       "busy": "O ditado sem as mãos está ligado. Pare-o primeiro.",
       "idle": "O ditado sem as mãos parou após {{minutes}} minutos sem fala.",
       "microphoneLost": "O ditado sem as mãos parou porque o microfone foi desconectado.",
+      "paused": "Em pausa. Volte ao roteiro para continuar.",
+      "scriptReplaced": "O ditado sem as mãos parou porque o roteiro foi substituído.",
       "pause": "Sem as mãos: pausa que encerra uma frase",
       "pauseHint": "Escolha uma pausa mais longa se suas frases forem cortadas enquanto você pensa.",
       "pauses": {
