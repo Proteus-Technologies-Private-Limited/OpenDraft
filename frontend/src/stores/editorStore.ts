@@ -12,7 +12,7 @@ import { cleanTraits, mergeTraits } from '../utils/characterTraits';
 import { newPlotline, normalizePlotlines, type Plotline } from '../utils/plotlines';
 import { normalizeSceneFieldSetup, type SceneFieldSetup } from '../utils/sceneStatus';
 import { normalizeSavedSceneFilters, type SavedSceneFilter } from '../utils/sceneFilters';
-import { normalizeHouseStyle, type HouseStyle } from '../utils/houseStyle';
+import { normalizeHouseStyle, type HouseStyle } from '../utils/houseStyleData';
 import type { DraftTree } from '../utils/draftTree';
 import { normalizeSchedule, type ShootDay } from '../utils/shootingSchedule';
 import { normalizeBudget, type Budget } from '../utils/budget';

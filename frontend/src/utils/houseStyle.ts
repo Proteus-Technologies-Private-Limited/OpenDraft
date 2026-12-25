@@ -21,50 +21,11 @@ import { isTitlePageRuleId } from '../stores/formattingTypes';
 import { isNonPrintingType } from './nonPrinting';
 import { SUGGEST_DELETE } from '../editor/suggestions';
 import { LANG_ATTR } from '../editor/extensions/Language';
-
-// i18n-ignore-start: the choices are samples of written English, the language the rules are for
-/** Each rule's choices, by the sample that names it. `off` is always one too. */
-export const STYLE_RULES = {
-  serialComma: { use: 'red, white, and blue', omit: 'red, white and blue' },
-  numbers: { hundred: 'zero – one hundred', ten: 'zero – ten', nine: 'zero – nine' },
-  sentenceNumber: { words: 'Twelve came.' },
-  percent: { word: '5 percent', symbol: '5%' },
-  time: { periods: '10 a.m.', lower: '10 am', upper: '10 AM' },
-  decades: { plain: '1980s' },
-  dash: { em: 'one—two', en: 'one – two' },
-  ellipsis: { spaced: 'well . . . no', character: 'well… no', dots: 'well... no' },
-  quotes: { curly: '“Don’t”', straight: '"Don\'t"' },
-  quotePunctuation: { inside: '“Yes,” / “No.”' },
-  sentenceSpace: { one: 'End. Next', two: 'End.  Next' },
-  initials: { spaced: 'J. K. Lee', closed: 'J.K. Lee' },
-  possessive: { s: 'James’s', apostrophe: 'James’' },
-  consistency: { on: 'email / e-mail' },
-} as const;
-// i18n-ignore-end
-
-export type StyleRule = keyof typeof STYLE_RULES;
-export const STYLE_RULE_IDS = Object.keys(STYLE_RULES) as StyleRule[];
+import { EMPTY_STYLE, normalizeHouseStyle, STYLE_RULE_IDS, type HouseStyle, type StyleRule, type WordChoice } from './houseStyleData';
 
 /** What a finding is filed under: a rule, or the word list. */
 export type StyleCheck = StyleRule | 'words';
 export const STYLE_CHECKS: readonly StyleCheck[] = ['words', ...STYLE_RULE_IDS];
-
-export interface WordChoice {
-  use: string;
-  avoid: string[];
-}
-
-export interface HouseStyle {
-  /** The choice made for each rule; a rule that is absent is off. */
-  rules: Partial<Record<StyleRule, string>>;
-  words: WordChoice[];
-  /** Leave Dialogue, Parenthetical and Lyrics alone: people don't talk to a style guide. */
-  skipDialogue: boolean;
-  /** Findings the writer chose to leave, by `findingKey`. */
-  ignored: string[];
-}
-
-export const EMPTY_STYLE: HouseStyle = { rules: {}, words: [], skipDialogue: false, ignored: [] };
 
 /** Spellings where American dictionaries list one form first. */
 const CHICAGO_WORDS: WordChoice[] = [
@@ -99,29 +60,6 @@ export function chicagoStyle(prose: boolean): HouseStyle {
   };
 }
 
-const MAX_WORDS = 2000;
-const MAX_IGNORED = 5000;
-const strings = (value: unknown): string[] => (Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : []);
-
-/** A stored or opened style, with anything it should not hold dropped; null when it is not one. */
-export function normalizeHouseStyle(value: unknown): HouseStyle | null {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
-  const raw = value as Record<string, unknown>;
-  if (!raw.rules && !raw.words) return null;
-  const chosen = (raw.rules && typeof raw.rules === 'object' ? raw.rules : {}) as Record<string, unknown>;
-  const rules: HouseStyle['rules'] = {};
-  for (const id of STYLE_RULE_IDS) {
-    const choice = chosen[id];
-    if (typeof choice === 'string' && Object.hasOwn(STYLE_RULES[id], choice)) rules[id] = choice;
-  }
-  const words = (Array.isArray(raw.words) ? raw.words : []).flatMap((w): WordChoice[] => {
-    const use = typeof w?.use === 'string' ? w.use.trim() : '';
-    const avoid = strings(w?.avoid).map((a) => a.trim()).filter((a) => a && a !== use);
-    return use && avoid.length ? [{ use, avoid }] : [];
-  }).slice(0, MAX_WORDS);
-  return { rules, words, skipDialogue: raw.skipDialogue === true, ignored: strings(raw.ignored).slice(-MAX_IGNORED) };
-}
-
 /** The word list as its text box shows it: one entry a line, "use = avoid, avoid". */
 export const wordsToText = (words: readonly WordChoice[]) => words.map((w) => `${w.use} = ${w.avoid.join(', ')}`).join('\n');
 
@@ -138,6 +76,21 @@ export function wordsFromText(text: string): { words: WordChoice[]; bad: string[
     else bad.push(line.trim());
   }
   return { words, bad };
+}
+
+/**
+ * The word list once the writer's edits are made to it: what they took out of
+ * `base` goes, what they put in comes, and entries someone else changed in the
+ * meantime stay.
+ */
+export function mergeWords(base: readonly WordChoice[], mine: readonly WordChoice[], now: readonly WordChoice[]): WordChoice[] {
+  const lines = (words: readonly WordChoice[]) => new Set(words.map((w) => wordsToText([w])));
+  const [before, after, current] = [lines(base), lines(mine), lines(now)];
+  if (before.size === current.size && [...before].every((line) => current.has(line))) return [...mine];
+  return [
+    ...now.filter((w) => !before.has(wordsToText([w])) || after.has(wordsToText([w]))),
+    ...mine.filter((w) => !before.has(wordsToText([w])) && !current.has(wordsToText([w]))),
+  ];
 }
 
 /** The file a style is shared as. What was left alone belongs to the one script. */
@@ -226,7 +179,7 @@ type Checker = (text: string, choice: string, context: StyleContext) => Hit[];
 
 interface StyleContext {
   rules: HouseStyle['rules'];
-  /** Names ending in s, lower case: "james", "dickens". */
+  /** Names whose possessive the rule knows, lower case: "james", "dickens". */
   names: ReadonlySet<string>;
 }
 
@@ -235,13 +188,18 @@ const CLOSERS = '["”’\')\\]]*';
 /** Text up to here is the end of a sentence, or nothing. */
 const SENTENCE_START = new RegExp(`(?:^|[.!?…\\n]${CLOSERS}\\s+)[\\s"“‘'(\\[]*$`, 'u');
 /** A period that shortens a word instead of ending a sentence. */
-const ABBREVIATION = /(?:^|[^\p{L}])(?:Mr|Mrs|Ms|Mx|Dr|Prof|St|Sr|Jr|Lt|Sgt|Capt|Col|Gen|Rev|Hon|Gov|Sen|Rep|vs|etc|e\.g|i\.e|INT|EXT|(?!I)\p{L})\.$/u;
+const ABBREVIATION = /(?:^|[^\p{L}])(?:Mr|Mrs|Ms|Mx|Dr|Prof|St|Sr|Jr|Lt|Sgt|Capt|Col|Gen|Rev|Hon|Gov|Sen|Rep|Maj|Cpl|Pvt|Cmdr|Adm|Det|Insp|Supt|vs|etc|e\.g|i\.e|[Aa]pprox|[Ee]st|[Dd]ept|[Ff]ig|[Vv]ol|[Aa]ve|Blvd|Rd|Mt|Ft|[Aa]pt|Inc|Ltd|Co|Corp|[Cc]a|al|INT|EXT|(?!I)\p{L})\.$/u;
 const atSentenceStart = (text: string, index: number) => {
   const before = text.slice(Math.max(0, index - 40), index);
   return SENTENCE_START.test(before) && !ABBREVIATION.test(before.trimEnd()) && (index <= 40 || /[.!?…\n]/u.test(before));
 };
 const plainSpaces = (text: string) => text.replace(/\u00a0/g, ' ');
-const lastWord = (text: string) => /([\p{L}\p{M}'’.]+)[^\p{L}\p{M}\p{N}]*$/u.exec(text)?.[1] ?? '';
+/** The line around `index` is all capitals: "24 HOURS LATER", a sign, a title card. */
+const inCapitals = (text: string, index: number) => {
+  const line = text.slice(text.lastIndexOf('\n', index - 1) + 1, (text.indexOf('\n', index) + 1 || text.length + 1) - 1);
+  return isUpper(line);
+};
+const isUpper = (text: string) => text === text.toUpperCase() && text !== text.toLowerCase();
 
 const ONES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen',
   'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
@@ -321,17 +279,22 @@ const numbers: Checker = (text, choice, { rules }) => {
   return hits;
 };
 
+/** "12-14 men", "12 to 14 men": one half of a range cannot change alone. */
+const RANGE_AFTER = /^[ \u00a0]*(?:[-–—/x×&]|(?:to|or|and|by)(?![\p{L}\p{M}]))[ \u00a0]*\d/iu;
+
 const sentenceNumber: Checker = (text) => {
   const hits: Hit[] = [];
   for (const m of text.matchAll(/\d[\d,]*(?:\.\d+)?/g)) {
-    const after = text.slice(m.index + m[0].length, m.index + m[0].length + 3);
+    const after = text.slice(m.index + m[0].length, m.index + m[0].length + 20);
     // "4th" and "16A" are not plain numerals, and "No. 2" does not start a sentence.
-    if (!atSentenceStart(text, m.index) || /^(?:[\p{L}½¼¾.):/'’°"”]|[-–]\p{Lu}|$)/u.test(after)
+    if (!atSentenceStart(text, m.index) || /^(?:[\p{L}½¼¾.):/'’°"”]|[-–]\p{Lu}|$)/u.test(after) || RANGE_AFTER.test(after)
       || NUMERAL_BEFORE.test(text.slice(Math.max(0, m.index - 30), m.index))) continue;
     // The 18th edition lets a year open a sentence.
     if (/^[12]\d{3}$/.test(m[0])) continue;
     const value = Number(m[0]);
-    hits.push({ at: m.index, length: m[0].length, fix: /^\d+$/.test(m[0]) && value <= 100 ? capital(numberInWords(value)) : null });
+    // "12 Angry Men" is a title, and "5 km" or "5%" may want recasting.
+    const unsure = /^[ \u00a0]\p{Lu}/u.test(after) || NUMERAL_AFTER.test(after);
+    hits.push({ at: m.index, length: m[0].length, fix: /^\d+$/.test(m[0]) && value <= 100 ? capital(numberInWords(value)) : null, unsure });
   }
   return hits;
 };
@@ -358,7 +321,13 @@ const time: Checker = (text, choice) => {
 };
 
 const decades: Checker = (text) => [...text.matchAll(/(^|[^\d\p{L}])((?:\d\d)?\d0)['’]s(?![\p{L}\p{N}])/gu)]
-  .map((m) => ({ at: m.index + m[1].length, length: m[0].length - m[1].length, fix: `${m[2]}s` }));
+  .map((m) => ({
+    at: m.index + m[1].length,
+    length: m[0].length - m[1].length,
+    fix: `${m[2]}s`,
+    // "1980's best film" is a possessive, and "the 1980's music" can be one.
+    unsure: /^[ \u00a0]\p{L}/u.test(text.slice(m.index + m[0].length)) || !/(?:^|[^\p{L}])(?:the|early|mid|late)[ \u00a0-]$/iu.test(text.slice(0, m.index + m[1].length)),
+  }));
 
 const dash: Checker = (text, choice) => {
   const hits: Hit[] = [];
@@ -373,7 +342,7 @@ const dash: Checker = (text, choice) => {
     const cutOff = after === '' || /^["”’'\n)?!]/u.test(after);
     // Broken-off speech keeps its em dash in either style.
     const fix = choice === 'em' || cutOff ? '—' : ' – ';
-    if (plainSpaces(all) !== fix && !(cutOff && all.trimEnd() === fix)) hits.push({ at: m.index, length: all.length, fix });
+    if (plainSpaces(all) !== fix && !(cutOff && all.trimEnd() === fix)) hits.push({ at: m.index, length: all.length, fix, unsure: /\d$/u.test(before) && /^\d/u.test(after) });
   }
   return hits;
 };
@@ -411,6 +380,11 @@ const ellipsis: Checker = (text, choice) => {
 /** Words that lost their first letters, so the mark is an apostrophe: 'tis, 'em. */
 const CLIPPED = /^(?:tis|twas|twere|twill|em|til|cause|cos|bout|round|n|kay|\d\ds?)(?![\p{L}\p{N}])/iu;
 
+/** A straight mark after a digit is as likely feet or inches (6'2", a 12" pipe) as a quotation's end. */
+const opened = (before: string, mark: string) => (mark === '"'
+  ? (before.match(/"/g) ?? []).length % 2 === 1 || before.lastIndexOf('“') > before.lastIndexOf('”')
+  : /(?:^|[\s(])['‘]\S[^'’]*$/u.test(before));
+
 const quotes: Checker = (text, choice) => {
   if (choice === 'straight') {
     return [...text.matchAll(/[“”„‘’]/g)].map((m) => ({ at: m.index, length: 1, fix: /[“”„]/.test(m[0]) ? '"' : "'" }));
@@ -420,15 +394,19 @@ const quotes: Checker = (text, choice) => {
     const before = text.slice(0, m.index);
     const after = text.slice(m.index + 1);
     // Feet and inches: 6'2", 5'.
+    const measured = /\d$/u.test(before) && !/^\p{L}/u.test(after);
+    if (measured && !opened(before, m[0])) continue;
     if (m[0] === '"' ? /\d'\d+$/u.test(before) : /\d$/u.test(before) && /^\d/u.test(after)) continue;
     const opens = /(?:^|[\s\u00a0([{—–\-“‘"'/])$/u.test(before) && /^\S/u.test(after);
     const fix = m[0] === '"' ? (opens ? '“' : '”') : opens && !CLIPPED.test(after) ? '‘' : '’';
-    hits.push({ at: m.index, length: 1, fix });
+    hits.push({ at: m.index, length: 1, fix, unsure: measured });
   }
   return hits;
 };
 
 const quotePunctuation: Checker = (text) => [...text.matchAll(/([^\s.,!?…:;—–-])(["”])([.,])(?!\d)/gu)]
+  // MIKE, 6'2", enters: after a digit the mark may be inches.
+  .filter((m) => !/\d/.test(m[1]) || (m[2] === '”' && text.lastIndexOf('“', m.index) > text.lastIndexOf('”', m.index)))
   // An ellipsis or a decimal after the quote is not the sentence's own.
   .filter((m) => !(m[3] === '.' && /^[ \u00a0]?\./u.test(text.slice(m.index + m[0].length))))
   .map((m) => ({ at: m.index + m[1].length, length: 2, fix: m[3] + m[2] }));
@@ -446,13 +424,14 @@ const sentenceSpace: Checker = (text, choice) => {
 /** Capital letters with periods that are not a person's initials. */
 const NOT_INITIALS = new Set(['US', 'UK', 'UN', 'EU', 'DC', 'LA', 'NY', 'BC', 'AD', 'AM', 'PM', 'VO', 'OS', 'OC', 'PD', 'PS', 'DA', 'SF', 'USA', 'POV', 'FBI', 'CIA', 'NYC']);
 
+/** Never certain: "H.M.S. Officer" has the shape of "J.R. Moss". */
 const initials: Checker = (text, choice) => {
   const hits: Hit[] = [];
-  for (const m of text.matchAll(/(^|[^\p{L}.])((?:\p{Lu}\.[ \u00a0]?){1,3}\p{Lu}\.)(?=[ \u00a0]\p{Lu}[\p{Ll}’'])/gu)) {
+  for (const m of text.matchAll(/(^|[^\p{L}.])((?:\p{Lu}\.[ \u00a0]?){1,2}\p{Lu}\.)(?=[ \u00a0]\p{Lu}[\p{Ll}’'])/gu)) {
     const letters = m[2].replace(/[^\p{Lu}]/gu, '');
     if (NOT_INITIALS.has(letters)) continue;
     const fix = [...letters].map((l) => `${l}.`).join(choice === 'spaced' ? '\u00a0' : '');
-    if (plainSpaces(m[2]) !== plainSpaces(fix)) hits.push({ at: m.index + m[1].length, length: m[2].length, fix });
+    if (plainSpaces(m[2]) !== plainSpaces(fix)) hits.push({ at: m.index + m[1].length, length: m[2].length, fix, unsure: true });
   }
   return hits;
 };
@@ -471,7 +450,9 @@ const possessive: Checker = (text, choice, { names }) => {
     if (!names.has(m[1].toLowerCase()) || /[\p{L}\p{M}]$/u.test(before)) continue;
     if (choice === 's' && (/\bthe[ \u00a0]$/iu.test(before) || before.lastIndexOf('‘') > before.lastIndexOf('’') || /(?:^|\s)'\S[^']*$/u.test(before))) continue;
     const mark = m[2][0];
-    hits.push({ at: m.index + m[1].length, length: m[2].length, fix: choice === 's' ? `${mark}s` : mark });
+    // "St. James' Park" is spelled the way its owner spells it.
+    const unsure = /^[ \u00a0]\p{Lu}/u.test(text.slice(m.index + m[0].length));
+    hits.push({ at: m.index + m[1].length, length: m[2].length, fix: choice === 's' ? `${mark}s` : mark, unsure });
   }
   return hits;
 };
@@ -483,7 +464,6 @@ const CHECKERS: Record<Exclude<StyleRule, 'consistency'>, Checker> = {
 // ── Words ───────────────────────────────────────────────────────────────
 
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const isUpper = (text: string) => text === text.toUpperCase() && text !== text.toLowerCase();
 
 /** The term as it stands in the text: capitals where the word it replaces had them. */
 function inCaseOf(term: string, found: string): string {
@@ -512,10 +492,16 @@ function* matches(text: string, pattern: RegExp): Generator<{ at: number; found:
   }
 }
 
+/** A capital on a word from a character's name: "Grey walks in", "JEAN GREY". */
+const isCharacter = (characters: ReadonlySet<string>, found: string) => /^\p{Lu}/u.test(found) && characters.has(termKey(found));
+
 /** A capital in mid-sentence is a name: Mr. Grey is not misspelled. */
 const isName = (text: string, at: number, found: string) => /^\p{Lu}/u.test(found) && !(isUpper(found) && found.length > 1) && !atSentenceStart(text, at);
 
-function wordChecker(words: readonly WordChoice[]): (text: string) => Hit[] {
+/** One word with a capital: at the start of a sentence or in capitals it may be a name nobody has a cue for. */
+const maybeName = (found: string) => /^\p{Lu}[\p{L}\p{M}]*$/u.test(found);
+
+function wordChecker(words: readonly WordChoice[], characters: ReadonlySet<string>): (text: string) => Hit[] {
   const wanted = new Map<string, { use: string; exact: string | null }[]>();
   for (const { use, avoid } of words) {
     for (const term of avoid) {
@@ -536,12 +522,17 @@ function wordChecker(words: readonly WordChoice[]): (text: string) => Hit[] {
       const inside = termKey(entry.use).indexOf(termKey(found));
       if (entry.exact === null && inside >= 0 && at >= inside
         && termKey(text.slice(at - inside, at - inside + entry.use.length)) === termKey(entry.use)) continue;
+      if (isCharacter(characters, found)) continue;
       const start = atSentenceStart(text, at);
       if (entry.exact !== null) {
         const fix = start && entry.use === entry.use.toLowerCase() ? capital(entry.use) : entry.use;
-        if (fix !== found) hits.push({ at, length: found.length, fix });
-      } else if (entry.use !== entry.use.toLowerCase() || !isName(text, at, found)) {
-        hits.push({ at, length: found.length, fix: inCaseOf(entry.use, found) });
+        // "the Internet Archive" is a name; "the Internet" is not.
+        const named = !start && /^[ \u00a0]\p{Lu}/u.test(text.slice(at + found.length));
+        if (fix !== found) hits.push({ at, length: found.length, fix, unsure: named });
+      } else if (entry.use !== entry.use.toLowerCase()) {
+        hits.push({ at, length: found.length, fix: entry.use });
+      } else if (!isName(text, at, found)) {
+        hits.push({ at, length: found.length, fix: inCaseOf(entry.use, found), unsure: maybeName(found) });
       }
     }
     return hits;
@@ -568,7 +559,7 @@ const familyOf = (us: string) => us.replace(/(?:ing|ed|s)$/, '') || us;
  * "grey" and "gray". The rarer spelling is the one reported, or the one that
  * comes second when they tie.
  */
-function consistencyFindings(blocks: readonly StyleBlock[], settled: ReadonlySet<string>): Map<StyleBlock, Hit[]> {
+function consistencyFindings(blocks: readonly StyleBlock[], settled: ReadonlySet<string>, characters: ReadonlySet<string>): Map<StyleBlock, Hit[]> {
   const found = new Map<string, { family: string; side: 0 | 1; other: string }>();
   for (const [a, b] of SPELLINGS) {
     if (settled.has(a) || settled.has(b)) continue;
@@ -592,7 +583,7 @@ function consistencyFindings(blocks: readonly StyleBlock[], settled: ReadonlySet
   for (const block of blocks) {
     for (const { at, found: word } of matches(block.text, pattern)) {
       const entry = found.get(termKey(word));
-      if (!entry || (isName(block.text, at, word) && word !== 'OK')) continue;
+      if (!entry || (isName(block.text, at, word) && word !== 'OK') || isCharacter(characters, word)) continue;
       seen.push({ block, at, word, ...entry });
       const family = tally.get(entry.family) ?? { count: [0, 0], first: entry.side };
       family.count[entry.side]++;
@@ -604,7 +595,7 @@ function consistencyFindings(blocks: readonly StyleBlock[], settled: ReadonlySet
     const keep = count[0] === count[1] ? first : count[0] > count[1] ? 0 : 1;
     if (!count[0] || !count[1] || side === keep) continue;
     const fix = other === 'ok' ? 'OK' : word === 'OK' && !atSentenceStart(block.text, at) ? other : word === 'OK' ? capital(other) : inCaseOf(other, word);
-    out.set(block, [...(out.get(block) ?? []), { at, length: word.length, fix }]);
+    out.set(block, [...(out.get(block) ?? []), { at, length: word.length, fix, unsure: family !== 'ok' && maybeName(word) }]);
   }
   return out;
 }
@@ -616,20 +607,24 @@ const CONTEXT_CHARS = 45;
 export interface StyleCheckOptions {
   /** False for a script in another language: only the word list and hyphens apply. */
   english?: boolean;
-  /** The script's own names, for the possessive rule. */
+  /** Names of characters the script has profiles for; its cues and introductions are read here. */
   names?: readonly string[];
 }
+
+/** Rules that write lower-case words, so a line in capitals keeps its numerals. */
+const NOT_IN_CAPITALS = new Set<StyleRule>(['numbers', 'sentenceNumber', 'percent', 'time']);
 
 export function checkHouseStyle(doc: PmNode, style: HouseStyle, options: StyleCheckOptions = {}): StyleFinding[] {
   const { english = true, names = [] } = options;
   const blocks = styleBlocks(doc, style.skipDialogue);
+  const characters = characterWords(doc, blocks, names);
   const context: StyleContext = {
     rules: style.rules,
-    names: new Set([...COMMON_S_NAMES, ...names.flatMap((n) => n.toLowerCase().split(/[^\p{L}\p{M}]+/u)).filter((n) => n.endsWith('s'))]),
+    names: new Set([...COMMON_S_NAMES, ...characters].filter((n) => n.endsWith('s'))),
   };
-  const words = wordChecker(style.words);
+  const words = wordChecker(style.words, characters);
   const settled = new Set(style.words.flatMap((w) => [w.use, ...w.avoid]).map(termKey));
-  const twoWays = style.rules.consistency ? consistencyFindings(blocks, settled) : new Map<StyleBlock, Hit[]>();
+  const twoWays = style.rules.consistency ? consistencyFindings(blocks, settled, characters) : new Map<StyleBlock, Hit[]>();
   const ignored = new Set(style.ignored);
   const findings: StyleFinding[] = [];
   for (const block of blocks) {
@@ -649,7 +644,9 @@ export function checkHouseStyle(doc: PmNode, style: HouseStyle, options: StyleCh
     if (english) {
       for (const [rule, checker] of Object.entries(CHECKERS) as [keyof typeof CHECKERS, Checker][]) {
         const choice = style.rules[rule];
-        if (choice) add(rule, checker(text, choice, context));
+        if (!choice) continue;
+        const hits = checker(text, choice, context);
+        add(rule, NOT_IN_CAPITALS.has(rule) ? hits.filter((h) => !inCapitals(text, h.at)) : hits);
       }
     }
     add('consistency', twoWays.get(block) ?? []);
@@ -704,12 +701,16 @@ export function applyStyleFixes(tr: Transaction, findings: readonly StyleFinding
   return made;
 }
 
-/** The last word of a cue or profile name is what takes the possessive. */
-export const possessiveNames = (doc: PmNode, profiles: readonly { name: string }[]): string[] => {
-  const names = new Set(profiles.map((p) => p.name));
+/** An introduction in the action: "JEAN GREY (30s)", "MIKE, 28,". */
+const INTRODUCTION = /(\p{Lu}[\p{Lu}\p{M}'’.-]+(?:[ \u00a0]\p{Lu}[\p{Lu}\p{M}'’.-]*){0,3})(?=[ \u00a0]?\(|,[ \u00a0](?:\d|early|mid|late))/gu;
+
+/** Every word of the characters' names, lower case, from profiles, cues and introductions. */
+function characterWords(doc: PmNode, blocks: readonly StyleBlock[], profiles: readonly string[]): Set<string> {
+  const names = new Set(profiles);
   doc.descendants((node) => {
-    if (node.type.name === 'character') names.add(lastWord(node.textContent.replace(/\(.*$/u, '')));
+    if (node.type.name === 'character') names.add(node.textContent.replace(/\(.*$/u, ''));
     return !node.isTextblock;
   });
-  return [...names];
-};
+  for (const { text } of blocks) for (const m of text.matchAll(INTRODUCTION)) names.add(m[1]);
+  return new Set([...names].flatMap((name) => name.toLowerCase().match(/[\p{L}\p{M}]+(?:-[\p{L}\p{M}]+)*/gu) ?? []));
+}

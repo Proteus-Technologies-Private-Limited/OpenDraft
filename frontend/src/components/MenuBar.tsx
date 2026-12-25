@@ -10,7 +10,7 @@ import { compareWithFile, type FileComparison } from '../utils/compareWithFile';
 import NotOnApple from './NotOnApple';
 import { isTauri as isNativeApp, getOS as nativeOS } from '../services/platform';
 import { ExternalSaveCancelled, externalScreenplay } from '../services/externalSave';
-import React, { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo, useId } from 'react';
+import React, { lazy, Suspense, useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo, useId } from 'react';
 import { ModalOverlay } from './ModalOverlay';
 import { useMenuKeyboard } from '../hooks/useMenuKeyboard';
 import { menuKeyShortcuts } from '../utils/menuKeyboard';
@@ -144,6 +144,8 @@ import DocumentOpenElsewhereDialog from './DocumentOpenElsewhereDialog';
  * (utils/osfExporter); before that, opening one would have promised a Save it
  * could not honour.
  */
+const HouseStyleDialog = lazy(() => import('./HouseStyleDialog'));
+
 const IN_PLACE_EDITABLE_EXTENSIONS = ['odraft', 'fdx', 'fountain', 'fadein', 'osf', 'txt'];
 
 /** Of those, the ones that are containers rather than text. */
@@ -334,7 +336,6 @@ import ScriptCoverageDialog from './ScriptCoverageDialog';
 import DubbingPackDialog from './DubbingPackDialog';
 import ScriptHealthDialog from './ScriptHealthDialog';
 import ShortenScriptDialog from './ShortenScriptDialog';
-import HouseStyleDialog from './HouseStyleDialog';
 import SidesDialog, { type SidesIntent } from './SidesDialog';
 import PdfSecurityDialog, { type PdfSecurityRequest } from './PdfSecurityDialog';
 import PublishBookDialog from './PublishBookDialog';
@@ -2353,6 +2354,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     store.setShootingSchedule([]);
     store.setBudget(null);
     store.setProductionContacts([]);
+    store.setHouseStyle(null);
     store.setSceneFieldSetup(null);
     store.setDraftTree(null);
     store.setVisualBoards([]);
@@ -6369,7 +6371,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     {teleprompterOpen && <TeleprompterView editor={editor} onClose={() => setTeleprompterOpen(false)} />}
     {removeElementsOpen && <RemoveElementsDialog editor={editor} isCollabGuest={isCollabGuest} onClose={() => setRemoveElementsOpen(false)} />}
     {shortenOpen && <ShortenScriptDialog editor={editor} onClose={() => setShortenOpen(false)} />}
-    {houseStyleOpen && <HouseStyleDialog editor={editor} onClose={() => setHouseStyleOpen(false)} />}
+    {houseStyleOpen && <Suspense fallback={null}><HouseStyleDialog editor={editor} onClose={() => setHouseStyleOpen(false)} /></Suspense>}
     {submission && (
       <SubmissionPackageDialog {...submission} onClose={() => setSubmission(null)} />
     )}

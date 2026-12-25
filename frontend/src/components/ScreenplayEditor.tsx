@@ -3597,6 +3597,7 @@ const ScreenplayEditor: React.FC = () => {
     store.setBudget(null);
     store.setVisualBoards([]);
     store.setProductionContacts([]);
+    store.setHouseStyle(null);
     store.setSceneFieldSetup(null);
     store.setDraftTree(null);
     store.setBeatArrangeMode('auto');
@@ -4702,6 +4703,7 @@ const ScreenplayEditor: React.FC = () => {
           store.setBudget(null);
           store.setVisualBoards([]);
           store.setProductionContacts([]);
+          store.setHouseStyle(null);
           store.setSceneFieldSetup(null);
           store.setDraftTree(readDraftTree(content));
           store.setPageLayout({ ...DEFAULT_PAGE_LAYOUT });
@@ -5400,6 +5402,7 @@ const ScreenplayEditor: React.FC = () => {
         store.setBudget(null);
         store.setVisualBoards([]);
         store.setProductionContacts([]);
+        store.setHouseStyle(null);
         store.setSceneFieldSetup(null);
         store.setDraftTree(readDraftTree(content));
         store.setPageLayout({ ...DEFAULT_PAGE_LAYOUT });
@@ -5445,6 +5448,7 @@ const ScreenplayEditor: React.FC = () => {
           store.setBudget(c._budget);
           store.setVisualBoards(parseAttr2(c._visualBoards));
           store.setProductionContacts(parseAttr2(c._productionContacts));
+          store.setHouseStyle(c._houseStyle);
           store.setSceneFieldSetup(c._sceneFields ?? null);
           // Restore per-document template
           useFormattingTemplateStore.getState().restoreDocumentTemplate(c._templateId, c._templateSnapshot);

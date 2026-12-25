@@ -1,12 +1,17 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { EditorState } from '@tiptap/pm/state';
 import { testSchema } from '../test/screenplaySchema';
 import { hydrateEditorStoresFromContent } from './hydrateStores';
+import { resetStoresForImport } from './importScreenplay';
+import { applySampleMetadataToStores, getSampleScript } from './sampleScripts';
+import { useEditorStore } from '../stores/editorStore';
 import { buildSaveContent, SAVE_METADATA_KEYS } from './saveContent';
 import {
-  applyStyleFixes, checkHouseStyle, chicagoStyle, EMPTY_STYLE, normalizeHouseStyle, numberInWords, possessiveNames,
-  shownContext, shownFix, styleFromFile, styleToFile, wordsFromText, wordsToText, type HouseStyle, type StyleCheckOptions,
+  applyStyleFixes, checkHouseStyle, chicagoStyle, mergeWords, numberInWords,
+  shownContext, shownFix, styleFromFile, styleToFile, wordsFromText, wordsToText, type StyleCheckOptions,
 } from './houseStyle';
+import { EMPTY_STYLE, normalizeHouseStyle, type HouseStyle } from './houseStyleData';
 
 type Block = string | { type: string; attrs?: Record<string, unknown>; content?: unknown[]; text?: string };
 const docOf = (blocks: Block[]) => testSchema.nodeFromJSON({
@@ -134,8 +139,8 @@ describe('house style rules', () => {
     leaves(rules({ possessive: 's' }), ['The Americans’ hats.', 'The Williams’ house.', 'A song, ‘Dear James’ is.']);
     table(rules({ possessive: 'apostrophe' }), [['James’s hat.', 'James’ hat.']]);
     leaves(rules({ possessive: 's' }), ['Orris’ hat.']);
-    const doc = docOf([{ type: 'character', text: 'OLD ORRIS (V.O.)' }]);
-    expect(fixed(rules({ possessive: 's' }), 'Orris’ hat.', { names: possessiveNames(doc, [{ name: 'Ann' }]) })).toBe('Orris’s hat.');
+    expect(find(rules({ possessive: 's' }), [{ type: 'character', text: 'OLD ORRIS (V.O.)' }, 'Orris’ hat.'])).toHaveLength(1);
+    expect(fixed(rules({ possessive: 's' }), 'Orris’ hat.', { names: ['Orris'] })).toBe('Orris’s hat.');
   });
 });
 
@@ -154,6 +159,13 @@ describe('word list', () => {
   it('reads and writes its text form', () => {
     expect(wordsToText(style.words).split('\n')[0]).toBe('email = e-mail, E mail');
     expect(wordsFromText('email\n = x\ny =\n\na = a').bad).toEqual(['email', '= x', 'y =', 'a = a']);
+  });
+  it('keeps what someone else changed while the list was being edited', () => {
+    const of = (text: string) => wordsFromText(text).words;
+    const [base, mine] = [of('a = b\nc = d'), of('a = b\ne = f')];
+    expect(wordsToText(mergeWords(base, mine, base))).toBe('a = b\ne = f');
+    expect(wordsToText(mergeWords(base, mine, of('a = b\nc = d\ng = h')))).toBe('a = b\ng = h\ne = f');
+    expect(wordsToText(mergeWords(base, base, of('g = h')))).toBe('g = h');
   });
   it('works in any language, with the English rules off', () => {
     const found = find({ ...EMPTY_STYLE, rules: { numbers: 'hundred' }, words: [{ use: 'clé', avoid: ['clef'] }] }, ['La clef a 3 dents.'], { english: false });
@@ -212,6 +224,34 @@ describe('showing a finding', () => {
   });
 });
 
+describe('Fix All', () => {
+  /** The script after every finding that is not marked `unsure` is fixed. */
+  const all = (texts: Block[], prose = false) => {
+    const doc = docOf(texts);
+    const tr = EditorState.create({ doc }).tr;
+    applyStyleFixes(tr, checkHouseStyle(doc, chicagoStyle(prose)).filter((f) => !f.unsure));
+    return tr.doc.lastChild!.textContent.replace(/\u00a0/g, '_');
+  };
+  it.each([
+    'Grey walks in.', 'JEAN GREY (30s) enters.', 'GREY enters.', 'An L.A.P.D. Officer waits.', 'The H.M.S. Belfast sails.', 'MIKE, 6\'2", enters.', 'MIKE, 6’2”, enters.',
+    'He bought a 12", then left.', '24 HOURS LATER', '24 HOURS LATER, he wakes.', 'UP 5% BY 10AM', '12-14 men wait.', '12 to 14 men wait.', '12 or 14 men wait.',
+    'It holds approx. 20 people.', 'See the dept. 12 men run it.', 'He searched the Internet Archive.', "1980's best film.", "The 1980's music.", '12 Angry Men plays.', '12 & 14 leave.', "St. James' Park opens.", '5 km away, a light.',
+  ])('leaves “%s”', (text) => {
+    expect(all([text])).toBe(text);
+    expect(all([text], true).replace(/[“”]/g, '"').replace(/’/g, "'")).toBe(text.replace(/[“”]/g, '"').replace(/’/g, "'"));
+  });
+  it('leaves a character’s name wherever it stands, and fixes the plain word', () => {
+    expect(all([{ type: 'character', text: 'GREY (V.O.)' }, 'He waits. Grey sees a grey cat.'])).toBe('He waits. Grey sees a gray cat.');
+    expect(all(['JEAN GREY (30s) enters.', 'Grey, in a grey coat.'])).toBe('Grey, in a gray coat.');
+    // Not even offered one at a time.
+    expect(find(chicagoStyle(false), [{ type: 'character', text: 'GREY' }, 'Grey sits. GREY stands.'])).toEqual([]);
+    expect(find(rules({ consistency: 'on' }), [{ type: 'character', text: 'GREY' }, 'Grey sits. A gray cat.'])).toEqual([]);
+  });
+  it('still fixes what leaves no doubt', () => {
+    expect(all(['He ran. 12 men sent an e-mail at 10am in the 1980’s, up 5%.'])).toBe('He ran. Twelve men sent an email at 10 a.m. in the 1980s, up 5 percent.');
+  });
+});
+
 describe('fixing', () => {
   it('keeps formatting on the text it does not change', () => {
     const doc = docOf([{ type: 'action', content: [{ type: 'text', text: 'An ' }, { type: 'text', text: 'e-mail', marks: [{ type: 'bold' }] }, { type: 'text', text: ' came.' }] }]);
@@ -230,6 +270,25 @@ describe('the stored style', () => {
     expect(buildSaveContent(editor)?._houseStyle).toEqual(chicagoStyle(true));
     hydrateEditorStoresFromContent({ _notes: [] });
     expect(buildSaveContent(editor)).not.toHaveProperty('_houseStyle');
+  });
+  it('is cleared by an import and by a sample', () => {
+    const store = useEditorStore.getState();
+    store.setHouseStyle({ ...chicagoStyle(false), ignored: ['words|text of script A'] });
+    resetStoresForImport();
+    expect(useEditorStore.getState().houseStyle).toBeNull();
+    store.setHouseStyle(chicagoStyle(false));
+    applySampleMetadataToStores(getSampleScript('short-film'));
+    expect(useEditorStore.getState().houseStyle).toBeNull();
+  });
+  it('is cleared wherever a component replaces the script by hand', () => {
+    for (const [file, resets] of [['MenuBar', 1], ['ProjectView', 1], ['ScreenplayEditor', 3]] as const) {
+      const source = readFileSync(new URL(`../components/${file}.tsx`, import.meta.url), 'utf8');
+      expect(source.match(/tore\.setProductionContacts\(\[\]\)/g), file).toHaveLength(resets);
+      expect(source.match(/tore\.setHouseStyle\(null\)/g), file).toHaveLength(resets);
+    }
+    // File → Open and the URL loader both read the opened script's own.
+    const editor = readFileSync(new URL('../components/ScreenplayEditor.tsx', import.meta.url), 'utf8');
+    expect(editor.match(/store\.setHouseStyle\(c\._houseStyle\)/g)).toHaveLength(2);
   });
   it('drops what it does not know', () => {
     expect(normalizeHouseStyle({ rules: { dash: 'em', time: 'nope', other: 'x', toString: 'y' }, words: [{ use: 'a', avoid: ['a', 'b', 3] }, null, { use: '' }], ignored: [1, 'k'] }))

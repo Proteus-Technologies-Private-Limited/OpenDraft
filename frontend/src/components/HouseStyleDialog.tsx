@@ -17,9 +17,10 @@ import { confirmAction } from '../utils/confirmAction';
 import { documentLanguage } from '../utils/documentLanguage';
 import { openTextFile, saveFile } from '../utils/fileOps';
 import {
-  applyStyleFixes, checkHouseStyle, chicagoStyle, EMPTY_STYLE, possessiveNames, shownContext, shownFix, STYLE_CHECKS, STYLE_RULE_IDS, STYLE_RULES,
-  styleFromFile, styleToFile, wordsFromText, wordsToText, type HouseStyle, type StyleCheck, type StyleFinding,
+  applyStyleFixes, checkHouseStyle, chicagoStyle, mergeWords, shownContext, shownFix, STYLE_CHECKS, styleFromFile, styleToFile, wordsFromText,
+  wordsToText, type StyleCheck, type StyleFinding,
 } from '../utils/houseStyle';
+import { EMPTY_STYLE, STYLE_RULE_IDS, STYLE_RULES, type HouseStyle, type WordChoice } from '../utils/houseStyleData';
 
 const PREVIEW_LIMIT = 100;
 const CHICAGO = 'Chicago 18'; // i18n-ignore: the manual's name and edition.
@@ -28,6 +29,11 @@ const STYLE_FILE = 'House Style.json'; // i18n-ignore: the same in every languag
 
 /** Spaces matter in some rules, so a finding that is only spaces shows them. */
 const visible = (text: string) => (/^[ \u00a0]+$/.test(text) ? '␣'.repeat(text.length) : text);
+
+interface WordDraft {
+  text: string;
+  base: readonly WordChoice[];
+}
 
 export default function HouseStyleDialog({ editor, onClose }: { editor: Editor | null; onClose(): void }) {
   const { t } = useTranslation(['tools', 'common']);
@@ -41,7 +47,11 @@ export default function HouseStyleDialog({ editor, onClose }: { editor: Editor |
   const prose = useFormattingTemplateStore((s) => s.getActiveTemplate().scriptTypeGroup === 'Prose');
   const id = useId();
   const [status, setStatus] = useState<{ text: string; error?: boolean } | null>(null);
-  const [wordsText, setWordsText] = useState(() => wordsToText(style?.words ?? []));
+  // The word list as the writer is typing it, and the list they started from. A
+  // ref as well, since Escape can close the dialog before the box loses focus.
+  const [draft, setDraftState] = useState<WordDraft | null>(null);
+  const draftNow = useRef<WordDraft | null>(null);
+  const setDraft = (next: WordDraft | null) => { draftNow.current = next; setDraftState(next); };
   const [badLines, setBadLines] = useState<string[]>([]);
   const editable = !!editor && !editor.isDestroyed && editor.isEditable;
 
@@ -68,7 +78,7 @@ export default function HouseStyleDialog({ editor, onClose }: { editor: Editor |
     const byCheck = new Map<StyleCheck, StyleFinding[]>();
     if (!doc || !style) return { groups: byCheck, total: 0, error: null };
     try {
-      const findings = checkHouseStyle(doc, style, { english, names: possessiveNames(doc, profiles) });
+      const findings = checkHouseStyle(doc, style, { english, names: profiles.map((p) => p.name) });
       for (const finding of findings) {
         const list = byCheck.get(finding.check);
         if (list) list.push(finding);
@@ -91,15 +101,26 @@ export default function HouseStyleDialog({ editor, onClose }: { editor: Editor |
     if (now && (now.words.length || Object.keys(now.rules).length) && !(await confirmAction(t('houseStyle.confirmReplace')))) return;
     // What was left alone stays left alone.
     setStyle({ ...next, ignored: now?.ignored ?? [] });
-    setWordsText(wordsToText(next.words));
+    setDraft(null);
     setBadLines([]);
     setStatus(null);
   };
 
   const commitWords = () => {
-    const { words, bad } = wordsFromText(wordsText);
+    const typed = draftNow.current;
+    if (!typed) return;
+    const { words, bad } = wordsFromText(typed.text);
     setBadLines(bad);
-    if (wordsToText(words) !== wordsToText(useEditorStore.getState().houseStyle?.words ?? [])) change({ words });
+    // Lines that are not entries yet stay in the box to be put right.
+    setDraft(bad.length ? { text: typed.text, base: words } : null);
+    const now = useEditorStore.getState().houseStyle?.words ?? [];
+    const merged = mergeWords(typed.base, words, now);
+    if (wordsToText(merged) !== wordsToText(now)) change({ words: merged });
+  };
+
+  const close = () => {
+    commitWords();
+    onClose();
   };
 
   const openStyle = async () => {
@@ -156,7 +177,7 @@ export default function HouseStyleDialog({ editor, onClose }: { editor: Editor |
 
   return (
     <dialog ref={dialog} className="external-save-review script-health-dialog house-style-dialog" aria-labelledby={`${id}-title`}
-      aria-describedby={`${id}-intro`} onCancel={(event) => { event.preventDefault(); onClose(); }}>
+      aria-describedby={`${id}-intro`} onCancel={(event) => { event.preventDefault(); close(); }}>
       <h2 id={`${id}-title`}>{t('houseStyle.title')}</h2>
       <p id={`${id}-intro`}>{t('houseStyle.intro')}</p>
       {!editable && <p>{t('houseStyle.readOnly')}</p>}
@@ -201,8 +222,8 @@ export default function HouseStyleDialog({ editor, onClose }: { editor: Editor |
           <details className="house-style-section">
             <summary>{t('houseStyle.wordList', { n: style.words.length })}</summary>
             <p id={`${id}-words-hint`}>{t('houseStyle.wordHint')} <code dir="ltr">{WORD_SAMPLE}</code></p>
-            <textarea aria-label={label('words')} aria-describedby={`${id}-words-hint`} value={wordsText} readOnly={!editable} rows={10}
-              spellCheck={false} dir="auto" onChange={(event) => setWordsText(event.target.value)} onBlur={commitWords} />
+            <textarea aria-label={label('words')} aria-describedby={`${id}-words-hint`} value={draft?.text ?? wordsToText(style.words)} readOnly={!editable} rows={10}
+              spellCheck={false} dir="auto" onChange={(event) => setDraft({ text: event.target.value, base: draft?.base ?? style.words })} onBlur={commitWords} />
             {badLines.length > 0 && <p role="alert">{t('houseStyle.badLines', { lines: badLines.slice(0, 5).join(' · ') })}</p>}
           </details>
 
@@ -249,7 +270,7 @@ export default function HouseStyleDialog({ editor, onClose }: { editor: Editor |
         </>
       )}
       <div className="dialog-actions">
-        <button type="button" onClick={onClose}>{t('common:close')}</button>
+        <button type="button" onClick={close}>{t('common:close')}</button>
       </div>
     </dialog>
   );
