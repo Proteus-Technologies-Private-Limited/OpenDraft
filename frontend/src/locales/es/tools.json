@@ -1168,6 +1168,8 @@
       "suicide": "Suicidio"
     },
     "adviceNote": "Otras advertencias",
+    "adviceMarked": "Marcado en las notas del guion: {{warnings}}",
+    "adviceTick": "Marcar también estas",
     "adviceText": "Advertencias de contenido: {{warnings}}",
     "exportHint": "ONIX es el archivo que aceptan distribuidores y tiendas. No lleva precios: se acuerdan con cada uno. JSON-LD va en tu sitio web, para que los buscadores reconozcan el libro.",
     "exportOnix": "Exportar ONIX…",

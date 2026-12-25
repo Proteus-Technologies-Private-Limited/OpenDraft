@@ -440,7 +440,11 @@
     "storyLinkSetup": "सेटअप",
     "storyLinkPayoff": "पेऑफ़, कोई सेटअप जुड़ा नहीं",
     "storyLinkPaysOff": "इसका पेऑफ़: {{setup}}",
-    "storyLinkUntitled": "बिना शीर्षक का सेटअप"
+    "storyLinkUntitled": "बिना शीर्षक का सेटअप",
+    "contentAdd": "सामग्री चेतावनी जोड़ें",
+    "contentPortrayal": "जाँचने योग्य चित्रण",
+    "contentRemove": "हटाएँ: {{warning}}",
+    "contentRemoved": "हटाया गया: {{warning}}"
   },
   "cowrite": {
     "useCode": "इनवाइट कोड इस्तेमाल करें",

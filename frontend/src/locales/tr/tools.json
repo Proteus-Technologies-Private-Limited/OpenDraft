@@ -1128,6 +1128,8 @@
       "suicide": "İntihar"
     },
     "adviceNote": "Diğer uyarılar",
+    "adviceMarked": "Senaryo notlarında işaretlenen: {{warnings}}",
+    "adviceTick": "Bunları da işaretle",
     "adviceText": "İçerik uyarıları: {{warnings}}",
     "exportHint": "ONIX, dağıtıcıların ve mağazaların kabul ettiği dosyadır. Fiyat içermez; fiyatları her biriyle ayrı ayrı kararlaştırırsınız. JSON-LD web sitenize konur, böylece arama motorları kitabı tanır.",
     "exportOnix": "ONIX olarak dışa aktar…",

@@ -1,5 +1,5 @@
 {
-  "version": "9e187e9479bcd690",
+  "version": "977fdedad0461fd3",
   "pages": [
     {
       "slug": "index.html",
@@ -29,7 +29,7 @@
       "slug": "formatting.html",
       "title": "Formatting",
       "section": "Writing",
-      "hash": "1f2f882fcccfd7a7"
+      "hash": "b41fdbf6414bd04b"
     },
     {
       "slug": "title-page.html",
@@ -89,7 +89,7 @@
       "slug": "script-notes.html",
       "title": "Script Notes",
       "section": "Characters & Notes",
-      "hash": "eb350e22db69d3c8"
+      "hash": "6c10c3e2c548538a"
     },
     {
       "slug": "sidekick.html",
@@ -101,7 +101,7 @@
       "slug": "script-statistics.html",
       "title": "Script Statistics & Timing",
       "section": "Analysis",
-      "hash": "579a7427d44d7fff"
+      "hash": "f96dcb4f6735164a"
     },
     {
       "slug": "table-read.html",

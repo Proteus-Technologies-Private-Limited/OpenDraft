@@ -10,6 +10,7 @@ import { numberingGroups } from './lockedElementNumbers';
 import { isNonPrintingType } from './nonPrinting';
 import { isTitlePageRuleId, TEXT_MESSAGE_ID } from '../stores/formattingTypes';
 import { takeCharacters } from './textSegmentation';
+import { readContentMarks } from './contentNotes';
 import { storyLinkLabel, storyLinks, type StoryLinkNote } from './setupPayoff';
 import { accessibilityFindings, type AccessibilityCheck, type AccessibilityInput } from './accessibilityHealth';
 import { similarNames, type SimilarNamesCheck, type SimilarNamesInput } from './similarNames';
@@ -40,6 +41,8 @@ export interface ScriptLength extends PageRange {
 export interface HealthNote extends StoryLinkNote {
   resolved?: boolean;
   replies?: readonly { content?: string }[];
+  assignee?: string;
+  contentMarks?: readonly string[];
 }
 
 export interface HealthOptions {
@@ -238,6 +241,8 @@ export function analyzeScriptHealth(doc: PmNode, options: HealthOptions): Health
   // their links whether resolved or not, and never reported as open notes.
   for (const note of options.notes) {
     if (note.resolved || note.storyRole) continue;
+    // A content mark with nothing written or asked is a record, not a to-do.
+    if (readContentMarks(note.contentMarks).length && !note.content.trim() && !note.replies?.length && !note.assignee) continue;
     addNote(note, 'openNote', note.content.trim() || (note.replies ?? []).map(reply => reply.content ?? '').join(' '));
   }
   const links = storyLinks(options.notes);

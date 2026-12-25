@@ -435,6 +435,12 @@
       "title": "Open Notes",
       "summary": "{{notes}} · {{replies}}"
     },
+    "contentNotes": {
+      "label": "Content and Sensitivity Notes",
+      "description": "Every passage a script note marks with a content warning or a portrayal to check, with its scene, the note and who wrote it",
+      "empty": "No note marks any content yet. In the Notes panel, choose Add a content warning at the bottom of a note.",
+      "cut": "Text no longer in the script"
+    },
     "nothing": "Nothing to report.",
     "callSheet": {
       "title": "Call Sheet: {{day}}",

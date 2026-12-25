@@ -440,7 +440,11 @@
     "storyLinkSetup": "செட்அப்",
     "storyLinkPayoff": "பேஆஃப், செட்அப் இணைக்கப்படவில்லை",
     "storyLinkPaysOff": "இதன் பேஆஃப்: {{setup}}",
-    "storyLinkUntitled": "தலைப்பில்லாத செட்அப்"
+    "storyLinkUntitled": "தலைப்பில்லாத செட்அப்",
+    "contentAdd": "உள்ளடக்க எச்சரிக்கையைச் சேர்",
+    "contentPortrayal": "சரிபார்க்க வேண்டிய சித்தரிப்பு",
+    "contentRemove": "நீக்கு: {{warning}}",
+    "contentRemoved": "நீக்கப்பட்டது: {{warning}}"
   },
   "cowrite": {
     "useCode": "அழைப்புக் குறியீட்டைப் பயன்படுத்து",

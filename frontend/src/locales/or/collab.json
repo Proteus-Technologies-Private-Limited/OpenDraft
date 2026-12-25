@@ -440,7 +440,11 @@
     "storyLinkSetup": "ସେଟଅପ",
     "storyLinkPayoff": "ପେଅଫ, କୌଣସି ସେଟଅପ ଯୋଡ଼ା ନାହିଁ",
     "storyLinkPaysOff": "ଏହାର ପେଅଫ: {{setup}}",
-    "storyLinkUntitled": "ଶୀର୍ଷକହୀନ ସେଟଅପ"
+    "storyLinkUntitled": "ଶୀର୍ଷକହୀନ ସେଟଅପ",
+    "contentAdd": "ବିଷୟବସ୍ତୁ ଚେତାବନୀ ଯୋଡ଼ନ୍ତୁ",
+    "contentPortrayal": "ଯାଞ୍ଚ କରିବାକୁ ଥିବା ଚିତ୍ରଣ",
+    "contentRemove": "ହଟାନ୍ତୁ: {{warning}}",
+    "contentRemoved": "ହଟାଗଲା: {{warning}}"
   },
   "cowrite": {
     "useCode": "ଆମନ୍ତ୍ରଣ କୋଡ୍ ବ୍ୟବହାର କରନ୍ତୁ",

@@ -440,7 +440,11 @@
     "storyLinkSetup": "کاشت",
     "storyLinkPayoff": "برداشت، بدون کاشت پیوندخورده",
     "storyLinkPaysOff": "برداشتِ: {{setup}}",
-    "storyLinkUntitled": "کاشت بی‌عنوان"
+    "storyLinkUntitled": "کاشت بی‌عنوان",
+    "contentAdd": "افزودن هشدار محتوا",
+    "contentPortrayal": "بازنمایی نیازمند بررسی",
+    "contentRemove": "حذف: {{warning}}",
+    "contentRemoved": "حذف شد: {{warning}}"
   },
   "cowrite": {
     "useCode": "استفاده از کد دعوت",
