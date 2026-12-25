@@ -604,7 +604,7 @@ const repliesOf = (n: ReportNote) => (Array.isArray(n.replies) ? n.replies : [])
  * assigned or resolved any of these notes. A mention is stored as one word;
  * on paper it reads as the name. Anything else is left as typed.
  */
-function mentionsAsNames(notes: ReportNote[]): (text: string) => string {
+export function mentionsAsNames(notes: ReportNote[]): (text: string) => string {
   const people = new Map<string, string>();
   const add = (name: string | undefined) => {
     const n = (name ?? '').trim().replace(/\s+/g, ' ');

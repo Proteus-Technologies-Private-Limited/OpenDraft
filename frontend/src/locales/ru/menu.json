@@ -167,6 +167,7 @@
     "scriptFile": "Файл сценария (Final Draft, Fountain, Fade In, PDF, Highland, WriterDuet, Celtx, Scrivener, OpenDraft)…",
     "avDocument": "AV-документ (.yaml / .xlsx / .csv)…",
     "notesFromPdf": "Заметки из размеченного PDF (.pdf / .fdf / .xfdf)…",
+    "notesFromLetter": "Заметки из письма…",
     "openScript": "Открыть сценарий…",
     "openFileFromDisk": "Открыть файл с диска…",
     "openFromFiles": "Открыть из «Файлов»…",

@@ -165,6 +165,7 @@ import { stripNoteBackgrounds } from '../editor/stripNoteBackgrounds';
 import { sweepStrayNoteHighlights } from '../editor/scriptNoteMarks';
 import FootnoteBlock from './FootnoteBlock';
 import FootnoteDialog from './FootnoteDialog';
+import NotesRoundsDialog from './NotesRoundsDialog';
 import EndnotePages from './EndnotePages';
 
 /** Things on screen that close on Esc, and so keep Esc from leaving Focus Mode. */
@@ -1491,13 +1492,14 @@ const ScreenplayEditor: React.FC = () => {
     titlePageEditorOpen, setTitlePageEditorOpen,
     moresContdsOpen, setMoresContdsOpen,
     footnoteDialogOpen, setFootnoteDialogOpen,
+    notesRoundsView, setNotesRoundsView,
     fontsDialogOpen, setFontsDialogOpen,
     compareVersionOpen, setCompareVersionOpen,
     setTrackChangesEnabled, setTrackChangesLabel,
   } = useEditorFields(
     'openFileOpen', 'setOpenFileOpen', 'saveAsOpen', 'setSaveAsOpen', 'titlePageEditorOpen',
     'setTitlePageEditorOpen', 'moresContdsOpen', 'setMoresContdsOpen', 'footnoteDialogOpen',
-    'setFootnoteDialogOpen', 'fontsDialogOpen', 'setFontsDialogOpen', 'compareVersionOpen',
+    'setFootnoteDialogOpen', 'notesRoundsView', 'setNotesRoundsView', 'fontsDialogOpen', 'setFontsDialogOpen', 'compareVersionOpen',
     'setCompareVersionOpen', 'setTrackChangesEnabled', 'setTrackChangesLabel',
   );
 
@@ -7176,6 +7178,9 @@ const ScreenplayEditor: React.FC = () => {
       )}
       {!isHistoryMode && footnoteDialogOpen && (
         <FootnoteDialog onClose={() => setFootnoteDialogOpen(false)} />
+      )}
+      {!isHistoryMode && notesRoundsView && editor && (
+        <NotesRoundsDialog editor={editor} view={notesRoundsView} onView={setNotesRoundsView} />
       )}
       {!isHistoryMode && headerFooterOpen && (
         <HeaderFooterDialog

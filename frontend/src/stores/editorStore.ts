@@ -694,6 +694,8 @@ export interface GeneralNote extends NoteThread {
   content: string;
   color: NoteColor;
   createdAt: string;
+  /** The scene it is about, by its heading's `sceneUid`. Absent for the whole script. */
+  sceneUid?: string;
   /** Print this note in the screenplay. A general note is anchored to nothing,
    *  so there is no place in the script to put a reference marker and no page
    *  it belongs to — it can only ever be an endnote, whatever the document's
@@ -1438,6 +1440,9 @@ interface EditorState {
   setMoresContdsOpen: (open: boolean) => void;
   footnoteDialogOpen: boolean;
   setFootnoteDialogOpen: (open: boolean) => void;
+  /** Notes Rounds: closed, on the checklist, or on adding a letter. */
+  notesRoundsView: 'checklist' | 'letter' | null;
+  setNotesRoundsView: (view: 'checklist' | 'letter' | null) => void;
   removeFormattingOpen: boolean;
   setRemoveFormattingOpen: (open: boolean) => void;
   fontsDialogOpen: boolean;
@@ -2558,6 +2563,8 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
   setMoresContdsOpen: (open) => set({ moresContdsOpen: open }),
   footnoteDialogOpen: false,
   setFootnoteDialogOpen: (open) => set({ footnoteDialogOpen: open }),
+  notesRoundsView: null,
+  setNotesRoundsView: (notesRoundsView) => set({ notesRoundsView }),
   removeFormattingOpen: false,
   setRemoveFormattingOpen: (open) => set({ removeFormattingOpen: open }),
   fontsDialogOpen: false,

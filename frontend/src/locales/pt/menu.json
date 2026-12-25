@@ -162,6 +162,7 @@
     "scriptFile": "Arquivo de roteiro (Final Draft, Fountain, Fade In, PDF, Highland, WriterDuet, Celtx, Scrivener, OpenDraft)…",
     "avDocument": "Documento AV (.yaml / .xlsx / .csv)…",
     "notesFromPdf": "Notas de um PDF anotado (.pdf / .fdf / .xfdf)…",
+    "notesFromLetter": "Notas de uma carta…",
     "openScript": "Abrir roteiro…",
     "openFileFromDisk": "Abrir arquivo do disco…",
     "openFromFiles": "Abrir de Arquivos…",

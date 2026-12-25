@@ -1,0 +1,43 @@
+/* Notes Rounds (components/NotesRoundsDialog.tsx). */
+
+/* Opened from the Notes panel, which on a phone is a drawer over ordinary dialogs. */
+.dialog-overlay.notes-rounds-overlay { z-index: 3500; }
+.dialog-box.notes-rounds-dialog { width: min(980px, 96vw); max-width: none; max-height: 92vh; display: flex; flex-direction: column; }
+.notes-rounds-dialog .props-input { min-width: 0; box-sizing: border-box; }
+.notes-rounds-body { overflow: auto; min-height: 0; flex: 1; display: flex; flex-direction: column; gap: 14px; }
+.notes-rounds-help { margin: 0; font-size: 13px; color: var(--fd-text-muted); }
+
+.notes-rounds-bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 16px; }
+.notes-rounds-bar .props-field { min-width: 200px; }
+.notes-rounds-progress { margin-inline-start: auto; font-size: 13px; color: var(--fd-text); }
+.notes-rounds-check { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--fd-text); cursor: pointer; }
+
+.notes-rounds-scene { display: flex; flex-direction: column; gap: 8px; }
+.notes-rounds-scene h3 { margin: 0; display: flex; align-items: baseline; gap: 10px; font-size: 13px; color: var(--fd-text); }
+
+/* One column for each person, so notes that disagree are read side by side. */
+.notes-rounds-people { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 10px; }
+.notes-rounds-person { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.notes-rounds-person h4 { margin: 0; font-size: 12px; font-weight: 600; color: var(--fd-text-muted); }
+
+.notes-rounds-card {
+  display: flex; flex-direction: column; gap: 8px; padding: 10px; min-width: 0;
+  border: 1px solid var(--fd-border); border-radius: 4px; font-size: 13px; color: var(--fd-text);
+}
+.notes-rounds-card.answered .notes-rounds-text { color: var(--fd-text-muted); }
+.notes-rounds-card-head { display: flex; align-items: flex-start; gap: 8px; }
+.notes-rounds-card-head input { margin-top: 3px; }
+.notes-rounds-text { white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0; }
+.notes-rounds-section { font-size: 11px; color: var(--fd-text-muted); overflow-wrap: anywhere; }
+.notes-rounds-fields { display: flex; flex-wrap: wrap; gap: 8px; }
+.notes-rounds-fields > * { flex: 1 1 120px; min-width: 0; }
+.notes-rounds-card .props-textarea, .notes-rounds-letter { width: 100%; box-sizing: border-box; }
+
+.notes-rounds-found { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.notes-rounds-found li.off .notes-rounds-text { opacity: .5; text-decoration: line-through; }
+
+@media (max-width: 600px) {
+  .notes-rounds-dialog .props-grid { grid-template-columns: 1fr; }
+  .notes-rounds-dialog .dialog-actions { flex-wrap: wrap; }
+  .notes-rounds-dialog .dialog-actions .notes-rounds-check { flex-basis: 100%; }
+}

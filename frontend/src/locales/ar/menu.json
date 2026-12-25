@@ -177,6 +177,7 @@
     "scriptFile": "ملف سيناريو (Final Draft, Fountain, Fade In, PDF, Highland, WriterDuet, Celtx, Scrivener, OpenDraft)…",
     "avDocument": "مستند AV (.yaml / .xlsx / .csv)…",
     "notesFromPdf": "ملاحظات من ملف PDF عليه تعليقات (.pdf / .fdf / .xfdf)…",
+    "notesFromLetter": "ملاحظات من رسالة…",
     "openScript": "فتح سيناريو…",
     "openFileFromDisk": "فتح ملف من القرص…",
     "openFromFiles": "فتح من «الملفات»…",

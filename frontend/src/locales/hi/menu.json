@@ -157,6 +157,7 @@
     "scriptFile": "स्क्रिप्ट फ़ाइल (Final Draft, Fountain, Fade In, PDF, Highland, WriterDuet, Celtx, Scrivener, OpenDraft)…",
     "avDocument": "AV दस्तावेज़ (.yaml / .xlsx / .csv)…",
     "notesFromPdf": "चिह्नित PDF से नोट्स (.pdf / .fdf / .xfdf)…",
+    "notesFromLetter": "पत्र से नोट्स…",
     "openScript": "स्क्रिप्ट खोलें…",
     "openFileFromDisk": "डिस्क से फ़ाइल खोलें…",
     "openFromFiles": "Files से खोलें…",
