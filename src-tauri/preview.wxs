@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Explorer preview handler (preview/), built by preview/build-windows.ps1.
+     nsis-hooks.nsh makes the same entries for the .exe installer. -->
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <?if $(sys.BUILDARCH) = x86 ?>
+  <?define OpenDraftPreviewWin64 = "no" ?>
+  <?else ?>
+  <?define OpenDraftPreviewWin64 = "yes" ?>
+  <?endif ?>
+  <Fragment>
+    <DirectoryRef Id="INSTALLDIR">
+      <Component Id="OpenDraftPreview" Guid="2f0a6d0e-5b1c-4c8e-9a53-6f7f0a4f6c21" Win64="$(var.OpenDraftPreviewWin64)">
+        <File Id="OpenDraftPreviewDll" Name="opendraft_preview.dll" Source="$(sys.SOURCEFILEDIR)preview\dist\opendraft_preview.dll" KeyPath="yes"/>
+        <RegistryValue Root="HKLM" Key="Software\Classes\CLSID\{CFBBF984-DCF2-409A-B2E4-116BA66C01D9}" Type="string" Value="OpenDraft script preview"/>
+        <RegistryValue Root="HKLM" Key="Software\Classes\CLSID\{CFBBF984-DCF2-409A-B2E4-116BA66C01D9}" Name="AppID" Type="string" Value="{6d2b5079-2f0b-48dd-ab7f-97cec514d30b}"/>
+        <RegistryValue Root="HKLM" Key="Software\Classes\CLSID\{CFBBF984-DCF2-409A-B2E4-116BA66C01D9}\InprocServer32" Type="string" Value="[#OpenDraftPreviewDll]"/>
+        <RegistryValue Root="HKLM" Key="Software\Classes\CLSID\{CFBBF984-DCF2-409A-B2E4-116BA66C01D9}\InprocServer32" Name="ThreadingModel" Type="string" Value="Apartment"/>
+        <RegistryValue Root="HKLM" Key="Software\Microsoft\Windows\CurrentVersion\PreviewHandlers" Name="{CFBBF984-DCF2-409A-B2E4-116BA66C01D9}" Type="string" Value="OpenDraft script preview"/>
+        <RegistryValue Root="HKLM" Key="Software\Classes\SystemFileAssociations\.odraft\shellex\{8895b1c6-b41f-4c1c-a562-0d564250836f}" Type="string" Value="{CFBBF984-DCF2-409A-B2E4-116BA66C01D9}"/>
+        <RegistryValue Root="HKLM" Key="Software\Classes\SystemFileAssociations\.fdx\shellex\{8895b1c6-b41f-4c1c-a562-0d564250836f}" Type="string" Value="{CFBBF984-DCF2-409A-B2E4-116BA66C01D9}"/>
+        <RegistryValue Root="HKLM" Key="Software\Classes\SystemFileAssociations\.fadein\shellex\{8895b1c6-b41f-4c1c-a562-0d564250836f}" Type="string" Value="{CFBBF984-DCF2-409A-B2E4-116BA66C01D9}"/>
+        <RegistryValue Root="HKLM" Key="Software\Classes\SystemFileAssociations\.fountain\shellex\{8895b1c6-b41f-4c1c-a562-0d564250836f}" Type="string" Value="{CFBBF984-DCF2-409A-B2E4-116BA66C01D9}"/>
+        <RegistryValue Root="HKLM" Key="Software\Classes\SystemFileAssociations\.osf\shellex\{8895b1c6-b41f-4c1c-a562-0d564250836f}" Type="string" Value="{CFBBF984-DCF2-409A-B2E4-116BA66C01D9}"/>
+        <RegistryValue Root="HKLM" Key="Software\Classes\SystemFileAssociations\.highland\shellex\{8895b1c6-b41f-4c1c-a562-0d564250836f}" Type="string" Value="{CFBBF984-DCF2-409A-B2E4-116BA66C01D9}"/>
+        <RegistryValue Root="HKLM" Key="Software\Classes\SystemFileAssociations\.wdz\shellex\{8895b1c6-b41f-4c1c-a562-0d564250836f}" Type="string" Value="{CFBBF984-DCF2-409A-B2E4-116BA66C01D9}"/>
+        <RegistryValue Root="HKLM" Key="Software\Classes\SystemFileAssociations\.celtx\shellex\{8895b1c6-b41f-4c1c-a562-0d564250836f}" Type="string" Value="{CFBBF984-DCF2-409A-B2E4-116BA66C01D9}"/>
+      </Component>
+    </DirectoryRef>
+  </Fragment>
+</Wix>

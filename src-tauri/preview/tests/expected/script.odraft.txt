@@ -1,0 +1,9 @@
+titlePage | THE LAST TRAIN
+titlePage | Written by\nAlex Example
+sceneHeading [#12A] | INT. STATION - NIGHT
+action [center] [new-page] | <bu:Rain.> A train <pulls> in.
+character [left] | JOHN
+dialogue [left] | Go.
+character [right] | MARA
+dialogue [right] | Stay.
+customElement | WHISTLE

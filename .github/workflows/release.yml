@@ -2250,6 +2250,10 @@ jobs:
             exit 1
           fi
 
+          # The Quick Look extension needs an App ID and provisioning profile
+          # of its own before the store accepts it (docs/RELEASE.md).
+          rm -rf "$APP_PATH/Contents/PlugIns"
+
           # Sign main binary
           # --timestamp=none: App Store doesn't require RFC3161 timestamps
           # (Apple re-signs on store ingestion). Skipping avoids 30+ minute

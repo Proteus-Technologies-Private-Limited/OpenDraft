@@ -1,0 +1,13 @@
+titlePage | THE LAST TRAIN
+titlePage | Story by\nAlex Example
+titlePage | alex@example.com
+titlePage | Not for circulation
+sceneHeading [#3] | EXT. YARD - DAY
+action [right] | <b:Wind.><iu: Dust.>
+character [left] | JOHN
+parenthetical [left] | (excited)
+dialogue [left] | Go.
+character [right] | MARA
+dialogue [right] | Stay.
+character | WHISTLE
+action [new-page] | Circular.

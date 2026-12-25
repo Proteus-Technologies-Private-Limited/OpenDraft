@@ -1,0 +1,28 @@
+titlePage | THE LAST TRAIN
+titlePage | Screenplay by\nAlex Example\nand Sam Sample\nBased on the novel
+titlePage | 1 May 2026
+titlePage | 12 High Street\nalex@example.com
+action | FADE IN:
+sceneHeading [#12A] | INT. STATION - NIGHT
+action | Rain on the glass roof. A <i:very> <b:loud> <u:train> pulls in.
+action |     Tabbed action, 2 * 3 = 6 and *escaped*.
+sceneHeading | PLATFORM TWO
+character [left] | MARA (O.S.)
+parenthetical [left] | (whispering)
+dialogue [left] | Is it <bi:him>?
+dialogue [left] | 
+dialogue [left] | It is. {Café} — naïve.
+character [left] | JOHN
+dialogue [left] | We should go.
+character [right] | MARA
+dialogue [right] | We should stay.
+lyrics [right] | La la la
+character | McCOY
+lyrics | Row, row
+dialogue | Your boat.
+action | THE DOOR SLAMS SHUT.
+transition | CUT TO:
+action [center] [new-page] | THE END
+transition | FADE OUT.
+action | SHOUTED ACTION
+action | مريم

@@ -238,6 +238,33 @@ jobs:
           # the desktop entry point and is never built for the platform.
           cargo check --locked --lib --target aarch64-linux-android
 
+  # The Finder and Explorer previews (src-tauri/preview). Each is built by the
+  # script the release runs, so it cannot first fail while bundling.
+  system-previews:
+    name: Script previews (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri/preview -> target
+      - name: Read every script format and show it
+        working-directory: src-tauri/preview
+        run: cargo test --locked
+      - name: Build the Quick Look extension
+        if: runner.os == 'macOS'
+        run: src-tauri/preview/build-macos.sh
+      - name: Build the Explorer preview handler
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: src-tauri/preview/build-windows.ps1
+
   macos-file-saves:
     name: macOS (native file saves)
     runs-on: macos-latest

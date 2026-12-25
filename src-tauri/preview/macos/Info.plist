@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleIdentifier</key>
+    <string>com.proteus.opendraft.preview</string>
+    <key>CFBundleName</key>
+    <string>OpenDraftPreview</string>
+    <key>CFBundleDisplayName</key>
+    <string>OpenDraft</string>
+    <key>CFBundleExecutable</key>
+    <string>OpenDraftPreview</string>
+    <key>CFBundlePackageType</key>
+    <string>XPC!</string>
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+    <key>CFBundleDevelopmentRegion</key>
+    <string>en</string>
+    <key>CFBundleSupportedPlatforms</key>
+    <array>
+        <string>MacOSX</string>
+    </array>
+    <key>LSMinimumSystemVersion</key>
+    <string>12.0</string>
+    <key>NSExtension</key>
+    <dict>
+        <key>NSExtensionPointIdentifier</key>
+        <string>com.apple.quicklook.preview</string>
+        <key>NSExtensionPrincipalClass</key>
+        <string>PreviewProvider</string>
+        <key>NSExtensionAttributes</key>
+        <dict>
+            <key>QLIsDataBasedPreview</key>
+            <true/>
+            <key>QLSupportsSearchableItems</key>
+            <false/>
+            <!-- The types ../../Info.plist declares, then the names other
+                 screenplay apps give the same files: where one of those is
+                 installed, the file has its name instead. -->
+            <key>QLSupportedContentTypes</key>
+            <array>
+                <string>com.proteus.opendraft.document</string>
+                <string>com.finaldraft.fdx</string>
+                <string>com.proteus.opendraft.fountain</string>
+                <string>com.kentt.fadein</string>
+                <string>com.proteus.opendraft.highland</string>
+                <string>com.proteus.opendraft.osf</string>
+                <string>com.proteus.opendraft.wdz</string>
+                <string>com.proteus.opendraft.celtx</string>
+                <string>io.fountain</string>
+                <string>fi.KAPITAN.fountain</string>
+                <string>com.generalcoffee.fadein</string>
+            </array>
+        </dict>
+    </dict>
+</dict>
+</plist>
