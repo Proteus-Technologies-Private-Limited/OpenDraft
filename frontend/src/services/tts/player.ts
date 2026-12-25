@@ -21,7 +21,7 @@ import { buildReadLines, lineIndexAt, spokenRangeToDoc, spokenRangeToText, type 
 import { useLocationStore } from '../../stores/locationStore';
 import { castVoices, inferGenders, type Casting } from './voiceAssign';
 import { activeEngineKind, engineFor, NeedsProviderError } from './engines';
-import type { TtsEngine, VoiceInfo } from './types';
+import { LineNotReadError, type TtsEngine, type VoiceInfo } from './types';
 import { listenForLine, listeningSupported, lineOwner, ownedRanges, turnEnd } from './rehearsal';
 import { NO_ADJUSTMENT, adjustmentFor, type VoiceAdjustment } from './delivery';
 import { t } from '../../i18n';
@@ -44,6 +44,8 @@ function pauseAfter(line: ReadLine): number {
 }
 /** How many lines ahead to fetch for engines that synthesise remotely. */
 const PREFETCH_AHEAD = 2;
+/** A read stops at this many lines in a row that the voice would not read. */
+const MAX_SKIPPED_IN_A_ROW = 3;
 
 let editorRef: Editor | null = null;
 let engine: TtsEngine | null = null;
@@ -418,6 +420,7 @@ async function run(startIndex: number, startOffset: number, targetPosition?: num
   let lines = store().lines;
   let i = startIndex;
   let offset = startOffset;
+  let skipped = 0;
   store().patch({ status: engine ? 'playing' : 'loading', error: null });
 
   try {
@@ -518,7 +521,16 @@ async function run(startIndex: number, startOffset: number, targetPosition?: num
           eng.prefetch(next.spoken, { voiceId: voiceFor(next, casting), rate, pitch: 1, style: styleFor(next), direction: directionFor(next) });
         }
       }
-      await speaking;
+      try {
+        await speaking;
+        skipped = 0;
+      } catch (err) {
+        if (!(err instanceof LineNotReadError)) throw err;
+        if (!alive()) return;
+        // Several in a row is not about one line: stop rather than run silently through the script.
+        if (++skipped >= MAX_SKIPPED_IN_A_ROW) throw err;
+        store().patch({ error: t('messages:tts.lineSkipped', { provider: err.provider, line: line.spoken.length > 80 ? `${line.spoken.slice(0, 80)}…` : line.spoken }) });
+      }
       if (!alive()) return;
       offset = 0;
       i++;

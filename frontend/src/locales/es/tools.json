@@ -555,7 +555,8 @@
       "usage": "Se envía cada línea, lo que puede contar para tu consumo.",
       "preparing": "Preparando las voces…",
       "recording": "Grabando la línea {{done}} de {{total}}…",
-      "nothingToRead": "Todavía no hay nada que leer. Escribe algunas escenas o activa más elementos en las opciones de la lectura."
+      "nothingToRead": "Todavía no hay nada que leer. Escribe algunas escenas o activa más elementos en las opciones de la lectura.",
+      "skipped": "Líneas omitidas porque la voz no las leyó tal como están escritas: {{count}}. El resto del archivo está completo."
     }
   },
   "goals": {
@@ -882,7 +883,10 @@
     "difference": "Diferencia",
     "comparedWith": "Comparado con {{name}}",
     "contingency": "Imprevistos",
-    "namedPercent": "{{name}} ({{percent}} %)"
+    "namedPercent": "{{name}} ({{percent}} %)",
+    "leaveOut": "No incluir el presupuesto en los archivos de OpenDraft ni en los ZIP de proyecto exportados",
+    "removeBudget": "Quitar el presupuesto",
+    "removeBudgetConfirm": "¿Quitar el presupuesto de este guion, con todas sus cuentas, líneas y tarifas? No se puede deshacer. Los puntos de control y las copias de seguridad anteriores lo conservan."
   },
   "insertText": {
     "noLine": "Primero pon el cursor en una línea del guion.",

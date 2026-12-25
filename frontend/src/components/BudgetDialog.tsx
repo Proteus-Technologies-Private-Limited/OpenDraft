@@ -127,6 +127,11 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
     if (account.lines.length > 0 && !(await confirmAction(t('budget.removeAccountConfirm', { account: accountName(account) })))) return;
     edit({ accounts: current().accounts.filter((a) => a.id !== account.id) });
   };
+  const removeBudget = async () => {
+    if (!(await confirmAction(t('budget.removeBudgetConfirm')))) return;
+    setBudget(null);
+    setOpen(new Set());
+  };
   const addFromScript = (kind: BudgetSourceKind) => {
     const before = current();
     linesToAdd(before, script, kind).forEach(({ accountId }) => show(accountId, true));
@@ -335,6 +340,14 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
               })}
             </div>
           </div>
+          {saved && (
+            <div className="budget-private">
+              <label>
+                <input type="checkbox" checked={!!budget.leaveOut} onChange={(e) => edit({ leaveOut: e.target.checked })} />{t('budget.leaveOut')}
+              </label>
+              <button type="button" className="budget-link" onClick={() => void removeBudget()}>{t('budget.removeBudget')}</button>
+            </div>
+          )}
           {fringeList}
           {totals.sections.map((s) => (
             <section key={s.section} className="budget-section" aria-labelledby={`budget-section-${s.section}`}>

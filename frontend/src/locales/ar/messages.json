@@ -820,6 +820,7 @@
     "noVoice": "لم يُختر صوت.",
     "geminiNoAudio": "لم يُعد Gemini صوتًا لهذا السطر.",
     "openaiReworded": "لم يقرأ OpenAI هذا السطر كما هو مكتوب. تجاوز السطر، أو اختر مزوّد أصوات آخر.",
+    "lineSkipped": "تم تخطي سطر لم تقرأه {{provider}} كما هو مكتوب: «{{line}}»",
     "azureNoAudio": "لم يُعد Azure Speech صوتًا.",
     "audioNoStart": "لم يبدأ تشغيل الصوت من {{provider}}. قد لا يدعم هذا المتصفح صيغته.",
     "audioNoPlay": "تعذّر تشغيل الصوت من {{provider}}.",

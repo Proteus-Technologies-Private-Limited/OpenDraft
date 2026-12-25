@@ -42,8 +42,8 @@ const NOT_A_NAME = new Set(['mr', 'mrs', 'ms', 'miss', 'mx', 'dr', 'doctor', 'pr
 const JOINED_CUE = /\s*[/&,+]\s*|\s+AND\s+/;
 const START_LENGTH = 2;
 
-/** `fold` splits Korean syllables into letters; put them back, and drop the Arabic article. */
-const letters = (word: string) => fold(word).normalize('NFC').replace(/^ال(?=..)/u, '');
+/** `fold` splits Korean syllables into letters; put them back, and drop the Arabic article. Vowel signs stay. */
+const letters = (word: string) => fold(word, true).normalize('NFC').replace(/^ال(?=..)/u, '');
 
 function speakingCharacters(doc: PmNode, input: SimilarNamesInput): Character[] {
   const say = new Map(input.characters.map((profile) => [characterKey(profile.name), fold(profile.pronunciation ?? '')]));
@@ -73,7 +73,9 @@ function tellingWords(a: Character, b: Character): [string, string] | null {
 
 function soundAlike(a: string, b: string): boolean {
   const sound = soundOf(a);
-  return !!sound && sound === soundOf(b) && likeness(a, b) >= 0.5;
+  // Short names share their consonants easily (JOHN and JEAN, KATE and KIT), so they need more letters in common.
+  const enough = Math.max(a.length, b.length) <= 4 ? 0.6 : 0.5;
+  return !!sound && sound === soundOf(b) && likeness(a, b) >= enough;
 }
 
 function lookAlike(a: string, b: string): boolean {

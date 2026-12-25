@@ -536,7 +536,8 @@
       "usage": "Every line is sent, which may count toward your usage.",
       "preparing": "Preparing the voices…",
       "recording": "Recording line {{done}} of {{total}}…",
-      "nothingToRead": "Nothing to read yet. Write some scenes, or turn on more elements in the Table Read options."
+      "nothingToRead": "Nothing to read yet. Write some scenes, or turn on more elements in the Table Read options.",
+      "skipped": "Lines left out because the voice would not read them as written: {{count}}. The rest of the file is complete."
     }
   },
   "goals": {
@@ -848,7 +849,10 @@
     "difference": "Difference",
     "comparedWith": "Compared with {{name}}",
     "contingency": "Contingency",
-    "namedPercent": "{{name}} ({{percent}}%)"
+    "namedPercent": "{{name}} ({{percent}}%)",
+    "leaveOut": "Leave the budget out of exported OpenDraft files and project ZIPs",
+    "removeBudget": "Remove the budget",
+    "removeBudgetConfirm": "Remove the budget from this script, with all its accounts, lines and rates? This cannot be undone. Checkpoints and backups made earlier still hold it."
   },
   "insertText": {
     "noLine": "Put the cursor in a line of the script first.",

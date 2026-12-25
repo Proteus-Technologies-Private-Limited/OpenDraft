@@ -105,6 +105,7 @@ const PluginExportDialog: React.FC<Props> = ({ exporter, editor, title, snapshot
     setFinished(null);
     setProgress({ fraction: null, label: exporter.usesTableRead ? t('tableRead.export.preparing') : '' });
     const report = (fraction: number | null, text = '') => { if (!signal.aborted) setProgress({ fraction, label: text }); };
+    let skipped = 0;
     try {
       const bytes = await exporter.export(context({
         signal,
@@ -115,6 +116,7 @@ const PluginExportDialog: React.FC<Props> = ({ exporter, editor, title, snapshot
               editor,
               signal,
               onProgress: (done, total) => report(total ? done / total : null, t('tableRead.export.recording', { done: Math.min(done + 1, total), total })),
+              onSkip: () => { skipped++; },
             })
           : undefined,
       }));
@@ -127,6 +129,7 @@ const PluginExportDialog: React.FC<Props> = ({ exporter, editor, title, snapshot
         name: `${sanitizeExportFilename(title)}.${extension}`,
         filters: [{ name: plan.filterName ?? exporter.filterName ?? label, extensions: [extension] }],
       });
+      if (skipped) showToast(t('tableRead.export.skipped', { count: skipped }), 'info');
     } catch (err) {
       setProgress(null);
       if (signal.aborted) return;

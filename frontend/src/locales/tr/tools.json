@@ -536,7 +536,8 @@
       "usage": "Her satır gönderilir; bu kullanımınıza sayılabilir.",
       "preparing": "Sesler hazırlanıyor…",
       "recording": "Satır {{done}} / {{total}} kaydediliyor…",
-      "nothingToRead": "Henüz okunacak bir şey yok. Birkaç sahne yazın ya da masa okuması seçeneklerinde daha fazla öğe açın."
+      "nothingToRead": "Henüz okunacak bir şey yok. Birkaç sahne yazın ya da masa okuması seçeneklerinde daha fazla öğe açın.",
+      "skipped": "Ses, yazıldığı gibi okumadığı için atlanan satırlar: {{count}}. Dosyanın geri kalanı eksiksiz."
     }
   },
   "goals": {
@@ -848,7 +849,10 @@
     "difference": "Fark",
     "comparedWith": "Karşılaştırılan: {{name}}",
     "contingency": "Beklenmeyen giderler",
-    "namedPercent": "{{name}} (%{{percent}})"
+    "namedPercent": "{{name}} (%{{percent}})",
+    "leaveOut": "Bütçeyi dışa aktarılan OpenDraft dosyalarına ve proje ZIP’lerine ekleme",
+    "removeBudget": "Bütçeyi kaldır",
+    "removeBudgetConfirm": "Bütçe tüm hesapları, satırları ve ücretleriyle bu senaryodan kaldırılsın mı? Bu işlem geri alınamaz. Daha önceki kontrol noktaları ve yedekler bütçeyi içermeye devam eder."
   },
   "insertText": {
     "noLine": "Önce imleci senaryonun bir satırına koyun.",

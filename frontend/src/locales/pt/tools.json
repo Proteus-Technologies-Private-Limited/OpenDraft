@@ -555,7 +555,8 @@
       "usage": "Cada fala é enviada, o que pode contar no seu uso.",
       "preparing": "Preparando as vozes…",
       "recording": "Gravando a linha {{done}} de {{total}}…",
-      "nothingToRead": "Ainda não há nada para ler. Escreva algumas cenas ou ative mais elementos nas opções da leitura."
+      "nothingToRead": "Ainda não há nada para ler. Escreva algumas cenas ou ative mais elementos nas opções da leitura.",
+      "skipped": "Falas omitidas porque a voz não as leu como estão escritas: {{count}}. O resto do arquivo está completo."
     }
   },
   "goals": {
@@ -882,7 +883,10 @@
     "difference": "Diferença",
     "comparedWith": "Comparado com {{name}}",
     "contingency": "Contingência",
-    "namedPercent": "{{name}} ({{percent}}%)"
+    "namedPercent": "{{name}} ({{percent}}%)",
+    "leaveOut": "Deixar o orçamento fora dos arquivos do OpenDraft e dos ZIPs de projeto exportados",
+    "removeBudget": "Remover o orçamento",
+    "removeBudgetConfirm": "Remover o orçamento deste roteiro, com todas as contas, linhas e valores? Isso não pode ser desfeito. Os pontos de controle e backups anteriores ainda o contêm."
   },
   "insertText": {
     "noLine": "Primeiro coloque o cursor numa linha do roteiro.",

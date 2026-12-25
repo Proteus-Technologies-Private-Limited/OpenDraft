@@ -751,6 +751,7 @@
     "noVoice": "No hay ninguna voz seleccionada.",
     "geminiNoAudio": "Gemini no devolvió audio para esta línea.",
     "openaiReworded": "OpenAI no leyó esta línea tal como está escrita. Sáltate la línea o elige otro proveedor de voces.",
+    "lineSkipped": "Se saltó una línea que {{provider}} no leyó tal como está escrita: «{{line}}»",
     "azureNoAudio": "Azure Speech no devolvió audio.",
     "audioNoStart": "El audio de {{provider}} no empezó a reproducirse. Es posible que este navegador no admita su formato.",
     "audioNoPlay": "No se pudo reproducir el audio de {{provider}}.",

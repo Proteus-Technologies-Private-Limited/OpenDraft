@@ -14,7 +14,7 @@
  */
 import type { AiProviderId, VoiceSettingsState } from '../../stores/voiceSettingsStore';
 import type { SpeakOptions, TtsEngine, VoiceInfo } from './types';
-import { TtsUnavailableError } from './types';
+import { LineNotReadError, TtsUnavailableError } from './types';
 import { NO_ADJUSTMENT, deliveryOf } from './delivery';
 import { WordClock, estimateDurationMs } from './wordClock';
 import { wordRanges } from './script';
@@ -217,9 +217,8 @@ async function describeHttpError(res: Response, name: string): Promise<string> {
 function describeRealtimeError({ code, message }: RealtimeSpeechError): string {
   if (code === 'invalid_api_key') return describeStatus(401, message, 'OpenAI');
   if (code === 'insufficient_quota' || code === 'rate_limit_exceeded') return describeStatus(429, message, 'OpenAI');
-  if (code === 'content_filter') return t('messages:tts.openaiReworded');
-  if (!code || code === 'timeout') return 'Could not reach OpenAI, or it stopped answering. Check the network connection.';
-  return `OpenAI returned an error (${code})${message ? `: ${message}` : '.'}`;
+  if (code === 'timeout' || (!code && !message)) return 'Could not reach OpenAI, or it stopped answering. Check the network connection.';
+  return `OpenAI returned an error${code ? ` (${code})` : ''}${message ? `: ${message}` : '.'}`;
 }
 
 function describeStatus(status: number, detail: string, provider: string): string {
@@ -646,6 +645,7 @@ export class AiEngine implements TtsEngine {
       } catch (err) {
         if (!(err instanceof RealtimeSpeechError)) throw err;
         console.error('[tableRead] OpenAI speech failed:', err.code, err.message);
+        if (err.code === 'content_filter') throw new LineNotReadError(this.providerName, t('messages:tts.openaiReworded'));
         throw new Error(describeRealtimeError(err));
       }
       if (speech.wav.byteLength <= EMPTY_WAV_BYTES) throw new Error(`${this.providerName} returned no audio.`);
@@ -654,7 +654,7 @@ export class AiEngine implements TtsEngine {
       }
       console.warn('[tableRead] OpenAI did not read the line as written');
     }
-    throw new Error(t('messages:tts.openaiReworded'));
+    throw new LineNotReadError(this.providerName, t('messages:tts.openaiReworded'));
   }
 
   prefetch(text: string, opts: { voiceId: string | null; style?: string; direction?: string }): void {

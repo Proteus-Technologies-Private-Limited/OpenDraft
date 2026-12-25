@@ -453,6 +453,23 @@ describe('a complete project archive', () => {
     expect([one, twin]).not.toContain(cut.script_id);
   });
 
+  it('keeps a private budget out of the scripts and their check-ins', async () => {
+    const { source, pid } = await withHistory();
+    const [script, open] = source.scripts.get(pid)!;
+    script.content = { ...script.content, _budget: { accounts: [], leaveOut: true } };
+    open.content = { ...open.content, _budget: { accounts: [] } };
+    // Checked in before the writer decided to leave it out.
+    const old = source.versions.get(pid)![1].scripts.find((s) => s.script_id === script.meta.id)!;
+    old.content = { ...old.content, _budget: { accounts: [] } };
+
+    const { data } = await buildProjectZip(pid, source, { history: true });
+    const zip = await JSZip.loadAsync(data);
+    const holding = [];
+    for (const f of Object.values(zip.files)) if (!f.dir && (await f.async('string')).includes('_budget')) holding.push(f.name);
+    expect(holding).toHaveLength(1);
+    expect(holding[0]).toMatch(/^scripts\//);
+  });
+
   it('leaves the history out unless asked, and says when it cannot be kept here', async () => {
     const { source, pid } = await withHistory();
     const { target, result } = await roundTrip(source, pid);

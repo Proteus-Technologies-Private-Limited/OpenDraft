@@ -99,8 +99,8 @@ core does for a plugin that it could not do the same way on every platform:
   goes in at the caret; prefix a paragraph with `!` to force Action. Returns
   `false`, changing nothing, when no script is open, it is read-only, there is
   nothing to insert, or the editor will not take it where the selection is.
-- `recordTableRead({ split, sink, signal, onProgress?, editor? })` →
-  `{ sampleRate, parts, language, direction }` — record the script as Table
+- `recordTableRead({ split, sink, signal, onProgress?, onSkip?, editor? })` →
+  `{ sampleRate, parts, language, direction, skipped }` — record the script as Table
   Read reads it: the same lines, cast voices, delivery notes and pauses.
   `split: 'scenes'` starts a new part at each scene, `'read'` keeps one.
   Samples arrive at the `sink` a line at a time, mono floats at `sampleRate`
@@ -110,7 +110,10 @@ core does for a plugin that it could not do the same way on every platform:
   seconds); `language` is a BCP 47 tag or `null`. Only AI voices can record:
   with the platform's own voices it rejects with an error named
   `CannotRecordError` before anything is read, and with nothing to read with
-  `NothingToRecordError`. Each line is a request to the writer's voice engine,
+  `NothingToRecordError`. A line the voice will not read as written is left
+  out: `onSkip(text)` is called, `skipped` counts them, and the recording goes
+  on (core's export dialog tells the writer). Playback's speed and volume are
+  not in the recording. Each line is a request to the writer's voice engine,
   which may be a paid cloud provider, so call it from an exporter marked
   `usesTableRead` (below), which tells the writer first.
 

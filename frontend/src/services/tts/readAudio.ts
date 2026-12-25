@@ -64,6 +64,8 @@ export interface RecordOptions {
   sink: RecordingSink;
   signal: AbortSignal;
   onProgress?: (done: number, total: number) => void;
+  /** A line the voice would not read as written: it is left out and the recording goes on. */
+  onSkip?: (line: ReadLine) => void;
   /** For tests: stands in for the platform's decoder. */
   decode?: (bytes: ArrayBuffer) => Promise<Float32Array>;
 }
@@ -96,12 +98,20 @@ export async function recordRead(voicing: ReadVoicing, opts: RecordOptions): Pro
       await sink.startPart(line.sceneIndex, RECORDING_RATE);
       part = { sceneIndex: line.sceneIndex, samples: 0, lines: [] };
     }
-    const bytes = await engine.render(line.spoken, {
-      voiceId: voicing.voiceFor(line),
-      style: voicing.styleFor(line),
-      direction: voicing.directionFor(line),
-      signal,
-    });
+    let bytes: ArrayBuffer;
+    try {
+      bytes = await engine.render(line.spoken, {
+        voiceId: voicing.voiceFor(line),
+        style: voicing.styleFor(line),
+        direction: voicing.directionFor(line),
+        signal,
+      });
+    } catch (err) {
+      // Matched by name: the engine module is not loaded just to recognise its error.
+      if (signal.aborted || !(err instanceof Error) || err.name !== 'LineNotReadError') throw err;
+      opts.onSkip?.(line);
+      continue;
+    }
     const samples = await decode(bytes);
     signal.throwIfAborted();
     const begin = part.samples / RECORDING_RATE;

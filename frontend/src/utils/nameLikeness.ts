@@ -1,9 +1,15 @@
 /** How alike two names are, by letters and by rough sound. Dictation and Script Health share these. */
 
-/** Letters only, without case or accents. */
-export function fold(text: string): string {
-  return text.normalize('NFD').toLowerCase().replace(/ł/g, 'l').replace(/ø/g, 'o').replace(/đ/g, 'd').replace(/ß/g, 'ss')
-    .replace(/[^\p{L}\p{N}]/gu, '');
+/**
+ * Letters only, without case or accents. With `keepSigns`, the vowel signs of
+ * scripts such as Devanagari stay, since they tell names apart there (सीमा and
+ * सोम); only the accents of the Latin, Greek and Cyrillic alphabets go.
+ */
+export function fold(text: string, keepSigns = false): string {
+  const base = text.normalize('NFD').toLowerCase().replace(/ł/g, 'l').replace(/ø/g, 'o').replace(/đ/g, 'd').replace(/ß/g, 'ss');
+  return keepSigns
+    ? base.replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}\p{M}]/gu, '')
+    : base.replace(/[^\p{L}\p{N}]/gu, '');
 }
 
 /** Roughly how folded text sounds: its consonants, and the vowel it ends on. Empty outside the Latin alphabet. */

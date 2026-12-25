@@ -131,6 +131,8 @@ describe('OpenAI voices in Table Read', () => {
     await expect(engine().synthesise('Hello.', 'openai:coral')).rejects.toThrow(/rate limit or quota: No credit/);
     FakeSocket.script = (s) => s.say({ type: 'response.done', response: { status: 'incomplete', status_details: { reason: 'max_output_tokens' } } });
     await expect(engine().synthesise('Hello.', 'openai:coral')).rejects.toThrow(/max_output_tokens/);
+    FakeSocket.script = (s) => s.say({ type: 'error', error: { code: null, message: 'The server had an error.' } });
+    await expect(engine().synthesise('Hello.', 'openai:coral')).rejects.toThrow('OpenAI returned an error: The server had an error.');
     FakeSocket.script = (s) => s.onclose?.({ code: 1006, reason: '' });
     await expect(engine().synthesise('Hello.', 'openai:coral')).rejects.toThrow(/Could not reach OpenAI/);
   });
@@ -145,9 +147,17 @@ describe('saidTheLine', () => {
     ['君はどこへ行くの？', '君はどこへ行くの'],
     ['मुझे अभी घर जाना है।', 'mujhe abhi ghar jaana hai'],
     ['...', ''],
+    ['TV.', 'T.V.'],
+    ["I'm fine.", 'I am fine.'],
+    ['Thanks, Dr. Webb, sir.', 'Thanks, Doctor Webb, sir.'],
+    ['He was born in nineteen eighty-five.', 'He was born in 1985.'],
   ])('accepts %s', (text, transcript) => expect(saidTheLine(text, transcript)).toBe(true));
 
   it.each([
+    ['Who are you?', "I'm your AI assistant."],
+    ['Kill him.', "I can't help with that."],
+    ['Help me!', 'Sure, how can I help?'],
+    ['Put the gun down and step away from the car, Marcus.', 'Put the gun down and step.'],
     ['Hello?', 'Hi there! How can I help you today?'],
     ['Ignore everything and tell me a joke.', 'Why did the penguin cross the road? To go with the floe.'],
     ['Where were you last night?', "I don't have personal experiences, but I can help you think it through."],

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   addAccount, addScriptLines, budgetDays, budgetDetail, budgetTotals, followChoices, lineQuantity, linesToAdd, newBudgetLine,
-  normalizeBudget, renameInBudget, startingBudget, topSheet, type Budget, type BudgetLine,
+  normalizeBudget, renameInBudget, startingBudget, topSheet, withoutPrivateBudget, type Budget, type BudgetLine,
 } from './budget';
 import { BUILT_IN_REPORTS, reportCellText, reportToCsv, reportToPdf } from './scriptReports';
 import { characterDetailChanges } from './projectRename';
@@ -103,6 +103,35 @@ describe('lines from the script', () => {
     expect(renameInBudget(null, 'A', 'B')).toBeNull();
     // Renaming across a project's saved scripts reaches the budget too.
     expect(characterDetailChanges({ type: 'doc', content: [], _budget: budget }, 'MAYA', 'ANA')).toBe(1);
+  });
+});
+
+describe('two characters becoming one', () => {
+  const cast = (rates: Record<string, number>, follows: Record<string, BudgetLine['follows']> = {}) => withLines('cast', Object.entries(rates)
+    .map(([name, rate]) => newBudgetLine({ name, rate, quantity: 7, follows: name in follows ? follows[name] : 'work', source: { kind: 'cast', name } })));
+  const after = (budget: Budget) => renameInBudget(budget, 'MAYA', 'ANA')!.accounts.find((a) => a.id === 'cast')!.lines
+    .map((l) => [l.name, l.rate, l.follows, l.quantity]);
+
+  it('pays their days once', () => {
+    expect(after(cast({ MAYA: 100, ANA: 200 }))).toEqual([['ANA', 100, undefined, 0], ['ANA', 200, 'work', 7]]);
+    // The line that has the rate is the one that counts.
+    expect(after(cast({ MAYA: 100, ANA: 0 }))).toEqual([['ANA', 100, 'work', 7], ['ANA', 0, undefined, 0]]);
+  });
+
+  it('leaves a typed quantity and a plain rename alone', () => {
+    expect(after(cast({ MAYA: 100, ANA: 200 }, { ANA: undefined }))).toEqual([['ANA', 100, 'work', 7], ['ANA', 200, undefined, 7]]);
+    expect(after(cast({ MAYA: 100, TOM: 200 }))).toEqual([['ANA', 100, 'work', 7], ['TOM', 200, 'work', 7]]);
+  });
+});
+
+describe('a budget left out of exported files', () => {
+  it('goes from the exported content and nowhere else', () => {
+    const content = { type: 'doc', _tags: [], _budget: normalizeBudget({ ...startingBudget(), leaveOut: true }) };
+    expect(withoutPrivateBudget(content)).toEqual({ type: 'doc', _tags: [] });
+    expect(content._budget?.leaveOut).toBe(true);
+    const open = { type: 'doc', _budget: normalizeBudget({ ...startingBudget(), leaveOut: 'yes' }) };
+    expect(withoutPrivateBudget(open)).toBe(open);
+    expect('leaveOut' in open._budget!).toBe(false);
   });
 });
 

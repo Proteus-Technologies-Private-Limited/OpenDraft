@@ -24,6 +24,7 @@
 import JSZip from 'jszip';
 import { api } from '../services/api';
 import type { LocationEntry, ProjectInfo, ScriptMeta, ScriptResponse, VersionInfo } from '../services/api';
+import { keepsBudgetPrivate, withoutPrivateBudget } from './budget';
 import { assetBytesReader, collectAssetRefs, mimeFor } from '../services/snapshotAssets';
 
 export const ZIP_VERSION = 3;
@@ -283,7 +284,7 @@ export async function buildProjectZip(
     };
     // The size is recomputed on save.
     zip.file(entry.meta, JSON.stringify(omit(resp.meta, ['id', 'size_bytes']), null, 2));
-    zip.file(entry.content, JSON.stringify(resp.content || {}, null, 2));
+    zip.file(entry.content, JSON.stringify(withoutPrivateBudget(resp.content || {}), null, 2));
     return entry;
   });
 
@@ -293,6 +294,8 @@ export async function buildProjectZip(
   // ── History ── oldest first, the order it is written back in.
   const history: HistoryEntry[] = [];
   if (options.history) {
+    // A budget left out of a script stays out of its older check-ins too.
+    const privateIds = new Set(scan.scripts.filter((s) => keepsBudgetPrivate(s.content)).map((s) => s.meta.id));
     const stored = new Map<string, string>();
     let done = 0;
     for (const version of [...scan.versions].reverse()) {
@@ -300,7 +303,8 @@ export async function buildProjectZip(
       try {
         const scripts = [];
         for (const s of await versionScripts(scan, client, version.hash)) {
-          const text = JSON.stringify(s.content ?? {});
+          const content = s.content ?? {};
+          const text = JSON.stringify(withoutPrivateBudget(content, privateIds.has(s.script_id) || keepsBudgetPrivate(content)));
           const key = await textKey(text);
           let path = stored.get(key);
           if (!path) {

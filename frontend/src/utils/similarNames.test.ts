@@ -43,6 +43,8 @@ describe('similar character names', () => {
     [['JOHN', 'ALICE', 'PRIYA']],
     [['الأم', 'الجد']],
     [['김민수', '기태']],
+    [['JOHN', 'JEAN']], [['KATE', 'KIT']],
+    [['सीमा', 'सोम']], [['मीना', 'मनु']],
   ])('leaves %j alone', (names) => {
     expect(found(...names)).toEqual([]);
   });

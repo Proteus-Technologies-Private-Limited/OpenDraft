@@ -104,6 +104,8 @@ export interface HostRecording {
   /** BCP 47 tag of the language the read lines are written in, if it is clear. */
   language: string | null;
   direction: 'ltr' | 'rtl';
+  /** Lines left out because the voice would not read them as written. */
+  skipped: number;
 }
 
 export interface HostRecordOptions {
@@ -117,6 +119,8 @@ export interface HostRecordOptions {
   };
   signal: AbortSignal;
   onProgress?: (done: number, total: number) => void;
+  /** Called with the text of each line left out because the voice would not read it as written. */
+  onSkip?: (text: string) => void;
   editor?: Editor | null;
 }
 
@@ -133,7 +137,12 @@ export class NothingToRecordError extends Error {
  * recorded (Kokoro on this device, or a provider the writer set up): with the
  * platform's own voices this throws an error named 'CannotRecordError' before
  * anything is read. Every line is a request to that engine, so a cloud
- * provider may count it toward the writer's usage.
+ * provider may count it toward the writer's usage. A line the voice will not
+ * read as written is left out (`skipped`) and the recording goes on.
+ *
+ * Each line is recorded with its voice and its delivery: the note on how to
+ * say it, and its parenthetical for engines that act on one. What playback adds
+ * on top, its speed and volume settings, is not in the recording.
  */
 export async function recordTableRead(opts: HostRecordOptions): Promise<HostRecording> {
   const editor = opts.editor ?? pluginRegistry.getEditor();
@@ -151,7 +160,11 @@ export async function recordTableRead(opts: HostRecordOptions): Promise<HostReco
   const titles = sceneHeadingTitles(doc);
   const voicing = await readVoicing(doc);
   if (!voicing.lines.length) throw new NothingToRecordError();
-  const parts = await recordRead(voicing, { split: opts.split, sink: opts.sink, signal: opts.signal, onProgress: opts.onProgress });
+  let skipped = 0;
+  const parts = await recordRead(voicing, {
+    split: opts.split, sink: opts.sink, signal: opts.signal, onProgress: opts.onProgress,
+    onSkip: (line) => { skipped++; opts.onSkip?.(line.text); },
+  });
   const sample = voicing.lines.map((l) => l.text).join('\n').slice(0, 20000);
   return {
     sampleRate: RECORDING_RATE,
@@ -163,5 +176,6 @@ export async function recordTableRead(opts: HostRecordOptions): Promise<HostReco
     })),
     language: scriptLanguage(sample),
     direction: textDirection(sample),
+    skipped,
   };
 }
