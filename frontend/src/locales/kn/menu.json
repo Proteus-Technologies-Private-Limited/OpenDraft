@@ -193,6 +193,8 @@
     "exportIndexCardsTip": "ಪ್ರತಿ ದೃಶ್ಯ ಒಂದು ಕಾರ್ಡ್‌ನಲ್ಲಿ, 3 × 5 ಕಾರ್ಡ್‌ಗಳಲ್ಲಿ ಅಥವಾ ಪ್ರತಿ ಹಾಳೆಗೆ ನಾಲ್ಕು, PDF ಆಗಿ",
     "exportBreakdownSheets": "ಬ್ರೇಕ್‌ಡೌನ್ ಶೀಟ್‌ಗಳು…",
     "exportBreakdownSheetsTip": "ಪ್ರತಿ ದೃಶ್ಯ ತನ್ನದೇ ಪುಟದಲ್ಲಿ: ಕಲಾವಿದರು, ವೇಷಭೂಷಣ ಮತ್ತು ಅದರಲ್ಲಿ ಟ್ಯಾಗ್ ಮಾಡಿದ ಎಲ್ಲವೂ, PDF ಆಗಿ",
+    "exportScheduling": "ಶೆಡ್ಯೂಲಿಂಗ್ ಫೈಲ್ (.sex)…",
+    "exportSchedulingTip": "ಪ್ರತಿ ದೃಶ್ಯದ ಉದ್ದ, ಕಲಾವಿದರು ಮತ್ತು ಟ್ಯಾಗ್ ಮಾಡಿದ ಅಂಶಗಳು, Movie Magic Scheduling ಅಥವಾ Gorilla Scheduling‌ಗೆ ಇಂಪೋರ್ಟ್ ಮಾಡಲು",
     "exportSubmission": "ಸಲ್ಲಿಕೆ ಪ್ಯಾಕೇಜ್…",
     "exportSubmissionTip": "ಓದುವ ಪ್ರತಿಯಾಗಿ ಸ್ಕ್ರಿಪ್ಟ್, ಒಂದು ಪುಟದ ಸಾರಾಂಶ ಮತ್ತು ಪರಿಚಯ ಪತ್ರ, ಒಂದೇ ZIP ನಲ್ಲಿ",
     "exportPitch": "ಪಿಚ್ ದಾಖಲೆ…",

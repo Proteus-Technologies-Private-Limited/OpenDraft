@@ -198,6 +198,8 @@
     "exportIndexCardsTip": "Cada escena en una ficha, en fichas de 3 × 5 o cuatro por hoja, en PDF",
     "exportBreakdownSheets": "Hojas de desglose…",
     "exportBreakdownSheetsTip": "Cada escena en su propia página: reparto, vestuario y todo lo etiquetado en ella, en PDF",
+    "exportScheduling": "Archivo de planificación (.sex)…",
+    "exportSchedulingTip": "La duración, el reparto y los elementos etiquetados de cada escena, para importar en Movie Magic Scheduling o Gorilla Scheduling",
     "exportSubmission": "Paquete de envío…",
     "exportSubmissionTip": "El guion como copia de lectura, un resumen de una página y una carta de presentación, en un ZIP",
     "exportPitch": "Documento de pitch…",

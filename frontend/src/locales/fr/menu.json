@@ -198,6 +198,8 @@
     "exportIndexCardsTip": "Chaque scène sur une fiche, sur fiches 3 × 5 ou quatre par feuille, en PDF",
     "exportBreakdownSheets": "Fiches de dépouillement…",
     "exportBreakdownSheetsTip": "Chaque scène sur sa propre page : distribution, costumes et tout ce qui y est étiqueté, en PDF",
+    "exportScheduling": "Fichier de plan de travail (.sex)…",
+    "exportSchedulingTip": "La longueur, la distribution et les éléments étiquetés de chaque scène, à importer dans Movie Magic Scheduling ou Gorilla Scheduling",
     "exportSubmission": "Dossier d’envoi…",
     "exportSubmissionTip": "Le scénario en copie de lecture, un résumé d’une page et une lettre de présentation, dans un ZIP",
     "exportPitch": "Dossier de présentation…",

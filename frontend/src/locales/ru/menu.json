@@ -203,6 +203,8 @@
     "exportIndexCardsTip": "Каждая сцена на карточке, на карточках 3 × 5 или по четыре на листе, в PDF",
     "exportBreakdownSheets": "Листы разработки…",
     "exportBreakdownSheetsTip": "Каждая сцена на отдельной странице: актёры, костюмы и всё отмеченное в ней, в PDF",
+    "exportScheduling": "Файл для планирования съёмок (.sex)…",
+    "exportSchedulingTip": "Длина, актёры и отмеченные элементы каждой сцены для импорта в Movie Magic Scheduling или Gorilla Scheduling",
     "exportSubmission": "Пакет для отправки…",
     "exportSubmissionTip": "Сценарий для чтения, синопсис на одну страницу и сопроводительное письмо в одном ZIP",
     "exportPitch": "Питч-документ…",

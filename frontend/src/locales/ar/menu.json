@@ -213,6 +213,8 @@
     "exportIndexCardsTip": "كل مشهد على بطاقة، على بطاقات 3 × 5 أو أربع في الورقة، بصيغة PDF",
     "exportBreakdownSheets": "أوراق التفصيل…",
     "exportBreakdownSheetsTip": "كل مشهد في صفحة خاصة: الممثلون والأزياء وكل ما وُسم فيه، بصيغة PDF",
+    "exportScheduling": "ملف جدولة التصوير (.sex)…",
+    "exportSchedulingTip": "طول كل مشهد وممثلوه والعناصر الموسومة فيه، للاستيراد في Movie Magic Scheduling أو Gorilla Scheduling",
     "exportSubmission": "حزمة التقديم…",
     "exportSubmissionTip": "السيناريو كنسخة للقراءة وملخص من صفحة واحدة ورسالة تعريف في ملف ZIP واحد",
     "exportPitch": "وثيقة العرض…",

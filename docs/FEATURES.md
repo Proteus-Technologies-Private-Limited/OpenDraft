@@ -123,6 +123,7 @@ A complete list of features in OpenDraft.
 - **Story Days** -- Mark which day of the story each scene happens on (DAY 1, NIGHT 1…) in Scene Details, with one-click same day and next day
 - **Character Ages** -- Give characters a date of birth and scenes a date (or a year in the heading), and see how old everyone is in each scene, on the breakdown sheets and in a Character Ages report for casting
 - **Breakdown Sheets** -- A page per scene with its place, time, length, synopsis, cast and costumes, and every element tagged in it by category (File → Export → Story and Production → Breakdown Sheets…)
+- **Scheduling File** -- The breakdown as a Scheduling Export (.sex) file for Movie Magic Scheduling and Gorilla Scheduling: every scene's number, page, heading, eighths, cast and tagged elements (File → Export → Story and Production → Scheduling File (.sex)…)
 - **Dialogue List and Dubbing Pack** -- Every line with timecodes at the programme's frame rate, a glossary of names with pronunciations, and an as-recorded script for the dubbing studio to fill in, as an Excel workbook; the dialogue list also as W3C DAPT (File → Export → Subtitles, Captions and Dubbing → Dialogue List and Dubbing Pack…)
 
 ## Production Output

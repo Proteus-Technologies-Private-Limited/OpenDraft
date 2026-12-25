@@ -193,6 +193,8 @@
     "exportIndexCardsTip": "हर सीन एक कार्ड पर, 3 × 5 कार्ड पर या हर शीट पर चार, PDF में",
     "exportBreakdownSheets": "ब्रेकडाउन शीट…",
     "exportBreakdownSheetsTip": "हर सीन अपने पेज पर: कलाकार, पोशाक और उसमें टैग की गई हर चीज़, PDF में",
+    "exportScheduling": "शेड्यूलिंग फ़ाइल (.sex)…",
+    "exportSchedulingTip": "हर सीन की लंबाई, कलाकार और टैग की गई चीज़ें, Movie Magic Scheduling या Gorilla Scheduling में इंपोर्ट करने के लिए",
     "exportSubmission": "सबमिशन पैकेज…",
     "exportSubmissionTip": "पढ़ने की कॉपी के रूप में स्क्रिप्ट, एक पेज का सारांश और क्वेरी लेटर, एक ZIP में",
     "exportPitch": "पिच दस्तावेज़…",

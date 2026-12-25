@@ -740,6 +740,9 @@
     "backgroundStopped": "Não foi possível continuar a leitura. Verifique a voz do sistema e tente novamente.",
     "systemStopped": "O mecanismo de fala do sistema parou de responder: {{message}}"
   },
+  "schedulingExport": {
+    "lettersChanged": "O arquivo de cronograma não aceita algumas letras deste roteiro, que perderam o acento ou viraram “?”. Confira os nomes depois de importar."
+  },
   "breakdownSheets": {
     "sheetTitle": "{{title}}: folha de decupagem",
     "location": "Locação",

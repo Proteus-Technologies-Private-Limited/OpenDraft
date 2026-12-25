@@ -717,6 +717,9 @@
     "backgroundStopped": "The read could not continue. Check the system voice and try again.",
     "systemStopped": "The system speech engine stopped responding: {{message}}"
   },
+  "schedulingExport": {
+    "lettersChanged": "The scheduling file has no room for some letters in this script, so they lost their accents or became “?”. Check the names after you import it."
+  },
   "breakdownSheets": {
     "sheetTitle": "{{title}}: Breakdown Sheet",
     "location": "Location",

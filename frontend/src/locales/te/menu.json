@@ -193,6 +193,8 @@
     "exportIndexCardsTip": "ప్రతి సన్నివేశం ఒక కార్డ్‌పై, 3 × 5 కార్డ్‌లపై లేదా షీట్‌కు నాలుగు, PDFగా",
     "exportBreakdownSheets": "బ్రేక్‌డౌన్ షీట్‌లు…",
     "exportBreakdownSheetsTip": "ప్రతి సన్నివేశం తన పేజీలో: తారాగణం, దుస్తులు, అందులో ట్యాగ్ చేసిన ప్రతిదీ, PDFగా",
+    "exportScheduling": "షెడ్యూలింగ్ ఫైల్ (.sex)…",
+    "exportSchedulingTip": "ప్రతి సన్నివేశం నిడివి, తారాగణం, ట్యాగ్ చేసిన అంశాలు, Movie Magic Scheduling లేదా Gorilla Schedulingలోకి ఇంపోర్ట్ చేయడానికి",
     "exportSubmission": "సమర్పణ ప్యాకేజీ…",
     "exportSubmissionTip": "చదివే కాపీగా స్క్రిప్ట్, ఒక పేజీ సారాంశం, పరిచయ లేఖ, ఒకే ZIP లో",
     "exportPitch": "పిచ్ డాక్యుమెంట్…",

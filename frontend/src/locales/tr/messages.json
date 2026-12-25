@@ -717,6 +717,9 @@
     "backgroundStopped": "Okumaya devam edilemedi. Sistem sesini kontrol edip tekrar deneyin.",
     "systemStopped": "Sistem konuşma motoru yanıt vermeyi durdurdu: {{message}}"
   },
+  "schedulingExport": {
+    "lettersChanged": "Çekim planı dosyası bu senaryodaki bazı harfleri desteklemiyor; bu harfler işaretlerini kaybetti veya “?” oldu. İçe aktardıktan sonra adları kontrol edin."
+  },
   "breakdownSheets": {
     "sheetTitle": "{{title}}: Döküm Sayfası",
     "location": "Mekân",
