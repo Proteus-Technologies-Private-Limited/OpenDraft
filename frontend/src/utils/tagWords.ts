@@ -67,11 +67,11 @@ export const TAG_VERBS: Record<string, string[]> = {
 };
 
 /** Forms the regular endings do not give. */
-export const IRREGULAR_FORMS: Record<string, string[]> = {
+export const IRREGULAR_FORMS: ReadonlyMap<string, string[]> = new Map(Object.entries({
   knife: ['knives'], wolf: ['wolves'], scarf: ['scarves'], mouse: ['mice'], goose: ['geese'], passerby: ['passersby'], 'passer-by': ['passers-by'],
   cactus: ['cacti'], sheep: [], deer: [], dive: ['dove'], leap: ['leapt'], have: ['has', 'having', 'had'], make: ['makes', 'making', 'made'],
   catch: ['catches', 'catching', 'caught'], burst: ['bursts', 'bursting'],
-};
+}));
 
 /** Phrases that hold one of the words above and are something else. */
 export const NOT_TAGS = list(`phone call, phone number, phone book, phone booth, phone line, car park, car door, car seat, car window, car horn, gun shop,

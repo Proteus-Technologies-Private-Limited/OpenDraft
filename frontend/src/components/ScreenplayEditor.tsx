@@ -4747,7 +4747,6 @@ const ScreenplayEditor: React.FC = () => {
             store.setVisualBoards(parseAttr(c._visualBoards));
             store.setProductionContacts(parseAttr(c._productionContacts));
             store.setSceneFieldSetup(c._sceneFields ?? null);
-          store.setSavedSceneFilters(c._sceneFilters);
             store.setSavedSceneFilters(c._sceneFilters);
             store.setDismissedTagSuggestions(c._dismissedTagSuggestions);
             if (c._beatArrangeMode === 'auto' || c._beatArrangeMode === 'custom') {
@@ -5449,6 +5448,8 @@ const ScreenplayEditor: React.FC = () => {
           store.setVisualBoards(parseAttr2(c._visualBoards));
           store.setProductionContacts(parseAttr2(c._productionContacts));
           store.setSceneFieldSetup(c._sceneFields ?? null);
+          store.setSavedSceneFilters(c._sceneFilters);
+          store.setDismissedTagSuggestions(c._dismissedTagSuggestions);
           // Restore per-document template
           useFormattingTemplateStore.getState().restoreDocumentTemplate(c._templateId, c._templateSnapshot);
           useEditorStore.setState({ sourceFidelity: readSourceFidelity(c._sourceFidelity) });

@@ -84,6 +84,13 @@ describe('suggested tags', () => {
     expect([own.categoryId, own.tagId]).toEqual(['arms', 't4']);
   });
 
+  it('takes a tag named after something every object has', () => {
+    for (const name of ['constructor', 'toString', '__proto__']) {
+      const word = name.replace(/_/g, '');
+      expect(brief([block('action', `The ${word} waits.`)], { tags: [tag('t', 'props', word)] })).toEqual([`props: ${word} x1`]);
+    }
+  });
+
   it('does not offer again what was turned down', () => {
     const content = [block('action', 'A rifle and a sword.')];
     const [first] = find(content);

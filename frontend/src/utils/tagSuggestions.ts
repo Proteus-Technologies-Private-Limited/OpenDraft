@@ -80,14 +80,14 @@ function tokenize(text: string): Token[] {
 }
 
 function nounForms(word: string): string[] {
-  const irregular = IRREGULAR_FORMS[word];
+  const irregular = IRREGULAR_FORMS.get(word);
   if (irregular) return [word, ...irregular];
   if (/[^aeiou]y$/.test(word)) return [word, `${word.slice(0, -1)}ies`];
   return [word, /(?:s|x|z|ch|sh)$/.test(word) ? `${word}es` : `${word}s`];
 }
 
 function verbForms(word: string): string[] {
-  const irregular = IRREGULAR_FORMS[word];
+  const irregular = IRREGULAR_FORMS.get(word);
   if (irregular && !['dive', 'leap'].includes(word)) return [word, ...irregular];
   const stem = word.replace(/e$/, '');
   return [word, /(?:s|x|z|ch|sh)$/.test(word) ? `${word}es` : `${word}s`, `${stem}ing`, `${stem}ed`, ...(irregular ?? [])];
