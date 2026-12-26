@@ -3,8 +3,9 @@
 //
 //   node check.js <distDir> <label> <outDir>
 //
-// Exit 0 = the app rendered; 1 = it did not ("Loading timed out" / "failed to
-// start" overlay, or an empty #root).
+// Exit 0 = the app rendered and its <dialog> windows work; 1 = they do not, or
+// it did not start ("Loading timed out" / "failed to start" overlay, or an
+// empty #root). WIDTH and HEIGHT set the screen, SHOTS=1 pictures each window.
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -43,6 +44,85 @@ function serve(root) {
   });
 }
 
+// The windows built on the browser's own <dialog>, which Safari 15.0–15.3 does
+// not have (utils/dialogFallback.ts). Element numbering, the external-save
+// review and backup recovery need a document or a native app to open, so a
+// plain dialog that is removed without close(), as those are, stands in.
+const DIALOGS = [
+  ['House Style', ['Tools', 'House Style']], ['Shorten Script', ['Tools', 'Shorten Script']],
+  ['Storyboard', ['Tools', 'Storyboard']], ['Remove Elements', ['Tools', 'Remove Elements']],
+  ['Script Health', ['Tools', 'Analytics', 'Script Health']], ['removed without close()', null],
+];
+
+async function checkDialogs(page) {
+  const failed = [];
+  // The browser's own dialog moves Tab on to its own controls, so only the fallback's is followed.
+  const native = await page.evaluate(() => typeof HTMLDialogElement !== 'undefined');
+  // A real click on the menu bar's last menu, which no window covers: does the app get it?
+  const appTakesClick = async () => {
+    const at = await page.evaluate(() => {
+      window.__reached = 0;
+      if (!window.__counting) { window.__counting = true; document.addEventListener('click', (e) => { if (!e.target.closest('dialog')) window.__reached++; }, true); }
+      const e = [...document.querySelectorAll('.menu-bar *')].find((x) => !x.children.length && x.textContent.trim() === 'Help');
+      const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2];
+    });
+    await page.mouse.click(at[0], at[1]); await page.waitForTimeout(300);
+    return page.evaluate(() => window.__reached > 0);
+  };
+  await page.evaluate(() => {
+    const blank = [...document.querySelectorAll('button')].find((b) => /Blank Document/.test(b.innerText)); if (blank) blank.click();
+  });
+  await page.waitForSelector('.ProseMirror', { timeout: 15000 });
+  for (const [name, route] of DIALOGS) {
+    const problems = []; let box = ''; const must = (ok, what) => { if (!ok) problems.push(what); };
+    try {
+      if (route) {
+        for (const [depth, label] of route.entries()) {
+          await page.waitForFunction(([d, l]) => {
+            const from = document.querySelectorAll(d ? '.menu-dropdown [role^=menuitem]' : '.menu-bar *');
+            // The shortest match: an open submenu sits inside its parent's item.
+            const hit = [...from].filter((e) => (d ? e.textContent.includes(l) : !e.children.length && e.textContent.trim() === l) && e.getClientRects().length)
+              .sort((a, b) => a.textContent.length - b.textContent.length)[0];
+            if (hit) hit.click(); return !!hit;
+          }, [depth, label], { timeout: 8000, polling: 250 });
+          await page.waitForTimeout(300);
+        }
+      } else {
+        await page.evaluate(() => {
+          const d = document.createElement('dialog'); d.className = 'external-save-review'; d.id = 'standin';
+          d.innerHTML = '<h2>Stand-in</h2><button>One</button><button>Two</button>' + '<p>Long text.</p>'.repeat(60);
+          document.getElementById('root').firstElementChild.append(d); d.showModal();
+        });
+      }
+      await page.waitForSelector('dialog[open]', { timeout: 8000 }); await page.waitForTimeout(500);
+      const at = await page.evaluate(() => {
+        const d = document.querySelector('dialog[open]'), r = d.getBoundingClientRect(), on = (x, y) => d.contains(document.elementFromPoint(x, y));
+        return { onScreen: r.top >= 0 && r.left >= 0 && r.bottom <= innerHeight && r.right <= innerWidth && r.width > 100,
+          onTop: on(r.left + r.width / 2, r.top + r.height / 2) && on(r.left + 12, r.top + 12) && on(r.right - 24, r.bottom - 12),
+          focus: d.contains(document.activeElement), box: [r.left, r.top, r.right, r.bottom].map(Math.round) };
+      });
+      box = ` ${at.box}`; must(at.onScreen, `off screen ${at.box}`); must(at.onTop, 'covered by something'); must(at.focus, 'focus is outside');
+      if (!native) must(!await appTakesClick(), 'the app behind it takes clicks');
+      for (let i = 0; i < 30 && !native; i++) {
+        await page.keyboard.press(i < 15 ? 'Tab' : 'Shift+Tab');
+        if (!await page.evaluate(() => document.querySelector('dialog[open]').contains(document.activeElement))) { problems.push(`Tab ${i} left it`); break; }
+      }
+      if (process.env.SHOTS) await page.screenshot({ path: path.join(outDir, `${label}-${name.replace(/\W+/g, '-')}.png`) });
+      await page.evaluate(() => document.querySelector('dialog[open] button').focus());
+      if (route) await page.keyboard.press('Escape'); else await page.evaluate(() => document.getElementById('standin').remove());
+      await page.waitForTimeout(400);
+      must(await page.evaluate(() => !document.querySelector('dialog')), 'still there after closing');
+      must(await page.evaluate(() => !!document.querySelector('.ProseMirror')), 'the app is gone');
+      must(await appTakesClick(), 'the app does not take clicks afterwards');
+      await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+    } catch (e) { problems.push(e.message.split('\n')[0]); }
+    console.error(`[${label}] ${problems.length ? 'FAIL' : 'pass'} ${name}${box}${problems.length ? ': ' + problems.join('; ') : ''}`);
+    if (problems.length) failed.push(`${name}: ${problems.join('; ')}`);
+    if (!await page.evaluate(() => !!document.querySelector('.ProseMirror'))) { failed.push('the app is gone'); break; }
+  }
+  return failed;
+}
+
 (async () => {
   let server, browser;
   let exitCode = 1;
@@ -50,7 +130,7 @@ function serve(root) {
     server = await serve(path.resolve(distDir));
     const url = `http://127.0.0.1:${server.address().port}/`;
     browser = await webkit.launch();
-    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    const page = await browser.newPage({ viewport: { width: Number(process.env.WIDTH) || 390, height: Number(process.env.HEIGHT) || 844 } });
     const errors = [];
     page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
     page.on('console', (m) => { if (m.type() === 'error') errors.push(`console: ${m.text()}`); });
@@ -64,6 +144,10 @@ function serve(root) {
         delete String.prototype.at; delete TA.at; delete TA.findLast; delete TA.findLastIndex;
         delete Object.hasOwn; delete window.structuredClone; delete Promise.withResolvers;
         try { delete Crypto.prototype.randomUUID; } catch (_) { /* not present */ }
+        if (window.HTMLDialogElement) {
+          for (const k of ['showModal', 'show', 'close']) delete HTMLDialogElement.prototype[k];
+          delete window.HTMLDialogElement;
+        }
         window.__strippedBuiltins = typeof [].at === 'undefined' && typeof structuredClone === 'undefined';
       });
     }
@@ -117,8 +201,9 @@ function serve(root) {
       'Promise.withResolvers': typeof Promise.withResolvers === 'function',
     }));
     const ok = state.rootChildren > 0 && !state.overlay;
-    exitCode = ok ? 0 : 1;
-    console.log(JSON.stringify({ label, result: ok ? 'RENDERED' : 'FAILED', features, ...state, errors: errors.slice(0, 8), screenshot: shot }, null, 2));
+    const dialogs = ok ? await checkDialogs(page) : ['not tried'];
+    exitCode = ok && !dialogs.length ? 0 : 1;
+    console.log(JSON.stringify({ label, result: !ok ? 'FAILED' : dialogs.length ? 'DIALOGS FAILED' : 'RENDERED', dialogs, features, ...state, errors: errors.slice(0, 8), screenshot: shot }, null, 2));
   } catch (e) {
     console.error(`[${label}] check crashed:`, e && e.stack ? e.stack : e);
     exitCode = 2;
