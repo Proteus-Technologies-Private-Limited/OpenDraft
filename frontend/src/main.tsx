@@ -24,6 +24,7 @@ import { loadRuntimePlugins } from './plugins/runtimeLoader';
 import { watchFoldPosture, isFoldableDevice } from './utils/foldPosture';
 import { recordSession } from './services/storeReview';
 import { nativeKeyboardTop } from './utils/softKeyboard';
+import { installDialogFallback } from './utils/dialogFallback';
 
 /**
  * Keep the `ios-windowed` class in sync with whether the app is running in an
@@ -88,6 +89,9 @@ function trackIpadWindowMode(): void {
 }
 
 async function init() {
+  // Safari 15.0–15.3 has no <dialog>. A failure here costs those windows, not the app.
+  try { installDialogFallback(); } catch (err) { console.error('Could not set up the dialog fallback:', err); }
+
   // Apply the remembered appearance before first render to avoid a flash.
   applyAppearance(readAppearance());
   const colorThemes = readColorThemeState();
