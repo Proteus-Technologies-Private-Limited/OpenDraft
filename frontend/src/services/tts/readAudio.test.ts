@@ -117,3 +117,12 @@ describe('recordRead', () => {
     await expect(recordRead({ ...voicing([line(0, 'action', 0)]), engine }, opts([]))).rejects.toThrow('cannot be recorded');
   });
 });
+
+describe('the apps', () => {
+  it('may read back the blob: address a line is kept behind', async () => {
+    const { readFileSync } = await import('node:fs');
+    const conf = JSON.parse(readFileSync(new URL('../../../../src-tauri/tauri.conf.json', import.meta.url), 'utf8'));
+    const connectSrc = (conf.app.security.csp as string).split(';').find((d) => d.trim().startsWith('connect-src'))!.trim().split(/\s+/);
+    expect(connectSrc).toContain('blob:');
+  });
+});

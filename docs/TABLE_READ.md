@@ -94,3 +94,7 @@ never starts into a visible error instead of a silent hang.
   Point Settings → Table Read Voices → OpenAI-compatible server at it.
 - The desktop CSP allows `http://localhost:*` and `http://127.0.0.1:*` in
   `connect-src` so a local speech server can be used from the app.
+- `connect-src` also lists `blob:`. A line's audio is kept behind a `blob:`
+  address, and `aiEngine.ts` fetches it back to record a read (`render`) and to
+  play one while the page is hidden (`playInBackground`). Without it both fail
+  in the apps with "Load failed", while the website, which has no CSP, works.
