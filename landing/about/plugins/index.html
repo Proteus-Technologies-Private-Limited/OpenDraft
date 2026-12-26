@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Plugins and the People Who Make Them - OpenDraft</title>
+  <!-- Under /about/ because open-draft.com only passes /about/, /blog/ and
+       /user-manual/ to the website; /plugins/ there belongs to the web app. -->
+  <link rel="canonical" href="https://open-draft.com/about/plugins/">
+  <meta name="description" content="Free, open-source plugins for OpenDraft, the free screenwriting app: to-dos, text from photos and recordings, dictation, talking books and an AI assistant, with credit to their developers.">
+  <meta property="og:title" content="OpenDraft plugins, and the people who make them">
+  <meta property="og:description" content="Optional extras for your screenplay. Free, open source, and off until you turn them on.">
+  <meta property="og:image" content="https://raw.githubusercontent.com/Proteus-Technologies-Private-Limited/OpenDraft/main/images/macos/editor.png">
+  <meta property="og:url" content="https://open-draft.com/about/plugins/">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/Proteus-Technologies-Private-Limited/OpenDraft/main/images/OpenDraft-1024x1024.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #0e0e12; color: #ececf0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+    a { color: #e0a3e6; } a:hover { color: #f2c9f5; }
+    :focus-visible { outline: 2px solid #e0a3e6; outline-offset: 2px; }
+    .wrap { max-width: 920px; margin: 0 auto; padding-left: 24px; padding-right: 24px; }
+
+    /* Header and menu, as on the About and Blog pages */
+    .site-header { position: sticky; top: 0; z-index: 100; background: rgba(14,14,18,.94); backdrop-filter: blur(16px); border-bottom: 1px solid #2a2a35; }
+    .nav { max-width: 1200px; margin: 0 auto; padding: 10px 24px; display: flex; align-items: center; gap: 20px; position: relative; }
+    .brand { display: flex; align-items: center; gap: 10px; color: #ececf0; text-decoration: none; font-weight: 600; font-size: 17px; margin-right: auto; }
+    .brand img { width: 28px; height: 28px; border-radius: 7px; }
+    .nav-links { display: flex; align-items: center; gap: 20px; }
+    .nav-links > a:not(.nav-cta), .help-btn { color: #c4c4d0; text-decoration: none; font-size: 15px; padding: 10px 2px; }
+    .nav-links > a:not(.nav-cta):hover, .help-btn:hover { color: #ececf0; }
+    .nav-cta { background: #a63ab0; color: #fff; text-decoration: none; font-size: 15px; font-weight: 600; padding: 10px 18px; border-radius: 8px; }
+    .nav-cta:hover { color: #fff; background: #b54abf; }
+    .help { position: relative; }
+    .help-btn { background: none; border: 0; font: inherit; font-size: 15px; cursor: pointer; display: flex; align-items: center; gap: 4px; }
+    .help-menu { position: absolute; right: 0; top: 46px; width: 230px; max-width: calc(100vw - 32px); z-index: 20; background: #1b1b24; border: 1px solid #2a2a35; border-radius: 12px; padding: 6px; display: flex; flex-direction: column; box-shadow: 0 12px 32px rgba(0,0,0,.5); }
+    .help-menu[hidden] { display: none; }
+    .help-menu a { color: #ececf0; text-decoration: none; padding: 11px 12px; border-radius: 8px; font-size: 15px; }
+    .help-menu a:hover { background: #26263a; }
+    .help-menu a[aria-current] { font-weight: 600; }
+    .menu-btn { display: none; background: none; border: 1px solid #3a3a48; color: #ececf0; font-size: 20px; border-radius: 8px; width: 44px; height: 44px; cursor: pointer; }
+
+    /* Intro */
+    .hero { padding-top: 64px; padding-bottom: 32px; }
+    .hero h1 { margin: 0 0 12px; font-size: 48px; line-height: 1.08; letter-spacing: -0.03em; text-wrap: balance; }
+    .hero p { margin: 0; color: #a3a3b2; font-size: 18px; max-width: 640px; }
+    .hero .how { margin-top: 14px; font-size: 15px; }
+    .hero .how strong { color: #ececf0; font-weight: 600; }
+
+    /* Plugins: what it does on the left, who made it on the right */
+    .plugins { list-style: none; margin: 0 auto; padding-top: 0; padding-bottom: 56px; }
+    .plugin { display: grid; grid-template-columns: minmax(0, 1fr) 210px; gap: 8px 40px; padding: 28px 0; border-top: 1px solid #2a2a35; }
+    .plugin:last-child { border-bottom: 1px solid #2a2a35; }
+    .plugin h2 { margin: 0 0 6px; font-size: 20px; line-height: 1.3; letter-spacing: -0.01em; }
+    .plugin p { margin: 0; color: #c4c4d0; font-size: 16px; line-height: 1.6; }
+    .plugin .privacy { margin-top: 6px; color: #a3a3b2; font-size: 14px; }
+    .links { margin-top: 10px !important; font-size: 15px !important; display: flex; flex-wrap: wrap; gap: 4px 20px; }
+    .links a { padding: 4px 0; }
+    .by { font-size: 14px; color: #a3a3b2; }
+    .maker { display: flex; align-items: center; gap: 10px; margin-top: 8px; color: #ececf0; font-size: 15px; font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
+    .maker:hover { color: #f2c9f5; text-decoration: underline; }
+    .maker img { width: 32px; height: 32px; border-radius: 50%; background: #2a2a35; flex: none; }
+    .by small { display: block; margin-top: 8px; font-size: 13px; }
+
+    /* For developers */
+    .build { padding-bottom: 72px; }
+    .build h2 { margin: 0 0 6px; font-size: 24px; letter-spacing: -0.01em; }
+    .build p { margin: 0; color: #a3a3b2; font-size: 16px; max-width: 640px; }
+    footer { border-top: 1px solid #2a2a35; padding: 28px 24px; text-align: center; font-size: 14px; color: #a3a3b2; }
+
+    @media (max-width: 860px) {
+      .menu-btn { display: block; }
+      .nav-links { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; align-items: stretch; gap: 4px; padding: 12px 24px 20px; background: #16161d; border-bottom: 1px solid #2a2a35; }
+      .nav-links.open { display: flex; }
+      .nav-links > a, .help-btn { padding: 12px 4px; }
+      .nav-cta { text-align: center; margin-top: 8px; }
+      .help-menu { position: static; width: auto; box-shadow: none; margin: 4px 0 8px; }
+      .hero { padding-top: 48px; }
+      .hero h1 { font-size: 36px; }
+    }
+    @media (max-width: 680px) {
+      .plugin { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    }
+  </style>
+</head>
+<body>
+<header class="site-header">
+<nav class="nav">
+<a href="../" class="brand"><img src="https://raw.githubusercontent.com/Proteus-Technologies-Private-Limited/OpenDraft/main/images/OpenDraft-1024x1024.png" alt="">OpenDraft</a>
+<button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="nav-links" aria-label="Menu">&#9776;</button>
+<div class="nav-links" id="nav-links">
+<a href="../">Home</a>
+<a href="../#features">Features</a>
+<a href="../#download">Download</a>
+<a href="../../blog/">Blog</a>
+<div class="help" id="help">
+<button type="button" class="help-btn" id="help-btn" aria-expanded="false" aria-controls="help-menu">Help &amp; more <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg></button>
+<div class="help-menu" id="help-menu" hidden>
+<a href="./" aria-current="page">Plugins</a>
+<a href="../../user-manual/">User Manual</a>
+<a href="../../faq.html">FAQ</a>
+<a href="../../report-issue.html">Report Issue</a>
+<a href="https://github.com/Proteus-Technologies-Private-Limited/OpenDraft/discussions" target="_blank" rel="noopener">Community</a>
+</div>
+</div>
+<a href="https://open-draft.com" target="_blank" rel="noopener" class="nav-cta">Try Online</a>
+</div>
+</nav>
+</header>
+
+<main>
+<section class="wrap hero">
+<h1>Plugins, and the people who make them</h1>
+<p>Optional extras for your screenplay, all free and open source.</p>
+<p class="how">They come with OpenDraft and stay off until you want them. Turn one on in <strong>Tools &rsaquo; System Settings &rsaquo; Add-ons</strong>.</p>
+</section>
+
+<!-- Names match Settings > Add-ons in the app. Credit goes to whoever wrote the
+     plugin, by GitHub account. "Needs X.Y or later" is only for a plugin newer
+     than the release people may have; drop it once that release is old. -->
+<ul class="wrap plugins">
+
+<li class="plugin">
+<div>
+<h2>Sidekick</h2>
+<p>Keeps to-dos, ideas and cut passages inside the script, and puts a cut back where it came from.</p>
+<p class="privacy">Makes no network requests.</p>
+<p class="links"><a href="../../user-manual/sidekick.html" aria-label="Sidekick guide">Guide</a><a href="https://github.com/Proteus-Technologies-Private-Limited/OD-Sidekick" target="_blank" rel="noopener" aria-label="Sidekick source code">Source code</a></p>
+</div>
+<div class="by">Made by
+<a class="maker" href="https://github.com/Proteus-Technologies-Private-Limited" target="_blank" rel="noopener"><img src="https://avatars.githubusercontent.com/u/216831747?s=64" width="32" height="32" loading="lazy" alt="">Proteus Technologies</a>
+</div>
+</li>
+
+<li class="plugin">
+<div>
+<h2>Scribe</h2>
+<p>Turns photos, scanned PDFs and audio recordings into screenplay text. You check the text before it goes in.</p>
+<p class="privacy">Reads files on your device after downloading a model, or sends them to a server you choose.</p>
+<p class="links"><a href="https://github.com/Proteus-Technologies-Private-Limited/OD-Scribe" target="_blank" rel="noopener" aria-label="Scribe guide and source code">Guide and source code</a></p>
+</div>
+<div class="by">Made by
+<a class="maker" href="https://github.com/Proteus-Technologies-Private-Limited" target="_blank" rel="noopener"><img src="https://avatars.githubusercontent.com/u/216831747?s=64" width="32" height="32" loading="lazy" alt="">Proteus Technologies</a>
+<small>From <a href="https://github.com/Proteus-Technologies-Private-Limited/OpenDraft/discussions/312" target="_blank" rel="noopener">an idea by olivgui360</a></small>
+</div>
+</li>
+
+<li class="plugin">
+<div>
+<h2>Dictation</h2>
+<p>Speak a line, review the transcript, then insert it. Optional English voice commands start new elements.</p>
+<p class="privacy">Listens on your device with Whisper, or through your browser&rsquo;s or device&rsquo;s speech service, which may send your voice to its provider.</p>
+<p class="links"><a href="../../user-manual/writing-screenplay.html#dictation" aria-label="Dictation guide">Guide</a><a href="https://github.com/Proteus-Technologies-Private-Limited/OpenDraft/tree/main/frontend/src/addons/dictation" target="_blank" rel="noopener" aria-label="Dictation source code">Source code</a></p>
+</div>
+<div class="by">Made by
+<a class="maker" href="https://github.com/softwaregames1" target="_blank" rel="noopener"><img src="https://avatars.githubusercontent.com/u/167585946?s=64" width="32" height="32" loading="lazy" alt="">softwaregames1</a>
+</div>
+</li>
+
+<li class="plugin">
+<div>
+<h2>Table Read Audio and Talking Books</h2>
+<p>Saves a Table Read as an audio file, or as an e-book that highlights each line as it is spoken. Needs OpenDraft 2.21 or later.</p>
+<p class="privacy">Records with a voice that runs on your device, or with a voice provider you set up, which receives the lines it reads.</p>
+<p class="links"><a href="https://github.com/softwaregames1/OD-TalkingBook" target="_blank" rel="noopener" aria-label="Table Read Audio and Talking Books guide and source code">Guide and source code</a></p>
+</div>
+<div class="by">Made by
+<a class="maker" href="https://github.com/softwaregames1" target="_blank" rel="noopener"><img src="https://avatars.githubusercontent.com/u/167585946?s=64" width="32" height="32" loading="lazy" alt="">softwaregames1</a>
+</div>
+</li>
+
+<li class="plugin">
+<div>
+<h2>AI Assistant</h2>
+<p>Answers questions about your script and suggests lines, which go in only after you review them.</p>
+<p class="privacy">Sends your question and the parts of the script it needs to the AI server you choose, which can be one on your own computer.</p>
+<p class="links"><a href="../../user-manual/ai-assistant.html" aria-label="AI Assistant guide">Guide</a><a href="https://github.com/Proteus-Technologies-Private-Limited/OpenDraft/tree/main/frontend/src/addons/ai-assistant" target="_blank" rel="noopener" aria-label="AI Assistant source code">Source code</a></p>
+</div>
+<div class="by">Made by
+<a class="maker" href="https://github.com/FalcoNefasto" target="_blank" rel="noopener"><img src="https://avatars.githubusercontent.com/u/182551756?s=64" width="32" height="32" loading="lazy" alt="">FalcoNefasto</a>
+</div>
+</li>
+
+</ul>
+
+<section class="wrap build">
+<h2>Made one yourself?</h2>
+<p>Start with the <a href="../../user-manual/plugin-development.html">plugin development guide</a>, then show us what you built in <a href="https://github.com/Proteus-Technologies-Private-Limited/OpenDraft/discussions" target="_blank" rel="noopener">Discussions</a> so we can consider it for this page.</p>
+</section>
+</main>
+
+<footer>Made by <a href="https://github.com/Proteus-Technologies-Private-Limited">Proteus Technologies</a> &middot; <a href="https://github.com/Proteus-Technologies-Private-Limited/OpenDraft/blob/main/LICENSE">MIT License</a> &middot; <a href="https://github.com/Proteus-Technologies-Private-Limited/OpenDraft">GitHub</a></footer>
+
+<script>
+  (function () {
+    // Mobile menu
+    var menuBtn = document.getElementById('menu-btn');
+    var links = document.getElementById('nav-links');
+    menuBtn.addEventListener('click', function () {
+      var open = links.classList.toggle('open');
+      menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+
+    // Help & more dropdown: closes on a click outside, on Escape, or when a link is chosen
+    var help = document.getElementById('help');
+    var helpBtn = document.getElementById('help-btn');
+    var helpMenu = document.getElementById('help-menu');
+    function setHelp(open) { helpMenu.hidden = !open; helpBtn.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+    helpBtn.addEventListener('click', function () { setHelp(helpMenu.hidden); });
+    document.addEventListener('pointerdown', function (e) { if (!helpMenu.hidden && !help.contains(e.target)) setHelp(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !helpMenu.hidden) { setHelp(false); helpBtn.focus(); } });
+    links.addEventListener('click', function (e) {
+      if (e.target.closest('a')) { setHelp(false); links.classList.remove('open'); menuBtn.setAttribute('aria-expanded', 'false'); }
+    });
+
+    // A picture that can't be loaded leaves just the name, not a broken image
+    document.querySelectorAll('.maker img').forEach(function (img) {
+      img.addEventListener('error', function () { img.remove(); });
+    });
+  })();
+</script>
+</body>
+</html>
