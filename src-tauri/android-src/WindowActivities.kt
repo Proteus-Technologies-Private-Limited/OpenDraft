@@ -30,8 +30,13 @@ import androidx.core.view.WindowInsetsCompat
  * a WebView thread, so they read a volatile copy written on the main thread.
  *
  * Android 11 (API 30) is the first to say in the insets whether the keyboard
- * is showing; before it the answer would be a guess. There the interface is
- * not added at all, and the page keeps its previous behaviour.
+ * is showing. Before it, a keyboard that covers the bottom of the window still
+ * shows up in them as space taken (the windows ask for "resize", see
+ * keepKeyboardStateOnReturn), so its edge can be reported; but one that takes
+ * no space, such as a floating keyboard, looks the same as none. There the
+ * page gets [KeyboardGeometry], which has `snapshot()` and no `isVisible()`:
+ * enough to keep the caret above the keyboard, without claiming that a
+ * keyboard is down when it may not be.
  */
 internal class KeyboardVisibility private constructor(private val webView: WebView) : androidx.lifecycle.DefaultLifecycleObserver {
     @Volatile private var visible = false
@@ -83,7 +88,6 @@ internal class KeyboardVisibility private constructor(private val webView: WebVi
         const val INTERFACE = "OpenDraftKeyboard"
 
         fun attach(webView: WebView, owner: androidx.lifecycle.LifecycleOwner) {
-            if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.R) return
             try {
                 val tracker = KeyboardVisibility(webView)
                 ViewCompat.setOnApplyWindowInsetsListener(webView) { view, insets ->
@@ -92,7 +96,8 @@ internal class KeyboardVisibility private constructor(private val webView: WebVi
                     tracker.publish()
                     ViewCompat.onApplyWindowInsets(view, insets)
                 }
-                webView.addJavascriptInterface(tracker, INTERFACE)
+                val saysWhetherShown = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R
+                webView.addJavascriptInterface(if (saysWhetherShown) tracker else KeyboardGeometry(tracker), INTERFACE)
                 webView.viewTreeObserver.addOnGlobalLayoutListener(tracker.layoutListener)
                 owner.lifecycle.addObserver(tracker)
                 ViewCompat.requestApplyInsets(webView)
@@ -103,6 +108,12 @@ internal class KeyboardVisibility private constructor(private val webView: WebVi
             }
         }
     }
+}
+
+/** The report below Android 11: where the keyboard begins, and nothing about one that takes no space. */
+internal class KeyboardGeometry(private val tracker: KeyboardVisibility) {
+    @JavascriptInterface
+    fun snapshot(): String = tracker.snapshot()
 }
 
 /**

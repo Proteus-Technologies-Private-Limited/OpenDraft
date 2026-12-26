@@ -10,6 +10,10 @@
 -keep class com.proteus.opendraft.KeyboardVisibility {
     @android.webkit.JavascriptInterface <methods>;
 }
+# The same report below Android 11, without isVisible.
+-keep class com.proteus.opendraft.KeyboardGeometry {
+    @android.webkit.JavascriptInterface <methods>;
+}
 
 # FileProvider — used by android_share_file() for export share intent
 -keep class androidx.core.content.FileProvider {

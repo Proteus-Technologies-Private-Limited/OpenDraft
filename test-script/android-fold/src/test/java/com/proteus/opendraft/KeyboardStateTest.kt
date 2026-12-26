@@ -38,12 +38,46 @@ class KeyboardStateTest {
         assertEquals(LayoutParams.SOFT_INPUT_ADJUST_RESIZE, mode(activity) and LayoutParams.SOFT_INPUT_MASK_ADJUST)
     }
 
-    @Config(sdk = [28])
-    @Test fun saysNothingBeforeAndroid11WhereTheInsetsCannotTell() {
-        val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
-        val view = WebView(activity)
+    /**
+     * A Play Store review from Android 10: the keyboard covered the line being
+     * written. The page has to be told where the keyboard begins there too, but
+     * not that it is down, which these insets cannot tell from one that floats.
+     */
+    @Config(sdk = [28, 29])
+    @Suppress("DEPRECATION") // setSystemWindowInsets: the only way these versions report the keyboard
+    @Test fun beforeAndroid11ReportsWhereTheKeyboardBeginsButNotThatItIsDown() {
+        val controller = Robolectric.buildActivity(ComponentActivity::class.java)
+        val activity = controller.get()
+        activity.setTheme(android.R.style.Theme_Material_Light_NoActionBar) // as the app: no 56 px offset
+        controller.setup()
+        var reachedWebView = 0
+        val view = object : WebView(activity) {
+            override fun onApplyWindowInsets(insets: android.view.WindowInsets): android.view.WindowInsets {
+                reachedWebView++
+                return super.onApplyWindowInsets(insets)
+            }
+        }
+        activity.setContentView(view)
         KeyboardVisibility.attach(view, activity)
-        assertNull(shadowOf(view).getJavascriptInterface(KeyboardVisibility.INTERFACE))
+        // Robolectric's WebView provider ignores layout: set both frames directly.
+        for (v in listOf(activity.window.decorView, view)) {
+            for ((field, value) in mapOf("mLeft" to 0, "mTop" to 0, "mRight" to 1080, "mBottom" to 2280)) {
+                org.robolectric.util.ReflectionHelpers.setField(v, field, value)
+            }
+        }
+        val report = shadowOf(view).getJavascriptInterface(KeyboardVisibility.INTERFACE)
+        assertTrue(report is KeyboardGeometry)
+        assertFalse(report.javaClass.methods.any { it.name == "isVisible" })
+        fun dispatch(bottom: Int) = ViewCompat.dispatchApplyWindowInsets(view,
+            WindowInsetsCompat.Builder().setSystemWindowInsets(Insets.of(0, 63, 0, bottom)).build())
+        fun snapshot() = org.json.JSONObject((report as KeyboardGeometry).snapshot())
+        dispatch(800)
+        assertTrue(snapshot().getBoolean("visible"))
+        assertEquals(1480, snapshot().getInt("bottom"))
+        dispatch(0)
+        assertFalse(snapshot().getBoolean("visible"))
+        assertEquals(2280, snapshot().getInt("bottom"))
+        assertEquals(2, reachedWebView)
     }
 
     @Config(sdk = [35])
