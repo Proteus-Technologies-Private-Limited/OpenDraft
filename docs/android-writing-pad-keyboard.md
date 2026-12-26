@@ -1,7 +1,10 @@
 # Writing-pad placement above the keyboard
 
-Android 11+ windows expose their own read-only `OpenDraftKeyboard.snapshot()`
-report alongside the existing `isVisible()` focus-restoration method. The report
+Every Android window exposes its own read-only `OpenDraftKeyboard.snapshot()`
+report. From Android 11 it sits alongside the `isVisible()` focus-restoration
+method. Android 8 to 10 (API 26-29) get `snapshot()` only: their insets show the
+space a docked keyboard takes, but cannot tell a floating keyboard from none, so
+nothing there claims that the keyboard is down. The report
 contains a version, availability, visibility, WebView physical width/height and
 the usable bottom and status/cutout top edges relative to that WebView. It contains no text or device
 identifier. Window insets pass through to WebView unchanged.
@@ -25,7 +28,7 @@ WebView width ratio (including pinch scale and visual panning), then intersects 
 handles an edge-to-edge keyboard overlay and a WebView already resized above
 the keyboard without subtracting twice. Hidden IME geometry is ignored. A
 floating keyboard with no bottom inset does not establish a usable rectangle;
-that case retains existing browser behavior. API 26–29 also retain that fallback.
+that case retains existing browser behavior.
 
 An occluded docked pad temporarily floats. The floating pad is clamped above the
 reported bottom and below the native safe top edge. Keyboard occlusion or an
@@ -51,7 +54,8 @@ recognition, floating-IME rectangle detection or physical-device validation.
   without extra bridge reads, followed by one shared refresh per keyboard event.
 - Native Robolectric tests verify per-view geometry, resized views, visibility,
   inset pass-through, rejected teardown notifications and lifecycle cleanup.
-  Older APIs have no bridge.
+  On API 28 and 29 they check that the keyboard's edge is reported and that
+  `isVisible()` is absent.
 - Debug and R8 APK emulator checks require actual InputMethodManager visibility,
   native geometry and the pad above the IME in the original rotated fold phase.
   A final scenario uses ADB taps on the Keyboard toggle and Insert, verifies
