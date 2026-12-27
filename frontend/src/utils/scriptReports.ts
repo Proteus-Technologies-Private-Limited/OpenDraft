@@ -25,7 +25,7 @@ import { readSceneDetails, SCENE_DETAILS_ATTR } from './sceneDetails';
 import { calendarDays, layOutSchedule, unitKey, type ScheduledDay, type ScheduleScene, type ShootDay } from './shootingSchedule';
 import { scheduleConflictsReport } from './scheduleConflicts';
 import type { ProductionContact } from './productionContacts';
-import { budgetDetail, startingBudget, topSheet, type Budget } from './budget';
+import { budgetDetail, HIDDEN_AMOUNT, startingBudget, topSheet, type Budget } from './budget';
 import { cashFlowTable } from './budgetCashFlow';
 import { ownEpisodeDays, type SeriesScript } from './seriesBudget';
 import { formatNumber } from '../i18n/format';
@@ -904,9 +904,13 @@ function drawReportImage(pdf: import('jspdf').jsPDF, picture: ReportPicture | nu
 /** Whether a cell is a figure of a table that formats its numbers. */
 export const isFigure = (table: ReportTable, value: string | number): value is number => !!table.numberFormat && typeof value === 'number';
 
-/** A cell as the preview and the PDF show it. */
-export function reportCellText(table: ReportTable, value: string | number): string {
-  return isFigure(table, value) ? formatNumber(value, table.numberFormat) : String(value ?? '');
+/** A cell as the preview shows it, without its money while the writer hides amounts. */
+export function reportCellText(table: ReportTable, value: string | number, hideMoney = false): string {
+  const hide = hideMoney && !!table.money;
+  if (isFigure(table, value)) return hide ? HIDDEN_AMOUNT : formatNumber(value, table.numberFormat);
+  const text = String(value ?? '');
+  // Longest first: "$5" is also the start of "$500".
+  return hide ? [...table.money!].sort((a, b) => b.length - a.length).reduce((s, amount) => s.replaceAll(amount, HIDDEN_AMOUNT), text) : text;
 }
 
 /**

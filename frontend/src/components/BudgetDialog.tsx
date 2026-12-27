@@ -11,6 +11,7 @@
  * (components/BudgetLists). Two more views show the same
  * budget by week (utils/budgetCashFlow) and against another one
  * (utils/budgetCompare). Exports the view shown, or every line, as CSV or PDF.
+ * Amounts can be hidden on screen (stores/budgetAmountsStore); exports keep them.
  */
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -34,16 +35,18 @@ import { uuid } from '../utils/uuid';
 import { cashFlowTable } from '../utils/budgetCashFlow';
 import { compareBudgets } from '../utils/budgetCompare';
 import { lineAtRate, type RateItem } from '../utils/rateList';
+import { useMoneyText } from '../stores/budgetAmountsStore';
 import { useRateListStore } from '../stores/rateListStore';
 import {
   ACCOUNT_FRINGE, accountName, addAccount, addScriptLines, BUDGET_CURRENCIES, BUDGET_PAID, BUDGET_UNITS, budgetDetail, budgetForScript,
-  budgetTotals, chargeLabel, convertBudget, exchangeText, followChoices, formatMoney, lineExchange, lineFringeIds, lineQuantity, linesToAdd,
+  budgetTotals, chargeLabel, convertBudget, exchangeText, followChoices, lineExchange, lineFringeIds, lineQuantity, linesToAdd,
   newBudgetLine, paidWhen, relabelBudget, sectionName, startingBudget, topSheet,
   type AccountTotal, type Budget, type BudgetAccount, type BudgetDays, type BudgetFollows, type BudgetIncentive, type BudgetLine,
   type BudgetPaid, type BudgetScript, type BudgetSourceKind, type BudgetUnit,
 } from '../utils/budget';
 import { BudgetCompare, type PickedBudget } from './BudgetCompare';
-import { CurrencyList, FringeList, IncentiveList, NumberBox, RateList, RatePicker } from './BudgetLists';
+import { AmountsHiddenNote, HideAmountsButton } from './BudgetAmounts';
+import { CurrencyList, FringeList, IncentiveList, MoneyBox, NumberBox, RateList, RatePicker } from './BudgetLists';
 import { ReportTableView } from './ReportTableView';
 import '../styles/budget.css';
 
@@ -107,7 +110,8 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
   /** The table under the Cash flow and Compare views; null while there is nothing to compare with. */
   const table: ReportTable | null = view === 'cashFlow' ? cashFlowTable(budget, days)
     : view === 'compare' && other ? compareBudgets(budget, days, other) : null;
-  const money = (n: number) => formatMoney(n, budget.currency);
+  const moneyText = useMoneyText();
+  const money = (n: number) => moneyText(n, budget.currency);
 
   const currencies = useMemo(() => {
     const codes = BUDGET_CURRENCIES.includes(budget.currency) ? BUDGET_CURRENCIES : [budget.currency, ...BUDGET_CURRENCIES];
@@ -250,7 +254,7 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
           </optgroup>
         </select>
         <span aria-hidden="true">×</span>
-        <NumberBox className="budget-rate" value={line.rate} label={t('budget.rate')} onChange={(rate) => change({ rate })} />
+        <MoneyBox className="budget-rate" value={line.rate} label={t('budget.rate')} onChange={(rate) => change({ rate })} />
         <span className="budget-figure">{money(total)}</span>
         <button type="button" className="budget-remove" aria-label={removeLabel} title={removeLabel}
           onClick={() => editAccount(account.id, (a) => ({ ...a, lines: a.lines.filter((l) => l.id !== line.id) }))}><FaTimes /></button>
@@ -355,10 +359,13 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
       <div className="dialog-box budget-dialog" role="dialog" aria-modal="true" aria-labelledby="budget-title"
         onClick={(e) => e.stopPropagation()} onKeyDown={(e) => { if (e.key === 'Escape') onClose(); }}>
         <div className="dialog-header" id="budget-title">{t('budget.title')}</div>
-        <div className="budget-views" role="group" aria-label={t('budget.title')}>
-          {VIEWS.map((v) => (
-            <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}>{t(`budget.view.${v}`)}</button>
-          ))}
+        <div className="budget-top">
+          <div className="budget-views" role="group" aria-label={t('budget.title')}>
+            {VIEWS.map((v) => (
+              <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}>{t(`budget.view.${v}`)}</button>
+            ))}
+          </div>
+          <div className="budget-amounts"><AmountsHiddenNote /><HideAmountsButton /></div>
         </div>
         <div className="dialog-body">
           {!others && reading.total > 0 && <p className="budget-intro" role="status">{t('projects:seriesReports.loading', reading)}</p>}

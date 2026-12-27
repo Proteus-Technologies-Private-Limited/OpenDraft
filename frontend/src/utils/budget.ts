@@ -489,6 +489,9 @@ export function budgetTotals(budget: Budget, days: BudgetDays): BudgetTotals {
   return { sections, subtotal, contingency, total, incentives, credit, net: sum([total, -credit]) };
 }
 
+/** What stands in for any amount while they are hidden on screen: the same for all, so its length says nothing. */
+export const HIDDEN_AMOUNT = '•••••';
+
 export const formatMoney = (value: number, currency: string): string => formatNumber(value, { style: 'currency', currency });
 
 // ── Lines from the script ──
@@ -622,10 +625,14 @@ export function budgetTable(budget: Budget, days: BudgetDays, title: string, col
     ].join(' · '),
     columns,
     numberFormat: { minimumFractionDigits: digits, maximumFractionDigits: digits },
+    money: [],
   };
 }
 
 export const sectionTotalName = (section: BudgetSection) => t('tools:budget.sectionTotal', { section: sectionName(section) });
+
+/** The amounts the closing rows name in words, which are hidden on screen with the figures. */
+const amountsInText = (budget: Budget, totals: BudgetTotals): string[] => totals.incentives.map((i) => formatMoney(i.qualifying, budget.currency));
 
 /** The closing rows, `width` cells wide with the figure last. */
 function closingRows(budget: Budget, totals: BudgetTotals, width: number): ReportTable['rows'] {
@@ -657,6 +664,7 @@ export function topSheet(budget: Budget, days: BudgetDays): ReportTable {
       t('tools:budget.code'), t('tools:budget.accountColumn'), t('tools:budget.amount'), t('tools:budget.fringes'), t('tools:budget.total'),
     ]),
     rows: [...rows, ...closingRows(budget, totals, 5)],
+    money: amountsInText(budget, totals),
     portrait: true,
   };
 }
@@ -697,5 +705,6 @@ export function budgetDetail(budget: Budget, days: BudgetDays): ReportTable {
   return {
     ...budgetTable(budget, days, t('tools:budget.detailTitle'), columns),
     rows: [...rows, ...closingRows(budget, totals, columns.length)],
+    money: amountsInText(budget, totals),
   };
 }
