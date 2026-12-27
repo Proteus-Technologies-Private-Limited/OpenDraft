@@ -39,6 +39,10 @@
 .budget-fields > .budget-line-extras { flex-basis: 100%; }
 .budget-fields .budget-line-extras label { flex-direction: row; align-items: center; }
 .budget-line-more .budget-link { margin-top: 0; }
+.budget-dialog .dialog-body .budget-line-note {
+  grid-column: 1 / -1; width: 100%; max-height: 9em; margin-bottom: 6px; padding: 4px 6px; box-sizing: border-box; resize: vertical; field-sizing: content;
+  font: inherit; font-size: 12px; line-height: 1.4; border: 1px solid var(--fd-border); border-radius: 4px; background: var(--fd-input-bg); color: var(--fd-text);
+}
 .budget-exchange { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
 .budget-picker { grid-column: 1 / -1; margin: 4px 0 8px; padding: 6px 10px; border: 1px solid var(--fd-border); border-radius: 6px; }
 .budget-picker .budget-lines { max-height: 220px; overflow-y: auto; }

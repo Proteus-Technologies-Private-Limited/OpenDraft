@@ -15,7 +15,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Editor } from '@tiptap/react';
-import { FaChevronDown, FaChevronRight, FaTimes } from 'react-icons/fa';
+import { FaChevronDown, FaChevronRight, FaStickyNote, FaTimes } from 'react-icons/fa';
 import { ModalOverlay } from './ModalOverlay';
 import { showToast } from './Toast';
 import { useEditorStore } from '../stores/editorStore';
@@ -37,7 +37,7 @@ import { lineAtRate, type RateItem } from '../utils/rateList';
 import { useRateListStore } from '../stores/rateListStore';
 import {
   ACCOUNT_FRINGE, accountName, addAccount, addScriptLines, BUDGET_CURRENCIES, BUDGET_PAID, BUDGET_UNITS, budgetDetail, budgetForScript,
-  budgetTotals, chargeLabel, convertBudget, exchangeText, followChoices, formatMoney, lineExchange, lineFringeIds, lineQuantity, linesToAdd,
+  budgetTotals, chargeLabel, convertBudget, exchangeText, followChoices, formatMoney, hasNotes, lineExchange, lineFringeIds, lineQuantity, linesToAdd,
   newBudgetLine, paidWhen, relabelBudget, sectionName, startingBudget, topSheet,
   type AccountTotal, type Budget, type BudgetAccount, type BudgetDays, type BudgetFollows, type BudgetIncentive, type BudgetLine,
   type BudgetPaid, type BudgetScript, type BudgetSourceKind, type BudgetUnit,
@@ -65,8 +65,11 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
   /** Where a rate from the list is being chosen: a line, or a new one for the account. */
   const [picking, setPicking] = useState<{ accountId: string; lineId?: string } | null>(null);
+  /** The line whose note is being written, so its box stays while it is empty. */
+  const [noting, setNoting] = useState<string | null>(null);
   const hasRates = useRateListStore((s) => s.rates.length > 0);
   const [everyLine, setEveryLine] = useState(false);
+  const [withNotes, setWithNotes] = useState(true);
   const [busy, setBusy] = useState(false);
   /** The project's other episodes; null while they are being read. */
   const [others, setOthers] = useState<OtherEpisodes | null>(null);
@@ -176,7 +179,7 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
   const exportAs = async (kind: 'csv' | 'pdf') => {
     setBusy(true);
     try {
-      const shown = table ?? (everyLine ? budgetDetail : topSheet)(budget, days);
+      const shown = table ?? (everyLine ? budgetDetail(budget, days, withNotes) : topSheet(budget, days));
       if (await saveReport(shown, kind, documentTitle)) showToast(t('reports.exported', { title: shown.title }), 'success');
     } catch (err) {
       console.error('[budget] export failed', err);
@@ -227,6 +230,7 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
       ...(account.fringe > 0 ? [{ id: ACCOUNT_FRINGE, label: t('budget.fringesAt', { percent: formatNumber(account.fringe) }) }] : []),
       ...budget.fringes.map((f) => ({ id: f.id, label: chargeLabel(f) })),
     ];
+    const noteOpen = !!line.note || noting === line.id;
     const removeLabel = line.name.trim() ? t('castCrew.remove', { name: line.name.trim() }) : t('castCrew.removeRow', { number: index + 1 });
     return (
       <li key={line.id} className="budget-line">
@@ -273,7 +277,19 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
           {hasRates && (
             <button type="button" className="budget-link" onClick={() => setPicking({ accountId: account.id, lineId: line.id })}>{t('budget.useRate')}</button>
           )}
+          {!noteOpen && <button type="button" className="budget-link" onClick={() => setNoting(line.id)}>{t('budget.addNote')}</button>}
         </div>
+        {noteOpen && (
+          <textarea className="budget-line-note" rows={Math.min(5, (line.note ?? '').split('\n').length)} value={line.note ?? ''}
+            placeholder={t('budget.note')} aria-label={t('budget.note')} autoFocus={!line.note}
+            onFocus={() => setNoting(line.id)} onChange={(e) => change({ note: e.target.value })}
+            onBlur={(e) => {
+              setNoting(null);
+              // Clearing the box removes the note.
+              const note = e.target.value.trim() || undefined;
+              if (note !== line.note) change({ note });
+            }} />
+        )}
         {picking?.lineId === line.id && <RatePicker account={account} onPick={pickRate} onClose={() => setPicking(null)} />}
       </li>
     );
@@ -288,6 +304,7 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
           {isOpen ? <FaChevronDown aria-hidden="true" /> : <FaChevronRight aria-hidden="true" />}
           <span className="budget-code">{account.code}</span>
           <span className="budget-account-name">{name}</span>
+          {!isOpen && hasNotes([account]) && <FaStickyNote role="img" title={t('budget.notes')} />}
           <span className={`budget-figure${account.lines.length === 0 ? ' budget-empty' : ''}`}>{money(total)}</span>
         </button>
         {isOpen && (
@@ -457,6 +474,11 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
           {view === 'budget' && (
             <label className="budget-every-line">
               <input type="checkbox" checked={everyLine} onChange={(e) => setEveryLine(e.target.checked)} />{t('budget.everyLine')}
+            </label>
+          )}
+          {view === 'budget' && everyLine && hasNotes(budget.accounts) && (
+            <label className="budget-every-line">
+              <input type="checkbox" checked={withNotes} onChange={(e) => setWithNotes(e.target.checked)} />{t('budget.includeNotes')}
             </label>
           )}
           <div style={{ flex: 1 }} />

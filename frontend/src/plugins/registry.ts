@@ -262,6 +262,11 @@ export interface ReportTable {
    */
   repeatColumns?: number;
   /**
+   * The column (from 0) that holds running text, such as notes. In the PDF it
+   * wraps in the width the others leave, instead of squeezing them.
+   */
+  textColumn?: number;
+  /**
    * How number cells read in the preview and the PDF, where they are also set
    * to the right as figures (`Intl.NumberFormat` options). CSV always has the
    * plain number, for a spreadsheet to add up. Without it they read as they are.
