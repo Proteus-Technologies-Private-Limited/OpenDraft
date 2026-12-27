@@ -18,7 +18,7 @@
 import { create } from 'zustand';
 import { isTauri, isMobileTauri } from '../services/platform';
 import { availableMonitorsOnDesktop } from '../services/desktopWindowApi';
-import { cascade, mirrorDocument, forwardShortcut, pageBounds, parseBounds, placePanelWindow, popupFeatures,
+import { cascade, mirrorDocument, forwardShortcut, parseBounds, placePanelWindow, popupFeatures, reopenBounds, windowFrame,
   type DisplayArea, type WindowBounds } from '../utils/panelPopoutDom';
 
 export interface PanelWindowEntry {
@@ -81,8 +81,11 @@ let appEditorContent: { left: number; top: number } | null = null;
 const nativeFrames = new Map<string, WindowBounds | null>();
 let frameTimer: number | null = null;
 
-/** The page size asked for each window (pageBounds). */
+/** The page size asked for each window, and the frame it was given around it
+ * (windowFrame), read once the window has settled. */
 const askedSizes = new Map<string, { width: number; height: number }>();
+const windowFrames = new Map<string, { width: number; height: number }>();
+const FRAME_SETTLES_MS = 500;
 
 async function invokeApp<T>(command: string, args?: Record<string, unknown>): Promise<T> {
   const { invoke } = await import('@tauri-apps/api/core');
@@ -159,7 +162,12 @@ function readBounds(key: string): WindowBounds | null {
 function boundsOf(id: string, win: Window): WindowBounds | null {
   if (nativeFrames.has(id)) return nativeFrames.get(id) ?? null;
   try {
-    return win.closed ? null : pageBounds(win, askedSizes.get(id));
+    const asked = askedSizes.get(id);
+    if (win.closed || !asked) return null;
+    const frame = windowFrames.get(id) ?? windowFrame(win, asked);
+    if (!frame) return null;
+    windowFrames.set(id, frame);
+    return win.outerWidth && win.outerHeight ? reopenBounds(win, frame) : null;
   } catch {
     return null;
   }
@@ -253,6 +261,7 @@ function prepare(id: string, boundsKey: string, win: Window, title: string, onGo
   doc.addEventListener('keydown', keydown);
   // Moving a window fires nothing, so its bounds are read now and then
   // (the app's own windows: by watchNativeFrames).
+  const settled = window.setTimeout(() => boundsOf(id, win), FRAME_SETTLES_MS);
   let last = '';
   const timer = window.setInterval(() => {
     if (win.closed) { onGone(); return; }
@@ -265,6 +274,7 @@ function prepare(id: string, boundsKey: string, win: Window, title: string, onGo
   win.addEventListener('pagehide', gone);
   cleanups.set(id, () => {
     window.clearInterval(timer);
+    window.clearTimeout(settled);
     try {
       win.removeEventListener('pagehide', gone);
       doc.removeEventListener('keydown', keydown);
@@ -279,6 +289,7 @@ function dispose(id: string) {
   cleanups.delete(id);
   nativeFrames.delete(id);
   askedSizes.delete(id);
+  windowFrames.delete(id);
 }
 
 /** Bring a panel window to the front. The macOS app ignores a page's

@@ -35,7 +35,8 @@ menu command.
   dock, at the same size, so it lifts off the script in place. After that it
   reopens where it was left (size and place, per panel); one whose display has
   gone opens beside the editor window instead. In a browser and the Windows app the
-  remembered size is the page's, which is what `window.open` takes (`pageBounds`).
+  remembered size leaves out the window's frame, as `window.open` adds it again
+  (`windowFrame`, `reopenBounds`).
 - In the desktop app panel windows float above the script windows, like
   palettes, and hide while another app is in front (macOS: the floating window
   level, hidesOnDeactivate, and they can sit beside a full-screen script;

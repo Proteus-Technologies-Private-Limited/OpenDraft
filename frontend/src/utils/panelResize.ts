@@ -36,7 +36,8 @@ export function panelColumns(space: number, width: number): number {
 export interface PanelSizes {
   left: number;
   right: number;
-  /** Height of the bottom dock. */
+  /** Height of the bottom dock, as the writer set it: a shorter window draws
+   * less of it (clampBottomHeight) without changing what is kept. */
   bottom: number;
 }
 
@@ -48,7 +49,7 @@ export function clampBottomHeight(height: number, windowHeight: number): number 
   return Math.max(MIN_BOTTOM_HEIGHT, Math.min(Math.round(windowHeight * 0.7), height));
 }
 
-export function readPanelSizes(windowHeight: number): PanelSizes {
+export function readPanelSizes(): PanelSizes {
   let saved: Partial<Record<keyof PanelSizes, unknown>> = {};
   try {
     saved = JSON.parse(localStorage.getItem(SIZES_KEY) ?? '{}') ?? {};
@@ -57,7 +58,7 @@ export function readPanelSizes(windowHeight: number): PanelSizes {
   return {
     left: clampWidth('left', size(saved.left, PANEL_WIDTH.left.initial)),
     right: clampWidth('right', size(saved.right, PANEL_WIDTH.right.initial)),
-    bottom: clampBottomHeight(size(saved.bottom, INITIAL_BOTTOM_HEIGHT), windowHeight),
+    bottom: Math.max(MIN_BOTTOM_HEIGHT, size(saved.bottom, INITIAL_BOTTOM_HEIGHT)),
   };
 }
 

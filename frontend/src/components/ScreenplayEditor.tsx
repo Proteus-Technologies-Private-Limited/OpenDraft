@@ -686,14 +686,16 @@ const ScreenplayEditor: React.FC = () => {
   }, []);
 
   // ── Panel resize state ──
-  const [initialPanelSizes] = useState(() => readPanelSizes(window.innerHeight));
+  const [initialPanelSizes] = useState(() => readPanelSizes());
   const [navWidth, setNavWidth] = useState(initialPanelSizes.left);
   const [rightPanelWidth, setRightPanelWidth] = useState(initialPanelSizes.right);
-  /** Height of the bottom dock when it holds more than Table Read. */
-  const [bottomDockHeight, setBottomDockHeight] = useState(initialPanelSizes.bottom);
+  /** Height of the bottom dock when it holds more than Table Read: as the
+   * writer set it, and as this window has room for. */
+  const [bottomDockSetting, setBottomDockHeight] = useState(initialPanelSizes.bottom);
+  const bottomDockHeight = clampBottomHeight(bottomDockSetting, window.innerHeight);
   useEffect(() => {
-    writePanelSizes({ left: navWidth, right: rightPanelWidth, bottom: bottomDockHeight });
-  }, [navWidth, rightPanelWidth, bottomDockHeight]);
+    writePanelSizes({ left: navWidth, right: rightPanelWidth, bottom: bottomDockSetting });
+  }, [navWidth, rightPanelWidth, bottomDockSetting]);
 
   /** Follow the pointer until it is let go, or the system takes it away. */
   const trackResize = useCallback((cursor: string, move: (event: PointerEvent) => void) => {
@@ -6958,7 +6960,7 @@ const ScreenplayEditor: React.FC = () => {
                 const step = event.key === 'ArrowUp' ? 20 : event.key === 'ArrowDown' ? -20 : 0;
                 if (!step) return;
                 event.preventDefault();
-                setBottomDockHeight((h) => clampBottomHeight(h + step, window.innerHeight));
+                setBottomDockHeight((h) => clampBottomHeight(clampBottomHeight(h, window.innerHeight) + step, window.innerHeight));
               }}
               onPointerDown={handleBottomResizePointerDown} style={{ touchAction: 'none' }} />
           )}

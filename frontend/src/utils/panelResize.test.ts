@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { panelColumns, panelDrag, panelResize, readPanelSizes, writePanelSizes } from './panelResize';
+import { clampBottomHeight, panelColumns, panelDrag, panelResize, readPanelSizes, writePanelSizes } from './panelResize';
 
 describe('keyboard sidebar resizing', () => {
   it.each([
@@ -49,22 +49,29 @@ describe('remembered panel sizes', () => {
   const initial = { left: 240, right: 300, bottom: 260 };
 
   it('start as they first were, and come back as they were left', () => {
-    expect(readPanelSizes(900)).toEqual(initial);
+    expect(readPanelSizes()).toEqual(initial);
     writePanelSizes({ left: 310, right: 520, bottom: 400 });
-    expect(readPanelSizes(900)).toEqual({ left: 310, right: 520, bottom: 400 });
+    expect(readPanelSizes()).toEqual({ left: 310, right: 520, bottom: 400 });
   });
-  it('fit the window they come back to', () => {
-    writePanelSizes({ left: 5, right: 5000, bottom: 600 });
-    expect(readPanelSizes(500)).toEqual({ left: 160, right: 600, bottom: 350 });
+  it('stay within the limits of a side panel', () => {
+    writePanelSizes({ left: 5, right: 5000, bottom: 10 });
+    expect(readPanelSizes()).toEqual({ left: 160, right: 600, bottom: 120 });
+  });
+  it('keep a tall bottom dock through a visit in a short window, which only draws less of it', () => {
+    writePanelSizes({ ...initial, bottom: 600 });
+    const opened = readPanelSizes();
+    expect(clampBottomHeight(opened.bottom, 700)).toBe(490);
+    writePanelSizes(opened);
+    expect(clampBottomHeight(readPanelSizes().bottom, 1200)).toBe(600);
   });
   it.each(['not json', 'null', '{"left":"wide","right":null}'])('ignore damaged storage: %s', (raw) => {
     localStorage.setItem('opendraft:panelSizes', raw);
-    expect(readPanelSizes(900)).toEqual(initial);
+    expect(readPanelSizes()).toEqual(initial);
   });
   it('do without storage', () => {
     const get = vi.spyOn(localStorage, 'getItem').mockImplementation(() => { throw new Error('denied'); });
     const set = vi.spyOn(localStorage, 'setItem').mockImplementation(() => { throw new Error('denied'); });
-    expect(readPanelSizes(900)).toEqual(initial);
+    expect(readPanelSizes()).toEqual(initial);
     expect(() => writePanelSizes(initial)).not.toThrow();
     get.mockRestore();
     set.mockRestore();
