@@ -49,6 +49,7 @@ import { contentNotesReport } from './contentNotesReport';
 import { departmentBreakdownReport, departmentsWithItems } from './departmentBreakdown';
 import type { SceneFieldSetup } from './sceneStatus';
 import { knowledgeReport, type KnowledgeGroup } from './storyKnowledge';
+import { questionsReport } from './storyQuestions';
 
 export { cueName };
 
@@ -819,6 +820,7 @@ export const BUILT_IN_REPORTS: BuiltInReport[] = [
   { id: 'characters', get label() { return t('messages:reports.characters.label'); }, get description() { return t('messages:reports.characters.description'); }, build: characterReport },
   { id: 'character-arcs', get label() { return t('messages:reports.characterArcs.label'); }, get description() { return t('messages:reports.characterArcs.description'); }, build: (input) => characterArcsReport(input) },
   { id: 'who-knows-what', get label() { return t('story:storyBible.report.label'); }, get description() { return t('story:storyBible.report.description'); }, build: (input) => knowledgeReport(input.knowledge ?? []) },
+  { id: 'story-questions', get label() { return t('story:storyBible.question.report.label'); }, get description() { return t('story:storyBible.question.report.description'); }, build: (input) => questionsReport(input.knowledge ?? []) },
   { id: 'locations', get label() { return t('messages:reports.locations.label'); }, get description() { return t('messages:reports.locations.description'); }, build: locationReport },
   { id: 'cast', get label() { return t('messages:reports.cast.label'); }, get description() { return t('messages:reports.cast.description'); }, build: castReport },
   { id: 'representation', get label() { return t('messages:reports.representation.label'); }, get description() { return t('messages:reports.representation.description'); }, build: (input) => representationReport(input) },

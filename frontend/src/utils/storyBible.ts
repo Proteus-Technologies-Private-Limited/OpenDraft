@@ -10,7 +10,8 @@
  * character by name.
  *
  * Entries shared by a whole series are the same `BibleEntry`, kept with the
- * project instead (utils/seriesBible); utils/storyKnowledge reads who knows what.
+ * project instead (utils/seriesBible); utils/storyKnowledge reads who knows what,
+ * and utils/storyQuestions the story's open questions.
  */
 import type { JSONContent } from '@tiptap/react';
 import { characterKey, jsonBlockText, singleLine } from './nodeText';
@@ -22,7 +23,7 @@ export const STORY_BIBLE_KEY = 'opendraft.storyBible';
 /** The built-in categories, in the order they are listed. */
 export const BIBLE_KINDS = [
   'item', 'place', 'group', 'species', 'culture', 'religion', 'language', 'government',
-  'magic', 'technology', 'rule', 'event', 'lore', 'secret', 'research', 'other',
+  'magic', 'technology', 'rule', 'event', 'lore', 'secret', 'question', 'research', 'other',
 ] as const;
 export type BibleKind = typeof BIBLE_KINDS[number];
 
@@ -42,23 +43,36 @@ export const KIND_FIELDS = {
   event: ['when', 'cause', 'consequences'],
   lore: [],
   secret: [],
+  question: ['answer'],
   research: ['source'],
   other: [],
 } as const satisfies Record<BibleKind, readonly string[]>;
 export type BibleField = typeof KIND_FIELDS[BibleKind][number];
 const FIELD_KEYS: BibleField[] = [...new Set(Object.values(KIND_FIELDS).flat())];
 
-/** Someone who knows the entry, and where they learn it; from the start when it names no script and no scene. */
-export interface Knowing {
-  /** Character key. */
-  character: string;
-  /** The script they learn it in, for an entry a whole series shares. Its title finds it where the id is another device's. */
+/** A place in the scripts: a scene, or a whole script when it names no scene. */
+export interface SceneRef {
+  /** The script it is in, for an entry a whole series shares. Its title finds it where the id is another device's. */
   scriptId?: string;
   script?: string;
-  /** The scene they learn it in: its stable id where it has one, and its number and heading as last seen. */
+  /** The scene: its stable id where it has one, and its number and heading as last seen. */
   sceneUid?: string;
   number?: string;
   heading?: string;
+}
+
+/** Someone who knows the entry, and where they learn it; from the start when it names no script and no scene. */
+export interface Knowing extends SceneRef {
+  /** Character key. */
+  character: string;
+}
+
+/** What a scene does with a question: asks it, hints at the answer, or gives it. */
+export const QUESTION_PARTS = ['raised', 'clue', 'answered'] as const;
+export type QuestionPart = typeof QUESTION_PARTS[number];
+
+export interface QuestionScene extends SceneRef {
+  part: QuestionPart;
 }
 
 export interface BibleEntry {
@@ -78,6 +92,10 @@ export interface BibleEntry {
   linkNotes?: Record<string, string>;
   /** Who knows it, one record a character. Absent when nobody is listed. */
   knownBy?: Knowing[];
+  /** Whether a question's answer (details.answer) is settled. Absent when it is not. */
+  answerLocked?: true;
+  /** The scenes that show a question. Absent when there are none. */
+  questionScenes?: QuestionScene[];
 }
 
 /** The linkNotes key of a linked character. */
@@ -96,6 +114,23 @@ function textMap(v: unknown, keep: (key: string) => boolean = () => true): Recor
 /** The map with one key set, or removed when the text is blank. */
 const withText = (map: Record<string, string> | undefined, key: string, text: string) => textMap({ ...map, [key]: text.trim() });
 
+function readSceneRef(r: Record<string, unknown>): SceneRef {
+  const ref: SceneRef = {};
+  for (const key of ['scriptId', 'script', 'sceneUid', 'number', 'heading'] as const) {
+    if (str(r[key])) ref[key] = singleLine(str(r[key]));
+  }
+  return ref;
+}
+
+function readQuestionScenes(raw: unknown): QuestionScene[] {
+  return (Array.isArray(raw) ? raw : []).flatMap((item): QuestionScene[] => {
+    if (!item || typeof item !== 'object') return [];
+    const part = QUESTION_PARTS.find((p) => p === (item as { part?: unknown }).part);
+    const ref = readSceneRef(item as Record<string, unknown>);
+    return part && (ref.scriptId || ref.script || ref.sceneUid || ref.heading) ? [{ part, ...ref }] : [];
+  });
+}
+
 function readKnownBy(raw: unknown): Knowing[] {
   const out = new Map<string, Knowing>();
   for (const item of Array.isArray(raw) ? raw : []) {
@@ -103,11 +138,7 @@ function readKnownBy(raw: unknown): Knowing[] {
     const r = item as Record<string, unknown>;
     const character = characterKey(str(r.character));
     if (!character || out.has(character)) continue;
-    const knowing: Knowing = { character };
-    for (const key of ['scriptId', 'script', 'sceneUid', 'number', 'heading'] as const) {
-      if (str(r[key])) knowing[key] = singleLine(str(r[key]));
-    }
-    out.set(character, knowing);
+    out.set(character, { character, ...readSceneRef(r) });
   }
   return [...out.values()];
 }
@@ -132,6 +163,7 @@ export function readStoryBible(raw: unknown): BibleEntry[] {
     const details = textMap(r.details);
     const linkNotes = textMap(r.linkNotes);
     const knownBy = readKnownBy(r.knownBy);
+    const questionScenes = readQuestionScenes(r.questionScenes);
     out.push(keepLinkedNotes({
       id,
       name: singleLine(str(r.name)),
@@ -143,6 +175,8 @@ export function readStoryBible(raw: unknown): BibleEntry[] {
       characters: [...new Set(strings(r.characters).map(characterKey).filter(Boolean))],
       ...(linkNotes ? { linkNotes } : {}),
       ...(knownBy.length ? { knownBy } : {}),
+      ...(r.answerLocked === true && details?.answer ? { answerLocked: true as const } : {}),
+      ...(questionScenes.length ? { questionScenes } : {}),
     }));
   }
   return out;
@@ -195,7 +229,9 @@ export function entryFields(entry: BibleEntry): BibleField[] {
   return [...own, ...FIELD_KEYS.filter((key) => !own.includes(key) && entry.details?.[key])];
 }
 
+/** The entry with one detail answered. A locked answer stays as it is. */
 export function withDetail(entry: BibleEntry, field: BibleField, text: string): BibleEntry {
+  if (field === 'answer' && entry.answerLocked) return entry;
   return withKey(entry, 'details', withText(entry.details, field, text));
 }
 
