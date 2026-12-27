@@ -185,6 +185,21 @@ export function partyNames(entries: SubmissionEntry[], field: 'agency' | 'manage
   return [...new Set(names)];
 }
 
+export type TextField = 'submitted_to' | 'type' | 'date' | 'agency' | 'management' | 'buyer' | 'notes';
+
+/** The field the writer is typing in, and whose. */
+export interface TypedField { id: string; field: TextField }
+
+/**
+ * The log with one field taken from `local`, where it was typed, and all else
+ * left as it is: another device may have filled in the entry's other fields
+ * since `local` was read.
+ */
+export function withTypedField(log: SubmissionEntry[], local: SubmissionEntry[], { id, field }: TypedField): SubmissionEntry[] {
+  const typed = local.find((entry) => entry.id === id);
+  return typed ? log.map((entry) => (entry.id === id ? { ...entry, [field]: typed[field] ?? '' } : entry)) : log;
+}
+
 /** A new entry: sent today, to be filled in. */
 export function newSubmission(id: string, date: string): SubmissionEntry {
   return { id, date, submitted_to: '', type: '', status: 'sent', notes: '', history: [{ date, status: 'sent' }] };

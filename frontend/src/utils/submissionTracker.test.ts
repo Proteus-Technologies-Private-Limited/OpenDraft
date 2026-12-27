@@ -5,7 +5,7 @@
 import { describe, it, expect } from 'vitest';
 import type { SubmissionEntry } from '../services/api';
 import {
-  clampFollowUpWeeks, parseFollowUpWeeks, daysSince, followUpDue, followUpNote, updateLabel, withFollowUp,
+  clampFollowUpWeeks, parseFollowUpWeeks, daysSince, followUpDue, followUpNote, updateLabel, withFollowUp, withTypedField,
   formatLogDate, isKnownStatus, lastActivity, logDate, newSubmission, partyNames, sortSubmissions, submissionParties, submissionTone, withDeal, statusLabel, statusTone,
   submissionCounts, submissionHistory, withStatus,
 } from './submissionTracker';
@@ -203,4 +203,11 @@ describe('representation, buyer and deal', () => {
     expect(partyNames(log, 'agency', 'Elm Talent')).toEqual(['Elm Talent', 'North Agency']);
     expect(partyNames(log, 'buyer')).toEqual([]);
   });
+});
+
+it('saves only the field that was typed in, keeping what another device filled in meanwhile', () => {
+  const saved = [entry({ agency: 'North Agency', deal: 'option', notes: 'old' }), entry({ id: 'b' })];
+  const openTab = [entry({ notes: 'Call in January' }), entry({ id: 'b', notes: 'not left yet' })];
+  expect(withTypedField(saved, openTab, { id: 'a', field: 'notes' })).toEqual([{ ...saved[0], notes: 'Call in January' }, saved[1]]);
+  expect(withTypedField(saved, openTab, { id: 'gone', field: 'notes' })).toBe(saved);
 });

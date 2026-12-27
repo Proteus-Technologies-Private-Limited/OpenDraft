@@ -23,15 +23,13 @@ import type { ProjectInfo, SubmissionDeal, SubmissionEntry } from '../services/a
 import {
   MAX_FOLLOW_UP_WEEKS, SUBMISSION_DEALS, dealLabel, followUpDue, parseFollowUpWeeks, followUpNote, formatLogDate, lastActivity, logDate, newSubmission, partyNames,
   sortSubmissions, submissionCounts, submissionHistory, submissionParties, submissionTone, updateLabel, withDeal, withFollowUp, withStatus,
+  withTypedField, type TextField, type TypedField,
 } from '../utils/submissionTracker';
 
 interface Props {
   project: ProjectInfo;
   onSaved: (updated: ProjectInfo) => void;
 }
-
-const TEXT_FIELDS = ['submitted_to', 'type', 'date', 'agency', 'management', 'buyer', 'notes'] as const;
-type TextField = (typeof TEXT_FIELDS)[number];
 
 /** Plain text as HTML, so a note pasted into an email keeps its lines. */
 const textAsHtml = (text: string) =>
@@ -58,8 +56,8 @@ const SubmissionTracker: React.FC<Props> = ({ project, onSaved }) => {
   useLayoutEffect(() => { latest.current = { entries, project }; }, [entries, project]);
   const saving = useRef<Promise<void>>(Promise.resolve());
 
-  // The entry being typed in, saved when its field is left.
-  const typing = useRef<string | null>(null);
+  // The field being typed in, saved when it is left.
+  const typing = useRef<TypedField | null>(null);
 
   /**
    * A change to the log, made here at once and then to the log as it is
@@ -79,10 +77,9 @@ const SubmissionTracker: React.FC<Props> = ({ project, onSaved }) => {
           properties: { ...fresh.properties, submissions: change(fresh.properties.submissions ?? []) },
         });
         latest.current.project = updated;
-        // The log as saved, other devices' changes included; an entry still being typed in stays as typed.
+        // The log as saved, other devices' changes included; a field still being typed in stays as typed.
         const saved = updated.properties.submissions ?? [];
-        const local = latest.current.entries.find((e) => e.id === typing.current);
-        setEntries(saved.map((e) => (local && e.id === local.id ? local : e)));
+        setEntries(typing.current ? withTypedField(saved, latest.current.entries, typing.current) : saved);
         onSaved(updated);
       } catch (err) {
         console.error('[submissions] could not save the log', err);
@@ -94,16 +91,15 @@ const SubmissionTracker: React.FC<Props> = ({ project, onSaved }) => {
   const update = (id: string, apply: (entry: SubmissionEntry) => SubmissionEntry) =>
     save((log) => log.map((entry) => (entry.id === id ? apply(entry) : entry)));
   const edit = (id: string, field: TextField, value: string) => {
-    typing.current = id;
+    typing.current = { id, field };
     setEntries((prev) => prev.map((e) => (e.id === id ? { ...e, [field]: value } : e)));
   };
   const commit = () => {
-    const id = typing.current;
-    const local = latest.current.entries.find((e) => e.id === id);
+    const typed = typing.current;
     typing.current = null;
-    if (!id || !local) return;
-    const typed = Object.fromEntries(TEXT_FIELDS.map((key) => [key, local[key] ?? '']));
-    update(id, (e) => ({ ...e, ...typed }));
+    if (!typed) return;
+    const local = latest.current.entries;
+    save((log) => withTypedField(log, local, typed));
   };
 
   const add = () => {

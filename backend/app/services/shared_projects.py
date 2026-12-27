@@ -133,9 +133,14 @@ def _summary(shared: SharedProject) -> dict:
     }
 
 
+# Project properties only the owner gets: the Idea Inbox, and who has the script
+# and who represents the writer.
+_OWNER_ONLY = frozenset({"ideas", "submissions", "agent_name", "agent_contact", "manager_name", "manager_contact"})
+
+
 def without_ideas(properties: dict | None) -> dict:
-    """A shared project's properties; the Idea Inbox stays the owner's own."""
-    return {k: v for k, v in (properties or {}).items() if k != "ideas"}
+    """A shared project's properties, without those that stay the owner's own."""
+    return {k: v for k, v in (properties or {}).items() if k not in _OWNER_ONLY}
 
 
 def _read_project(shared: SharedProject) -> dict | None:
