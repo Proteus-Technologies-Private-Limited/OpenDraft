@@ -10,10 +10,13 @@ import { useFormattingTemplateStore } from '../stores/formattingTemplateStore';
 import { useLocationStore } from '../stores/locationStore';
 import { accessibilityHealthOptions, accessibilitySwitch } from '../utils/accessibilityInput';
 import { similarNamesHealthOptions, similarNamesSwitch } from '../utils/similarNamesInput';
+import { networkHealthOptions, networkLevelApplies } from '../utils/networkLevel';
+import { NETWORK_LEVELS, type NetworkLevel } from '../utils/scriptProfile';
 import { analyzeScriptHealth, healthOptionsForFormat, scriptLengthFor, type HealthFinding } from '../utils/scriptHealth';
 import { healthFindingMessage, reportToCsv, scriptHealthReport } from '../utils/scriptReports';
 import { sanitizeExportFilename } from '../utils/exportFilename';
 import { saveFile } from '../utils/fileOps';
+import Select from './Select';
 
 const PREVIEW_LIMIT = 300;
 
@@ -38,12 +41,14 @@ export default function ScriptHealthDialog({ editor, onClose }: { editor: Editor
   const locations = useLocationStore((state) => state.locations);
   const [accessibilityOn, setAccessibilityOn] = useState(accessibilitySwitch.isOn);
   const [similarNamesOn, setSimilarNamesOn] = useState(similarNamesSwitch.isOn);
+  const networkLevel = profile.networkLevel;
   const options = useMemo(() => ({
     ...healthOptionsForFormat(template.rules, sceneNumbersVisible, notes, scriptLengthFor(template, pageCount)),
+    ...(doc ? networkHealthOptions(doc, template, networkLevel) : {}),
     ...(doc ? accessibilityHealthOptions(doc, accessibilityOn) : {}),
     ...similarNamesHealthOptions(similarNamesOn),
   // eslint-disable-next-line react-hooks/exhaustive-deps -- the project data is read through accessibilityHealthOptions and similarNamesHealthOptions; these name it as a dependency
-  }), [template, sceneNumbersVisible, notes, pageCount, doc, accessibilityOn, similarNamesOn, beats, boards, characters, profile, locations]);
+  }), [template, sceneNumbersVisible, notes, pageCount, doc, accessibilityOn, similarNamesOn, networkLevel, beats, boards, characters, profile, locations]);
   const { findings, error } = useMemo(() => {
     try {
       return { findings: doc ? analyzeScriptHealth(doc, options) : [], error: null };
@@ -90,7 +95,13 @@ export default function ScriptHealthDialog({ editor, onClose }: { editor: Editor
     }
     const position = Math.min(Math.max(finding.position, 0), doc.content.size);
     editor.view.dispatch(editor.state.tr.setSelection(TextSelection.near(doc.resolve(position))).scrollIntoView());
-    editor.view.focus();
+    // Once the dialog is gone: the page behind it cannot take focus before.
+    requestAnimationFrame(() => { if (!editor.isDestroyed) editor.view.focus(); });
+  };
+  const networkLabels: Record<NetworkLevel, string> = {
+    broadcast: t('scriptHealth.networkBroadcast'),
+    basicCable: t('scriptHealth.networkBasicCable'),
+    premium: t('scriptHealth.networkPremium'),
   };
   const summary = t('scriptHealth.summary', { count: findings.length });
   const exportCsv = async () => {
@@ -120,6 +131,19 @@ export default function ScriptHealthDialog({ editor, onClose }: { editor: Editor
       {error ? <p role="alert">{t('reports.buildFailed', { message: error })}</p> : <p id="script-health-summary" role="status">{summary}</p>}
       {!error && !findings.length && <p>{doc ? t('scriptHealth.clean') : t('scriptHealth.changed')}</p>}
       <p>{t('scriptHealth.excerpts')}</p>
+      {networkLevelApplies(template) && <>
+        <div className="script-health-network">
+          <label htmlFor="script-health-network">{t('scriptHealth.networkLevel')}</label>
+          <Select id="script-health-network" value={networkLevel ?? ''} disabled={!editor?.isEditable}
+            aria-describedby={networkLevel ? 'script-health-network-note' : undefined}
+            onChange={(event) => useEditorStore.getState().setScriptProfile({ networkLevel: (event.target.value || undefined) as NetworkLevel | undefined })}>
+            <option value="">{t('scriptHealth.networkNone')}</option>
+            {NETWORK_LEVELS.map((level) => <option key={level} value={level}>{networkLabels[level]}</option>)}
+          </Select>
+        </div>
+        {networkLevel && <p id="script-health-network-note">{!options.networkLevel ? t('scriptHealth.networkSkipped')
+          : networkLevel === 'premium' ? t('scriptHealth.networkPremiumNote') : t('scriptHealth.networkNote')}</p>}
+      </>}
       <label className="script-health-switch">
         <input type="checkbox" checked={accessibilityOn}
           onChange={(event) => { accessibilitySwitch.set(event.target.checked); setAccessibilityOn(event.target.checked); }} />

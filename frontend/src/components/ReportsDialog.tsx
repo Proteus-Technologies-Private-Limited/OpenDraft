@@ -14,6 +14,7 @@ import { useFormattingTemplateStore } from '../stores/formattingTemplateStore';
 import { analyzeScriptHealth, healthOptionsForFormat, scriptLengthFor } from '../utils/scriptHealth';
 import { accessibilityHealthOptions } from '../utils/accessibilityInput';
 import { similarNamesHealthOptions } from '../utils/similarNamesInput';
+import { networkHealthOptions } from '../utils/networkLevel';
 import { docJSON } from '../hooks/useEditorTransactions';
 import { useOpenScripts, useOwnProject, useSeriesBible } from '../hooks/useSeriesBible';
 import { usePluginDataStore } from '../stores/pluginDataStore';
@@ -56,7 +57,7 @@ const ReportsDialog: React.FC<Props> = ({ editor, isCollabGuest = false, onClose
           notes: s.notes,
           generalNotes: s.generalNotes,
           healthFindings: healthOptions && editorDoc
-            ? analyzeScriptHealth(editorDoc, { ...healthOptions, ...accessibilityHealthOptions(editorDoc), ...similarNamesHealthOptions() }) : undefined,
+            ? analyzeScriptHealth(editorDoc, { ...healthOptions, ...networkHealthOptions(editorDoc, template), ...accessibilityHealthOptions(editorDoc), ...similarNamesHealthOptions() }) : undefined,
           healthDialogueChecks: healthOptions?.dialogueChecks,
           shootingSchedule: s.shootingSchedule,
           productionContacts: s.productionContacts,
