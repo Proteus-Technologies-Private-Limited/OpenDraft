@@ -338,6 +338,8 @@ import SubmissionPackageDialog from './SubmissionPackageDialog';
 import { pageEndBlocks } from '../utils/novelSubmission';
 import PitchDocumentDialog from './PitchDocumentDialog';
 import ScriptCoverageDialog from './ScriptCoverageDialog';
+import UploadCheckDialog from './UploadCheckDialog';
+import type { UploadScript } from '../utils/uploadCheck';
 import DubbingPackDialog from './DubbingPackDialog';
 import ScriptHealthDialog from './ScriptHealthDialog';
 import ShortenScriptDialog from './ShortenScriptDialog';
@@ -1586,6 +1588,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [submission, setSubmission] = useState<{ doc: JSONContent; pages: number; pageEnds: number[] } | null>(null);
   const [pitch, setPitch] = useState<{ doc: JSONContent; pages: number } | null>(null);
   const [coverage, setCoverage] = useState<{ doc: JSONContent; pages: number; canKeep: boolean } | null>(null);
+  const [uploadScript, setUploadScript] = useState<UploadScript | null>(null);
   const [dubbing, setDubbing] = useState<JSONContent | null>(null);
   const [scriptHealthOpen, setScriptHealthOpen] = useState(false);
   const [pdfSecurityOpen, setPdfSecurityOpen] = useState(false);
@@ -3925,6 +3928,27 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 },
                 disabled: !editor,
               },
+              {
+                icon: <FaCheckDouble />, label: t('menu:file.uploadCheck'),
+                title: t('menu:file.uploadCheckTip'),
+                action: () => {
+                  if (!editor) return;
+                  // The script as the PDF will have it: without suggestions, and with its printed notes.
+                  const store = useEditorStore.getState();
+                  const json = exportJSON(editor);
+                  setUploadScript({
+                    doc: editor.schema.nodeFromJSON(json),
+                    title: store.documentTitle,
+                    layout: store.pageLayout,
+                    hints: activeTemplateHints(),
+                    footnotes: buildExportFootnotePlan(json, store.pageLayout, store.notes, store.generalNotes),
+                    font: store.fontFamily,
+                    template: activeTemplate,
+                    titlePage: store.includeTitlePageInOutput,
+                  });
+                },
+                disabled: !editor,
+              },
             ],
           },
           {
@@ -5651,6 +5675,10 @@ const MenuBar: React.FC<MenuBarProps> = ({
               <div className="about-section-title">What's New in 2.21.0</div>
               <div className="about-changelog">
               {/* i18n-ignore-start: release notes stay English in phase 1 */}
+              <div className="about-subsection-title">v2.22.0</div>
+              <ul className="about-list">
+                <li><strong>Check Before You Upload</strong> &mdash; <em>File &rarr; Export &rarr; Submissions and Pitch &rarr; Check Before Upload&hellip;</em> compares a feature or a TV pilot with the rules The Black List publishes: page limits, Courier 12, margins, double-spaced dialogue for multi-camera, and the length of the tag. It lists what to fix and what to check yourself.</li>
+              </ul>
               <div className="about-subsection-title">v2.21.0</div>
               <ul className="about-list">
                 <li><strong>More Script Formats</strong> &mdash; New formats for <em>Half-Hour Single-Cam</em>, <em>Vertical Series</em>, <em>Animation</em>, <em>Musical</em>, <em>Stage Play (UK)</em>, <em>BBC Radio Drama</em> and <em>BBC Radio Sitcom</em>. In <em>Format &rarr; Script Format Preferences&hellip;</em>, tick the ones you want. A new Multi-Cam Sitcom script letters its scenes A, B, C, page lengths for TV formats are up to date, stage plays can print act, scene and page at the top of each page, and musicals get a <em>Musical Numbers</em> report.</li>
@@ -6460,6 +6488,13 @@ const MenuBar: React.FC<MenuBarProps> = ({
     )}
     {pitch && <PitchDocumentDialog doc={pitch.doc} pages={pitch.pages} onClose={() => setPitch(null)} />}
     {coverage && <ScriptCoverageDialog {...coverage} onClose={() => setCoverage(null)} />}
+    {uploadScript && (
+      <UploadCheckDialog
+        script={uploadScript}
+        onExport={() => { setUploadScript(null); handleExportPDF(); }}
+        onClose={() => setUploadScript(null)}
+      />
+    )}
     {dubbing && <DubbingPackDialog doc={dubbing} onClose={() => setDubbing(null)} />}
     {reportsOpen && (
       <ReportsDialog editor={editor} isCollabGuest={isCollabGuest} onClose={() => setReportsOpen(false)} />

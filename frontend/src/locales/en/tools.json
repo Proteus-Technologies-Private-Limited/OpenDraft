@@ -1567,5 +1567,47 @@
     "scripts": "Other scripts in the project",
     "listFailed": "Some earlier drafts could not be listed.",
     "unreadable": "“{{draft}}” could not be read. Remove it from the list, or try again."
+  },
+  "uploadCheck": {
+    "title": "Check Before Upload: {{site}}",
+    "intro": "Compares this script with the rules {{site}} publishes for uploads. Nothing leaves this device.",
+    "kind": "Uploading as",
+    "kinds": {
+      "feature": "Feature screenplay",
+      "oneHour": "One-hour pilot",
+      "halfHour": "Half-hour pilot, single-camera or animated",
+      "multiCam": "Half-hour pilot, multi-camera"
+    },
+    "ready": "Nothing here breaks {{site}}’s rules.",
+    "needsFixing": "{{site}} may not accept this script as it is.",
+    "pages": "Script pages: {{pages}}",
+    "yourself": "Check these yourself",
+    "questions": {
+      "pilot": "The pilot starts a series of your own. Episodes of existing shows are not accepted.",
+      "rights": "The story is yours, you have permission to adapt it, or it is in the public domain.",
+      "pdf": "You are uploading one PDF with only the script in it."
+    },
+    "limits": "Rules can change, so check the site too. The guide does not give margin measurements; this uses the usual ones.",
+    "guide": "Read the guide ({{date}})",
+    "export": "Export PDF…",
+    "findings": {
+      "format": "This script is in another kind of format. These rules are for feature screenplays and TV pilots.",
+      "pages": "Script pages: {{total}}. {{site}} takes {{min}} to {{max}} for this kind of script.",
+      "titlePage": "With its title page, the PDF has {{total}} pages. The guide does not say whether the title page counts.",
+      "font": "The script is set in {{font}}. Use Courier.",
+      "fontRuns": "Some text is in another font: {{fonts}}. Use Courier throughout.",
+      "fontSize": "The script is set at {{size}} point. Use 12 point.",
+      "fontOk": "The script is in 12-point Courier.",
+      "titleFont": "The title page uses another font: {{fonts}}.",
+      "margins": "The top margin is {{top}} in and the bottom margin {{bottom}} in. The usual size is 1 in.",
+      "paper": "The page is {{width}} × {{height}} in. US Letter, 8.5 × 11 in, is usual, and another size changes the page count.",
+      "marginsOk": "The page size and margins are standard.",
+      "dialogueSpacing": "Dialogue is not double-spaced. It should be in a multi-camera script.",
+      "dialogueSpacingOk": "Dialogue is double-spaced.",
+      "lineSpacing": "Lines are spaced wider than usual, which adds pages.",
+      "tag": "The tag is about {{length}} pages long. Keep it to {{max}} or fewer.",
+      "tagOk": "The tag is no longer than {{max}} pages.",
+      "laterEpisode": "This looks like a later episode: “{{text}}”. {{site}} takes pilots only."
+    }
   }
 }

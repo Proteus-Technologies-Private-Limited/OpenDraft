@@ -1609,5 +1609,47 @@
     "scripts": "Autres scénarios du projet",
     "listFailed": "Certaines versions antérieures n’ont pas pu être listées.",
     "unreadable": "Impossible de lire « {{draft}} ». Retirez-la de la liste ou réessayez."
+  },
+  "uploadCheck": {
+    "title": "Vérifier avant l’envoi : {{site}}",
+    "intro": "Compare ce scénario aux règles que {{site}} publie pour les envois. Rien ne quitte cet appareil.",
+    "kind": "Envoyé comme",
+    "kinds": {
+      "feature": "Scénario de long métrage",
+      "oneHour": "Pilote d’une heure",
+      "halfHour": "Pilote d’une demi-heure, caméra unique ou animation",
+      "multiCam": "Pilote d’une demi-heure, multicaméra"
+    },
+    "ready": "Rien ici n’enfreint les règles de {{site}}.",
+    "needsFixing": "{{site}} pourrait refuser ce scénario en l’état.",
+    "pages": "Pages du scénario : {{pages}}",
+    "yourself": "À vérifier vous-même",
+    "questions": {
+      "pilot": "Le pilote lance une série qui est la vôtre. Les épisodes de séries existantes ne sont pas acceptés.",
+      "rights": "L’histoire est la vôtre, vous avez l’autorisation de l’adapter ou elle est dans le domaine public.",
+      "pdf": "Vous envoyez un seul PDF, qui ne contient que le scénario."
+    },
+    "limits": "Les règles peuvent changer : consultez aussi le site. Le guide ne donne pas de mesures pour les marges ; celles d’usage sont utilisées ici.",
+    "guide": "Lire le guide ({{date}})",
+    "export": "Exporter en PDF…",
+    "findings": {
+      "format": "Ce scénario utilise un autre type de format. Ces règles concernent les longs métrages et les pilotes de télévision.",
+      "pages": "Pages du scénario : {{total}}. {{site}} accepte de {{min}} à {{max}} pages pour ce type de scénario.",
+      "titlePage": "Avec la page de titre, le PDF compte {{total}} pages. Le guide ne dit pas si la page de titre compte.",
+      "font": "Le scénario est en {{font}}. Utilisez Courier.",
+      "fontRuns": "Du texte est dans une autre police : {{fonts}}. Utilisez Courier partout.",
+      "fontSize": "Le scénario est en corps {{size}}. Utilisez le corps 12.",
+      "fontOk": "Le scénario est en Courier, corps 12.",
+      "titleFont": "La page de titre utilise une autre police : {{fonts}}.",
+      "margins": "La marge du haut mesure {{top}} in et celle du bas {{bottom}} in. L’usage est de 1 in.",
+      "paper": "La page mesure {{width}} × {{height}} in. Le format d’usage est US Letter, 8.5 × 11 in, et un autre format change le nombre de pages.",
+      "marginsOk": "Le format de page et les marges sont standard.",
+      "dialogueSpacing": "Le dialogue n’est pas en double interligne. Il doit l’être dans un scénario multicaméra.",
+      "dialogueSpacingOk": "Le dialogue est en double interligne.",
+      "lineSpacing": "Les lignes sont plus espacées que d’habitude, ce qui ajoute des pages.",
+      "tag": "Le tag fait environ {{length}} pages. Limitez-le à {{max}} pages au plus.",
+      "tagOk": "Le tag ne dépasse pas {{max}} pages.",
+      "laterEpisode": "Cela ressemble à un épisode ultérieur : « {{text}} ». {{site}} n’accepte que les pilotes."
+    }
   }
 }
