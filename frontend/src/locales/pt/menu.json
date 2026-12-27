@@ -205,6 +205,8 @@
     "exportSubmissionTip": "O roteiro como cópia de leitura, um resumo de uma página e uma carta de apresentação, num ZIP",
     "exportPitch": "Documento de pitch…",
     "exportPitchTip": "O projeto em poucas páginas na horizontal para enviar ou apresentar: logline, história, personagens com suas fotos e o autor",
+    "exportPitchScript": "Pitch para ler em voz alta…",
+    "exportPitchScriptTip": "O que dizer sobre os slides do pitch: quem diz o quê, quando o slide muda e quanto tempo leva",
     "exportCoverage": "Parecer de leitura…",
     "exportCoverageTip": "O parecer de um leitor sobre o roteiro: logline, sinopse, comentários, tabela de avaliações e Recusar, Considerar ou Recomendar",
     "subtitlesSrt": "Legendas (.srt)",

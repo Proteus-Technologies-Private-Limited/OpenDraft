@@ -20,6 +20,8 @@ export interface CoverageFileOptions {
   language: string | null;
   /** The report's own words read right to left, so its tables do too. */
   rtl: boolean;
+  /** Points for the lists' text, when it is to be read from further away. */
+  listSize?: number;
 }
 
 export interface CoveragePdfOptions extends CoverageFileOptions {
@@ -97,12 +99,12 @@ export async function coveragePdf(report: CoverageReport, options: CoveragePdfOp
       y += lineH;
     }
   };
-  const heading = (text: string) => {
+  const heading = (text: string, under = SIZE) => {
     // Never alone at the foot of a page: two lines of what it heads come with it.
     y += 10;
-    room(20 + LINE * 2);
+    room(20 + under * 1.4 * 2);
     pdf.setTextColor(...ACCENT);
-    block('H2', text, MARGIN, usable, 'bold', 12.5);
+    block('H2', text, MARGIN, usable, 'bold', Math.max(12.5, under));
     pdf.setTextColor(0);
     y += 2;
   };
@@ -223,13 +225,14 @@ export async function coveragePdf(report: CoverageReport, options: CoveragePdfOp
   section(texts.synopsis);
   section(texts.comments);
 
+  const listSize = options.listSize ?? SIZE;
   for (const { heading: title, list } of lists) {
-    heading(title);
+    if (title) heading(title, listSize);
     for (const c of list) {
-      room(LINE * (c.about ? 2 : 1));
-      block('P', c.name, MARGIN, usable, 'bold');
-      for (const para of paragraphs(c.about)) block('P', para, MARGIN, usable, 'normal');
-      y += 5;
+      room(listSize * 1.4 * (c.about ? 2 : 1));
+      block('P', c.name, MARGIN, usable, 'bold', listSize);
+      for (const para of paragraphs(c.about)) block('P', para, MARGIN, usable, 'normal', listSize);
+      y += Math.floor(listSize / 2);
     }
   }
 
@@ -263,10 +266,10 @@ export async function coverageDocx(report: CoverageReport, options: CoverageFile
   const run = (text: string, style: { bold?: boolean; size?: number; color?: string } = {}) =>
     new TextRun({ text, font: runFont(text, WORD_FONT), rightToLeft: readsRtl(text), ...style });
   const color = ACCENT.map((n) => n.toString(16).padStart(2, '0')).join('');
-  const heading = (text: string, first = false) => new Paragraph({
+  const heading = (text: string, first = false, size = 0) => new Paragraph({
     heading: first ? HeadingLevel.HEADING_1 : HeadingLevel.HEADING_2, bidirectional: readsRtl(text), keepNext: true,
     spacing: { before: first ? 0 : 240, after: first ? 160 : 60 },
-    children: [run(text, { bold: true, size: first ? 40 : 25, color })],
+    children: [run(text, { bold: true, size: first ? 40 : Math.max(25, size), color })],
   });
   const body = (text: string, style: { bold?: boolean; size?: number; keepNext?: boolean; after?: number } = {}) => new Paragraph({
     bidirectional: readsRtl(text), keepNext: style.keepNext, spacing: { after: style.after ?? 100, line: 288 },
@@ -298,6 +301,8 @@ export async function coverageDocx(report: CoverageReport, options: CoverageFile
   };
 
   const { grid, texts } = report;
+  // Word counts in half points.
+  const listSize = options.listSize && options.listSize * 2;
   const children = [heading(report.heading, true), ...(report.facts.length ? [pairs(report.facts)] : []), ...section(texts.logline)];
   if (report.verdicts.length) children.push(new Paragraph({ spacing: { after: 60 }, children: [] }), pairs(report.verdicts, 28));
   if (grid) {
@@ -321,11 +326,11 @@ export async function coverageDocx(report: CoverageReport, options: CoverageFile
   }
   children.push(...section(texts.synopsis), ...section(texts.comments));
   for (const { heading: title, list } of reportLists(report)) {
-    children.push(heading(title), ...list.flatMap((c) => {
+    children.push(...(title ? [heading(title, false, listSize)] : []), ...list.flatMap((c) => {
       const about = paragraphs(c.about);
       return [
-        body(c.name, { bold: true, keepNext: !!about.length, after: about.length ? 0 : 100 }),
-        ...about.map((para, i) => body(para, { after: i < about.length - 1 ? 0 : 100 })),
+        body(c.name, { bold: true, size: listSize, keepNext: !!about.length, after: about.length ? 0 : 100 }),
+        ...about.map((para, i) => body(para, { size: listSize, after: i < about.length - 1 ? 0 : 100 })),
       ];
     }));
   }

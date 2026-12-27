@@ -200,6 +200,8 @@
     "exportSubmissionTip": "The script as a reading copy, a one-page summary and a query letter, in one ZIP",
     "exportPitch": "Pitch Document…",
     "exportPitchTip": "The project on a few landscape pages to send or present: logline, story, characters with their pictures, and the writer",
+    "exportPitchScript": "Pitch to Read Aloud…",
+    "exportPitchScriptTip": "What to say over the pitch’s slides: who says what, when the slide changes and how long it takes",
     "exportCoverage": "Script Coverage…",
     "exportCoverageTip": "A reader’s report on the script: logline, synopsis, comments, a ratings grid, and Pass, Consider or Recommend",
     "subtitlesSrt": "Subtitles (.srt)",

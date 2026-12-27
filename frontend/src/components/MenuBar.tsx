@@ -268,7 +268,7 @@ import {
   FaDownload,
   FaStar,
   FaStethoscope,
-  FaClipboardCheck,
+  FaClipboardCheck, FaMicrophone,
   FaCloudDownloadAlt,
   FaSearchPlus,
   FaSearchMinus,
@@ -337,6 +337,7 @@ import { useThesaurusStore } from '../stores/thesaurusStore';
 import SubmissionPackageDialog from './SubmissionPackageDialog';
 import { pageEndBlocks } from '../utils/novelSubmission';
 import PitchDocumentDialog from './PitchDocumentDialog';
+import PitchScriptDialog from './PitchScriptDialog';
 import ScriptCoverageDialog from './ScriptCoverageDialog';
 import DubbingPackDialog from './DubbingPackDialog';
 import ScriptHealthDialog from './ScriptHealthDialog';
@@ -1585,6 +1586,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [houseStyleOpen, setHouseStyleOpen] = useState(false);
   const [submission, setSubmission] = useState<{ doc: JSONContent; pages: number; pageEnds: number[] } | null>(null);
   const [pitch, setPitch] = useState<{ doc: JSONContent; pages: number } | null>(null);
+  const [pitchScript, setPitchScript] = useState<{ doc: JSONContent; pages: number; canKeep: boolean } | null>(null);
   const [coverage, setCoverage] = useState<{ doc: JSONContent; pages: number; canKeep: boolean } | null>(null);
   const [dubbing, setDubbing] = useState<JSONContent | null>(null);
   const [scriptHealthOpen, setScriptHealthOpen] = useState(false);
@@ -3916,6 +3918,16 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 disabled: !editor,
               },
               {
+                icon: <FaMicrophone />, label: t('menu:file.exportPitchScript'),
+                title: t('menu:file.exportPitchScriptTip'),
+                action: () => {
+                  if (!editor) return;
+                  const pages = computeBreaks(editor.state.doc, useEditorStore.getState().pageLayout, activeTemplateHints()).pageCount;
+                  setPitchScript({ doc: exportJSON(editor), pages, canKeep: editor.isEditable && !suggesting });
+                },
+                disabled: !editor,
+              },
+              {
                 icon: <FaClipboardCheck />, label: t('menu:file.exportCoverage'),
                 title: t('menu:file.exportCoverageTip'),
                 action: () => {
@@ -5654,6 +5666,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
               <div className="about-subsection-title">v2.22.0</div>
               <ul className="about-list">
                 <li><strong>Pitch a Whole Series</strong> &mdash; <em>File &rarr; Export &rarr; Submissions and Pitch &rarr; Pitch Document&hellip;</em> can now add pages for the world, the tone, season one and later seasons. Every script in the project shares them. <em>Think of them as</em> on a character&rsquo;s profile adds a line on who to picture in the part.</li>
+                <li><strong>A Pitch to Read Aloud</strong> &mdash; <em>File &rarr; Export &rarr; Submissions and Pitch &rarr; Pitch to Read Aloud&hellip;</em> sets out what to say over the pitch&rsquo;s slides, starting from the pitch&rsquo;s own text: who says what, when the slide changes and how long it takes. Two or more people can share it. Save it in large type as PDF or Word.</li>
               </ul>
               <div className="about-subsection-title">v2.21.0</div>
               <ul className="about-list">
@@ -6463,6 +6476,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
       <SubmissionPackageDialog {...submission} onClose={() => setSubmission(null)} />
     )}
     {pitch && <PitchDocumentDialog doc={pitch.doc} pages={pitch.pages} onClose={() => setPitch(null)} />}
+    {pitchScript && <PitchScriptDialog {...pitchScript} onClose={() => setPitchScript(null)} />}
     {coverage && <ScriptCoverageDialog {...coverage} onClose={() => setCoverage(null)} />}
     {dubbing && <DubbingPackDialog doc={dubbing} onClose={() => setDubbing(null)} />}
     {reportsOpen && (
