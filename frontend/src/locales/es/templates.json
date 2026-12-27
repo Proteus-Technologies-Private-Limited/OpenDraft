@@ -84,6 +84,12 @@
       "description": "Microdrama para pantallas de móvil: muchos episodios de uno a tres minutos en un solo guion, cada uno bajo un encabezado EPISODIO centrado, con elementos de guion debajo.",
       "tagline": "Microdrama, episodios de 1 a 3 minutos",
       "episode": "Episodio"
+    },
+    "scriptment": {
+      "name": "Scriptment",
+      "description": "Mitad tratamiento, mitad guion: la historia en prosa bajo encabezados de escena, con diálogo donde ya lo tengas. Cambia el formato cuando quieras escribir las páginas.",
+      "tagline": "Escaleta en prosa con diálogo, lista para convertirse en guion",
+      "prose": "Prosa"
     }
   },
   "group": {
@@ -92,7 +98,8 @@
     "audio": "Audio",
     "comics": "Cómics",
     "av": "AV",
-    "prose": "Prosa"
+    "prose": "Prosa",
+    "outline": "Escaleta"
   },
   "picker": {
     "title": "Elegir formato de guion",
@@ -349,5 +356,13 @@
     "problemUnnamed": "Cada acto necesita un nombre.",
     "problemOrder": "Cada acto debe empezar en una escena posterior a la del anterior.",
     "noRoom": "Cada acto que se puede dividir tiene ya una sola escena, así que no queda ninguna escena en la que empezar otro acto."
+  },
+  "scriptment": {
+    "speechTitle": "Diálogo dentro de la prosa",
+    "speechDesc": "Las líneas como «MAYA: ¿Dónde estabas?» pasan a ser un nombre de personaje y un diálogo. Desmarca un nombre para dejar sus líneas como están.",
+    "speechNone": "No se han encontrado líneas como «MAYA: ¿Dónde estabas?» en la prosa. El diálogo que ya está bajo un nombre de personaje se queda como está.",
+    "proseTitle": "El resto de la prosa",
+    "proseAction": "Mantenerla como Acción, para convertirla en páginas de guion",
+    "proseNote": "Convertirla en notas que no se imprimen, para escribir las escenas de nuevo junto a ella"
   }
 }

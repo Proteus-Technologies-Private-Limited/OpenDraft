@@ -23,6 +23,7 @@ import ActStructureEditor from './ActStructureEditor';
 import { showToast } from './Toast';
 import type { FormattingTemplate } from '../stores/formattingTypes';
 import { useEditorStore } from '../stores/editorStore';
+import { useSuggestModeStore } from '../stores/suggestModeStore';
 import { templateName } from '../utils/templateLabels';
 import { diffTemplates } from '../utils/templateDiff';
 import type { FieldChange, TemplateDiff } from '../utils/templateDiff';
@@ -30,6 +31,9 @@ import { detectTemplateConflicts, getEnabledElementOptions } from '../utils/temp
 import type { TemplateConflicts } from '../utils/templateConflicts';
 import { actOutline, defaultActPlan, offersActBreaks, validateActPlan } from '../utils/actStructure';
 import type { ActPlanEntry } from '../utils/actStructure';
+import { becomesScript, runOnSpeakers } from '../utils/scriptment';
+import type { ProseBecomes } from '../utils/scriptment';
+import ScriptmentSection from './ScriptmentSection';
 import { applyFormatChange, scenesForActs } from '../utils/formatChange';
 
 interface FormatChangeDialogProps {
@@ -172,6 +176,15 @@ const FormatChangeDialog: React.FC<FormatChangeDialogProps> = ({
     () => (outline ? defaultActPlan(outline, script, to.pageTimeSeconds ?? 60) : []),
   );
   const [addActs, setAddActs] = useState(true);
+  // A scriptment on its way to being a script: its run-on speech becomes dialogue.
+  // One line becoming several is more than a suggestion can hold, so not while suggesting.
+  const suggesting = useSuggestModeStore((s) => s.suggesting);
+  const scriptment = editor.isEditable && !suggesting && becomesScript(from, to);
+  const speakers = useMemo(() => (scriptment ? runOnSpeakers(editor.state.doc) : []), [scriptment, editor]);
+  const [leftOut, setLeftOut] = useState<ReadonlySet<string>>(new Set());
+  const [prose, setProse] = useState<ProseBecomes>('action');
+  const spoken = speakers.map((s) => s.name).filter((name) => !leftOut.has(name));
+  const rewrites = scriptment && (spoken.length > 0 || prose === 'note');
   const planProblem = actsOffered && addActs ? validateActPlan(plan) : null;
   // Act breaks are all a re-apply would do: the title says so, and a toggle
   // would only be a second Cancel.
@@ -188,6 +201,7 @@ const FormatChangeDialog: React.FC<FormatChangeDialogProps> = ({
       isDocumentTemplate,
       conflicts: conflicts.hasConflicts && fixConflicts ? conflicts : null,
       acts: actsOffered && addActs && outline ? { plan, outline } : null,
+      scriptment: rewrites ? { prose, speakers: spoken } : null,
     });
     if (!result.ok) {
       showToast(t('select.invalidDocumentApplied'), 'error');
@@ -240,7 +254,7 @@ const FormatChangeDialog: React.FC<FormatChangeDialogProps> = ({
         {!(reapply && diff.noVisibleChange) && (
           <div className="template-conflict-section">
             <h4>{t('change.whatChanges')}</h4>
-            {diff.noVisibleChange && (
+            {diff.noVisibleChange && !rewrites && (
               <p className="template-conflict-section-desc format-change-same">
                 {actsOffered ? t('change.noVisibleActs', { from: fromName }) : t('change.noVisible', { from: fromName })}
               </p>
@@ -262,6 +276,10 @@ const FormatChangeDialog: React.FC<FormatChangeDialogProps> = ({
               disabled={!fixConflicts}
             />
           </>
+        )}
+
+        {scriptment && (
+          <ScriptmentSection speakers={speakers} leftOut={leftOut} onLeftOut={setLeftOut} prose={prose} onProse={setProse} />
         )}
 
         {actsOffered && outline && (

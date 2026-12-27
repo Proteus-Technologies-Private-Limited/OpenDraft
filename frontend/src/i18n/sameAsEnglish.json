@@ -67,7 +67,8 @@
     "tools:statistics.timing.total",
     "tools:budget.total",
     "tools:budget.sectionTotal",
-    "tools:budget.subtotal"
+    "tools:budget.subtotal",
+    "templates:system.scriptment.name"
   ],
   "fr": [
     "a11y:colors.indigo",
@@ -313,7 +314,9 @@
     "tools:budget.section.production",
     "tools:budget.view.budget",
     "messages:reports.departments.names.production",
-    "dialogs:podcast.opening"
+    "dialogs:podcast.opening",
+    "templates:system.scriptment.name",
+    "templates:system.scriptment.prose"
   ],
   "pt": [
     "addons:assistant.settings.addressExamples",
@@ -398,7 +401,8 @@
     "tools:budget.total",
     "tools:budget.sectionTotal",
     "tools:budget.subtotal",
-    "tools:budget.namedPercent"
+    "tools:budget.namedPercent",
+    "templates:system.scriptment.name"
   ],
   "tr": [
     "addons:assistant.settings.addressExamples",
@@ -426,6 +430,7 @@
     "story:scriptProfile.genres.drama",
     "story:scriptProfile.genres.western",
     "templates:system.podcast.name",
+    "templates:system.scriptment.name",
     "toolbar:fontPicker.group.cjk",
     "tools:goals.sprint.title",
     "tools:sides.modes.sides"

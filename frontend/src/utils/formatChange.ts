@@ -17,6 +17,8 @@ import { resolveTemplateConflicts } from './templateConflicts';
 import type { TemplateConflicts } from './templateConflicts';
 import { insertActBreaks, scriptScenes } from './actStructure';
 import type { ActOutline, ActPlanEntry, ScriptScenes } from './actStructure';
+import { scriptmentToScript } from './scriptment';
+import type { ScriptmentPlan } from './scriptment';
 import { activeTimingOptions, computeSceneTiming } from './scriptTiming';
 
 interface FormatState {
@@ -33,6 +35,8 @@ export interface FormatChangeRequest {
   conflicts: TemplateConflicts | null;
   /** Act breaks to add afterwards, or null for none. */
   acts: { plan: ActPlanEntry[]; outline: ActOutline } | null;
+  /** What becomes of a scriptment's prose and run-on speech, or absent to leave them. */
+  scriptment?: ScriptmentPlan | null;
 }
 
 export type FormatChangeResult =
@@ -120,6 +124,15 @@ export function applyFormatChange(editor: Editor | null, request: FormatChangeRe
       actsAdded = insertActBreaks(live, request.acts.plan, request.acts.outline, planBasis);
     } catch (err) {
       console.error('[formatChange] could not insert act breaks', err);
+    }
+  }
+
+  // Last: the act plan counts top-level lines, and this adds some.
+  if (live && request.scriptment) {
+    try {
+      scriptmentToScript(live, request.scriptment);
+    } catch (err) {
+      console.error('[formatChange] could not turn the scriptment into script elements', err);
     }
   }
 

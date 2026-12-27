@@ -29,6 +29,7 @@ import { PODCAST_TEMPLATE, PODCAST_ID } from './templates/podcastTemplate';
 import { COMIC_TEMPLATE, COMIC_ID } from './templates/comicTemplate';
 import { AV_SCRIPT_TEMPLATE, AV_SCRIPT_ID } from './templates/avScriptTemplate';
 import { MANUSCRIPT_TEMPLATE, MANUSCRIPT_ID, SHORT_STORY_TEMPLATE, SHORT_STORY_ID } from './templates/manuscriptTemplate';
+import { SCRIPTMENT_TEMPLATE, SCRIPTMENT_ID } from './templates/scriptmentTemplate';
 import { api } from '../services/api';
 import { useSettingsStore } from './settingsStore';
 import { t } from '../i18n';
@@ -52,6 +53,7 @@ export const SYSTEM_TEMPLATES: Record<string, FormattingTemplate> = {
   [AV_SCRIPT_ID]: AV_SCRIPT_TEMPLATE,
   [MANUSCRIPT_ID]: MANUSCRIPT_TEMPLATE,
   [SHORT_STORY_ID]: SHORT_STORY_TEMPLATE,
+  [SCRIPTMENT_ID]: SCRIPTMENT_TEMPLATE,
 };
 
 /** Works in older WebViews as well as current browsers. */
@@ -78,6 +80,7 @@ export const SYSTEM_TEMPLATE_LIST: FormattingTemplate[] = [
   AV_SCRIPT_TEMPLATE,
   MANUSCRIPT_TEMPLATE,
   SHORT_STORY_TEMPLATE,
+  SCRIPTMENT_TEMPLATE,
 ];
 
 interface FormattingTemplateState {

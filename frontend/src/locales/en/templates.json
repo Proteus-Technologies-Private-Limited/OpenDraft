@@ -84,6 +84,12 @@
       "description": "Micro drama for phone screens: many one- to three-minute episodes in one script, each under a centred EPISODE heading, with screenplay elements below.",
       "tagline": "Micro drama, episodes of 1 to 3 minutes",
       "episode": "Episode"
+    },
+    "scriptment": {
+      "name": "Scriptment",
+      "description": "Part treatment, part script: the story in prose under scene headings, with dialogue wherever you already have it. Change its format when you are ready to write the pages.",
+      "tagline": "Prose outline with dialogue, ready to turn into a script",
+      "prose": "Prose"
     }
   },
   "group": {
@@ -92,7 +98,8 @@
     "audio": "Audio",
     "comics": "Comics",
     "av": "AV",
-    "prose": "Prose"
+    "prose": "Prose",
+    "outline": "Outline"
   },
   "picker": {
     "title": "Choose script format",
@@ -347,5 +354,13 @@
     "problemUnnamed": "Every act needs a name.",
     "problemOrder": "Each act must start on a later scene than the one before it.",
     "noRoom": "Every act that can be split is down to one scene, so there is no scene left to start another act on."
+  },
+  "scriptment": {
+    "speechTitle": "Dialogue in the prose",
+    "speechDesc": "Lines such as “MAYA: Where were you?” become a character name and dialogue. Untick a name to leave its lines as they are.",
+    "speechNone": "No lines such as “MAYA: Where were you?” were found in the prose. Dialogue already under a character name stays as it is.",
+    "proseTitle": "The rest of the prose",
+    "proseAction": "Keep it as Action, to edit into script pages",
+    "proseNote": "Turn it into notes that do not print, to write the scenes fresh beside it"
   }
 }
