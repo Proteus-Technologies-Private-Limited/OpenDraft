@@ -23,9 +23,13 @@ import { INDUSTRY_STANDARD_TEMPLATE } from '../stores/industryStandardTemplate';
 import type { FormattingTemplate } from '../stores/formattingTypes';
 import TemplateEditorDialog from './TemplateEditorDialog';
 import FormatChangeDialog from './FormatChangeDialog';
+import SampleTemplateDialog from './SampleTemplateDialog';
 import { detectTemplateConflicts } from '../utils/templateConflicts';
 import { setFormat } from '../utils/formatChange';
-import { adoptTemplatePageLayout } from '../utils/applyScriptFormat';
+import { adoptTemplatePageLayout, adoptTemplateSceneNumbers } from '../utils/applyScriptFormat';
+import { openTextOrBinaryFile } from '../utils/fileOps';
+import { binaryImportExtensions, importFilters } from '../utils/importScreenplay';
+import { readSample, type SampleLayout } from '../utils/sampleTemplate';
 import { offersActBreaks } from '../utils/actStructure';
 import { showToast } from './Toast';
 import { useSettingsStore } from '../stores/settingsStore';
@@ -34,6 +38,9 @@ import { parseTemplateSnapshot, sameTemplateDefinition } from '../utils/template
 import { confirmAction } from '../utils/confirmAction';
 
 const DOCUMENT_FORMAT = '__document_format_selection__';
+
+/** Brings a template just made from a sample into view: it is added at the end of the list. */
+const showCreated = (item: HTMLElement | null) => item?.scrollIntoView({ block: 'nearest' });
 
 interface TemplateSelectDialogProps {
   editor: Editor | null;
@@ -67,7 +74,33 @@ const TemplateSelectDialog: React.FC<TemplateSelectDialogProps> = ({ editor, onC
   const [editingTemplate, setEditingTemplate] = useState<FormattingTemplate | null>(null);
   const [pendingChange, setPendingChange] = useState<{ from: FormattingTemplate; template: FormattingTemplate; isDocument: boolean } | null>(null);
 
+  const [sample, setSample] = useState<{ fileName: string; layout: SampleLayout } | null>(null);
+  const [readingSample, setReadingSample] = useState(false);
+  const [createdId, setCreatedId] = useState<string | null>(null);
+
   useEffect(() => { loadTemplates(); }, [loadTemplates]);
+
+  /** Pick a script and show the layout read from it. */
+  const handleFromSample = async () => {
+    let fileName = '';
+    try {
+      const file = await openTextOrBinaryFile(importFilters(), binaryImportExtensions());
+      if (!file) return;
+      fileName = file.name;
+      setReadingSample(true);
+      const layout = await readSample(file.name, file.bytes ?? file.text ?? '');
+      if (!layout.scenes && !layout.acts.length) {
+        showToast(t('sample.nothing', { file: fileName }), 'error');
+        return;
+      }
+      setSample({ fileName, layout });
+    } catch (err) {
+      console.error('[TemplateSelectDialog] could not read the sample script', err);
+      showToast(t('sample.failed', { file: fileName, message: err instanceof Error ? err.message : String(err) }), 'error');
+    } finally {
+      setReadingSample(false);
+    }
+  };
 
   // Resolve which ID is currently the "active" one (null = Industry Standard)
   const resolvedActiveId = activeTemplateId || INDUSTRY_STANDARD_ID;
@@ -101,7 +134,10 @@ const TemplateSelectDialog: React.FC<TemplateSelectDialogProps> = ({ editor, onC
       showToast(t('select.invalidDocumentApplied'), 'error');
       return;
     }
-    if (isEmptyDoc()) adoptTemplatePageLayout(template, previous);
+    if (isEmptyDoc()) {
+      adoptTemplatePageLayout(template, previous);
+      adoptTemplateSceneNumbers(template);
+    }
     if (template.starterDocument && template.starterDocument.length > 0 && editor && !editor.isDestroyed && isEmptyDoc()) {
       try {
         editor.chain().focus().setContent({ type: 'doc', content: template.starterDocument as unknown as Record<string, unknown>[] }).run();
@@ -181,6 +217,7 @@ const TemplateSelectDialog: React.FC<TemplateSelectDialogProps> = ({ editor, onC
     return (
       <div
         key={tpl.id}
+        ref={tpl.id === createdId ? showCreated : undefined}
         className={`template-select-item${isSelected ? ' selected' : ''}`}
         onClick={() => setSelectedId(tpl.id)}
       >
@@ -326,6 +363,9 @@ const TemplateSelectDialog: React.FC<TemplateSelectDialogProps> = ({ editor, onC
           >
             {t('select.create')}
           </button>
+          <button className="dialog-btn" title={t('sample.buttonTip')} disabled={readingSample} onClick={() => { void handleFromSample(); }}>
+            {t('sample.title')}…
+          </button>
         </div>
 
         {/* Actions */}
@@ -362,6 +402,21 @@ const TemplateSelectDialog: React.FC<TemplateSelectDialogProps> = ({ editor, onC
               showToast(t('select.saved'), 'success');
             }}
             onCancel={() => { setEditingTemplate(null); setEditingDocument(false); }}
+          />
+        )}
+
+        {sample && (
+          <SampleTemplateDialog
+            fileName={sample.fileName}
+            sample={sample.layout}
+            onCancel={() => setSample(null)}
+            onCreate={async (template) => {
+              const created = await createTemplate(template);
+              setSample(null);
+              setSelectedId(created.id);
+              setCreatedId(created.id);
+              showToast(t('sample.created', { apply: t('common:apply'), makeDefault: t('format.makeDefault') }), 'success');
+            }}
           />
         )}
 

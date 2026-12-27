@@ -8,6 +8,7 @@ A complete list of features in OpenDraft.
 - **Portable custom formats** -- Native scripts and backups include the full custom template, including custom elements, numbering and flow rules. Devices without the template use the embedded definition; a matching library template remains authoritative. Edit a separate document format or save a reusable copy without overwriting the library.
 
 - **Industry-standard formatting** -- Scene headings, action, character, dialogue, parenthetical, transition, and shot elements with proper Courier Prime formatting
+- **Template from a sample script** -- Open a produced episode (PDF, Final Draft, Fountain and more) and get a template with its teaser, acts and tag, page breaks, scene numbering, header and footer
 - **Formatting review** -- Suggest bold, italic, underline, strikethrough, subscript and superscript; accept, reject or withdraw with the original styling retained for exports. Filter reviews by change type and author, step through changes and accept/reject-and-next
 - **Character Autocomplete** -- Smart suggestions as you type character names
 - **SmartType** -- Complete scene-heading prefixes, locations already used in the script, times of day, character extensions such as (V.O.) and (CONT'D), and transitions, from the script and editable lists saved on the device. Manage scene prefixes, times, character extensions and transitions in System Settings, with per-list defaults and empty lists supported. Tab or Enter accepts, arrows move, Escape dismisses

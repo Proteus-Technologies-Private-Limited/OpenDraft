@@ -275,6 +275,44 @@ export function lineSpacingFromElementSettings(settings: readonly FDXElementSpac
   return importedLineSpacing(spacings);
 }
 
+/** How an .fdx styles one of its elements, in a formatting template's terms. */
+export interface FDXElementStyle {
+  bold: boolean;
+  italic: boolean;
+  underline: boolean;
+  textTransform: 'uppercase' | 'none';
+  textAlign: 'left' | 'center' | 'right' | 'justify';
+  marginTop: number;
+  startsNewPage: boolean;
+}
+
+/**
+ * The style of each built-in element an .fdx defines, by element id. Its
+ * indents are left out: exports lay these elements on the standard columns.
+ */
+export function fdxElementStyles(xmlString: string): Record<string, FDXElementStyle> {
+  const xmlDoc = new DOMParser().parseFromString(xmlString, 'text/xml');
+  const out: Record<string, FDXElementStyle> = {};
+  for (const el of Array.from(xmlDoc.getElementsByTagName('ElementSettings'))) {
+    const resolved = resolveFdxType(el.getAttribute('Type') || '');
+    const font = el.getElementsByTagName('FontSpec')[0];
+    const spec = el.getElementsByTagName('ParagraphSpec')[0];
+    if (resolved?.kind !== 'builtin' || resolved.id in out || !font || !spec) continue;
+    const style = (font.getAttribute('Style') || '').split('+').map((s) => s.trim());
+    const space = Number.parseFloat(spec.getAttribute('SpaceBefore') || '0');
+    out[resolved.id] = {
+      bold: style.includes('Bold'),
+      italic: style.includes('Italic'),
+      underline: style.includes('Underline'),
+      textTransform: style.includes('AllCaps') ? 'uppercase' : 'none',
+      textAlign: (FDX_ALIGNMENT_MAP[spec.getAttribute('Alignment') || ''] ?? 'left') as FDXElementStyle['textAlign'],
+      marginTop: Number.isFinite(space) && space > 0 ? space : 0,
+      startsNewPage: spec.getAttribute('StartsNewPage') === 'Yes',
+    };
+  }
+  return out;
+}
+
 /**
  * The title-page fields read off an .fdx title page's lines, top to bottom.
  * Final Draft keeps no field names there, so this goes by what each line looks like.
