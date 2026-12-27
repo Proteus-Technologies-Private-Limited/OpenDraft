@@ -28,6 +28,8 @@
     </array>
     <key>NSMicrophoneUsageDescription</key>
     <string>Record your voice for dictation, voice notes and running lines.</string>
+    <key>NSLocalNetworkUsageDescription</key>
+    <string>Connect to a server on your own network when you set one up, such as an AI model for the AI Assistant.</string>
     <key>NSSpeechRecognitionUsageDescription</key>
     <string>Turn spoken words into screenplay text when you choose device dictation.</string>
 	<!--
