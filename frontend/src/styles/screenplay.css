@@ -1560,6 +1560,36 @@ body {
 .scene-fields-field { display: flex; flex-direction: column; gap: 4px; }
 .scene-fields-options { width: 100%; resize: vertical; font-family: inherit; }
 .scene-fields-dialog > .dialog-body > .sp-btn { align-self: flex-start; }
+
+/* Split Between Writers (WriterSplitDialog) */
+.dialog-box.writer-split-dialog { width: min(720px, 94vw); max-width: 94vw; }
+.writer-split-share { display: flex; align-items: center; gap: 8px; }
+.writer-split-share .writer-split-name { flex: 1 1 140px; min-width: 0; }
+.writer-split-share progress { flex: 0 1 120px; min-width: 40px; height: 8px; accent-color: var(--fd-accent); }
+.writer-split-progress { flex: 0 1 auto; font-size: 12px; color: var(--fd-text-muted); }
+.writer-split-from { flex-wrap: wrap; font-size: 12px; color: var(--fd-text); }
+.writer-split-from .sp-select { width: auto; }
+/* Stays in reach while a long scene list scrolls; -20px is the body's padding. */
+.writer-split-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; position: sticky; top: -20px; z-index: 1; padding: 8px 0; background: var(--fd-dropdown-bg); flex-shrink: 0; }
+.writer-split-bar .sp-select { width: auto; max-width: 180px; }
+.writer-split-all { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; margin-inline-end: auto; }
+.writer-split-count { font-size: 12px; color: var(--fd-text-muted); }
+.writer-split-list { border: 1px solid var(--fd-border); border-radius: 6px; overflow: hidden; flex-shrink: 0; }
+.writer-split-list ul { list-style: none; margin: 0; padding: 0; }
+.writer-split-act { padding: 6px 10px; background: var(--fd-menu-hover); }
+.writer-split-scene { display: flex; align-items: center; gap: 8px; padding: 5px 10px; font-size: 13px; cursor: pointer; border-top: 1px solid var(--fd-border); }
+.writer-split-number { min-width: 24px; color: var(--fd-text-muted); font-variant-numeric: tabular-nums; }
+.writer-split-heading { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.writer-split-length { color: var(--fd-text-muted); font-size: 12px; white-space: nowrap; }
+.writer-split-writer { width: 110px; flex-shrink: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.writer-split-writer.none { font-weight: 400; color: var(--fd-text-muted); }
+.reports-control { align-self: flex-start; margin-bottom: 8px; }
+@media (max-width: 600px) {
+  .writer-split-share { flex-wrap: wrap; }
+  .writer-split-scene { flex-wrap: wrap; min-height: 44px; }
+  .writer-split-heading { flex: 1 1 60%; white-space: normal; }
+  .writer-split-writer { width: auto; margin-inline-start: auto; }
+}
 .scene-number-badge {
   display: inline-flex; align-items: center; justify-content: center;
   width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;

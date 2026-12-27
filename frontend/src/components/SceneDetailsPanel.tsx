@@ -579,7 +579,7 @@ const SceneDetailsPanel: React.FC<Props> = ({ editor, projectId, isCollabGuest =
           canEdit={editable && !suggesting && !isCollabGuest} onChange={(change) => writeDetails(scene.pos, change)} />
       )}
 
-      <SceneStatusFields sceneKey={scene.index} details={details} onChange={(change) => writeDetails(scene.pos, change)}
+      <SceneStatusFields editor={editor} sceneKey={scene.index} details={details} onChange={(change) => writeDetails(scene.pos, change)}
         canEdit={editable && !suggesting} inUse={fieldsInUse} />
 
       <div className="sp-field">

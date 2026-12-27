@@ -21,6 +21,8 @@ import { STORY_BIBLE_KEY, readStoryBible } from '../utils/storyBible';
 import { activeTimingOptions } from '../utils/scriptTiming';
 import { readOtherEpisodes } from '../services/otherEpisodes';
 import ReportBrowser, { type ReportChoice } from './ReportBrowser';
+import WriterSplitDialog from './WriterSplitDialog';
+import { canEditScript } from '../utils/storyboardUpload';
 import { useWriterContributions } from '../hooks/useWriterContributions';
 
 interface Props {
@@ -30,12 +32,14 @@ interface Props {
 }
 
 const ReportsDialog: React.FC<Props> = ({ editor, isCollabGuest = false, onClose }) => {
-  const { t } = useTranslation(['tools', 'common', 'projects']);
+  const { t } = useTranslation(['tools', 'common', 'projects', 'story']);
   const documentTitle = useEditorStore((s) => s.documentTitle);
 
   // The script as it was when the dialog opened, so every report reads the same text.
-  const [editorDoc] = useState(() => editor?.state.doc);
-  const [doc] = useState<JSONContent>(() => (editorDoc ? docJSON(editorDoc) : { type: 'doc', content: [] }));
+  // Read again after scenes are given to writers from here (WriterSplitDialog).
+  const [editorDoc, setEditorDoc] = useState(() => editor?.state.doc);
+  const doc = useMemo<JSONContent>(() => (editorDoc ? docJSON(editorDoc) : { type: 'doc', content: [] }), [editorDoc]);
+  const [splitting, setSplitting] = useState(false);
   const contributions = useWriterContributions(doc);
   const bible = useSeriesBible(useOwnProject(isCollabGuest));
   const scripts = useOpenScripts(editorDoc ? doc : null, bible?.projectId ?? null);
@@ -84,6 +88,9 @@ const ReportsDialog: React.FC<Props> = ({ editor, isCollabGuest = false, onClose
             ? { ...table, summary: [table.summary, t('projects:seriesReports.leftOut', { titles: unread.join(', ') })].filter(Boolean).join(' · ') } : table;
         },
         parts: r.parts ? () => r.parts!(input()) : undefined,
+        controls: r.id === 'writer-split' && canEditScript(editor) ? (
+          <button type="button" className="sp-btn reports-control" onClick={() => setSplitting(true)}>{t('story:writerSplit.open')}</button>
+        ) : undefined,
       };
     });
     const fromPlugins = pluginRegistry.getReports().map((r): ReportChoice => ({
@@ -99,13 +106,18 @@ const ReportsDialog: React.FC<Props> = ({ editor, isCollabGuest = false, onClose
     () => [...listed.builtIn, contributions, ...listed.fromPlugins], [listed, contributions]);
 
   return (
-    <ReportBrowser
-      title={t('reports.title')}
-      choices={choices}
-      initial="builtin:scenes"
-      sourceTitle={documentTitle}
-      onClose={onClose}
-    />
+    <>
+      <ReportBrowser
+        title={t('reports.title')}
+        choices={choices}
+        initial="builtin:scenes"
+        sourceTitle={documentTitle}
+        onClose={onClose}
+      />
+      {splitting && editor && (
+        <WriterSplitDialog editor={editor} onClose={() => { setSplitting(false); setEditorDoc(editor.state.doc); }} />
+      )}
+    </>
   );
 };
 

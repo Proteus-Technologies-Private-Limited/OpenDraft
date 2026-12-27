@@ -1388,10 +1388,29 @@
       "firstDraft": "Premier jet",
       "revised": "Révisée",
       "locked": "Verrouillée",
-      "pov": "Point de vue"
+      "pov": "Point de vue",
+      "writer": "Scénariste"
     },
     "restored": "Les statuts et les champs sont revenus aux valeurs par défaut.",
     "undo": "Annuler"
+  },
+  "writerSplit": {
+    "title": "Répartir entre auteurs",
+    "open": "Répartir entre auteurs",
+    "intro": "Confiez chaque scène à l’auteur qui l’écrira, une par une ou un acte entier à la fois.",
+    "writers": "Auteurs",
+    "newWriter": "Nom d’un auteur",
+    "addWriter": "Ajouter un auteur",
+    "nameOf": "Renommer {{name}}",
+    "progress": "Terminées : {{finished}} sur {{total}} · Pages : {{pages}}",
+    "finishedFrom": "Une scène est considérée comme terminée à partir de ce statut",
+    "scenes": "Scènes",
+    "selectAll": "Sélectionner toutes les scènes",
+    "selected": "Sélectionnées : {{number}}",
+    "giveTo": "Confier les scènes sélectionnées à",
+    "assign": "Attribuer",
+    "noOne": "Non attribuée",
+    "failed": "Impossible d’enregistrer les auteurs."
   },
   "characterArcs": {
     "title": "Arcs des personnages",

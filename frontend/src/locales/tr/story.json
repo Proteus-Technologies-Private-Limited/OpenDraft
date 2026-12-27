@@ -1370,10 +1370,29 @@
       "firstDraft": "İlk taslak",
       "revised": "Gözden geçirildi",
       "locked": "Kilitli",
-      "pov": "Bakış açısı"
+      "pov": "Bakış açısı",
+      "writer": "Yazar"
     },
     "restored": "Durumlar ve alanlar varsayılana döndü.",
     "undo": "Geri al"
+  },
+  "writerSplit": {
+    "title": "Yazarlar Arasında Paylaştır",
+    "open": "Yazarlar arasında paylaştır",
+    "intro": "Her sahneyi onu yazacak yazara verin; tek tek ya da bütün bir perdeyi bir kerede.",
+    "writers": "Yazarlar",
+    "newWriter": "Bir yazarın adı",
+    "addWriter": "Yazar ekle",
+    "nameOf": "{{name}} adını değiştir",
+    "progress": "Biten: {{finished}} / {{total}} · Sayfa: {{pages}}",
+    "finishedFrom": "Bir sahne bu durumdan itibaren bitmiş sayılır",
+    "scenes": "Sahne",
+    "selectAll": "Tüm sahneleri seç",
+    "selected": "Seçilen: {{number}}",
+    "giveTo": "Seçili sahneleri şu yazara ver",
+    "assign": "Ata",
+    "noOne": "Atanmadı",
+    "failed": "Yazarlar kaydedilemedi."
   },
   "characterArcs": {
     "title": "Karakter yayları",

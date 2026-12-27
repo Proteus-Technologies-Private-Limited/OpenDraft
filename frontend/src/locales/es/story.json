@@ -1388,10 +1388,29 @@
       "firstDraft": "Primer borrador",
       "revised": "Revisada",
       "locked": "Cerrada",
-      "pov": "Punto de vista"
+      "pov": "Punto de vista",
+      "writer": "Guionista"
     },
     "restored": "Los estados y campos han vuelto a los valores predeterminados.",
     "undo": "Deshacer"
+  },
+  "writerSplit": {
+    "title": "Repartir entre guionistas",
+    "open": "Repartir entre guionistas",
+    "intro": "Asigna cada escena a quien la va a escribir, de una en una o un acto entero a la vez.",
+    "writers": "Guionistas",
+    "newWriter": "Nombre de un guionista",
+    "addWriter": "Añadir guionista",
+    "nameOf": "Cambiar el nombre de {{name}}",
+    "progress": "Terminadas: {{finished}} de {{total}} · Páginas: {{pages}}",
+    "finishedFrom": "Una escena cuenta como terminada a partir de este estado",
+    "scenes": "Escenas",
+    "selectAll": "Seleccionar todas las escenas",
+    "selected": "Seleccionadas: {{number}}",
+    "giveTo": "Dar las escenas seleccionadas a",
+    "assign": "Asignar",
+    "noOne": "Sin asignar",
+    "failed": "No se pudieron guardar los guionistas."
   },
   "characterArcs": {
     "title": "Arcos de personajes",
