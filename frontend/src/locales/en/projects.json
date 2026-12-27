@@ -716,6 +716,16 @@
       "contingency": "Contingency",
       "counted": "Episodes with a budget: {{budgets}} of {{total}}",
       "mixed": "These episodes are budgeted in different currencies, so they are not added together"
+    },
+    "setups": {
+      "label": "Setups and Payoffs",
+      "description": "Every setup in the series, where it pays off, and which ones never do.",
+      "summary": "Setups: {{setups}} · No payoff: {{unpaid}} · Paid off in another episode: {{across}}",
+      "setup": "Setup",
+      "payoff": "Payoff",
+      "unpaid": "No payoff",
+      "early": "Payoff comes before the setup",
+      "noSetup": "No setup"
     }
   },
   "projectRename": {

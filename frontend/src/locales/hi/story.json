@@ -170,6 +170,8 @@
     "unpaidSetupLine": "बिना पेऑफ़ का सेटअप: {{label}}",
     "payoffLine": "पेऑफ़: {{label}}",
     "orphanPayoffLine": "बिना सेटअप का पेऑफ़: {{label}}",
+    "setupElsewhereLine": "सेटअप, जिसका पेऑफ़ {{scripts}} में है: {{label}}",
+    "payoffElsewhereLine": "पेऑफ़, जिसका सेटअप {{scripts}} में है: {{label}}",
     "untitledNote": "बिना शीर्षक का नोट",
     "order": "क्रम",
     "scriptOrder": "स्क्रिप्ट का क्रम",

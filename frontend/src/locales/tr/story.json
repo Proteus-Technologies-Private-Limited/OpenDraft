@@ -170,6 +170,8 @@
     "unpaidSetupLine": "Karşılıksız hazırlık: {{label}}",
     "payoffLine": "Karşılık: {{label}}",
     "orphanPayoffLine": "Hazırlıksız karşılık: {{label}}",
+    "setupElsewhereLine": "Karşılığı başka senaryoda olan hazırlık ({{scripts}}): {{label}}",
+    "payoffElsewhereLine": "Hazırlığı başka senaryoda olan karşılık ({{scripts}}): {{label}}",
     "untitledNote": "Adsız not",
     "order": "Sıra",
     "scriptOrder": "Senaryo sırası",

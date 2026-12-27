@@ -170,6 +170,8 @@
     "unpaidSetupLine": "بغیر پے آف کا سیٹ اپ: {{label}}",
     "payoffLine": "پے آف: {{label}}",
     "orphanPayoffLine": "بغیر سیٹ اپ کا پے آف: {{label}}",
+    "setupElsewhereLine": "سیٹ اپ جس کا پے آف {{scripts}} میں ہے: {{label}}",
+    "payoffElsewhereLine": "پے آف جس کا سیٹ اپ {{scripts}} میں ہے: {{label}}",
     "untitledNote": "بے عنوان نوٹ",
     "order": "ترتیب",
     "scriptOrder": "اسکرپٹ کی ترتیب",

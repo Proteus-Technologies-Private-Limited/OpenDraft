@@ -65,4 +65,22 @@ describe('timelineStoryLinks', () => {
     expect(links.setups.map(s => [s.note.id, s.scene, s.payoffs.map(p => [p.note.id, p.scene])])).toEqual([['gun', 0, [['shot', 1]]]]);
     expect(links.orphanPayoffs.map(p => [p.note.id, p.scene])).toEqual([['stray', 1]]);
   });
+
+  it('places links to other scripts and names them', () => {
+    const schema = getSchema(testExtensions);
+    const doc = schema.nodeFromJSON(jsonDoc(block('sceneHeading', 'INT. A - DAY'),
+      { type: 'action', content: ['gun', 'shot'].map((id) => ({ type: 'text', text: id, marks: [{ type: 'scriptNote', attrs: { noteId: id } }] })) }));
+    const notes: StoryLinkNote[] = [
+      { id: 'gun', content: '', storyRole: 'setup' },
+      { id: 'shot', content: '', storyRole: 'payoff', setupId: 'key', setupScriptId: '1' },
+    ];
+    const links = timelineStoryLinks(doc, timelineScenes(doc, DEFAULT_TIMING_OPTIONS), notes, { openId: '2', incomplete: false, scripts: [
+      { id: '1', title: 'Pilot', notes: [{ id: 'key', content: '', storyRole: 'setup' }] },
+      { id: '2', title: 'Two', notes: [] },
+      { id: '3', title: 'Three', notes: [{ id: 'bang', content: '', storyRole: 'payoff', setupId: 'gun', setupScriptId: '2' }] },
+    ] });
+    expect(links.setups.map(s => s.elsewhere.map(e => e.title))).toEqual([['Three']]);
+    expect(links.outsidePayoffs.map(p => [p.note.id, p.scene, p.setup?.title])).toEqual([['shot', 0, 'Pilot']]);
+    expect(links.orphanPayoffs).toEqual([]);
+  });
 });

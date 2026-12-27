@@ -261,5 +261,27 @@ describe('local script health', () => {
       ] });
       expect(findings).toMatchObject([{ check: 'payoffBeforeSetup', noteId: 'gun', reference: 'She fires the gun.' }]);
     });
+    describe('across a project’s scripts', () => {
+      const gun = { id: 'gun', content: '', anchorText: 'A gun in the drawer.', storyRole: 'setup' as const };
+      const shot = { id: 'shot', content: '', storyRole: 'payoff' as const, setupId: 'gun', setupScriptId: 'pilot' };
+      const pilot = { id: 'pilot', title: 'Pilot', notes: [gun] };
+      const finale = { id: 'finale', title: 'Finale', notes: [shot] };
+
+      it('accepts a setup paid off in another script, and that payoff', () => {
+        expect(analyzeScriptHealth(doc, { ...defaults, notes: [gun],
+          series: { scripts: [pilot, finale], openId: 'pilot', incomplete: false } })).toEqual([]);
+        expect(analyzeScriptHealth(doc, { ...defaults, notes: [shot],
+          series: { scripts: [pilot, finale], openId: 'finale', incomplete: false } })).toEqual([]);
+      });
+      it('calls no setup unpaid while the other scripts are being read', () => {
+        expect(analyzeScriptHealth(doc, { ...defaults, notes: [gun], series: null })).toEqual([]);
+        expect(analyzeScriptHealth(doc, { ...defaults, notes: [gun] })).toMatchObject([{ check: 'unpaidSetup' }]);
+      });
+      it('flags a payoff in a script before the one with its setup', () => {
+        expect(analyzeScriptHealth(doc, { ...defaults, notes: [shot],
+          series: { scripts: [finale, pilot], openId: 'finale', incomplete: false } }))
+          .toMatchObject([{ check: 'payoffBeforeSetup', noteId: 'shot', reference: 'A gun in the drawer. (Pilot)' }]);
+      });
+    });
   });
 });

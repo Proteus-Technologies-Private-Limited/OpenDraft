@@ -1,11 +1,11 @@
 {
-  "version": "e825ab0d6cd7e36a",
+  "version": "9afdd3aa99563c21",
   "pages": [
     {
       "slug": "index.html",
       "title": "Home",
       "section": "Getting Started",
-      "hash": "c192ac56cb229363"
+      "hash": "dfdd1f31e0386f25"
     },
     {
       "slug": "getting-started.html",
@@ -71,7 +71,7 @@
       "slug": "beat-board.html",
       "title": "Beat Board",
       "section": "Story Planning",
-      "hash": "164b1cd117a6443c"
+      "hash": "e428ba6fd996ba1b"
     },
     {
       "slug": "outline.html",
@@ -89,7 +89,7 @@
       "slug": "script-notes.html",
       "title": "Script Notes",
       "section": "Characters & Notes",
-      "hash": "f8ad48e301b7a96d"
+      "hash": "44c5a631c659c13f"
     },
     {
       "slug": "sidekick.html",
@@ -137,7 +137,7 @@
       "slug": "projects.html",
       "title": "Managing Projects",
       "section": "Projects & Files",
-      "hash": "cd0279468e24e6a0"
+      "hash": "c7024cbbf478b3ff"
     },
     {
       "slug": "version-history.html",

@@ -6396,7 +6396,7 @@ const ScreenplayEditor: React.FC = () => {
   const dockPanels: Record<string, DockPanelDef> = {};
   if (dockLayout) {
     for (const panel of BUILT_IN_PANELS) dockPanels[panel] = { open: panelOpenIn(panel, openFlags), render: () => null };
-    dockPanels.notes.render = (w) => <ScriptNotes editor={editor} style={panelWidthStyle(w)} />;
+    dockPanels.notes.render = (w) => <ScriptNotes editor={editor} isCollabGuest={isCollabGuest} style={panelWidthStyle(w)} />;
     dockPanels.characters.render = (w) => <CharacterProfiles editor={editor} projectId={currentProject?.id || ''} style={panelWidthStyle(w)} />;
     dockPanels.tags.render = (w) => <TagsPanel editor={editor} style={panelWidthStyle(w)} />;
     dockPanels['location-db'].render = (w) => <LocationDatabase editor={editor} style={panelWidthStyle(w)} />;
@@ -6414,7 +6414,7 @@ const ScreenplayEditor: React.FC = () => {
     // It is in no layout, so it is only ever drawn in a dock as nothing.
     dockPanels[STORY_TIMELINE_PANEL] = {
       open: storyTimelineOpen && !!editor,
-      render: () => (editor ? <StoryTimeline editor={editor} windowed onClose={closeStoryTimeline} /> : null),
+      render: () => (editor ? <StoryTimeline editor={editor} isCollabGuest={isCollabGuest} windowed onClose={closeStoryTimeline} /> : null),
     };
   }
   const renderDockNavigator = ({ tabs, activeTab, onTabChange, bare, width }: NavigatorRender) => (
@@ -6955,7 +6955,7 @@ const ScreenplayEditor: React.FC = () => {
           )}
           {/* Table Read docks over the bottom of the script it is reading. */}
           {storyTimelineOpen && editor && !(dockLayout && poppedOut[STORY_TIMELINE_PANEL]) && (
-            <StoryTimeline editor={editor} docked={foldDock} canPopOut={dockLayout} onClose={closeStoryTimeline} />
+            <StoryTimeline editor={editor} isCollabGuest={isCollabGuest} docked={foldDock} canPopOut={dockLayout} onClose={closeStoryTimeline} />
           )}
           <div className="fold-panel-home" ref={tableReadHome} />
           {dockLayout && bottomDockVisible && (
@@ -7006,7 +7006,7 @@ const ScreenplayEditor: React.FC = () => {
           <FoldablePanelDock key="fold-panels" active={!isHistoryMode && foldDock} panels={[
             companionPanel,
             ...(!isHistoryMode ? [
-              { id: 'notes', label: tg('menu:view.notesPanel'), open: scriptNotesOpen, content: <ScriptNotes editor={editor} style={{ width: rightPanelWidth, minWidth: rightPanelWidth }} /> },
+              { id: 'notes', label: tg('menu:view.notesPanel'), open: scriptNotesOpen, content: <ScriptNotes editor={editor} isCollabGuest={isCollabGuest} style={{ width: rightPanelWidth, minWidth: rightPanelWidth }} /> },
               { id: 'characters', label: tg('menu:view.characters'), open: characterProfilesOpen, content: <CharacterProfiles editor={editor} projectId={currentProject?.id || ''} style={{ width: rightPanelWidth, minWidth: rightPanelWidth }} /> },
               { id: 'tags', label: tg('menu:view.tags'), open: tagsPanelOpen, content: <TagsPanel editor={editor} style={{ width: rightPanelWidth, minWidth: rightPanelWidth }} /> },
               { id: 'locations', label: tg('menu:view.locations'), open: locationDatabaseOpen, content: <LocationDatabase editor={editor} style={{ width: rightPanelWidth, minWidth: rightPanelWidth }} /> },

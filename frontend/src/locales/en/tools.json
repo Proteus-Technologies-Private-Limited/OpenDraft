@@ -34,6 +34,8 @@
     "unpaidSetup": "This setup never pays off.",
     "payoffWithoutSetup": "This payoff has no setup.",
     "payoffBeforeSetup": "This payoff comes before its setup, “{{reference}}”.",
+    "readingScripts": "Reading the setups and payoffs in the project’s other scripts…",
+    "scriptsUnread": "Some of the project’s other scripts could not be read, so a setup listed here may pay off in one of them.",
     "pictureNoAlt": "This picture has no alt text. Open the picture's menu and choose Alt Text.",
     "storyboardNoAlt": "Storyboard frame {{reference}} of this scene has no alt text.",
     "beatPictureNoAlt": "The picture on the beat “{{reference}}” has no alt text.",

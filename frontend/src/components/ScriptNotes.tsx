@@ -38,7 +38,9 @@ import {
 } from '../utils/noteThreads';
 import { useSettingsStore } from '../stores/settingsStore';
 import { CONTENT_MARKS, contentMarkLabel, readContentMarks, type ContentMark } from '../utils/contentNotes';
-import { storyLinkLabel, storyLinks, storyLinkUpdate, storyLinkValue } from '../utils/setupPayoff';
+import { isPaidOff, outsideSetupValue, storyLinkLabel, storyLinks, storyLinkUpdate, storyLinkValue } from '../utils/setupPayoff';
+import { useStorySeries } from '../hooks/useStorySeries';
+import { formatList } from '../i18n/format';
 import { takeCharacters } from '../utils/textSegmentation';
 import Select from './Select';
 import NoteThread, { MentionDropdown, ReaderBadge } from './NoteThread';
@@ -77,6 +79,7 @@ const colorLabel = (name: NoteColor, t: TFunction<'collab'>): string => {
 
 interface ScriptNotesProps {
   editor: Editor | null;
+  isCollabGuest?: boolean;
   style?: React.CSSProperties;
 }
 
@@ -269,7 +272,7 @@ export const NoteContentDisplay: React.FC<{
   return <div className="note-content-rendered">{elements}</div>;
 };
 
-const ScriptNotes: React.FC<ScriptNotesProps> = ({ editor, style }) => {
+const ScriptNotes: React.FC<ScriptNotesProps> = ({ editor, isCollabGuest = false, style }) => {
   const { t } = useTranslation(['collab', 'common', 'editor', 'menu', 'dialogs']);
   const {
     notes,
@@ -408,10 +411,39 @@ const ScriptNotes: React.FC<ScriptNotesProps> = ({ editor, style }) => {
     nudgePagination();
   }, [updateGeneralNote, ensureEnabled, nudgePagination]);
 
-  const links = useMemo(() => storyLinks(notes), [notes]);
+  // The other scripts are read once a note here is a setup or payoff, or its menu is reached for.
+  const [seriesWanted, setSeriesWanted] = useState(false);
+  const series = useStorySeries(isCollabGuest, seriesWanted || notes.some((n) => n.storyRole));
+  const links = useMemo(() => storyLinks(notes, series), [notes, series]);
+  const setupsElsewhere = useMemo(() => (series?.scripts ?? []).filter((s) => s.id !== series?.openId).flatMap((s) => {
+    const setups = (s.notes ?? []).filter((n) => n.storyRole === 'setup');
+    return setups.length ? [{ id: s.id, title: s.title, setups }] : [];
+  }), [series]);
+  const setupOption = (setup: Parameters<typeof storyLinkLabel>[0]) =>
+    t('notes.storyLinkPaysOff', { setup: takeCharacters(storyLinkLabel(setup), 60) || t('notes.storyLinkUntitled') });
+  const storyLinkChoice = (note: Parameters<typeof storyLinkValue>[0]) => {
+    if (links.orphanPayoffs.some((n) => n.id === note.id)) return 'payoff';
+    const setup = links.setupElsewhere.get(note.id);
+    return setup ? outsideSetupValue(setup.scriptId, setup.note.id) : storyLinkValue(note);
+  };
+  const storyLinkBadge = (note: Parameters<typeof storyLinkValue>[0]) => {
+    if (note.storyRole === 'setup') {
+      const scripts = links.payoffsElsewhere.get(note.id)?.map((p) => p.title);
+      if (scripts) return t('notes.setupElsewhereBadge', { scripts: formatList([...new Set(scripts)]) });
+      return t(isPaidOff(links, note.id) || series === null ? 'notes.setupBadge' : 'notes.unpaidSetupBadge');
+    }
+    const setup = links.setupElsewhere.get(note.id);
+    if (setup !== undefined) {
+      const script = setup?.title ?? note.setupScript;
+      return script ? t('notes.payoffElsewhereBadge', { script }) : t('notes.payoffBadge');
+    }
+    return t(links.orphanPayoffs.some((n) => n.id === note.id) ? 'notes.payoffNoSetupBadge' : 'notes.payoffBadge');
+  };
+  const storyLinkOpen = (note: Parameters<typeof storyLinkValue>[0]) =>
+    (note.storyRole === 'setup' ? series !== null && !isPaidOff(links, note.id) : links.orphanPayoffs.some((n) => n.id === note.id));
   const handleStoryLinkChange = useCallback((id: string, value: string) => {
-    updateNote(id, storyLinkUpdate(value));
-  }, [updateNote]);
+    updateNote(id, storyLinkUpdate(value, series?.scripts));
+  }, [updateNote, series]);
 
   const setContentMark = useCallback((id: string, mark: ContentMark, on: boolean) => {
     const current = useEditorStore.getState().notes.find((n) => n.id === id);
@@ -979,15 +1011,8 @@ const ScriptNotes: React.FC<ScriptNotesProps> = ({ editor, style }) => {
                     {!marker && note.printInScript && (
                       <span className="note-item-fn-badge muted">{t('notes.notPrinted')}</span>
                     )}
-                    {note.storyRole === 'setup' && (
-                      <span className={`note-item-fn-badge${links.payoffsOf.get(note.id)?.length ? '' : ' muted'}`}>
-                        {t(links.payoffsOf.get(note.id)?.length ? 'notes.setupBadge' : 'notes.unpaidSetupBadge')}
-                      </span>
-                    )}
-                    {note.storyRole === 'payoff' && (
-                      <span className={`note-item-fn-badge${links.orphanPayoffs.includes(note) ? ' muted' : ''}`}>
-                        {t(links.orphanPayoffs.includes(note) ? 'notes.payoffNoSetupBadge' : 'notes.payoffBadge')}
-                      </span>
+                    {note.storyRole && (
+                      <span className={`note-item-fn-badge${storyLinkOpen(note) ? ' muted' : ''}`}>{storyLinkBadge(note)}</span>
                     )}
                     {contentMarks.map((mark) => {
                       const remove = t('notes.contentRemove', { warning: contentMarkLabel(mark) });
@@ -1132,8 +1157,10 @@ const ScriptNotes: React.FC<ScriptNotesProps> = ({ editor, style }) => {
                   <div className="note-item-controls">
                     <Select
                       className={`note-print-select${note.storyRole ? ' active' : ''}`}
-                      value={links.orphanPayoffs.includes(note) ? 'payoff' : storyLinkValue(note)}
-                      onChange={(e) => handleStoryLinkChange(note.id, e.target.value)}
+                      value={storyLinkChoice(note)}
+                      onFocus={() => setSeriesWanted(true)}
+                      onPointerDown={() => setSeriesWanted(true)}
+                      onChange={(e) => { if (e.target.value !== storyLinkChoice(note)) handleStoryLinkChange(note.id, e.target.value); }}
                       title={t('notes.storyLinkTitle')}
                       aria-label={t('notes.storyLinkTitle')}
                     >
@@ -1142,8 +1169,20 @@ const ScriptNotes: React.FC<ScriptNotesProps> = ({ editor, style }) => {
                       <option value="payoff">{t('notes.storyLinkPayoff')}</option>
                       {links.setups.filter((setup) => setup.id !== note.id).map((setup) => (
                         <option key={setup.id} value={`payoff:${setup.id}`}>
-                          {t('notes.storyLinkPaysOff', { setup: takeCharacters(storyLinkLabel(setup), 60) || t('notes.storyLinkUntitled') })}
+                          {setupOption(setup)}
                         </option>
+                      ))}
+                      {links.setupElsewhere.get(note.id) === null && (
+                        <option value={storyLinkValue(note)}>
+                          {t('notes.storyLinkElsewhere', { script: note.setupScript || t('notes.storyLinkUntitled') })}
+                        </option>
+                      )}
+                      {setupsElsewhere.map((script) => (
+                        <optgroup key={script.id} label={script.title}>
+                          {script.setups.map((setup) => (
+                            <option key={setup.id} value={outsideSetupValue(script.id, setup.id)}>{setupOption(setup)}</option>
+                          ))}
+                        </optgroup>
                       ))}
                     </Select>
                   </div>

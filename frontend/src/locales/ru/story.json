@@ -176,6 +176,8 @@
     "unpaidSetupLine": "Подготовка без отыгрыша: {{label}}",
     "payoffLine": "Отыгрыш: {{label}}",
     "orphanPayoffLine": "Отыгрыш без подготовки: {{label}}",
+    "setupElsewhereLine": "Подготовка с отыгрышем в другом сценарии ({{scripts}}): {{label}}",
+    "payoffElsewhereLine": "Отыгрыш подготовки из другого сценария ({{scripts}}): {{label}}",
     "untitledNote": "Заметка без названия",
     "order": "Порядок",
     "scriptOrder": "Порядок сценария",

@@ -20,6 +20,8 @@ import { usePluginDataStore } from '../stores/pluginDataStore';
 import { STORY_BIBLE_KEY, readStoryBible } from '../utils/storyBible';
 import { activeTimingOptions } from '../utils/scriptTiming';
 import { readOtherEpisodes } from '../services/otherEpisodes';
+import { readStorySeries } from '../stores/storySeriesStore';
+import type { StorySeries } from '../utils/setupPayoff';
 import ReportBrowser, { type ReportChoice } from './ReportBrowser';
 import { useWriterContributions } from '../hooks/useWriterContributions';
 
@@ -37,12 +39,13 @@ const ReportsDialog: React.FC<Props> = ({ editor, isCollabGuest = false, onClose
   const [editorDoc] = useState(() => editor?.state.doc);
   const [doc] = useState<JSONContent>(() => (editorDoc ? docJSON(editorDoc) : { type: 'doc', content: [] }));
   const contributions = useWriterContributions(doc);
-  const bible = useSeriesBible(useOwnProject(isCollabGuest));
+  const ownProject = useOwnProject(isCollabGuest);
+  const bible = useSeriesBible(ownProject);
   const scripts = useOpenScripts(editorDoc ? doc : null, bible?.projectId ?? null);
 
   const listed = useMemo(() => {
     const builtIn = reportsFor(doc, useFormattingTemplateStore.getState().getActiveTemplate()).map((r): ReportChoice => {
-      const input = (part?: string): ReportInput => {
+      const input = (part?: string, series?: StorySeries): ReportInput => {
         const s = useEditorStore.getState();
         const template = useFormattingTemplateStore.getState().getActiveTemplate();
         const healthOptions = r.id === 'script-health'
@@ -56,7 +59,7 @@ const ReportsDialog: React.FC<Props> = ({ editor, isCollabGuest = false, onClose
           notes: s.notes,
           generalNotes: s.generalNotes,
           healthFindings: healthOptions && editorDoc
-            ? analyzeScriptHealth(editorDoc, { ...healthOptions, ...accessibilityHealthOptions(editorDoc), ...similarNamesHealthOptions() }) : undefined,
+            ? analyzeScriptHealth(editorDoc, { ...healthOptions, series, ...accessibilityHealthOptions(editorDoc), ...similarNamesHealthOptions() }) : undefined,
           healthDialogueChecks: healthOptions?.dialogueChecks,
           shootingSchedule: s.shootingSchedule,
           productionContacts: s.productionContacts,
@@ -75,6 +78,11 @@ const ReportsDialog: React.FC<Props> = ({ editor, isCollabGuest = false, onClose
         label: r.label,
         description: r.description,
         build: async (part) => {
+          if (r.id === 'script-health' && useEditorStore.getState().notes.some((n) => n.storyRole)) {
+            const { series, unread } = await readStorySeries(ownProject);
+            const table = r.build(input(part, series));
+            return unread ? { ...table, summary: [table.summary, t('scriptHealth.scriptsUnread')].filter(Boolean).join(' ') } : table;
+          }
           const asked = input(part);
           if (!asked.budget || !r.id.startsWith('budget')) return r.build(asked);
           // Another episode's schedule can have this script's scenes on it.
@@ -94,7 +102,7 @@ const ReportsDialog: React.FC<Props> = ({ editor, isCollabGuest = false, onClose
       build: () => r.build({ editor, doc: editorDoc?.toJSON() ?? { type: 'doc', content: [] }, title: useEditorStore.getState().documentTitle }),
     }));
     return { builtIn, fromPlugins };
-  }, [editor, editorDoc, doc, bible, scripts, t]);
+  }, [editor, editorDoc, doc, bible, scripts, ownProject, t]);
   const choices = useMemo<ReportChoice[]>(
     () => [...listed.builtIn, contributions, ...listed.fromPlugins], [listed, contributions]);
 

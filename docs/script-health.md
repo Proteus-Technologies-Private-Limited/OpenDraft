@@ -48,7 +48,11 @@ The first version covers:
   Sections, Fountain notes, title-page content and nested blocks.
 - Setups and payoffs (`utils/setupPayoff.ts`): a script note marked as a setup
   with no payoff, a payoff whose setup is missing or no longer a setup, and a
-  payoff anchored before its setup. These notes are story structure rather than
+  payoff anchored before its setup. A payoff can name a setup in another script
+  of the project (`stores/storySeriesStore.ts` reads them, once per save): it is
+  flagged only when that setup is known to be gone, or its script comes later in
+  the project's order. While those scripts are being read no setup is called
+  unpaid, and the dialog says when one could not be read. These notes are story structure rather than
   review tasks, so they are never reported as open notes and resolving one does
   not hide it from these checks.
 - Similar character names (`utils/similarNames.ts`), among characters with a cue:

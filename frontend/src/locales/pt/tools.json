@@ -34,6 +34,8 @@
     "unpaidSetup": "Esta preparação nunca é paga.",
     "payoffWithoutSetup": "Este pagamento não tem preparação.",
     "payoffBeforeSetup": "Este pagamento vem antes da sua preparação, “{{reference}}”.",
+    "readingScripts": "Lendo as preparações e os pagamentos dos outros roteiros do projeto…",
+    "scriptsUnread": "Alguns dos outros roteiros do projeto não puderam ser lidos, então uma preparação desta lista pode ser paga em um deles.",
     "pictureNoAlt": "Esta imagem não tem texto alternativo. Abra o menu da imagem e escolha Texto alternativo.",
     "storyboardNoAlt": "O quadro {{reference}} do storyboard desta cena não tem texto alternativo.",
     "beatPictureNoAlt": "A imagem do beat “{{reference}}” não tem texto alternativo.",

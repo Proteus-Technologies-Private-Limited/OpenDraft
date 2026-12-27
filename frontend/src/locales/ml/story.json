@@ -170,6 +170,8 @@
     "unpaidSetupLine": "പേഓഫ് ഇല്ലാത്ത സെറ്റപ്പ്: {{label}}",
     "payoffLine": "പേഓഫ്: {{label}}",
     "orphanPayoffLine": "സെറ്റപ്പ് ഇല്ലാത്ത പേഓഫ്: {{label}}",
+    "setupElsewhereLine": "സെറ്റപ്പ്, പേഓഫ് മറ്റൊരു സ്ക്രിപ്റ്റിൽ ({{scripts}}): {{label}}",
+    "payoffElsewhereLine": "പേഓഫ്, സെറ്റപ്പ് മറ്റൊരു സ്ക്രിപ്റ്റിൽ ({{scripts}}): {{label}}",
     "untitledNote": "പേരില്ലാത്ത കുറിപ്പ്",
     "order": "ക്രമം",
     "scriptOrder": "സ്ക്രിപ്റ്റിലെ ക്രമം",

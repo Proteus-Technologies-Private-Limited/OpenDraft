@@ -649,6 +649,9 @@ export interface NoteInfo extends NoteThread {
    *  (utils/setupPayoff). Optional, so older documents read back as neither. */
   storyRole?: StoryRole;
   setupId?: string;
+  /** Set when that setup is in another script of the project. */
+  setupScriptId?: string;
+  setupScript?: string;
   /** What readers may want to be warned about in the text, or a portrayal to
    *  check (utils/contentNotes). Read through `readContentMarks`. */
   contentMarks?: ContentMark[];

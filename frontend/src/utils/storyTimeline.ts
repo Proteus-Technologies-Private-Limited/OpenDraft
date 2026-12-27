@@ -11,7 +11,7 @@ import type { Node as PmNode } from '@tiptap/pm/model';
 import { computeSceneTiming, type TimingOptions } from './scriptTiming';
 import { plotlineIdsOf } from './plotlines';
 import { noteAnchors } from './noteAnchors';
-import { storyLinks, type StoryLinkNote } from './setupPayoff';
+import { storyLinks, type OutsideLink, type StoryLinkNote, type StorySeries } from './setupPayoff';
 
 export interface TimelineScene {
   /** Position of the scene heading in the document. */
@@ -126,6 +126,8 @@ export interface TimelineStoryNote<N extends StoryLinkNote> {
 
 export interface TimelineSetup<N extends StoryLinkNote> extends TimelineStoryNote<N> {
   payoffs: TimelineStoryNote<N>[];
+  /** Its payoffs in the project's other scripts. */
+  elsewhere: OutsideLink[];
 }
 
 /**
@@ -137,7 +139,13 @@ export function timelineStoryLinks<N extends StoryLinkNote>(
   doc: PmNode,
   scenes: ReadonlyArray<Pick<TimelineScene, 'pos'>>,
   notes: readonly N[],
-): { setups: TimelineSetup<N>[]; orphanPayoffs: TimelineStoryNote<N>[] } {
+  series?: StorySeries | null,
+): {
+  setups: TimelineSetup<N>[];
+  orphanPayoffs: TimelineStoryNote<N>[];
+  /** Payoffs of a setup in another script; `setup` is null while it is not known. */
+  outsidePayoffs: Array<TimelineStoryNote<N> & { setup: OutsideLink | null }>;
+} {
   const anchors = noteAnchors(doc);
   const sceneOf = (note: N) => {
     const position = anchors.get(note.id)?.position;
@@ -147,10 +155,18 @@ export function timelineStoryLinks<N extends StoryLinkNote>(
     return found;
   };
   const placed = (note: N) => ({ note, scene: sceneOf(note) });
-  const links = storyLinks(notes);
+  const links = storyLinks(notes, series);
   const setups = links.setups.map((setup) => ({
     ...placed(setup),
+    elsewhere: links.payoffsElsewhere.get(setup.id) ?? [],
     payoffs: (links.payoffsOf.get(setup.id) ?? []).map(placed).filter((payoff) => payoff.scene >= 0),
   })).filter((setup) => setup.scene >= 0);
-  return { setups, orphanPayoffs: links.orphanPayoffs.map(placed).filter((payoff) => payoff.scene >= 0) };
+  return {
+    setups,
+    orphanPayoffs: links.orphanPayoffs.map(placed).filter((payoff) => payoff.scene >= 0),
+    outsidePayoffs: notes.flatMap((note) => {
+      const setup = links.setupElsewhere.get(note.id);
+      return setup === undefined ? [] : [{ ...placed(note), setup }];
+    }).filter((payoff) => payoff.scene >= 0),
+  };
 }

@@ -11,7 +11,7 @@ import { isNonPrintingType } from './nonPrinting';
 import { isTitlePageRuleId, TEXT_MESSAGE_ID } from '../stores/formattingTypes';
 import { takeCharacters } from './textSegmentation';
 import { readContentMarks } from './contentNotes';
-import { storyLinkLabel, storyLinks, type StoryLinkNote } from './setupPayoff';
+import { isPaidOff, storyLinkLabel, storyLinks, type StoryLinkNote, type StorySeries } from './setupPayoff';
 import { accessibilityFindings, type AccessibilityCheck, type AccessibilityInput } from './accessibilityHealth';
 import { similarNames, type SimilarNamesCheck, type SimilarNamesInput } from './similarNames';
 
@@ -51,6 +51,9 @@ export interface HealthOptions {
   /** Only enable cue/dialogue checks when the format uses that Enter flow. */
   dialogueChecks: boolean;
   notes: readonly HealthNote[];
+  /** The project's other scripts, whose payoffs count for this one's setups;
+   *  null while they are being read, when no setup is called unpaid yet. */
+  series?: StorySeries | null;
   /** Checked only when the format names a page range. */
   length?: ScriptLength;
   /** The accessibility checks' view of the rest of the project; absent = those checks are off. */
@@ -245,16 +248,22 @@ export function analyzeScriptHealth(doc: PmNode, options: HealthOptions): Health
     if (readContentMarks(note.contentMarks).length && !note.content.trim() && !note.replies?.length && !note.assignee) continue;
     addNote(note, 'openNote', note.content.trim() || (note.replies ?? []).map(reply => reply.content ?? '').join(' '));
   }
-  const links = storyLinks(options.notes);
+  const links = storyLinks(options.notes, options.series);
   for (const setup of links.setups) {
     const payoffs = links.payoffsOf.get(setup.id) ?? [];
-    if (!payoffs.length) addNote(setup, 'unpaidSetup', storyLinkLabel(setup));
+    if (options.series !== null && !isPaidOff(links, setup.id)) addNote(setup, 'unpaidSetup', storyLinkLabel(setup));
     const setupAt = positionOf(setup);
     for (const payoff of payoffs) {
       const payoffAt = positionOf(payoff);
       if (setupAt !== null && payoffAt !== null && payoffAt < setupAt) {
         addNote(payoff, 'payoffBeforeSetup', storyLinkLabel(payoff), takeCharacters(storyLinkLabel(setup), 60));
       }
+    }
+  }
+  for (const payoff of options.notes) {
+    const setup = links.setupElsewhere.get(payoff.id);
+    if (setup?.early) {
+      addNote(payoff, 'payoffBeforeSetup', storyLinkLabel(payoff), `${takeCharacters(storyLinkLabel(setup.note), 60)} (${setup.title})`);
     }
   }
   for (const payoff of links.orphanPayoffs) addNote(payoff, 'payoffWithoutSetup', storyLinkLabel(payoff));
