@@ -19,6 +19,13 @@ from app.services.quota_service import check_create_script, gate_create_script, 
 router = APIRouter()
 logger = logging.getLogger(__name__)
 
+# Lists kept as they are stored when an update leaves them out.
+KEPT_LISTS = frozenset({
+    "story_bible",
+    "ideas",
+    "season_board",
+})
+
 
 def _content_size(content) -> int:
     """Roughly what a new script adds to storage."""
@@ -71,7 +78,7 @@ async def get_project(project_id: str, user: AuthUser = Depends(require_verified
     shared = await shared_projects.project_summary(user, project_id)
     if shared:
         data["shared"] = shared
-        data["properties"] = shared_projects.without_private_lists(data.get("properties"))
+        data["properties"] = shared_projects.without_ideas(data.get("properties"))
     return data
 
 
@@ -90,10 +97,10 @@ async def reorder_projects(body: ReorderRequest):
 async def update_project(project_id: str, body: ProjectUpdate):
     try:
         props = body.properties.model_dump() if body.properties else None
-        # Properties are written whole. A client that does not send the shared
-        # Story Bible, the Idea Inbox or the Season Board did not mean to empty it.
+        # Properties are written whole. A client that does not send one of these
+        # lists did not mean to empty it.
         if props is not None:
-            kept = {"story_bible", "ideas", "season_board"} - body.properties.model_fields_set
+            kept = KEPT_LISTS - body.properties.model_fields_set
             if kept:
                 stored = project_service.get_project(project_id).get("properties") or {}
                 props.update({key: stored.get(key) or [] for key in kept})

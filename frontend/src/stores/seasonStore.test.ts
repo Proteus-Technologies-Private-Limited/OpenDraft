@@ -75,6 +75,23 @@ it('saves what is waiting when the writer tries again', async () => {
   expect(ids(server.properties.season_board)).toEqual(['one', 'two']);
 });
 
+it('saves what is waiting when the board is opened again, and says so again if it still cannot', async () => {
+  server.down = true;
+  await store().change(project, addItem(episode('two')));
+  await store().load('another');
+  server.down = false;
+  server.supported = false;
+  await store().load(project);
+  expect(store().error).toContain('newer version');
+  server.supported = true;
+  await store().load('another');
+  server.properties.season_board = [episode('one')];
+  await store().load(project);
+  expect(store().error).toBeNull();
+  expect(ids(store().items)).toEqual(['one', 'two']);
+  expect(ids(server.properties.season_board)).toEqual(['one', 'two']);
+});
+
 it('says so when the server is too old to keep a board', async () => {
   server.supported = false;
   await store().change(project, addItem(episode('two')));
