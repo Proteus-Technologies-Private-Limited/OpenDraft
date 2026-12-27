@@ -202,6 +202,11 @@ export interface ProjectProperties {
   series_tone?: string;
   series_season_one?: string;
   series_later_seasons?: string;
+  // The pages a writers' guide adds to those (utils/writersGuide).
+  series_format?: string;
+  series_formula?: string;
+  series_dos?: string;
+  series_donts?: string;
   author: string;
   contact: string;
   copyright: string;

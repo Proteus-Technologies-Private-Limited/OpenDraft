@@ -60,6 +60,7 @@ import { readSeason } from '../utils/seasonBoard';
 import SubmissionTracker from './SubmissionTracker';
 import { followUpDue } from '../utils/submissionTracker';
 import SeriesReportsDialog from './SeriesReportsDialog';
+import WritersGuideDialog from './WritersGuideDialog';
 import { episodeScripts } from '../utils/seriesReports';
 import SeriesBibleDialog from './SeriesBibleDialog';
 import { useSeriesBibleStore } from '../stores/seriesBibleStore';
@@ -868,6 +869,7 @@ const ProjectView: React.FC = () => {
   const seasonItems = openSeason ?? project?.properties?.season_board;
   const hasSeason = React.useMemo(() => !sharedProject && readSeason(seasonItems).episodes.length > 0, [seasonItems, sharedProject]);
   const [seriesBibleOpen, setSeriesBibleOpen] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
   const seriesEpisodes = React.useMemo(() => episodeScripts(scripts), [scripts]);
   const readEpisode = React.useCallback((scriptId: string) => client.getScript(projectId!, scriptId), [client, projectId]);
   // Rename a character or location in every script (ProjectRenameDialog). Treatments have no cues or headings.
@@ -1259,6 +1261,12 @@ const ProjectView: React.FC = () => {
       action: () => setSeriesBibleOpen(true),
       disabled: !project || loading,
     },
+    ...(!sharedProject ? [{
+      icon: <FaBookOpen />,
+      label: translate('menu:file.writersGuide'),
+      action: () => setGuideOpen(true),
+      disabled: !project || loading,
+    }] : []),
     { separator: true, label: '' },
     ...(exportableScripts.length > 0 ? [{
       icon: <FaFileExport />,
@@ -1819,6 +1827,18 @@ const ProjectView: React.FC = () => {
           scripts={seriesEpisodes}
           readScript={readEpisode}
           onClose={() => setSeriesBibleOpen(false)}
+        />
+      )}
+
+      {guideOpen && project && (
+        <WritersGuideDialog
+          project={project}
+          scripts={seriesEpisodes}
+          readScript={readEpisode}
+          season={hasSeason ? seasonItems : undefined}
+          titles={scripts}
+          onSaved={setProject}
+          onClose={() => setGuideOpen(false)}
         />
       )}
 

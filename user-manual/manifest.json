@@ -1,11 +1,11 @@
 {
-  "version": "abd02fa645036232",
+  "version": "2d02de7b6ad92b20",
   "pages": [
     {
       "slug": "index.html",
       "title": "Home",
       "section": "Getting Started",
-      "hash": "b9a0cbf205576136"
+      "hash": "df715d34386a80a6"
     },
     {
       "slug": "getting-started.html",
@@ -137,7 +137,7 @@
       "slug": "projects.html",
       "title": "Managing Projects",
       "section": "Projects & Files",
-      "hash": "de95d46aace1245b"
+      "hash": "1f19f6c33d3496fe"
     },
     {
       "slug": "version-history.html",

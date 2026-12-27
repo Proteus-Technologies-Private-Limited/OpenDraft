@@ -91,6 +91,12 @@ describe('the Season Board', () => {
   it('stays on the device while the server cannot keep it', () => {
     expect(heldBy({ name: 'Film' }, { name: 'Film', ...board(['e1:a', 'x']) })).toEqual({ name: 'Film' });
   });
+
+  it('keeps the series pages when the cloud is too old to hold them', () => {
+    const device = { name: 'Film', 'p.series_tone': 'Warm.', 'p.series_formula': 'A leap, a problem.' };
+    expect(heldBy({ name: 'Film' }, device)).toEqual({ name: 'Film' });
+    expect(heldBy({ name: 'Film', 'p.series_tone': '', 'p.series_formula': '' }, device)).toEqual(device);
+  });
 });
 
 describe('location lists', () => {

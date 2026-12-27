@@ -23,6 +23,7 @@ logger = logging.getLogger(__name__)
 KEPT_PROPERTIES = {
     "story_bible", "ideas", "season_board",
     "series_world", "series_tone", "series_season_one", "series_later_seasons",
+    "series_format", "series_formula", "series_dos", "series_donts",
 }
 
 

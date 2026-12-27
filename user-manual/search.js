@@ -15,6 +15,7 @@
     { page: 'Script Statistics', title: 'Budget Currencies', section: 'Budget', text: 'budget several currencies exchange rate convert foreign currency line', url: 'script-statistics.html#budget-currencies' },
     { page: 'Script Statistics', title: 'Rate List', section: 'Budget', text: 'budget rate list import CSV crew rates price list rental rate card spreadsheet daily weekly', url: 'script-statistics.html#budget-rates' },
     { page: 'Script Statistics', title: 'Budget Cash Flow and Comparison', section: 'Budget', text: 'budget cash flow weekly spending week prep post paid compare budgets difference checkpoint version fringes taxes payroll tax cutoff per line', url: 'script-statistics.html#budget-cash-flow' },
+    { page: 'Projects', title: 'Writers’ Guide', section: 'Projects', text: 'Writers guide show bible new writer staff room format tone world episode formula dos and donts character voices story listing season PDF Word document docx.', url: 'projects.html#writers-guide' },
     { page: 'Projects', title: 'Series Budget and Episode Budgets', section: 'Series Reports', text: 'series budget episode budgets total per account season cost shared shoot days block shooting start from another episode copy budget currency', url: 'projects.html#series-budget' },
     { page: 'Writing', title: 'Names of characters and places', section: 'Dictation', text: 'Dictation character names place names misheard wrong name spelling Pronunciation Use what was heard on device private', url: 'writing-screenplay.html#dictation-names' },
     // Index / Home

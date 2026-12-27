@@ -38,7 +38,11 @@ const IDEAS = 'p.ideas';
 /** The Season Board among a project's details. */
 const SEASON = 'p.season_board';
 /** Details a server may be too old to keep. */
-const NEWER_DETAILS = ['p.story_bible', IDEAS, SEASON];
+const NEWER_DETAILS = [
+  'p.story_bible', IDEAS, SEASON,
+  'p.series_world', 'p.series_tone', 'p.series_season_one', 'p.series_later_seasons',
+  'p.series_format', 'p.series_formula', 'p.series_dos', 'p.series_donts',
+];
 type AssetMeta = { id: string; filename: string; original_name?: string; mime_type: string; size_bytes?: number };
 type LocalAssets = {
   listAssets: (projectId: string) => Promise<AssetMeta[]>;
@@ -124,8 +128,9 @@ export function detailsToWrite(read: Details, now: Details, merged: Details): De
 
 /**
  * Details a server may not keep. One that predates the shared Story Bible, the
- * Idea Inbox or the Season Board answers without it, while one that has it always sends a list.
- * Its silence is not a deletion: that list is left out of the merge, and out of
+ * Idea Inbox, the Season Board or a page of the series pitch or the writers' guide answers
+ * without it, while one that has it always sends it, empty or not.
+ * Its silence is not a deletion: that detail is left out of the merge, and out of
  * what both sides last agreed on, so it goes up whole once the server can hold it.
  */
 export function heldBy(cloud: Details, details: Details): Details {
