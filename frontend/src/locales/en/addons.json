@@ -197,8 +197,8 @@
       "noJsonAction": "The model did not return a JSON action. Try rephrasing or use a larger model.",
       "noActionReceived": "No action received.",
       "stepLimit": "Reached the step limit without a final answer.",
-      "unreachableDesktop": "Could not reach {{base}}. The desktop app only allows plain-http connections to localhost or 127.0.0.1, so a server on your local network is blocked by its security policy. Run the server on this computer, or use OpenDraft in the browser.",
-      "unreachable": "Could not reach {{base}}. Check that the server is running and that the app's origin is allowed (for Ollama: OLLAMA_ORIGINS=*; for Unsloth Studio: the server must be listening on {{base}}).",
+      "unreachableApp": "Could not reach {{base}}. Check that the server is running and that the address is right. ({{detail}})",
+      "unreachable": "Could not reach {{base}}. Check that the server is running and that the app's origin is allowed (for Ollama: OLLAMA_ORIGINS=*; for LM Studio: turn on Enable CORS in its server settings; for Unsloth Studio: the server must be listening on {{base}}).",
       "model": "Model error: {{message}}",
       "apiKeyRequired": "The server requires an API key. Copy it from Unsloth Studio (or your server) and paste it into the \"API key\" field in the assistant settings."
     },
@@ -213,7 +213,6 @@
       "openai": "OpenAI-compatible (Unsloth Studio, LM Studio, llama.cpp…)",
       "addressExamples": "Ollama: http://localhost:11434 · Unsloth Studio: http://localhost:8080/v1 · LM Studio: http://localhost:1234/v1",
       "serverAddress": "Server address",
-      "desktopNote": "In the desktop app the server must run on this computer (localhost or 127.0.0.1); a server on your local network is blocked by the app’s security policy.",
       "model": "Model",
       "modelHint": "For reliable results use an instruct model of 7B or more; small models often misattribute a line or drop actions.",
       "apiKey": "API key (only if your server needs one)",

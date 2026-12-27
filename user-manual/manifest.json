@@ -1,11 +1,11 @@
 {
-  "version": "e825ab0d6cd7e36a",
+  "version": "a00e5b2870b8366d",
   "pages": [
     {
       "slug": "index.html",
       "title": "Home",
       "section": "Getting Started",
-      "hash": "c192ac56cb229363"
+      "hash": "155218dfe682964b"
     },
     {
       "slug": "getting-started.html",
@@ -53,7 +53,7 @@
       "slug": "ai-assistant.html",
       "title": "AI Assistant",
       "section": "Writing",
-      "hash": "710f4dfa1ed777cb"
+      "hash": "c4b8a2d29d0be7dc"
     },
     {
       "slug": "scene-navigator.html",
