@@ -133,12 +133,17 @@ def _summary(shared: SharedProject) -> dict:
     }
 
 
-_PRIVATE_PROPERTIES = {"ideas", "room_notes"}
+# Properties only a project's owner sees. Everything that shows a shared project
+# to someone else goes through ``without_ideas``.
+OWNER_ONLY_PROPERTIES = frozenset({
+    "ideas",
+    "room_notes",
+})
 
 
-def without_private(properties: dict | None) -> dict:
-    """A shared project's properties; the Idea Inbox and the room notes stay the owner's own."""
-    return {k: v for k, v in (properties or {}).items() if k not in _PRIVATE_PROPERTIES}
+def without_ideas(properties: dict | None) -> dict:
+    """A shared project's properties; the Idea Inbox and the rest of ``OWNER_ONLY_PROPERTIES`` stay the owner's own."""
+    return {k: v for k, v in (properties or {}).items() if k not in OWNER_ONLY_PROPERTIES}
 
 
 def _read_project(shared: SharedProject) -> dict | None:
@@ -151,7 +156,7 @@ def _read_project(shared: SharedProject) -> dict | None:
         logger.warning("Unreadable shared project %s of %s", shared.project_id, shared.owner_id)
         return None
     data["id"] = shared.ref
-    data["properties"] = without_private(data.get("properties"))
+    data["properties"] = without_ideas(data.get("properties"))
     data.setdefault("color", "")
     data["pinned"] = False
     data.setdefault("sort_order", 0)
