@@ -61,6 +61,7 @@ const ReportsDialog: React.FC<Props> = ({ editor, isCollabGuest = false, onClose
           shootingSchedule: s.shootingSchedule,
           productionContacts: s.productionContacts,
           budget: s.budget,
+          plotlines: s.plotlines,
           sceneFieldSetup: s.sceneFieldSetup,
           knowledge: [
             { entries: bible?.entries ?? [], scripts: scripts.series },

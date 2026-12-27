@@ -488,6 +488,21 @@
         "singers": "Chantée par"
       }
     },
+    "plotlines": {
+      "label": "Équilibre des intrigues",
+      "description": "Pages et scènes de chaque intrigue A, B et C, où chacune commence et finit, et sa plus longue absence",
+      "summary": "Intrigues : {{plotlines}} · Scènes : {{scenes}} · Scènes sans intrigue : {{without}}",
+      "empty": "Ce scénario n’a pas encore d’intrigue. Ajoutez-les dans Affichage → Panneaux → Chronologie de l’histoire, puis cliquez sur les scènes où chacune apparaît.",
+      "note": "Une scène présente dans plusieurs intrigues compte pour chacune ; le total des parts peut donc dépasser 100 %. Les durées indiquent à quel moment du scénario l’intrigue commence et finit.",
+      "columns": {
+        "share": "Part du scénario",
+        "starts": "Début",
+        "ends": "Fin",
+        "gap": "Plus longue absence (pages)",
+        "between": "Entre les scènes"
+      },
+      "place": "Scène {{number}} ({{time}})"
+    },
     "episodes": {
       "label": "Épisodes",
       "description": "Chaque épisode avec sa durée, ses accroches et le moment où elles arrivent, et s’il est gratuit ou payant",

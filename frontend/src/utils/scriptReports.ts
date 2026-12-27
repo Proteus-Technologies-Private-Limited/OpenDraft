@@ -39,6 +39,8 @@ import { hasEpisodeMarkers, isEpisodeFormat } from './episodeMarkers';
 import type { FormattingTemplate } from '../stores/formattingTypes';
 import { omittedScenesReport } from './sceneLists';
 import { characterArcsReport } from './characterArcs';
+import type { Plotline } from './plotlines';
+import { plotlineBalanceReport } from './plotlineBalanceReport';
 import { bechdelReport } from './bechdelReport';
 import { firstAppearancesReport, representationReport } from './representationReports';
 import { collectMusicalNumbers } from './musicalNumbers';
@@ -75,6 +77,8 @@ export interface ReportInput {
   /** The open script's id in its project, and the project's other episodes, whose schedules can have its scenes. */
   scriptId?: string;
   otherEpisodes?: SeriesScript[];
+  /** The script's plotlines; which scenes carry each is on the scene headings. Absent reads as none. */
+  plotlines?: Plotline[];
   /** The script's scene statuses and fields; absent or null reads as the defaults. */
   sceneFieldSetup?: SceneFieldSetup | null;
   /** The Story Bible entries and the scripts they are read against. Absent reads as none. */
@@ -818,6 +822,7 @@ export const BUILT_IN_REPORTS: BuiltInReport[] = [
   { id: 'scenes', get label() { return t('messages:reports.scenes.label'); }, get description() { return t('messages:reports.scenes.description'); }, build: sceneReport },
   { id: 'characters', get label() { return t('messages:reports.characters.label'); }, get description() { return t('messages:reports.characters.description'); }, build: characterReport },
   { id: 'character-arcs', get label() { return t('messages:reports.characterArcs.label'); }, get description() { return t('messages:reports.characterArcs.description'); }, build: (input) => characterArcsReport(input) },
+  { id: 'plotlines', get label() { return t('messages:reports.plotlines.label'); }, get description() { return t('messages:reports.plotlines.description'); }, build: (input) => plotlineBalanceReport(input) },
   { id: 'who-knows-what', get label() { return t('story:storyBible.report.label'); }, get description() { return t('story:storyBible.report.description'); }, build: (input) => knowledgeReport(input.knowledge ?? []) },
   { id: 'locations', get label() { return t('messages:reports.locations.label'); }, get description() { return t('messages:reports.locations.description'); }, build: locationReport },
   { id: 'cast', get label() { return t('messages:reports.cast.label'); }, get description() { return t('messages:reports.cast.description'); }, build: castReport },
