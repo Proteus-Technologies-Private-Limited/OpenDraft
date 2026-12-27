@@ -5,15 +5,22 @@
  * A pinned location can have a map of its own, so a kingdom leads to a city and
  * the city to a house. Pins are kept as fractions of the picture, so they stay
  * put at any size and when a redrawn picture of the same area replaces it.
+ *
+ * The same picture can carry action sequences: numbered events, joined in the
+ * order they happen, each tied to its scene. One sequence, or the locations,
+ * shows at a time.
  */
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { LocationEntry, LocationMap, LocationPin } from '../services/api';
+import type { LocationEntry, LocationMap } from '../services/api';
 import type { SceneBrief } from '../utils/sceneDetails';
-import { mapsShowing, onMap, withPin, withoutPin } from '../utils/locationData';
+import type { LinkableScene } from '../utils/beatScenes';
+import { addSequence, mapsShowing, newMapId, onMap, withEvent, withPin, withSequence, withoutPin, withoutSequence } from '../utils/locationData';
+import { singleLine } from '../utils/nodeText';
 import { useImageSrc } from '../hooks/useImageSrc';
 import { confirmAction } from '../utils/confirmAction';
 import { ImageSlot } from './StoryPanelParts';
+import MapSequencePanel from './MapSequencePanel';
 import Select from './Select';
 
 const ZOOMS = [1, 1.5, 2, 3, 4];
@@ -22,6 +29,8 @@ const DRAG_SLOP = 4;
 /** How far an arrow key moves a pin, as a fraction of the picture; with Shift, further. */
 const NUDGE = 0.005;
 const NUDGE_FAR = 0.05;
+/** The view choice that starts a sequence rather than showing one. */
+const NEW_SEQUENCE = 'new';
 const NO_MAP: LocationMap = { imageAssetId: '', pins: [] };
 const ARROWS: Record<string, [number, number]> = {
   ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1],
@@ -32,6 +41,13 @@ interface Props {
   location: LocationEntry;
   locations: LocationEntry[];
   scenesByLocation: ReadonlyMap<string, SceneBrief[]>;
+  /** The open script's scenes, for tying events to. */
+  scenes: readonly LinkableScene[];
+  /** The scene's stable id, given one if it has none; null when it could not be (the writer has been told). */
+  sceneIdOf: (scene: LinkableScene) => string | null;
+  /** The action sequence on show, '' for the locations; undefined until the writer picks. */
+  shownSequence: string | undefined;
+  onShowSequence: (id: string) => void;
   /** The picture has been deleted from the project since. */
   imageMissing: boolean;
   /**
@@ -40,11 +56,11 @@ interface Props {
    */
   onSave: (change: (map: LocationMap) => LocationMap) => Promise<boolean>;
   onOpenLocation: (id: string, tab: 'details' | 'map') => void;
-  onOpenScene: (scene: SceneBrief) => void;
+  onOpenScene: (scene: { pos: number }) => void;
 }
 
 const LocationMapView: React.FC<Props> = ({
-  projectId, location, locations, scenesByLocation, imageMissing, onSave, onOpenLocation, onOpenScene,
+  projectId, location, locations, scenesByLocation, scenes, sceneIdOf, shownSequence, onShowSequence, imageMissing, onSave, onOpenLocation, onOpenScene,
 }) => {
   const { t } = useTranslation(['story', 'menu']);
   // What the writer has done, shown at once and until the last save is back.
@@ -60,13 +76,21 @@ const LocationMapView: React.FC<Props> = ({
   const canvasRef = useRef<HTMLDivElement>(null);
   const drag = useRef<{ id: string; startX: number; startY: number; moved: boolean } | null>(null);
   const focusPin = useRef<string | null>(null);
+  /** An event just put in its place takes the cursor, to say what happens there. */
+  const [writeAbout, setWriteAbout] = useState<string | null>(null);
 
   const map = draft ?? location.map ?? null;
   const image = useImageSrc({ assetId: map?.imageAssetId, projectId });
   const byId = new Map(locations.map((l) => [l.id, l]));
   // A location deleted since takes its pin with it.
   const pins = (map?.pins ?? []).filter((p) => byId.has(p.locationId));
-  const selected = pins.find((p) => p.locationId === selectedId) ?? null;
+  const sequences = map?.sequences ?? [];
+  // A map with only sequences opens on its first.
+  const sequenceId = shownSequence ?? (pins.length ? '' : sequences[0]?.id);
+  const sequence = sequences.find((s) => s.id === sequenceId) ?? null;
+  const events = sequence?.events ?? [];
+  const selected = sequence ? null : pins.find((p) => p.locationId === selectedId) ?? null;
+  const selectedEvent = events.findIndex((e) => e.id === selectedId);
   const parents = mapsShowing(locations, location.id);
 
   /** Show a pin on its way, before it is let go. */
@@ -82,7 +106,11 @@ const LocationMapView: React.FC<Props> = ({
       if (latest.current === next) setDraft(null);
     });
   };
-  const place = (id: string, x: number, y: number) => commit((m) => withPin(m, id, x, y));
+  /** Put what is on show, an event of the sequence or a location's pin, at a place. */
+  const moved = (m: LocationMap, id: string, x: number, y: number) => (
+    sequence ? withEvent(m, sequence.id, id, { x, y }) : withPin(m, id, x, y)
+  );
+  const place = (id: string, x: number, y: number) => commit((m) => moved(m, id, x, y));
 
   const pointOf = (e: { clientX: number; clientY: number }) => {
     const box = canvasRef.current!.getBoundingClientRect();
@@ -171,11 +199,48 @@ const LocationMapView: React.FC<Props> = ({
     setMoving(false);
   };
   const removeMap = async () => {
-    if (!(await confirmAction(t('locations.map.confirmRemove', { name: location.name })))) return;
+    const question = sequences.length ? 'locations.map.confirmRemoveAll' : 'locations.map.confirmRemove';
+    if (!(await confirmAction(t(question, { name: location.name })))) return;
     commit(() => NO_MAP);
     setSelectedId(null);
     setMoving(false);
   };
+
+  const showView = (id: string) => {
+    setSelectedId(null);
+    setMoving(false);
+    if (id !== NEW_SEQUENCE) { onShowSequence(id); return; }
+    const created = newMapId('seq');
+    commit((m) => addSequence(m, created, t('locations.sequence.defaultName', { n: sequences.length + 1 })));
+    onShowSequence(created);
+  };
+  const addEvent = () => {
+    if (!sequence) return;
+    const id = newMapId('evt');
+    const at = viewCentre();
+    // The action usually goes on in the scene it was in.
+    const sceneId = events[events.length - 1]?.sceneId;
+    commit((m) => withSequence(m, sequence.id, (s) => ({ ...s, events: [...s.events, { id, text: '', ...(sceneId ? { sceneId } : {}), ...at }] })));
+    setSelectedId(id);
+    setMoving(true);
+    focusPin.current = id;
+  };
+  const removeEvent = async (id: string) => {
+    if (!sequence) return;
+    const index = events.findIndex((e) => e.id === id);
+    if (index < 0) return;
+    if (events[index].text.trim() && !(await confirmAction(t('locations.sequence.confirmRemoveEvent', { n: index + 1 })))) return;
+    commit((m) => withSequence(m, sequence.id, (s) => ({ ...s, events: s.events.filter((e) => e.id !== id) })));
+    setSelectedId(null);
+    setMoving(false);
+  };
+  const removeSequence = async () => {
+    if (!sequence) return;
+    if (events.length && !(await confirmAction(t('locations.sequence.confirmDelete', { name: sequenceName(sequence.name) })))) return;
+    commit((m) => withoutSequence(m, sequence.id));
+    showView('');
+  };
+  const sequenceName = (name: string) => name || t('locations.sequence.unnamed');
 
   const unpinned = locations
     .filter((l) => l.id !== location.id && !pins.some((p) => p.locationId === l.id))
@@ -193,7 +258,7 @@ const LocationMapView: React.FC<Props> = ({
     if (!d.moved && Math.hypot(e.clientX - d.startX, e.clientY - d.startY) < DRAG_SLOP) return;
     d.moved = true;
     const { x, y } = pointOf(e);
-    preview(withPin(map, d.id, x, y));
+    preview(moved(map, d.id, x, y));
   };
   const onPinPointerUp = (e: React.PointerEvent) => {
     const d = drag.current;
@@ -207,20 +272,35 @@ const LocationMapView: React.FC<Props> = ({
     if (drag.current?.moved) preview(null);
     drag.current = null;
   };
-  const onPinKeyDown = (e: React.KeyboardEvent, pin: LocationPin) => {
+  const onPinKeyDown = (e: React.KeyboardEvent, pin: { id: string; x: number; y: number }) => {
     const step = ARROWS[e.key];
     if (step) {
       e.preventDefault();
       const by = e.shiftKey ? NUDGE_FAR : NUDGE;
-      preview(withPin(map, pin.locationId, pin.x + step[0] * by, pin.y + step[1] * by));
+      preview(moved(map, pin.id, pin.x + step[0] * by, pin.y + step[1] * by));
     } else if (e.key === 'Delete') {
       e.preventDefault();
-      removePin(pin.locationId);
+      if (sequence) void removeEvent(pin.id);
+      else removePin(pin.id);
     } else if (e.key === 'Escape' && moving) {
       e.stopPropagation();
       setMoving(false);
     }
   };
+  /** What a pin and an event share: selecting, dragging and moving with the arrow keys. */
+  const pinProps = (pin: { id: string; x: number; y: number }) => ({
+    type: 'button' as const,
+    'data-pin': pin.id,
+    style: { left: `${pin.x * 100}%`, top: `${pin.y * 100}%` },
+    'aria-pressed': pin.id === selectedId,
+    onClick: () => { if (pin.id !== selectedId) { setSelectedId(pin.id); setMoving(false); } },
+    onPointerDown: (e: React.PointerEvent<HTMLButtonElement>) => onPinPointerDown(e, pin.id),
+    onPointerMove: onPinPointerMove,
+    onPointerUp: onPinPointerUp,
+    onPointerCancel: onPinPointerCancel,
+    onKeyDown: (e: React.KeyboardEvent) => onPinKeyDown(e, pin),
+    onKeyUp: (e: React.KeyboardEvent) => { if (ARROWS[e.key]) place(pin.id, pin.x, pin.y); },
+  });
 
   const selectedLoc = selected ? byId.get(selected.locationId)! : null;
 
@@ -228,11 +308,22 @@ const LocationMapView: React.FC<Props> = ({
     <>
       {parentLinks}
       <div className="sp-tools loc-map-tools">
-        <Select className="sp-select" value="" disabled={!image.url || unpinned.length === 0} aria-label={t('locations.map.addPin')}
-          onChange={(e) => addPin(e.target.value)}>
-          <option value="">{t('locations.map.addPin')}</option>
-          {unpinned.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
+        <Select className="sp-select" value={sequence?.id ?? ''} aria-label={t('locations.sequence.view')} onChange={(e) => showView(e.target.value)}>
+          <option value="">{t('locations.sequence.locations')}</option>
+          {sequences.map((s) => <option key={s.id} value={s.id}>{sequenceName(s.name)}</option>)}
+          <option value={NEW_SEQUENCE}>{t('locations.sequence.new')}</option>
         </Select>
+      </div>
+      <div className="sp-tools loc-map-tools">
+        {sequence ? (
+          <button type="button" className="sp-btn sp-btn-primary" disabled={!image.url} onClick={addEvent}>{t('locations.sequence.addEvent')}</button>
+        ) : (
+          <Select className="sp-select" value="" disabled={!image.url || unpinned.length === 0} aria-label={t('locations.map.addPin')}
+            onChange={(e) => addPin(e.target.value)}>
+            <option value="">{t('locations.map.addPin')}</option>
+            {unpinned.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
+          </Select>
+        )}
         <button type="button" className="sp-btn" disabled={zoom === ZOOMS[0]} onClick={() => zoomBy(-1)}
           title={t('menu:view.zoomOut')} aria-label={t('menu:view.zoomOut')}>&minus;</button>
         <button type="button" className="sp-btn" disabled={zoom === ZOOMS[ZOOMS.length - 1]} onClick={() => zoomBy(1)}
@@ -246,38 +337,55 @@ const LocationMapView: React.FC<Props> = ({
           onClick={(e) => {
             // A click on a pin selects it; only one on the picture moves the chosen pin there.
             if ((e.target as HTMLElement).closest('[data-pin]')) return;
-            if (moving && selected) {
+            if (moving && selectedId) {
               const { x, y } = pointOf(e);
               setMoving(false);
-              place(selected.locationId, x, y);
+              place(selectedId, x, y);
+              if (selectedEvent >= 0 && !events[selectedEvent].text) setWriteAbout(selectedId);
             } else {
               setSelectedId(null);
             }
           }}
         >
           {image.url && <img src={image.url} alt={t('locations.map.imageName', { name: location.name })} draggable={false} />}
-          {image.url && pins.map((pin) => {
+          {image.url && !sequence && pins.map((pin) => {
             const loc = byId.get(pin.locationId)!;
             const count = scenesAt(loc.id).length;
             return (
               <button
                 key={loc.id}
-                type="button"
-                data-pin={loc.id}
+                {...pinProps({ id: loc.id, x: pin.x, y: pin.y })}
                 className={`loc-map-pin${loc.id === selectedId ? ' selected' : ''}${loc.map ? ' has-map' : ''}`}
-                style={{ left: `${pin.x * 100}%`, top: `${pin.y * 100}%` }}
-                aria-pressed={loc.id === selectedId}
                 aria-label={`${loc.name}, ${t('characters.scenesShort', { count })}`}
-                onClick={() => { if (loc.id !== selectedId) { setSelectedId(loc.id); setMoving(false); } }}
-                onPointerDown={(e) => onPinPointerDown(e, loc.id)}
-                onPointerMove={onPinPointerMove}
-                onPointerUp={onPinPointerUp}
-                onPointerCancel={onPinPointerCancel}
-                onKeyDown={(e) => onPinKeyDown(e, pin)}
-                onKeyUp={(e) => { if (ARROWS[e.key]) place(pin.locationId, pin.x, pin.y); }}
               >
                 <span className="loc-map-dot">{count}</span>
                 <span className="loc-map-name">{loc.name}</span>
+              </button>
+            );
+          })}
+          {/* Under a sequence the locations only say what is where. */}
+          {image.url && sequence && pins.map((pin) => (
+            <span key={pin.locationId} className="loc-map-place" aria-hidden="true" style={{ left: `${pin.x * 100}%`, top: `${pin.y * 100}%` }}>
+              {byId.get(pin.locationId)!.name}
+            </span>
+          ))}
+          {image.url && events.length > 1 && (
+            <svg className="loc-map-path" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">
+              <polyline points={events.map((e) => `${e.x},${e.y}`).join(' ')} />
+              <polyline points={events.map((e) => `${e.x},${e.y}`).join(' ')} />
+            </svg>
+          )}
+          {image.url && events.map((event, i) => {
+            const what = singleLine(event.text).trim();
+            return (
+              <button
+                key={event.id}
+                {...pinProps(event)}
+                className={`loc-map-pin loc-map-event${event.id === selectedId ? ' selected' : ''}`}
+                aria-label={what ? `${i + 1}. ${what}` : t('locations.sequence.event', { n: i + 1 })}
+              >
+                <span className="loc-map-dot">{i + 1}</span>
+                {what && <span className="loc-map-name">{what}</span>}
               </button>
             );
           })}
@@ -285,6 +393,27 @@ const LocationMapView: React.FC<Props> = ({
       </div>
       {moving && selectedLoc && (
         <div className="sp-note" role="status">{t('locations.map.moving', { name: selectedLoc.name })}</div>
+      )}
+      {moving && selectedEvent >= 0 && (
+        <div className="sp-note" role="status">{t('locations.sequence.moving', { n: selectedEvent + 1 })}</div>
+      )}
+      {sequence && (
+        <MapSequencePanel
+          key={sequence.id}
+          sequence={sequence}
+          selectedId={selectedId}
+          moving={moving}
+          writeAbout={writeAbout}
+          onWriting={() => setWriteAbout(null)}
+          scenes={scenes}
+          sceneIdOf={sceneIdOf}
+          onSelect={(id) => { setSelectedId(id); setMoving(false); }}
+          onMove={() => setMoving((m) => !m)}
+          onChange={commit}
+          onRemoveEvent={(id) => void removeEvent(id)}
+          onDelete={() => void removeSequence()}
+          onOpenScene={onOpenScene}
+        />
       )}
       {selectedLoc && (
         <div className="sp-scard">

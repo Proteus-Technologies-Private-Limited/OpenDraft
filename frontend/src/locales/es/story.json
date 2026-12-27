@@ -415,7 +415,32 @@
       "removePin": "Quitar marcador",
       "replace": "Cambiar imagen",
       "remove": "Quitar mapa",
-      "confirmRemove": "¿Quitar el mapa de «{{name}}» y sus marcadores? La imagen se queda en el proyecto."
+      "confirmRemove": "¿Quitar el mapa de «{{name}}» y sus marcadores? La imagen se queda en el proyecto.",
+      "confirmRemoveAll": "¿Quitar el mapa de «{{name}}», sus marcadores y sus secuencias de acción? La imagen se queda en el proyecto."
+    },
+    "sequence": {
+      "view": "Mostrar en el mapa",
+      "locations": "Localizaciones",
+      "new": "Nueva secuencia de acción…",
+      "defaultName": "Secuencia {{n}}",
+      "unnamed": "Secuencia sin nombre",
+      "help": "Planifica una pelea, una persecución o una huida. Añade cada suceso donde ocurre, en orden, y elige su escena.",
+      "addEvent": "Añadir suceso",
+      "event": "Suceso {{n}}",
+      "eventPlaceholder": "¿Qué pasa aquí y a quién?",
+      "moving": "Haz clic donde ocurre el suceso {{n}} o arrástralo. También se mueve con las teclas de flecha.",
+      "scene": "Escena",
+      "noScene": "Ninguna escena",
+      "otherScene": "Una escena que no está en este guion",
+      "earlier": "Antes",
+      "later": "Después",
+      "move": "Mover suceso",
+      "removeEvent": "Quitar suceso",
+      "confirmRemoveEvent": "¿Quitar el suceso {{n}}?",
+      "name": "Nombre de la secuencia",
+      "delete": "Eliminar secuencia",
+      "confirmDelete": "¿Eliminar «{{name}}» y sus sucesos?",
+      "sceneLocked": "No se pudo vincular el suceso a esa escena porque este guion no se puede modificar ahora."
     }
   },
   "tags": {

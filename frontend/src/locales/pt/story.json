@@ -415,7 +415,32 @@
       "removePin": "Remover marcador",
       "replace": "Trocar imagem",
       "remove": "Remover mapa",
-      "confirmRemove": "Remover o mapa de \"{{name}}\" e os marcadores? A imagem continua no projeto."
+      "confirmRemove": "Remover o mapa de \"{{name}}\" e os marcadores? A imagem continua no projeto.",
+      "confirmRemoveAll": "Remover o mapa de \"{{name}}\", os marcadores e as sequências de ação? A imagem continua no projeto."
+    },
+    "sequence": {
+      "view": "Mostrar no mapa",
+      "locations": "Locações",
+      "new": "Nova sequência de ação…",
+      "defaultName": "Sequência {{n}}",
+      "unnamed": "Sequência sem nome",
+      "help": "Planeje uma luta, uma perseguição ou uma fuga. Adicione cada acontecimento onde ele ocorre, em ordem, e escolha a cena.",
+      "addEvent": "Adicionar acontecimento",
+      "event": "Acontecimento {{n}}",
+      "eventPlaceholder": "O que acontece aqui, e com quem?",
+      "moving": "Clique onde ocorre o acontecimento {{n}} ou arraste-o. As setas do teclado também o movem.",
+      "scene": "Cena",
+      "noScene": "Nenhuma cena",
+      "otherScene": "Uma cena que não está neste roteiro",
+      "earlier": "Antes",
+      "later": "Depois",
+      "move": "Mover acontecimento",
+      "removeEvent": "Remover acontecimento",
+      "confirmRemoveEvent": "Remover o acontecimento {{n}}?",
+      "name": "Nome da sequência",
+      "delete": "Excluir sequência",
+      "confirmDelete": "Excluir \"{{name}}\" e seus acontecimentos?",
+      "sceneLocked": "Não foi possível ligar o acontecimento a essa cena, porque este roteiro não pode ser alterado agora."
     }
   },
   "tags": {

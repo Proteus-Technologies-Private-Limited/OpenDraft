@@ -8,7 +8,7 @@
  * come out with the same name, so keep the two in step.
  */
 import { cleanAltMap } from './altText';
-import type { LocationEntry, LocationLook, LocationMap, LocationPin } from '../services/api';
+import type { LocationEntry, LocationLook, LocationMap, LocationPin, MapEvent, MapSequence } from '../services/api';
 
 /** How to say the name, kept only when there is one. */
 const pronunciationOf = (raw: unknown): { pronunciation?: string } =>
@@ -34,8 +34,37 @@ const mapOf = (raw: unknown): { map?: LocationMap } => {
     seen.add(locationId);
     pins.push({ locationId, x: onMap(x), y: onMap(y) });
   }
-  return { map: { imageAssetId, pins } };
+  const sequences = cleanSequences(r.sequences);
+  return { map: { imageAssetId, pins, ...(sequences.length ? { sequences } : {}) } };
 };
+
+/**
+ * A map's action sequences, keeping only well-formed ones. An event needs an id
+ * and a place on the picture; ids appear once. The backend applies the same
+ * rule (location_service._clean_sequences).
+ */
+function cleanSequences(raw: unknown): MapSequence[] {
+  const out: MapSequence[] = [];
+  const seen = new Set<string>();
+  for (const item of Array.isArray(raw) ? raw : []) {
+    if (!item || typeof item !== 'object') continue;
+    const r = item as Record<string, unknown>;
+    const id = text(r.id);
+    if (!id || seen.has(id)) continue;
+    seen.add(id);
+    const events: MapEvent[] = [];
+    for (const e of Array.isArray(r.events) ? r.events : []) {
+      if (!e || typeof e !== 'object') continue;
+      const { id: eventId, text: what, sceneId, x, y } = e as Record<string, unknown>;
+      if (typeof eventId !== 'string' || !eventId || seen.has(eventId)) continue;
+      if (typeof x !== 'number' || typeof y !== 'number' || !Number.isFinite(x) || !Number.isFinite(y)) continue;
+      seen.add(eventId);
+      events.push({ id: eventId, text: text(what), ...(text(sceneId) ? { sceneId: text(sceneId) } : {}), x: onMap(x), y: onMap(y) });
+    }
+    out.push({ id, name: text(r.name).trim(), events });
+  }
+  return out;
+}
 
 /** A position kept on the picture. */
 export const onMap = (n: number): number => Math.min(1, Math.max(0, n));
@@ -57,6 +86,46 @@ export function withPin(map: LocationMap, locationId: string, x: number, y: numb
 /** A map without one location's pin. */
 export function withoutPin(map: LocationMap, locationId: string): LocationMap {
   return { ...map, pins: map.pins.filter((p) => p.locationId !== locationId) };
+}
+
+/** A map with one of its sequences changed; as it was when the sequence is gone. */
+export function withSequence(map: LocationMap, id: string, change: (sequence: MapSequence) => MapSequence): LocationMap {
+  return map.sequences ? { ...map, sequences: map.sequences.map((s) => (s.id === id ? change(s) : s)) } : map;
+}
+
+/** A map with an empty sequence after its others. */
+export function addSequence(map: LocationMap, id: string, name: string): LocationMap {
+  return { ...map, sequences: [...(map.sequences ?? []), { id, name, events: [] }] };
+}
+
+/** A map without one of its sequences. */
+export function withoutSequence(map: LocationMap, id: string): LocationMap {
+  return { ...map, sequences: (map.sequences ?? []).filter((s) => s.id !== id) };
+}
+
+/** A map with one event changed: what happens, its scene ('' for none) or its place. */
+export function withEvent(map: LocationMap, sequenceId: string, eventId: string, patch: Partial<Omit<MapEvent, 'id'>>): LocationMap {
+  return withSequence(map, sequenceId, (s) => ({
+    ...s,
+    events: s.events.map((e) => {
+      if (e.id !== eventId) return e;
+      const next = { ...e, ...patch };
+      if (!next.sceneId) delete next.sceneId;
+      return { ...next, x: onMap(next.x), y: onMap(next.y) };
+    }),
+  }));
+}
+
+/** A map with one event a step earlier (-1) or later (+1) in its sequence. */
+export function shiftEvent(map: LocationMap, sequenceId: string, eventId: string, by: -1 | 1): LocationMap {
+  return withSequence(map, sequenceId, (s) => {
+    const from = s.events.findIndex((e) => e.id === eventId);
+    const to = from + by;
+    if (from < 0 || to < 0 || to >= s.events.length) return s;
+    const events = [...s.events];
+    [events[from], events[to]] = [events[to], events[from]];
+    return { ...s, events };
+  });
 }
 
 /** A map with its pins pointed at the ids their locations were given on import. */
@@ -186,6 +255,11 @@ export function lookForScene(
   const time = timeOfDay.trim().toUpperCase();
   if (!time) return null;
   return looks.find((l) => l.name.trim().toUpperCase() === time) ?? null;
+}
+
+/** An id for a new action sequence, or an event in one. */
+export function newMapId(kind: 'seq' | 'evt'): string {
+  return `${kind}-${randomHex()}`;
 }
 
 /** `loc-` plus twelve hex digits — the shape the backend gives its ids. */

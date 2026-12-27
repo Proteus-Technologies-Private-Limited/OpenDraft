@@ -2,7 +2,8 @@
  * Location Profiles: the project's locations, and one location at a time on
  * four tabs — Details (images, what it looks like, its looks, aliases and
  * tags), Production (address, contact, availability, notes), Scenes, and Map
- * (a picture of the area with other locations pinned on it).
+ * (a picture of the area with other locations pinned on it, and action
+ * sequences laid out across it).
  *
  * The Scenes tab is the cross-view "one location, all scenes with their
  * settings": for each scene set there, which look it shows, how the place
@@ -29,6 +30,8 @@ import { useEditorDoc } from '../hooks/useEditorTransactions';
 import { blockContentRange, singleLine } from '../utils/nodeText';
 import { lookForScene, locationNamed, newLookId, normalizeLocationName, parseLocationFromHeading } from '../utils/locationData';
 import { collectSceneBriefs, costumesIn, type SceneBrief } from '../utils/sceneDetails';
+import { linkableScenes, type LinkableScene } from '../utils/beatScenes';
+import { withSceneUid } from './ideaScenes';
 import { goToPosition, useNarrowPanel, writeSceneDetails, jumpToPanel } from '../utils/storyPanels';
 import { AssetImagePicker, ImageLightbox, ReferenceImageGallery } from './ReferenceImages';
 import { DraftText, ImageSlot, StoryPanelHeader, StoryPanelTabs } from './StoryPanelParts';
@@ -81,6 +84,8 @@ const LocationDatabase: React.FC<Props> = ({ editor, style }) => {
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [tab, setTab] = useState<LocationTab>('details');
+  /** The action sequence each location's map shows, kept here as the wide view builds the map anew. */
+  const [shownSequences, setShownSequences] = useState<Record<string, string>>({});
   const [search, setSearch] = useState('');
   const [isWide, setIsWide] = useState(false);
   const [creating, setCreating] = useState<string | null>(null);
@@ -107,6 +112,7 @@ const LocationDatabase: React.FC<Props> = ({ editor, style }) => {
   const narrowPanel = useNarrowPanel(panelRef, shouldRender, SIDE_BY_SIDE_MIN_WIDTH);
   const sideBySide = isWide || !narrowPanel;
   const doc = useEditorDoc(editor, shouldRender);
+  const scenes = useMemo(() => (doc ? linkableScenes(doc) : []), [doc]);
   const briefs = useMemo(() => (doc ? collectSceneBriefs(doc) : []), [doc]);
 
   // Load locations when the panel opens or the project changes.
@@ -363,7 +369,15 @@ const LocationDatabase: React.FC<Props> = ({ editor, style }) => {
   const shown = selected ?? (sideBySide ? filteredLocations[0] ?? null : null);
   const typeLabel = (type: LocationEntry['type']) => t(`locations.type.${type}`);
 
-  const openScene = (scene: SceneBrief) => {
+  /** A scene's stable id, for an event on a map to go by. */
+  const sceneIdOf = (scene: LinkableScene): string | null => {
+    const uid = editor ? withSceneUid(editor, scene).uid : null;
+    if (!uid) showToast(t('locations.sequence.sceneLocked'), 'error');
+    return uid;
+  };
+  const openScene = (scene: { pos: number }) => {
+    // The wide view covers the script, so the scene would open unseen behind it.
+    setIsWide(false);
     goToPosition(editor, scene.pos + 1);
     jumpToPanel('scene-details', 'location-db');
   };
@@ -769,6 +783,10 @@ const LocationDatabase: React.FC<Props> = ({ editor, style }) => {
               location={loc}
               locations={locations}
               scenesByLocation={scenesByLocation}
+              scenes={scenes}
+              sceneIdOf={sceneIdOf}
+              shownSequence={shownSequences[loc.id]}
+              onShowSequence={(id) => setShownSequences((shown) => ({ ...shown, [loc.id]: id }))}
               imageMissing={!!loc.map && !!knownAssetIds && !knownAssetIds.has(loc.map.imageAssetId)}
               onSave={(change) => save(loc.id, (stored) => {
                 const map = change(stored.map ?? { imageAssetId: '', pins: [] });

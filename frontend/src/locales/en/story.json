@@ -408,7 +408,32 @@
       "removePin": "Remove pin",
       "replace": "Replace picture",
       "remove": "Remove map",
-      "confirmRemove": "Remove the map of \"{{name}}\" and its pins? The picture stays in the project."
+      "confirmRemove": "Remove the map of \"{{name}}\" and its pins? The picture stays in the project.",
+      "confirmRemoveAll": "Remove the map of \"{{name}}\", its pins and its action sequences? The picture stays in the project."
+    },
+    "sequence": {
+      "view": "Show on the map",
+      "locations": "Locations",
+      "new": "New action sequence…",
+      "defaultName": "Sequence {{n}}",
+      "unnamed": "Unnamed sequence",
+      "help": "Plan a fight, a chase or an escape. Add each event where it happens, in order, and choose its scene.",
+      "addEvent": "Add event",
+      "event": "Event {{n}}",
+      "eventPlaceholder": "What happens here, and to whom?",
+      "moving": "Click where event {{n}} happens, or drag it. The arrow keys move it too.",
+      "scene": "Scene",
+      "noScene": "No scene",
+      "otherScene": "A scene that is not in this script",
+      "earlier": "Earlier",
+      "later": "Later",
+      "move": "Move event",
+      "removeEvent": "Remove event",
+      "confirmRemoveEvent": "Remove event {{n}}?",
+      "name": "Sequence name",
+      "delete": "Delete sequence",
+      "confirmDelete": "Delete \"{{name}}\" and its events?",
+      "sceneLocked": "The event could not be tied to that scene, because this script cannot be changed right now."
     }
   },
   "tags": {

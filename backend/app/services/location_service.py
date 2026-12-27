@@ -156,7 +156,44 @@ def _clean_map(raw: Any) -> dict[str, Any] | None:
             continue
         seen.add(loc_id)
         pins.append({"locationId": loc_id, "x": min(1, max(0, x)), "y": min(1, max(0, y))})
-    return {"imageAssetId": image, "pins": pins}
+    cleaned: dict[str, Any] = {"imageAssetId": image, "pins": pins}
+    sequences = _clean_sequences(raw.get("sequences"))
+    if sequences:
+        cleaned["sequences"] = sequences
+    return cleaned
+
+
+def _clean_sequences(raw: Any) -> list[dict[str, Any]]:
+    """A map's action sequences, keeping only well-formed ones and the events that have a place.
+
+    The device storages apply the same rule (frontend/src/utils/locationData.ts, cleanSequences).
+    """
+    sequences: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for item in raw if isinstance(raw, list) else []:
+        if not isinstance(item, dict):
+            continue
+        seq_id, name = item.get("id"), item.get("name")
+        if not isinstance(seq_id, str) or not seq_id or seq_id in seen:
+            continue
+        seen.add(seq_id)
+        events: list[dict[str, Any]] = []
+        for event in item["events"] if isinstance(item.get("events"), list) else []:
+            if not isinstance(event, dict):
+                continue
+            event_id, text, scene_id = event.get("id"), event.get("text"), event.get("sceneId")
+            x, y = event.get("x"), event.get("y")
+            if not isinstance(event_id, str) or not event_id or event_id in seen:
+                continue
+            if not all(isinstance(n, (int, float)) and math.isfinite(n) for n in (x, y)):
+                continue
+            seen.add(event_id)
+            kept: dict[str, Any] = {"id": event_id, "text": text if isinstance(text, str) else ""}
+            if isinstance(scene_id, str) and scene_id:
+                kept["sceneId"] = scene_id
+            events.append({**kept, "x": min(1, max(0, x)), "y": min(1, max(0, y))})
+        sequences.append({"id": seq_id, "name": name.strip() if isinstance(name, str) else "", "events": events})
+    return sequences
 
 
 def _set_map(loc: dict[str, Any], raw: Any) -> None:

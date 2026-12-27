@@ -26,10 +26,27 @@ class LocationPin(BaseModel):
     y: float
 
 
+class MapEvent(BaseModel):
+    """Something that happens at one spot of a map, in a scene of a script."""
+    id: str
+    text: str = ""
+    sceneId: str = ""
+    x: float
+    y: float
+
+
+class MapSequence(BaseModel):
+    """A fight, a chase or an escape across a map, its events in the order they happen."""
+    id: str
+    name: str = ""
+    events: list[MapEvent] = []
+
+
 class LocationMap(BaseModel):
     """A picture of an area with other locations pinned on it. No picture means no map."""
     imageAssetId: str = ""
     pins: list[LocationPin] = []
+    sequences: list[MapSequence] = []
 
 
 class LocationCreate(BaseModel):
