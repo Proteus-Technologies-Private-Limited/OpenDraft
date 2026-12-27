@@ -651,6 +651,17 @@
     "statusFor": "وضعیت {{name}}",
     "unnamed": "بی‌نام",
     "saveFailed": "ذخیرهٔ فهرست ارسال‌ها ممکن نشد: {{message}}",
+    "agency": "آژانس",
+    "management": "مدیریت برنامه",
+    "buyer": "خریدار",
+    "buyerPlaceholder": "استودیو، شبکه یا تهیه‌کننده",
+    "deal": "قرارداد",
+    "deals": {
+      "none": "هنوز هیچ",
+      "option": "حق خرید",
+      "purchase": "خرید"
+    },
+    "labelled": "{{label}}: {{value}}",
     "status": {
       "sent": "ارسال شد",
       "considering": "در حال بررسی",

@@ -1,7 +1,8 @@
 /**
  * A project's Submissions tab: everyone the script has gone to, when, and how
  * it is going, most recent first. Changing a status records the day it
- * changed; the details hold the rest of the entry and its history. The log is
+ * changed; the details hold the rest of the entry, who represents the writer
+ * on it, who is buying and the deal made, and its history. The log is
  * the project's own (`properties.submissions`), the same one Project
  * Properties edits. A submission still waiting after the writer's chosen
  * number of weeks is marked for a follow-up, with a note drafted to send;
@@ -14,13 +15,14 @@ import { FaChevronDown, FaChevronRight } from 'react-icons/fa';
 import { showToast } from './Toast';
 import { useSettingsStore } from '../stores/settingsStore';
 import { writeClipboard } from '../utils/clipboardCommands';
+import Select from './Select';
 import SubmissionStatusSelect from './SubmissionStatusSelect';
 import { projectApi } from '../services/projectApi';
 import { uuid } from '../utils/uuid';
-import type { ProjectInfo, SubmissionEntry } from '../services/api';
+import type { ProjectInfo, SubmissionDeal, SubmissionEntry } from '../services/api';
 import {
-  MAX_FOLLOW_UP_WEEKS, followUpDue, parseFollowUpWeeks, followUpNote, formatLogDate, lastActivity, logDate, newSubmission, sortSubmissions,
-  statusTone, submissionCounts, submissionHistory, updateLabel, withFollowUp, withStatus,
+  MAX_FOLLOW_UP_WEEKS, SUBMISSION_DEALS, dealLabel, followUpDue, parseFollowUpWeeks, followUpNote, formatLogDate, lastActivity, logDate, newSubmission, partyNames,
+  sortSubmissions, submissionCounts, submissionHistory, submissionParties, submissionTone, updateLabel, withDeal, withFollowUp, withStatus,
 } from '../utils/submissionTracker';
 
 interface Props {
@@ -28,7 +30,8 @@ interface Props {
   onSaved: (updated: ProjectInfo) => void;
 }
 
-type TextField = 'submitted_to' | 'type' | 'date' | 'notes';
+const TEXT_FIELDS = ['submitted_to', 'type', 'date', 'agency', 'management', 'buyer', 'notes'] as const;
+type TextField = (typeof TEXT_FIELDS)[number];
 
 /** Plain text as HTML, so a note pasted into an email keeps its lines. */
 const textAsHtml = (text: string) =>
@@ -99,8 +102,8 @@ const SubmissionTracker: React.FC<Props> = ({ project, onSaved }) => {
     const local = latest.current.entries.find((e) => e.id === id);
     typing.current = null;
     if (!id || !local) return;
-    const { submitted_to, type, date, notes } = local;
-    update(id, (e) => ({ ...e, submitted_to, type, date, notes }));
+    const typed = Object.fromEntries(TEXT_FIELDS.map((key) => [key, local[key] ?? '']));
+    update(id, (e) => ({ ...e, ...typed }));
   };
 
   const add = () => {
@@ -130,12 +133,12 @@ const SubmissionTracker: React.FC<Props> = ({ project, onSaved }) => {
   const date = (value: string) => formatLogDate(value, i18n.language);
   const nameOf = (entry: SubmissionEntry) => entry.submitted_to.trim() || t('tracker.unnamed');
 
-  const field = (entry: SubmissionEntry, key: TextField, label: string, placeholder?: string) => {
+  const field = (entry: SubmissionEntry, key: TextField, label: string, placeholder?: string, names?: string[]) => {
     const id = `submission-${entry.id}-${key}`;
     const props = {
       id,
       className: 'props-input',
-      value: entry[key],
+      value: entry[key] ?? '',
       placeholder,
       onBlur: commit,
       onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => edit(entry.id, key, e.target.value),
@@ -143,7 +146,8 @@ const SubmissionTracker: React.FC<Props> = ({ project, onSaved }) => {
     return (
       <div className={`props-field${key === 'notes' ? ' props-field-wide' : ''}`}>
         <label className="props-label" htmlFor={id}>{label}</label>
-        {key === 'notes' ? <textarea {...props} className="props-textarea" rows={3} /> : <input {...props} type={key === 'date' ? 'date' : 'text'} />}
+        {key === 'notes' ? <textarea {...props} className="props-textarea" rows={3} /> : <input {...props} type={key === 'date' ? 'date' : 'text'} list={names && `${id}-names`} />}
+        {names && <datalist id={`${id}-names`}>{names.map((name) => <option key={name} value={name} />)}</datalist>}
       </div>
     );
   };
@@ -188,11 +192,17 @@ const SubmissionTracker: React.FC<Props> = ({ project, onSaved }) => {
             {sortSubmissions(entries).map((entry) => {
               const open = openId === entry.id;
               const isDue = due(entry);
+              const parties = submissionParties(entry);
               const following = followUp?.id === entry.id ? followUp : null;
               return (
                 <React.Fragment key={entry.id}>
-                  <tr className={`submission-row submission-${statusTone(entry.status)}${isDue ? ' submission-due' : ''}`}>
-                    <td className="submission-name">{nameOf(entry)}</td>
+                  <tr className={`submission-row submission-${submissionTone(entry)}${isDue ? ' submission-due' : ''}`}>
+                    <td>
+                      <span className="submission-name">{nameOf(entry)}</span>
+                      {parties.length > 0 && (
+                        <span className="submission-parties">{parties.map((party) => <span key={party}>{party}</span>)}</span>
+                      )}
+                    </td>
                     <td>{entry.type}</td>
                     <td>{date(entry.date)}</td>
                     <td>
@@ -262,6 +272,24 @@ const SubmissionTracker: React.FC<Props> = ({ project, onSaved }) => {
                           {field(entry, 'submitted_to', t('properties.submission.submittedTo'), t('properties.submission.submittedToPlaceholder'))}
                           {field(entry, 'type', t('properties.submission.type'), t('properties.submission.typePlaceholder'))}
                           {field(entry, 'date', t('properties.submission.date'))}
+                          {field(entry, 'buyer', t('tracker.buyer'), t('tracker.buyerPlaceholder'), partyNames(entries, 'buyer'))}
+                          {field(entry, 'agency', t('tracker.agency'), undefined, partyNames(entries, 'agency', project.properties.agent_name))}
+                          {field(entry, 'management', t('tracker.management'), undefined, partyNames(entries, 'management', project.properties.manager_name))}
+                          <div className="props-field">
+                            <label className="props-label" htmlFor={`submission-${entry.id}-deal`}>{t('tracker.deal')}</label>
+                            <Select
+                              id={`submission-${entry.id}-deal`}
+                              className="props-input"
+                              value={entry.deal ?? ''}
+                              onChange={(e) => {
+                                const deal = e.target.value as SubmissionDeal | '';
+                                update(entry.id, (saved) => withDeal(saved, deal, logDate(new Date())));
+                              }}
+                            >
+                              <option value="">{t('tracker.deals.none')}</option>
+                              {SUBMISSION_DEALS.map((deal) => <option key={deal} value={deal}>{dealLabel(deal)}</option>)}
+                            </Select>
+                          </div>
                           {field(entry, 'notes', t('properties.submission.notes'))}
                         </div>
                         <div className="submission-history">

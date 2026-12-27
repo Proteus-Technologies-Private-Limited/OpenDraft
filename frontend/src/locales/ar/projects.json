@@ -743,6 +743,17 @@
     "statusFor": "حالة {{name}}",
     "unnamed": "بلا اسم",
     "saveFailed": "تعذّر حفظ سجلّ الإرسالات: {{message}}",
+    "agency": "الوكالة",
+    "management": "إدارة الأعمال",
+    "buyer": "المشتري",
+    "buyerPlaceholder": "استوديو أو شبكة أو منتج",
+    "deal": "الصفقة",
+    "deals": {
+      "none": "لا شيء بعد",
+      "option": "خيار شراء",
+      "purchase": "شراء"
+    },
+    "labelled": "{{label}}: {{value}}",
     "status": {
       "sent": "أُرسل",
       "considering": "قيد الدراسة",

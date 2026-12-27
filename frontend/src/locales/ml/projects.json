@@ -651,6 +651,17 @@
     "statusFor": "{{name}} നില",
     "unnamed": "പേരില്ലാത്തത്",
     "saveFailed": "സമർപ്പണ ലോഗ് സംരക്ഷിക്കാനായില്ല: {{message}}",
+    "agency": "ഏജൻസി",
+    "management": "മാനേജ്മെന്റ്",
+    "buyer": "വാങ്ങുന്നയാൾ",
+    "buyerPlaceholder": "സ്റ്റുഡിയോ, നെറ്റ്‌വർക്ക് അല്ലെങ്കിൽ നിർമ്മാതാവ്",
+    "deal": "കരാർ",
+    "deals": {
+      "none": "ഇതുവരെ ഇല്ല",
+      "option": "ഓപ്ഷൻ",
+      "purchase": "വാങ്ങൽ"
+    },
+    "labelled": "{{label}}: {{value}}",
     "status": {
       "sent": "അയച്ചു",
       "considering": "പരിഗണനയിൽ",

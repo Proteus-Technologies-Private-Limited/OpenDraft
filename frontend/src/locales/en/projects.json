@@ -651,6 +651,17 @@
     "statusFor": "Status for {{name}}",
     "unnamed": "Unnamed",
     "saveFailed": "Could not save the submission log: {{message}}",
+    "agency": "Agency",
+    "management": "Management",
+    "buyer": "Buyer",
+    "buyerPlaceholder": "Studio, network or producer",
+    "deal": "Deal",
+    "deals": {
+      "none": "None yet",
+      "option": "Option",
+      "purchase": "Purchase"
+    },
+    "labelled": "{{label}}: {{value}}",
     "status": {
       "sent": "Sent",
       "considering": "Considering",

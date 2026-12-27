@@ -674,6 +674,17 @@
     "statusFor": "Statut pour {{name}}",
     "unnamed": "Sans nom",
     "saveFailed": "Impossible d’enregistrer le journal des envois : {{message}}",
+    "agency": "Agence",
+    "management": "Société de management",
+    "buyer": "Acheteur",
+    "buyerPlaceholder": "Studio, chaîne ou producteur",
+    "deal": "Accord",
+    "deals": {
+      "none": "Aucun pour l’instant",
+      "option": "Option",
+      "purchase": "Achat"
+    },
+    "labelled": "{{label}} : {{value}}",
     "status": {
       "sent": "Envoyé",
       "considering": "À l’étude",

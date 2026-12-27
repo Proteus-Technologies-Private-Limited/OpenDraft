@@ -651,6 +651,17 @@
     "statusFor": "{{name}} ಸ್ಥಿತಿ",
     "unnamed": "ಹೆಸರಿಲ್ಲದ",
     "saveFailed": "ಸಲ್ಲಿಕೆ ದಾಖಲೆಯನ್ನು ಉಳಿಸಲಾಗಲಿಲ್ಲ: {{message}}",
+    "agency": "ಏಜೆನ್ಸಿ",
+    "management": "ಮ್ಯಾನೇಜ್‌ಮೆಂಟ್",
+    "buyer": "ಖರೀದಿದಾರ",
+    "buyerPlaceholder": "ಸ್ಟುಡಿಯೋ, ನೆಟ್‌ವರ್ಕ್ ಅಥವಾ ನಿರ್ಮಾಪಕ",
+    "deal": "ಒಪ್ಪಂದ",
+    "deals": {
+      "none": "ಇನ್ನೂ ಇಲ್ಲ",
+      "option": "ಆಪ್ಷನ್",
+      "purchase": "ಖರೀದಿ"
+    },
+    "labelled": "{{label}}: {{value}}",
     "status": {
       "sent": "ಕಳುಹಿಸಲಾಗಿದೆ",
       "considering": "ಪರಿಶೀಲನೆಯಲ್ಲಿ",

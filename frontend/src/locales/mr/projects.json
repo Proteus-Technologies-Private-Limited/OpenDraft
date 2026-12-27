@@ -651,6 +651,17 @@
     "statusFor": "{{name}} ची स्थिती",
     "unnamed": "नाव नसलेले",
     "saveFailed": "सबमिशन नोंद जतन करता आली नाही: {{message}}",
+    "agency": "एजन्सी",
+    "management": "व्यवस्थापन",
+    "buyer": "खरेदीदार",
+    "buyerPlaceholder": "स्टुडिओ, नेटवर्क किंवा निर्माता",
+    "deal": "करार",
+    "deals": {
+      "none": "अजून नाही",
+      "option": "ऑप्शन",
+      "purchase": "खरेदी"
+    },
+    "labelled": "{{label}}: {{value}}",
     "status": {
       "sent": "पाठवले",
       "considering": "विचाराधीन",

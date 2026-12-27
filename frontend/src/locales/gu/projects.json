@@ -651,6 +651,17 @@
     "statusFor": "{{name}} ની સ્થિતિ",
     "unnamed": "નામ વગરનું",
     "saveFailed": "સબમિશન લૉગ સાચવી શકાયો નહીં: {{message}}",
+    "agency": "એજન્સી",
+    "management": "મેનેજમેન્ટ",
+    "buyer": "ખરીદનાર",
+    "buyerPlaceholder": "સ્ટુડિયો, નેટવર્ક અથવા નિર્માતા",
+    "deal": "સોદો",
+    "deals": {
+      "none": "હજી કોઈ નહીં",
+      "option": "ઑપ્શન",
+      "purchase": "ખરીદી"
+    },
+    "labelled": "{{label}}: {{value}}",
     "status": {
       "sent": "મોકલ્યું",
       "considering": "વિચારણા હેઠળ",

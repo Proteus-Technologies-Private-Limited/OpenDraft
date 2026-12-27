@@ -6,7 +6,7 @@ import { describe, it, expect } from 'vitest';
 import type { SubmissionEntry } from '../services/api';
 import {
   clampFollowUpWeeks, parseFollowUpWeeks, daysSince, followUpDue, followUpNote, updateLabel, withFollowUp,
-  formatLogDate, isKnownStatus, lastActivity, logDate, newSubmission, sortSubmissions, statusLabel, statusTone,
+  formatLogDate, isKnownStatus, lastActivity, logDate, newSubmission, partyNames, sortSubmissions, submissionParties, submissionTone, withDeal, statusLabel, statusTone,
   submissionCounts, submissionHistory, withStatus,
 } from './submissionTracker';
 
@@ -157,5 +157,50 @@ describe('follow-ups, second review', () => {
     expect(parseFollowUpWeeks('abc', 8)).toBe(8);
     expect(clampFollowUpWeeks(0)).toBe(1);
     expect(clampFollowUpWeeks(Number.NaN)).toBe(6);
+  });
+});
+
+describe('representation, buyer and deal', () => {
+  it('lists what is filled in, the deal first', () => {
+    expect(submissionParties(entry({}))).toEqual([]);
+    expect(submissionParties(entry({ agency: 'North Agency', management: ' ', buyer: 'Harbour Studios', deal: 'option' })))
+      .toEqual(['Deal: Option', 'Buyer: Harbour Studios', 'Agency: North Agency']);
+  });
+
+  it('keeps the deal in the history, and an option that becomes a purchase as two steps', () => {
+    const optioned = withDeal(entry({ status: 'offer' }), 'option', '2026-11-20');
+    const bought = withDeal(optioned, 'purchase', '2027-05-01');
+    expect(bought).toMatchObject({ deal: 'purchase', status: 'offer' });
+    expect(bought.history!.map((step) => [step.date, updateLabel(step)])).toEqual([
+      ['2026-11-02', 'Offer'], ['2026-11-20', 'Deal: Option'], ['2027-05-01', 'Deal: Purchase'],
+    ]);
+    expect(lastActivity(bought)).toBe('2027-05-01');
+    expect(withDeal(bought, 'purchase', '2027-05-02')).toBe(bought);
+  });
+
+  it('corrects a choice made the same day, and keeps an earlier deal that ended', () => {
+    const optioned = withDeal(entry({}), 'option', '2026-11-20');
+    expect(withDeal(optioned, 'purchase', '2026-11-20').history!.map((step) => step.kind)).toEqual([undefined, 'purchase']);
+    expect(withDeal(optioned, '', '2026-11-20').history).toEqual(submissionHistory(entry({})));
+    expect(withDeal(optioned, '', '2027-11-20')).toMatchObject({ deal: '', history: optioned.history });
+  });
+
+  it('dates a deal by its own day on an entry with no status', () => {
+    const dealt = withDeal(entry({ status: '', date: '2026-10-01' }), 'option', '2026-11-20');
+    expect(submissionHistory(dealt)).toEqual([{ date: '2026-11-20', status: '', kind: 'option' }]);
+  });
+
+  it('counts a deal as going somewhere and stops asking for a follow-up', () => {
+    const dealt = entry({ date: '2026-01-01', status: 'sent', deal: 'option' });
+    expect(submissionTone(dealt)).toBe('good');
+    expect(submissionTone({ ...dealt, status: 'passed' })).toBe('closed');
+    expect(submissionCounts([dealt])).toEqual({ open: 0, good: 1, closed: 0 });
+    expect(followUpDue(dealt, new Date(2026, 11, 5), 6)).toBeNull();
+  });
+
+  it('suggests the project’s own representation and the names already used, once each', () => {
+    const log = [entry({ agency: 'North Agency' }), entry({ agency: 'Elm Talent ' }), entry({ agency: 'North Agency' }), entry({})];
+    expect(partyNames(log, 'agency', 'Elm Talent')).toEqual(['Elm Talent', 'North Agency']);
+    expect(partyNames(log, 'buyer')).toEqual([]);
   });
 });

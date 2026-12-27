@@ -697,6 +697,17 @@
     "statusFor": "Статус: {{name}}",
     "unnamed": "Без имени",
     "saveFailed": "Не удалось сохранить журнал отправок: {{message}}",
+    "agency": "Агентство",
+    "management": "Менеджмент",
+    "buyer": "Покупатель",
+    "buyerPlaceholder": "Студия, канал или продюсер",
+    "deal": "Сделка",
+    "deals": {
+      "none": "Пока нет",
+      "option": "Опцион",
+      "purchase": "Покупка"
+    },
+    "labelled": "{{label}}: {{value}}",
     "status": {
       "sent": "Отправлено",
       "considering": "Рассматривают",

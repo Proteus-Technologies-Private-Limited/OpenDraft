@@ -674,6 +674,17 @@
     "statusFor": "Estado de {{name}}",
     "unnamed": "Sin nombre",
     "saveFailed": "No se pudo guardar el registro de envíos: {{message}}",
+    "agency": "Agencia",
+    "management": "Representación",
+    "buyer": "Comprador",
+    "buyerPlaceholder": "Estudio, cadena o productora",
+    "deal": "Acuerdo",
+    "deals": {
+      "none": "Ninguno todavía",
+      "option": "Opción",
+      "purchase": "Compra"
+    },
+    "labelled": "{{label}}: {{value}}",
     "status": {
       "sent": "Enviado",
       "considering": "En consideración",
