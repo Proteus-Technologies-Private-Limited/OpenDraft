@@ -429,7 +429,7 @@
     <p>Go to <strong>File &gt; Export &gt; PDF &gt; PDF with Watermark or Password&hellip;</strong> before sending a script out.</p>
     <ul>
       <li><strong>Watermark</strong> &mdash; text across the middle of every page, or a small line at the foot, at the strength you choose. <code>CONFIDENTIAL</code> by default.</li>
-      <li><strong>One copy per recipient</strong> &mdash; type one name per line and each copy is watermarked with its reader&rsquo;s name, so a leaked copy says whose it was. Put <code>{recipient}</code> in the watermark text to place the name yourself (&ldquo;Copy for {recipient}&rdquo;). The copies are saved together in a <code>.zip</code>.</li>
+      <li><strong>One copy per recipient</strong> &mdash; type one name per line and each copy is watermarked with its reader&rsquo;s name, so a leaked copy says whose it was. Put <code>{recipient}</code> in the watermark text to place the name yourself (&ldquo;Copy for {recipient}&rdquo;). The copies are saved together in a <code>.zip</code>. Leave <strong>Record these copies in the Distribution List</strong> ticked to note who got one in the <a href="#distribution-list">Distribution List</a>.</li>
       <li><strong>Password to open</strong>, and whether a reader may <strong>print</strong> or <strong>copy text</strong>.</li>
     </ul>
     <div class="callout callout-warning">
@@ -438,6 +438,18 @@
         <p>PDF passwords and restrictions use the PDF standard&rsquo;s basic encryption. They stop casual copying, but determined software can remove them. The watermark is what identifies a copy.</p>
       </div>
     </div>
+
+    <h3 id="distribution-list">Distribution List</h3>
+    <p><strong>File &gt; Export &gt; Story and Production &gt; Distribution List&hellip;</strong> keeps track of who was sent which draft, and who is missing one. OpenDraft does not send email: make the copies here, send them yourself, then record it.</p>
+    <ul>
+      <li><strong>Add the people</strong> &mdash; under <strong>Add people</strong>, type or paste one person per line: name, email, group. Rows copied from a spreadsheet work too. You can also add everyone in Cast &amp; Crew, or copy the people from another script in the project, such as the last episode.</li>
+      <li><strong>Choose who gets it</strong> &mdash; tick people one by one, or filter by group and tick everyone shown.</li>
+      <li><strong>Make the copies</strong> &mdash; <strong>Make Watermarked PDFs&hellip;</strong> saves a PDF for each person you ticked, with their name as the <a href="#export-pdf-secure">watermark</a>, and records the copies as sent once the files are saved. If the same PDF goes to everyone, press <strong>Copy Email Addresses</strong>, paste them into Bcc in your own email, and then press <strong>Record as Sent</strong>.</li>
+      <li><strong>Say what was sent</strong> &mdash; the date, the draft, its revision color, and whether it was the complete script or only the revised pages.</li>
+    </ul>
+    <p>Each person shows the latest draft they received and any they did not. Someone who gets a complete script is up to date again, even if they missed revised pages before it. Under <strong>Latest draft received</strong>, choose who to show: only the people missing a draft, for example.</p>
+    <p><strong>Sent so far</strong> lists every send, and a send recorded by mistake can be removed there. Taking someone off the list keeps the record of what they were sent. <a href="script-statistics.html#reports">Reports</a> has the same information as <em>Script Distribution</em> and <em>Distribution Log</em>, to save as CSV or PDF.</p>
+    <p>The list is saved in the script, so people you share the project with can see it, and going back to an older version of the script brings back the list as it was then. It is left out of live collaboration. It is also left out of exported <code>.odraft</code> files and project ZIPs, unless you tick <strong>Include the list in exported OpenDraft files and project ZIPs</strong>. Backups keep it.</p>
 
     <h3 id="export-sides">Sides &amp; Selected Pages</h3>
     <p>Go to <strong>File &gt; Export &gt; PDF &gt; Sides &amp; Selected Pages&hellip;</strong> to export only some of the script&rsquo;s pages. Every page keeps the page number and scene numbers it has in the full script, so the pages match everyone else&rsquo;s copy.</p>

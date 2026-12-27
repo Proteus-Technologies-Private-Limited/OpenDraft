@@ -196,6 +196,8 @@
     "exportBreakdownSheetsTip": "Every scene on a page of its own: cast, costumes and every element tagged in it, as PDF",
     "exportScheduling": "Scheduling File (.sex)…",
     "exportSchedulingTip": "Every scene’s length, cast and tagged elements, to import into Movie Magic Scheduling or Gorilla Scheduling",
+    "distributionList": "Distribution List…",
+    "distributionListTip": "Who was sent which draft of this script, and who is missing one",
     "exportSubmission": "Submission Package…",
     "exportSubmissionTip": "The script as a reading copy, a one-page summary and a query letter, in one ZIP",
     "exportPitch": "Pitch Document…",

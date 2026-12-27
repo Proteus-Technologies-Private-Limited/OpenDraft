@@ -45,6 +45,7 @@ export const SAVE_METADATA_KEYS = [
   '_budget',
   '_visualBoards',
   '_productionContacts',
+  '_distribution',
   '_sceneFields',
   '_sceneFilters',
   '_dismissedTagSuggestions',
@@ -110,6 +111,7 @@ export function buildSaveContent(editor: Editor | null): Record<string, unknown>
     ...(store.budget ? { _budget: store.budget } : {}),
     ...(store.visualBoards.length ? { _visualBoards: store.visualBoards } : {}),
     ...(store.productionContacts.length ? { _productionContacts: store.productionContacts } : {}),
+    ...(store.distribution ? { _distribution: store.distribution } : {}),
     // Written only once the writer changes the statuses or fields; absent reads as the defaults.
     ...(store.sceneFieldSetup ? { _sceneFields: store.sceneFieldSetup } : {}),
     ...(store.savedSceneFilters.length ? { _sceneFilters: store.savedSceneFilters } : {}),

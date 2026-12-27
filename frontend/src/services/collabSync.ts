@@ -176,6 +176,9 @@ export function startCollabSync(
     lastRemoteIds = { notes: noteListIds(store.notes), generalNotes: noteListIds(store.generalNotes) };
   } else {
     adoptNextNotes = { notes: true, generalNotes: true };
+    // The host's distribution list is never shared (it holds people's email addresses),
+    // and this guest's own belongs to the script they had open before.
+    useEditorStore.getState().setDistribution(null);
   }
 
   // ── 2. Yjs → Store: observe changes from other collaborators ──

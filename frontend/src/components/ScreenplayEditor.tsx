@@ -3599,6 +3599,7 @@ const ScreenplayEditor: React.FC = () => {
     store.setSavedSceneFilters([]);
     store.setShootingSchedule([]);
     store.setBudget(null);
+    store.setDistribution(null);
     store.setVisualBoards([]);
     store.setProductionContacts([]);
     store.setHouseStyle(null);
@@ -4184,6 +4185,7 @@ const ScreenplayEditor: React.FC = () => {
         state.budget === prev.budget &&
         state.visualBoards === prev.visualBoards &&
         state.productionContacts === prev.productionContacts &&
+        state.distribution === prev.distribution &&
         state.sceneFieldSetup === prev.sceneFieldSetup &&
         state.savedSceneFilters === prev.savedSceneFilters &&
         state.dismissedTagSuggestions === prev.dismissedTagSuggestions &&
@@ -4710,6 +4712,7 @@ const ScreenplayEditor: React.FC = () => {
           store.setSavedSceneFilters([]);
           store.setShootingSchedule([]);
           store.setBudget(null);
+          store.setDistribution(null);
           store.setVisualBoards([]);
           store.setProductionContacts([]);
           store.setHouseStyle(null);
@@ -4754,6 +4757,7 @@ const ScreenplayEditor: React.FC = () => {
             store.setPlotlines(parseAttr(c._plotlines) as import('../utils/plotlines').Plotline[]);
             store.setShootingSchedule(parseAttr(c._shootingSchedule));
             store.setBudget(c._budget);
+            store.setDistribution(c._distribution);
             store.setVisualBoards(parseAttr(c._visualBoards));
             store.setProductionContacts(parseAttr(c._productionContacts));
             store.setSceneFieldSetup(c._sceneFields ?? null);
@@ -5403,6 +5407,7 @@ const ScreenplayEditor: React.FC = () => {
         store.setSavedSceneFilters([]);
         store.setShootingSchedule([]);
         store.setBudget(null);
+        store.setDistribution(null);
         store.setVisualBoards([]);
         store.setProductionContacts([]);
         store.setHouseStyle(null);
@@ -5450,6 +5455,7 @@ const ScreenplayEditor: React.FC = () => {
           store.setPlotlines(parseAttr2(c._plotlines) as import('../utils/plotlines').Plotline[]);
           store.setShootingSchedule(parseAttr2(c._shootingSchedule));
           store.setBudget(c._budget);
+          store.setDistribution(c._distribution);
           store.setVisualBoards(parseAttr2(c._visualBoards));
           store.setProductionContacts(parseAttr2(c._productionContacts));
           store.setHouseStyle(c._houseStyle);

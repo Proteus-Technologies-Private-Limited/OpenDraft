@@ -27,6 +27,8 @@ import { scheduleConflictsReport } from './scheduleConflicts';
 import type { ProductionContact } from './productionContacts';
 import { budgetDetail, startingBudget, topSheet, type Budget } from './budget';
 import { cashFlowTable } from './budgetCashFlow';
+import type { Distribution } from './distribution';
+import { distributionLogReport, distributionReport } from './distributionReport';
 import { ownEpisodeDays, type SeriesScript } from './seriesBudget';
 import { formatNumber } from '../i18n/format';
 import { dayOutOfDays } from './dayOutOfDays';
@@ -72,6 +74,8 @@ export interface ReportInput {
   productionContacts?: ProductionContact[];
   /** The production budget; absent or null reads as an empty one. */
   budget?: Budget | null;
+  /** Who was sent which draft; absent or null reads as nobody. */
+  distribution?: Distribution | null;
   /** The open script's id in its project, and the project's other episodes, whose schedules can have its scenes. */
   scriptId?: string;
   otherEpisodes?: SeriesScript[];
@@ -832,6 +836,8 @@ export const BUILT_IN_REPORTS: BuiltInReport[] = [
     id: 'budget-cash-flow', get label() { return t('tools:budget.cashFlowTitle'); }, get description() { return t('tools:budget.cashFlowDescription'); },
     build: (input) => cashFlowTable(input.budget ?? startingBudget(), daysOf(input)),
   },
+  { id: 'distribution', get label() { return t('tools:distribution.reportTitle'); }, get description() { return t('tools:distribution.reportDescription'); }, build: (input) => distributionReport(input.distribution) },
+  { id: 'distribution-log', get label() { return t('tools:distribution.logTitle'); }, get description() { return t('tools:distribution.logDescription'); }, build: (input) => distributionLogReport(input.distribution) },
   { id: 'breakdown', get label() { return t('messages:reports.breakdown.label'); }, get description() { return t('messages:reports.breakdown.description'); }, build: tagBreakdownReport },
   { id: 'departments', get label() { return t('messages:reports.departments.label'); }, get description() { return t('messages:reports.departments.description'); }, build: (input) => departmentBreakdownReport(input), parts: (input) => departmentsWithItems(input) },
   { id: 'intimacy-stunts', get label() { return t('messages:reports.intimacyStunts.label'); }, get description() { return t('messages:reports.intimacyStunts.description'); }, build: (input) => intimacyStuntReport(input) },
