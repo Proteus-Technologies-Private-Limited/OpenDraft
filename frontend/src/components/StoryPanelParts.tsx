@@ -9,6 +9,7 @@ import { useLanguage } from '../i18n/useLanguage';
 import { api } from '../services/api';
 import { useAssetStore } from '../stores/assetStore';
 import { showToast } from './Toast';
+import { hasTypedText } from '../utils/draftText';
 import { AssetImagePicker, ImageLightbox } from './ReferenceImages';
 import { PanelPopoutButton } from './PanelPopout';
 
@@ -135,7 +136,7 @@ export const DraftText: React.FC<DraftTextProps> = ({
   const commit = () => {
     setEditing(false);
     if (cancelled.current) { cancelled.current = false; return; }
-    if (draft !== value && onCommit(draft) === false) setDraft(value);
+    if (hasTypedText(draft, synced, value) && onCommit(draft) === false) setDraft(value);
   };
   const common = {
     id,
