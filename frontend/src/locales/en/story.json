@@ -114,6 +114,15 @@
     },
     "exportEpub": "Export as EPUB e-book",
     "exportEpubFailed": "Could not export the EPUB",
+    "toScript": {
+      "title": "Turn into Script",
+      "intro": "Makes a new script in this project. Acts and scene headings are carried over, and the text under each scene becomes its synopsis. Your treatment stays as it is.",
+      "headingsAreScenes": "Make scenes of headings that do not start with INT. or EXT.",
+      "preview": "Acts and scenes found",
+      "empty": "No scenes found. Start a line with INT. or EXT., or give each scene a heading.",
+      "create": "Create Script",
+      "failed": "Could not create the script: {{message}}"
+    },
     "contents": "Contents",
     "cloud": {
       "deleted": "This treatment was deleted from the cloud. Your copy is still on this device.",

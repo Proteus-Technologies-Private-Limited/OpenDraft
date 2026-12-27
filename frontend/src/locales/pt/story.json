@@ -114,6 +114,15 @@
     },
     "exportEpub": "Exportar como e-book EPUB",
     "exportEpubFailed": "Não foi possível exportar o EPUB",
+    "toScript": {
+      "title": "Transformar em roteiro",
+      "intro": "Cria um novo roteiro neste projeto. Os atos e os cabeçalhos de cena são mantidos, e o texto de cada cena vira a sinopse dela. O tratamento continua como está.",
+      "headingsAreScenes": "Criar cenas dos títulos que não começam com INT. ou EXT.",
+      "preview": "Atos e cenas encontrados",
+      "empty": "Nenhuma cena encontrada. Comece uma linha com INT. ou EXT., ou dê um título a cada cena.",
+      "create": "Criar roteiro",
+      "failed": "Não foi possível criar o roteiro: {{message}}"
+    },
     "contents": "Índice",
     "cloud": {
       "deleted": "Este tratamento foi excluído da nuvem. Sua cópia ainda está neste dispositivo.",

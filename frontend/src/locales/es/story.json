@@ -114,6 +114,15 @@
     },
     "exportEpub": "Exportar como libro electrónico EPUB",
     "exportEpubFailed": "No se pudo exportar el EPUB",
+    "toScript": {
+      "title": "Convertir en guion",
+      "intro": "Crea un guion nuevo en este proyecto. Los actos y los encabezados de escena se conservan, y el texto de cada escena pasa a ser su sinopsis. El tratamiento no cambia.",
+      "headingsAreScenes": "Convertir en escenas los títulos que no empiezan por INT. o EXT.",
+      "preview": "Actos y escenas encontrados",
+      "empty": "No se encontraron escenas. Empieza una línea con INT. o EXT., o pon un título a cada escena.",
+      "create": "Crear guion",
+      "failed": "No se pudo crear el guion: {{message}}"
+    },
     "contents": "Contenido",
     "cloud": {
       "deleted": "Este tratamiento se eliminó de la nube. Tu copia sigue en este dispositivo.",

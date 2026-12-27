@@ -114,6 +114,15 @@
     },
     "exportEpub": "EPUB e-kitap olarak dışa aktar",
     "exportEpubFailed": "EPUB dışa aktarılamadı",
+    "toScript": {
+      "title": "Senaryoya dönüştür",
+      "intro": "Bu projede yeni bir senaryo oluşturur. Perdeler ve sahne başlıkları aktarılır, her sahnenin altındaki metin o sahnenin sinopsisi olur. Tretmanınız olduğu gibi kalır.",
+      "headingsAreScenes": "INT. veya EXT. ile başlamayan başlıkları da sahne yap",
+      "preview": "Bulunan perdeler ve sahneler",
+      "empty": "Sahne bulunamadı. Bir satıra INT. veya EXT. ile başlayın ya da her sahneye bir başlık verin.",
+      "create": "Senaryo oluştur",
+      "failed": "Senaryo oluşturulamadı: {{message}}"
+    },
     "contents": "İçindekiler",
     "cloud": {
       "deleted": "Bu tretman buluttan silindi. Kopyanız hâlâ bu cihazda.",
