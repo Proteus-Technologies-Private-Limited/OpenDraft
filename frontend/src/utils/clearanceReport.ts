@@ -103,6 +103,12 @@ function cuePlaces(doc: JSONContent): Map<string, number[]> {
   return out;
 }
 
+/** Whether most of the text is in a writing system without capitals, whatever Latin words it holds. */
+function mostlyWithoutCapitals(text: string): boolean {
+  const letters = text.match(/\p{L}/gu) ?? [];
+  return letters.filter((letter) => /\p{Lo}/u.test(letter)).length > letters.length / 2;
+}
+
 const plain = (text: string) => text.toLowerCase().replace(/’/g, "'");
 const withoutPossessive = (word: string) => word.replace(/['’]s$/i, '').replace(/(s)['’]$/i, '$1');
 
@@ -269,11 +275,14 @@ function findClearances(input: ReportInput, scenes: ReportScene[]): Found {
   const english = !input.language || /^en\b/i.test(input.language);
   const passages = passagesOf(input.doc);
   const wholeText = passages.map((p) => p.text).join('\n');
-  // German gives every noun a capital, and many scripts have none.
-  const names = !/^de\b/i.test(input.language ?? '') && /\p{Lu}/u.test(wholeText);
+  // German gives every noun a capital, and many writing systems have none.
+  const names = !/^de\b/i.test(input.language ?? '') && !mostlyWithoutCapitals(wholeText);
+  // An omitted scene keeps its number and its details, but nothing in it is shot.
+  const omitted = (scene: ReportScene) => input.doc.content?.[scene.nodeIndex]?.attrs?.omitted === true;
+  const played = scenes.filter((scene) => !omitted(scene) || scene.dialogue.size > 0);
 
   // The cast: everyone the script knows, and anyone a description introduces by name and age.
-  const cues = knownCharacters(input, scenes);
+  const cues = knownCharacters(input, played);
   for (const { text, spoken } of passages) {
     if (!spoken) for (const m of text.matchAll(INTRODUCED)) cues.add(cueName(m[2]));
   }
@@ -286,12 +295,12 @@ function findClearances(input: ReportInput, scenes: ReportScene[]): Found {
   const castWords = new Set(parts.flatMap((name) => (plain(name).match(WORD) ?? []).map(withoutPossessive))
     .filter((w) => w.length > 1 && !GENERIC_PARTS.has(w) && !PERSON_TITLES.has(w) && !JOINERS.has(w)));
   const cuesAt = cuePlaces(input.doc);
-  const silent = silentAppearances(scenes, cues, input.tags);
+  const silent = silentAppearances(played, cues, input.tags);
   for (const name of parts) {
     const matches = characterMatcher(name);
     const intro = passages.find((p) => !p.spoken && matches(p.text));
     const line = intro ? introLine(intro.text, name) : '';
-    const inScenes = scenes.filter((s) => writtenAs.get(name)!.some((cue) => s.dialogue.has(cue) || silent.get(cue)?.includes(s)));
+    const inScenes = played.filter((s) => writtenAs.get(name)!.some((cue) => s.dialogue.has(cue) || silent.get(cue)?.includes(s)));
     if (!inScenes.length) mentions.push({ section: 'characters', name, at: intro?.at ?? -1, line });
     // Where in each scene: their cues, and the description that names them; its heading when only its details list them.
     const places = [...writtenAs.get(name)!.flatMap((cue) => cuesAt.get(cue) ?? []), ...passages.filter((p) => !p.spoken && matches(p.text)).map((p) => p.at)].sort((a, b) => a - b);
@@ -433,6 +442,7 @@ function findClearances(input: ReportInput, scenes: ReportScene[]): Found {
   // A word the script also writes small names nothing, except in what may be the name of a business: "BLUE MOON BAR".
   const ordinary = (part: string) => (BUSINESS_WORDS.has(keyOf(part).split(' ').pop()!) ? known : alsoSmall);
   for (const scene of scenes) {
+    if (omitted(scene)) continue;
     const set = scene.location || scene.heading;
     const named = english ? set.split(/\s+[-–—/]+\s+/).filter((part) => KNOWN.has(placeKey(part)) || !isGeneric(part, GENERIC_PLACES, ordinary(part))) : [set];
     if (!named.length) unnamedPlaces.add(set.split(/\s+[-–—/]+\s+/)[0]);

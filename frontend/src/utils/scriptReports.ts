@@ -82,7 +82,7 @@ export interface ReportInput {
   knowledge?: KnowledgeGroup[];
   /** The script's title, to tell its scenes from other episodes' on the schedule. */
   title?: string;
-  /** The script's language, when it is known (utils/documentLanguage). */
+  /** The language the script is written in, when it is known (readingLanguage in utils/documentLanguage). */
   language?: string | null;
   /** The printed page each top-level node starts on, for the clearance list. */
   pages?: string[];

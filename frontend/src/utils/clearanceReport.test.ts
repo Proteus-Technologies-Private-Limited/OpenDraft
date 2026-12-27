@@ -4,6 +4,7 @@ import type { JSONContent } from '@tiptap/react';
 import { clearanceParts, clearanceReport } from './clearanceReport';
 import { BUILT_IN_REPORTS, reportToCsv, type ReportInput } from './scriptReports';
 import { DEFAULT_TIMING_OPTIONS } from './scriptTiming';
+import { readingLanguage } from './documentLanguage';
 import { SONG_TITLE_ID } from '../stores/templates/musicalTemplate';
 
 const el = (type: string, text: string, attrs?: Record<string, unknown>): JSONContent => ({ type, attrs, content: [{ type: 'text', text }] });
@@ -153,6 +154,14 @@ describe('characters, locations and music', () => {
     expect(section('locations', '>INT. MALL - APPLE STORE - DAY', '>EXT. ASHTON RIVER - DAY', '>INT. ANN\'S KITCHEN - DAY', '@ANN: Hi.')).toEqual(['APPLE STORE|Business or organization', 'ASHTON RIVER|Place']);
   });
 
+  it('leaves out an omitted scene, and who was only listed in it', () => {
+    const doc = script('>INT. MALL - APPLE STORE - DAY', '@ANN: Hi.');
+    doc.content!.push(el('sceneHeading', 'OMITTED', { omitted: true, sceneNumber: '2', sceneDetails: { present: ['ANN', 'PEDRO RUIZ'] } }));
+    const table = clearanceReport(input(doc));
+    expect(table.rows.map((r) => r.slice(0, 4).join('|'))).toEqual(['Characters|ANN||1', 'Locations|APPLE STORE|Business or organization|1']);
+    expect(table.notes!.join(' ')).not.toContain('OMITTED');
+  });
+
   it('lists songs, lyrics and Music tags', () => {
     const doc = script('>INT. ROOM - DAY');
     doc.content!.push(el('character', 'ANN'), el('lyrics', 'Fly me to the moon'), {
@@ -180,5 +189,19 @@ describe('scripts in other languages', () => {
     const table = clearanceReport(input(doc, { language: 'de' }));
     expect(table.rows.map((r) => r[1])).toEqual(['030-555-0142', 'HAUS - TAG']);
     expect(table.notes!.some((n) => n.includes('were not looked for'))).toBe(true);
+  });
+
+  it('reads a German script as German when no language is set', () => {
+    const doc = script('>INT. HAUS - TAG', 'Der Hund liegt auf dem Boden und die Katze ist nicht da.', '@ANNA: Ich habe auch noch einen Brief, und wir sind mit dem Zug da.');
+    const table = clearanceReport(input(doc, { language: readingLanguage(doc, null) }));
+    expect(table.rows.map((r) => r[1])).toEqual(['ANNA', 'HAUS - TAG']);
+    expect(table.notes!.some((n) => n.includes('were not looked for'))).toBe(true);
+  });
+
+  it('says so in a script without capitals that has a Latin word in it', () => {
+    const doc = script('>INT. घर - DAY', 'राम TV देखता है और सीता उसके साथ बैठी है।', '@राम: यह मेरा घर है।');
+    expect(clearanceReport(input(doc, { language: 'hi' })).notes!.some((n) => n.includes('were not looked for'))).toBe(true);
+    const english = script('>INT. HOUSE - DAY', 'Sam watches TV in Boston. A card reads घर.');
+    expect(clearanceReport(input(english)).notes!.some((n) => n.includes('were not looked for'))).toBe(false);
   });
 });
