@@ -404,7 +404,8 @@
       "ideas": "Ideias",
       "assets": "Recursos",
       "versions": "Versões",
-      "submissions": "Envios"
+      "submissions": "Envios",
+      "season": "Temporada"
     },
     "sort": {
       "title": "Título",
@@ -700,6 +701,47 @@
       "greetingBlank": "Olá,",
       "tabDue": "Para acompanhar: {{count}}"
     }
+  },
+  "season": {
+    "about": "Planeje uma temporada antes de existirem os roteiros: uma linha para cada episódio, uma coluna para cada trama e o que acontece onde se cruzam.",
+    "scriptsFirst": "Os roteiros que já estão neste projeto viram os primeiros episódios.",
+    "setUp": "Criar quadro",
+    "storyline": "Trama",
+    "storylineName": "Trama {{letter}}",
+    "nameOf": "Nome da trama {{number}}",
+    "colorOf": "Cor de {{name}}",
+    "usedIn": "Episódios: {{used}} de {{total}}",
+    "moveBack": "Mover {{name}} para trás",
+    "moveForward": "Mover {{name}} para a frente",
+    "episodeNumber": "Episódio {{number}}",
+    "titleOf": "Título de {{name}}",
+    "stageOf": "Etapa de {{name}}",
+    "scriptOf": "Roteiro de {{name}}",
+    "noScript": "Ainda sem roteiro",
+    "openScript": "Abrir o roteiro de {{name}}",
+    "addEpisode": "Adicionar episódio",
+    "addStoryline": "Adicionar trama",
+    "remove": "Excluir {{name}}",
+    "removed": "Excluído: {{name}}",
+    "export": "Exportar…",
+    "loadFailed": "Não foi possível ler o quadro da temporada: {{message}}",
+    "notSaved": "As últimas alterações ainda não foram salvas: {{message}}",
+    "serverTooOld": "Este servidor ainda não tem o quadro da temporada. Ele precisa de uma versão mais recente do OpenDraft.",
+    "stages": "Episódios em cada etapa",
+    "stage": {
+      "story": "História",
+      "outline": "Escaleta",
+      "script": "Roteiro",
+      "prep": "Pré-produção",
+      "shooting": "Filmagem",
+      "editing": "Montagem",
+      "finished": "Concluído"
+    },
+    "report": "Quadro da temporada",
+    "reportDescription": "A temporada como foi planejada: a etapa de cada episódio e o que acontece nele com cada trama.",
+    "reportSummary": "Episódios: {{episodes}} · Tramas: {{storylines}}",
+    "number": "N.º",
+    "stageColumn": "Etapa"
   },
   "seriesReports": {
     "open": "Relatórios da série…",

@@ -79,6 +79,20 @@ describe('the shared Story Bible', () => {
   });
 });
 
+describe('the Season Board', () => {
+  const board = (...cells: Array<[string, string]>) => ({ 'p.season_board': cells.map(([id, text]) => ({ id, kind: 'beat', text })) });
+
+  it('keeps cells filled in on both sides, even in one episode', () => {
+    expect(mergeDetails(board(['e1:a', 'old']), board(['e1:a', 'old'], ['e1:b', 'here']), board(['e1:a', 'cloud'])))
+      .toEqual(board(['e1:a', 'cloud'], ['e1:b', 'here']));
+    expect(mergeDetails(null, board(['e1:a', 'here']), board(['e2:a', 'cloud']))['p.season_board']).toHaveLength(2);
+  });
+
+  it('stays on the device while the server cannot keep it', () => {
+    expect(heldBy({ name: 'Film' }, { name: 'Film', ...board(['e1:a', 'x']) })).toEqual({ name: 'Film' });
+  });
+});
+
 describe('location lists', () => {
   it('merges by id: additions from both, edits from either, a deletion kept', () => {
     const base = [loc('a'), loc('b')];

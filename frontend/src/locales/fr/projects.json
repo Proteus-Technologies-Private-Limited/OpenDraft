@@ -404,7 +404,8 @@
       "ideas": "Idées",
       "assets": "Ressources",
       "versions": "Versions",
-      "submissions": "Envois"
+      "submissions": "Envois",
+      "season": "Saison"
     },
     "sort": {
       "title": "Titre",
@@ -700,6 +701,47 @@
       "greetingBlank": "Bonjour,",
       "tabDue": "À relancer : {{count}}"
     }
+  },
+  "season": {
+    "about": "Planifiez une saison avant même que ses scénarios existent : une ligne par épisode, une colonne par intrigue, et ce qui se passe à leur croisement.",
+    "scriptsFirst": "Les scénarios déjà présents dans ce projet deviennent les premiers épisodes.",
+    "setUp": "Créer le tableau",
+    "storyline": "Intrigue",
+    "storylineName": "Intrigue {{letter}}",
+    "nameOf": "Nom de l’intrigue {{number}}",
+    "colorOf": "Couleur de {{name}}",
+    "usedIn": "Épisodes : {{used}} sur {{total}}",
+    "moveBack": "Reculer {{name}}",
+    "moveForward": "Avancer {{name}}",
+    "episodeNumber": "Épisode {{number}}",
+    "titleOf": "Titre de {{name}}",
+    "stageOf": "Étape de {{name}}",
+    "scriptOf": "Scénario de {{name}}",
+    "noScript": "Pas encore de scénario",
+    "openScript": "Ouvrir le scénario de {{name}}",
+    "addEpisode": "Ajouter un épisode",
+    "addStoryline": "Ajouter une intrigue",
+    "remove": "Supprimer {{name}}",
+    "removed": "Supprimé : {{name}}",
+    "export": "Exporter…",
+    "loadFailed": "Impossible de lire le tableau de saison : {{message}}",
+    "notSaved": "Les dernières modifications ne sont pas encore enregistrées : {{message}}",
+    "serverTooOld": "Ce serveur n’a pas encore de tableau de saison. Il lui faut une version plus récente d’OpenDraft.",
+    "stages": "Épisodes à chaque étape",
+    "stage": {
+      "story": "Histoire",
+      "outline": "Séquencier",
+      "script": "Scénario",
+      "prep": "Préparation",
+      "shooting": "Tournage",
+      "editing": "Montage",
+      "finished": "Terminé"
+    },
+    "report": "Tableau de saison",
+    "reportDescription": "La saison telle qu’elle est prévue : l’étape de chaque épisode et ce qui y arrive à chaque intrigue.",
+    "reportSummary": "Épisodes : {{episodes}} · Intrigues : {{storylines}}",
+    "number": "Nº",
+    "stageColumn": "Étape"
   },
   "seriesReports": {
     "open": "Rapports de la série…",

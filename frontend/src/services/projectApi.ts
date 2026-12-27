@@ -16,14 +16,17 @@ import { offlineCloud } from './offlineCloud';
 import { forgetLastSessionFor } from './lastSession';
 import { forgetDeviceSyncStatus } from './deviceProjectSync';
 import { readStoryBible, type BibleEntry } from '../utils/storyBible';
-import { withoutStoryBible } from '../utils/seriesBible';
-import { withoutIdeas } from '../utils/ideaInbox';
+import type { SeasonItem } from '../utils/seasonBoard';
+import { withoutOwnLists } from '../utils/ownProjectLists';
 
 /** The project is kept on a server that predates the shared Story Bible and dropped it. */
 export class StoryBibleUnsupportedError extends Error {}
 
 /** The project is kept on a server that predates the Idea Inbox and dropped the ideas. */
 export class IdeasUnsupportedError extends Error {}
+
+/** The project is kept on a server that predates the Season Board and dropped it. */
+export class SeasonUnsupportedError extends Error {}
 
 function pick(projectId: string) {
   return useProjectStore.getState().isCloudProject(projectId) ? cloudApi : api;
@@ -38,7 +41,7 @@ export const projectApi = {
   updateProject: (
     id: string,
     data: { name?: string; color?: string; pinned?: boolean; sort_order?: number; properties?: Partial<ProjectProperties> },
-  ) => pick(id).updateProject(id, data.properties ? { ...data, properties: withoutIdeas(withoutStoryBible(data.properties)) } : data),
+  ) => pick(id).updateProject(id, data.properties ? { ...data, properties: withoutOwnLists(data.properties) } : data),
 
   /**
    * Change the Story Bible the project's scripts share, and return it as
@@ -53,7 +56,7 @@ export const projectApi = {
     const next = edit(before);
     // Nothing to save, and nothing a server that cannot keep it would lose.
     if (JSON.stringify(next) === JSON.stringify(before)) return before;
-    const saved = await client.updateProject(id, { properties: { ...withoutIdeas(properties), story_bible: next } });
+    const saved = await client.updateProject(id, { properties: { ...withoutOwnLists(properties), story_bible: next } });
     if (!saved.properties?.story_bible) throw new StoryBibleUnsupportedError('This server does not keep a shared Story Bible.');
     return readStoryBible({ entries: saved.properties.story_bible });
   },
@@ -67,12 +70,24 @@ export const projectApi = {
     const client = pick(id);
     const { properties } = await client.getProject(id);
     const saved = await client.updateProject(id, {
-      properties: { ...withoutStoryBible(properties), ideas: edit(properties?.ideas ?? []) },
+      properties: { ...withoutOwnLists(properties), ideas: edit(properties?.ideas ?? []) },
     });
     if (!saved.properties?.ideas) throw new IdeasUnsupportedError('This server does not keep an Idea Inbox.');
     // Bring the offline copy up to date, so opening the project offline shows the change.
     if (client === cloudApi) void offlineCloud.getProject(id).catch((err) => console.warn('[ideas] could not refresh the offline copy', err));
     return saved.properties.ideas;
+  },
+
+  /** Change the project's Season Board, and return it as stored. Made to the board as it is now, like the two above. */
+  changeSeasonBoard: async (id: string, edit: (items: SeasonItem[]) => SeasonItem[]): Promise<SeasonItem[]> => {
+    const client = pick(id);
+    const { properties } = await client.getProject(id);
+    const saved = await client.updateProject(id, {
+      properties: { ...withoutOwnLists(properties), season_board: edit(properties?.season_board ?? []) },
+    });
+    if (!saved.properties?.season_board) throw new SeasonUnsupportedError('This server does not keep a Season Board.');
+    if (client === cloudApi) void offlineCloud.getProject(id).catch((err) => console.warn('[season] could not refresh the offline copy', err));
+    return saved.properties.season_board;
   },
 
   deleteProject: async (id: string) => {

@@ -9979,6 +9979,66 @@ body.selection-bands-active .page .ProseMirror::selection { background: transpar
   .idea-inbox textarea, .idea-inbox .idea-new .sp-textarea { font-size: 16px; }
 }
 
+/* ============ SEASON BOARD ============ */
+.project-view-body.project-view-body-wide { max-width: none; }
+.season-board { color: var(--fd-text); font-size: 13px; }
+.season-set-up { max-width: 560px; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+.season-set-up p { flex: 1 1 100%; margin: 0; line-height: 1.5; }
+.season-set-up label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--fd-text-muted); }
+.season-set-up .sp-input { width: 90px; }
+.season-error { margin: 0 0 12px; color: var(--od-danger-text, #e05a4a); overflow-wrap: anywhere; }
+.season-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+.season-stages { flex: 1 1 360px; display: flex; flex-wrap: wrap; gap: 4px 14px; list-style: none; margin: 0; padding: 0; font-size: 12px; color: var(--fd-text-muted); }
+.season-stages li { display: inline-flex; align-items: center; gap: 5px; }
+.season-stages strong { color: var(--fd-text); }
+.season-stages li::before, .season-dot { content: ''; width: 9px; height: 9px; flex: none; border-radius: 50%; background: var(--stage); }
+.season-board [data-stage="story"] { --stage: #9aa0a6; }
+.season-board [data-stage="outline"] { --stage: #c9a227; }
+.season-board [data-stage="script"] { --stage: #e89b4f; }
+.season-board [data-stage="prep"] { --stage: #b58ee0; }
+.season-board [data-stage="shooting"] { --stage: #e06060; }
+.season-board [data-stage="editing"] { --stage: #4a9eff; }
+.season-board [data-stage="finished"] { --stage: #6abf69; }
+.season-scroll { overflow: auto; max-height: calc(100vh - 230px); min-height: 320px; border: 1px solid var(--fd-border); border-radius: 6px; }
+.season-grid { border-collapse: separate; border-spacing: 0; width: 100%; table-layout: fixed; }
+.season-grid th, .season-grid td { width: 210px; padding: 6px; vertical-align: top; text-align: start; font-weight: 400; border-bottom: 1px solid var(--fd-border); border-inline-end: 1px solid var(--fd-border); }
+.season-grid .season-episode { min-width: 300px; width: 300px; position: sticky; inset-inline-start: 0; z-index: 1; background: var(--fd-navigator-bg); }
+.season-grid thead th { position: sticky; top: 0; z-index: 2; background: var(--fd-navigator-bg); border-top: 4px solid transparent; }
+.season-grid thead .season-episode { z-index: 3; padding: 10px; font-weight: 600; }
+.season-grid tr.dragging { position: relative; z-index: 4; opacity: .7; }
+.season-row { display: flex; align-items: center; gap: 4px; }
+.season-row .sp-input { flex: 1; min-width: 0; font-weight: 600; }
+.season-row .sp-select { flex: 1; min-width: 0; }
+.season-row input[type="color"] { width: 22px; height: 22px; flex: none; padding: 0; border: none; background: none; cursor: pointer; }
+.season-used { margin-top: 2px; font-size: 12px; color: var(--fd-text-muted); }
+.season-used span { flex: 1; min-width: 0; }
+.season-choices { margin-top: 6px; padding-inline-start: 28px; }
+.season-choices .season-dot { margin-inline-end: 2px; }
+.season-number { min-width: 18px; text-align: end; font-variant-numeric: tabular-nums; color: var(--fd-text-muted); }
+.season-grid td.filled { box-shadow: inset 0 3px 0 var(--storyline); }
+.season-grid .sp-textarea { width: 100%; min-height: 60px; field-sizing: content; max-height: 40vh; }
+.season-grid td:not(.filled) .sp-textarea:not(:hover):not(:focus) { background: transparent; border: 1px dashed var(--fd-text-muted); opacity: .35; }
+@supports (field-sizing: content) { .season-grid .sp-textarea { resize: none; } }
+@media (max-width: 768px) {
+  /* One episode under another, its storylines named beside what happens in them. */
+  .season-scroll { max-height: none; border: none; overflow: visible; }
+  .season-grid, .season-grid thead, .season-grid tbody, .season-grid tr, .season-grid th, .season-grid td { display: block; width: auto; min-width: 0; }
+  .season-grid .season-episode { width: auto; min-width: 0; position: static; }
+  .season-grid thead th { position: static; border-inline-end: none; }
+  .season-grid thead .season-episode { display: none; }
+  .season-grid thead th + th { margin-bottom: 6px; }
+  .season-grid tbody tr { margin-top: 16px; border: 1px solid var(--fd-border); border-radius: 6px; overflow: hidden; }
+  .season-grid tbody th, .season-grid td { border-inline-end: none; }
+  .season-grid td::before { content: attr(data-storyline); display: block; margin: 2px 0 4px; font-size: 12px; color: var(--fd-text-muted); }
+  .season-grid td .sp-textarea { min-height: 40px; }
+}
+@media (pointer: coarse) {
+  .season-board .sp-btn, .season-board .sp-icon-btn, .season-board .sp-select, .season-board .sp-input { min-height: 44px; }
+  .season-board .sp-icon-btn { min-width: 44px; }
+  .season-row input[type="color"] { width: 32px; height: 44px; }
+  .season-board .sp-input, .season-board .sp-textarea { font-size: 16px; }
+}
+
 /* ============ ASSET MANAGER ============ */
 .asset-manager.dialog {
   background: var(--fd-dropdown-bg);

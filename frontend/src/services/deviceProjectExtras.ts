@@ -35,8 +35,10 @@ export type ProjectExtra = 'details' | 'locations' | 'assets';
 type Details = Record<string, unknown>;
 /** The Idea Inbox among a project's details. */
 const IDEAS = 'p.ideas';
+/** The Season Board among a project's details. */
+const SEASON = 'p.season_board';
 /** Details a server may be too old to keep. */
-const NEWER_DETAILS = ['p.story_bible', IDEAS];
+const NEWER_DETAILS = ['p.story_bible', IDEAS, SEASON];
 type AssetMeta = { id: string; filename: string; original_name?: string; mime_type: string; size_bytes?: number };
 type LocalAssets = {
   listAssets: (projectId: string) => Promise<AssetMeta[]>;
@@ -70,9 +72,10 @@ export function mergeDetails(base: Details | null, device: Details, cloud: Detai
   if (!base) {
     const out: Details = { ...cloud };
     for (const [key, value] of Object.entries(device)) if (!blank(value) || !(key in cloud)) out[key] = value;
-    // Ideas written down on both sides are all kept.
-    if (Array.isArray(device[IDEAS]) && Array.isArray(cloud[IDEAS])) {
-      out[IDEAS] = applyMerge(mergeScripts(null, prefixed({ [IDEAS]: device[IDEAS] }), prefixed({ [IDEAS]: cloud[IDEAS] })), {})[`_d.${IDEAS}`];
+    // Ideas written down on both sides are all kept, and so is a season planned on both.
+    for (const key of [IDEAS, SEASON]) {
+      if (!Array.isArray(device[key]) || !Array.isArray(cloud[key])) continue;
+      out[key] = applyMerge(mergeScripts(null, prefixed({ [key]: device[key] }), prefixed({ [key]: cloud[key] })), {})[`_d.${key}`];
     }
     return out;
   }
@@ -120,8 +123,8 @@ export function detailsToWrite(read: Details, now: Details, merged: Details): De
 }
 
 /**
- * Details a server may not keep. One that predates the shared Story Bible or
- * the Idea Inbox answers without it, while one that has it always sends a list.
+ * Details a server may not keep. One that predates the shared Story Bible, the
+ * Idea Inbox or the Season Board answers without it, while one that has it always sends a list.
  * Its silence is not a deletion: that list is left out of the merge, and out of
  * what both sides last agreed on, so it goes up whole once the server can hold it.
  */

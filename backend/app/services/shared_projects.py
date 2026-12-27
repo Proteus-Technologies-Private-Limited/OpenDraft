@@ -133,9 +133,9 @@ def _summary(shared: SharedProject) -> dict:
     }
 
 
-def without_ideas(properties: dict | None) -> dict:
-    """A shared project's properties; the Idea Inbox stays the owner's own."""
-    return {k: v for k, v in (properties or {}).items() if k != "ideas"}
+def without_private_lists(properties: dict | None) -> dict:
+    """A shared project's properties; the Idea Inbox and the Season Board stay the owner's own."""
+    return {k: v for k, v in (properties or {}).items() if k not in ("ideas", "season_board")}
 
 
 def _read_project(shared: SharedProject) -> dict | None:
@@ -148,7 +148,7 @@ def _read_project(shared: SharedProject) -> dict | None:
         logger.warning("Unreadable shared project %s of %s", shared.project_id, shared.owner_id)
         return None
     data["id"] = shared.ref
-    data["properties"] = without_ideas(data.get("properties"))
+    data["properties"] = without_private_lists(data.get("properties"))
     data.setdefault("color", "")
     data["pinned"] = False
     data.setdefault("sort_order", 0)

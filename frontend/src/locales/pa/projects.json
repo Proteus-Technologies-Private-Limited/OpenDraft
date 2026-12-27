@@ -392,7 +392,8 @@
       "ideas": "ਵਿਚਾਰ",
       "assets": "ਸੰਪਤੀਆਂ",
       "versions": "ਵਰਜ਼ਨ",
-      "submissions": "ਸਬਮਿਸ਼ਨ"
+      "submissions": "ਸਬਮਿਸ਼ਨ",
+      "season": "ਸੀਜ਼ਨ"
     },
     "sort": {
       "title": "ਸਿਰਲੇਖ",
@@ -677,6 +678,47 @@
       "greetingBlank": "ਸਤ ਸ੍ਰੀ ਅਕਾਲ,",
       "tabDue": "ਫਾਲੋ-ਅੱਪ ਬਾਕੀ: {{count}}"
     }
+  },
+  "season": {
+    "about": "ਸਕ੍ਰਿਪਟਾਂ ਬਣਨ ਤੋਂ ਪਹਿਲਾਂ ਸੀਜ਼ਨ ਦੀ ਯੋਜਨਾ ਬਣਾਓ: ਹਰ ਐਪੀਸੋਡ ਲਈ ਇੱਕ ਕਤਾਰ, ਹਰ ਪਲਾਟ ਲਾਈਨ ਲਈ ਇੱਕ ਕਾਲਮ, ਅਤੇ ਜਿੱਥੇ ਉਹ ਮਿਲਦੇ ਹਨ ਉੱਥੇ ਕੀ ਹੁੰਦਾ ਹੈ।",
+    "scriptsFirst": "ਇਸ ਪ੍ਰੋਜੈਕਟ ਦੀਆਂ ਮੌਜੂਦਾ ਸਕ੍ਰਿਪਟਾਂ ਪਹਿਲੇ ਐਪੀਸੋਡ ਬਣ ਜਾਂਦੀਆਂ ਹਨ।",
+    "setUp": "ਬੋਰਡ ਬਣਾਓ",
+    "storyline": "ਪਲਾਟ ਲਾਈਨ",
+    "storylineName": "ਕਹਾਣੀ {{letter}}",
+    "nameOf": "ਪਲਾਟ ਲਾਈਨ {{number}} ਦਾ ਨਾਂ",
+    "colorOf": "{{name}} ਦਾ ਰੰਗ",
+    "usedIn": "ਐਪੀਸੋਡ: {{total}} ਵਿੱਚੋਂ {{used}}",
+    "moveBack": "{{name}} ਨੂੰ ਪਿੱਛੇ ਕਰੋ",
+    "moveForward": "{{name}} ਨੂੰ ਅੱਗੇ ਕਰੋ",
+    "episodeNumber": "ਐਪੀਸੋਡ {{number}}",
+    "titleOf": "{{name}} ਦਾ ਸਿਰਲੇਖ",
+    "stageOf": "{{name}} ਦਾ ਪੜਾਅ",
+    "scriptOf": "{{name}} ਦੀ ਸਕ੍ਰਿਪਟ",
+    "noScript": "ਅਜੇ ਸਕ੍ਰਿਪਟ ਨਹੀਂ",
+    "openScript": "{{name}} ਦੀ ਸਕ੍ਰਿਪਟ ਖੋਲ੍ਹੋ",
+    "addEpisode": "ਐਪੀਸੋਡ ਜੋੜੋ",
+    "addStoryline": "ਪਲਾਟ ਲਾਈਨ ਜੋੜੋ",
+    "remove": "{{name}} ਮਿਟਾਓ",
+    "removed": "ਮਿਟਾਇਆ ਗਿਆ: {{name}}",
+    "export": "ਐਕਸਪੋਰਟ ਕਰੋ…",
+    "loadFailed": "ਸੀਜ਼ਨ ਬੋਰਡ ਪੜ੍ਹਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ: {{message}}",
+    "notSaved": "ਆਖਰੀ ਤਬਦੀਲੀਆਂ ਅਜੇ ਸੇਵ ਨਹੀਂ ਹੋਈਆਂ: {{message}}",
+    "serverTooOld": "ਇਸ ਸਰਵਰ 'ਤੇ ਅਜੇ ਸੀਜ਼ਨ ਬੋਰਡ ਨਹੀਂ ਹੈ। ਇਸ ਲਈ OpenDraft ਦਾ ਨਵਾਂ ਵਰਜਨ ਚਾਹੀਦਾ ਹੈ।",
+    "stages": "ਹਰ ਪੜਾਅ 'ਤੇ ਐਪੀਸੋਡ",
+    "stage": {
+      "story": "ਕਹਾਣੀ",
+      "outline": "ਰੂਪਰੇਖਾ",
+      "script": "ਸਕ੍ਰਿਪਟ",
+      "prep": "ਤਿਆਰੀ",
+      "shooting": "ਸ਼ੂਟਿੰਗ",
+      "editing": "ਐਡੀਟਿੰਗ",
+      "finished": "ਮੁਕੰਮਲ"
+    },
+    "report": "ਸੀਜ਼ਨ ਬੋਰਡ",
+    "reportDescription": "ਯੋਜਨਾ ਮੁਤਾਬਕ ਸੀਜ਼ਨ: ਹਰ ਐਪੀਸੋਡ ਦਾ ਪੜਾਅ ਅਤੇ ਉਸ ਵਿੱਚ ਹਰ ਪਲਾਟ ਲਾਈਨ ਵਿੱਚ ਕੀ ਹੁੰਦਾ ਹੈ।",
+    "reportSummary": "ਐਪੀਸੋਡ: {{episodes}} · ਪਲਾਟ ਲਾਈਨਾਂ: {{storylines}}",
+    "number": "ਨੰ.",
+    "stageColumn": "ਪੜਾਅ"
   },
   "seriesReports": {
     "open": "ਸੀਰੀਜ਼ ਰਿਪੋਰਟਾਂ…",

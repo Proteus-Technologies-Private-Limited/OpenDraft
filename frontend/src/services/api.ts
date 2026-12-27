@@ -1,5 +1,6 @@
 import type { AltTextMap } from '../utils/altText';
 import type { BibleEntry } from '../utils/storyBible';
+import type { SeasonItem } from '../utils/seasonBoard';
 import { prepareScriptWrite } from '../utils/reviewSave';
 import { getApiBase, getCollabWsUrl } from '../config';
 import { useSettingsStore } from '../stores/settingsStore';
@@ -227,6 +228,8 @@ export interface ProjectProperties {
    * Written only by projectApi.changeStoryBible. Absent from a server that cannot keep them.
    */
   story_bible?: BibleEntry[];
+  /** The Season Board (utils/seasonBoard). Written only by projectApi.changeSeasonBoard. */
+  season_board?: SeasonItem[];
   /**
    * Folder on disk this project's scripts are saved to, desktop only
    * (issue #135). Absent or '' = the project lives in the library only.
