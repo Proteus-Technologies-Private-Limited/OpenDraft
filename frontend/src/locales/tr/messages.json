@@ -345,6 +345,13 @@
         "status": "Durum"
       }
     },
+    "toneMeeting": {
+      "label": "Ton Toplantısı",
+      "description": "Yönetmenle üzerinden geçmek için her sahne; önemli olan, tonu ve kaybedilmemesi gerekenle birlikte",
+      "noted": "Notu olan: {{noted}}",
+      "onlyNoted": "Notu olan sahneler",
+      "empty": "Henüz hiçbir sahnede ton notu yok. Sahne ayrıntılarında Ton toplantısı için not ekle’yi seçin."
+    },
     "storyDays": {
       "label": "Hikâye Günleri",
       "description": "Hikâyenin günlerine göre sahneler, kimlerin olduğu ve ne giydikleri, kontrol edilecek kostüm değişiklikleri",

@@ -360,6 +360,13 @@
         "status": "Statut"
       }
     },
+    "toneMeeting": {
+      "label": "Réunion de ton",
+      "description": "Chaque scène avec ce qui y compte, son ton et ce qu’il ne faut pas perdre, à passer en revue avec la réalisation",
+      "noted": "Avec notes : {{noted}}",
+      "onlyNoted": "Scènes avec notes",
+      "empty": "Aucune scène n’a encore de notes de ton. Dans Détails de la scène, choisissez « Ajouter des notes pour la réunion de ton »."
+    },
     "storyDays": {
       "label": "Jours du récit",
       "description": "Les scènes jour par jour du récit, qui y est et ce que chacun porte, et les changements de costume à vérifier",

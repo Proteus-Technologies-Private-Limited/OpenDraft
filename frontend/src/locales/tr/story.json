@@ -866,6 +866,16 @@
     "goToScene": "Senaryoda bu sahneye git",
     "synopsis": "Sinopsis",
     "synopsisPlaceholder": "Bu sahnede ne oluyor?",
+    "toneNotes": {
+      "title": "Ton toplantısı",
+      "add": "Ton toplantısı için not ekle",
+      "matters": "Önemli olan",
+      "mattersPlaceholder": "Bu sahne aslında neyi anlatıyor?",
+      "tone": "Ton",
+      "tonePlaceholder": "Nasıl hissettirmeli? Neye dönüşmemeli?",
+      "keep": "Kaybedilmemesi gereken",
+      "keepPlaceholder": "Çekimden sağ çıkması gereken replik, bakış veya an"
+    },
     "storyDay": "Hikâye günü",
     "storyDayPlaceholder": "ör. GÜN 1, GECE 1",
     "storyDaySame": "Öncekiyle aynı: {{day}}",

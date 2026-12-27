@@ -866,6 +866,16 @@
     "goToScene": "اسکرپٹ میں اس سین پر جائیں",
     "synopsis": "خلاصہ",
     "synopsisPlaceholder": "اس سین میں کیا ہوتا ہے؟",
+    "toneNotes": {
+      "title": "ٹون میٹنگ",
+      "add": "ٹون میٹنگ کے لیے نوٹس شامل کریں",
+      "matters": "اہم بات",
+      "mattersPlaceholder": "یہ سین اصل میں کس بارے میں ہے؟",
+      "tone": "ٹون",
+      "tonePlaceholder": "اس کا احساس کیسا ہو؟ اسے کیا نہیں بننا چاہیے؟",
+      "keep": "کیا نہیں کھونا",
+      "keepPlaceholder": "وہ جملہ، نظر یا لمحہ جسے شوٹنگ کے بعد بھی باقی رہنا ہے"
+    },
     "storyDay": "کہانی کا دن",
     "storyDayPlaceholder": "مثلاً دن 1، رات 1",
     "storyDaySame": "پہلے جیسا: {{day}}",

@@ -866,6 +866,16 @@
     "goToScene": "ਸਕ੍ਰਿਪਟ ਵਿੱਚ ਇਸ ਸੀਨ 'ਤੇ ਜਾਓ",
     "synopsis": "ਸਾਰਾਂਸ਼",
     "synopsisPlaceholder": "ਇਸ ਸੀਨ ਵਿੱਚ ਕੀ ਹੁੰਦਾ ਹੈ?",
+    "toneNotes": {
+      "title": "ਟੋਨ ਮੀਟਿੰਗ",
+      "add": "ਟੋਨ ਮੀਟਿੰਗ ਲਈ ਨੋਟ ਜੋੜੋ",
+      "matters": "ਕੀ ਅਹਿਮ ਹੈ",
+      "mattersPlaceholder": "ਇਹ ਸੀਨ ਅਸਲ ਵਿੱਚ ਕਿਸ ਬਾਰੇ ਹੈ?",
+      "tone": "ਟੋਨ",
+      "tonePlaceholder": "ਇਸਦਾ ਅਹਿਸਾਸ ਕਿਹੋ ਜਿਹਾ ਹੋਵੇ? ਇਹ ਕੀ ਨਾ ਬਣੇ?",
+      "keep": "ਕੀ ਨਹੀਂ ਗੁਆਉਣਾ",
+      "keepPlaceholder": "ਉਹ ਲਾਈਨ, ਨਜ਼ਰ ਜਾਂ ਪਲ ਜੋ ਸ਼ੂਟਿੰਗ ਤੋਂ ਬਾਅਦ ਵੀ ਬਚਣਾ ਚਾਹੀਦਾ ਹੈ"
+    },
     "storyDay": "ਕਹਾਣੀ ਦਾ ਦਿਨ",
     "storyDayPlaceholder": "ਜਿਵੇਂ ਦਿਨ 1, ਰਾਤ 1",
     "storyDaySame": "ਪਹਿਲਾਂ ਵਾਂਗ: {{day}}",

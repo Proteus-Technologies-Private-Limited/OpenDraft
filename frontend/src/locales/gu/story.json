@@ -866,6 +866,16 @@
     "goToScene": "સ્ક્રિપ્ટમાં આ સીન પર જાઓ",
     "synopsis": "સારાંશ",
     "synopsisPlaceholder": "આ સીનમાં શું થાય છે?",
+    "toneNotes": {
+      "title": "ટોન મીટિંગ",
+      "add": "ટોન મીટિંગ માટે નોંધો ઉમેરો",
+      "matters": "શું મહત્ત્વનું છે",
+      "mattersPlaceholder": "આ સીન ખરેખર શેના વિશે છે?",
+      "tone": "ટોન",
+      "tonePlaceholder": "તે કેવો અનુભવ આપે? તે શું ન બનવો જોઈએ?",
+      "keep": "શું ન ગુમાવવું",
+      "keepPlaceholder": "શૂટિંગ પછી પણ ટકવી જોઈએ એવી લાઇન, નજર કે ક્ષણ"
+    },
     "storyDay": "વાર્તાનો દિવસ",
     "storyDayPlaceholder": "દા.ત. દિવસ 1, રાત 1",
     "storyDaySame": "પહેલાં જેવું: {{day}}",

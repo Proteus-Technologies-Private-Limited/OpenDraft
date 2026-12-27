@@ -360,6 +360,13 @@
         "status": "Estado"
       }
     },
+    "toneMeeting": {
+      "label": "Reunión de tono",
+      "description": "Cada escena con lo que importa en ella, su tono y lo que no se puede perder, para repasarla con el director o la directora",
+      "noted": "Con notas: {{noted}}",
+      "onlyNoted": "Escenas con notas",
+      "empty": "Ninguna escena tiene notas de tono todavía. En Detalles de escena, elige Añadir notas para la reunión de tono."
+    },
     "storyDays": {
       "label": "Días de la historia",
       "description": "Las escenas día a día de la historia, quién aparece y qué lleva, y cambios de vestuario que revisar",

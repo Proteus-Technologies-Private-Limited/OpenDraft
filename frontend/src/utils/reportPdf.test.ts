@@ -100,6 +100,15 @@ describe('a report that repeats no columns', () => {
   });
 });
 
+describe('a report that shares out its columns', () => {
+  it('sets each column where its share puts it, however long the text beside it', async () => {
+    const prose = 'What matters is that she never says it out loud. '.repeat(12);
+    const [page] = await read({ title: 'Tone', columns: ['Scene', 'Matters', 'Tone'], rows: [['1', prose, prose]], columnShares: [10, 45, 45] });
+    // 720 points of width from a 36-point margin, with 3 of padding.
+    expect(page.filter((i) => ['Scene', 'Matters', 'Tone'].includes(i.str) && i.y < 540).map((i) => Math.round(i.x))).toEqual([39, 111, 435]);
+  });
+});
+
 describe('several tables as one PDF', () => {
   it('puts short tables one under another on a page, the script title only on the first', async () => {
     const table = (title: string): ReportTable => ({ title, columns: ['Scene', 'Set'], rows: [['1', 'INT. KITCHEN']] });

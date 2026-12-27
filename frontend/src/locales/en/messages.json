@@ -345,6 +345,13 @@
         "status": "Status"
       }
     },
+    "toneMeeting": {
+      "label": "Tone Meeting",
+      "description": "Every scene with what matters in it, its tone and what not to lose, to go through with the director",
+      "noted": "With notes: {{noted}}",
+      "onlyNoted": "Scenes with notes",
+      "empty": "No scene has tone notes yet. In Scene Details, choose Add notes for the tone meeting."
+    },
     "storyDays": {
       "label": "Story Days",
       "description": "Scenes day by day of the story, who is in them and what they wear, and costume changes to check",

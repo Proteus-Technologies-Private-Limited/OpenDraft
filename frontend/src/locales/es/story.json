@@ -882,6 +882,16 @@
     "goToScene": "Ir a esta escena en el guion",
     "synopsis": "Sinopsis",
     "synopsisPlaceholder": "¿Qué pasa en esta escena?",
+    "toneNotes": {
+      "title": "Reunión de tono",
+      "add": "Añadir notas para la reunión de tono",
+      "matters": "Lo que importa",
+      "mattersPlaceholder": "¿De qué trata realmente esta escena?",
+      "tone": "Tono",
+      "tonePlaceholder": "¿Qué debe hacer sentir? ¿En qué no debe convertirse?",
+      "keep": "Lo que no se puede perder",
+      "keepPlaceholder": "La frase, la mirada o el momento que debe sobrevivir al rodaje"
+    },
     "storyDay": "Día de la historia",
     "storyDayPlaceholder": "p. ej. DÍA 1, NOCHE 1",
     "storyDaySame": "Igual que antes: {{day}}",

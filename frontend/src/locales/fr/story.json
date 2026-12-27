@@ -882,6 +882,16 @@
     "goToScene": "Aller à cette scène dans le scénario",
     "synopsis": "Synopsis de la scène",
     "synopsisPlaceholder": "Que se passe-t-il dans cette scène ?",
+    "toneNotes": {
+      "title": "Réunion de ton",
+      "add": "Ajouter des notes pour la réunion de ton",
+      "matters": "Ce qui compte",
+      "mattersPlaceholder": "De quoi parle vraiment cette scène ?",
+      "tone": "Ton",
+      "tonePlaceholder": "Que doit-on ressentir ? Que ne doit-elle pas devenir ?",
+      "keep": "À ne pas perdre",
+      "keepPlaceholder": "La réplique, le regard ou le moment qui doit survivre au tournage"
+    },
     "storyDay": "Jour du récit",
     "storyDayPlaceholder": "p. ex. JOUR 1, NUIT 1",
     "storyDaySame": "Comme avant : {{day}}",

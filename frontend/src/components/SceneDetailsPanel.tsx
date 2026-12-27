@@ -34,6 +34,7 @@ import { DraftText, StoryPanelHeader } from './StoryPanelParts';
 import SceneIdeas from './SceneIdeas';
 import VoiceNotes from './VoiceNotes';
 import SceneStatusFields from './SceneStatusFields';
+import ToneNotes from './ToneNotes';
 import { sceneFieldsInUse } from '../utils/sceneStatus';
 import Select from './Select';
 import { useImageSrc } from '../hooks/useImageSrc';
@@ -581,6 +582,9 @@ const SceneDetailsPanel: React.FC<Props> = ({ editor, projectId, isCollabGuest =
 
       <SceneStatusFields sceneKey={scene.index} details={details} onChange={(change) => writeDetails(scene.pos, change)}
         canEdit={editable && !suggesting} inUse={fieldsInUse} />
+
+      <ToneNotes sceneKey={scene.index} details={details} onChange={(change) => writeDetails(scene.pos, change)}
+        canEdit={editable && !suggesting} />
 
       <div className="sp-field">
         <label className="sp-label" htmlFor={`sd-day-${scene.index}`}>{t('sceneDetails.storyDay')}</label>

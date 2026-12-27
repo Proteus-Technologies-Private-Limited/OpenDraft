@@ -882,6 +882,16 @@
     "goToScene": "Ir para esta cena no roteiro",
     "synopsis": "Sinopse",
     "synopsisPlaceholder": "O que acontece nesta cena?",
+    "toneNotes": {
+      "title": "Reunião de tom",
+      "add": "Adicionar notas para a reunião de tom",
+      "matters": "O que importa",
+      "mattersPlaceholder": "Sobre o que é realmente esta cena?",
+      "tone": "Tom",
+      "tonePlaceholder": "Que sensação deve passar? O que não deve virar?",
+      "keep": "O que não perder",
+      "keepPlaceholder": "A fala, o olhar ou o momento que precisa sobreviver à filmagem"
+    },
     "storyDay": "Dia da história",
     "storyDayPlaceholder": "ex. DIA 1, NOITE 1",
     "storyDaySame": "Igual ao anterior: {{day}}",
