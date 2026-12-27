@@ -193,6 +193,8 @@
     "fileSuffix": "Pitch",
     "saved": "Guardado {{name}}",
     "failed": "No se pudo crear el documento de pitch: {{message}}",
+    "keepFailed": "No se han podido guardar estos datos en el proyecto: {{message}}",
+    "closeConfirm": "¿Cerrar sin conservar lo que has escrito? No está guardado en el proyecto.",
     "save": "Guardar PDF…"
   },
   "coverage": {

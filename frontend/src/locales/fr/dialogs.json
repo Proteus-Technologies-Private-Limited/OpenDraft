@@ -193,6 +193,8 @@
     "fileSuffix": "Dossier",
     "saved": "{{name}} enregistré",
     "failed": "Impossible de créer le dossier de présentation : {{message}}",
+    "keepFailed": "Impossible de garder ces informations dans le projet : {{message}}",
+    "closeConfirm": "Fermer sans garder ce que vous avez écrit ? Ce n’est pas enregistré dans le projet.",
     "save": "Enregistrer le PDF…"
   },
   "coverage": {

@@ -6,7 +6,7 @@
  * PDF; see
  * utils/pitchDocument.
  */
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import type { JSONContent } from '@tiptap/react';
 import { useTranslation } from 'react-i18next';
 import { ModalOverlay } from './ModalOverlay';
@@ -16,11 +16,12 @@ import { useSubmissionDetails } from '../hooks/useSubmissionDetails';
 import { useEditorStore } from '../stores/editorStore';
 import { useFormattingTemplateStore } from '../stores/formattingTemplateStore';
 import { useProjectStore } from '../stores/projectStore';
+import { confirmAction } from '../utils/confirmAction';
 import { projectApi } from '../services/projectApi';
 import { api } from '../services/api';
 import { packageProjectProperties, type SubmissionDetails } from '../utils/submissionPackage';
 import { pitchCharacters, pitchDocumentPdf, type PitchText } from '../utils/pitchDocument';
-import { seriesPitchOf, seriesPitchProperties, startsAsSeries, SERIES_FIELDS, type SeriesPitch } from '../utils/seriesPitch';
+import { seriesPitchOf, startsAsSeries, SERIES_FIELDS, type SeriesPitch } from '../utils/seriesPitch';
 import { computeSceneTiming, formatRuntime } from '../utils/scriptTiming';
 
 interface Props {
@@ -58,6 +59,41 @@ const PitchDocumentDialog: React.FC<Props> = ({ doc, pages, onClose }) => {
   const [saveToProject, setSaveToProject] = useState(true);
   const [busy, setBusy] = useState(false);
 
+  const canKeep = !!project && saveToProject;
+  // Edits made, and how many of them the project has.
+  const edits = useRef(0);
+  const keptEdits = useRef(0);
+
+  /** Keep the details on the project, and the series pages the writer changed, printed or not. */
+  const keep = async (): Promise<boolean> => {
+    if (!project || !details) return false;
+    const upTo = edits.current;
+    try {
+      let updated = await projectApi.updateProject(project.id, { properties: packageProjectProperties(project.properties, details, true, null) });
+      if (Object.keys(seriesEdits).length) updated = await projectApi.changeSeriesPitch(project.id, seriesEdits);
+      setProject(updated);
+      if (useProjectStore.getState().currentProject?.id === updated.id) useProjectStore.getState().setCurrentProject(updated);
+      keptEdits.current = upTo;
+      return true;
+    } catch (err) {
+      console.error('[pitch] could not keep the details on the project', err);
+      showToast(t('pitch.keepFailed', { message: err instanceof Error ? err.message : String(err) }), 'error');
+      return false;
+    }
+  };
+
+  /** Closing keeps what was written, and asks before losing what it can't keep. */
+  const close = async () => {
+    if (busy) return;
+    if (edits.current > keptEdits.current) {
+      setBusy(true);
+      const safe = (canKeep && await keep()) || await confirmAction(t('pitch.closeConfirm'));
+      setBusy(false);
+      if (!safe) return;
+    }
+    onClose();
+  };
+
   const save = async () => {
     if (!details) return;
     setBusy(true);
@@ -94,18 +130,7 @@ const PitchDocumentDialog: React.FC<Props> = ({ doc, pages, onClose }) => {
       const name = `${sanitizeExportFilename(details.title)} - ${t('pitch.fileSuffix')}.pdf`;
       if (!(await saveFile(bytes, name, [{ name: 'PDF', extensions: ['pdf'] }]))) return;
       showToast(t('pitch.saved', { name }), 'success');
-      if (project && saveToProject) {
-        try {
-          const updated = await projectApi.updateProject(project.id, {
-            properties: { ...packageProjectProperties(project.properties, details, true, null), ...(asSeries ? seriesPitchProperties(series) : {}) },
-          });
-          setProject(updated);
-          if (useProjectStore.getState().currentProject?.id === updated.id) useProjectStore.getState().setCurrentProject(updated);
-        } catch (err) {
-          console.error('[pitch] could not keep the details on the project', err);
-          showToast(t('submission.logFailed', { message: err instanceof Error ? err.message : String(err) }), 'error');
-        }
-      }
+      if (canKeep) await keep();
     } catch (err) {
       console.error('[pitch] could not make the pitch document', err);
       showToast(t('pitch.failed', { message: err instanceof Error ? err.message : String(err) }), 'error');
@@ -115,7 +140,7 @@ const PitchDocumentDialog: React.FC<Props> = ({ doc, pages, onClose }) => {
   };
 
   return (
-    <ModalOverlay className="dialog-overlay" onClick={onClose}>
+    <ModalOverlay className="dialog-overlay" onClick={() => { void close(); }}>
       <div className="dialog-box submission-dialog" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="pitch-heading">
         <div className="dialog-header" id="pitch-heading">{t('pitch.title')}</div>
         <div className="dialog-body submission-body">
@@ -126,7 +151,7 @@ const PitchDocumentDialog: React.FC<Props> = ({ doc, pages, onClose }) => {
                 <h3 id="pitch-about">{t('submission.about')}</h3>
                 <div className="props-grid">
                   {FIELDS.map((key) => (
-                    <SubmissionDetailField key={key} name={key} details={details} onChange={setDetail} idPrefix="pitch"
+                    <SubmissionDetailField key={key} name={key} details={details} onChange={(name, value) => { edits.current += 1; setDetail(name, value); }} idPrefix="pitch"
                       hint={key === 'comparables' ? t('submission.field.comparablesHint') : key === 'representation' ? t('submission.field.representationHint') : undefined} />
                   ))}
                 </div>
@@ -141,7 +166,7 @@ const PitchDocumentDialog: React.FC<Props> = ({ doc, pages, onClose }) => {
                         <label className="props-label" htmlFor={`pitch-series-${key}`}>{t(`pitch.series.${key}`)}</label>
                         <textarea id={`pitch-series-${key}`} className="props-textarea" rows={3} value={series[key]}
                           placeholder={t(`pitch.series.${key}Hint`)}
-                          onChange={(e) => { const { value } = e.target; setSeriesEdits((prev) => ({ ...prev, [key]: value })); }} />
+                          onChange={(e) => { const { value } = e.target; edits.current += 1; setSeriesEdits((prev) => ({ ...prev, [key]: value })); }} />
                       </div>
                     ))}
                   </div>
@@ -170,7 +195,7 @@ const PitchDocumentDialog: React.FC<Props> = ({ doc, pages, onClose }) => {
           )}
         </div>
         <div className="dialog-actions">
-          <button onClick={onClose}>{t('common:close')}</button>
+          <button onClick={() => { void close(); }} disabled={busy}>{t('common:close')}</button>
           <button className="dialog-primary" onClick={() => { void save(); }} disabled={!details || busy}>{t('pitch.save')}</button>
         </div>
       </div>

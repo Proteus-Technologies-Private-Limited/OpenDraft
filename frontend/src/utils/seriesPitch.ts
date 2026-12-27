@@ -23,13 +23,16 @@ export const SERIES_PROPERTY = {
   laterSeasons: 'series_later_seasons',
 } as const satisfies Record<keyof SeriesPitch, keyof ProjectProperties>;
 
+type SeriesProperty = (typeof SERIES_PROPERTY)[keyof SeriesPitch];
+
 export function seriesPitchOf(props: Partial<ProjectProperties> | null): SeriesPitch {
   const read = (key: keyof SeriesPitch) => props?.[SERIES_PROPERTY[key]] ?? '';
   return { world: read('world'), tone: read('tone'), seasonOne: read('seasonOne'), laterSeasons: read('laterSeasons') };
 }
 
-export function seriesPitchProperties(series: SeriesPitch): Partial<ProjectProperties> {
-  return Object.fromEntries(SERIES_FIELDS.map((key) => [SERIES_PROPERTY[key], series[key]]));
+/** The pages given, as project properties. */
+export function seriesPitchProperties(series: Partial<SeriesPitch>): Partial<ProjectProperties> {
+  return Object.fromEntries(SERIES_FIELDS.filter((key) => series[key] !== undefined).map((key) => [SERIES_PROPERTY[key], series[key]]));
 }
 
 export const hasSeriesPitch = (series: SeriesPitch) => SERIES_FIELDS.some((key) => series[key].trim());
@@ -40,4 +43,21 @@ const SERIES_TYPES = new Set(['TV Pilot', 'TV Episode', 'Web Series']);
 /** Whether a pitch starts out as a series: its pages are written, or the script or the project is an episode. */
 export function startsAsSeries(series: SeriesPitch, scriptTypeGroup: string | undefined, projectType: string | undefined): boolean {
   return hasSeriesPitch(series) || scriptTypeGroup === 'TV' || SERIES_TYPES.has(projectType ?? '');
+}
+
+/**
+ * Project properties without the series pages, for every write but their own:
+ * they are written whole, from a copy that can be older than the pages.
+ */
+export function withoutSeriesPitch<P extends Partial<ProjectProperties>>(properties: P): Omit<P, SeriesProperty> {
+  const rest = { ...properties };
+  for (const key of SERIES_FIELDS) delete rest[SERIES_PROPERTY[key]];
+  return rest;
+}
+
+/** The pages the writer changed, so that saving them leaves the others as they are stored. */
+export function changedSeriesPages(before: Partial<ProjectProperties> | null, after: Partial<ProjectProperties>): Partial<ProjectProperties> {
+  const was = seriesPitchOf(before);
+  const now = seriesPitchOf(after);
+  return seriesPitchProperties(Object.fromEntries(SERIES_FIELDS.filter((key) => now[key] !== was[key]).map((key) => [key, now[key]])));
 }

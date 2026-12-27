@@ -189,6 +189,8 @@
     "fileSuffix": "Sunum",
     "saved": "{{name}} kaydedildi",
     "failed": "Sunum dosyası oluşturulamadı: {{message}}",
+    "keepFailed": "Bu bilgiler projede saklanamadı: {{message}}",
+    "closeConfirm": "Yazdıklarınız saklanmadan kapatılsın mı? Projeye kaydedilmedi.",
     "save": "PDF olarak kaydet…"
   },
   "coverage": {

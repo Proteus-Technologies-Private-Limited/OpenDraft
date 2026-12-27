@@ -10,7 +10,7 @@
  */
 
 import { useProjectStore } from '../stores/projectStore';
-import { api, type IdeaEntry, type ProjectProperties } from './api';
+import { api, type IdeaEntry, type ProjectInfo, type ProjectProperties } from './api';
 import { cloudApi } from './cloudApi';
 import { offlineCloud } from './offlineCloud';
 import { forgetLastSessionFor } from './lastSession';
@@ -18,12 +18,20 @@ import { forgetDeviceSyncStatus } from './deviceProjectSync';
 import { readStoryBible, type BibleEntry } from '../utils/storyBible';
 import { withoutStoryBible } from '../utils/seriesBible';
 import { withoutIdeas } from '../utils/ideaInbox';
+import { seriesPitchProperties, withoutSeriesPitch, type SeriesPitch } from '../utils/seriesPitch';
 
 /** The project is kept on a server that predates the shared Story Bible and dropped it. */
 export class StoryBibleUnsupportedError extends Error {}
 
 /** The project is kept on a server that predates the Idea Inbox and dropped the ideas. */
 export class IdeasUnsupportedError extends Error {}
+
+/** The project is kept on a server that predates the series pitch and dropped its pages. */
+export class SeriesPitchUnsupportedError extends Error {}
+
+/** Properties without what has a save of its own below. */
+const withoutOwnSaves = (properties: Partial<ProjectProperties>): Partial<ProjectProperties> =>
+  withoutSeriesPitch(withoutIdeas(withoutStoryBible(properties)));
 
 function pick(projectId: string) {
   return useProjectStore.getState().isCloudProject(projectId) ? cloudApi : api;
@@ -38,7 +46,7 @@ export const projectApi = {
   updateProject: (
     id: string,
     data: { name?: string; color?: string; pinned?: boolean; sort_order?: number; properties?: Partial<ProjectProperties> },
-  ) => pick(id).updateProject(id, data.properties ? { ...data, properties: withoutIdeas(withoutStoryBible(data.properties)) } : data),
+  ) => pick(id).updateProject(id, data.properties ? { ...data, properties: withoutOwnSaves(data.properties) } : data),
 
   /**
    * Change the Story Bible the project's scripts share, and return it as
@@ -53,7 +61,7 @@ export const projectApi = {
     const next = edit(before);
     // Nothing to save, and nothing a server that cannot keep it would lose.
     if (JSON.stringify(next) === JSON.stringify(before)) return before;
-    const saved = await client.updateProject(id, { properties: { ...withoutIdeas(properties), story_bible: next } });
+    const saved = await client.updateProject(id, { properties: { ...withoutOwnSaves(properties), story_bible: next } });
     if (!saved.properties?.story_bible) throw new StoryBibleUnsupportedError('This server does not keep a shared Story Bible.');
     return readStoryBible({ entries: saved.properties.story_bible });
   },
@@ -67,12 +75,25 @@ export const projectApi = {
     const client = pick(id);
     const { properties } = await client.getProject(id);
     const saved = await client.updateProject(id, {
-      properties: { ...withoutStoryBible(properties), ideas: edit(properties?.ideas ?? []) },
+      properties: { ...withoutOwnSaves(properties), ideas: edit(properties?.ideas ?? []) },
     });
     if (!saved.properties?.ideas) throw new IdeasUnsupportedError('This server does not keep an Idea Inbox.');
     // Bring the offline copy up to date, so opening the project offline shows the change.
     if (client === cloudApi) void offlineCloud.getProject(id).catch((err) => console.warn('[ideas] could not refresh the offline copy', err));
     return saved.properties.ideas;
+  },
+
+  /** Save the pages of the series pitch given, leaving the others as they are stored, and return the project. */
+  changeSeriesPitch: async (id: string, pages: Partial<SeriesPitch>): Promise<ProjectInfo> => {
+    const client = pick(id);
+    const { properties } = await client.getProject(id);
+    const changed = seriesPitchProperties(pages);
+    const saved = await client.updateProject(id, { properties: { ...withoutOwnSaves(properties), ...changed } });
+    if (Object.keys(changed).some((key) => !(key in (saved.properties ?? {})))) {
+      throw new SeriesPitchUnsupportedError('This server does not keep a series pitch.');
+    }
+    if (client === cloudApi) void offlineCloud.getProject(id).catch((err) => console.warn('[pitch] could not refresh the offline copy', err));
+    return saved;
   },
 
   deleteProject: async (id: string) => {

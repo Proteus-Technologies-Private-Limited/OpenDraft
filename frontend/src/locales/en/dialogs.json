@@ -189,6 +189,8 @@
     "fileSuffix": "Pitch",
     "saved": "Saved {{name}}",
     "failed": "Could not make the pitch document: {{message}}",
+    "keepFailed": "Could not keep these details on the project: {{message}}",
+    "closeConfirm": "Close without keeping what you wrote? It isn’t saved to the project.",
     "save": "Save PDF…"
   },
   "coverage": {
