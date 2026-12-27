@@ -845,6 +845,8 @@ export interface CharacterProfile {
    * in each scene is worked out (utils/characterAges). Optional.
    */
   birthDate?: string;
+  /** Who to picture in the part ("Columbo with a law degree"), for a pitch. Optional. */
+  castingLine?: string;
 }
 
 /**
@@ -905,6 +907,7 @@ export function savedProfileFields(prof: Record<string, unknown>): Partial<Omit<
   if (typeof prof.pronunciation === 'string' && prof.pronunciation.trim()) fields.pronunciation = prof.pronunciation.trim();
   const birthDate = cleanStoryDate(prof.birthDate);
   if (birthDate) fields.birthDate = birthDate;
+  if (typeof prof.castingLine === 'string' && prof.castingLine.trim()) fields.castingLine = prof.castingLine.trim();
   const v = prof.voice;
   if (v && typeof v === 'object') {
     const voice: CharacterVoice = {};

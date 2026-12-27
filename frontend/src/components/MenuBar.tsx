@@ -5654,6 +5654,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
               <div className="about-subsection-title">v2.22.0</div>
               <ul className="about-list">
                 <li><strong>Season Board</strong> &mdash; Plan a season before you write it. A project&rsquo;s new <em>Season</em> tab lays out its episodes against its storylines, with a box for what happens to each storyline in each episode, and shows whether an episode is at story, outline, script, prep, shooting or editing, or finished. Link each episode to its script when there is one, and export the board as PDF or CSV from <em>Series Reports</em>.</li>
+                <li><strong>Pitch a Whole Series</strong> &mdash; <em>File &rarr; Export &rarr; Submissions and Pitch &rarr; Pitch Document&hellip;</em> can now add pages for the world, the tone, season one and later seasons. Every script in the project shares them. <em>Think of them as</em> on a character&rsquo;s profile adds a line on who to picture in the part.</li>
               </ul>
               <div className="about-subsection-title">v2.21.0</div>
               <ul className="about-list">

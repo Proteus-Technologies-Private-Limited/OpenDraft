@@ -5,6 +5,7 @@ import { t as translate } from '../i18n';
 import type { ProjectInfo, ProjectProperties, SubmissionEntry } from '../services/api';
 import { api } from '../services/api';
 import { withoutOwnLists } from '../utils/ownProjectLists';
+import { SERIES_FIELDS, SERIES_PROPERTY } from '../utils/seriesPitch';
 import { showToast } from './Toast';
 import Select from './Select';
 import SubmissionStatusSelect from './SubmissionStatusSelect';
@@ -55,6 +56,10 @@ const REGISTRATION_FIELDS: FieldDef[] = [
   { key: 'manager_name', label: () => translate('projects:properties.field.manager'), type: 'text' },
   { key: 'manager_contact', label: () => translate('projects:properties.field.managerContact'), type: 'text' },
 ];
+
+const SERIES_PITCH_FIELDS: FieldDef[] = SERIES_FIELDS.map((key) => ({
+  key: SERIES_PROPERTY[key], label: () => translate(`dialogs:pitch.series.${key}`), type: 'textarea',
+}));
 
 /**
  * The text shown for a stored option. The stored value stays the English one
@@ -149,6 +154,7 @@ const ProjectPropertiesDialog: React.FC<Props> = ({ project, onClose, onSaved })
   const [name, setName] = useState(project.name);
   const [props, setProps] = useState<ProjectProperties>({ ...EMPTY_PROPS, ...project.properties });
   const [saving, setSaving] = useState(false);
+  const [seriesOpen, setSeriesOpen] = useState(false);
   const [legalOpen, setLegalOpen] = useState(false);
 
   const setField = (key: keyof ProjectProperties, value: string) => {
@@ -216,6 +222,23 @@ const ProjectPropertiesDialog: React.FC<Props> = ({ project, onClose, onSaved })
           <div className="props-grid">
             {FIELDS.map((f) => renderField(f, (props[f.key] as string | undefined) ?? '', setField))}
           </div>
+
+          {/* Series pitch — collapsible */}
+          <div className="props-divider" />
+          <button
+            className="props-section-toggle"
+            onClick={() => setSeriesOpen(!seriesOpen)}
+            aria-expanded={seriesOpen}
+            type="button"
+          >
+            <span className={`props-section-arrow${seriesOpen ? ' open' : ''}`}>&#9654;</span>
+            {t('properties.seriesPitch')}
+          </button>
+          {seriesOpen && (
+            <div className="props-grid">
+              {SERIES_PITCH_FIELDS.map((f) => renderField(f, (props[f.key] as string | undefined) ?? '', setField))}
+            </div>
+          )}
 
           {/* Registration & Legal — collapsible */}
           <div className="props-divider" />

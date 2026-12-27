@@ -673,6 +673,7 @@
       "gender": "Cinsiyet",
       "age": "Yaş",
       "birthDate": "Doğum tarihi",
+      "castingLine": "Şöyle hayal edin",
       "role": "Rol",
       "backstory": "Geçmiş hikâye",
       "arc": "Karakter yayı",
@@ -691,6 +692,7 @@
       "description": "Çözülmemiş bir dosyanın peşini bırakamayan, 50'li yaşlarında yorgun bir dedektif...",
       "gender": "örn. Erkek",
       "age": "örn. 30'lu yaşlar",
+      "castingLine": "örn. hukuk diplomalı Komiser Kolombo",
       "backstory": "Karakterin geçmişi, motivasyonları, sırları...",
       "arc": "Bu karakter hikâye boyunca nasıl değişiyor...",
       "speechPatternShort": "Kısa cümleler, resmî ton...",
@@ -797,6 +799,7 @@
     "removeTraitConfirm": "{{field}} alanı ve içeriği tüm karakterlerden kaldırılsın mı?",
     "pronunciationHint": "Sesli Okuma adı geçtiği her yerde böyle söyler.",
     "birthDateHint": "Yıl yeterli. Tarihi olan sahneler o zaman yaşını gösterir.",
+    "castingLineHint": "Rolde kimin hayal edileceği. Sunum Dosyası bunu adın altına basar.",
     "interview": {
       "help": "Bir soru grubu ekleyin, sonra karakterin vereceği gibi yanıtlayın.",
       "add": "Soru ekle:",

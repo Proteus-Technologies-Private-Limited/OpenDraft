@@ -2,7 +2,8 @@
  * File → Export → Pitch Document…
  *
  * The submission details to pitch from (kept on the project when the writer
- * asks) and the characters to show, saved as a landscape PDF; see
+ * asks), a series' own pages and the characters to show, saved as a landscape
+ * PDF; see
  * utils/pitchDocument.
  */
 import React, { useMemo, useState } from 'react';
@@ -13,11 +14,13 @@ import SubmissionDetailField from './SubmissionDetailField';
 import { showToast } from './Toast';
 import { useSubmissionDetails } from '../hooks/useSubmissionDetails';
 import { useEditorStore } from '../stores/editorStore';
+import { useFormattingTemplateStore } from '../stores/formattingTemplateStore';
 import { useProjectStore } from '../stores/projectStore';
 import { projectApi } from '../services/projectApi';
 import { api } from '../services/api';
 import { packageProjectProperties, type SubmissionDetails } from '../utils/submissionPackage';
 import { pitchCharacters, pitchDocumentPdf, type PitchText } from '../utils/pitchDocument';
+import { seriesPitchOf, seriesPitchProperties, startsAsSeries, SERIES_FIELDS, type SeriesPitch } from '../utils/seriesPitch';
 import { computeSceneTiming, formatRuntime } from '../utils/scriptTiming';
 
 interface Props {
@@ -33,7 +36,7 @@ const FIELDS: (keyof SubmissionDetails)[] = ['title', 'author', 'genre', 'loglin
 
 const PitchDocumentDialog: React.FC<Props> = ({ doc, pages, onClose }) => {
   const { t } = useTranslation(['dialogs', 'common']);
-  const { project, setProject, details, setDetail } = useSubmissionDetails(doc);
+  const { project, setProject, properties, details, setDetail } = useSubmissionDetails(doc);
   const profiles = useEditorStore((s) => s.characterProfiles);
   const projectId = useProjectStore((s) => s.currentProject?.id);
   const candidates = useMemo(
@@ -47,6 +50,11 @@ const PitchDocumentDialog: React.FC<Props> = ({ doc, pages, onClose }) => {
     if (next.has(name)) next.delete(name); else next.add(name);
     setChosen(next);
   };
+  const scriptTypeGroup = useFormattingTemplateStore((s) => s.getActiveTemplate().scriptTypeGroup);
+  const [seriesEdits, setSeriesEdits] = useState<Partial<SeriesPitch>>({});
+  const [seriesChoice, setSeriesChoice] = useState<boolean | null>(null);
+  const series: SeriesPitch = { ...seriesPitchOf(properties), ...seriesEdits };
+  const asSeries = seriesChoice ?? startsAsSeries(seriesPitchOf(properties), scriptTypeGroup, properties?.format);
   const [saveToProject, setSaveToProject] = useState(true);
   const [busy, setBusy] = useState(false);
 
@@ -64,6 +72,11 @@ const PitchDocumentDialog: React.FC<Props> = ({ doc, pages, onClose }) => {
         length: t('pitch.length'),
         comparables: t('submission.summary.comparables'),
         characters: t('pitch.characters'),
+        castingLine: (who) => t('pitch.castingLine', { who }),
+        series: {
+          world: t('pitch.series.world'), tone: t('pitch.series.tone'),
+          seasonOne: t('pitch.series.seasonOne'), laterSeasons: t('pitch.series.laterSeasons'),
+        },
         writer: t('submission.summary.bio'),
         contact: t('submission.summary.contact'),
         representation: t('submission.summary.representation'),
@@ -73,7 +86,7 @@ const PitchDocumentDialog: React.FC<Props> = ({ doc, pages, onClose }) => {
         ? t('pitch.lengthValue', { pages: t('submission.pages', { count: pages }), runtime: formatRuntime(computeSceneTiming(doc).totalSeconds) })
         : '';
       const bytes = await pitchDocumentPdf(
-        { details, length, characters: candidates.filter((c) => picked.has(c.name)) },
+        { details, length, characters: candidates.filter((c) => picked.has(c.name)), series: asSeries ? series : null },
         text,
       );
       const { sanitizeExportFilename } = await import('../utils/exportFilename');
@@ -83,7 +96,9 @@ const PitchDocumentDialog: React.FC<Props> = ({ doc, pages, onClose }) => {
       showToast(t('pitch.saved', { name }), 'success');
       if (project && saveToProject) {
         try {
-          const updated = await projectApi.updateProject(project.id, { properties: packageProjectProperties(project.properties, details, true, null) });
+          const updated = await projectApi.updateProject(project.id, {
+            properties: { ...packageProjectProperties(project.properties, details, true, null), ...(asSeries ? seriesPitchProperties(series) : {}) },
+          });
           setProject(updated);
           if (useProjectStore.getState().currentProject?.id === updated.id) useProjectStore.getState().setCurrentProject(updated);
         } catch (err) {
@@ -101,8 +116,8 @@ const PitchDocumentDialog: React.FC<Props> = ({ doc, pages, onClose }) => {
 
   return (
     <ModalOverlay className="dialog-overlay" onClick={onClose}>
-      <div className="dialog-box submission-dialog" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="pitch-title">
-        <div className="dialog-header" id="pitch-title">{t('pitch.title')}</div>
+      <div className="dialog-box submission-dialog" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="pitch-heading">
+        <div className="dialog-header" id="pitch-heading">{t('pitch.title')}</div>
         <div className="dialog-body submission-body">
           <p className="submission-intro">{t('pitch.intro')}</p>
           {details && (
@@ -115,6 +130,22 @@ const PitchDocumentDialog: React.FC<Props> = ({ doc, pages, onClose }) => {
                       hint={key === 'comparables' ? t('submission.field.comparablesHint') : key === 'representation' ? t('submission.field.representationHint') : undefined} />
                   ))}
                 </div>
+                <label className="submission-check">
+                  <input type="checkbox" checked={asSeries} onChange={(e) => setSeriesChoice(e.target.checked)} />
+                  {t('pitch.series.include')}
+                </label>
+                {asSeries && (
+                  <div className="props-grid pitch-series">
+                    {SERIES_FIELDS.map((key) => (
+                      <div key={key} className="props-field props-field-wide">
+                        <label className="props-label" htmlFor={`pitch-series-${key}`}>{t(`pitch.series.${key}`)}</label>
+                        <textarea id={`pitch-series-${key}`} className="props-textarea" rows={3} value={series[key]}
+                          placeholder={t(`pitch.series.${key}Hint`)}
+                          onChange={(e) => { const { value } = e.target; setSeriesEdits((prev) => ({ ...prev, [key]: value })); }} />
+                      </div>
+                    ))}
+                  </div>
+                )}
                 {!details.logline.trim() && <p className="submission-note">{t('submission.needsLogline')}</p>}
                 {project && (
                   <label className="submission-check">
@@ -133,7 +164,7 @@ const PitchDocumentDialog: React.FC<Props> = ({ doc, pages, onClose }) => {
                       {[c.name, c.role].filter(Boolean).join(' · ')}
                     </label>
                   ))}
-                <p className="submission-note">{t('pitch.charactersHint')}</p>
+                <p className="submission-note">{t('pitch.charactersHint')} {t('pitch.castingHint')}</p>
               </section>
             </div>
           )}

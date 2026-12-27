@@ -1,5 +1,5 @@
 {
-  "version": "1a478e93d696f114",
+  "version": "abd02fa645036232",
   "pages": [
     {
       "slug": "index.html",
@@ -83,7 +83,7 @@
       "slug": "characters.html",
       "title": "Character Profiles",
       "section": "Characters & Notes",
-      "hash": "7b6223f06922b2b2"
+      "hash": "7468b6507c036e17"
     },
     {
       "slug": "script-notes.html",
@@ -155,7 +155,7 @@
       "slug": "import-export.html",
       "title": "Import & Export",
       "section": "Projects & Files",
-      "hash": "a4f72d2e468cafcb"
+      "hash": "a3b32275587f287b"
     },
     {
       "slug": "format-compatibility.html",

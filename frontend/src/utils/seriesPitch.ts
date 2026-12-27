@@ -1,0 +1,43 @@
+/**
+ * The pages a series pitch adds to the Pitch Document (utils/pitchDocument):
+ * its world, its tone, season one and the seasons after it. Kept on the
+ * project, so every episode pitches the same series.
+ */
+import type { ProjectProperties } from '../services/api';
+
+/** What a series pitch says beyond one script. */
+export interface SeriesPitch {
+  world: string;
+  tone: string;
+  seasonOne: string;
+  laterSeasons: string;
+}
+
+export const SERIES_FIELDS = ['world', 'tone', 'seasonOne', 'laterSeasons'] as const satisfies readonly (keyof SeriesPitch)[];
+
+/** Where the project keeps each one. */
+export const SERIES_PROPERTY = {
+  world: 'series_world',
+  tone: 'series_tone',
+  seasonOne: 'series_season_one',
+  laterSeasons: 'series_later_seasons',
+} as const satisfies Record<keyof SeriesPitch, keyof ProjectProperties>;
+
+export function seriesPitchOf(props: Partial<ProjectProperties> | null): SeriesPitch {
+  const read = (key: keyof SeriesPitch) => props?.[SERIES_PROPERTY[key]] ?? '';
+  return { world: read('world'), tone: read('tone'), seasonOne: read('seasonOne'), laterSeasons: read('laterSeasons') };
+}
+
+export function seriesPitchProperties(series: SeriesPitch): Partial<ProjectProperties> {
+  return Object.fromEntries(SERIES_FIELDS.map((key) => [SERIES_PROPERTY[key], series[key]]));
+}
+
+export const hasSeriesPitch = (series: SeriesPitch) => SERIES_FIELDS.some((key) => series[key].trim());
+
+/** Project types that are a series, as Project Properties stores them. */
+const SERIES_TYPES = new Set(['TV Pilot', 'TV Episode', 'Web Series']);
+
+/** Whether a pitch starts out as a series: its pages are written, or the script or the project is an episode. */
+export function startsAsSeries(series: SeriesPitch, scriptTypeGroup: string | undefined, projectType: string | undefined): boolean {
+  return hasSeriesPitch(series) || scriptTypeGroup === 'TV' || SERIES_TYPES.has(projectType ?? '');
+}

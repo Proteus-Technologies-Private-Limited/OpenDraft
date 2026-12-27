@@ -3935,6 +3935,7 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
 .submission-package { display: flex; flex-direction: column; gap: 8px; }
 .submission-check { display: flex; align-items: flex-start; gap: 6px; font-size: 13px; color: var(--fd-text); margin-top: 8px; }
 .submission-package .submission-check { margin-top: 0; }
+.pitch-series { margin-top: 10px; }
 .submission-check.disabled { opacity: .5; }
 .submission-sub { display: flex; flex-direction: column; gap: 6px; padding-left: 22px; }
 .submission-note { margin: 8px 0 0; font-size: 12px; color: var(--fd-text); font-weight: 600; }

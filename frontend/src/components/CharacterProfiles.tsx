@@ -769,6 +769,12 @@ const CharacterProfiles: React.FC<CharacterProfilesProps> = ({ editor, projectId
           />
           <span className="sp-note" id={`char-born-${name}-hint`}>{t('characters.birthDateHint')}</span>
         </div>
+        <div className="sp-field">
+          <label className="sp-label" htmlFor={`char-casting-${name}`}>{t('characters.field.castingLine')}</label>
+          <DraftText id={`char-casting-${name}`} value={prof.castingLine ?? ''} placeholder={t('characters.placeholder.castingLine')}
+            aria-describedby={`char-casting-${name}-hint`} onCommit={(v) => upsertCharacterProfile(name, { castingLine: v.trim() || undefined })} />
+          <span className="sp-note" id={`char-casting-${name}-hint`}>{t('characters.castingLineHint')}</span>
+        </div>
 
         <div className="sp-field">
           <div className="sp-sec">{t('characters.traits')}<small>{t('characters.traitsHelp')}</small></div>
