@@ -146,6 +146,7 @@ A complete list of features in OpenDraft.
 - **Watermarked PDF** -- A watermark on every page, with one copy per recipient carrying their name
 - **Password-Protected PDF** -- A password to open the file, and printing or copying switched off
 - **Revision Colors** -- The standard production cycle: White, Blue, Pink, Yellow, Green, Goldenrod, Buff, Salmon, Cherry, Tan, then Double White, Double Blue and on to Triple Tan. Scripts already in revision keep the classic order (Cherry, then 2nd Blue to 2nd Green); Revision Settings switches between them
+- **Front Pages** -- The cast with their actors, the sets split into interiors and exteriors, and the revision history with dates and pages, between the title page and page 1 of the PDF (File → Export → PDF → Front pages)
 - **Revision Cover Sheet** -- A memo for each revision color listing its changed pages (A-pages included), new scenes such as 42A and OMITTED scenes, exported as PDF (Tools → Production → Revision Cover Sheet)
 
 ## Windows & Files

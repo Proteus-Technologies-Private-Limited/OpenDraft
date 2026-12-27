@@ -247,7 +247,18 @@
     "pageColorsPaper": "સફેદ કાગળ",
     "pageColorsHint": "સ્ક્રીન પર વાંચવા માટે. છાપવા માટે સફેદ કાગળ જ રાખો.",
     "pageColorsDark": "ડાર્ક પેજ",
-    "pageColorsMidnight": "મધરાત"
+    "pageColorsMidnight": "મધરાત",
+    "frontPages": {
+      "title": "શરૂઆતનાં પાનાં",
+      "cast": "કલાકારોની યાદી",
+      "sets": "સેટની યાદી",
+      "revisions": "સુધારાનો ઇતિહાસ",
+      "interiors": "અંદરના સેટ",
+      "exteriors": "બહારના સેટ",
+      "otherSets": "અન્ય સેટ",
+      "pages": "પાનાં: {{pages}}",
+      "hint": "પાના 1 પહેલાં નંબર વિના છપાય છે. કલાકારોનાં નામ શૂટિંગ શેડ્યૂલમાંના કલાકારો અને ક્રૂમાંથી આવે છે."
+    }
   },
   "pdfImport": {
     "importFailed": "ઇમ્પોર્ટ નિષ્ફળ: {{message}}",

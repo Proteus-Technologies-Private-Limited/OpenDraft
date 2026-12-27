@@ -258,7 +258,18 @@
     "pageColorsPaper": "Papel blanco",
     "pageColorsHint": "Para leer en pantalla. Las imprentas esperan papel blanco.",
     "pageColorsDark": "Páginas oscuras",
-    "pageColorsMidnight": "Medianoche"
+    "pageColorsMidnight": "Medianoche",
+    "frontPages": {
+      "title": "Páginas iniciales",
+      "cast": "Lista de reparto",
+      "sets": "Lista de decorados",
+      "revisions": "Historial de revisiones",
+      "interiors": "Interiores",
+      "exteriors": "Exteriores",
+      "otherSets": "Otros decorados",
+      "pages": "Páginas: {{pages}}",
+      "hint": "Se imprimen antes de la página 1 y sin numerar. Los actores salen de Reparto y equipo, en el Plan de rodaje."
+    }
   },
   "pdfImport": {
     "importFailed": "Error al importar: {{message}}",

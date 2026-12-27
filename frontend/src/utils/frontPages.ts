@@ -1,0 +1,194 @@
+/**
+ * The front pages of a production draft: the cast with their actors, the sets
+ * split into interiors and exteriors, and the revision history. File → Export
+ * → PDF puts them between the title page and page 1 (utils/frontPagesPdf).
+ *
+ * Everything is read from the script being exported and its Cast & Crew list,
+ * so an export of some scenes lists the cast and sets of those scenes only.
+ */
+import type { JSONContent } from '@tiptap/react';
+import type { CharacterProfile, RevisionHistoryEntry, TagItem } from '../stores/editorStore';
+import { findRevisionColor, revisionRank } from '../editor/revisionColors';
+import { revisionColorLabel } from '../editor/elementLabels';
+import { t } from '../i18n';
+import { characterKey } from './nodeText';
+import { speakingCharacters } from './pageSelection';
+import type { RevisedPage } from './pdfExporter';
+import type { ProductionContact } from './productionContacts';
+import { coverSheetEntries, formatPageList } from './revisionCoverSheet';
+import { collectReportScenes, knownCharacters, silentAppearances, type ReportScene } from './scriptReports';
+import { parseHeading } from './scriptStatistics';
+import type { TimingOptions } from './scriptTiming';
+import type { SmartTypeLists } from './smartTypeLists';
+
+export interface FrontPageChoice {
+  cast: boolean;
+  sets: boolean;
+  revisions: boolean;
+}
+
+export interface FrontPageRow {
+  text: string;
+  /** Printed at the far edge of the line: the actor, or a revision's date. */
+  value?: string;
+  /** Join `text` to `value` with a line of dots. */
+  leader?: boolean;
+  bold?: boolean;
+  /** Set in under the row above: a room of a set, the pages of a revision. */
+  indent?: boolean;
+}
+
+export interface FrontPageColumn {
+  heading?: string;
+  rows: FrontPageRow[];
+}
+
+/** One list, on as many sheets as it needs, its columns side by side. */
+export interface FrontPage {
+  title: string;
+  columns: FrontPageColumn[];
+}
+
+export interface FrontPageInput {
+  doc: JSONContent;
+  contacts: readonly ProductionContact[];
+  characterProfiles: CharacterProfile[];
+  tags: TagItem[];
+  timing: TimingOptions;
+  /** The writer's own scene heading words (Settings → SmartType). */
+  headingWords: Pick<SmartTypeLists, 'scenePrefixes' | 'times'>;
+  revisionHistory: readonly RevisionHistoryEntry[];
+  /** The pages of this file that carry revisions, from its own layout. */
+  revisedPages: RevisedPage[];
+  /** The interface language, for dates. */
+  language?: string;
+}
+
+/** The chosen front pages, in the order they print. A list with nothing in it is left out. */
+export function buildFrontPages(choice: FrontPageChoice, input: FrontPageInput): FrontPage[] {
+  const scenes = choice.cast || choice.sets ? collectReportScenes(input.doc, input.timing) : [];
+  const pages = [
+    ...(choice.cast ? [castPage(input, scenes)] : []),
+    ...(choice.sets ? [setPage(input, scenes)] : []),
+    ...(choice.revisions ? [revisionPage(input)] : []),
+  ];
+  return pages.filter((page) => page.columns.some((column) => column.rows.length > 0));
+}
+
+/** Speaking parts in the order they are first heard, then those in a scene without a line, in the order they are first seen. */
+function castPage(input: FrontPageInput, scenes: ReportScene[]): FrontPage {
+  const speaking = speakingCharacters(input.doc);
+  const actors = new Map<string, string[]>();
+  for (const contact of input.contacts) {
+    const role = characterKey(contact.role);
+    if (contact.department !== 'cast' || !role) continue;
+    const names = actors.get(role) ?? [];
+    const name = contact.name.trim();
+    if (name && !names.includes(name)) names.push(name);
+    actors.set(role, names);
+  }
+  const known = knownCharacters({
+    doc: input.doc, characterProfiles: input.characterProfiles, tags: input.tags, tagCategories: [], timing: input.timing,
+  }, scenes);
+  for (const role of actors.keys()) known.add(role);
+  for (const name of speaking) known.delete(name);
+  known.delete('');
+  const silent = [...silentAppearances(scenes, known, input.tags)]
+    .sort((a, b) => a[1][0].index - b[1][0].index || a[0].localeCompare(b[0]))
+    .map(([name]) => name);
+  return {
+    title: t('tools:pdfExport.frontPages.cast'),
+    columns: [{
+      rows: [...speaking, ...silent].map((name) => {
+        const actor = (actors.get(characterKey(name)) ?? []).join(' / ');
+        return actor ? { text: name, value: actor, leader: true } : { text: name };
+      }),
+    }],
+  };
+}
+
+interface SetPlace {
+  interior: boolean;
+  exterior: boolean;
+  /** The set, then the part of it: MAPLE HOUSE, KITCHEN. */
+  set: string;
+  part: string;
+}
+
+/** Where a heading is set, or null when it names no place. */
+export function setPlace(heading: string, words: FrontPageInput['headingWords']): SetPlace | null {
+  const parsed = parseHeading(heading.replace(/\s+[–—]\s+/g, ' - '), words.scenePrefixes, words.times);
+  // "KITCHEN - NIGHT - CONTINUOUS" has two times; neither is part of the set.
+  let { location } = parsed;
+  for (;;) {
+    const again = parseHeading(`INT. ${location}`, [], words.times);
+    if (!again.timeOfDay) break;
+    location = again.location;
+  }
+  const [set, ...parts] = location.replace(/\s*(?:\([^)]*\)|\[[^\]]*\])\s*$/, '').split(/\s+-\s+/).map((s) => s.trim()).filter(Boolean);
+  // A heading still being written, "INT." alone, is read as a place called INT.
+  if (!set || (!parsed.prefix && /^(?:INT|EXT|EST|I\/E|E\/I|INT\.?\/EXT|EXT\.?\/INT)$/.test(set))) return null;
+  const both = /^(I\/E|E\/I)/i.test(parsed.prefix);
+  return {
+    interior: both || /INT/i.test(parsed.prefix),
+    exterior: both || /EXT|^EST/i.test(parsed.prefix),
+    set,
+    part: parts.join(' - '),
+  };
+}
+
+/** The sets in the order the script comes to them, each with its rooms under it. */
+function setPage(input: FrontPageInput, scenes: ReportScene[]): FrontPage {
+  const interiors = new Map<string, Set<string>>();
+  const exteriors = new Map<string, Set<string>>();
+  const others = new Map<string, Set<string>>();
+  const add = (list: Map<string, Set<string>>, { set, part }: SetPlace) => {
+    const parts = list.get(set) ?? new Set<string>();
+    if (part) parts.add(part);
+    list.set(set, parts);
+  };
+  for (const scene of scenes) {
+    if (input.doc.content?.[scene.nodeIndex]?.attrs?.omitted === true) continue;
+    const place = setPlace(scene.heading, input.headingWords);
+    if (!place) continue;
+    if (place.interior) add(interiors, place);
+    if (place.exterior) add(exteriors, place);
+    if (!place.interior && !place.exterior) add(others, place);
+  }
+  const column = (heading: string, list: Map<string, Set<string>>): FrontPageColumn => ({
+    heading,
+    rows: [...list].flatMap(([set, parts]) => [{ text: set }, ...[...parts].map((part) => ({ text: part, indent: true }))]),
+  });
+  return {
+    title: t('tools:pdfExport.frontPages.sets'),
+    columns: [
+      column(t('tools:pdfExport.frontPages.interiors'), interiors),
+      column(t('tools:pdfExport.frontPages.exteriors'), exteriors),
+      column(t('tools:pdfExport.frontPages.otherSets'), others),
+    ].filter((c) => c.rows.length > 0),
+  };
+}
+
+/** Every revision, oldest first, with the day it was started and the pages it is on. */
+function revisionPage(input: FrontPageInput): FrontPage {
+  const pages = new Map(coverSheetEntries(input.doc, input.revisedPages, { sceneNumbersVisible: false }).map((e) => [e.color, e.pages]));
+  const dates = new Map<string, string>();
+  for (const { color, date } of input.revisionHistory) {
+    const name = findRevisionColor(color)?.name ?? color;
+    const day = date ? new Date(date) : null;
+    if (!dates.get(name)) dates.set(name, day && !Number.isNaN(day.getTime()) ? day.toLocaleDateString(input.language) : '');
+  }
+  const colors = [...new Set([...dates.keys(), ...pages.keys()])].sort((a, b) => revisionRank(a) - revisionRank(b));
+  return {
+    title: t('tools:pdfExport.frontPages.revisions'),
+    columns: [{
+      rows: colors.flatMap((color): FrontPageRow[] => {
+        const on = pages.get(color) ?? [];
+        return [
+          { text: revisionColorLabel(color), value: dates.get(color) || undefined, bold: true },
+          ...(on.length ? [{ text: t('tools:pdfExport.frontPages.pages', { pages: formatPageList(on) }), indent: true }] : []),
+        ];
+      }),
+    }],
+  };
+}

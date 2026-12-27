@@ -247,7 +247,18 @@
     "pageColorsPaper": "White paper",
     "pageColorsHint": "For reading on screen. Printers expect white paper.",
     "pageColorsDark": "Dark Pages",
-    "pageColorsMidnight": "Midnight"
+    "pageColorsMidnight": "Midnight",
+    "frontPages": {
+      "title": "Front pages",
+      "cast": "Cast list",
+      "sets": "Set list",
+      "revisions": "Revision history",
+      "interiors": "Interiors",
+      "exteriors": "Exteriors",
+      "otherSets": "Other sets",
+      "pages": "Pages: {{pages}}",
+      "hint": "Printed before page 1 and not numbered. Actors come from Cast & Crew in the Shooting Schedule."
+    }
   },
   "pdfImport": {
     "importFailed": "Import failed: {{message}}",

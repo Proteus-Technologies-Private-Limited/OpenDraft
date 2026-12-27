@@ -247,7 +247,18 @@
     "pageColorsPaper": "सफ़ेद काग़ज़",
     "pageColorsHint": "स्क्रीन पर पढ़ने के लिए। छपाई के लिए सफ़ेद काग़ज़ ही रखें।",
     "pageColorsDark": "गहरे पेज",
-    "pageColorsMidnight": "आधी रात"
+    "pageColorsMidnight": "आधी रात",
+    "frontPages": {
+      "title": "शुरुआती पन्ने",
+      "cast": "कलाकारों की सूची",
+      "sets": "सेट की सूची",
+      "revisions": "संशोधन इतिहास",
+      "interiors": "अंदर के सेट",
+      "exteriors": "बाहर के सेट",
+      "otherSets": "अन्य सेट",
+      "pages": "पन्ने: {{pages}}",
+      "hint": "पेज 1 से पहले, बिना नंबर के छपते हैं। कलाकारों के नाम शूटिंग शेड्यूल के कलाकार और क्रू से आते हैं।"
+    }
   },
   "pdfImport": {
     "importFailed": "इम्पोर्ट विफल रहा: {{message}}",

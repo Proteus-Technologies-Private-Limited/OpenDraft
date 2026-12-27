@@ -81,6 +81,8 @@ import { besideSpeechIds, columnCharsPerLine, continuesBesideName, templateColum
 import {
   ACT_BAND_X_IN, BAND_WIDTH_IN, SEQUENCE_BAND_X_IN, hasStructureBands, structureBands, type StructureBand,
 } from './structureBands';
+import type { FrontPage } from './frontPages';
+import { drawFrontPages } from './frontPagesPdf';
 
 // --- Constants matching pagination.ts ---
 
@@ -812,6 +814,12 @@ export interface PDFExportOptions {
    * (utils/structureBands). Absent or false draws none.
    */
   structureBands?: boolean;
+  /**
+   * The cast, sets and revision history (utils/frontPages), between the title
+   * page and page 1. Like the title page they carry no number and are not
+   * counted. Absent or empty draws none.
+   */
+  frontPages?: readonly FrontPage[] | null;
 }
 
 export interface PdfPageSelection {
@@ -1229,6 +1237,14 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
   for (const it of titleItems) {
     if (it.kind === 'text') drawn.push({ text: it.text || '', bold: it.field === 'title', sans: isSansFamily(it.font || documentFont) });
   }
+  for (const page of options?.frontPages ?? []) {
+    // The title and heading are drawn in capitals, which can need other letters.
+    drawn.push({ text: page.title.toUpperCase(), bold: true }, { text: docTitle.toUpperCase(), bold: true });
+    for (const column of page.columns) {
+      if (column.heading) drawn.push({ text: column.heading, bold: true });
+      for (const row of column.rows) drawn.push({ text: row.text, bold: row.bold }, { text: row.value ?? '' });
+    }
+  }
   if (plan) {
     // Every string this export will draw has to be declared here or a face
     // that cannot encode it is never embedded — the dagger and the section
@@ -1409,6 +1425,28 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
     // that way so the PDF agrees with the page count in the editor.
     pdf.addPage(...pageFormat);
     pageNumber = 2;
+    currentY = topMarginPt;
+  }
+
+  let frontSheets = 0;
+  if (options?.frontPages?.length) {
+    const pieces = (text: string, bold: boolean) => drawnPieces(
+      visualRuns([{ text, bold, italic: false, underline: false }]).map((run) => run.text).join(''), undefined, fonts);
+    pdf.setFontSize(FONT_PT);
+    frontSheets = drawFrontPages(options.frontPages, docTitle, {
+      left: layout.leftMargin * PTS_PER_INCH,
+      right: pageWidthPt - layout.rightMargin * PTS_PER_INCH,
+      top: topMarginPt,
+      bottom: usableBottomPt,
+      lineHeight: LINE_HEIGHT_PT,
+    }, {
+      measure: (text, bold) => measurePieces(pdf, pieces(text, bold), bold, false),
+      draw: (text, x, y, bold) => { drawPieces(pdf, pieces(text, bold), x, y, bold, false); },
+      tag,
+      newSheet: () => { pdf.addPage(...pageFormat); },
+    });
+    pdf.addPage(...pageFormat);
+    pageNumber += frontSheets;
     currentY = topMarginPt;
   }
 
@@ -2282,7 +2320,8 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
   // exporter treat it — but this loop used the physical sheet index for both,
   // so a script with a title page printed "2." on its own first page and
   // reported one page more than the editor did.
-  const titleSheets = hasTitlePage ? 1 : 0;
+  // The front pages stand with it.
+  const titleSheets = (hasTitlePage ? 1 : 0) + frontSheets;
   const totalSheets = pageNumber;
   const scriptPages = Math.max(1, totalSheets - titleSheets);
   // Printed numbers, not sheet indices: the starting-number offset shifts every
@@ -2412,7 +2451,7 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
   addBookmarks(pdf, placeBookmarks(scriptBookmarks(content, firstSheet, lastSheet, !!options?.sceneNumbersVisible, struck), keep,
     (selection?.twoUp ? 2 : 1) * (sheet ? sheet.columns * sheet.rows : 1)));
   // The file is named as it is saved ("… - Sides"), and credits the writer only when it prints their title page.
-  const titlePagePrinted = titleSheets > 0 && (!keep || keep.has(1));
+  const titlePagePrinted = hasTitlePage && (!keep || keep.has(1));
   setDocumentInfo(pdf, {
     title,
     author: titlePagePrinted ? titlePageAuthor(content) : '',

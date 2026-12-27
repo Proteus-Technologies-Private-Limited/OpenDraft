@@ -356,6 +356,8 @@ import { confirmTargetName } from '../utils/deleteConfirm';
 import PdfExportDialog, { type PdfExportChoice } from './PdfExportDialog';
 import { sceneHeadings, sceneRangeDocument, sceneSelectionDocument } from '../utils/pdfSceneExport';
 import { withStructureBands } from '../utils/structureBands';
+import { buildFrontPages } from '../utils/frontPages';
+import { activeTimingOptions } from '../utils/scriptTiming';
 import { speakingCharacters } from '../utils/pageSelection';
 import { sanitizeExportFilename, uniqueExportFilename } from '../utils/exportFilename';
 import type { PluginExporter } from '../plugins/registry';
@@ -3015,10 +3017,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
           ? `${documentTitle || 'Untitled'} - Selected Scenes`
           : `${documentTitle || 'Untitled'} - Scenes ${choice.fromIndex + 1}-${choice.toIndex + 1}`;
       const name = choice.firstPages ? `${scenesName || 'Untitled'} - First ${choice.firstPages} Pages` : scenesName;
-      // A font that would not load leaves the script it was for blank on the
-      // page — the writer has to hear that now, not from whoever they send it
-      // to. See RenderedPDF.warning.
-      const warning = await exportPDF(doc, name, ...withLargePrint(choice.largePrint, pageLayout, {
+      const [layout, options] = withLargePrint(choice.largePrint, pageLayout, {
         ...base,
         includeTitlePage: choice.includeTitlePage,
         sceneNumbersVisible: choice.sceneNumbers,
@@ -3033,13 +3032,30 @@ const MenuBar: React.FC<MenuBarProps> = ({
         watermark: choice.watermark
           ? { text: choice.watermarkText.trim(), opacity: 0.15, style: 'diagonal' }
           : null,
-      }));
+      });
+      const store = useEditorStore.getState();
+      const frontPages = buildFrontPages(choice.frontPages, {
+        doc,
+        contacts: store.productionContacts,
+        characterProfiles: store.characterProfiles,
+        tags: store.tags,
+        timing: activeTimingOptions(pageLayout),
+        headingWords: useSettingsStore.getState().smartTypeLists,
+        revisionHistory: store.revisionHistory,
+        // Which pages carry revisions is known only once this file is laid out.
+        revisedPages: choice.frontPages.revisions ? (await renderPDF(doc, name, layout, options)).revisedPages ?? [] : [],
+        language: menuI18n.language,
+      });
+      // A font that would not load leaves the script it was for blank on the
+      // page — the writer has to hear that now, not from whoever they send it
+      // to. See RenderedPDF.warning.
+      const warning = await exportPDF(doc, name, layout, { ...options, frontPages });
       if (warning) showToast(warning, 'error');
     } catch (err) {
       console.error('PDF export failed:', err);
       showToast(t('menu:toasts.exportFailed', { message: err instanceof Error ? err.message : String(err) }), 'error');
     }
-  }, [editor, documentTitle, pageLayout, pdfOptions]);
+  }, [editor, documentTitle, pageLayout, pdfOptions, menuI18n]);
 
   /**
    * File → Print (and ⌘P).
@@ -5651,6 +5667,10 @@ const MenuBar: React.FC<MenuBarProps> = ({
               <div className="about-section-title">What's New in 2.21.0</div>
               <div className="about-changelog">
               {/* i18n-ignore-start: release notes stay English in phase 1 */}
+              <div className="about-subsection-title">v2.22.0</div>
+              <ul className="about-list">
+                <li><strong>Cast List and Set List Pages</strong> &mdash; Tick <em>Cast list</em>, <em>Set list</em> or <em>Revision history</em> in <em>File &rarr; Export &rarr; PDF</em> to add the front pages of a production draft: each part with its actor, the sets split into interiors and exteriors, and every revision with its date and pages. OpenDraft fills them in from the script and <em>Cast &amp; Crew</em>. They go before page 1, so the script&rsquo;s page numbers stay the same.</li>
+              </ul>
               <div className="about-subsection-title">v2.21.0</div>
               <ul className="about-list">
                 <li><strong>More Script Formats</strong> &mdash; New formats for <em>Half-Hour Single-Cam</em>, <em>Vertical Series</em>, <em>Animation</em>, <em>Musical</em>, <em>Stage Play (UK)</em>, <em>BBC Radio Drama</em> and <em>BBC Radio Sitcom</em>. In <em>Format &rarr; Script Format Preferences&hellip;</em>, tick the ones you want. A new Multi-Cam Sitcom script letters its scenes A, B, C, page lengths for TV formats are up to date, stage plays can print act, scene and page at the top of each page, and musicals get a <em>Musical Numbers</em> report.</li>

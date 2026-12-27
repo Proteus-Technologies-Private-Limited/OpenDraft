@@ -4140,6 +4140,7 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
   font-size: 14px; color: var(--fd-text); cursor: pointer;
 }
 .pdf-export-check input { width: 15px; height: 15px; accent-color: var(--fd-accent); }
+.pdf-export-front { display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: var(--fd-text-muted); }
 .pdf-export-field { display: flex; align-items: center; gap: 12px; font-size: 14px; }
 .pdf-export-field > span, .pdf-export-field > label { min-width: 8.5em; color: var(--fd-text-muted); }
 .pdf-export-field input {

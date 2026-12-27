@@ -258,7 +258,18 @@
     "pageColorsPaper": "Papel branco",
     "pageColorsHint": "Para ler no ecrã. As gráficas esperam papel branco.",
     "pageColorsDark": "Páginas escuras",
-    "pageColorsMidnight": "Meia-noite"
+    "pageColorsMidnight": "Meia-noite",
+    "frontPages": {
+      "title": "Páginas iniciais",
+      "cast": "Lista de elenco",
+      "sets": "Lista de cenários",
+      "revisions": "Histórico de revisões",
+      "interiors": "Interiores",
+      "exteriors": "Exteriores",
+      "otherSets": "Outros cenários",
+      "pages": "Páginas: {{pages}}",
+      "hint": "Impressas antes da página 1 e sem número. Os atores vêm de Elenco e equipe, no Plano de filmagem."
+    }
   },
   "pdfImport": {
     "importFailed": "Falha na importação: {{message}}",

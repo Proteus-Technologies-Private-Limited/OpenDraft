@@ -258,7 +258,18 @@
     "pageColorsPaper": "Papier blanc",
     "pageColorsHint": "Pour la lecture à l’écran. Les imprimeurs attendent du papier blanc.",
     "pageColorsDark": "Pages sombres",
-    "pageColorsMidnight": "Minuit"
+    "pageColorsMidnight": "Minuit",
+    "frontPages": {
+      "title": "Pages liminaires",
+      "cast": "Liste de la distribution",
+      "sets": "Liste des décors",
+      "revisions": "Historique des révisions",
+      "interiors": "Intérieurs",
+      "exteriors": "Extérieurs",
+      "otherSets": "Autres décors",
+      "pages": "Pages : {{pages}}",
+      "hint": "Imprimées avant la page 1, sans numéro. Les acteurs viennent de Distribution et équipe, dans le Plan de tournage."
+    }
   },
   "pdfImport": {
     "importFailed": "Échec de l’importation : {{message}}",

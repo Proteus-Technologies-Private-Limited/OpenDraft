@@ -247,7 +247,18 @@
     "pageColorsPaper": "سفید کاغذ",
     "pageColorsHint": "اسکرین پر پڑھنے کے لیے۔ چھپائی کے لیے سفید کاغذ ہی رکھیں۔",
     "pageColorsDark": "گہرے صفحات",
-    "pageColorsMidnight": "آدھی رات"
+    "pageColorsMidnight": "آدھی رات",
+    "frontPages": {
+      "title": "ابتدائی صفحات",
+      "cast": "اداکاروں کی فہرست",
+      "sets": "سیٹ کی فہرست",
+      "revisions": "نظرثانی کی تاریخ",
+      "interiors": "اندرونی سیٹ",
+      "exteriors": "بیرونی سیٹ",
+      "otherSets": "دیگر سیٹ",
+      "pages": "صفحات: {{pages}}",
+      "hint": "صفحہ 1 سے پہلے، بغیر نمبر کے چھپتے ہیں۔ اداکاروں کے نام شوٹنگ شیڈول میں اداکار اور عملہ سے آتے ہیں۔"
+    }
   },
   "pdfImport": {
     "importFailed": "امپورٹ ناکام ہوا: {{message}}",
