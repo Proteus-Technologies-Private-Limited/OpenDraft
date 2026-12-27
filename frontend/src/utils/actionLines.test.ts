@@ -63,6 +63,13 @@ describe('a bare beat', () => {
   });
 });
 
+describe('the past tense', () => {
+  it('is found once a sentence, in the action only', () => {
+    expect(found(block('action', 'Ana walked in and sat. She looks up. Bo “was here” is on the wall. The door closed itself.'),
+      block('character', 'ANA'), block('dialogue', 'He was here.'))).toEqual([['pastTense', 'walked'], ['pastTense', 'closed']]);
+  });
+});
+
 describe('many images in one paragraph', () => {
   const crowded = 'A torch lights the cave. Six soldiers wade through the black water with their shields raised. Bats burst from the ceiling. '
     + 'The old king watches from a throne of bones. Behind the throne, a child holds a lamp. Rain runs down the far wall.';

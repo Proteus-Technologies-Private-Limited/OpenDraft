@@ -4,15 +4,17 @@
  * - "begins to run" or "starts running", where "runs" says it;
  * - "we see" and "we hear", which bring up the camera;
  * - a "(beat)" that doesn't say what fills the pause;
- * - a paragraph that turns to one new thing after another.
+ * - a paragraph that turns to one new thing after another;
+ * - the past tense, where a script tells what happens now (utils/pastTense).
  *
  * English only, by fixed patterns, and each has good uses, so nothing is
  * changed for the writer. Passive voice is left to Writing Suggestions.
  */
 import type { Node as PmNode } from '@tiptap/pm/model';
 import { ABBREVIATION, MASK, styleBlocks } from './houseStyle';
+import { pastTenseVerb } from './pastTense';
 
-export type ActionLineCheck = 'beginsTo' | 'weSee' | 'bareBeat' | 'manyImages';
+export type ActionLineCheck = 'beginsTo' | 'weSee' | 'bareBeat' | 'manyImages' | 'pastTense';
 
 export interface ActionLineFinding {
   check: ActionLineCheck;
@@ -49,6 +51,9 @@ export function actionLineFindings(doc: PmNode): ActionLineFinding[] {
       for (const { at, text: sentence } of sentences(read)) {
         const m = BEAT_ALONE.exec(sentence);
         if (m) add('bareBeat', at, m[0].trim());
+        const verb = pastTenseVerb(sentence);
+        // "Started to rain" is already listed, and has the one fix.
+        if (verb && !findings.some((f) => f.position === pos + at + verb.at)) add('pastTense', at + verb.at, verb.word);
       }
       const images = countImages(read);
       if (images >= MANY_IMAGES && wordsOf(read).length >= DENSE_WORDS) {

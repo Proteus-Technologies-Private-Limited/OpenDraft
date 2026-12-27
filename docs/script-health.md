@@ -71,8 +71,12 @@ The first version covers:
   of 40 words or more that turn to four or more subjects. Subjects are counted
   sentence by sentence from the first words, so the number is approximate:
   pronouns, a subject already named and a sentence that opens with its verb go
-  on with the same one. Text in quotation marks, struck suggestions and passages
-  in another language are skipped. Passive voice stays with Writing Suggestions.
+  on with the same one. It also finds the past tense (`utils/pastTense.ts`), once
+  a sentence, from word lists and word order at the start of each clause. An
+  -ed form counts only after a pronoun or before an object, because it is as
+  often a description ("a man dressed in black"). What happened earlier ("the
+  man who shot her", "was once") is left alone, so some slips are missed.
+  Text in quotation marks, struck suggestions and passages in another language are skipped. Passive voice stays with Writing Suggestions.
 
 **Go to finding** closes the report and selects the current text location.
 An unresolved note whose mark is missing offers **Open notes**, filtered to that
