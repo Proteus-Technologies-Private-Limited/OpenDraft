@@ -1645,6 +1645,7 @@
     "pickTo": "Escolha a linha em que este plano termina.",
     "offCamera": "Fora de quadro",
     "check": "O roteiro mudou onde este plano começa ou termina. Marque as linhas de novo.",
+    "checkSetups": "O roteiro mudou onde estes planos começam ou terminam: {{slates}}. Confira as linhas deles no registro de filmagem.",
     "otherEpisode": "Esta cena é de outro episódio, por isso as linhas dela não aparecem aqui.",
     "sceneGone": "Esta cena não está mais no roteiro.",
     "linedHelp": "A linha reta é em quadro; a ondulada, fora de quadro.",

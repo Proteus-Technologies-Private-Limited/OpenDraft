@@ -1603,6 +1603,7 @@
     "pickTo": "Choose the line this setup ends at.",
     "offCamera": "Off camera",
     "check": "The script changed where this setup starts or ends. Set its lines again.",
+    "checkSetups": "The script changed where these setups start or end: {{slates}}. Check their lines in the script supervisor log.",
     "otherEpisode": "This scene is in another episode, so its lines are not shown here.",
     "sceneGone": "This scene is no longer in the script.",
     "linedHelp": "A straight line is on camera, a wavy line is off camera.",

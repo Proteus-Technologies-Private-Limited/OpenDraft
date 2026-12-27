@@ -2,7 +2,8 @@
  * The lined script on the PDF: a line down the page for each setup, over the
  * part of the scene it covers (utils/shootLog). Straight where the setup has
  * the speaker on camera, wavy where they are off it, with the slate at the top
- * of the line on every page and a short bar where the setup ends.
+ * of the line on every page and a short bar where the setup ends. A slate has a
+ * question mark when where its setup starts or ends is a guess.
  */
 import type { jsPDF } from 'jspdf';
 import type { Placement } from './pdfExporter';
@@ -56,7 +57,7 @@ export function drawLinedScript(
     // An element's text starts a little below its top; a run's foot takes in the descenders.
     const top = found.runs[0].top + 3;
     const foot = found.runs[found.runs.length - 1].bottom + 4;
-    drawSlate(line.slate, x, top - 2);
+    drawSlate(line.check ? `${line.slate}?` : line.slate, x, top - 2);
     found.runs.forEach((run, i) => {
       const from = i === 0 ? top : run.top;
       const to = i === found.runs.length - 1 ? foot : run.bottom;

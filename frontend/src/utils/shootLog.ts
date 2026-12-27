@@ -8,9 +8,10 @@
  * heading, so its takes still read once the scene or the day is gone.
  *
  * Coverage never touches the script. Where a setup starts and ends is kept as
- * a line of the scene, by its place and its words: a line that moved is found
- * by its words, and one that was rewritten stays at its place and is marked to
- * check. A setup without a start or an end covers the scene from its first
+ * a line of the scene, by its place, its words and the words around it: a line
+ * that moved is found by them, as a cue or a "Yes." can come many times in a
+ * scene. One that was rewritten or cut, or can no longer be told from another,
+ * is a guess and is marked to check. A setup without a start or an end covers the scene from its first
  * line or to its last. The lines of a character who is off camera are the ones
  * drawn wavy.
  *
@@ -39,10 +40,14 @@ export interface Take {
   note?: string;
 }
 
-/** A line of a scene: its place among the scene's lines, the heading 0, and its words. */
+/** A line of a scene: its place among the scene's lines, the heading 0, its words, and those around it. */
 export interface LineAnchor {
   index: number;
   text: string;
+  /** The nearest line before it that is not a cue or a parenthetical; empty when there is none. */
+  before: string;
+  /** The nearest such line after it: for a cue, the first line of its speech. */
+  after: string;
 }
 
 export interface Setup {
@@ -109,7 +114,7 @@ function readTake(value: unknown, i: number): Take | null {
 function readAnchor(value: unknown): LineAnchor | undefined {
   const raw = record(value);
   const index = whole(raw?.index);
-  return raw && index !== null ? { index, text: str(raw.text) } : undefined;
+  return raw && index !== null ? { index, text: str(raw.text), before: str(raw.before), after: str(raw.after) } : undefined;
 }
 
 function readSetup(value: unknown): Setup | null {
@@ -296,7 +301,7 @@ export interface Coverage {
   /** The first and last line covered, among the scene's lines. */
   from: number;
   to: number;
-  /** The line it was set to start or end at was rewritten or cut, so the place is a guess. */
+  /** The line it was set to start or end at was rewritten or cut, or could now be one of several, so the place is a guess. */
   check: boolean;
 }
 
@@ -317,16 +322,18 @@ export const cameraOn = (setup: Setup, line: SceneLine): Camera =>
 
 /** The setup starting or ending at a line. The scene's own first and last lines are kept as such, so new ones are covered. */
 export function setCoverage(setup: Setup, lines: readonly SceneLine[], edge: 'from' | 'to', index: number): Setup {
-  const now = coverage(setup, lines);
-  let from = edge === 'from' ? index : now.from;
-  let to = edge === 'to' ? index : now.to;
-  // Moved past the other end, a setup covers the one line until that end is set as well.
-  if (from > to) { if (edge === 'from') to = from; else from = to; }
+  const opposite = edge === 'from' ? 'to' : 'from';
   const next = { ...setup };
-  delete next.from;
-  delete next.to;
-  if (from > 0) next.from = { index: from, text: lines[from].text };
-  if (to < lines.length - 1) next.to = { index: to, text: lines[to].text };
+  const put = (end: 'from' | 'to') => {
+    if (index === (end === 'from' ? 0 : lines.length - 1)) delete next[end];
+    else next[end] = anchorAt(lines, index);
+  };
+  put(edge);
+  // Moved past the other end, a setup covers the one line until that end is set as well.
+  // Otherwise the other end is left as it is, to go on asking to be checked if it did.
+  const anchor = setup[opposite];
+  const at = anchor ? findLine(anchor, lines).index : null;
+  if (at !== null && (edge === 'from' ? index > at : index < at)) put(opposite);
   return next;
 }
 
@@ -337,6 +344,8 @@ export interface Tramline {
   lane: number;
   /** How many lanes its scene needs. */
   lanes: number;
+  /** Where it starts or ends is a guess (Coverage.check). */
+  check: boolean;
   /** The covered top-level nodes in order, on or off camera. */
   nodes: Array<{ nodeIndex: number; camera: Camera }>;
 }
@@ -347,9 +356,9 @@ export function tramlines(doc: JSONContent, setups: readonly Setup[]): Tramline[
   for (const [uid, lines] of sceneLines(doc)) {
     const shot = setups.filter((s) => s.sceneId === uid);
     shot.forEach((setup, lane) => {
-      const { from, to } = coverage(setup, lines);
+      const { from, to, check } = coverage(setup, lines);
       out.push({
-        slate: setup.slate, lane, lanes: shot.length,
+        slate: setup.slate, lane, lanes: shot.length, check,
         nodes: lines.slice(from, to + 1).map((line) => ({ nodeIndex: line.nodeIndex, camera: cameraOn(setup, line) })),
       });
     });
@@ -366,11 +375,31 @@ function blockLine(node: JSONContent): string {
   return (node.content ?? []).flatMap((column) => (column.content ?? []).map((n) => singleLine(jsonBlockText(n)))).filter(Boolean).join(' / ');
 }
 
-/** The line an anchor means: at its place, else the nearest one with its words, else whatever is at its place now. */
+/** The words a line is found by. A cue gains and loses its (CONT'D) as speeches move around it. */
+const wordsOf = (text: string): string => text.split(' / ').map(cueName).join(' / ');
+
+/** The nearest line that says something, before (-1) or after (1) a place. Cues and parentheticals repeat too much to tell lines apart. */
+function neighbour(lines: readonly SceneLine[], index: number, step: 1 | -1): string {
+  let i = index + step;
+  while (lines[i]?.type === 'character' || lines[i]?.type === 'parenthetical') i += step;
+  return lines[i]?.text ?? '';
+}
+
+const anchorAt = (lines: readonly SceneLine[], index: number): LineAnchor =>
+  ({ index, text: lines[index].text, before: neighbour(lines, index, -1), after: neighbour(lines, index, 1) });
+
+/**
+ * The line an anchor means: of those with its words, the one with the most of
+ * the same words around it. It is a guess when none has any, or when several
+ * have as many and none of them is still at its place; with none of its words
+ * left, it is whatever is at its place now.
+ */
 function findLine(anchor: LineAnchor, lines: readonly SceneLine[]): { index: number; check: boolean } {
-  // A cue gains and loses its (CONT'D) as speeches move around it.
-  const words = cueName(anchor.text);
-  const same = lines.flatMap((line, i) => (cueName(line.text) === words ? [i] : []))
-    .sort((a, b) => Math.abs(a - anchor.index) - Math.abs(b - anchor.index));
-  return same.length ? { index: same[0], check: false } : { index: Math.min(anchor.index, Math.max(0, lines.length - 1)), check: true };
+  const words = wordsOf(anchor.text);
+  const around = (i: number) => Number(wordsOf(neighbour(lines, i, -1)) === wordsOf(anchor.before)) + Number(wordsOf(neighbour(lines, i, 1)) === wordsOf(anchor.after));
+  const same = lines.flatMap((line, i) => (wordsOf(line.text) === words ? [{ i, around: around(i), away: Math.abs(i - anchor.index) }] : []))
+    .sort((a, b) => b.around - a.around || a.away - b.away);
+  if (same.length === 0) return { index: Math.min(anchor.index, Math.max(0, lines.length - 1)), check: true };
+  const [best, next] = same;
+  return { index: best.i, check: best.around === 0 || (best.around === next?.around && best.away > 0) };
 }

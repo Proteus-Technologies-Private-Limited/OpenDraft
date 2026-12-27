@@ -122,7 +122,58 @@ describe('lining', () => {
   });
 
   it('knows a cue whose (CONT\'D) came or went', () => {
-    expect(coverage(setup('12A', { from: { index: 4, text: 'BEN' } }), kitchen())).toMatchObject({ from: 4, check: false });
+    expect(coverage(setup('12A', { from: { index: 4, text: 'BEN', before: 'You are late.', after: 'I know.' } }), kitchen())).toMatchObject({ from: 4, check: false });
+  });
+
+  describe('when a cue or a line comes more than once', () => {
+    // ANNA's cues are lines 2 and 6 of the scene.
+    const talk = [
+      heading('INT. KITCHEN - DAY', 'k', '12'), block('action', 'Anna pours coffee.'),
+      block('character', 'ANNA'), block('dialogue', 'You are late.'),
+      block('character', 'BEN'), block('dialogue', 'I know.'),
+      block('character', 'ANNA'), block('parenthetical', '(softly)'), block('dialogue', 'Sit down.'),
+      block('character', 'BEN'), block('dialogue', 'I know.'),
+      block('action', 'He sits.'),
+    ];
+    const read = (content: JSONContent[]) => sceneLines({ type: 'doc', content }).get('k')!;
+    const second = setCoverage(setup('12A'), read(talk), 'from', 6);
+    const added = [block('action', 'One.'), block('action', 'Two.'), block('action', 'Three.')];
+
+    it('stays on its own speech when lines are added above', () => {
+      expect(coverage(second, read(talk))).toMatchObject({ from: 6, check: false });
+      expect(coverage(second, read([talk[0], ...added, ...talk.slice(1)]))).toMatchObject({ from: 9, check: false });
+      // Ends on BEN's second "I know.".
+      const ends = setCoverage(setup('12B'), read(talk), 'to', 10);
+      expect(coverage(ends, read([talk[0], ...added, ...talk.slice(1)]))).toMatchObject({ to: 13, check: false });
+    });
+
+    it('is still found when the speech or the line before it is rewritten', () => {
+      expect(coverage(second, read(talk.map((n, i) => (i === 8 ? block('dialogue', 'Sit.') : n))))).toMatchObject({ from: 6, check: false });
+      expect(coverage(second, read(talk.map((n, i) => (i === 5 ? block('dialogue', 'Sorry.') : n))))).toMatchObject({ from: 6, check: false });
+    });
+
+    it('asks when its speech was cut and only another with that cue is left', () => {
+      expect(coverage(second, read(talk.filter((_, i) => i < 6 || i > 8))).check).toBe(true);
+    });
+
+    it('asks when it cannot tell which of two it was', () => {
+      const pair = [block('character', 'ANNA'), block('dialogue', 'Go.'), block('character', 'BEN'), block('dialogue', 'Go.')];
+      const twice = [talk[0], ...pair, ...pair, ...pair];
+      const middle = setCoverage(setup('12A'), read(twice), 'from', 5);
+      expect(coverage(middle, read(twice))).toMatchObject({ from: 5, check: false });
+      expect(coverage(middle, read([twice[0], ...added.slice(0, 2), ...twice.slice(1)])).check).toBe(true);
+    });
+
+    it('keeps asking about the other end when only one is set again', () => {
+      const cut = read(talk.filter((_, i) => i < 6 || i > 8));
+      expect(coverage(setCoverage(second, cut, 'to', 7), cut).check).toBe(true);
+      expect(coverage(setCoverage(second, cut, 'from', 4), cut)).toMatchObject({ from: 4, check: false });
+    });
+
+    it('marks the setup for the PDF', () => {
+      const content = talk.filter((_, i) => i < 6 || i > 8);
+      expect(tramlines({ type: 'doc', content }, [setup('12'), second]).map((l) => l.check)).toEqual([false, true]);
+    });
   });
 
   it('is off camera only where everyone speaking is', () => {
@@ -157,7 +208,7 @@ describe('lining', () => {
 });
 
 describe('days and renames', () => {
-  const log: ShootLog = { setups: [setup('12', { off: ['BEN'], from: { index: 4, text: "BEN (CONT'D)" } })], days: { d1: { wrap: '19:00', scenes: {} } } };
+  const log: ShootLog = { setups: [setup('12', { off: ['BEN'], from: { index: 4, text: "BEN (CONT'D)", before: 'You are late.', after: 'I know.' } })], days: { d1: { wrap: '19:00', scenes: {} } } };
 
   it('keeps a removed day\'s takes with their scene', () => {
     expect(dayHasLog(log, 'd1')).toBe(true);
@@ -202,6 +253,13 @@ describe('reports', () => {
     expect(p.toDate).toMatchObject({ scenes: 2, eighths: 3, setups: 3 });
     expect(p.left.scenes).toBe(0);
     expect(p.left.eighths).toBe(Math.max(0, total - 3));
+  });
+
+  it('does not take a scene that was shot and then cut off what is left', () => {
+    const cut = { ...log, days: { ...log.days, d1: { scenes: { gone: { eighths: 8, done: true } } }, d2: { scenes: {} } } };
+    const p = shootProgress(cut, laid, 'd2', scenes);
+    expect(p.toDate).toMatchObject({ scenes: 1, eighths: 8 });
+    expect(p.left).toMatchObject({ scenes: 2, eighths: p.total.eighths, seconds: p.total.seconds });
   });
 
   it('knows what a scene has left', () => {

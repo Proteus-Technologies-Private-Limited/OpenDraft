@@ -1603,6 +1603,7 @@
     "pickTo": "Bu planın bittiği satırı seçin.",
     "offCamera": "Kadraj dışı",
     "check": "Senaryo, bu planın başladığı veya bittiği yerde değişti. Satırlarını yeniden belirleyin.",
+    "checkSetups": "Senaryo, bu planların başladığı veya bittiği yerde değişti: {{slates}}. Satırlarını çekim kaydından denetleyin.",
     "otherEpisode": "Bu sahne başka bir bölümde, bu yüzden satırları burada gösterilmiyor.",
     "sceneGone": "Bu sahne artık senaryoda yok.",
     "linedHelp": "Düz çizgi kadraj içi, dalgalı çizgi kadraj dışıdır.",

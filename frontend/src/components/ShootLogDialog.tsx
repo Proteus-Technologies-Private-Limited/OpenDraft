@@ -49,7 +49,8 @@ const ShootLogDialog: React.FC<Props> = ({ days, dayId, doc, scenes, sceneIdFor,
   const log = saved ?? EMPTY_LOG;
   const day = days.find((d) => d.day.id === dayId)!;
   const dayLog: DayLog = log.days[dayId] ?? { scenes: {} };
-  const [picked, setPicked] = useState<string | null>(null);
+  /** The chosen scene. A scene given its id just now is not in `scenes` with it until the document settles. */
+  const [picked, setPicked] = useState<{ id: string; scene?: ScheduleScene } | null>(null);
   const [setupId, setSetupId] = useState<string | null>(null);
   const [edge, setEdge] = useState<'from' | 'to' | null>(null);
   const [busy, setBusy] = useState(false);
@@ -57,9 +58,10 @@ const ShootLogDialog: React.FC<Props> = ({ days, dayId, doc, scenes, sceneIdFor,
   const [rolling, setRolling] = useState<{ setupId: string; at: number } | null>(null);
 
   const listed = useMemo(() => loggedScenes(saved, day, days, scenes), [saved, day, days, scenes]);
-  const other = picked && !listed.some((s) => s.id === picked) ? scenes.find((s) => s.uid === picked) : undefined;
-  const choices = other ? [...listed, { id: picked!, scene: other }] : listed;
-  const current = choices.find((s) => s.id === picked) ?? choices[0];
+  const other = picked && !listed.some((s) => s.id === picked.id)
+    ? scenes.find((s) => s.uid === picked.id) ?? scenes.find((s) => s === picked.scene) : undefined;
+  const choices = other ? [...listed, { id: picked!.id, scene: other }] : listed;
+  const current = choices.find((s) => s.id === picked?.id) ?? choices[0];
   const lined = useMemo(() => sceneLines(doc), [doc]);
   const lines = current ? lined.get(current.id) : undefined;
   const setups = current ? log.setups.filter((s) => s.sceneId === current.id) : [];
@@ -79,9 +81,10 @@ const ShootLogDialog: React.FC<Props> = ({ days, dayId, doc, scenes, sceneIdFor,
   const chooseScene = (value: string) => {
     setSetupId(null);
     setEdge(null);
-    if (!value.startsWith('#')) { setPicked(value); return; }
-    const id = sceneIdFor(scenes[Number(value.slice(1))]);
-    if (id) setPicked(id);
+    if (!value.startsWith('#')) { setPicked({ id: value }); return; }
+    const scene = scenes[Number(value.slice(1))];
+    const id = sceneIdFor(scene);
+    if (id) setPicked({ id, scene });
     else showToast(t('schedule.sceneNotFound'), 'error');
   };
 
@@ -106,8 +109,12 @@ const ShootLogDialog: React.FC<Props> = ({ days, dayId, doc, scenes, sceneIdFor,
     editSetup(rolling.setupId, (s) => ({ ...s, takes: [...s.takes, nextTake(s, seconds)] }));
     setRolling(null);
   };
-  // A take still rolling is kept when the log is closed.
-  const close = () => { cut(); onClose(); };
+  // A take still rolling is kept when the log is closed, and so is a time still being typed.
+  const close = () => {
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    cut();
+    onClose();
+  };
 
   const shot = current ? dayLog.scenes[current.id] : undefined;
   const left = current ? eighthsLeft(saved, current.id, current.scene.eighths, dayId) : 0;
@@ -146,6 +153,12 @@ const ShootLogDialog: React.FC<Props> = ({ days, dayId, doc, scenes, sceneIdFor,
   const daySetups = log.setups.filter((s) => s.dayId === dayId);
   const linedIds = [...new Set(daySetups.map((s) => s.sceneId))].filter((id) => lined.has(id));
   const at = setup && lines ? coverage(setup, lines) : null;
+  const rollingSetup = rolling && log.setups.find((s) => s.id === rolling.setupId);
+  const cutButton = rolling && (
+    <button type="button" className="dialog-btn shoot-log-cut" onClick={cut}>
+      {t('shootLog.cut')} {rollingSetup?.slate} <RunningTime since={rolling.at} />
+    </button>
+  );
 
   return (
     <ModalOverlay className="dialog-overlay" onClick={close}>
@@ -173,7 +186,7 @@ const ShootLogDialog: React.FC<Props> = ({ days, dayId, doc, scenes, sceneIdFor,
                 {!current && <option value="">—</option>}
                 {choices.map(({ id, scene }) => <option key={id} value={id}>{sceneLabel(scene)} · {scene.heading}</option>)}
                 <optgroup label={t('shootLog.anotherScene')}>
-                  {scenes.map((scene, i) => (scene.uid && choices.some((c) => c.id === scene.uid) ? null
+                  {scenes.map((scene, i) => (choices.some((c) => c.id === scene.uid || c.scene === scene) ? null
                     : <option key={i} value={`#${i}`}>{scene.number} · {scene.heading}</option>))}
                 </optgroup>
               </select>
@@ -213,6 +226,7 @@ const ShootLogDialog: React.FC<Props> = ({ days, dayId, doc, scenes, sceneIdFor,
                   ))}
                   <button type="button" className="dialog-btn" onClick={addSetup}>{t('shootLog.addSetup')}</button>
                 </div>
+                {!setup && cutButton && <div className="shoot-log-roll">{cutButton}</div>}
                 {setup && (
                   <>
                     <div className="shoot-log-fields">
@@ -239,9 +253,7 @@ const ShootLogDialog: React.FC<Props> = ({ days, dayId, doc, scenes, sceneIdFor,
                     {setup.takes.length > 0 && <TakeTable takes={setup.takes} onEdit={editTake}
                       onRemove={(id) => editSetup(setup.id, (s) => ({ ...s, takes: s.takes.filter((take) => take.id !== id) }))} />}
                     <div className="shoot-log-roll">
-                      {rolling ? (
-                        <button type="button" className="dialog-btn shoot-log-cut" onClick={cut}>{t('shootLog.cut')} <RunningTime since={rolling.at} /></button>
-                      ) : (
+                      {cutButton || (
                         <button type="button" className="dialog-btn dialog-btn-primary" onClick={() => setRolling({ setupId: setup.id, at: Date.now() })}>{t('shootLog.roll')}</button>
                       )}
                       <button type="button" className="dialog-btn" disabled={!!rolling}
@@ -280,7 +292,7 @@ const ShootLogDialog: React.FC<Props> = ({ days, dayId, doc, scenes, sceneIdFor,
                     <p className="schedule-empty" role="status">{edge ? t(edge === 'from' ? 'shootLog.pickFrom' : 'shootLog.pickTo') : t('shootLog.linedHelp')}</p>
                     <LinedScene lines={lines} setups={setups} selected={setup?.id} onPick={edge ? pickLine : undefined} />
                   </>
-                ) : <p className="schedule-empty">{t(isEpisodeScene(current.id) ? 'shootLog.otherEpisode' : 'shootLog.sceneGone')}</p>}
+                ) : current.scene !== picked?.scene && <p className="schedule-empty">{t(isEpisodeScene(current.id) ? 'shootLog.otherEpisode' : 'shootLog.sceneGone')}</p>}
               </section>
             </div>
           )}

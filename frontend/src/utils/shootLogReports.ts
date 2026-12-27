@@ -84,12 +84,13 @@ function sceneIndex(days: readonly ScheduledDay[], scenes: readonly ScheduleScen
   return all;
 }
 
-function progressOf(log: ShootLog, dayIds: readonly string[], scenes: ReadonlyMap<string, ScheduleScene>): Progress {
+function progressOf(log: ShootLog, dayIds: readonly string[], scenes: ReadonlyMap<string, ScheduleScene>, knownOnly = false): Progress {
   const out: Progress = { scenes: 0, eighths: 0, seconds: 0, setups: log.setups.filter((s) => dayIds.includes(s.dayId)).length };
   const done = new Set<string>();
   for (const id of dayIds) {
     for (const [sceneId, shot] of Object.entries(log.days[id]?.scenes ?? {})) {
       const scene = scenes.get(sceneId);
+      if (knownOnly && !scene) continue;
       if (shot.done) done.add(sceneId);
       out.eighths += shot.eighths;
       out.seconds += shot.eighths * (scene?.seconds !== undefined && scene.eighths ? scene.seconds / scene.eighths : SECONDS_PER_EIGHTH);
@@ -114,7 +115,9 @@ export function shootProgress(
     setups: logged.setups.length,
   };
   const toDate = progressOf(logged, order.slice(0, at + 1), known);
-  const less = (key: keyof Progress) => Math.max(0, total[key] - toDate[key]);
+  // A scene shot and then cut counts as shot, but not towards what the script still needs.
+  const useful = progressOf(logged, order.slice(0, at + 1), known, true);
+  const less = (key: keyof Progress) => Math.max(0, total[key] - useful[key]);
   return {
     total, toDate,
     before: progressOf(logged, order.slice(0, at), known),

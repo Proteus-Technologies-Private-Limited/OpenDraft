@@ -1645,6 +1645,7 @@
     "pickTo": "Elige la línea en la que termina este plano.",
     "offCamera": "Fuera de cámara",
     "check": "El guion cambió donde empieza o termina este plano. Vuelve a marcar sus líneas.",
+    "checkSetups": "El guion cambió donde empiezan o terminan estos planos: {{slates}}. Revisa sus líneas en el registro de rodaje.",
     "otherEpisode": "Esta escena es de otro episodio, así que sus líneas no se muestran aquí.",
     "sceneGone": "Esta escena ya no está en el guion.",
     "linedHelp": "La línea recta es en cámara; la ondulada, fuera de cámara.",

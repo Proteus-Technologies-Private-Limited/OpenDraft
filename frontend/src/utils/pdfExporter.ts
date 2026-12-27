@@ -82,7 +82,7 @@ import {
   ACT_BAND_X_IN, BAND_WIDTH_IN, SEQUENCE_BAND_X_IN, hasStructureBands, structureBands, type StructureBand,
 } from './structureBands';
 import { drawLinedScript } from './linedScriptPdf';
-import { tramlines, type Setup } from './shootLog';
+import { tramlines, type Setup, type Tramline } from './shootLog';
 
 // --- Constants matching pagination.ts ---
 
@@ -854,7 +854,7 @@ export interface RenderedPDF {
    * script it was for blank on the page — the shape issue #128 was reported
    * in, a PDF that had simply lost its dialogue, and it must never be silent
    * again, on any platform — and a title page too long for its sheet, whose
-   * overflowing lines and images are left out.
+   * overflowing lines and images are left out — and setups lined on a guess.
    */
   warning?: string;
   /**
@@ -893,6 +893,12 @@ function fallbackWarning(fallbacks: UnicodeFallbacks): string | undefined {
   }
 
   return parts.length > 0 ? parts.join(' ') : undefined;
+}
+
+/** The setups whose lines on the PDF are a guess, by slate, for the writer to check. */
+function setupsWarning(lines: readonly Tramline[]): string | undefined {
+  const slates = lines.filter((line) => line.check).map((line) => line.slate || '?');
+  return slates.length > 0 ? t('tools:shootLog.checkSetups', { slates: slates.join(', ') }) : undefined;
 }
 
 /**
@@ -1250,6 +1256,8 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
     drawn.push({ text: revisionMarkFor(revisionMarkX.settings, null), bold: true });
     for (const c of REVISION_COLORS) drawn.push({ text: revisionMarkFor(revisionMarkX.settings, c.name), bold: true });
   }
+  const setupLines = options?.linedSetups?.length ? tramlines(doc, options.linedSetups) : [];
+  for (const line of setupLines) drawn.push({ text: line.slate, bold: true });
   const watermark = options?.watermark?.text?.trim() ? options.watermark : null;
   if (watermark) drawn.push({ text: watermark.text.trim(), bold: watermark.style !== 'footer' });
   drawn.push(
@@ -1296,7 +1304,7 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
    * kept when a page selection needs it — to know which sheets hold the
    * selected elements, and what on them to cross out.
    */
-  const placements: Placement[] | null = options?.pageSelection || options?.structureBands || options?.linedSetups?.length ? [] : null;
+  const placements: Placement[] | null = options?.pageSelection || options?.structureBands || setupLines.length ? [] : null;
   /** The sheet each top-level block starts on, for locked page labels, and the one it ends on, for bookmarks. */
   const firstSheet = new Map<number, number>();
   const lastSheet = new Map<number, number>();
@@ -2383,13 +2391,12 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
     }
   }
 
-  if (options?.linedSetups?.length && placements) {
-    const lines = tramlines(doc, options.linedSetups);
+  if (setupLines.length && placements) {
     const edges = { left: layout.leftMargin * PTS_PER_INCH, right: pageWidthPt - layout.rightMargin * PTS_PER_INCH };
-    for (let sheet = titleSheets + 1; lines.length > 0 && sheet <= totalSheets; sheet++) {
+    for (let sheet = titleSheets + 1; sheet <= totalSheets; sheet++) {
       if (keep && !keep.has(sheet)) continue;
       pdf.setPage(sheet);
-      drawLinedScript(pdf, lines, placements, sheet, edges, (text, x, y) => {
+      drawLinedScript(pdf, setupLines, placements, sheet, edges, (text, x, y) => {
         pdf.setFontSize(FONT_PT);
         drawPlain(pdf, text, x - measurePlain(pdf, text, fonts, { bold: true }) / 2, y, fonts, { bold: true });
       });
@@ -2440,7 +2447,7 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
   return {
     bytes: new Uint8Array(pdf.output('arraybuffer')),
     filename,
-    warning: [fallbackWarning(fonts.fallbacks), titlePageWarning].filter(Boolean).join(' ') || undefined,
+    warning: [fallbackWarning(fonts.fallbacks), titlePageWarning, setupsWarning(setupLines)].filter(Boolean).join(' ') || undefined,
     revisedPages,
   };
 }

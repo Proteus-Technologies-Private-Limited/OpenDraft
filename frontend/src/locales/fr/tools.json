@@ -1645,6 +1645,7 @@
     "pickTo": "Choisissez la ligne où ce plan finit.",
     "offCamera": "Hors champ",
     "check": "Le scénario a changé là où ce plan commence ou finit. Indiquez à nouveau ses lignes.",
+    "checkSetups": "Le scénario a changé là où ces plans commencent ou finissent : {{slates}}. Vérifiez leurs lignes dans le journal de tournage.",
     "otherEpisode": "Cette scène est dans un autre épisode : ses lignes ne sont pas affichées ici.",
     "sceneGone": "Cette scène n’est plus dans le scénario.",
     "linedHelp": "Trait droit : à l’image. Trait ondulé : hors champ.",
