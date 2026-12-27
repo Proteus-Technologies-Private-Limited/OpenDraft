@@ -1062,7 +1062,10 @@
     "private": "Liste senaryoya kaydedilir, bu yüzden projeyi paylaştığınız kişiler görebilir. Canlı ortak çalışmaya katılmaz; şunu işaretlemedikçe dışa aktarılan dosyalara da eklenmez:",
     "include": "Listeyi dışa aktarılan OpenDraft dosyalarına ve proje ZIP’lerine ekle",
     "recordCopies": "Bu kopyaları dağıtım listesine kaydet",
-    "copiesFor": "Seçtiğiniz her kişi için adıyla filigranlanmış bir kopya: {{names}}. Dosyalar kaydedilince gönderildi olarak işlenir."
+    "copiesFor": "Seçtiğiniz her kişi için adıyla filigranlanmış bir kopya: {{names}}. Dosyalar kaydedilince gönderildi olarak işlenir.",
+    "live": "Bir senaryo canlı oturumda düzenlenirken dağıtım listesi kullanılamaz. Listede e-posta adresleri bulunduğundan oturumdaki herkese gönderilmez.",
+    "needsDraft": "Bunu kaydetmek için taslağı yazın veya revizyon rengini seçin ve tarihi belirtin.",
+    "withoutRecording": "Kaydetmeden dışa aktarmak için onay kutusunun işaretini kaldırın."
   },
   "removeElements": {
     "title": "Öğeleri kaldır",

@@ -509,6 +509,8 @@
       "_beatColumns": "Colonne du tableau de beats",
       "_plotlines": "Intrigue",
       "_drafts": "Version de travail",
+      "_distributionPeople": "Personne de la liste de diffusion",
+      "_distributionSends": "Envoi de la liste de diffusion",
       "_currentDraft": "Version de travail actuelle",
       "_revisionHistory": "Historique des révisions",
       "_titlePage": "Page de titre",

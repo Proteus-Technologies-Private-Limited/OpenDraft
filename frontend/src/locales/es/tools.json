@@ -1098,7 +1098,10 @@
     "private": "La lista se guarda en el guion, así que la ven las personas con quienes compartes el proyecto. No se incluye en la colaboración en vivo, ni en los archivos exportados salvo que marques esto:",
     "include": "Incluir la lista en los archivos de OpenDraft y los ZIP de proyecto exportados",
     "recordCopies": "Registrar estas copias en la lista de distribución",
-    "copiesFor": "Una copia, con su nombre como marca de agua, para cada persona seleccionada: {{names}}. Quedan registradas como enviadas al guardar los archivos."
+    "copiesFor": "Una copia, con su nombre como marca de agua, para cada persona seleccionada: {{names}}. Quedan registradas como enviadas al guardar los archivos.",
+    "live": "La lista de distribución no está disponible mientras un guion se edita en una sesión en vivo. Contiene direcciones de correo, así que no se envía a todos los participantes de la sesión.",
+    "needsDraft": "Para registrarlo, escribe el borrador o elige su color de revisión, e indica la fecha.",
+    "withoutRecording": "Para exportar sin registrar, desmarca la casilla."
   },
   "removeElements": {
     "title": "Quitar elementos",

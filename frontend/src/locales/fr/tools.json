@@ -1098,7 +1098,10 @@
     "private": "La liste est enregistrée dans le scénario : les personnes avec qui vous partagez le projet peuvent la voir. Elle est exclue de la collaboration en direct, ainsi que des fichiers exportés sauf si vous cochez ceci :",
     "include": "Inclure la liste dans les fichiers OpenDraft et les ZIP de projet exportés",
     "recordCopies": "Enregistrer ces copies dans la liste de diffusion",
-    "copiesFor": "Une copie portant son nom en filigrane pour chaque personne sélectionnée : {{names}}. Les copies sont notées comme envoyées une fois les fichiers enregistrés."
+    "copiesFor": "Une copie portant son nom en filigrane pour chaque personne sélectionnée : {{names}}. Les copies sont notées comme envoyées une fois les fichiers enregistrés.",
+    "live": "La liste de diffusion n’est pas disponible tant qu’un scénario est modifié dans une session en direct. Elle contient des adresses e-mail : elle n’est donc pas envoyée à tous les participants.",
+    "needsDraft": "Pour enregistrer l’envoi, indiquez la version ou choisissez sa couleur de révision, ainsi que la date.",
+    "withoutRecording": "Pour exporter sans enregistrer l’envoi, décochez la case."
   },
   "removeElements": {
     "title": "Supprimer des éléments",

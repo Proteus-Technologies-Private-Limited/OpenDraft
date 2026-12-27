@@ -2,10 +2,10 @@
 import type { ReportTable } from '../plugins/registry';
 import { revisionColorLabel } from '../editor/elementLabels';
 import { t } from '../i18n';
-import { formatDate, formatList } from '../i18n/format';
+import { formatDate, formatList, formatNumber } from '../i18n/format';
 import {
   activePeople, draftsByPerson, emptyDistribution, personName, sendsInOrder, statusOf,
-  type Distribution, type SendDetails, type SendKind,
+  type Distribution, type DistributionPerson, type DistributionSend, type SendDetails, type SendKind,
 } from './distribution';
 
 /** "Shooting Script (Blue)", or whichever of the two there is. */
@@ -19,6 +19,15 @@ export function sendDate(date: string): string {
   const [y, m, d] = date.split('-').map(Number);
   return date ? formatDate(new Date(y, m - 1, d), { year: 'numeric', month: 'short', day: 'numeric' }) : '';
 }
+
+/** One person's details on a line. */
+export const personLine = (p: Pick<DistributionPerson, 'name' | 'email' | 'group'>): string =>
+  [p.name, p.email, p.group].map((s) => s.trim()).filter(Boolean).join(' · ');
+
+/** What a send was, on a line. */
+export const sendLine = (s: DistributionSend): string =>
+  [sendDate(s.date), draftLabel(s), kindLabel(s.kind), t('tools:distribution.peopleCount', { number: formatNumber(s.to.length) }), s.note]
+    .filter(Boolean).join(' · ');
 
 const kindLabel = (kind: SendKind) => t(kind === 'pages' ? 'tools:distribution.pages' : 'tools:distribution.script');
 

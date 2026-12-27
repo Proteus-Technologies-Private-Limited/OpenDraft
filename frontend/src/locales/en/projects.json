@@ -493,6 +493,8 @@
       "_beatColumns": "Beat board column",
       "_plotlines": "Plotline",
       "_drafts": "Draft",
+      "_distributionPeople": "Distribution list person",
+      "_distributionSends": "Distribution list send",
       "_currentDraft": "Current draft",
       "_revisionHistory": "Revision history",
       "_titlePage": "Title page",

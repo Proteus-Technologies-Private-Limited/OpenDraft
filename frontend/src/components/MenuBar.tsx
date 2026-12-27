@@ -149,6 +149,7 @@ import DocumentOpenElsewhereDialog from './DocumentOpenElsewhereDialog';
  */
 const HouseStyleDialog = lazy(() => import('./HouseStyleDialog'));
 const DistributionDialog = lazy(() => import('./DistributionDialog'));
+const DistributionUnavailable = lazy(() => import('./DistributionDialog').then((m) => ({ default: m.DistributionUnavailable })));
 
 const IN_PLACE_EDITABLE_EXTENSIONS = ['odraft', 'fdx', 'fountain', 'fadein', 'osf', 'txt'];
 
@@ -3900,7 +3901,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 icon: <FaUsers />, label: t('menu:file.distributionList'),
                 title: t('menu:file.distributionListTip'),
                 action: () => setDistributionOpen(true),
-                disabled: !editor || isCollabGuest,
+                disabled: !editor,
               },
             ],
           },
@@ -6484,7 +6485,9 @@ const MenuBar: React.FC<MenuBarProps> = ({
     )}
     {distributionOpen && (
       <Suspense fallback={null}>
-        <DistributionDialog onMakeCopies={setDistributionCopies} onClose={() => setDistributionOpen(false)} />
+        {isCollabGuest
+          ? <DistributionUnavailable onClose={() => setDistributionOpen(false)} />
+          : <DistributionDialog onMakeCopies={setDistributionCopies} onClose={() => setDistributionOpen(false)} />}
       </Suspense>
     )}
     {(pdfSecurityOpen || distributionCopies) && (

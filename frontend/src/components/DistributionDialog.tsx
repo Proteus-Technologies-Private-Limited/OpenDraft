@@ -24,7 +24,7 @@ import {
   type Distribution, type DistributionPerson, type DistributionSend, type NewPerson, type PersonStatus,
 } from '../utils/distribution';
 import { readPeople } from '../utils/distributionPeople';
-import { distributionReport, draftLabel, sendDate } from '../utils/distributionReport';
+import { distributionReport, draftLabel, sendDate, sendLine } from '../utils/distributionReport';
 import { saveReport } from '../utils/reportExport';
 import { episodeScripts } from '../utils/seriesReports';
 import { canRecord, currentSendDetails } from '../utils/sendDetails';
@@ -35,6 +35,23 @@ interface Props {
   onMakeCopies: (copies: DistributionCopies) => void;
   onClose: () => void;
 }
+
+/** In a live session there is no list to show: it is not shared, so the script's owner has none there either. */
+export const DistributionUnavailable: React.FC<{ onClose: () => void }> = ({ onClose }) => {
+  const { t } = useTranslation(['tools', 'common']);
+  return (
+    <ModalOverlay className="dialog-overlay" onClick={onClose}>
+      <div className="dialog-box" role="dialog" aria-modal="true" aria-labelledby="distribution-title" aria-describedby="distribution-live"
+        onClick={(e) => e.stopPropagation()} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } }}>
+        <div className="dialog-header" id="distribution-title">{t('distribution.title')}</div>
+        <div className="dialog-body"><p id="distribution-live">{t('distribution.live')}</p></div>
+        <div className="dialog-actions">
+          <button type="button" className="dialog-primary" onClick={onClose}>{t('common:close')}</button>
+        </div>
+      </div>
+    </ModalOverlay>
+  );
+};
 
 /** Change the list as it is at that moment, so two edits in one tick do not undo each other. */
 const change = (edit: (d: Distribution) => Distribution) => {
@@ -191,6 +208,7 @@ const DistributionDialog: React.FC<Props> = ({ onMakeCopies, onClose }) => {
                 <section className="distribution-send" aria-labelledby="distribution-send-title">
                   <h3 id="distribution-send-title">{t('distribution.sendTitle')}</h3>
                   <SendFields value={details} onChange={(patch) => setDetails((d) => ({ ...d, ...patch }))} />
+                  {!canRecord(details) && <p className="distribution-hint" role="status">{t('distribution.needsDraft')}</p>}
                   <div className="distribution-buttons">
                     <button type="button" disabled={!canRecord(details)}
                       onClick={() => onMakeCopies({ people: selected.map((p) => ({ id: p.id, name: personName(p) })), details })}>
@@ -258,8 +276,7 @@ const SendEntry: React.FC<{ send: DistributionSend; people: DistributionPerson[]
   return (
     <details open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
       <summary>
-        {[sendDate(send.date), draftLabel(send), t(send.kind === 'pages' ? 'distribution.pages' : 'distribution.script'),
-          t('distribution.peopleCount', { number: formatNumber(send.to.length) }), send.note].filter(Boolean).join(' · ')}
+        {sendLine(send)}
       </summary>
       {open && (
         <>

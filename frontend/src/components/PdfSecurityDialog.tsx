@@ -178,6 +178,9 @@ const PdfSecurityDialog: React.FC<Props> = ({ onExport, copiesFor, canRecord = f
                     <span>{t('distribution.recordCopies')}</span>
                   </label>
                   {recording && <SendFields scriptOnly value={details} onChange={(patch) => setDetails((d) => ({ ...d, ...patch }))} />}
+                  {records && !isComplete(details) && (
+                    <p className="revision-settings-help" role="status">{t('distribution.needsDraft')} {t('distribution.withoutRecording')}</p>
+                  )}
                 </>
               )}
             </>

@@ -1062,7 +1062,10 @@
     "private": "The list is saved in the script, so people you share the project with can see it. It is left out of live collaboration, and of exported files unless you tick this:",
     "include": "Include the list in exported OpenDraft files and project ZIPs",
     "recordCopies": "Record these copies in the Distribution List",
-    "copiesFor": "One copy, watermarked with their name, for each person you selected: {{names}}. They are recorded as sent once the files are saved."
+    "copiesFor": "One copy, watermarked with their name, for each person you selected: {{names}}. They are recorded as sent once the files are saved.",
+    "live": "The distribution list isn’t available while a script is edited in a live session. It holds people’s email addresses, so it isn’t sent to everyone in the session.",
+    "needsDraft": "To record this, enter the draft or choose its revision color, and set the date.",
+    "withoutRecording": "To export without recording, clear the checkbox."
   },
   "removeElements": {
     "title": "Remove Elements",
