@@ -264,7 +264,9 @@
     "narrationScript": "Roteiro de narração do audiolivro…",
     "narrationScriptTip": "Preparar o manuscrito para gravação, com créditos, guia de pronúncia e a duração de cada capítulo",
     "podcastExport": "Capítulos e transcrição do podcast…",
-    "podcastExportTip": "Os capítulos do episódio com os respetivos tempos e uma transcrição com os nomes de quem fala, para o serviço de podcast"
+    "podcastExportTip": "Os capítulos do episódio com os respetivos tempos e uma transcrição com os nomes de quem fala, para o serviço de podcast",
+    "exportRights": "Direitos e obra original…",
+    "exportRightsTip": "Em que o roteiro se baseia, quem deu permissão e os direitos que você vendeu"
   },
   "edit": {
     "edit": "Editar",

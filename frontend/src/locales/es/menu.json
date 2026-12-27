@@ -264,7 +264,9 @@
     "narrationScript": "Guion de narración del audiolibro…",
     "narrationScriptTip": "Prepara el manuscrito para grabarlo, con créditos, guía de pronunciación y la duración de cada capítulo",
     "podcastExport": "Capítulos y transcripción del pódcast…",
-    "podcastExportTip": "Los capítulos del episodio con sus tiempos y una transcripción con los nombres de quienes hablan, para tu servicio de pódcast"
+    "podcastExportTip": "Los capítulos del episodio con sus tiempos y una transcripción con los nombres de quienes hablan, para tu servicio de pódcast",
+    "exportRights": "Derechos y obra original…",
+    "exportRightsTip": "En qué se basa el guion, quién dio permiso y qué derechos has vendido"
   },
   "edit": {
     "edit": "Editar",

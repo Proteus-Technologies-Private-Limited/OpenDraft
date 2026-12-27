@@ -261,6 +261,7 @@ import {
   FaInfoCircle,
   FaBook,
   FaBarcode,
+  FaCopyright,
   FaRss,
   FaPodcast,
   FaBookOpen,
@@ -345,6 +346,7 @@ import SidesDialog, { type SidesIntent } from './SidesDialog';
 import PdfSecurityDialog, { type PdfSecurityRequest } from './PdfSecurityDialog';
 import PublishBookDialog from './PublishBookDialog';
 import BookDetailsDialog from './BookDetailsDialog';
+import RightsDialog from './RightsDialog';
 import PrintCheckDialog from './PrintCheckDialog';
 import SerialChaptersDialog from './SerialChaptersDialog';
 import PodcastExportDialog from './PodcastExportDialog';
@@ -1592,6 +1594,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   /** File → Export → Book: the script it was opened on. */
   const [bookDoc, setBookDoc] = useState<JSONContent | null>(null);
   const [bookDetailsDoc, setBookDetailsDoc] = useState<JSONContent | null>(null);
+  const [rightsDoc, setRightsDoc] = useState<JSONContent | null>(null);
   const [printCheckOpen, setPrintCheckOpen] = useState(false);
   const [serialDoc, setSerialDoc] = useState<JSONContent | null>(null);
   const [kdpAiOpen, setKdpAiOpen] = useState(false);
@@ -3925,6 +3928,12 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 },
                 disabled: !editor,
               },
+              {
+                icon: <FaCopyright />, label: t('menu:file.exportRights'),
+                title: t('menu:file.exportRightsTip'),
+                action: () => { if (editor) setRightsDoc(exportJSON(editor)); },
+                disabled: !editor || isCollabGuest,
+              },
             ],
           },
           {
@@ -5651,6 +5660,10 @@ const MenuBar: React.FC<MenuBarProps> = ({
               <div className="about-section-title">What's New in 2.21.0</div>
               <div className="about-changelog">
               {/* i18n-ignore-start: release notes stay English in phase 1 */}
+              <div className="about-subsection-title">v2.22.0</div>
+              <ul className="about-list">
+                <li><strong>Rights and Source Material</strong> &mdash; Keep a record of what your script is based on and who gave permission, whether it is about real people, and the editions, translations and adaptations you have sold, with their territories and dates. <em>File &rarr; Export &rarr; Submissions and Pitch &rarr; Rights and Source Material&hellip;</em> points out an agreement that has ended or is about to, and saves the record as a PDF.</li>
+              </ul>
               <div className="about-subsection-title">v2.21.0</div>
               <ul className="about-list">
                 <li><strong>More Script Formats</strong> &mdash; New formats for <em>Half-Hour Single-Cam</em>, <em>Vertical Series</em>, <em>Animation</em>, <em>Musical</em>, <em>Stage Play (UK)</em>, <em>BBC Radio Drama</em> and <em>BBC Radio Sitcom</em>. In <em>Format &rarr; Script Format Preferences&hellip;</em>, tick the ones you want. A new Multi-Cam Sitcom script letters its scenes A, B, C, page lengths for TV formats are up to date, stage plays can print act, scene and page at the top of each page, and musicals get a <em>Musical Numbers</em> report.</li>
@@ -6493,6 +6506,13 @@ const MenuBar: React.FC<MenuBarProps> = ({
         doc={serialDoc}
         documentTitle={documentTitle}
         onClose={() => setSerialDoc(null)}
+      />
+    )}
+    {rightsDoc && (
+      <RightsDialog
+        doc={rightsDoc}
+        documentTitle={documentTitle}
+        onClose={() => setRightsDoc(null)}
       />
     )}
     {bookDetailsDoc && (

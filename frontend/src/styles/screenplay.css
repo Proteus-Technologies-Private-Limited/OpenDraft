@@ -17634,6 +17634,14 @@ html.foldable.fold-laptop .fold-panel-dock { top: var(--fold-laptop-panel-top, c
 .kdp-ai-answer { margin: 0; font-size: 14px; font-weight: 600; }
 .narration-rewrite { margin-top: 6px; }
 
+/* File → Export → Submissions and Pitch → Rights and Source Material */
+.rights-heading { margin: 8px 0 0; font-size: 14px; font-weight: 600; color: var(--fd-text); }
+.rights-entry { display: flex; flex-direction: column; gap: 10px; min-width: 0; margin: 0; padding: 10px 12px 12px; border: 1px solid var(--fd-border); border-radius: 4px; }
+.rights-entry legend { padding: 0 4px; font-size: 13px; color: var(--fd-text-muted); }
+.rights-warnings:empty { display: none; }
+.rights-warnings p { margin: 0; font-size: 13px; line-height: 1.4; color: var(--fd-text); padding-inline-start: 10px; border-inline-start: 3px solid var(--fd-accent); }
+.rights-warnings p + p { margin-top: 6px; }
+
 /* File → Export → Book → Check a Print PDF */
 .print-check-dialog { max-width: 560px; }
 .print-check-dialog .pdf-export-body { gap: 12px; }
