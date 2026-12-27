@@ -357,7 +357,8 @@ import PdfExportDialog, { type PdfExportChoice } from './PdfExportDialog';
 import { sceneHeadings, sceneRangeDocument, sceneSelectionDocument } from '../utils/pdfSceneExport';
 import { withStructureBands } from '../utils/structureBands';
 import { speakingCharacters } from '../utils/pageSelection';
-import { sanitizeExportFilename, uniqueExportFilename } from '../utils/exportFilename';
+import { sanitizeExportFilename } from '../utils/exportFilename';
+import { zipPdfCopies } from '../utils/pdfCopies';
 import type { PluginExporter } from '../plugins/registry';
 import ScriptProfileDialog from './ScriptProfileDialog';
 import { DEFAULT_SCRIPT_PROFILE } from '../utils/scriptProfile';
@@ -2832,18 +2833,12 @@ const MenuBar: React.FC<MenuBarProps> = ({
       if (warning) showToast(warning, 'error');
       return;
     }
-    const { default: JSZip } = await import('jszip');
-    const zip = new JSZip();
     let warning: string | undefined;
-    const used = new Set<string>();
-    for (const copy of copies) {
-      const rendered = await renderPDF(json, title, pageLayout, { ...base, watermark: copy.watermark, security });
+    const bytes = await zipPdfCopies(copies, title, async (watermark) => {
+      const rendered = await renderPDF(json, title, pageLayout, { ...base, watermark, security });
       warning = warning ?? rendered.warning;
-      // Two recipients with the same name must not overwrite each other.
-      const file = uniqueExportFilename(`${title} - ${copy.recipient ?? 'Copy'}`, used);
-      zip.file(`${file}.pdf`, rendered.bytes);
-    }
-    const bytes = await zip.generateAsync({ type: 'uint8array' });
+      return rendered.bytes;
+    });
     const { saveFile } = await import('../utils/fileOps');
     const saved = await saveFile(bytes, `${sanitizeExportFilename(`${title} - Watermarked`)}.zip`, [{ name: 'ZIP archive', extensions: ['zip'] }]);
     if (warning) showToast(warning, 'error');
@@ -5651,6 +5646,10 @@ const MenuBar: React.FC<MenuBarProps> = ({
               <div className="about-section-title">What's New in 2.21.0</div>
               <div className="about-changelog">
               {/* i18n-ignore-start: release notes stay English in phase 1 */}
+              <div className="about-subsection-title">v2.22.0</div>
+              <ul className="about-list">
+                <li><strong>Watermarked Budgets</strong> &mdash; <em>Tools &rarr; Analytics &rarr; Budget Top Sheet&hellip;</em> can now put a watermark on the PDF: CONFIDENTIAL, or the name of the person it is for, with one copy per recipient saved together in a <code>.zip</code>. It can also need a password to open.</li>
+              </ul>
               <div className="about-subsection-title">v2.21.0</div>
               <ul className="about-list">
                 <li><strong>More Script Formats</strong> &mdash; New formats for <em>Half-Hour Single-Cam</em>, <em>Vertical Series</em>, <em>Animation</em>, <em>Musical</em>, <em>Stage Play (UK)</em>, <em>BBC Radio Drama</em> and <em>BBC Radio Sitcom</em>. In <em>Format &rarr; Script Format Preferences&hellip;</em>, tick the ones you want. A new Multi-Cam Sitcom script letters its scenes A, B, C, page lengths for TV formats are up to date, stage plays can print act, scene and page at the top of each page, and musicals get a <em>Musical Numbers</em> report.</li>

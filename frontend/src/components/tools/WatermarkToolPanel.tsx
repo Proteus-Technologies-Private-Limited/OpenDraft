@@ -1,7 +1,8 @@
 import React, { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FaDownload } from 'react-icons/fa';
-import { sanitizeExportFilename, uniqueExportFilename } from '../../utils/exportFilename';
+import { sanitizeExportFilename } from '../../utils/exportFilename';
+import { zipPdfCopies } from '../../utils/pdfCopies';
 import { renderPDF } from '../../utils/pdfExporter';
 import { watermarkFor, type PdfSecurity, type PdfWatermark } from '../../utils/pdfSecurity';
 import type { LoadedScript } from './toolTypes';
@@ -66,15 +67,7 @@ const WatermarkToolPanel: React.FC<Props> = ({ loaded, onError }) => {
         return;
       }
 
-      const { default: JSZip } = await import('jszip');
-      const zip = new JSZip();
-      const used = new Set<string>();
-      for (const copy of copies) {
-        const bytes = await producePdf(copy.watermark);
-        const file = uniqueExportFilename(`${loaded.title} - ${copy.recipient ?? 'Copy'}`, used);
-        zip.file(`${file}.pdf`, bytes);
-      }
-      const bytes = await zip.generateAsync({ type: 'uint8array' });
+      const bytes = await zipPdfCopies(copies, loaded.title, producePdf);
       const zipName = `${sanitizeExportFilename(loaded.title)}.zip`;
       await saveFile(bytes, zipName, [{ name: 'ZIP', extensions: ['zip'] }]);
     } catch (err) {
