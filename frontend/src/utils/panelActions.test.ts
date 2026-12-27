@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { useEditorStore } from '../stores/editorStore';
-import { isPanelOpen, showPanel, togglePanel } from './panelActions';
+import { usePanelPopoutStore } from '../stores/panelPopoutStore';
+import { isPanelOpen, showPanel, togglePanel, toggleWholeNavigator } from './panelActions';
 import { NAVIGATOR_PANELS, hidePanel, setGroupMode, ungroup } from './workspaceLayout';
 
 const store = () => useEditorStore.getState();
@@ -54,5 +55,21 @@ describe('closing Navigator panels one by one', () => {
     expect(open()).toEqual([...NAVIGATOR_PANELS]);
     togglePanel('scenes');
     expect(store().navigatorOpen).toBe(false);
+  });
+
+  it('hides the whole Navigator from its menu item while a docked panel shows', () => {
+    store().applyWorkspacePreset('split');
+    store().closeNavigatorPanels(['scenes', 'structure']);
+    toggleWholeNavigator();
+    expect(open()).toEqual([]);
+  });
+
+  it('brings the docked panels back while only a popped-out one is left', () => {
+    usePanelPopoutStore.setState({ placed: { bookmarks: 'w1' } });
+    store().closeNavigatorPanels(['scenes', 'pages', 'locations', 'structure']);
+    expect(open()).toEqual(['bookmarks']);
+    toggleWholeNavigator();
+    expect(open()).toEqual([...NAVIGATOR_PANELS]);
+    usePanelPopoutStore.setState({ placed: {} });
   });
 });

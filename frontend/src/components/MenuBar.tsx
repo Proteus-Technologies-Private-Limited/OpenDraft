@@ -108,6 +108,7 @@ import { INDUSTRY_STANDARD_ID } from '../stores/formattingTypes';
 import { getCurrentElementRule, getLockedFormatting } from '../utils/effectiveFormatting';
 import { selectionStartsNewPage } from '../editor/extensions';
 import { exporterNeedsDialog, pluginRegistry, resolvePluginText } from '../plugins/registry';
+import { toggleWholeNavigator, useNavigatorShown } from '../utils/panelActions';
 import { useTableReadStore } from '../stores/tableReadStore';
 import { isAiProviderConfigured, useVoiceSettingsStore } from '../stores/voiceSettingsStore';
 import { activeEngineKind } from '../services/tts/engines';
@@ -533,9 +534,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const commandKeys = useMemo(() => resolvedShortcuts(shortcutOverrides), [shortcutOverrides]);
   const keyFor = (id: ShortcutCommandId): string | undefined => formatShortcut(commandKeys[id]) || undefined;
   const tableReadOpen = useTableReadStore((s) => s.open);
+  const navigatorShown = useNavigatorShown();
   const {
-    navigatorOpen,
-    toggleNavigator,
     indexCardsOpen,
     toggleIndexCards,
     beatBoardOpen,
@@ -635,8 +635,6 @@ const MenuBar: React.FC<MenuBarProps> = ({
     setElementNumbersVisible,
     pageLabels,
   } = useEditorFields(
-    'navigatorOpen',
-    'toggleNavigator',
     'indexCardsOpen',
     'toggleIndexCards',
     'beatBoardOpen',
@@ -4361,7 +4359,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
         {
           icon: <FaColumns />, label: t('menu:view.panels'),
           children: [
-            { icon: <FaCompass />, ...check(navigatorOpen, t('menu:view.navigator')), action: toggleNavigator },
+            { icon: <FaCompass />, ...check(navigatorShown, t('menu:view.navigator')), action: toggleWholeNavigator },
             { icon: <FaTh />, ...check(indexCardsOpen, t('menu:view.indexCards')), action: toggleIndexCards },
             { icon: <FaStream />, ...check(beatBoardOpen, t('menu:view.beatBoard')), action: toggleBeatBoard },
             { icon: <FaListUl />, ...check(outlineOpen, t('menu:view.outline')), action: toggleOutline },

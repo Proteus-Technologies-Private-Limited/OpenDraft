@@ -463,7 +463,10 @@ export const usePanelPopoutStore = create<PanelPopoutState>((set, get) => {
     closeWindow: (windowId) => shut(windowId),
 
     returnAll: () => {
+      const panels = Object.values(get().windows).flatMap((entry) => entry.panels);
       for (const id of Object.keys(get().windows)) shut(id);
+      // A dialog that was in one of them closes; it must not land over the script.
+      if (panels.length > 0) closedListeners.forEach((listener) => listener(panels));
     },
   };
 });

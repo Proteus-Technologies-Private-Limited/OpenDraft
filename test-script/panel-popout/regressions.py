@@ -382,6 +382,19 @@ def run() -> int:
             check(page.locator(".visual-boards .vb-item").count() == 1, "Visual Boards go back over the script")
             page.locator(".visual-boards .dialog-btn-primary").click()
 
+            # Leaving the editor closes that window, and the boards with it.
+            open_from_view_menu(page, "Visual Boards…")
+            with page.context.expect_page(timeout=10_000) as info:
+                page.locator(".visual-boards [data-panel-popout=open]").click()
+            boards = info.value
+            page.evaluate("history.pushState({}, '', '/projects'); dispatchEvent(new PopStateEvent('popstate'))")
+            page.locator(".editor-main").wait_for(state="detached", timeout=10_000)
+            page.evaluate("history.pushState({}, '', '/'); dispatchEvent(new PopStateEvent('popstate'))")
+            page.locator(".editor-main").wait_for(state="attached", timeout=30_000)
+            page.wait_for_timeout(800)
+            check(boards.is_closed() and page.locator(".visual-boards").count() == 0,
+                  "Visual Boards left in a window do not open over the next script")
+
             # Navigator panels placed apart close one at a time.
             open_from_view_menu(page, "Split navigator", "Layout")
             page.locator("[data-group=g-bookmarks] .navigator-close:not(.navigator-popout)").click()

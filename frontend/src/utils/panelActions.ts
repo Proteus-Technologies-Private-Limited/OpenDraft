@@ -14,7 +14,8 @@
 import { useEditorStore, useEditorFields } from '../stores/editorStore';
 import { useTableReadStore } from '../stores/tableReadStore';
 import { useSuggestModeStore } from '../stores/suggestModeStore';
-import { groupOfPanel, isNavigatorPanel, navigatorPanelsWith, placeOfPanel, type NavigatorPanelId } from './workspaceLayout';
+import { usePanelPopoutStore } from '../stores/panelPopoutStore';
+import { NAVIGATOR_PANELS, groupOfPanel, isNavigatorPanel, navigatorPanelsWith, placeOfPanel, type NavigatorPanelId, type WorkspaceLayout } from './workspaceLayout';
 
 /** The view that owns the writing area. */
 export type MainView = 'script' | 'index-cards' | 'beat-board' | 'outline';
@@ -135,6 +136,31 @@ export function togglePanel(panel: string): void {
     || (s.dockActive[group] ?? groupPanels.find(isPanelOpen)) === panel;
   if (showing) setPanelOpen(panel, false);
   else s.setDockActive(group!, panel);
+}
+
+/**
+ * Whether the Navigator's own menu item and button are ticked: while any of
+ * its panels shows. One left open only in a window of its own does not count
+ * once the docked ones are closed, so choosing the item brings those back.
+ */
+function navigatorShownIn(
+  f: Pick<OpenFlags, 'navigatorOpen' | 'navigatorClosed' | 'panelDocksShown'> & { workspaceLayout: WorkspaceLayout },
+  poppedOut: Record<string, string>,
+): boolean {
+  if (!f.navigatorOpen || !f.panelDocksShown || f.navigatorClosed.length === 0) return f.navigatorOpen;
+  return NAVIGATOR_PANELS.some((p) => !f.navigatorClosed.includes(p) && !poppedOut[p] && placeOfPanel(f.workspaceLayout, p) !== 'hidden');
+}
+
+export function useNavigatorShown(): boolean {
+  const fields = useEditorFields('navigatorOpen', 'navigatorClosed', 'panelDocksShown', 'workspaceLayout');
+  return navigatorShownIn(fields, usePanelPopoutStore((s) => s.placed));
+}
+
+/** The Navigator's menu item and button: show all its panels, or hide them. */
+export function toggleWholeNavigator(): void {
+  const s = useEditorStore.getState();
+  if (s.navigatorOpen && !navigatorShownIn(s, usePanelPopoutStore.getState().placed)) s.reopenNavigatorPanels([...NAVIGATOR_PANELS]);
+  else s.toggleNavigator();
 }
 
 /** Whether the layout gives the panel a place at all. */

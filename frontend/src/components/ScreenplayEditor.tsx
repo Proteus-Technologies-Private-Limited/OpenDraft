@@ -3549,6 +3549,11 @@ const ScreenplayEditor: React.FC = () => {
     if (panels.includes(STORY_TIMELINE_PANEL)) useEditorStore.getState().setStoryTimelineOpen(false);
     if (panels.includes(VISUAL_BOARDS_PANEL)) useEditorStore.getState().setVisualBoardsOpen(false);
   }), []);
+  // Nor do they open by themselves over the next script.
+  useEffect(() => () => {
+    useEditorStore.getState().setStoryTimelineOpen(false);
+    useEditorStore.getState().setVisualBoardsOpen(false);
+  }, []);
   const scriptIsLinked = Boolean(openScriptFile && openScriptFile.scriptId === currentScriptId);
   const autoSaveIntervalSeconds = useSettingsStore((s) => s.autoSaveIntervalSeconds);
   const lastSavedJsonRef = useRef<string>('');
