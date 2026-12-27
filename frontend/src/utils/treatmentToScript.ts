@@ -36,16 +36,22 @@ interface Line {
 
 const NUMBER = String.raw`(?:(?:scene\s+)?\d+[a-z]?\s*[.):–—-]?\s+)?`;
 const SCENE = new RegExp(String.raw`^${NUMBER}((?:INT\.?\s*/\s*EXT|EXT\.?\s*/\s*INT|I\s*/\s*E|E\s*/\s*I|INT|EXT)[.\s]\s*\S.*|EST\.\s*[^\s\d].*)$`, 'i');
-/** "INT. KITCHEN - DAY. Maya burns the toast.": the time of day ends the heading. */
-const TIMED = /^(.*?[-–—,.]\s*(?:DAY|NIGHT|MORNING|AFTERNOON|EVENING|DAWN|DUSK|SUNRISE|SUNSET|NOON|MIDNIGHT|LATER|CONTINUOUS|SAME(?: TIME)?)(?:\s*\([^)]*\))?)\s*([.:]|[-–—])\s+(\S.*)$/i;
-/** Longer than this, a line is a heading with its description run on. */
-const LONGEST_HEADING = 80;
+const TIME = String.raw`(?:DAY|NIGHT|MORNING|AFTERNOON|EVENING|DAWN|DUSK|SUNRISE|SUNSET|NOON|MIDNIGHT|LATER|CONTINUOUS|SAME(?: TIME)?)(?:\s+\d+)?`;
+/** "Int. Kitchen - Day. Maya burns the toast.": the time of day ends the heading. */
+const TIMED = new RegExp(String.raw`^(.*?[-–—,.]\s*${TIME}(?:\s*[-–—]\s*${TIME})*(?:\s*\([^)]*\))?)\s*([.:]|[-–—])\s+(\S.*)$`, 'i');
+/** What follows a break still names the place: "Grand Hotel - DAY". */
+const STILL_HEADING = new RegExp(String.raw`^[^.:]*[-–—]\s*${TIME}(?![\p{L}\p{N}])`, 'iu');
+/** A line longer than this is not an act's name. */
+const LONGEST_ACT = 80;
 
-const ACT_NAME = String.raw`(?:act\s+(?:one|two|three|four|five|six|seven|eight|nine|ten|\d+|[ivx]+)|teaser|cold\s+open(?:ing)?|tag|prologue|epilogue)`;
-const ACT = new RegExp(String.raw`^${ACT_NAME}\.?(?:\s*[:(–—-].*)?$`, 'i');
+const NUMBERED_ACT = String.raw`act\s+(?:one|two|three|four|five|six|seven|eight|nine|ten|\d+|[ivx]+)`;
+const NAMED_ACT = String.raw`(?:teaser|cold\s+open(?:ing)?|tag|prologue|epilogue)`;
+const ACT_NAME = `(?:${NUMBERED_ACT}|${NAMED_ACT})`;
+// A dash needs a space before it, or "Tag-team wrestling starts" is an act. After a number a long dash can close up.
+const ACT = new RegExp(String.raw`^(?:${ACT_NAME}\.?(?:(?:\s*[:(]|\s+[-–—]).*)?|${NUMBERED_ACT}[–—].*)$`, 'i');
 const END_OF_ACT = new RegExp(String.raw`^end\s+(?:of\s+)?${ACT_NAME}\.?$`, 'i');
 
-const isAct = ({ text, level }: Line) => ACT.test(text) && (level > 0 || text.length <= LONGEST_HEADING);
+const isAct = ({ text, level }: Line) => ACT.test(text) && (level > 0 || text.length <= LONGEST_ACT);
 
 function inlineText(node: JSONContent): string {
   if (typeof node.text === 'string') return node.text;
@@ -74,20 +80,37 @@ function linesOf(blocks: readonly JSONContent[], prefix = ''): Line[] {
   });
 }
 
+const words = (text: string) => text.split(/\s+/).length;
+const isSentence = (text: string) => words(text) > 2 || (words(text) > 1 && /[.!?…]["'”’]?$/.test(text));
+
+/** Split a line into its scene heading and a description run on after it. */
+function splitHeading(line: string): { heading: string; rest: string } {
+  // A heading in capitals ends where a sentence in ordinary letters starts.
+  for (const gap of line.matchAll(/\s*[.:]\s+|\s+[-–—]\s+/g)) {
+    const heading = line.slice(0, gap.index);
+    const rest = line.slice(gap.index + gap[0].length);
+    if (/\p{Ll}{2}/u.test(heading.replace(/^\p{L}+/u, ''))) break;
+    const next = rest.split(/[.:]\s|\s[-–—]\s/)[0];
+    const isDash = /[-–—]/.test(gap[0]);
+    if (/^(?:INT|EXT|EST|I\/E|E\/I|INT\.?\s*\/\s*EXT|EXT\.?\s*\/\s*INT)$/i.test(heading) || !/\p{Ll}{2}/u.test(next) || STILL_HEADING.test(rest)) continue;
+    if (!isDash || isSentence(rest)) return { heading, rest };
+  }
+  const timed = TIMED.exec(line);
+  // "Day - Later" and "Night - Flashback" are still the heading; a sentence is not.
+  if (timed && (timed[2] === '.' || timed[2] === ':' || (/\p{Ll}{2}/u.test(timed[3]) && isSentence(timed[3])))) {
+    return { heading: timed[1], rest: timed[3] };
+  }
+  // No time of day: the first full stop that does not follow a short word such as "St." or "Dr.".
+  const sentence = /^((?:INT|EXT|EST|I\/E|E\/I)[^a-z]*\S.*?[^.\s]{4,})[.:]\s+(\S.*)$/i.exec(line);
+  if (sentence && isSentence(sentence[2]) && !STILL_HEADING.test(sentence[2])) return { heading: sentence[1], rest: sentence[2] };
+  return { heading: line, rest: '' };
+}
+
 /** The scene heading a line opens with and what follows it, or null. */
 function sceneOf({ text, level }: Line): { heading: string; rest: string } | null {
   const match = SCENE.exec(text.replace(/^\s*•\s+/, '').trim());
   if (!match) return null;
-  const line = match[1];
-  if (level > 0) return { heading: line, rest: '' };
-  const timed = TIMED.exec(line);
-  // "DAY - LATER" and "NIGHT - FLASHBACK" are still the heading; a sentence is not.
-  if (timed && (timed[2] === '.' || timed[2] === ':' || (timed[3].length > 25 && /\p{Ll}{2}/u.test(timed[3])))) {
-    return { heading: timed[1], rest: timed[3] };
-  }
-  if (line.length <= LONGEST_HEADING) return { heading: line, rest: '' };
-  const sentence = /^((?:INT|EXT|EST|I\/E|E\/I)[^a-z]*\S.*?[^.\s]{4,})[.:]\s+(\S.*)$/i.exec(line);
-  return sentence ? { heading: sentence[1], rest: sentence[2] } : { heading: line, rest: '' };
+  return level > 0 ? { heading: match[1], rest: '' } : splitHeading(match[1]);
 }
 
 /** True when the treatment has lines that open like a scene heading. */

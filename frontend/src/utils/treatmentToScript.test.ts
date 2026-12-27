@@ -36,8 +36,26 @@ describe('reading an outline', () => {
       .toEqual([['scene', 'INT. MAYA\'S KITCHEN', 'She finds the letter under the bread bin and reads it twice before she sits down.']]);
   });
 
+  it('splits a short description too', () => {
+    for (const [heading, rest, gap = '. '] of [
+      ["INT. MAYA'S KITCHEN", 'She finds the letter.'],
+      ["Int. Maya's kitchen", 'She finds the letter.'],
+      ['INT. HOUSE - DAY 2', 'She waits.'],
+      ['Int. House - Day 2', 'She waits.'],
+      ['INT. KITCHEN - DAY', 'Maya burns toast.', ' - '],
+      ['Int. Kitchen - Day', 'Maya burns toast.', ' - '],
+      ['INT. HOUSE - DAY - LATER', 'She waits.'],
+      ['Int. House - Day - Later', 'She waits.'],
+      ['INT. DR. SMITH\'S OFFICE', 'Ana sits. She waits.'],
+      ['I/E. VAN', 'Rain.'],
+    ]) {
+      expect(read(doc(p(heading + gap + rest)))).toEqual([['scene', heading, rest]]);
+    }
+  });
+
   it('keeps what belongs to the heading', () => {
-    for (const heading of ['INT. HOUSE - DAY - LATER', 'INT. HOUSE - NIGHT (1987)', 'INT./EXT. CAR - DAY', 'I/E. VAN - NIGHT - FLASHBACK', 'EST. HARBOUR - DAWN']) {
+    for (const heading of ['INT. ST. MARY\'S CHURCH - DAY', 'Int. St. Mary\'s Church - Day', 'INT. LOBBY - The Old Grand Hotel - DAY', 'INT. HARBOUR. Old Quay - NIGHT',
+      'Int. House - Day - Later', 'INT. HOUSE - DAY 2', 'Int. Kitchen', 'INT. HOUSE - DAY - LATER', 'INT. HOUSE - NIGHT (1987)', 'INT./EXT. CAR - DAY', 'I/E. VAN - NIGHT - FLASHBACK', 'EST. HARBOUR - DAWN']) {
       expect(read(doc(p(heading)))).toEqual([['scene', heading]]);
     }
   });
@@ -54,8 +72,14 @@ describe('reading an outline', () => {
   });
 
   it('does not take prose for a scene or an act', () => {
-    const prose = ['Interior lives are what she writes.', 'Extra guards arrive.', 'Act One ends with a kiss.', 'Tagging along, Ben sees it.', 'Est. 1950, the shop is failing.'];
+    const prose = ['Interior lives are what she writes.', 'Extra guards arrive.', 'Act One ends with a kiss.', 'Tagging along, Ben sees it.', 'Tag-team wrestling starts.', 'Tag—you are it.', 'Est. 1950, the shop is failing.'];
     expect(read(doc(p('INT. SHOP - DAY'), ...prose.map(p)))).toEqual([['scene', 'INT. SHOP - DAY', ...prose]]);
+  });
+
+  it('takes an act with a title after a dash', () => {
+    for (const act of ['ACT ONE - THE LETTER', 'ACT ONE — The Letter', 'ACT TWO—THE STORM', 'Teaser – Harbour']) {
+      expect(read(doc(p(act)))).toEqual([['act', act]]);
+    }
   });
 
   it('makes an act of a Heading 1 with scenes under it, in any language, and a section of one without', () => {
