@@ -12,6 +12,7 @@ A complete list of features in OpenDraft.
 - **Character Autocomplete** -- Smart suggestions as you type character names
 - **SmartType** -- Complete scene-heading prefixes, locations already used in the script, times of day, character extensions such as (V.O.) and (CONT'D), and transitions, from the script and editable lists saved on the device. Manage scene prefixes, times, character extensions and transitions in System Settings, with per-list defaults and empty lists supported. Tab or Enter accepts, arrows move, Escape dismisses
 - **Macros** -- Insert text you type often (CONTINUOUS, a recurring location, a character with an extension) with a shortcut or from Edit → Insert Macro, optionally as a given element; export and import them as JSON
+- **Command Palette** -- Run any menu command by name with Cmd/Ctrl+K, in Focus Mode too
 - **Custom Keyboard Shortcuts** -- Remap, turn off or reset the shortcuts for OpenDraft's own commands in Settings → Writing Tools → Keyboard Shortcuts, with clashes flagged
 - **Scene Navigator** -- Jump between scenes instantly from the sidebar
 - **Saved Scene Filters** -- Filter the Navigator's scenes by character, location, INT./EXT., time, colour, synopsis, breakdown tag, plotline, status or scene field, and save a filter under a name; saved filters travel with the script and its collaborators

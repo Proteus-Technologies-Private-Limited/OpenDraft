@@ -525,8 +525,14 @@
     "storyBibleTip": "Objetos, lugares, reglas y trasfondo, enlazados entre sí y con los personajes",
     "thesaurus": "Diccionario de sinónimos…"
   },
+  "palette": {
+    "placeholder": "Escribe un comando…",
+    "nothing": "Ningún comando coincide con «{{query}}»"
+  },
   "help": {
     "help": "Ayuda",
+    "commandPalette": "Paleta de comandos…",
+    "commandPaletteTip": "Busca cualquier comando de los menús por su nombre y ejecútalo desde el teclado",
     "userManual": "Manual del usuario…",
     "website": "Sitio web de OpenDraft",
     "getApps": "Obtener las apps de escritorio y móviles",

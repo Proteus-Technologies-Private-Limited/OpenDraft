@@ -16,7 +16,7 @@ import React, { lazy, Suspense, useState, useRef, useEffect, useLayoutEffect, us
 import { ModalOverlay } from './ModalOverlay';
 import { useMenuKeyboard } from '../hooks/useMenuKeyboard';
 import { menuKeyShortcuts } from '../utils/menuKeyboard';
-import { createPortal } from 'react-dom';
+import { createPortal, flushSync } from 'react-dom';
 import { Editor } from '@tiptap/react';
 import type { JSONContent } from '@tiptap/core';
 import { useEditorStore, DEFAULT_PAGE_LAYOUT, printedPageNumber, resolveHeaderFooter, useEditorFields } from '../stores/editorStore';
@@ -32,6 +32,9 @@ import { avCellElementRules, scriptBodyElementRules } from '../utils/avCellEleme
 import { chooseAvFrameImage } from '../utils/avFrame';
 import { formatShortcut, shortcutFromEvent } from '../utils/shortcuts';
 import { commandForSpec, elementShortcutSpec, resolvedShortcuts, type ShortcutCommandId } from '../utils/keyboardShortcuts';
+import { collectCommands, type PaletteCommand } from '../utils/commandPalette';
+import { modalPortalContainer } from '../utils/modalAccessibility';
+import CommandPalette from './CommandPalette';
 import { PRESET_THEMES } from '../utils/colorThemes';
 import { macroLabel } from '../utils/macros';
 import { insertMacro } from './macroActions';
@@ -228,6 +231,7 @@ import {
   FaUnderline,
   FaStrikethrough,
   FaSubscript,
+  FaTerminal,
   FaSuperscript,
   FaAlignLeft,
   FaAlignCenter,
@@ -450,6 +454,8 @@ export interface MenuItem {
   icon?: React.ReactNode;
   /** Hover explanation, for items whose label does not say what they do. */
   title?: string;
+  /** Left out of the command palette: the item that opens it. */
+  hideInPalette?: boolean;
 }
 
 export interface MenuSection {
@@ -499,6 +505,9 @@ const MENU_SHORTCUT_COMMANDS = [
   'new-script', 'add-note', 'save', 'save-as', 'print', 'find', 'go-to-page', 'zoom-in', 'zoom-out',
 ] as const satisfies readonly ShortcutCommandId[];
 
+/** The palette comes last, so a command the writer moved to its default keys keeps them. */
+const PALETTE_SHORTCUT_COMMANDS = [...MENU_SHORTCUT_COMMANDS, 'command-palette'] as const;
+
 const MenuBar: React.FC<MenuBarProps> = ({
   editor,
   onCollaborate,
@@ -520,8 +529,11 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const spellcheckLanguages = useSpellcheckLanguages(editor);
   const navigate = useNavigate();
   const [activeMenu, setActiveMenu] = useState<string | null>(null);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  // Whether the script had the keyboard when the palette opened, and gets it back for the command.
+  const paletteFromScript = useRef(false);
   // Menu items read the selection and document as they render (#229).
-  useEditorTransactions(editor, activeMenu !== null);
+  useEditorTransactions(editor, activeMenu !== null || paletteOpen);
   const [openSubmenu, setOpenSubmenu] = useState<string | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   // Platform-aware modifier key symbol for shortcut labels
@@ -3171,6 +3183,36 @@ const MenuBar: React.FC<MenuBarProps> = ({
     return () => window.removeEventListener('keydown', handler);
   }, [inEditor, editor, handleSave, handleSaveAs, handleNewScreenplay, handlePrint, isCollabGuest, setSearchOpen, setGoToPageOpen, setZoomLevel, setSpellModalOpen, setGrammarModalOpen]);
 
+  // ── Command palette (issue #634) ──
+  const openPalette = useCallback(() => {
+    paletteFromScript.current = !!editor?.isFocused;
+    setPaletteOpen(true);
+  }, [editor]);
+
+  // On the window, so everything nearer the script has had the key first: a
+  // macro, the element menu or an add-on using the same keys keeps them.
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.repeat) return;
+      const command = commandForSpec(shortcutFromEvent(e), PALETTE_SHORTCUT_COMMANDS, useSettingsStore.getState().shortcutOverrides);
+      if (command !== 'command-palette') return;
+      e.preventDefault();
+      if (paletteOpen) setPaletteOpen(false);
+      // Not over another dialog, which the command would run behind.
+      else if (modalPortalContainer() === document.body) openPalette();
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [paletteOpen, openPalette]);
+
+  const runPaletteCommand = ({ item }: PaletteCommand) => {
+    // Gone before the command runs, and the script focused again, so the
+    // command finds the selection as it would from the menu.
+    flushSync(() => setPaletteOpen(false));
+    if (paletteFromScript.current && editor && !editor.isDestroyed) editor.view.focus();
+    item.action?.();
+  };
+
   const handleExportDocx = useCallback(async () => {
     if (!editor) return;
     try {
@@ -4834,6 +4876,14 @@ const MenuBar: React.FC<MenuBarProps> = ({
     label: t('menu:help.help'),
     items: [
       {
+        icon: <FaTerminal />,
+        label: t('menu:help.commandPalette'),
+        shortcut: keyFor('command-palette'),
+        title: t('menu:help.commandPaletteTip'),
+        action: openPalette,
+        hideInPalette: true,
+      },
+      {
         icon: <FaBook />,
         label: t('menu:help.userManual'),
         action: () => setManualOpen(true),
@@ -5469,6 +5519,13 @@ const MenuBar: React.FC<MenuBarProps> = ({
       </div>,
       document.body,
     )}
+    {paletteOpen && (
+      <CommandPalette
+        commands={collectCommands([...menus, helpMenu])}
+        onRun={runPaletteCommand}
+        onClose={() => setPaletteOpen(false)}
+      />
+    )}
     {showHiddenModeIntro && createPortal(
       <ModalOverlay className="dialog-overlay" onClick={() => setShowHiddenModeIntro(false)}>
         <div className="hidden-mode-intro" onClick={(e) => e.stopPropagation()}>
@@ -5651,6 +5708,10 @@ const MenuBar: React.FC<MenuBarProps> = ({
               <div className="about-section-title">What's New in 2.21.0</div>
               <div className="about-changelog">
               {/* i18n-ignore-start: release notes stay English in phase 1 */}
+              <div className="about-subsection-title">v2.22.0</div>
+              <ul className="about-list">
+                <li><strong>Command Palette</strong> &mdash; Press <kbd>&#8984;K</kbd> (<kbd>Ctrl+K</kbd> on Windows and Linux) and type part of a name to run anything in the menus, from <em>Dual Dialogue</em> to <em>Export</em>, without reaching for the mouse. It works in <em>Focus Mode</em> too, and is also under <em>Help &rarr; Command Palette&hellip;</em> (#634).</li>
+              </ul>
               <div className="about-subsection-title">v2.21.0</div>
               <ul className="about-list">
                 <li><strong>More Script Formats</strong> &mdash; New formats for <em>Half-Hour Single-Cam</em>, <em>Vertical Series</em>, <em>Animation</em>, <em>Musical</em>, <em>Stage Play (UK)</em>, <em>BBC Radio Drama</em> and <em>BBC Radio Sitcom</em>. In <em>Format &rarr; Script Format Preferences&hellip;</em>, tick the ones you want. A new Multi-Cam Sitcom script letters its scenes A, B, C, page lengths for TV formats are up to date, stage plays can print act, scene and page at the top of each page, and musicals get a <em>Musical Numbers</em> report.</li>
