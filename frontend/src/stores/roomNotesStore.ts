@@ -14,7 +14,7 @@ import { create } from 'zustand';
 import { wakeDeviceProjectSync } from '../services/deviceProjectSync';
 import { projectApi, RoomNotesUnsupportedError } from '../services/projectApi';
 import { t } from '../i18n';
-import { readRoomNotes, type RoomSession } from '../utils/roomNotes';
+import { keptWith, putAround, readRoomNotes, type NotesAround, type RoomSession } from '../utils/roomNotes';
 
 /** Notes typed and not stored yet. */
 interface NotesDraft {
@@ -23,7 +23,11 @@ interface NotesDraft {
   base: string;
   /** The session as last seen, put back if it was deleted elsewhere meanwhile. */
   session: RoomSession;
+  /** What saves that failed had sent: one whose reply was lost may be stored all the same. */
+  tried?: Tried[];
 }
+/** Notes as sent, and the part of them that was not typed here. */
+interface Tried extends NotesAround { notes: string }
 type Drafts = Record<string, NotesDraft>;
 
 interface RoomNotesState {
@@ -58,6 +62,13 @@ function keepDrafts(projectId: string, drafts: Drafts) {
     if (Object.keys(drafts).length) localStorage.setItem(draftKey(projectId), JSON.stringify(drafts));
     else localStorage.removeItem(draftKey(projectId));
   } catch { /* the box still holds it */ }
+}
+
+/** A draft put into the notes as they are stored now, keeping what was written on another device since. */
+function withDraft(stored: string, draft: NotesDraft): Tried {
+  const around = draft.tried?.find((sent) => sent.notes === stored)
+    ?? (stored === draft.text ? { before: '', after: '' } : keptWith(draft.base, stored));
+  return { before: around.before, after: around.after, notes: putAround(draft.text, around) };
 }
 
 const message = (err: unknown) => (err instanceof Error ? err.message : String(err));
@@ -121,7 +132,7 @@ export const useRoomNotesStore = create<RoomNotesState>((set, get) => {
 
     typeNotes: (projectId, session, text) => {
       const drafts = draftsOf(projectId);
-      setDrafts(projectId, { ...drafts, [session.id]: { text, base: drafts[session.id]?.base ?? session.notes, session } });
+      setDrafts(projectId, { ...drafts, [session.id]: { ...(drafts[session.id] ?? { base: session.notes }), text, session } });
       stopTimer(projectId);
       timers.set(projectId, setTimeout(() => { void get().saveNotes(projectId); }, PAUSE_MS));
     },
@@ -132,8 +143,7 @@ export const useRoomNotesStore = create<RoomNotesState>((set, get) => {
         // Read in turn, so a save that waited for another sends what is typed now.
         const sent = draftsOf(projectId);
         if (!Object.keys(sent).length) return;
-        /** Each session's notes as stored, and the part of them that was written elsewhere. */
-        const stored = new Map<string, { notes: string; elsewhere: string }>();
+        const stored = new Map<string, Tried>();
         try {
           await store(projectId, (list) => {
             stored.clear();
@@ -141,15 +151,17 @@ export const useRoomNotesStore = create<RoomNotesState>((set, get) => {
             return [...list, ...missing].map((s) => {
               const draft = sent[s.id];
               if (!draft) return s;
-              // Written on another device since: both are kept, one after the other.
-              const elsewhere = s.notes === draft.base || s.notes === draft.text ? '' : s.notes.trim();
-              const notes = [elsewhere, draft.text].filter(Boolean).join('\n\n');
-              stored.set(s.id, { notes, elsewhere });
-              return { ...s, notes };
+              const saved = withDraft(s.notes, draft);
+              stored.set(s.id, saved);
+              return { ...s, notes: saved.notes };
             });
           });
         } catch (err) {
           console.error('[room notes] could not save the notes', err);
+          setDrafts(projectId, Object.fromEntries(Object.entries(draftsOf(projectId)).map(([id, draft]) => {
+            const attempt = stored.get(id);
+            return [id, attempt ? { ...draft, tried: [...(draft.tried ?? []), attempt] } : draft];
+          })));
           if (get().projectId === projectId) set({ unsaved: message(err) });
           return;
         }
@@ -158,7 +170,7 @@ export const useRoomNotesStore = create<RoomNotesState>((set, get) => {
         for (const [id, draft] of Object.entries(draftsOf(projectId))) {
           const saved = stored.get(id);
           if (!saved) left[id] = draft;
-          else if (draft.text !== sent[id].text) left[id] = { ...draft, base: saved.notes, text: [saved.elsewhere, draft.text].filter(Boolean).join('\n\n') };
+          else if (draft.text !== sent[id].text) left[id] = { session: draft.session, base: saved.notes, text: putAround(draft.text, saved) };
         }
         setDrafts(projectId, left);
         if (get().projectId === projectId) set({ unsaved: null });
@@ -166,11 +178,16 @@ export const useRoomNotesStore = create<RoomNotesState>((set, get) => {
     },
 
     remove: (projectId, session) => inTurn(async () => {
-      await store(projectId, (list) => list.filter((s) => s.id !== session.id));
+      // As it is stored now: notes saved a moment ago are not in the copy on screen yet.
+      let gone = session;
+      await store(projectId, (list) => {
+        gone = list.find((s) => s.id === session.id) ?? session;
+        return list.filter((s) => s.id !== session.id);
+      });
       // In the same turn, or a save waiting behind this one would put the session back.
       const { [session.id]: draft, ...rest } = draftsOf(projectId);
       setDrafts(projectId, rest);
-      return draft ? { ...session, notes: draft.text } : session;
+      return draft ? { ...gone, notes: withDraft(gone.notes, draft).notes } : gone;
     }),
   };
 });

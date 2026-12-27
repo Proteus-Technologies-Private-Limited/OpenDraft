@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { newSession, type RoomSession } from '../utils/roomNotes';
 
-const server = vi.hoisted(() => ({ properties: {} as Record<string, unknown>, supported: true, offline: false }));
+const server = vi.hoisted(() => ({ properties: {} as Record<string, unknown>, supported: true, offline: false, loseReply: false }));
 vi.mock('../services/deviceProjectSync', () => ({ wakeDeviceProjectSync: vi.fn(), forgetDeviceSyncStatus: vi.fn() }));
 vi.mock('../services/cloudApi', () => ({
   cloudApi: {
@@ -15,6 +15,7 @@ vi.mock('../services/cloudApi', () => ({
       const { story_bible, ideas, room_notes } = server.properties;
       server.properties = structuredClone({ story_bible, ideas, room_notes, ...data.properties });
       if (!server.supported) delete server.properties.room_notes;
+      if (server.loseReply) throw new Error('timed out');
       return { id, properties: structuredClone(server.properties) };
     },
   },
@@ -34,7 +35,7 @@ const type = (id: string, text: string) => room().typeNotes('p', room().sessions
 beforeEach(async () => {
   vi.useFakeTimers();
   vi.spyOn(console, 'error').mockImplementation(() => {});
-  Object.assign(server, { properties: { logline: 'x', ideas: [{ id: 'i' }], room_notes: [session('a', 'Cold open')] }, supported: true, offline: false });
+  Object.assign(server, { properties: { logline: 'x', ideas: [{ id: 'i' }], room_notes: [session('a', 'Cold open')] }, supported: true, offline: false, loseReply: false });
   useProjectStore.setState({ isCloudProject: () => true });
   localStorage.clear();
   useRoomNotesStore.setState({ projectId: null, drafts: {}, unsaved: null });
@@ -96,6 +97,31 @@ it('deletes a session with what was typed in it, and gives both back for Undo', 
   await vi.advanceTimersByTimeAsync(2000);
   expect(stored()).toEqual([]);
   expect(gone.notes).toBe('unsaved line');
+});
+
+it('gives back notes saved a moment before the session was deleted', async () => {
+  const shown = room().sessions[0];
+  type('a', 'the last line');
+  // Clicking Delete leaves the box, which saves; the button still holds the session as it was shown.
+  const saving = room().saveNotes('p');
+  const gone = await room().remove('p', shown);
+  await saving;
+  expect(gone.notes).toBe('the last line');
+  expect(stored()).toEqual([]);
+});
+
+it('does not write the notes twice when a save was stored but its reply was lost', async () => {
+  server.properties.room_notes = [session('a', 'From there')];
+  server.loseReply = true;
+  type('a', 'one');
+  await room().saveNotes('p');
+  type('a', 'one two');
+  await room().saveNotes('p');
+  server.loseReply = false;
+  type('a', 'one two three');
+  await room().saveNotes('p');
+  expect(stored()).toEqual([['a', 'From there\n\none two three']]);
+  expect(room().drafts).toEqual({});
 });
 
 it('says so when the server is too old to keep them', async () => {

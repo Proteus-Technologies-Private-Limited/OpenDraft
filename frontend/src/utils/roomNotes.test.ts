@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import {
-  dayLabel, dayOf, isAbout, newSession, nextStepsParts, nextStepsReport, openSteps, readRoomNotes, roomNotesReport,
+  dayLabel, dayOf, isAbout, mergeNotes, newSession, nextStepsParts, nextStepsReport, openSteps, readRoomNotes, roomNotesReport,
   roomPeople, sortSessions, withNewScriptIds, withoutRoomNotes, type RoomSession, type RoomStep,
 } from './roomNotes';
 
@@ -91,4 +91,15 @@ it('reports the next steps with what is open first, for everybody or one person'
   expect(parts.map((p) => p.label)).toEqual(['Ana', 'Bo', 'Nobody yet']);
   expect(nextStepsReport([FIRST, SECOND], EPISODES, parts[1].id).rows.map((r) => r[1])).toEqual(['Beat sheet']);
   expect(nextStepsReport([FIRST, SECOND], EPISODES, parts[2].id).rows.map((r) => r[1])).toEqual(['Pick a title']);
+});
+
+it('merges notes written on two devices without losing or repeating anything', () => {
+  expect(mergeNotes('A', 'A', 'B')).toBe('B');
+  expect(mergeNotes('A', 'B', 'A')).toBe('B');
+  expect(mergeNotes('A', 'A here', 'A there')).toBe('A there\n\nA here');
+  expect(mergeNotes('A', 'A here', 'Before\n\nA\n\nafter')).toBe('Before\n\nA here\n\nafter');
+  expect(mergeNotes('A', 'A\nhere', 'A there')).toBe('A there\nhere');
+  expect(mergeNotes('A', '', 'A\n\nthere')).toBe('there');
+  expect(mergeNotes('', 'here', 'there')).toBe('there\n\nhere');
+  expect(mergeNotes(undefined, 'A\nB', 'A')).toBe('A\nB');
 });

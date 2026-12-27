@@ -15,7 +15,7 @@ import ReportBrowser, { type ReportChoice } from './ReportBrowser';
 interface Props {
   project: { id: string; shared?: unknown };
   projectName: string;
-  /** The project's episodes in its order (utils/seriesReports, episodeScripts). */
+  /** The project's episodes in its order (utils/seriesReports, episodeScripts). With none, only the room's own reports are offered. */
   scripts: ScriptMeta[];
   readScript: (scriptId: string) => Promise<ScriptResponse>;
   onClose: () => void;
@@ -61,19 +61,19 @@ const SeriesReportsDialog: React.FC<Props> = ({ project, projectName, scripts: o
   useEffect(() => {
     if (own) void useRoomNotesStore.getState().load(project.id);
   }, [own, project.id]);
-  const choices = useMemo<ReportChoice[]>(() => SERIES_REPORTS.filter((r) => own || !r.ownerOnly).map((r) => ({
+  const choices = useMemo<ReportChoice[]>(() => SERIES_REPORTS.filter((r) => (r.ownerOnly ? own : scripts.length > 0)).map((r) => ({
     key: r.id,
     label: r.label,
     description: r.description,
     build: (part) => r.build(episodes ?? [], bible?.entries, part, room),
     parts: r.parts ? () => r.parts!(episodes ?? [], room) : undefined,
-  })), [episodes, bible, room, own]);
+  })), [episodes, bible, room, own, scripts]);
 
   return (
     <ReportBrowser
       title={t('seriesReports.title')}
       choices={choices}
-      initial="characters"
+      initial={scripts.length > 0 ? 'characters' : 'room-notes'}
       sourceTitle={projectName}
       pending={episodes ? undefined : t('seriesReports.loading', { done, total: scripts.length })}
       notice={[

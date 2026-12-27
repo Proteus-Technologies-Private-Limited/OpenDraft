@@ -146,6 +146,73 @@ export function withNewScriptIds(sessions: readonly RoomSession[], ids: Readonly
   }));
 }
 
+/** What stands before and after a writer's own notes once what was written elsewhere is kept with them. */
+export interface NotesAround { before: string; after: string }
+
+export const putAround = (own: string, { before, after }: NotesAround): string =>
+  (own ? before + own + after : before.trimEnd() + (before && after ? after : after.trimStart()));
+
+/** `theirs` as paragraphs added before and after `base`, or null when it was changed in some other way. */
+function addedAround(base: string, theirs: string): NotesAround | null {
+  if (theirs === base) return { before: '', after: '' };
+  const at = base.trim() ? theirs.indexOf(base) : -1;
+  if (at < 0) return null;
+  const before = theirs.slice(0, at);
+  const after = theirs.slice(at + base.length);
+  return (!before || before.endsWith('\n')) && (!after || after.startsWith('\n')) ? { before, after } : null;
+}
+
+/**
+ * What to keep with notes typed over `base` when they are now `theirs`. Paragraphs
+ * added there stay where they are; notes rewritten there are kept whole, ahead of the writer's own.
+ */
+export function keptWith(base: string, theirs: string): NotesAround {
+  return addedAround(base, theirs) ?? { before: theirs.trim() ? `${theirs.trim()}\n\n` : '', after: '' };
+}
+
+/** Notes changed on two sides, with nothing either side wrote lost. Without a base, nobody knows who wrote first. */
+export function mergeNotes(base: string | undefined, mine: string, theirs: string): string {
+  if (theirs === base || (base === undefined && mine.includes(theirs))) return mine;
+  if (mine === base || mine === theirs || (base === undefined && theirs.includes(mine))) return theirs;
+  const mineAdded = base === undefined ? null : addedAround(base, mine);
+  if (mineAdded && !addedAround(base!, theirs)) return putAround(theirs, mineAdded);
+  return putAround(mine, keptWith(base ?? '', theirs));
+}
+
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
+/** Each field from the side that changed it; from `mine` where both did. */
+function mergeFields<T extends object>(base: T | undefined, mine: T, theirs: T): T {
+  const [b, m, c] = [base, mine, theirs] as Array<Record<string, unknown> | undefined>;
+  const changed = (key: string) => (b ? !same(m![key], b[key]) : m![key] !== undefined && m![key] !== '' && m![key] !== false);
+  return Object.fromEntries([...new Set([...Object.keys(theirs), ...Object.keys(mine)])]
+    .map((key) => [key, (changed(key) ? m : c)![key]])) as T;
+}
+
+function mergeSteps(base: RoomStep[] | undefined, mine: RoomStep[], theirs: RoomStep[]): RoomStep[] {
+  const find = (steps: RoomStep[] | undefined, id: string) => steps?.find((s) => s.id === id);
+  return [...mine, ...theirs.filter((s) => !find(mine, s.id))].flatMap((step) => {
+    const [b, m, c] = [find(base, step.id), find(mine, step.id), find(theirs, step.id)];
+    if (m && c) return [mergeFields(b, m, c)];
+    // Removed on one side: gone, unless the other changed it since.
+    return b && same(step, b) ? [] : [step];
+  });
+}
+
+/**
+ * A session changed on two devices, `mine` being this one's: field by field and
+ * step by step, with both texts of the notes. `base` is what they last agreed on.
+ */
+export function mergeSessions(base: RoomSession | undefined, mine: RoomSession, theirs: RoomSession): RoomSession {
+  const linked = [...new Set([...mine.script_ids, ...theirs.script_ids])];
+  return {
+    ...mergeFields(base, mine, theirs),
+    script_ids: linked.filter((id) => !base?.script_ids.includes(id) || (mine.script_ids.includes(id) && theirs.script_ids.includes(id))),
+    notes: mergeNotes(base?.notes, mine.notes, theirs.notes),
+    steps: mergeSteps(base?.steps, mine.steps, theirs.steps),
+  };
+}
+
 /** What a session is called: its day, and its title or the episodes it was about. */
 export function sessionName(session: RoomSession, episodes: readonly EpisodeName[]): string {
   const about = session.title.trim() || formatList(episodes.filter((e) => session.script_ids.includes(e.id)).map((e) => e.title));

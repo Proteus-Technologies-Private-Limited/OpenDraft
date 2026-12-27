@@ -57,6 +57,7 @@ import IdeaInbox from './IdeaInbox';
 import RoomNotes from './RoomNotes';
 import SubmissionTracker from './SubmissionTracker';
 import { followUpDue } from '../utils/submissionTracker';
+import { useRoomNotesStore } from '../stores/roomNotesStore';
 import SeriesReportsDialog from './SeriesReportsDialog';
 import { episodeScripts } from '../utils/seriesReports';
 import SeriesBibleDialog from './SeriesBibleDialog';
@@ -863,6 +864,9 @@ const ProjectView: React.FC = () => {
   const [seriesReportsOpen, setSeriesReportsOpen] = useState(false);
   const [seriesBibleOpen, setSeriesBibleOpen] = useState(false);
   const seriesEpisodes = React.useMemo(() => episodeScripts(scripts), [scripts]);
+  // Notes from before the first script can be sent round too.
+  const roomSessions = useRoomNotesStore((s) => (s.projectId === projectId && s.ready ? s.sessions : null));
+  const hasRoomNotes = !sharedProject && (roomSessions ?? project?.properties?.room_notes ?? []).length > 0;
   const readEpisode = React.useCallback((scriptId: string) => client.getScript(projectId!, scriptId), [client, projectId]);
   // Rename a character or location in every script (ProjectRenameDialog). Treatments have no cues or headings.
   const [renameOpen, setRenameOpen] = useState(false);
@@ -1241,7 +1245,7 @@ const ProjectView: React.FC = () => {
       action: () => setRenameOpen(true),
       disabled: loading,
     }] : []),
-    ...(seriesEpisodes.length > 0 ? [{
+    ...(seriesEpisodes.length > 0 || hasRoomNotes ? [{
       icon: <FaChartBar />,
       label: translate('menu:file.seriesReports'),
       action: () => setSeriesReportsOpen(true),
