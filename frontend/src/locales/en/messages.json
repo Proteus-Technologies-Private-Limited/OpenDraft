@@ -493,6 +493,10 @@
       "description": "Where each character stands in each scene, from Tools → Character Arcs",
       "summary": "Characters: {{characters}} · Scenes: {{scenes}}"
     },
+    "wantAndNeed": {
+      "description": "What each character wants and needs, and the scenes that test it",
+      "summary": "Characters: {{characters}} · Not tested in any scene: {{untested}}"
+    },
     "bechdel": {
       "label": "Bechdel Test",
       "description": "Scenes where two named women talk to each other about something other than a man, using the gender in character profiles",

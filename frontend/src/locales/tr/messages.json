@@ -493,6 +493,10 @@
       "description": "Her karakterin her sahnedeki durumu, Araçlar → Karakter yayları'ndan",
       "summary": "Karakterler: {{characters}} · Sahneler: {{scenes}}"
     },
+    "wantAndNeed": {
+      "description": "Her karakterin ne istediği, neye ihtiyaç duyduğu ve bunları sınayan sahneler",
+      "summary": "Karakterler: {{characters}} · Hiçbir sahnede sınanmayan: {{untested}}"
+    },
     "bechdel": {
       "label": "Bechdel Testi",
       "description": "Karakter profillerindeki cinsiyete göre, adı olan iki kadının birbiriyle bir erkek dışında bir şey hakkında konuştuğu sahneler",

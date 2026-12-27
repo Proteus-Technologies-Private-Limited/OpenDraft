@@ -6,6 +6,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { skipUnchanged } from './skipUnchanged';
 import { uuid } from '../utils/uuid';
 import { characterKey } from '../utils/nodeText';
+import { DESIRE_KINDS } from '../utils/sceneDetails';
 import { cleanCostumes, mergeCostumes, type CharacterCostume } from '../utils/characterCostumes';
 import { cleanStoryDate } from '../utils/characterAges';
 import { cleanTraits, mergeTraits } from '../utils/characterTraits';
@@ -808,6 +809,14 @@ export interface CharacterProfile {
   backstory: string;
   /** Character arc — how the character changes through the story (HTML string; OpenDraft-only) */
   arc: string;
+  /**
+   * What the character is after, what they are missing, and why they cannot
+   * have both (plain text; OpenDraft-only). Scenes mark which of them they
+   * test (utils/sceneDetails). Optional, and absent when not filled in.
+   */
+  want?: string;
+  need?: string;
+  contradiction?: string;
   /** Questions put to the character and their answers (HTML string; OpenDraft-only), see utils/characterInterview. */
   interview?: string;
   /** Dialogue voice profile (OpenDraft-only) */
@@ -898,6 +907,10 @@ export function savedProfileFields(prof: Record<string, unknown>): Partial<Omit<
     costumes: cleanCostumes(prof.costumes),
   };
   if (typeof prof.interview === 'string' && prof.interview) fields.interview = prof.interview;
+  for (const kind of DESIRE_KINDS) {
+    const value = str(prof[kind]);
+    if (value.trim()) fields[kind] = value;
+  }
   const traits = cleanTraits(prof.traits);
   if (Object.keys(traits).length) fields.traits = traits;
   const imageAlts = cleanAltMap(prof.imageAlts);

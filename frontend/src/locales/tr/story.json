@@ -822,6 +822,22 @@
         "others4": "Ne hakkında yalan söylersiniz, kime?",
         "others5": "Odadan çıktığınızda arkanızdan ne derler?"
       }
+    },
+    "desire": {
+      "title": "İstek ve ihtiyaç",
+      "help": "neyin peşinde olduğu, neyin eksik olduğu ve neden ikisine birden sahip olamayacağı",
+      "want": "İstek",
+      "need": "İhtiyaç",
+      "contradiction": "Çelişki",
+      "placeholder": {
+        "want": "Peşinde olduğu ve yüksek sesle söyleyeceği şey...",
+        "need": "Çoğu zaman farkında olmadan eksikliğini çektiği şey...",
+        "contradiction": "Birini elde etmenin neden ötekine mal olduğu..."
+      },
+      "testedIn": "Sınandığı sahneler",
+      "untested": "Henüz hiçbir sahne bunu sınamıyor. “Sahneler” sekmesinde ya da “Karakter yayları” penceresinde bir sahne işaretleyin.",
+      "tests": "Sınadığı",
+      "marksLabel": "{{scene}} numaralı sahnenin {{character}} karakterinde sınadığı"
     }
   },
   "storyMap": {
@@ -1378,6 +1394,7 @@
   "characterArcs": {
     "title": "Karakter yayları",
     "intro": "Her karakterin her sahnede nerede durduğunu not edin: ne istediğini, hissettiğini ya da bildiğini. Gölgeli hücreler, karakterin konuştuğu ya da listelendiği sahnelerdir.",
+    "testsIntro": "Bir karakterin profilinde istek, ihtiyaç ya da çelişki varsa, her notun altındaki düğmeler bunları sınayan sahneleri işaretler.",
     "characters": "Karakterler",
     "scene": "Sahne",
     "cell": "{{scene}}. sahnede {{character}}",

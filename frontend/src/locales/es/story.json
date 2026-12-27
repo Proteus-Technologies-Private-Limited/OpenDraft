@@ -838,6 +838,22 @@
         "others4": "¿Sobre qué mientes y a quién?",
         "others5": "¿Qué dicen de ti cuando sales de la habitación?"
       }
+    },
+    "desire": {
+      "title": "Deseo y necesidad",
+      "help": "qué persigue, qué le falta y por qué no puede tener ambas cosas",
+      "want": "Deseo",
+      "need": "Necesidad",
+      "contradiction": "Contradicción",
+      "placeholder": {
+        "want": "Lo que persigue y diría en voz alta...",
+        "need": "Lo que le falta, a menudo sin saberlo...",
+        "contradiction": "Por qué conseguir lo uno le cuesta lo otro..."
+      },
+      "testedIn": "A prueba en las escenas",
+      "untested": "Ninguna escena lo pone a prueba todavía. Marca una en la pestaña «Escenas» o en «Arcos de personajes».",
+      "tests": "Pone a prueba",
+      "marksLabel": "Qué pone a prueba la escena {{scene}} en {{character}}"
     }
   },
   "storyMap": {
@@ -1396,6 +1412,7 @@
   "characterArcs": {
     "title": "Arcos de personajes",
     "intro": "Anota dónde está cada personaje en cada escena: qué quiere, siente o sabe. Las celdas sombreadas son escenas en las que el personaje habla o figura.",
+    "testsIntro": "Si la ficha de un personaje tiene un deseo, una necesidad o una contradicción, los botones bajo cada nota marcan las escenas que los ponen a prueba.",
     "characters": "Personajes",
     "scene": "Escena",
     "cell": "{{character}} en la escena {{scene}}",

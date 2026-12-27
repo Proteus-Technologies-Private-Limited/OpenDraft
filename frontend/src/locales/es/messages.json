@@ -508,6 +508,10 @@
       "description": "Dónde está cada personaje en cada escena, desde Herramientas → Arcos de personajes",
       "summary": "Personajes: {{characters}} · Escenas: {{scenes}}"
     },
+    "wantAndNeed": {
+      "description": "Qué desea y qué necesita cada personaje, y las escenas que lo ponen a prueba",
+      "summary": "Personajes: {{characters}} · Sin ninguna escena que los ponga a prueba: {{untested}}"
+    },
     "bechdel": {
       "label": "Test de Bechdel",
       "description": "Escenas en las que dos mujeres con nombre hablan entre sí de algo que no sea un hombre, según el género de los perfiles de personaje",
