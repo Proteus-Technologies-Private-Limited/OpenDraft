@@ -68,6 +68,8 @@ class ProjectProperties(BaseModel):
     # Story Bible entries shared by every script in this project. Kept as the
     # client sent them, so an entry with newer fields is not trimmed here.
     story_bible: list[dict[str, Any]] = []
+    # Writers' room notes, a session each. Kept as sent, like the Story Bible.
+    room_notes: list[dict[str, Any]] = []
 
 
 class ProjectCreate(BaseModel):

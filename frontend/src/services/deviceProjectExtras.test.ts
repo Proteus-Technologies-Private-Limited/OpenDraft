@@ -55,6 +55,8 @@ describe('project details', () => {
 
   it('keeps every idea on the first pass', () => {
     expect(ids(mergeDetails(null, { 'p.ideas': ideas('a') }, { 'p.ideas': ideas('b') }))).toEqual(['a', 'b']);
+    const room = mergeDetails(null, { 'p.room_notes': ideas('a') }, { 'p.room_notes': ideas('b') });
+    expect(room['p.room_notes']).toHaveLength(2);
   });
 
   it('leaves the ideas out for a server that keeps none, and sends them once it can', () => {

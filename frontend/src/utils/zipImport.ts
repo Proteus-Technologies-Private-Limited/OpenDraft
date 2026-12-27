@@ -21,6 +21,7 @@ import { uuid } from './uuid';
 import { t } from '../i18n';
 import { remapBoardAssets } from './visualBoards';
 import { withScriptIds } from './ideaInbox';
+import { readRoomNotes, withNewScriptIds } from './roomNotes';
 import { STORYBOARD_ATTR, storyboardFramesIn } from './storyboard';
 import { readVoiceNotes } from './voiceNotes';
 
@@ -581,13 +582,17 @@ export async function importProjectArchive(
       throw new Error(t('messages:import.zipNoneImported', { count: failed.length }));
     }
 
-    // ── Ideas ── filed under the scripts' new ids.
+    // ── Ideas and room notes ── linked to the scripts' new ids.
     const properties = isRecord(projectData.properties) ? projectData.properties as Partial<ProjectProperties> : {};
-    if (propertiesRestored && Array.isArray(properties.ideas) && properties.ideas.some((i) => i?.script_id)) {
+    const linked: Partial<ProjectProperties> = {};
+    if (Array.isArray(properties.ideas) && properties.ideas.some((i) => i?.script_id)) linked.ideas = withScriptIds(properties.ideas, scriptIds);
+    const room = readRoomNotes(properties.room_notes);
+    if (room.length) linked.room_notes = withNewScriptIds(room, scriptIds);
+    if (propertiesRestored && Object.keys(linked).length) {
       try {
-        await client.updateProject(project.id, { properties: { ...properties, ideas: withScriptIds(properties.ideas, scriptIds) } });
+        await client.updateProject(project.id, { properties: { ...properties, ...linked } });
       } catch (err) {
-        console.warn('[zipImport] could not file the ideas under the new scripts', err);
+        console.warn('[zipImport] could not link the ideas and room notes to the new scripts', err);
         propertiesRestored = false;
       }
     }

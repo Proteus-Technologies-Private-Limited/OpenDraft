@@ -270,6 +270,16 @@ describe('project zip round trip', () => {
     });
   });
 
+  it('keeps room notes linked to their episode, which has a new id', async () => {
+    const actOne = source.scripts.get(pid)!.find((s) => s.meta.title === 'Act One')!.meta.id;
+    await source.updateProject(pid, { properties: { room_notes: [{ id: 'r', script_ids: [actOne], steps: [{ id: 's', text: 'Outline', script_id: actOne }] }] } });
+    const { result, target } = await roundTrip(source, pid);
+    const imported = target.scripts.get(result.projectId)!.find((s) => s.meta.title === 'Act One')!.meta.id;
+    expect(target.projects.get(result.projectId)!.properties).toMatchObject({
+      room_notes: [{ id: 'r', script_ids: [imported], steps: [{ text: 'Outline', script_id: imported }] }],
+    });
+  });
+
   const imageIn = (b: ReturnType<typeof makeBackend>, projectId: string) => {
     const actOne = b.scripts.get(projectId)!.find((s) => s.meta.title === 'Act One')!;
     return (actOne.content.content as Array<{ type: string; attrs?: Record<string, unknown> }>).find((n) => n.type === 'image')!;

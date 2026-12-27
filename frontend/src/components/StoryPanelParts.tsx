@@ -105,6 +105,8 @@ interface DraftTextProps {
   'aria-describedby'?: string;
   /** The on-screen keyboard a single-line field asks for, such as numeric. */
   inputMode?: React.HTMLAttributes<HTMLInputElement>['inputMode'];
+  /** The id of a `<datalist>` of suggestions, for a single-line field. */
+  list?: string;
   /** Shown but not editable. */
   disabled?: boolean;
 }
@@ -163,6 +165,7 @@ export const DraftText: React.FC<DraftTextProps> = ({
       {...common}
       type="text"
       inputMode={rest.inputMode}
+      list={rest.list}
       onChange={(e) => setDraft(e.target.value)}
       onKeyDown={(e) => {
         if (e.key === 'Enter') (e.target as HTMLInputElement).blur();

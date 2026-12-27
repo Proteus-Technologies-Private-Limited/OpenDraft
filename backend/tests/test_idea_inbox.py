@@ -1,4 +1,4 @@
-"""The project's Idea Inbox is kept when other properties are saved from an older copy."""
+"""The project's Idea Inbox, and its room notes beside it, are kept when other properties are saved from an older copy."""
 import asyncio
 
 import pytest
@@ -10,7 +10,8 @@ from app.services import shared_projects
 
 @pytest.fixture
 def stored(monkeypatch):
-    project = {"id": "p", "name": "Film", "properties": {"logline": "old", "ideas": [{"id": "a", "text": "Rain"}]}}
+    project = {"id": "p", "name": "Film", "properties": {"logline": "old", "ideas": [{"id": "a", "text": "Rain"}],
+                                                          "room_notes": [{"id": "r", "notes": "Cold open"}]}}
 
     def update(project_id, name=None, properties=None, **_):
         project["properties"] = properties
@@ -30,6 +31,13 @@ def test_leaving_the_ideas_out_keeps_them(stored):
     save({"logline": "new"})
     assert stored["properties"]["logline"] == "new"
     assert [i["id"] for i in stored["properties"]["ideas"]] == ["a"]
+    assert stored["properties"]["room_notes"] == [{"id": "r", "notes": "Cold open"}]
+
+
+def test_a_room_session_is_kept_as_it_was_sent(stored):
+    session = {"id": "r", "date": "2027-01-04", "steps": [{"id": "s", "text": "Outline", "done": False}], "later_field": 1}
+    save({"room_notes": [session]})
+    assert stored["properties"]["room_notes"] == [session]
 
 
 def test_an_empty_list_clears_them(stored):
@@ -44,10 +52,11 @@ def test_an_idea_keeps_where_it_is_filed(stored):
     assert stored["properties"]["ideas"] == [idea]
 
 
-def test_people_a_project_is_shared_with_do_not_get_the_ideas(tmp_path, monkeypatch):
+def test_people_a_project_is_shared_with_do_not_get_the_ideas_or_room_notes(tmp_path, monkeypatch):
     (tmp_path / "p").mkdir()
     (tmp_path / "p" / "project.json").write_text(
-        '{"id": "p", "name": "Film", "properties": {"logline": "x", "ideas": [{"id": "a", "text": "Rain"}]}}')
+        '{"id": "p", "name": "Film", "properties": {"logline": "x", "ideas": [{"id": "a", "text": "Rain"}],'
+        ' "room_notes": [{"id": "r"}]}}')
     monkeypatch.setattr(shared_projects, "user_projects_dir", lambda _owner: tmp_path)
     shared = shared_projects.SharedProject(key="k", owner_id="o", owner_name="Ann", project_id="p", role="editor")
     assert shared_projects._read_project(shared)["properties"] == {"logline": "x"}

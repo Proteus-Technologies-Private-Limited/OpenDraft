@@ -9971,12 +9971,39 @@ body.selection-bands-active .page .ProseMirror::selection { background: transpar
 .idea-file label { flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--fd-text-muted); }
 .idea-file .sp-select { width: 100%; }
 .idea-file-actions { display: flex; gap: 8px; }
+/* Writers' room notes: the project's Room Notes tab, and beside the ideas over a script */
+.room-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.room-bar .sp-select { flex: 0 1 240px; min-width: 0; }
+.room-person h4 { margin: 12px 0 2px; font-size: 12px; font-weight: 600; color: var(--fd-text-muted); }
+.room-todo { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding: 5px 0; }
+.room-todo label { flex: 1 1 260px; min-width: 0; display: flex; align-items: baseline; gap: 8px; overflow-wrap: anywhere; }
+.room-todo .idea-place { flex: 0 1 auto; display: flex; flex-wrap: wrap; gap: 2px 12px; }
+.room-late { color: var(--fd-error-text); }
+.room-session { width: 100%; display: flex; align-items: baseline; gap: 8px; padding: 4px 0; background: none; border: 0; color: var(--fd-text); font: inherit; font-size: 14px; text-align: start; cursor: pointer; }
+.room-session-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.room-form { padding: 4px 0 12px; }
+.idea-file .room-day { flex: 0 1 160px; }
+.room-episodes { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 0 0; padding: 0; border: 0; min-width: 0; }
+.room-episodes legend, .room-label { display: block; margin: 12px 0 4px; padding: 0; font-size: 12px; font-weight: 400; color: var(--fd-text-muted); }
+.room-episodes legend { margin-top: 0; }
+.room-episodes label { display: flex; align-items: center; gap: 6px; }
+.room-notes .room-text { width: 100%; field-sizing: content; min-height: 140px; max-height: 60vh; font-size: 14px; }
+.room-step { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 5px 0; }
+.room-step .room-what { flex: 1 1 220px; min-width: 0; }
+.room-step .room-who { flex: 0 1 120px; min-width: 0; }
+.room-notes .room-date { flex: 0 0 auto; width: 140px; }
+:root:not([data-theme="light"]) .room-notes .room-date { color-scheme: dark; }
+.room-step .room-step-episode { flex: 0 1 150px; min-width: 0; }
+.room-step-done .room-what { text-decoration: line-through; color: var(--fd-text-muted); }
+.room-delete { margin-top: 14px; }
 .dictate-button { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; color: var(--fd-text-muted); }
 .dictate-button .sp-btn { display: inline-flex; align-items: center; gap: 6px; }
 .dictate-button [role="alert"], .idea-inbox [role="alert"] { color: var(--error-color, #b00020); }
 @media (pointer: coarse) {
   .idea-inbox .sp-btn, .idea-inbox .sp-icon-btn { min-height: 44px; min-width: 44px; }
-  .idea-inbox textarea, .idea-inbox .idea-new .sp-textarea { font-size: 16px; }
+  .idea-inbox textarea, .idea-inbox .idea-new .sp-textarea, .room-notes .sp-input, .room-notes .room-text { font-size: 16px; }
+  .room-session, .room-notes .sp-input, .room-todo label, .room-episodes label, .room-notes .sp-link-btn { min-height: 44px; }
+  .room-todo label, .room-session { align-items: center; }
 }
 
 /* ============ ASSET MANAGER ============ */
