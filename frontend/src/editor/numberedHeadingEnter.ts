@@ -19,6 +19,16 @@ import { AV_BLOCK_RULE_ID } from '../stores/formattingTypes';
 import { isInlineNumbering, numberingRulesOf } from '../utils/elementNumbers';
 import { elementIdOf } from '../utils/pageBreaks';
 
+/** Does this line read as its number ("PANEL 3") even with nothing typed on it? */
+export function showsInlineNumber(
+  node: PmNode,
+  rules: Record<string, FormattingElementRule>,
+  numbersVisible: boolean,
+): boolean {
+  return numbersVisible
+    && isInlineNumbering(numberingRulesOf(rules)[elementIdOf({ type: node.type.name, attrs: node.attrs })]);
+}
+
 /**
  * Handle Enter on an empty, inline-numbered heading: add the element that
  * follows it below and put the cursor there. False — nothing dispatched — for
@@ -30,14 +40,13 @@ export function enterFromNumberedHeading(
   rules: Record<string, FormattingElementRule>,
   numbersVisible: boolean,
 ): boolean {
-  if (!numbersVisible) return false;
   const { $from, empty } = state.selection;
   if (!empty) return false;
   const node = $from.parent;
   if (!node.isTextblock || node.textContent.trim() !== '') return false;
 
   const id = elementIdOf({ type: node.type.name, attrs: node.attrs });
-  if (!isInlineNumbering(numberingRulesOf(rules)[id])) return false;
+  if (!showsInlineNumber(node, rules, numbersVisible)) return false;
 
   const nextId = rules[id].nextOnEnter;
   const nextRule = rules[nextId];
