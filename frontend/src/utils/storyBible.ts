@@ -175,7 +175,7 @@ export function readStoryBible(raw: unknown): BibleEntry[] {
       characters: [...new Set(strings(r.characters).map(characterKey).filter(Boolean))],
       ...(linkNotes ? { linkNotes } : {}),
       ...(knownBy.length ? { knownBy } : {}),
-      ...(r.answerLocked === true && details?.answer ? { answerLocked: true as const } : {}),
+      ...(kind === 'question' && r.answerLocked === true && details?.answer ? { answerLocked: true as const } : {}),
       ...(questionScenes.length ? { questionScenes } : {}),
     }));
   }
@@ -204,11 +204,15 @@ export function ownCategories(entries: readonly BibleEntry[]): string[] {
   return [...new Set(entries.flatMap((e) => e.category ?? []))].sort((a, b) => a.localeCompare(b));
 }
 
-/** The entry moved to a category. A name already in use in another case keeps its first spelling. */
+/**
+ * The entry moved to a category. A name already in use in another case keeps its first spelling.
+ * Only a question has a lock to undo, so one that becomes something else is unlocked.
+ */
 export function withCategory(entry: BibleEntry, kind: BibleKind, name = '', inUse: readonly string[] = []): BibleEntry {
   const own = kind === 'other' ? singleLine(name).trim() : '';
   const category = inUse.find((c) => c.toLocaleLowerCase() === own.toLocaleLowerCase()) ?? own;
-  return withKey({ ...entry, kind }, 'category', category || undefined);
+  const moved = withKey({ ...entry, kind }, 'category', category || undefined);
+  return kind === 'question' ? moved : withKey(moved, 'answerLocked', undefined);
 }
 
 /** The entries by category: built-in ones in order, then the writer's own, then the uncategorized. Empty ones are left out. */
@@ -370,7 +374,7 @@ export function renameBibleCharacter(entries: BibleEntry[], from: string, to: st
  * Keeping the key where it was lets the dialog tell an unchanged entry from a
  * changed one by comparing them as JSON.
  */
-function withKey<K extends 'category' | 'details' | 'linkNotes'>(entry: BibleEntry, key: K, value: BibleEntry[K] | undefined): BibleEntry {
+function withKey<K extends 'category' | 'details' | 'linkNotes' | 'answerLocked'>(entry: BibleEntry, key: K, value: BibleEntry[K] | undefined): BibleEntry {
   if (value !== undefined) return { ...entry, [key]: value };
   const rest = { ...entry };
   delete rest[key];

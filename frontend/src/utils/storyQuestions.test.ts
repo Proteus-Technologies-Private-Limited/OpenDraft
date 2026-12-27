@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import type { JSONContent } from '@tiptap/react';
 import { forSeries } from './seriesBible';
-import { readStoryBible, storyBibleValue, withDetail, type BibleEntry, type QuestionScene } from './storyBible';
+import { readStoryBible, storyBibleValue, withCategory, withDetail, type BibleEntry, type QuestionScene } from './storyBible';
 import { knowledgeScenes, type KnowledgeScript } from './storyKnowledge';
 import { placedScenes, questionChecks, questionsReport, questionStatus, sceneChoices, sceneRefOf } from './storyQuestions';
 
@@ -32,6 +32,15 @@ describe('keeping a question', () => {
     const locked = question([], settled);
     expect(withDetail(locked, 'answer', 'Sam did')).toEqual(locked);
     expect(withDetail({ ...locked, answerLocked: undefined }, 'answer', 'Sam did').details).toEqual({ answer: 'Sam did' });
+  });
+
+  it('unlocks the answer when it stops being a question, so it can still be edited', () => {
+    const secret = withCategory(question([], settled), 'secret');
+    expect(secret).not.toHaveProperty('answerLocked');
+    expect(withDetail(secret, 'answer', 'Sam did').details).toEqual({ answer: 'Sam did' });
+    expect(withCategory(question([], settled), 'question').answerLocked).toBe(true);
+    // Moved by a co-writer's version that left the lock on.
+    expect(readStoryBible({ entries: [{ ...question([], settled), kind: 'secret' }] })[0]).not.toHaveProperty('answerLocked');
   });
 
   it('says which script its scenes are in once the series shares it', () => {
