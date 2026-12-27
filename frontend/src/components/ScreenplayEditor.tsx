@@ -298,7 +298,8 @@ import { fontStack } from '../utils/fonts';
 import { plotlineIdsOf } from '../utils/plotlines';
 import { sceneStatusFields } from '../utils/sceneDetails';
 import StoryTimeline from './StoryTimeline';
-import { STORY_TIMELINE_PANEL } from './panelPlace';
+import { STORY_TIMELINE_PANEL, VISUAL_BOARDS_PANEL } from './panelPlace';
+import VisualBoardsDialog from './VisualBoardsDialog';
 import { titlePageRuleId, AV_BLOCK_RULE_ID } from '../stores/formattingTypes';
 import { titlePageStyleField } from '../utils/customTitlePage';
 import ShareDialog from './ShareDialog';
@@ -636,6 +637,8 @@ const ScreenplayEditor: React.FC = () => {
   const statisticsMain = !isHistoryMode && !outlineOpen && statisticsOpen;
   const tableReadOpen = useTableReadStore((s) => s.open);
   const storyTimelineOpen = useEditorStore((s) => s.storyTimelineOpen);
+  const visualBoardsOpen = useEditorStore((s) => s.visualBoardsOpen);
+  const navigatorClosed = useEditorStore((s) => s.navigatorClosed);
   const parallelOutlineOpen = useEditorStore((s) => s.parallelOutlineOpen);
   const toggleParallelOutline = useEditorStore((s) => s.toggleParallelOutline);
   const structureBandsVisible = useEditorStore((s) => s.structureBandsVisible);
@@ -760,6 +763,7 @@ const ScreenplayEditor: React.FC = () => {
   // is not mounted until it is.
   const addOnPanels = useSyncExternalStore(subscribeAddOnPanels, addOnPanelCount, addOnPanelCount);
   const dockLayout = !isHistoryMode && !foldDock && !compactViewport;
+  useEffect(() => { useEditorStore.getState().setPanelDocksShown(dockLayout); }, [dockLayout]);
   const workspaceLayout = useEditorStore((s) => s.workspaceLayout);
   // The saved drag width must not override the fixed foldable column width,
   // including the min-width and the floating menu's positioning hint.
@@ -3540,9 +3544,10 @@ const ScreenplayEditor: React.FC = () => {
   const openScriptFile = useLinkedFileStore((s) => s.openScriptFile);
   const poppedOut = usePanelPopoutStore((s) => s.placed);
   // Closing the Story Timeline's own window closes the timeline, rather than
-  // bringing it back as a dialog over the script.
+  // bringing it back as a dialog over the script. Visual Boards the same.
   useEffect(() => onPanelWindowClosed((panels) => {
     if (panels.includes(STORY_TIMELINE_PANEL)) useEditorStore.getState().setStoryTimelineOpen(false);
+    if (panels.includes(VISUAL_BOARDS_PANEL)) useEditorStore.getState().setVisualBoardsOpen(false);
   }), []);
   const scriptIsLinked = Boolean(openScriptFile && openScriptFile.scriptId === currentScriptId);
   const autoSaveIntervalSeconds = useSettingsStore((s) => s.autoSaveIntervalSeconds);
@@ -6385,14 +6390,15 @@ const ScreenplayEditor: React.FC = () => {
   const navStyle = useMemo(() => ({ width: effectiveNavWidth, minWidth: effectiveNavWidth }), [effectiveNavWidth]);
   // ── Workspace docks (Layout › Panels) ──
   // Each panel's open switch and how it draws in a dock. The Navigator's five
-  // panels share navigatorOpen and draw through renderDockNavigator.
+  // panels share navigatorOpen (each can be closed on its own) and draw through renderDockNavigator.
   const panelWidthStyle = (w: number | undefined): React.CSSProperties =>
     (w === undefined ? { width: '100%', minWidth: 0 } : { width: w, minWidth: w });
   const openFlags = {
-    navigatorOpen, scriptNotesOpen, characterProfilesOpen, tagsPanelOpen, locationDatabaseOpen, sceneDetailsOpen,
+    navigatorOpen, navigatorClosed, panelDocksShown: dockLayout, scriptNotesOpen, characterProfilesOpen, tagsPanelOpen, locationDatabaseOpen, sceneDetailsOpen,
     dialogueTunerOpen, suggestions: suggestionsPanelOpen, tableRead: tableReadOpen && !statisticsOpen && (!beatBoardOpen || companionDocked),
   };
   const closeStoryTimeline = () => useEditorStore.getState().setStoryTimelineOpen(false);
+  const closeVisualBoards = () => useEditorStore.getState().setVisualBoardsOpen(false);
   const dockPanels: Record<string, DockPanelDef> = {};
   if (dockLayout) {
     for (const panel of BUILT_IN_PANELS) dockPanels[panel] = { open: panelOpenIn(panel, openFlags), render: () => null };
@@ -6410,11 +6416,15 @@ const ScreenplayEditor: React.FC = () => {
         onActiveChange={setFoldPlugin} onResizePointerDown={(e) => handleResizePointerDown('right', e)} />,
     };
     dockPanels['table-read'].render = () => (editor ? <TableReadPanel editor={editor} /> : null);
-    // Not a dock panel: a dialog that can pop out into a window of its own.
-    // It is in no layout, so it is only ever drawn in a dock as nothing.
+    // Not dock panels: dialogs that can pop out into a window of their own.
+    // They are in no layout, so they are only ever drawn in a dock as nothing.
     dockPanels[STORY_TIMELINE_PANEL] = {
       open: storyTimelineOpen && !!editor,
       render: () => (editor ? <StoryTimeline editor={editor} windowed onClose={closeStoryTimeline} /> : null),
+    };
+    dockPanels[VISUAL_BOARDS_PANEL] = {
+      open: visualBoardsOpen,
+      render: () => <VisualBoardsDialog windowed onClose={closeVisualBoards} />,
     };
   }
   const renderDockNavigator = ({ tabs, activeTab, onTabChange, bare, width }: NavigatorRender) => (
@@ -6490,6 +6500,9 @@ const ScreenplayEditor: React.FC = () => {
   return (
     <div className={`app-container${isHistoryMode ? ' history-mode' : ''}${focusActive ? ` focus-mode${focusTypewriter ? ' focus-typewriter' : ''}${focusDim !== 'off' ? ' focus-dim' : ''}${focusPlainActive ? ' focus-plain' : ''}` : ''}`}>
       {panelWindows}
+      {visualBoardsOpen && !isHistoryMode && !(dockLayout && poppedOut[VISUAL_BOARDS_PANEL]) && (
+        <VisualBoardsDialog canPopOut={dockLayout} onClose={closeVisualBoards} />
+      )}
       {isHistoryMode && (
         <div className="history-banner">
           <span className="history-banner-icon">&#128337;</span>

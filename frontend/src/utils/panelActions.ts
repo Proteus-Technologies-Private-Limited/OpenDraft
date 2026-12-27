@@ -8,12 +8,13 @@
  *
  * The Navigator's five panels share one switch, `navigatorOpen`: the Navigator
  * button shows or hides all of them wherever they are placed, and a button for
- * one of them opens the Navigator on that panel's tab.
+ * one of them opens the Navigator on that panel's tab. Where the layout places
+ * them apart, each can also be closed on its own (`navigatorClosed`).
  */
 import { useEditorStore, useEditorFields } from '../stores/editorStore';
 import { useTableReadStore } from '../stores/tableReadStore';
 import { useSuggestModeStore } from '../stores/suggestModeStore';
-import { groupOfPanel, isNavigatorPanel, placeOfPanel } from './workspaceLayout';
+import { groupOfPanel, isNavigatorPanel, navigatorPanelsWith, placeOfPanel, type NavigatorPanelId } from './workspaceLayout';
 
 /** The view that owns the writing area. */
 export type MainView = 'script' | 'index-cards' | 'beat-board' | 'outline';
@@ -22,7 +23,7 @@ export type MainView = 'script' | 'index-cards' | 'beat-board' | 'outline';
 export function usePanelOpen(panel: string): boolean {
   const fields = useEditorFields(
     'navigatorOpen', 'scriptNotesOpen', 'characterProfilesOpen', 'tagsPanelOpen',
-    'locationDatabaseOpen', 'sceneDetailsOpen', 'dialogueTunerOpen',
+    'locationDatabaseOpen', 'sceneDetailsOpen', 'dialogueTunerOpen', 'navigatorClosed', 'panelDocksShown',
   );
   const suggestions = useSuggestModeStore((s) => s.panelOpen);
   const tableRead = useTableReadStore((s) => s.open);
@@ -31,6 +32,9 @@ export function usePanelOpen(panel: string): boolean {
 
 interface OpenFlags {
   navigatorOpen: boolean;
+  /** Navigator panels closed on their own; it counts only while there are docks. */
+  navigatorClosed: NavigatorPanelId[];
+  panelDocksShown: boolean;
   scriptNotesOpen: boolean;
   characterProfilesOpen: boolean;
   tagsPanelOpen: boolean;
@@ -42,7 +46,7 @@ interface OpenFlags {
 }
 
 export function panelOpenIn(panel: string, f: OpenFlags): boolean {
-  if (isNavigatorPanel(panel)) return f.navigatorOpen;
+  if (isNavigatorPanel(panel)) return f.navigatorOpen && !(f.panelDocksShown && f.navigatorClosed.includes(panel));
   switch (panel) {
     case 'notes': return f.scriptNotesOpen;
     case 'characters': return f.characterProfilesOpen;
@@ -62,6 +66,8 @@ function currentFlags(): OpenFlags {
   const s = useEditorStore.getState();
   return {
     navigatorOpen: s.navigatorOpen,
+    navigatorClosed: s.navigatorClosed,
+    panelDocksShown: s.panelDocksShown,
     scriptNotesOpen: s.scriptNotesOpen,
     characterProfilesOpen: s.characterProfilesOpen,
     tagsPanelOpen: s.tagsPanelOpen,
@@ -80,7 +86,12 @@ export function isPanelOpen(panel: string): boolean {
 function setPanelOpen(panel: string, open: boolean): void {
   if (isPanelOpen(panel) === open) return;
   const s = useEditorStore.getState();
-  if (isNavigatorPanel(panel)) { s.toggleNavigator(); return; }
+  if (isNavigatorPanel(panel)) {
+    if (!s.panelDocksShown || !s.navigatorOpen) s.toggleNavigator();
+    else if (open) s.reopenNavigatorPanels(navigatorPanelsWith(s.workspaceLayout, panel));
+    else s.closeNavigatorPanels(navigatorPanelsWith(s.workspaceLayout, panel));
+    return;
+  }
   switch (panel) {
     case 'notes': s.toggleScriptNotes(); return;
     case 'characters': s.toggleCharacterProfiles(); return;

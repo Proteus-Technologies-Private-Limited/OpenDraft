@@ -12,7 +12,8 @@ its window (drawn there, gone from its dock, styled, live with the script),
 then sent back with the button in the window and again by closing the window.
 Several panels share a window: one joins another's window as a tab from the
 button's menu, moves on to a new window, and a shared window closed puts them
-all back. Also: a dropdown opened in a panel window opens there, a shortcut typed there
+all back. Visual Boards do the same from their dialog, and Navigator panels
+placed apart close one at a time. Also: a dropdown opened in a panel window opens there, a shortcut typed there
 reaches the editor window, the editor's theme follows into the window, and the
 windows close with the editor page.
 
@@ -109,11 +110,11 @@ def answer_api(route, path: str):
     route.fulfill(status=404, json={"detail": "Not found"})
 
 
-def open_from_view_menu(page: Page, label: str):
-    """View › Panels › <label>."""
+def open_from_view_menu(page: Page, label: str, submenu: str = "Panels"):
+    """View › Panels (or another submenu) › <label>."""
     page.keyboard.press("Escape")
     page.get_by_role("menubar").get_by_role("menuitem", name="View", exact=True).click()
-    panels = page.locator("[role=menu] [role^=menuitem]:visible").filter(has_text=re.compile(r"^\W*Panels\b")).first
+    panels = page.locator("[role=menu] [role^=menuitem]:visible").filter(has_text=re.compile(rf"^\W*{submenu}\b")).first
     panels.wait_for(timeout=5_000)
     panels.hover()
     item = page.locator("[role=menu] [role^=menuitem]").filter(has_text=re.compile(rf"^\W*{re.escape(label)}\W*$")).first
@@ -365,6 +366,29 @@ def run() -> int:
             except Exception as error:  # noqa: BLE001 - report and carry on
                 snap(page, f"{engine}-grouping-failure.png")
                 check(False, "several panels in one window", repr(error)[:400])
+
+            # Visual Boards, a dialog, has a window of its own too.
+            open_from_view_menu(page, "Visual Boards…")
+            page.locator(".vb-new button").first.click()
+            with page.context.expect_page(timeout=10_000) as info:
+                page.locator(".visual-boards [data-panel-popout=open]").click()
+            boards = info.value
+            boards.locator(".vb-item").first.click()
+            boards.locator(".visual-boards .move-menu-trigger").click()
+            check(page.locator(".visual-boards").count() == 0 and boards.locator(".move-menu-list").is_visible(),
+                  "Visual Boards move to a window, and their Move menu opens there")
+            boards.keyboard.press("Escape")
+            boards.locator("[data-panel-popout=return]").click()
+            check(page.locator(".visual-boards .vb-item").count() == 1, "Visual Boards go back over the script")
+            page.locator(".visual-boards .dialog-btn-primary").click()
+
+            # Navigator panels placed apart close one at a time.
+            open_from_view_menu(page, "Split navigator", "Layout")
+            page.locator("[data-group=g-bookmarks] .navigator-close:not(.navigator-popout)").click()
+            page.wait_for_timeout(400)
+            left = page.locator(".workspace-dock .navigator-tab").all_inner_texts()
+            check([t.strip().lower() for t in left] == ["scenes", "structure", "locations", "pages"],
+                  "closing one Navigator panel leaves the others open", left)
 
             # The windows go with the editor page.
             page.locator(".workspace-dock .navigator-tab").filter(has_text=re.compile(r"^\s*Scenes\s*$")).first.click()

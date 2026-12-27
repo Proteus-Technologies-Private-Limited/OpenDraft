@@ -1,11 +1,11 @@
 {
-  "version": "e825ab0d6cd7e36a",
+  "version": "eabb2418fd8f061a",
   "pages": [
     {
       "slug": "index.html",
       "title": "Home",
       "section": "Getting Started",
-      "hash": "c192ac56cb229363"
+      "hash": "b1d0481c70815fc3"
     },
     {
       "slug": "getting-started.html",
@@ -59,7 +59,7 @@
       "slug": "scene-navigator.html",
       "title": "Scene Navigator",
       "section": "Story Planning",
-      "hash": "c845653676a3934a"
+      "hash": "1fc261a5a02e0d63"
     },
     {
       "slug": "index-cards.html",
@@ -71,7 +71,7 @@
       "slug": "beat-board.html",
       "title": "Beat Board",
       "section": "Story Planning",
-      "hash": "164b1cd117a6443c"
+      "hash": "67d3dd1df81043cb"
     },
     {
       "slug": "outline.html",
