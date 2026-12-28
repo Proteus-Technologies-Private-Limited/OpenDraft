@@ -1495,6 +1495,13 @@ body {
 .navigator-scene:hover { background: var(--fd-overlay-subtle); border-left-color: var(--fd-accent); }
 .navigator-scene:active { background: rgba(74, 158, 255, 0.12); }
 .navigator-scene.expanded { background: var(--fd-overlay-subtle); border-left-color: var(--fd-accent); }
+/* The scene the cursor is in: outlined too, as an open or pointed-at scene
+   already has the accent edge. */
+.navigator-scene.current, .structure-scene.current {
+  background: var(--fd-accent-bg, rgba(59, 130, 246, 0.15));
+  box-shadow: inset 0 0 0 1px var(--fd-accent);
+}
+.navigator-scene.current { border-left-color: var(--fd-accent); }
 .scene-info { flex: 1; min-width: 0; }
 .scene-heading-row { display: flex; align-items: center; gap: 8px; }
 .scene-heading-text { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; font-size: 13px; font-family: inherit; color: var(--fd-text); line-height: 1.3; font-weight: 600; }
@@ -2042,7 +2049,7 @@ body {
   cursor: pointer;
   transition: background 0.1s;
 }
-.structure-scene:hover { background: var(--fd-overlay-subtle); }
+.structure-scene:not(.current):hover { background: var(--fd-overlay-subtle); }
 .structure-scene-num {
   font-size: 10px;
   color: var(--fd-text-muted);

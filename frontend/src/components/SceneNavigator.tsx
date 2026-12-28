@@ -28,6 +28,8 @@ import {
   allScenesOpen, isSceneOpen, loadExpansion, saveExpansion, setAllScenes, toggleScene, type SynopsisExpansion,
 } from '../utils/navigatorSynopses';
 import { showToast } from './Toast';
+import { sceneHeadingPositions, sceneIndexAt } from '../utils/sceneHeadingPositions';
+import { revealInList } from '../utils/revealInList';
 import { blockContentRange, characterKey, singleLine } from '../utils/nodeText';
 import Select from './Select';
 import { listBookmarks } from '../utils/bookmarks';
@@ -274,6 +276,8 @@ const LINE_HEIGHT_PX = 12 * (96 / 72); // 16px — matches pagination LINE_HEIGH
 // ── Section outline ─────────────────────────────────────────────────────
 
 interface SectionOutlineProps {
+  /** The scene the cursor is in, or -1. */
+  currentScene: number;
   sections: StructureSection[];
   onGoToSection: (sectionIndex: number) => void;
   onGoToScene: (sceneIndex: number) => void;
@@ -290,7 +294,7 @@ interface SectionOutlineProps {
  * format allows — is still drawn where the writer put it.
  */
 const SectionOutline: React.FC<SectionOutlineProps> = ({
-  sections, onGoToSection, onGoToScene, query, headingCase,
+  currentScene, sections, onGoToSection, onGoToScene, query, headingCase,
 }) => {
   const { t } = useTranslation(['story', 'common']);
   return (
@@ -324,7 +328,8 @@ const SectionOutline: React.FC<SectionOutlineProps> = ({
             {section.scenes.map((scene) => (
               <div
                 key={`section-scene-${section.sectionIndex}-${scene.sceneIndex}`}
-                className="structure-scene"
+                className={`structure-scene${scene.sceneIndex === currentScene ? ' current' : ''}`}
+                aria-current={scene.sceneIndex === currentScene || undefined}
                 style={{ paddingLeft: `${20 + (section.level - 1) * 12}px` }}
                 onClick={() => onGoToScene(scene.sceneIndex)}
               >
@@ -335,6 +340,7 @@ const SectionOutline: React.FC<SectionOutlineProps> = ({
           </div>
         )}
         <SectionOutline
+          currentScene={currentScene}
           sections={section.children}
           onGoToSection={onGoToSection}
           onGoToScene={onGoToScene}
@@ -417,6 +423,7 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
   const [searchQuery, setSearchQuery] = useState('');
   const [scrollingUp, setScrollingUp] = useState(true);
   const listRef = useRef<HTMLDivElement>(null);
+  const searchBarRef = useRef<HTMLDivElement>(null);
   const lastScrollTop = useRef(0);
 
   // Filter state
@@ -524,6 +531,21 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
     el.addEventListener('scroll', onScroll, { passive: true });
     return () => el.removeEventListener('scroll', onScroll);
   }, [activeTab]);
+
+  // The scene the cursor is in, in the lists that name scenes one by one.
+  const currentScene = useEditorSelector(
+    shouldRender && (activeTab === 'scenes' || activeTab === 'structure') ? editor : null,
+    (ed) => sceneIndexAt(sceneHeadingPositions(ed.state.doc), ed.state.selection.from),
+    -1, 'the current scene', Object.is,
+  );
+  const hasScenes = scenes.length > 0;
+  // Only when the cursor changes scene, or the list opens: a writer who has
+  // scrolled the list to look at another scene is left there while they type.
+  useEffect(() => {
+    const list = listRef.current;
+    const row = list?.querySelector<HTMLElement>('[aria-current="true"]');
+    if (list && row) revealInList(list, row, searchBarRef.current);
+  }, [currentScene, activeTab, shouldRender, hasScenes]);
 
   // ── Compute scene details (characters, location, length) ──
 
@@ -1205,7 +1227,7 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
 
           <div className="navigator-list" ref={listRef}>
             {/* Search bar — sticky on scroll-up, scrolls away on scroll-down */}
-            <div className={`navigator-search${scrollingUp ? ' navigator-search--pinned' : ''}`}>
+            <div ref={searchBarRef} className={`navigator-search${scrollingUp ? ' navigator-search--pinned' : ''}`}>
               <svg className="navigator-search-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.5">
                 <circle cx="6.5" cy="6.5" r="5" /><line x1="10" y1="10" x2="14.5" y2="14.5" />
               </svg>
@@ -1240,7 +1262,8 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
                 return (
                   <div
                     key={scene.id}
-                    className={`navigator-scene${isExpanded ? ' expanded' : ''}`}
+                    className={`navigator-scene${isExpanded ? ' expanded' : ''}${sceneIdx === currentScene ? ' current' : ''}`}
+                    aria-current={sceneIdx === currentScene || undefined}
                     onContextMenu={(e) => {
                       // Right-click is the other way to the colours — except in
                       // the synopsis editor, where it is the text's own menu.
@@ -1468,7 +1491,7 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
                   : t('navigator.actCountNone'))}
             </span>
           </div>
-          <div className="navigator-list">
+          <div className="navigator-list" ref={listRef}>
             {/* The Section outline, when the script has one. It sits above the
                 acts rather than inside them: Sections and Act Breaks are two
                 separate hierarchies, and a script can use either or both. */}
@@ -1476,6 +1499,7 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
               <div className="structure-outline">
                 <div className="structure-outline-title">{t('navigator.outline')}</div>
                 <SectionOutline
+                  currentScene={currentScene}
                   sections={structure.sections}
                   onGoToSection={goToSection}
                   onGoToScene={goToScene}
@@ -1577,7 +1601,8 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
                                   {seq.scenes.map((s) => (
                                     <div
                                       key={`seq-scene-${s.sceneIndex}`}
-                                      className="structure-scene"
+                                      className={`structure-scene${s.sceneIndex === currentScene ? ' current' : ''}`}
+                                      aria-current={s.sceneIndex === currentScene || undefined}
                                       onClick={() => goToScene(s.sceneIndex)}
                                     >
                                       <span className="structure-scene-num">{s.sceneIndex + 1}</span>
@@ -1594,7 +1619,8 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
                             {act.orphanScenes.map((s) => (
                               <div
                                 key={`orph-scene-${s.sceneIndex}`}
-                                className="structure-scene"
+                                className={`structure-scene${s.sceneIndex === currentScene ? ' current' : ''}`}
+                                aria-current={s.sceneIndex === currentScene || undefined}
                                 onClick={() => goToScene(s.sceneIndex)}
                               >
                                 <span className="structure-scene-num">{s.sceneIndex + 1}</span>

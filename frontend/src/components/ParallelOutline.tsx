@@ -16,7 +16,7 @@ import { useEditorStore } from '../stores/editorStore';
 import { useSuggestModeStore } from '../stores/suggestModeStore';
 import { useScriptLayoutChange } from '../hooks/useScriptLayoutChange';
 import { outlineBlocks, pagesCovered, type OutlineBlock, type PageStart } from '../utils/parallelOutline';
-import { topLevelSceneHeadingPositions, topLevelSceneOrdinals } from '../utils/sceneHeadingPositions';
+import { sceneIndexAt, topLevelSceneHeadingPositions, topLevelSceneOrdinals } from '../utils/sceneHeadingPositions';
 import { offsetWithin, topLevelElements } from '../utils/scriptLayout';
 import { goToPosition } from '../utils/storyPanels';
 import SynopsisInput from './SynopsisInput';
@@ -86,8 +86,7 @@ function measureCards(editor: Editor): Layout {
 
 /** The scene the caret is in, or -1. */
 function caretScene(editor: Editor): number {
-  const { from } = editor.state.selection;
-  return topLevelSceneHeadingPositions(editor.state.doc).findLastIndex((pos) => pos < from);
+  return sceneIndexAt(topLevelSceneHeadingPositions(editor.state.doc), editor.state.selection.from);
 }
 
 interface SceneCardProps {
