@@ -1457,6 +1457,7 @@
       "event": "Histoire et événements",
       "lore": "Univers",
       "secret": "Secrets",
+      "question": "Questions de l’histoire",
       "research": "Recherches",
       "other": "Autres"
     },
@@ -1473,6 +1474,35 @@
       "tooSoon": "En parle avant de l’apprendre",
       "gone": "Scène introuvable",
       "notListed": "N’est pas indiqué comme le sachant"
+    },
+    "question": {
+      "lock": "Verrouillée : c’est la réponse",
+      "locked": "Verrouillée",
+      "scenes": "Scènes qui la montrent",
+      "noScenes": "Aucune scène ne montre encore cette question.",
+      "addScene": "Ajouter une scène…",
+      "part": "Ce que fait {{place}}",
+      "parts": {
+        "raised": "La pose",
+        "clue": "Donne un indice",
+        "answered": "Y répond"
+      },
+      "status": {
+        "open": "Pas encore de réponse",
+        "working": "Réponse provisoire"
+      },
+      "checks": {
+        "answeredEarly": "Résolue avant d’être posée",
+        "notLocked": "Résolue dans une scène, mais la réponse n’est pas verrouillée"
+      },
+      "report": {
+        "label": "Questions de l’histoire",
+        "description": "Chaque question ouverte de l’histoire, sa réponse provisoire, si elle est verrouillée, et les scènes qui la montrent.",
+        "summary": "Questions : {{questions}} · Verrouillées : {{locked}} · Sans réponse dans une scène : {{unanswered}} · À vérifier : {{toCheck}}",
+        "question": "Question",
+        "answer": "Réponse",
+        "status": "État"
+      }
     },
     "series": {
       "title": "Bible de la série",
@@ -1518,7 +1548,8 @@
       "broken": "Ce qui arrive si on l’enfreint",
       "when": "Quand c’est arrivé",
       "cause": "Ce qui l’a causé",
-      "consequences": "Ce que cela a changé"
+      "consequences": "Ce que cela a changé",
+      "answer": "Réponse provisoire"
     }
   },
   "storyLinks": {

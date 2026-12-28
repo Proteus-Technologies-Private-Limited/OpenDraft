@@ -1457,6 +1457,7 @@
       "event": "História e acontecimentos",
       "lore": "Lore",
       "secret": "Segredos",
+      "question": "Perguntas da história",
       "research": "Pesquisa",
       "other": "Outros"
     },
@@ -1473,6 +1474,35 @@
       "tooSoon": "Fala disto antes de descobrir",
       "gone": "Cena não encontrada",
       "notListed": "Não consta entre quem sabe"
+    },
+    "question": {
+      "lock": "Fixada: esta é a resposta",
+      "locked": "Fixada",
+      "scenes": "Cenas que a mostram",
+      "noScenes": "Nenhuma cena mostra esta pergunta ainda.",
+      "addScene": "Adicionar uma cena…",
+      "part": "O que {{place}} faz",
+      "parts": {
+        "raised": "Levanta a pergunta",
+        "clue": "Dá uma pista",
+        "answered": "Responde"
+      },
+      "status": {
+        "open": "Ainda sem resposta",
+        "working": "Resposta provisória"
+      },
+      "checks": {
+        "answeredEarly": "Respondida antes de ser levantada",
+        "notLocked": "Respondida em uma cena, mas a resposta não está fixada"
+      },
+      "report": {
+        "label": "Perguntas da história",
+        "description": "Cada pergunta em aberto da história, sua resposta provisória, se ela está fixada e as cenas que a mostram.",
+        "summary": "Perguntas: {{questions}} · Fixadas: {{locked}} · Sem resposta em uma cena: {{unanswered}} · A verificar: {{toCheck}}",
+        "question": "Pergunta",
+        "answer": "Resposta",
+        "status": "Situação"
+      }
     },
     "series": {
       "title": "Bíblia da série",
@@ -1518,7 +1548,8 @@
       "broken": "O que acontece se for quebrada",
       "when": "Quando aconteceu",
       "cause": "O que o causou",
-      "consequences": "O que mudou"
+      "consequences": "O que mudou",
+      "answer": "Resposta provisória"
     }
   },
   "storyLinks": {

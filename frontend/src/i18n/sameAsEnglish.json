@@ -315,7 +315,8 @@
     "tools:tableRead.kinds.transition",
     "tools:tableRead.pause",
     "tools:tableRead.toggles.action",
-    "tools:tableRead.toggles.transitions"
+    "tools:tableRead.toggles.transitions",
+    "story:storyBible.question.report.question"
   ],
   "pt": [
     "addons:assistant.settings.addressExamples",
