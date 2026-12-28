@@ -1,11 +1,11 @@
 {
-  "version": "626bf9b9086186fb",
+  "version": "ca48745f894c38e3",
   "pages": [
     {
       "slug": "index.html",
       "title": "Home",
       "section": "Getting Started",
-      "hash": "350c316c1cbbff13"
+      "hash": "536a359cf9891fed"
     },
     {
       "slug": "getting-started.html",
@@ -71,7 +71,7 @@
       "slug": "beat-board.html",
       "title": "Beat Board",
       "section": "Story Planning",
-      "hash": "67d3dd1df81043cb"
+      "hash": "f39086505bd621f3"
     },
     {
       "slug": "outline.html",
@@ -101,7 +101,7 @@
       "slug": "script-statistics.html",
       "title": "Script Statistics & Timing",
       "section": "Analysis",
-      "hash": "3edf548186c4f337"
+      "hash": "1d04b1f74f0df128"
     },
     {
       "slug": "table-read.html",

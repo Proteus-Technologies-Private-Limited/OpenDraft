@@ -42,6 +42,7 @@ const ReportsToolPanel: React.FC<Props> = ({ loaded, onError }) => {
         shootingSchedule: loaded.shootingSchedule,
         productionContacts: loaded.productionContacts,
         budget: loaded.budget,
+        plotlines: loaded.plotlines,
         sceneFieldSetup: loaded.sceneFieldSetup,
         title: loaded.title,
         language: readingLanguage(loaded.doc, savedLanguage(loaded.payload ?? {})),

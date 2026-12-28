@@ -39,7 +39,7 @@ A complete list of features in OpenDraft.
 - **Printed Index Cards** -- Every scene on a card (number in its colour, heading, synopsis, length and screen time) printed or saved as a PDF: on 3 × 5 or A6 card stock, or four to a sheet of plain paper to cut out
 - **Story Structure Templates** -- Start the Beat Board from the Three-Act Structure, a Fifteen-Beat Sheet, the Hero's Journey, the Story Circle, Eight Sequences, Five Acts or the Snowflake Method, in your own language
 - **Split Screen** -- Keep the script beside Page View, Index Cards, the Outline or the Beat Board, side by side or stacked, from View → Split Screen
-- **Plotlines & Story Timeline** -- Name the story's threads, put scenes and beats in them, and see every plotline across the script by screen time
+- **Plotlines & Story Timeline** -- Name the story's threads, put scenes and beats in them, and see every plotline across the script by screen time; the Plotline Balance report gives each one's scenes, pages, start, end and longest gap
 - **Act and Sequence Colors** -- Give each act and sequence a colour in the Navigator's Structure tab, then see them as bands in the script's left margin, beside each scene in the Navigator, and in the PDF (View → Highlights → Act and Sequence Colors)
 - **Story Links** -- Names of characters, locations and Story Bible entries are underlined in the script; rest the pointer on one to see its profile and every scene that names it (View → Highlights → Story Links, or right-click a name → About…)
 - **Beats Linked to Scenes** -- Link a Beat Board beat to the scenes that carry it and jump straight to them; linked beats show on the Story Timeline

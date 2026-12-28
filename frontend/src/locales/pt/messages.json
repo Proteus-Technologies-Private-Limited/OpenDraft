@@ -524,6 +524,21 @@
         "singers": "Cantada por"
       }
     },
+    "plotlines": {
+      "label": "Equilíbrio das tramas",
+      "description": "Páginas e cenas de cada trama A, B e C, onde cada uma começa e termina, e sua ausência mais longa",
+      "summary": "Tramas: {{plotlines}} · Cenas: {{scenes}} · Cenas sem trama: {{without}}",
+      "empty": "Este roteiro ainda não tem tramas. Adicione-as em Exibir → Painéis → Linha do tempo da história e clique nas cenas de cada uma.",
+      "note": "Uma cena que está em várias tramas conta para cada uma, então as parcelas podem somar mais de 100%. Os tempos mostram em que momento do roteiro a trama começa e termina.",
+      "columns": {
+        "share": "Parcela do roteiro",
+        "starts": "Começa",
+        "ends": "Termina",
+        "gap": "Ausência mais longa (páginas)",
+        "between": "Entre as cenas"
+      },
+      "place": "Cena {{number}} ({{time}})"
+    },
     "episodes": {
       "label": "Episódios",
       "description": "Cada episódio com sua duração, seus ganchos e quando chegam, e se é gratuito ou pago",

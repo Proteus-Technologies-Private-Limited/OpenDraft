@@ -509,6 +509,21 @@
         "singers": "Söyleyen"
       }
     },
+    "plotlines": {
+      "label": "Olay örgüsü dengesi",
+      "description": "Her A, B ve C hikâyesinin sayfaları ve sahneleri, nerede başlayıp bittiği ve en uzun arası",
+      "summary": "Olay örgüsü: {{plotlines}} · Sahne: {{scenes}} · Olay örgüsü olmayan sahne: {{without}}",
+      "empty": "Bu senaryoda henüz olay örgüsü yok. Görünüm → Paneller → Hikâye zaman çizelgesi içinde ekleyin, sonra her birinin geçtiği sahnelere tıklayın.",
+      "note": "Birden çok olay örgüsünde yer alan sahne her biri için sayılır; bu yüzden payların toplamı %100’ü aşabilir. Süreler, olay örgüsünün senaryonun hangi anında başlayıp bittiğini gösterir.",
+      "columns": {
+        "share": "Senaryodaki payı",
+        "starts": "Başlangıç",
+        "ends": "Bitiş",
+        "gap": "En uzun ara (sayfa)",
+        "between": "Aranın sahneleri"
+      },
+      "place": "Sahne {{number}} ({{time}})"
+    },
     "episodes": {
       "label": "Bölümler",
       "description": "Her bölüm; süresi, kancaları ve ne zaman geldikleri, ücretsiz mi ücretli mi olduğu",
