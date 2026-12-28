@@ -10,7 +10,8 @@
  * currencies and rates a line can use are lists of their own
  * (components/BudgetLists). Two more views show the same
  * budget by week (utils/budgetCashFlow) and against another one
- * (utils/budgetCompare). Exports the view shown, or every line, as CSV or PDF.
+ * (utils/budgetCompare). Exports the view shown, or every line, as CSV or PDF;
+ * the PDF can carry a watermark, one copy per recipient (PdfSecurityDialog).
  */
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -28,7 +29,7 @@ import { layOutSchedule, type ScheduleScene } from '../utils/shootingSchedule';
 import { castOrder } from '../utils/callSheet';
 import { ownEpisodeDays } from '../utils/seriesBudget';
 import { readOtherEpisodes, type OtherEpisodes } from '../services/otherEpisodes';
-import { saveReport } from '../utils/reportExport';
+import { saveReport, saveReportCopies } from '../utils/reportExport';
 import { confirmAction } from '../utils/confirmAction';
 import { uuid } from '../utils/uuid';
 import { cashFlowTable } from '../utils/budgetCashFlow';
@@ -44,6 +45,7 @@ import {
 } from '../utils/budget';
 import { BudgetCompare, type PickedBudget } from './BudgetCompare';
 import { CurrencyList, FringeList, IncentiveList, NumberBox, RateList, RatePicker } from './BudgetLists';
+import PdfSecurityDialog, { type PdfSecurityRequest } from './PdfSecurityDialog';
 import { ReportTableView } from './ReportTableView';
 import '../styles/budget.css';
 
@@ -53,7 +55,7 @@ type View = (typeof VIEWS)[number];
 const SCRIPT_KINDS: BudgetSourceKind[] = ['cast', 'location', 'tag'];
 
 const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ editor, onClose }) => {
-  const { t, i18n } = useTranslation(['tools', 'common', 'projects']);
+  const { t, i18n } = useTranslation(['tools', 'common', 'projects', 'menu']);
   const saved = useEditorStore((s) => s.budget);
   const setBudget = useEditorStore((s) => s.setBudget);
   const schedule = useEditorStore((s) => s.shootingSchedule);
@@ -68,6 +70,7 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
   const hasRates = useRateListStore((s) => s.rates.length > 0);
   const [everyLine, setEveryLine] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [securing, setSecuring] = useState(false);
   /** The project's other episodes; null while they are being read. */
   const [others, setOthers] = useState<OtherEpisodes | null>(null);
   const [reading, setReading] = useState({ done: 0, total: 0 });
@@ -173,10 +176,11 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
     if (await confirmAction(ask)) setBudget(budgetForScript(from.budget, script));
   };
 
+  const shownTable = () => table ?? (everyLine ? budgetDetail : topSheet)(budget, days);
   const exportAs = async (kind: 'csv' | 'pdf') => {
     setBusy(true);
     try {
-      const shown = table ?? (everyLine ? budgetDetail : topSheet)(budget, days);
+      const shown = shownTable();
       if (await saveReport(shown, kind, documentTitle)) showToast(t('reports.exported', { title: shown.title }), 'success');
     } catch (err) {
       console.error('[budget] export failed', err);
@@ -186,7 +190,16 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
     }
   };
 
-  const cannotExport = view !== 'budget' && !table?.rows.length;
+  /** A failure is shown in the dialog that asked. */
+  const exportCopies = async (request: PdfSecurityRequest) => {
+    const shown = shownTable();
+    if (!(await saveReportCopies(shown, request, documentTitle))) return;
+    showToast(request.copies.length > 1
+      ? t('menu:toasts.watermarkedCopiesSaved', { count: request.copies.length })
+      : t('reports.exported', { title: shown.title }), 'success');
+  };
+
+  const cannotExport = !doc || !others || (view !== 'budget' && !table?.rows.length);
 
   /** A tick for each fringe or incentive a line can name; `named` when its heading has to be seen. */
   const ticks = (label: string, choices: ReadonlyArray<{ id: string; label: string }>, on: string[], onTick: (ids: string[]) => void, named = false) =>
@@ -351,6 +364,7 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
   );
 
   return (
+    <>
     <ModalOverlay className="dialog-overlay" onClick={onClose}>
       <div className="dialog-box budget-dialog" role="dialog" aria-modal="true" aria-labelledby="budget-title"
         onClick={(e) => e.stopPropagation()} onKeyDown={(e) => { if (e.key === 'Escape') onClose(); }}>
@@ -452,8 +466,10 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
           )}
         </dl>
         <div className="dialog-footer">
-          <button type="button" className="dialog-btn" disabled={busy || !doc || !others || cannotExport} onClick={() => void exportAs('csv')}>{t('reports.exportCsv')}</button>
-          <button type="button" className="dialog-btn" disabled={busy || !doc || !others || cannotExport} onClick={() => void exportAs('pdf')}>{t('reports.exportPdf')}</button>
+          <button type="button" className="dialog-btn" disabled={busy || cannotExport} onClick={() => void exportAs('csv')}>{t('reports.exportCsv')}</button>
+          <button type="button" className="dialog-btn" disabled={busy || cannotExport} onClick={() => void exportAs('pdf')}>{t('reports.exportPdf')}</button>
+          <button type="button" className="dialog-btn" disabled={busy || cannotExport} title={t('menu:file.pdfWithWatermarkOrPasswordTip')}
+            onClick={() => setSecuring(true)}>{t('menu:file.pdfWithWatermarkOrPassword')}</button>
           {view === 'budget' && (
             <label className="budget-every-line">
               <input type="checkbox" checked={everyLine} onChange={(e) => setEveryLine(e.target.checked)} />{t('budget.everyLine')}
@@ -464,6 +480,9 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
         </div>
       </div>
     </ModalOverlay>
+    {/* Beside the budget, not inside it: closing this one must not close both. */}
+    {securing && <PdfSecurityDialog onExport={exportCopies} onClose={() => setSecuring(false)} />}
+    </>
   );
 };
 

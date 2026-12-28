@@ -358,7 +358,8 @@ import PdfExportDialog, { type PdfExportChoice } from './PdfExportDialog';
 import { sceneHeadings, sceneRangeDocument, sceneSelectionDocument } from '../utils/pdfSceneExport';
 import { withStructureBands } from '../utils/structureBands';
 import { speakingCharacters } from '../utils/pageSelection';
-import { sanitizeExportFilename, uniqueExportFilename } from '../utils/exportFilename';
+import { sanitizeExportFilename } from '../utils/exportFilename';
+import { zipPdfCopies } from '../utils/pdfCopies';
 import type { PluginExporter } from '../plugins/registry';
 import ScriptProfileDialog from './ScriptProfileDialog';
 import { DEFAULT_SCRIPT_PROFILE } from '../utils/scriptProfile';
@@ -2826,18 +2827,12 @@ const MenuBar: React.FC<MenuBarProps> = ({
       if (warning) showToast(warning, 'error');
       return;
     }
-    const { default: JSZip } = await import('jszip');
-    const zip = new JSZip();
     let warning: string | undefined;
-    const used = new Set<string>();
-    for (const copy of copies) {
-      const rendered = await renderPDF(json, title, pageLayout, { ...base, watermark: copy.watermark, security });
+    const bytes = await zipPdfCopies(copies, title, async (watermark) => {
+      const rendered = await renderPDF(json, title, pageLayout, { ...base, watermark, security });
       warning = warning ?? rendered.warning;
-      // Two recipients with the same name must not overwrite each other.
-      const file = uniqueExportFilename(`${title} - ${copy.recipient ?? 'Copy'}`, used);
-      zip.file(`${file}.pdf`, rendered.bytes);
-    }
-    const bytes = await zip.generateAsync({ type: 'uint8array' });
+      return rendered.bytes;
+    });
     const { saveFile } = await import('../utils/fileOps');
     const saved = await saveFile(bytes, `${sanitizeExportFilename(`${title} - Watermarked`)}.zip`, [{ name: 'ZIP archive', extensions: ['zip'] }]);
     if (warning) showToast(warning, 'error');
@@ -5661,6 +5656,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 <li><strong>Pitch a Whole Series</strong> &mdash; <em>File &rarr; Export &rarr; Submissions and Pitch &rarr; Pitch Document&hellip;</em> can now add pages for the world, the tone, season one and later seasons. Every script in the project shares them. <em>Think of them as</em> on a character&rsquo;s profile adds a line on who to picture in the part.</li>
                 <li><strong>Season Board</strong> &mdash; Plan a season before you write it. A project&rsquo;s new <em>Season</em> tab lays out its episodes against its storylines, with a box for what happens to each storyline in each episode, and shows whether an episode is at story, outline, script, prep, shooting or editing, or finished. Link each episode to its script when there is one, and export the board as PDF or CSV from <em>Series Reports</em>.</li>
                 <li><strong>Reps, Buyers and Deals on Submissions</strong> &mdash; A project&rsquo;s <em>Submissions</em> tab can now record the agency and management company behind each submission, the buyer, and whether it led to an option or a purchase. Click the arrow at the end of a row to fill them in.</li>
+                <li><strong>Watermarked Budgets</strong> &mdash; <em>Tools &rarr; Analytics &rarr; Budget Top Sheet&hellip;</em> can now put a watermark on the PDF: CONFIDENTIAL, or the name of the person it is for, with one copy per recipient saved together in a <code>.zip</code>. It can also need a password to open.</li>
               </ul>
               <div className="about-subsection-title">v2.21.0</div>
               <ul className="about-list">
