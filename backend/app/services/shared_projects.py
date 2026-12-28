@@ -133,11 +133,15 @@ def _summary(shared: SharedProject) -> dict:
     }
 
 
-# Properties only a project's owner sees. Everything that shows a shared project
-# to someone else goes through ``without_ideas``.
+# Properties only a project's owner sees: the Idea Inbox, the Season Board, and
+# who has the script and who represents the writer. Everything that shows a
+# shared project to someone else goes through ``without_ideas``.
 OWNER_ONLY_PROPERTIES = frozenset({
     "ideas",
     "season_board",
+    "submissions",
+    "agent_name", "agent_contact",
+    "manager_name", "manager_contact",
 })
 
 

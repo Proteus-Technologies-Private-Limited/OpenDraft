@@ -653,6 +653,17 @@
     "statusFor": "{{name}} durumu",
     "unnamed": "Adsız",
     "saveFailed": "Gönderim kaydı kaydedilemedi: {{message}}",
+    "agency": "Ajans",
+    "management": "Menajerlik",
+    "buyer": "Alıcı",
+    "buyerPlaceholder": "Stüdyo, kanal veya yapımcı",
+    "deal": "Anlaşma",
+    "deals": {
+      "none": "Henüz yok",
+      "option": "Opsiyon",
+      "purchase": "Satın alma"
+    },
+    "labelled": "{{label}}: {{value}}",
     "status": {
       "sent": "Gönderildi",
       "considering": "Değerlendiriliyor",

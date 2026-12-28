@@ -676,6 +676,17 @@
     "statusFor": "Status de {{name}}",
     "unnamed": "Sem nome",
     "saveFailed": "Não foi possível salvar o registro de envios: {{message}}",
+    "agency": "Agência",
+    "management": "Empresariamento",
+    "buyer": "Comprador",
+    "buyerPlaceholder": "Estúdio, canal ou produtora",
+    "deal": "Acordo",
+    "deals": {
+      "none": "Nenhum ainda",
+      "option": "Opção",
+      "purchase": "Compra"
+    },
+    "labelled": "{{label}}: {{value}}",
     "status": {
       "sent": "Enviado",
       "considering": "Em análise",

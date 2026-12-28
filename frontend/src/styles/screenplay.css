@@ -9891,6 +9891,16 @@ body.selection-bands-active .page .ProseMirror::selection { background: transpar
 }
 .submission-name {
   font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.submission-parties {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--fd-text-muted);
+  overflow-wrap: anywhere;
 }
 .submission-status {
   min-width: 160px;

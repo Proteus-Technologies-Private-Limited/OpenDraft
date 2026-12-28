@@ -653,6 +653,17 @@
     "statusFor": "{{name}} ਦੀ ਸਥਿਤੀ",
     "unnamed": "ਬੇਨਾਮ",
     "saveFailed": "ਸਬਮਿਸ਼ਨ ਲੌਗ ਸੰਭਾਲਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ: {{message}}",
+    "agency": "ਏਜੰਸੀ",
+    "management": "ਮੈਨੇਜਮੈਂਟ",
+    "buyer": "ਖਰੀਦਦਾਰ",
+    "buyerPlaceholder": "ਸਟੂਡੀਓ, ਨੈੱਟਵਰਕ ਜਾਂ ਨਿਰਮਾਤਾ",
+    "deal": "ਸੌਦਾ",
+    "deals": {
+      "none": "ਹਾਲੇ ਕੋਈ ਨਹੀਂ",
+      "option": "ਆਪਸ਼ਨ",
+      "purchase": "ਖਰੀਦ"
+    },
+    "labelled": "{{label}}: {{value}}",
     "status": {
       "sent": "ਭੇਜਿਆ",
       "considering": "ਵਿਚਾਰ ਅਧੀਨ",

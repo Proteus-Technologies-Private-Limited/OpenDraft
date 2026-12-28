@@ -4,10 +4,10 @@ from pydantic import BaseModel
 
 
 class SubmissionUpdate(BaseModel):
-    """A change of a submission's status, or a follow-up, and the day it happened."""
+    """A change of a submission's status, a follow-up or a deal, and the day it happened."""
     date: str = ""
     status: str = ""
-    kind: str = ""               # "followUp": chased up, status unchanged
+    kind: str = ""               # "followUp": chased up; "option", "purchase": the deal made. Status unchanged
 
 
 class SubmissionEntry(BaseModel):
@@ -18,6 +18,10 @@ class SubmissionEntry(BaseModel):
     type: str = ""               # e.g. General Meeting, Submission, Query
     status: str = ""             # e.g. Pending, Read request, Passed, Considering
     notes: str = ""
+    agency: str = ""             # who represents the writer on it
+    management: str = ""
+    buyer: str = ""              # e.g. the studio, network or producer
+    deal: str = ""               # "option", "purchase", or "" for none
     history: list[SubmissionUpdate] = []
 
 

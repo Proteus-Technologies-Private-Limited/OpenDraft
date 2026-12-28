@@ -198,6 +198,7 @@
     "projects:properties.submission.type",
     "projects:properties.type.animation",
     "projects:seriesReports.episodes.total",
+    "projects:tracker.deals.option",
     "projects:view.sort.pages",
     "projects:view.tab.versions",
     "projects:welcome.links.blog",

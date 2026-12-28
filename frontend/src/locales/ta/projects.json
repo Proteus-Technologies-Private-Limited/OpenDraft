@@ -653,6 +653,17 @@
     "statusFor": "{{name}} நிலை",
     "unnamed": "பெயரில்லை",
     "saveFailed": "சமர்ப்பிப்புப் பதிவைச் சேமிக்க முடியவில்லை: {{message}}",
+    "agency": "ஏஜென்சி",
+    "management": "மேலாண்மை",
+    "buyer": "வாங்குபவர்",
+    "buyerPlaceholder": "ஸ்டுடியோ, நெட்வொர்க் அல்லது தயாரிப்பாளர்",
+    "deal": "ஒப்பந்தம்",
+    "deals": {
+      "none": "இதுவரை இல்லை",
+      "option": "ஆப்ஷன்",
+      "purchase": "கொள்முதல்"
+    },
+    "labelled": "{{label}}: {{value}}",
     "status": {
       "sent": "அனுப்பப்பட்டது",
       "considering": "பரிசீலனையில்",

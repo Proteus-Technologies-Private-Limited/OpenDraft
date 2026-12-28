@@ -653,6 +653,17 @@
     "statusFor": "{{name}} స్థితి",
     "unnamed": "పేరు లేనిది",
     "saveFailed": "సమర్పణల లాగ్‌ను సేవ్ చేయలేకపోయాం: {{message}}",
+    "agency": "ఏజెన్సీ",
+    "management": "మేనేజ్‌మెంట్",
+    "buyer": "కొనుగోలుదారు",
+    "buyerPlaceholder": "స్టూడియో, నెట్‌వర్క్ లేదా నిర్మాత",
+    "deal": "ఒప్పందం",
+    "deals": {
+      "none": "ఇంకా లేదు",
+      "option": "ఆప్షన్",
+      "purchase": "కొనుగోలు"
+    },
+    "labelled": "{{label}}: {{value}}",
     "status": {
       "sent": "పంపబడింది",
       "considering": "పరిశీలనలో",
