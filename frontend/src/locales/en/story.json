@@ -822,6 +822,22 @@
         "others4": "What do you lie about, and to whom?",
         "others5": "What do people say about you when you leave the room?"
       }
+    },
+    "desire": {
+      "title": "Want and Need",
+      "help": "what they are after, what they are missing, and why they cannot have both",
+      "want": "Want",
+      "need": "Need",
+      "contradiction": "Contradiction",
+      "placeholder": {
+        "want": "What they are after, and would say out loud...",
+        "need": "What they are missing, often without knowing it...",
+        "contradiction": "Why getting one costs them the other..."
+      },
+      "testedIn": "Tested in scenes",
+      "untested": "No scene tests this yet. Mark one on the Scenes tab or in Character Arcs.",
+      "tests": "Tests",
+      "marksLabel": "What scene {{scene}} tests in {{character}}"
     }
   },
   "storyMap": {
@@ -1378,6 +1394,7 @@
   "characterArcs": {
     "title": "Character Arcs",
     "intro": "Note where each character stands in each scene: what they want, feel or know. Shaded cells are scenes the character speaks or is listed in.",
+    "testsIntro": "If a character’s profile has a want, a need or a contradiction, the buttons under each note mark the scenes that test it.",
     "characters": "Characters",
     "scene": "Scene",
     "cell": "{{character}} in scene {{scene}}",

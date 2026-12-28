@@ -559,6 +559,10 @@
       "description": "Où en est chaque personnage dans chaque scène, depuis Outils → Arcs des personnages",
       "summary": "Personnages : {{characters}} · Scènes : {{scenes}}"
     },
+    "wantAndNeed": {
+      "description": "Ce que chaque personnage désire et ce dont il a besoin, et les scènes qui le mettent à l’épreuve",
+      "summary": "Personnages : {{characters}} · Mis à l’épreuve dans aucune scène : {{untested}}"
+    },
     "bechdel": {
       "label": "Test de Bechdel",
       "description": "Scènes où deux femmes nommées se parlent d’autre chose que d’un homme, d’après le genre des fiches personnage",

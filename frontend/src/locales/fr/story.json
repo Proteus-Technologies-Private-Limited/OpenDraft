@@ -838,6 +838,22 @@
         "others4": "Sur quoi mentez-vous, et à qui ?",
         "others5": "Que dit-on de vous quand vous quittez la pièce ?"
       }
+    },
+    "desire": {
+      "title": "Désir et besoin",
+      "help": "ce qu’il cherche, ce qui lui manque, et pourquoi il ne peut avoir les deux",
+      "want": "Désir",
+      "need": "Besoin",
+      "contradiction": "Contradiction",
+      "placeholder": {
+        "want": "Ce qu’il cherche et dirait tout haut...",
+        "need": "Ce qui lui manque, souvent sans le savoir...",
+        "contradiction": "Pourquoi obtenir l’un lui coûte l’autre..."
+      },
+      "testedIn": "Mis à l’épreuve dans les scènes",
+      "untested": "Aucune scène ne le met encore à l’épreuve. Marquez-en une dans l’onglet « Scènes » ou dans « Arcs des personnages ».",
+      "tests": "Met à l’épreuve",
+      "marksLabel": "Ce que la scène {{scene}} met à l’épreuve chez {{character}}"
     }
   },
   "storyMap": {
@@ -1396,6 +1412,7 @@
   "characterArcs": {
     "title": "Arcs des personnages",
     "intro": "Notez où en est chaque personnage dans chaque scène : ce qu’il veut, ressent ou sait. Les cases grisées sont les scènes où le personnage parle ou figure.",
+    "testsIntro": "Si la fiche d’un personnage contient un désir, un besoin ou une contradiction, les boutons sous chaque note marquent les scènes qui les mettent à l’épreuve.",
     "characters": "Personnages",
     "scene": "Scène",
     "cell": "{{character}} dans la scène {{scene}}",

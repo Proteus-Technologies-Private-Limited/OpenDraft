@@ -3823,6 +3823,7 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
   display: block; width: 100%; min-width: 180px; box-sizing: border-box; border: 0; background: transparent;
   color: var(--fd-text); font: inherit; padding: 6px 8px; resize: vertical;
 }
+.character-arcs-table .desire-marks { padding: 0 8px 6px; }
 .character-arcs-table textarea:focus { outline: 2px solid var(--fd-accent); outline-offset: -2px; background: var(--fd-input-bg); }
 /* On a phone the frozen scene column would take two thirds of the grid and leave
    each character's cell only partly visible beside it: narrow both. */
@@ -17349,6 +17350,19 @@ html.foldable.wide .fold-panel-content .plugin-panel-tabs__content { flex: 1; wi
 .sp-banner { display: flex; align-items: center; gap: 8px; border: 1px solid var(--fd-border); border-radius: 5px; padding: 6px 10px; font-size: 12px; color: var(--fd-text-muted); background: var(--fd-overlay-subtle); }
 .sp-chips { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
 .sp-story-days { margin-top: 5px; }
+/* A character's want, need and contradiction, and what a scene tests of them (components/DesireMarks). */
+.sp-desire { display: flex; flex-direction: column; gap: 10px; }
+.sp-desire > .sp-sec { flex-wrap: wrap; }
+.sp-desire > .sp-sec small { margin-inline-start: 0; }
+.desire-marks { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.desire-mark {
+  padding: 1px 8px; min-height: 24px; border-radius: 999px; border: 1px solid var(--fd-text-muted); background: transparent;
+  color: var(--fd-text-muted); font: inherit; font-size: 11px; cursor: pointer;
+}
+.desire-mark.on { background: var(--fd-accent-fill); border-color: var(--fd-accent-fill-edge); color: var(--fd-on-accent); }
+.desire-mark:disabled { cursor: default; }
+.desire-mark:disabled:not(.on) { opacity: .5; }
+@media (pointer: coarse) { .desire-mark { min-height: 44px; padding: 1px 12px; } }
 /* An interview grows with its answers; the panel scrolls, not a box inside it. */
 .sp-interview .mini-rt-editor { max-height: none; }
 .sp-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; background: var(--fd-overlay-light); border: 1px solid var(--fd-border); border-radius: 4px; padding: 2px 7px; color: var(--fd-text); }
