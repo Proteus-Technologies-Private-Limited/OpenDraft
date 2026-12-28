@@ -351,7 +351,7 @@ const SectionOutline: React.FC<SectionOutlineProps> = ({
 
 const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer, style, tabs, activeTab: shownTab, onTabChange, bare = false }) => {
   const { t } = useTranslation(['story', 'common']);
-  const { scenes, navigatorOpen, toggleNavigator, updateSceneSynopsis, updateSceneColor, pageLabels } = useEditorFields('scenes', 'navigatorOpen', 'toggleNavigator', 'updateSceneSynopsis', 'updateSceneColor', 'pageLabels');
+  const { scenes, navigatorOpen, toggleNavigator, closeNavigatorPanels, updateSceneSynopsis, updateSceneColor, pageLabels } = useEditorFields('scenes', 'navigatorOpen', 'toggleNavigator', 'closeNavigatorPanels', 'updateSceneSynopsis', 'updateSceneColor', 'pageLabels');
   const { shouldRender, animationState } = useDelayedUnmount(navigatorOpen, 250);
   // What the panel lists is read off the document, so it follows the edits while
   // showing — once typing pauses, not on every key: its scene lengths, timings
@@ -1004,7 +1004,9 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
   }, [editor, renamingLocation, renameValue, t]);
 
   const navPanelRef = useRef<HTMLDivElement>(null);
-  useSwipeDismiss(navPanelRef, { direction: 'left', onDismiss: toggleNavigator, enabled: shouldRender });
+  // In a dock or a window of its own, only the tabs this Navigator holds.
+  const close = () => (tabs ? closeNavigatorPanels(tabs) : toggleNavigator());
+  useSwipeDismiss(navPanelRef, { direction: 'left', onDismiss: close, enabled: shouldRender });
 
   if (!shouldRender) return null;
 
@@ -1024,7 +1026,7 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
         </div>
         {/* A Navigator in a group of its own pops out the tab it is showing. */}
         <PanelPopoutButton panel={activeTab} className="navigator-close navigator-popout" />
-        <button className="navigator-close" onClick={toggleNavigator} title={t('navigator.close')}>×</button>
+        <button className="navigator-close" onClick={close} title={t('navigator.close')}>×</button>
       </div>
       )}
 
