@@ -52,6 +52,12 @@ describe('savedProfileFields', () => {
     expect(characterProfiles[0]).toMatchObject({ name: 'SARAH', want: 'To win', need: 'Peace' });
   });
 
+  it('keeps the casting line, and adds none to a profile without one', () => {
+    expect(savedProfileFields({ name: 'A', castingLine: ' Columbo with a law degree ' }).castingLine).toBe('Columbo with a law degree');
+    expect('castingLine' in savedProfileFields({ name: 'A' })).toBe(false);
+    expect('castingLine' in savedProfileFields({ name: 'A', castingLine: 5 })).toBe(false);
+  });
+
   it('defaults the text fields of an old profile to empty', () => {
     const f = savedProfileFields({ name: 'A', description: 5 });
     expect(f.description).toBe('');

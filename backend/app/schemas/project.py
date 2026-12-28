@@ -39,6 +39,11 @@ class ProjectProperties(BaseModel):
     synopsis: str = ""
     comparables: str = ""        # comparable titles for a pitch
     bio: str = ""                # a few lines about the writer
+    # The series pages of a pitch. An update that leaves one out keeps the stored text.
+    series_world: str = ""
+    series_tone: str = ""
+    series_season_one: str = ""
+    series_later_seasons: str = ""
     author: str = ""
     contact: str = ""
     copyright: str = ""

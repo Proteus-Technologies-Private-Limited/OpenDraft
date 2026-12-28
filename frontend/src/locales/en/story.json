@@ -673,6 +673,7 @@
       "gender": "Gender",
       "age": "Age",
       "birthDate": "Date of birth",
+      "castingLine": "Think of them as",
       "role": "Role",
       "backstory": "Backstory",
       "arc": "Character Arc",
@@ -691,6 +692,7 @@
       "description": "A weary detective in his 50s, haunted by a cold case...",
       "gender": "e.g. Male",
       "age": "e.g. 30s",
+      "castingLine": "e.g. Columbo with a law degree",
       "backstory": "Character history, motivations, secrets...",
       "arc": "How does this character change through the story...",
       "speechPatternShort": "Short sentences, formal tone...",
@@ -797,6 +799,7 @@
     "removeTraitConfirm": "Remove the {{field}} field, and what it says, from every character?",
     "pronunciationHint": "Table Read says the name this way wherever it appears.",
     "birthDateHint": "A year is enough. Scenes with a date then show how old they are.",
+    "castingLineHint": "Who to picture in the part. The Pitch Document prints it under the name.",
     "interview": {
       "help": "Add a set of questions, then answer them as the character would.",
       "add": "Add questions:",

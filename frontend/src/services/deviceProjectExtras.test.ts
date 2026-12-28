@@ -79,6 +79,23 @@ describe('the shared Story Bible', () => {
   });
 });
 
+describe('the series pitch', () => {
+  const device = { name: 'Show', 'p.series_world': 'A drowned city.', 'p.series_tone': 'Warm.', 'p.series_season_one': 'The tide is late.', 'p.series_later_seasons': 'The coast.' };
+  const empty = { name: 'Show', 'p.series_world': '', 'p.series_tone': '', 'p.series_season_one': '', 'p.series_later_seasons': '' };
+
+  it('survives a server too old to keep it, and goes up once that server is upgraded', () => {
+    const old = { name: 'Show' };
+    const agreed = mergeDetails(null, heldBy(old, device), old);
+    expect(agreed).toEqual(old);
+    expect(heldBy(empty, device)).toEqual(device);
+    expect(mergeDetails(agreed, heldBy(empty, device), empty)).toEqual(device);
+  });
+
+  it('still takes a page cleared in the cloud', () => {
+    expect(mergeDetails(device, device, { ...device, 'p.series_tone': '' })['p.series_tone']).toBe('');
+  });
+});
+
 describe('location lists', () => {
   it('merges by id: additions from both, edits from either, a deletion kept', () => {
     const base = [loc('a'), loc('b')];

@@ -196,6 +196,11 @@ export interface ProjectProperties {
   comparables?: string;
   /** A few lines about the writer, for a query letter or a one-page summary. */
   bio?: string;
+  // The series pages of a pitch (utils/pitchDocument), shared by every episode.
+  series_world?: string;
+  series_tone?: string;
+  series_season_one?: string;
+  series_later_seasons?: string;
   author: string;
   contact: string;
   copyright: string;

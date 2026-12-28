@@ -686,6 +686,7 @@
       "gender": "Gênero",
       "age": "Idade",
       "birthDate": "Data de nascimento",
+      "castingLine": "Imagine como",
       "role": "Papel",
       "backstory": "História pregressa",
       "arc": "Arco do personagem",
@@ -704,6 +705,7 @@
       "description": "Um detetive cansado na casa dos 50, assombrado por um caso arquivado...",
       "gender": "ex.: Masculino",
       "age": "ex.: 30 e poucos",
+      "castingLine": "ex.: Columbo com diploma de direito",
       "backstory": "Histórico do personagem, motivações, segredos...",
       "arc": "Como este personagem muda ao longo da história...",
       "speechPatternShort": "Frases curtas, tom formal...",
@@ -813,6 +815,7 @@
     "removeTraitConfirm": "Remover o campo {{field}}, e o que ele diz, de todos os personagens?",
     "pronunciationHint": "A Leitura em voz alta diz o nome assim onde quer que apareça.",
     "birthDateHint": "Basta o ano. As cenas com data passam a mostrar a idade.",
+    "castingLineHint": "Quem imaginar no papel. O Documento de pitch imprime isso abaixo do nome.",
     "interview": {
       "help": "Adicione um grupo de perguntas e responda como o personagem responderia.",
       "add": "Adicionar perguntas:",

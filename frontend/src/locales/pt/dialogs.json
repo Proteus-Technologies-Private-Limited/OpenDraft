@@ -189,11 +189,26 @@
     "lengthValue": "{{pages}} · cerca de {{runtime}}",
     "characters": "Personagens",
     "charactersHint": "Cabem quatro personagens por página. As fotos vêm dos perfis.",
+    "castingHint": "A linha de elenco é o campo “Imagine como” da ficha.",
+    "castingLine": "Pense em: {{who}}",
+    "series": {
+      "include": "Apresentar como série",
+      "world": "O mundo",
+      "tone": "O tom",
+      "seasonOne": "Primeira temporada",
+      "laterSeasons": "Temporadas seguintes",
+      "worldHint": "Onde e quando acontece, e as regras que o regem",
+      "toneHint": "Qual é a sensação de assistir",
+      "seasonOneHint": "Onde a temporada começa, o que a move e como termina",
+      "laterSeasonsHint": "Para onde a história pode ir depois"
+    },
     "noCharacters": "Ainda não há personagens.",
     "page": "{{number}} de {{total}}",
     "fileSuffix": "Pitch",
     "saved": "{{name}} salvo",
     "failed": "Não foi possível criar o documento de pitch: {{message}}",
+    "keepFailed": "Não foi possível guardar estes dados no projeto: {{message}}",
+    "closeConfirm": "Fechar sem guardar o que você escreveu? Não está salvo no projeto.",
     "save": "Salvar PDF…"
   },
   "coverage": {
