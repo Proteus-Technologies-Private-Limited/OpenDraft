@@ -1004,10 +1004,39 @@ body {
   position: relative;
   z-index: 10;
 }
+/* A wider strip to take hold of than the line itself, reaching over what
+   follows it rather than over the scrollbar in front of it. */
+.panel-resize-handle::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline: 0 -6px;
+}
+/* The grip, so the edge can be seen to move. */
+.panel-resize-handle::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 4px;
+  height: 36px;
+  border-radius: 2px;
+  background: var(--fd-text-muted);
+  opacity: 0.6;
+  pointer-events: none;
+}
 .panel-resize-handle:hover,
-.panel-resize-handle:active {
+.panel-resize-handle:active,
+.panel-resize-handle:focus-visible {
   background: var(--fd-accent);
-  opacity: 0.5;
+}
+.panel-resize-handle:hover::after,
+.panel-resize-handle:active::after,
+.panel-resize-handle:focus-visible::after {
+  opacity: 0;
+}
+@media (pointer: coarse) {
+  .panel-resize-handle::before { inset-inline: -6px -12px; }
 }
 
 /* ============ VERSION COMPARE + SCRIPT DIFF VIEW ============ */

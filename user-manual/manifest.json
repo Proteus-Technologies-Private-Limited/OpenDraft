@@ -1,11 +1,11 @@
 {
-  "version": "eabb2418fd8f061a",
+  "version": "eb7d0e2469939e5f",
   "pages": [
     {
       "slug": "index.html",
       "title": "Home",
       "section": "Getting Started",
-      "hash": "b1d0481c70815fc3"
+      "hash": "2d57039820c07d87"
     },
     {
       "slug": "getting-started.html",
@@ -89,7 +89,7 @@
       "slug": "script-notes.html",
       "title": "Script Notes",
       "section": "Characters & Notes",
-      "hash": "f8ad48e301b7a96d"
+      "hash": "2ee0bf45895e41a8"
     },
     {
       "slug": "sidekick.html",
