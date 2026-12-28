@@ -121,7 +121,7 @@
 
     <h2 id="script-health">Script Health</h2>
 
-    <p>Open <strong>Tools &gt; Analytics &gt; Script Health</strong> to check for repeated production references, empty scene headings, incomplete dialogue blocks, unresolved script notes, <a href="script-notes.html#setups-payoffs">setups and payoffs</a> that are missing their other half or out of order, and <a href="#similar-names">character names that are easy to mix up</a>. Checks run on your device without an account, internet connection or API key.</p>
+    <p>Open <strong>Tools &gt; Analytics &gt; Script Health</strong> to check for repeated production references, empty scene headings, incomplete dialogue blocks, unresolved script notes, <a href="script-notes.html#setups-payoffs">setups and payoffs</a> that are missing their other half or out of order, and <a href="#similar-names">character names that are easy to mix up</a>. It can also check <a href="#action-lines">how your action lines are written</a>. Checks run on your device without an account, internet connection or API key.</p>
 
     <p>Choose <strong>Go to finding</strong> to return to the relevant text. A note that has lost its text anchor offers <strong>Open notes</strong> instead. Findings update while the report is open. <strong>Export CSV&hellip;</strong> includes all findings with scene numbers, headings and excerpts, even when only the first 300 are shown in the dialog. Excerpts are shortened to 180 characters, using the browser's character boundaries where available; older browsers may separate combined letters or emoji sequences. Export results and warnings remain visible after a racing refresh, then clear on the next document edit. Export uses the report selected when you click Export.</p>
 
@@ -142,6 +142,17 @@
     <p>Readers mix up characters whose names are alike. Script Health compares everyone who has a character cue and lists names that <strong>sound alike</strong> (Sarah and Sara, Catherine and Kathryn), names <strong>spelled almost the same</strong> (Molly and Polly), and names that <strong>start alike</strong>, with the same first two letters (Macbeth, Malcolm and Macduff). <strong>Go to finding</strong> opens the first cue of the second name.</p>
 
     <p>Titles and shared words don&rsquo;t count: <em>Detective Byrne</em> and <em>Detective Holt</em> are not alike, nor are <em>Cop 1</em> and <em>Cop 2</em>, or <em>Sarah</em> and <em>Young Sarah</em>. If a character&rsquo;s profile says how the name is pronounced, the check goes by that. Sound is compared for names in the Latin alphabet; spelling and beginnings are compared in every script. If the likeness is on purpose, untick <strong>Check for similar character names</strong> in the Script Health dialog; the choice is kept on this device and applies to the Script Health report too.</p>
+
+    <h3 id="action-lines">Action lines</h3>
+
+    <p>Tick <strong>Check how action lines are written (English)</strong> in the Script Health dialog to look for habits that slow a reader down. The check is off until you turn it on, and the choice is kept on this device and applies to the Script Health report too. It lists:</p>
+    <ul>
+      <li><strong>&ldquo;Begins to&rdquo; and &ldquo;starts to&rdquo;</strong>, as in <em>Ana begins to run</em>, where <em>Ana runs</em> says it. It is left alone when the action is cut short, as in <em>Ana begins to speak, but stops</em>.</li>
+      <li><strong>&ldquo;We see&rdquo; and &ldquo;we hear&rdquo;</strong>, which remind the reader of the camera.</li>
+      <li><strong>A bare <em>(beat)</em> or <em>(pause)</em></strong>, on a line of its own or inside dialogue, that doesn&rsquo;t say what fills it. <em>(beat; takes the gun)</em> is fine.</li>
+      <li><strong>Paragraphs that show many things</strong>: 40 words or more that turn to at least four different people or things. Sentences that go on about the same one (<em>She&hellip;</em>, <em>Grabs the ladder.</em>) count once. The number is an estimate.</li>
+    </ul>
+    <p>These are matters of style, and each has its uses, so keep the ones you mean. Words in quotation marks, such as a sign, are not checked, and nothing in the script is changed. The check covers English scripts in film and TV formats, not stage plays, audio, AV scripts, comics or manuscripts. For passive voice, use <strong>Edit &gt; Spelling &amp; Grammar &gt; Writing Suggestions&hellip;</strong>.</p>
 
     <h3 id="accessibility-checks">Accessibility checks</h3>
 

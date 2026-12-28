@@ -5,6 +5,7 @@
     "excerpts": "Os trechos são limitados a 180 caracteres; as exportações incluem todos os resultados.",
     "accessibilityChecks": "Verificar acessibilidade de imagens, cores e idioma",
     "similarNamesCheck": "Verificar nomes de personagens parecidos",
+    "actionLinesCheck": "Verificar como as linhas de ação estão escritas (inglês)",
     "dialogueSkipped": "As verificações de diálogo foram ignoradas. O formato deve ativar Personagem e Diálogo e definir Diálogo como a ação de Enter após Personagem.",
     "title": "Verificação do roteiro",
     "intro": "Verificações locais de referências, diálogos, notas abertas, preparações e recompensas, nomes de personagens parecidos e acessibilidade. Este relatório não avalia a qualidade da história nem certifica que está pronto para envio.",
@@ -45,7 +46,12 @@
     "emptyAct": "Este cabeçalho de ato está vazio.",
     "namesSoundAlike": "Estes nomes têm som parecido: {{names}}.",
     "namesLookAlike": "Estes nomes são escritos quase da mesma forma: {{names}}.",
-    "namesStartAlike": "Estes nomes começam da mesma forma: {{names}}."
+    "namesStartAlike": "Estes nomes começam da mesma forma: {{names}}.",
+    "actionLinesSkipped": "As linhas de ação não são verificadas aqui. A verificação é para roteiros em inglês, em formato de cinema ou TV.",
+    "beginsTo": "“{{reference}}” adia a ação. Experimente só o verbo, ou um mais exato.",
+    "weSee": "“{{reference}}” lembra o leitor da câmera. Experimente dizer apenas o que está ali.",
+    "bareBeat": "“{{reference}}” deixa a pausa vazia. Experimente um gesto, um olhar ou um som que a preencha.",
+    "manyImages": "Este parágrafo passa por cerca de {{images}} coisas diferentes. Experimente um novo parágrafo para cada uma que o leitor deva imaginar."
   },
   "statistics": {
     "title": "Estatísticas do roteiro",

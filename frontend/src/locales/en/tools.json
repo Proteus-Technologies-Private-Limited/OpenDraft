@@ -5,6 +5,7 @@
     "excerpts": "Excerpts are shortened to 180 characters; exports include every finding.",
     "accessibilityChecks": "Check pictures, colour and language for accessibility",
     "similarNamesCheck": "Check for similar character names",
+    "actionLinesCheck": "Check how action lines are written (English)",
     "dialogueSkipped": "Dialogue checks are skipped. This format must enable Character and Dialogue, with Character → Enter set to Dialogue.",
     "title": "Script Health",
     "intro": "Local checks for references, dialogue, open notes, setups and payoffs, similar character names, and accessibility. This report does not grade story quality or certify submission readiness.",
@@ -45,7 +46,12 @@
     "emptyAct": "This act heading is empty.",
     "namesSoundAlike": "These names sound alike: {{names}}.",
     "namesLookAlike": "These names are spelled almost the same: {{names}}.",
-    "namesStartAlike": "These names start alike: {{names}}."
+    "namesStartAlike": "These names start alike: {{names}}.",
+    "actionLinesSkipped": "Action lines are not checked here. The check is for scripts in English, in a film or TV format.",
+    "beginsTo": "“{{reference}}” puts off the action. Try the verb on its own, or a more exact one.",
+    "weSee": "“{{reference}}” reminds the reader of the camera. Try saying only what is there.",
+    "bareBeat": "“{{reference}}” leaves the pause empty. Try a small action, a look or a sound that fills it.",
+    "manyImages": "This paragraph turns to about {{images}} different things. Try a new paragraph for each one the reader should picture."
   },
   "statistics": {
     "title": "Script Statistics",

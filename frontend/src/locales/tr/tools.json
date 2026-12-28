@@ -5,6 +5,7 @@
     "excerpts": "Alıntılar 180 karakterle sınırlıdır; dışa aktarımlar tüm bulguları içerir.",
     "accessibilityChecks": "Resimleri, rengi ve dili erişilebilirlik için denetle",
     "similarNamesCheck": "Benzer karakter adlarını denetle",
+    "actionLinesCheck": "Aksiyon satırlarının yazımını denetle (İngilizce)",
     "dialogueSkipped": "Diyalog kontrolleri atlandı. Biçimde Karakter ve Diyalog etkin olmalı ve Karakter sonrasında Enter tuşu Diyalog öğesine geçmelidir.",
     "title": "Senaryo denetimi",
     "intro": "Göndermeler, diyaloglar, açık notlar, hazırlık ve karşılıklar, benzer karakter adları ile erişilebilirlik için yerel denetimler. Bu rapor hikâyenin kalitesini puanlamaz ve gönderime hazır olduğunu onaylamaz.",
@@ -45,7 +46,12 @@
     "emptyAct": "Bu perde başlığı boş.",
     "namesSoundAlike": "Bu adların söylenişi birbirine benziyor: {{names}}.",
     "namesLookAlike": "Bu adlar neredeyse aynı yazılıyor: {{names}}.",
-    "namesStartAlike": "Bu adlar aynı şekilde başlıyor: {{names}}."
+    "namesStartAlike": "Bu adlar aynı şekilde başlıyor: {{names}}.",
+    "actionLinesSkipped": "Aksiyon satırları burada denetlenmiyor. Bu denetim, film veya TV biçimindeki İngilizce senaryolar içindir.",
+    "beginsTo": "“{{reference}}” aksiyonu geciktiriyor. Fiili tek başına ya da daha kesin bir fiil deneyin.",
+    "weSee": "“{{reference}}” okura kamerayı hatırlatıyor. Yalnızca orada olanı söylemeyi deneyin.",
+    "bareBeat": "“{{reference}}” duraklamayı boş bırakıyor. Onu dolduran küçük bir hareket, bakış veya ses deneyin.",
+    "manyImages": "Bu paragraf yaklaşık {{images}} farklı şeye geçiyor. Okurun gözünde canlandırması gereken her biri için yeni bir paragraf deneyin."
   },
   "statistics": {
     "title": "Senaryo istatistikleri",

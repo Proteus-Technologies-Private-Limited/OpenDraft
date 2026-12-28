@@ -5,6 +5,7 @@
     "excerpts": "Los fragmentos se limitan a 180 caracteres; las exportaciones incluyen todos los resultados.",
     "accessibilityChecks": "Revisar imágenes, color e idioma por accesibilidad",
     "similarNamesCheck": "Revisar nombres de personajes parecidos",
+    "actionLinesCheck": "Revisar cómo están escritas las líneas de acción (inglés)",
     "dialogueSkipped": "Se omiten las comprobaciones de diálogo. El formato debe activar Personaje y Diálogo, y establecer Diálogo como acción de Intro después de Personaje.",
     "title": "Estado del guion",
     "intro": "Comprobaciones locales de referencias, diálogos, notas abiertas, preparaciones y recompensas, nombres de personajes parecidos y accesibilidad. Este informe no califica la calidad de la historia ni certifica que esté lista para enviarse.",
@@ -45,7 +46,12 @@
     "emptyAct": "Este encabezado de acto está vacío.",
     "namesSoundAlike": "Estos nombres suenan parecido: {{names}}.",
     "namesLookAlike": "Estos nombres se escriben casi igual: {{names}}.",
-    "namesStartAlike": "Estos nombres empiezan igual: {{names}}."
+    "namesStartAlike": "Estos nombres empiezan igual: {{names}}.",
+    "actionLinesSkipped": "Aquí no se revisan las líneas de acción. La revisión es para guiones en inglés, en un formato de cine o televisión.",
+    "beginsTo": "«{{reference}}» retrasa la acción. Prueba con el verbo solo o con uno más exacto.",
+    "weSee": "«{{reference}}» le recuerda la cámara al lector. Prueba a decir solo lo que hay.",
+    "bareBeat": "«{{reference}}» deja la pausa vacía. Prueba con un gesto, una mirada o un sonido que la llene.",
+    "manyImages": "Este párrafo pasa por unas {{images}} cosas distintas. Prueba con un párrafo nuevo para cada una que el lector deba imaginar."
   },
   "statistics": {
     "title": "Estadísticas del guion",

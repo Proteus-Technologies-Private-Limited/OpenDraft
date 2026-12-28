@@ -5,6 +5,7 @@
     "excerpts": "Les extraits sont limités à 180 caractères ; les exports incluent tous les résultats.",
     "accessibilityChecks": "Vérifier l’accessibilité des images, des couleurs et de la langue",
     "similarNamesCheck": "Rechercher les noms de personnages qui se ressemblent",
+    "actionLinesCheck": "Vérifier l’écriture des lignes d’action (anglais)",
     "dialogueSkipped": "Les vérifications des dialogues sont ignorées. Le format doit activer Personnage et Dialogue, avec Entrée après Personnage réglée sur Dialogue.",
     "title": "État du scénario",
     "intro": "Vérifications locales des références, dialogues, notes ouvertes, préparations et paiements, noms de personnages qui se ressemblent, et de l’accessibilité. Ce rapport ne juge pas la qualité du récit et ne certifie pas que le scénario est prêt à être soumis.",
@@ -45,7 +46,12 @@
     "emptyAct": "Cet intitulé d’acte est vide.",
     "namesSoundAlike": "Ces noms se prononcent presque pareil : {{names}}.",
     "namesLookAlike": "Ces noms s’écrivent presque pareil : {{names}}.",
-    "namesStartAlike": "Ces noms commencent de la même façon : {{names}}."
+    "namesStartAlike": "Ces noms commencent de la même façon : {{names}}.",
+    "actionLinesSkipped": "Les lignes d’action ne sont pas vérifiées ici. Cette vérification concerne les scénarios en anglais, dans un format cinéma ou télévision.",
+    "beginsTo": "« {{reference}} » retarde l’action. Essayez le verbe seul, ou un verbe plus précis.",
+    "weSee": "« {{reference}} » rappelle la caméra au lecteur. Essayez de dire seulement ce qui est là.",
+    "bareBeat": "« {{reference}} » laisse la pause vide. Essayez un petit geste, un regard ou un son qui la remplit.",
+    "manyImages": "Ce paragraphe passe par environ {{images}} choses différentes. Essayez un nouveau paragraphe pour chacune de celles que le lecteur doit se représenter."
   },
   "statistics": {
     "title": "Statistiques du scénario",
