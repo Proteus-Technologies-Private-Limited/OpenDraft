@@ -7,8 +7,10 @@ system `git` binary — critical for macOS App Sandbox compliance.
 import logging
 import shutil
 import time
+from collections.abc import Callable, Mapping
 from pathlib import Path
 
+from dulwich.object_store import MemoryObjectStore, OverlayObjectStore
 from dulwich.repo import Repo
 from dulwich.objects import Blob, Commit, Tree
 from dulwich import porcelain
@@ -162,17 +164,52 @@ def get_log(project_path: Path, limit: int = 50, script_id: str | None = None) -
     return result
 
 
-def get_diff(project_path: Path, from_hash: str, to_hash: str) -> str:
-    """Return the unified diff between two commits."""
+def get_diff(
+    project_path: Path,
+    from_hash: str,
+    to_hash: str,
+    redact: Mapping[str, Callable[[bytes], bytes | None]] | None = None,
+) -> str:
+    """Return the unified diff between two commits.
+
+    ``redact`` maps a file at the top of the project to a function giving the
+    text to compare in its place, or None to leave the file out. Both versions
+    go through it before they are compared, so what it removes shows neither
+    as a change nor as the lines around one. Nothing is written to the repo.
+    """
     import io
 
     repo = Repo(str(project_path))
-    from_commit = repo[from_hash.encode()]
-    to_commit = repo[to_hash.encode()]
+    trees = [repo[repo[h.encode()].tree] for h in (from_hash, to_hash)]
+    store = repo.object_store
+    if redact:
+        changed = MemoryObjectStore()
+        store = OverlayObjectStore([changed, repo.object_store])
+        trees = [_redacted_tree(repo, tree, redact, changed) for tree in trees]
 
     buf = io.BytesIO()
-    write_tree_diff(buf, repo.object_store, from_commit.tree, to_commit.tree)
+    write_tree_diff(buf, store, trees[0].id, trees[1].id)
     return buf.getvalue().decode("utf-8", errors="replace")
+
+
+def _redacted_tree(repo: Repo, tree: Tree, redact: Mapping[str, Callable[[bytes], bytes | None]],
+                   store: MemoryObjectStore) -> Tree:
+    """A copy of ``tree`` in ``store`` with the named files rewritten or left out."""
+    result = tree.copy()
+    for name, rewrite in redact.items():
+        path = name.encode("utf-8")
+        if path not in result:
+            continue
+        mode, sha = result[path]
+        text = rewrite(repo[sha].data)
+        if text is None:
+            del result[path]
+            continue
+        blob = Blob.from_string(text)
+        store.add_object(blob)
+        result[path] = (mode, blob.id)
+    store.add_object(result)
+    return result
 
 
 def get_file_at_version(project_path: Path, commit_hash: str, file_path: str) -> str:

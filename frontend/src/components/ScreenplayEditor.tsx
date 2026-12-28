@@ -865,7 +865,7 @@ const ScreenplayEditor: React.FC = () => {
   // Ref for document-switch handler (defined after setupCollab to avoid circular dependency)
   const handleDocumentSwitchRef = useRef<(projectId: string, scriptId: string, token: string, title?: string) => void>(() => {});
 
-  const setupCollab = useCallback(async (docName: string, inviteToken: string, _userName: string, isHost = false, overrideWsUrl?: string, role: CollabRole = 'editor') => {
+  const setupCollab = useCallback(async (docName: string, inviteToken: string, _userName: string, isHost = false, overrideWsUrl?: string, role: CollabRole = 'editor', betweenRooms?: () => void) => {
     // Skip if already setting up the same document (prevents React StrictMode
     // double-invoke from destroying a provider that's still connecting)
     if (collabDocNameRef.current === docName && providerRef.current) {
@@ -880,6 +880,9 @@ const ScreenplayEditor: React.FC = () => {
       return false;
     }
     destroyCollab();
+    // The old room no longer hears this window and the new one has not been
+    // seeded: the only moment the notes and beats on hand can be swapped.
+    betweenRooms?.();
     useSuggestModeStore.getState().setFormatSuggesting(formatSuggesting);
     collabDocNameRef.current = docName;
     collabExitingRef.current = false;
@@ -1816,7 +1819,39 @@ const ScreenplayEditor: React.FC = () => {
       return;
     }
 
-    // 2. Create a shared invite token for the new document so guests can follow
+    // 2. Save the script being left: loading the next one's notes and beats
+    //    replaces what is on hand. With auto-save off the writer was already
+    //    asked on the way here, and "Discard" has to mean discard.
+    const saveLeaving = async () => {
+      if (!currentProject || !currentScriptId || !autoSaveAppliesToOpenDocument(useSettingsStore.getState(), false)) return;
+      const content = buildSaveContentRef.current();
+      // As in auto-save: a body that is suddenly empty is not the writer's.
+      if (!content || (!docHasAnyText(content) && lastSavedNonEmptyRef.current)) return;
+      const json = JSON.stringify(content);
+      if (json === lastSavedJsonRef.current) return;
+      await scriptApi.saveScript(currentProject.id, currentScriptId, { content });
+      lastSavedJsonRef.current = json;
+    };
+    try {
+      await saveLeaving();
+    } catch (err) {
+      console.error('[Collab] Could not save the document being left:', err);
+      showToast(tg('editor:toast.switchDocFailed'), 'error');
+      return;
+    }
+
+    // Reopening the script that is already open: read back what was just saved.
+    if (newProjectId === currentProject?.id && newScriptId === currentScriptId) {
+      try {
+        scriptResp = await scriptApi.getScript(newProjectId, newScriptId);
+      } catch (err) {
+        console.error('[Collab] Could not load the document to switch to:', err);
+        showToast(tg('editor:toast.switchDocFailed'), 'error');
+        return;
+      }
+    }
+
+    // 3. Create a shared invite token for the new document so guests can follow
     let sharedToken: string;
     let sharedNonce: string;
     const sessionHours = collabHoursLeft(collabSessionExpiresAtRef.current);
@@ -1829,7 +1864,7 @@ const ScreenplayEditor: React.FC = () => {
       return;
     }
 
-    // 3. Broadcast document-switch to all guests via awareness
+    // 4. Broadcast document-switch to all guests via awareness
     // (Old invites are NOT revoked here — a guest still on the old document
     //  would lose it mid-sentence. Ending the session revokes them all; see
     //  collabSessionDocsRef.)
@@ -1839,8 +1874,14 @@ const ScreenplayEditor: React.FC = () => {
       documentSwitch: { projectId: newProjectId, scriptId: newScriptId, token: sharedToken, title: scriptResp.meta.title },
     });
     await new Promise((r) => setTimeout(r, 400));
+    // Whatever was typed while the guests were being told.
+    await saveLeaving().catch((err) => console.warn('[Collab] Could not save the last changes to the document being left:', err));
 
-    // 4. Reconnect host to the new document
+    // 5. Reconnect host to the new document. Auto-save waits meanwhile: for a
+    //    moment the notes and beats on hand are the new script's while the open
+    //    script is still the old one.
+    scriptSwitchingRef.current = true;
+    let leaving: Record<string, unknown> | undefined;
     try {
       collabInitialContent.current = collabSeedFrom(scriptResp.content);
 
@@ -1854,7 +1895,12 @@ const ScreenplayEditor: React.FC = () => {
       }
 
       const docName = `${newProjectId}/${newScriptId}${sharedNonce ? `/${sharedNonce}` : ''}`;
-      if (!await setupCollab(docName, hostToken, collabUserName, true)) return;
+      const loadNewScript = () => {
+        leaving = buildSaveContentRef.current();
+        // A script saved without any notes or beats still has to clear these.
+        hydrateEditorStoresFromContent({ _notes: [], ...(scriptResp.content as Record<string, unknown> | null) });
+      };
+      if (!await setupCollab(docName, hostToken, collabUserName, true, undefined, 'editor', loadNewScript)) return;
       // Pending dictionary installs belong to the script we just left.
       spellChecker.beginDocument();
       collabSessionDocsRef.current.push({ projectId: newProjectId, scriptId: newScriptId, docName });
@@ -1866,8 +1912,19 @@ const ScreenplayEditor: React.FC = () => {
     } catch (err) {
       console.error('[Collab] Could not switch the collab document:', err);
       showToast(tg('editor:toast.switchDocFailed'), 'error');
+      // Disconnected by then: the session is gone, the script that was open is not.
+      if (leaving) {
+        destroyCollab();
+        hydrateEditorStoresFromContent(leaving);
+        rejectedCollabDocRef.current = collabSeedFrom(leaving);
+        setCollabMode(false);
+        setIsCollabHost(false);
+        setEditorKey((k) => k + 1);
+      }
+    } finally {
+      scriptSwitchingRef.current = false;
     }
-  }, [collabColor, collabUserName, cowriteHost, connectCowrite, currentProject, currentScriptId, setupCollab, setCurrentProject, setCurrentScriptId, setDocumentTitle]);
+  }, [collabColor, collabUserName, cowriteHost, connectCowrite, currentProject, currentScriptId, destroyCollab, setupCollab, setCurrentProject, setCurrentScriptId, setDocumentTitle]);
 
   // Join a collab session via pasted link/token (works from app without browser)
   const handleJoinCollab = useCallback(async (session: import('../services/api').CollabSession, token: string, collabServerUrl?: string) => {

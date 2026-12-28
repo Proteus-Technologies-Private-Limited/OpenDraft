@@ -138,6 +138,18 @@ def without_ideas(properties: dict | None) -> dict:
     return {k: v for k, v in (properties or {}).items() if k != "ideas"}
 
 
+def project_file_without_ideas(raw: bytes) -> bytes | None:
+    """``project.json`` as someone the project is shared with may see it, or
+    None when it cannot be read and so cannot be known to be safe."""
+    try:
+        data = json.loads(raw)
+        data["properties"] = without_ideas(data.get("properties"))
+        return json.dumps(data, indent=2).encode("utf-8")
+    except (ValueError, TypeError, AttributeError):
+        logger.warning("Unreadable project.json left out of a shared project's version")
+        return None
+
+
 def _read_project(shared: SharedProject) -> dict | None:
     project_file = user_projects_dir(shared.owner_id) / shared.project_id / "project.json"
     try:
