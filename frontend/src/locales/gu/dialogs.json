@@ -133,7 +133,13 @@
     "addAllToNotes": "બધી સ્ક્રિપ્ટ નોંધોમાં ઉમેરો",
     "inNotes": "સ્ક્રિપ્ટ નોંધોમાં",
     "noteTitle": "વાચકનો પ્રતિભાવ",
-    "onWholeScript": "આખી સ્ક્રિપ્ટ પર"
+    "onWholeScript": "આખી સ્ક્રિપ્ટ પર",
+    "stageLabel": "આ ડ્રાફ્ટ કયા તબક્કે છે?",
+    "stageNone": "જણાવ્યું નથી",
+    "questionsLabel": "કેવી નોંધો મદદરૂપ થશે?",
+    "questionsPlaceholder": "જેમ કે: કૃપા કરીને ફક્ત એકંદર છાપ. અંત અસરકારક છે? તમારો રસ ક્યાં ઓછો થયો?",
+    "changeQuestions": "તબક્કો અને પ્રશ્નો…",
+    "questionsFailed": "તબક્કો અને પ્રશ્નો બદલી શકાયા નહીં."
   },
   "readerPage": {
     "untitled": "શીર્ષક વગરની સ્ક્રિપ્ટ",
@@ -160,7 +166,15 @@
     "writtenIn": "<brand>OpenDraft</brand> માં લખાયેલ",
     "hintSelect": "તમે ફક્ત સંબંધિત શબ્દો પણ પસંદ કરી શકો છો, અથવા અંતે આખી સ્ક્રિપ્ટ પર નોંધ મૂકી શકો છો.",
     "wholeScript": "આખી સ્ક્રિપ્ટ પર નોંધ મૂકો",
-    "wholeScriptPlaceholder": "સ્ક્રિપ્ટ વિશે તમારો મત…"
+    "wholeScriptPlaceholder": "સ્ક્રિપ્ટ વિશે તમારો મત…",
+    "requestTitle": "લેખક તરફથી",
+    "stage": "તબક્કો: {{stage}}"
+  },
+  "readerStages": {
+    "rough": "કાચો ડ્રાફ્ટ",
+    "first": "પહેલો ડ્રાફ્ટ",
+    "revised": "સુધારેલો ડ્રાફ્ટ",
+    "nearly_final": "લગભગ અંતિમ"
   },
   "pitch": {
     "title": "પિચ દસ્તાવેજ",

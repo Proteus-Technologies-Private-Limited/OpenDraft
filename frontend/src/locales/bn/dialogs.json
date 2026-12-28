@@ -133,7 +133,13 @@
     "addAllToNotes": "সব স্ক্রিপ্ট নোটে যোগ করুন",
     "inNotes": "স্ক্রিপ্ট নোটে আছে",
     "noteTitle": "পাঠকের মতামত",
-    "onWholeScript": "পুরো স্ক্রিপ্ট নিয়ে"
+    "onWholeScript": "পুরো স্ক্রিপ্ট নিয়ে",
+    "stageLabel": "এই খসড়া কোন পর্যায়ে আছে?",
+    "stageNone": "বলা হয়নি",
+    "questionsLabel": "কেমন নোট কাজে লাগবে?",
+    "questionsPlaceholder": "যেমন: শুধু সামগ্রিক মতামত দিন। শেষটা কি জমেছে? কোথায় আগ্রহ হারিয়েছেন?",
+    "changeQuestions": "পর্যায় ও প্রশ্ন…",
+    "questionsFailed": "পর্যায় ও প্রশ্ন বদলানো গেল না।"
   },
   "readerPage": {
     "untitled": "শিরোনামহীন স্ক্রিপ্ট",
@@ -160,7 +166,15 @@
     "writtenIn": "<brand>OpenDraft</brand>-এ রচিত",
     "hintSelect": "আপনি শুধু নির্দিষ্ট শব্দগুলোও নির্বাচন করতে পারেন, বা শেষে পুরো স্ক্রিপ্ট নিয়ে নোট রাখতে পারেন।",
     "wholeScript": "পুরো স্ক্রিপ্ট নিয়ে নোট রাখুন",
-    "wholeScriptPlaceholder": "স্ক্রিপ্ট নিয়ে আপনার মত…"
+    "wholeScriptPlaceholder": "স্ক্রিপ্ট নিয়ে আপনার মত…",
+    "requestTitle": "লেখকের পক্ষ থেকে",
+    "stage": "পর্যায়: {{stage}}"
+  },
+  "readerStages": {
+    "rough": "কাঁচা খসড়া",
+    "first": "প্রথম খসড়া",
+    "revised": "সংশোধিত খসড়া",
+    "nearly_final": "প্রায় চূড়ান্ত"
   },
   "pitch": {
     "title": "পিচ ডকুমেন্ট",

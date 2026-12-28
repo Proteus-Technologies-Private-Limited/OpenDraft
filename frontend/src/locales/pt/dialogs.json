@@ -137,7 +137,13 @@
     "addAllToNotes": "Adicionar tudo às notas do roteiro",
     "inNotes": "nas notas do roteiro",
     "noteTitle": "Comentário de leitor",
-    "onWholeScript": "Sobre o roteiro inteiro"
+    "onWholeScript": "Sobre o roteiro inteiro",
+    "stageLabel": "Em que ponto está este rascunho?",
+    "stageNone": "Não informado",
+    "questionsLabel": "Que notas ajudariam?",
+    "questionsPlaceholder": "Por exemplo: só uma visão geral, por favor. O final funciona? Onde você perdeu o interesse?",
+    "changeQuestions": "Etapa e perguntas…",
+    "questionsFailed": "Não foi possível alterar a etapa e as perguntas."
   },
   "readerPage": {
     "untitled": "Roteiro sem título",
@@ -164,7 +170,15 @@
     "writtenIn": "Escrito no <brand>OpenDraft</brand>",
     "hintSelect": "Você também pode selecionar só as palavras a que se refere, ou deixar uma nota sobre o roteiro inteiro no final.",
     "wholeScript": "Deixar uma nota sobre o roteiro inteiro",
-    "wholeScriptPlaceholder": "O que você acha do roteiro…"
+    "wholeScriptPlaceholder": "O que você acha do roteiro…",
+    "requestTitle": "De quem escreve",
+    "stage": "Etapa: {{stage}}"
+  },
+  "readerStages": {
+    "rough": "Esboço",
+    "first": "Primeiro rascunho",
+    "revised": "Rascunho revisado",
+    "nearly_final": "Quase final"
   },
   "pitch": {
     "title": "Documento de pitch",

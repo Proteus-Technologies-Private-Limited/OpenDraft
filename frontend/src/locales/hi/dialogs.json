@@ -133,7 +133,13 @@
     "addAllToNotes": "सभी को स्क्रिप्ट नोट्स में जोड़ें",
     "inNotes": "स्क्रिप्ट नोट्स में",
     "noteTitle": "पाठक की राय",
-    "onWholeScript": "पूरी स्क्रिप्ट पर"
+    "onWholeScript": "पूरी स्क्रिप्ट पर",
+    "stageLabel": "यह ड्राफ़्ट किस चरण में है?",
+    "stageNone": "नहीं बताया",
+    "questionsLabel": "किस तरह के नोट काम आएँगे?",
+    "questionsPlaceholder": "जैसे: कृपया सिर्फ़ मोटी-मोटी बातें। क्या अंत असरदार है? आपकी दिलचस्पी कहाँ कम हुई?",
+    "changeQuestions": "चरण और सवाल…",
+    "questionsFailed": "चरण और सवाल नहीं बदले जा सके।"
   },
   "readerPage": {
     "untitled": "बिना शीर्षक की पटकथा",
@@ -160,7 +166,15 @@
     "writtenIn": "<brand>OpenDraft</brand> में लिखित",
     "hintSelect": "आप केवल संबंधित शब्द भी चुन सकते हैं, या अंत में पूरी स्क्रिप्ट पर नोट छोड़ सकते हैं।",
     "wholeScript": "पूरी स्क्रिप्ट पर नोट छोड़ें",
-    "wholeScriptPlaceholder": "स्क्रिप्ट के बारे में आपकी राय…"
+    "wholeScriptPlaceholder": "स्क्रिप्ट के बारे में आपकी राय…",
+    "requestTitle": "लेखक की ओर से",
+    "stage": "चरण: {{stage}}"
+  },
+  "readerStages": {
+    "rough": "कच्चा ड्राफ़्ट",
+    "first": "पहला ड्राफ़्ट",
+    "revised": "संशोधित ड्राफ़्ट",
+    "nearly_final": "लगभग अंतिम"
   },
   "pitch": {
     "title": "पिच दस्तावेज़",

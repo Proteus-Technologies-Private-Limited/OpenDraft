@@ -133,7 +133,13 @@
     "addAllToNotes": "ਸਾਰੇ ਸਕ੍ਰਿਪਟ ਨੋਟਸ ਵਿੱਚ ਜੋੜੋ",
     "inNotes": "ਸਕ੍ਰਿਪਟ ਨੋਟਸ ਵਿੱਚ",
     "noteTitle": "ਪਾਠਕ ਦੀ ਰਾਇ",
-    "onWholeScript": "ਪੂਰੀ ਸਕ੍ਰਿਪਟ ’ਤੇ"
+    "onWholeScript": "ਪੂਰੀ ਸਕ੍ਰਿਪਟ ’ਤੇ",
+    "stageLabel": "ਇਹ ਡਰਾਫ਼ਟ ਕਿਸ ਪੜਾਅ ’ਤੇ ਹੈ?",
+    "stageNone": "ਨਹੀਂ ਦੱਸਿਆ",
+    "questionsLabel": "ਕਿਹੋ ਜਿਹੇ ਨੋਟ ਕੰਮ ਆਉਣਗੇ?",
+    "questionsPlaceholder": "ਜਿਵੇਂ: ਕਿਰਪਾ ਕਰਕੇ ਸਿਰਫ਼ ਸਮੁੱਚਾ ਪ੍ਰਭਾਵ। ਕੀ ਅੰਤ ਅਸਰਦਾਰ ਹੈ? ਤੁਹਾਡੀ ਦਿਲਚਸਪੀ ਕਿੱਥੇ ਘਟੀ?",
+    "changeQuestions": "ਪੜਾਅ ਅਤੇ ਸਵਾਲ…",
+    "questionsFailed": "ਪੜਾਅ ਅਤੇ ਸਵਾਲ ਨਹੀਂ ਬਦਲੇ ਜਾ ਸਕੇ।"
   },
   "readerPage": {
     "untitled": "ਬਿਨਾਂ ਸਿਰਲੇਖ ਦੀ ਸਕ੍ਰਿਪਟ",
@@ -160,7 +166,15 @@
     "writtenIn": "<brand>OpenDraft</brand> ਵਿੱਚ ਲਿਖਿਆ",
     "hintSelect": "ਤੁਸੀਂ ਸਿਰਫ਼ ਸੰਬੰਧਿਤ ਸ਼ਬਦ ਵੀ ਚੁਣ ਸਕਦੇ ਹੋ, ਜਾਂ ਅੰਤ ਵਿੱਚ ਪੂਰੀ ਸਕ੍ਰਿਪਟ ’ਤੇ ਨੋਟ ਛੱਡ ਸਕਦੇ ਹੋ।",
     "wholeScript": "ਪੂਰੀ ਸਕ੍ਰਿਪਟ ’ਤੇ ਨੋਟ ਛੱਡੋ",
-    "wholeScriptPlaceholder": "ਸਕ੍ਰਿਪਟ ਬਾਰੇ ਤੁਹਾਡੀ ਰਾਇ…"
+    "wholeScriptPlaceholder": "ਸਕ੍ਰਿਪਟ ਬਾਰੇ ਤੁਹਾਡੀ ਰਾਇ…",
+    "requestTitle": "ਲੇਖਕ ਵੱਲੋਂ",
+    "stage": "ਪੜਾਅ: {{stage}}"
+  },
+  "readerStages": {
+    "rough": "ਕੱਚਾ ਡਰਾਫ਼ਟ",
+    "first": "ਪਹਿਲਾ ਡਰਾਫ਼ਟ",
+    "revised": "ਸੋਧਿਆ ਡਰਾਫ਼ਟ",
+    "nearly_final": "ਲਗਭਗ ਅੰਤਿਮ"
   },
   "pitch": {
     "title": "ਪਿੱਚ ਦਸਤਾਵੇਜ਼",

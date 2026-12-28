@@ -133,7 +133,13 @@
     "addAllToNotes": "Tümünü Senaryo Notlarına Ekle",
     "inNotes": "senaryo notlarında",
     "noteTitle": "Okur geri bildirimi",
-    "onWholeScript": "Senaryonun tamamı için"
+    "onWholeScript": "Senaryonun tamamı için",
+    "stageLabel": "Bu taslak hangi aşamada?",
+    "stageNone": "Belirtilmedi",
+    "questionsLabel": "Hangi notlar işinize yarar?",
+    "questionsPlaceholder": "Örneğin: lütfen yalnızca genel izlenim. Son işliyor mu? İlginizi nerede kaybettiniz?",
+    "changeQuestions": "Aşama ve sorular…",
+    "questionsFailed": "Aşama ve sorular değiştirilemedi."
   },
   "readerPage": {
     "untitled": "Başlıksız senaryo",
@@ -160,7 +166,15 @@
     "writtenIn": "<brand>OpenDraft</brand> ile yazıldı",
     "hintSelect": "Yalnızca kastettiğiniz sözcükleri seçebilir ya da sonda senaryonun tamamı için not bırakabilirsiniz.",
     "wholeScript": "Senaryonun tamamı için not bırakın",
-    "wholeScriptPlaceholder": "Senaryo hakkında ne düşünüyorsunuz…"
+    "wholeScriptPlaceholder": "Senaryo hakkında ne düşünüyorsunuz…",
+    "requestTitle": "Yazardan",
+    "stage": "Aşama: {{stage}}"
+  },
+  "readerStages": {
+    "rough": "Kaba taslak",
+    "first": "İlk taslak",
+    "revised": "Gözden geçirilmiş taslak",
+    "nearly_final": "Neredeyse son hâli"
   },
   "pitch": {
     "title": "Sunum Dosyası",

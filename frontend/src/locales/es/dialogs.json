@@ -137,7 +137,13 @@
     "addAllToNotes": "Añadir todo a las notas del guion",
     "inNotes": "en las notas del guion",
     "noteTitle": "Comentario de lector",
-    "onWholeScript": "Sobre todo el guion"
+    "onWholeScript": "Sobre todo el guion",
+    "stageLabel": "¿En qué punto está este borrador?",
+    "stageNone": "Sin indicar",
+    "questionsLabel": "¿Qué notas te ayudarían?",
+    "questionsPlaceholder": "Por ejemplo: solo una visión general, por favor. ¿Funciona el final? ¿Dónde perdiste el interés?",
+    "changeQuestions": "Etapa y preguntas…",
+    "questionsFailed": "No se pudieron cambiar la etapa y las preguntas."
   },
   "readerPage": {
     "untitled": "Guion sin título",
@@ -164,7 +170,15 @@
     "writtenIn": "Escrito en <brand>OpenDraft</brand>",
     "hintSelect": "También puedes seleccionar solo las palabras a las que te refieres, o dejar una nota sobre todo el guion al final.",
     "wholeScript": "Dejar una nota sobre todo el guion",
-    "wholeScriptPlaceholder": "Lo que piensas del guion…"
+    "wholeScriptPlaceholder": "Lo que piensas del guion…",
+    "requestTitle": "De quien escribe",
+    "stage": "Etapa: {{stage}}"
+  },
+  "readerStages": {
+    "rough": "Borrador preliminar",
+    "first": "Primer borrador",
+    "revised": "Borrador revisado",
+    "nearly_final": "Casi definitivo"
   },
   "pitch": {
     "title": "Documento de pitch",

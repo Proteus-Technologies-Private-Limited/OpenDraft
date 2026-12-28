@@ -137,7 +137,13 @@
     "addAllToNotes": "Tout ajouter aux notes du scénario",
     "inNotes": "dans les notes du scénario",
     "noteTitle": "Retour de lecture",
-    "onWholeScript": "Sur tout le scénario"
+    "onWholeScript": "Sur tout le scénario",
+    "stageLabel": "Où en est ce brouillon ?",
+    "stageNone": "Non précisé",
+    "questionsLabel": "Quelles notes vous aideraient ?",
+    "questionsPlaceholder": "Par exemple : seulement une vue d’ensemble, s’il vous plaît. La fin fonctionne-t-elle ? Où avez-vous décroché ?",
+    "changeQuestions": "Étape et questions…",
+    "questionsFailed": "Impossible de modifier l’étape et les questions."
   },
   "readerPage": {
     "untitled": "Scénario sans titre",
@@ -164,7 +170,15 @@
     "writtenIn": "Écrit avec <brand>OpenDraft</brand>",
     "hintSelect": "Vous pouvez aussi sélectionner seulement les mots concernés, ou laisser une note sur tout le scénario à la fin.",
     "wholeScript": "Laisser une note sur tout le scénario",
-    "wholeScriptPlaceholder": "Ce que vous pensez du scénario…"
+    "wholeScriptPlaceholder": "Ce que vous pensez du scénario…",
+    "requestTitle": "De la part de l’auteur",
+    "stage": "Étape : {{stage}}"
+  },
+  "readerStages": {
+    "rough": "Ébauche",
+    "first": "Première version",
+    "revised": "Version révisée",
+    "nearly_final": "Presque définitive"
   },
   "pitch": {
     "title": "Dossier de présentation",

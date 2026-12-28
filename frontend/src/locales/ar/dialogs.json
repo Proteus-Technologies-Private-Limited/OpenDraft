@@ -149,7 +149,13 @@
     "addAllToNotes": "إضافة الكل إلى ملاحظات السيناريو",
     "inNotes": "في ملاحظات السيناريو",
     "noteTitle": "ملاحظات قارئ",
-    "onWholeScript": "على السيناريو كله"
+    "onWholeScript": "على السيناريو كله",
+    "stageLabel": "إلى أي مرحلة وصلت هذه المسودة؟",
+    "stageNone": "غير محدد",
+    "questionsLabel": "ما الملاحظات التي تفيدك؟",
+    "questionsPlaceholder": "مثلًا: الصورة العامة فقط من فضلك. هل تنجح النهاية؟ أين فقدت اهتمامك؟",
+    "changeQuestions": "المرحلة والأسئلة…",
+    "questionsFailed": "تعذّر تغيير المرحلة والأسئلة."
   },
   "readerPage": {
     "untitled": "نص بلا عنوان",
@@ -176,7 +182,15 @@
     "writtenIn": "كُتب في <brand>OpenDraft</brand>",
     "hintSelect": "يمكنك أيضًا تحديد الكلمات التي تقصدها فقط، أو ترك ملاحظة على السيناريو كله في النهاية.",
     "wholeScript": "اترك ملاحظة على السيناريو كله",
-    "wholeScriptPlaceholder": "رأيك في السيناريو…"
+    "wholeScriptPlaceholder": "رأيك في السيناريو…",
+    "requestTitle": "من الكاتب",
+    "stage": "المرحلة: {{stage}}"
+  },
+  "readerStages": {
+    "rough": "مسودة أولية تقريبية",
+    "first": "المسودة الأولى",
+    "revised": "مسودة منقّحة",
+    "nearly_final": "شبه نهائية"
   },
   "pitch": {
     "title": "وثيقة العرض",

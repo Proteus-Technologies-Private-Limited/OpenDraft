@@ -133,7 +133,13 @@
     "addAllToNotes": "سب اسکرپٹ نوٹس میں شامل کریں",
     "inNotes": "اسکرپٹ نوٹس میں",
     "noteTitle": "قاری کی رائے",
-    "onWholeScript": "پورے اسکرپٹ پر"
+    "onWholeScript": "پورے اسکرپٹ پر",
+    "stageLabel": "یہ مسودہ کس مرحلے پر ہے؟",
+    "stageNone": "نہیں بتایا گیا",
+    "questionsLabel": "کون سے نوٹ مدد دیں گے؟",
+    "questionsPlaceholder": "مثلاً: براہِ کرم صرف مجموعی تاثر۔ کیا اختتام کام کرتا ہے؟ آپ کی دلچسپی کہاں ختم ہوئی؟",
+    "changeQuestions": "مرحلہ اور سوالات…",
+    "questionsFailed": "مرحلہ اور سوالات نہیں بدلے جا سکے۔"
   },
   "readerPage": {
     "untitled": "بے عنوان اسکرپٹ",
@@ -160,7 +166,15 @@
     "writtenIn": "<brand>OpenDraft</brand> میں تحریر کردہ",
     "hintSelect": "آپ صرف متعلقہ الفاظ بھی منتخب کر سکتے ہیں، یا آخر میں پورے اسکرپٹ پر نوٹ چھوڑ سکتے ہیں۔",
     "wholeScript": "پورے اسکرپٹ پر نوٹ چھوڑیں",
-    "wholeScriptPlaceholder": "اسکرپٹ کے بارے میں آپ کی رائے…"
+    "wholeScriptPlaceholder": "اسکرپٹ کے بارے میں آپ کی رائے…",
+    "requestTitle": "مصنف کی طرف سے",
+    "stage": "مرحلہ: {{stage}}"
+  },
+  "readerStages": {
+    "rough": "کچا مسودہ",
+    "first": "پہلا مسودہ",
+    "revised": "نظرثانی شدہ مسودہ",
+    "nearly_final": "تقریباً حتمی"
   },
   "pitch": {
     "title": "پچ دستاویز",

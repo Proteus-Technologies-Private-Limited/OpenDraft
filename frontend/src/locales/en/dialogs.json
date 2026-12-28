@@ -133,7 +133,13 @@
     "addAllToNotes": "Add All to Script Notes",
     "inNotes": "in Script Notes",
     "noteTitle": "Reader feedback",
-    "onWholeScript": "On the whole script"
+    "onWholeScript": "On the whole script",
+    "stageLabel": "How far along is this draft?",
+    "stageNone": "Not said",
+    "questionsLabel": "What notes would help?",
+    "questionsPlaceholder": "For example: big picture only, please. Does the ending work? Where did you lose interest?",
+    "changeQuestions": "Stage and questions…",
+    "questionsFailed": "Could not change the stage and questions."
   },
   "readerPage": {
     "untitled": "Untitled script",
@@ -160,7 +166,15 @@
     "writtenIn": "Written in <brand>OpenDraft</brand>",
     "hintSelect": "You can also select just the words you mean, or leave a note on the whole script at the end.",
     "wholeScript": "Leave a note on the whole script",
-    "wholeScriptPlaceholder": "What you think of the script…"
+    "wholeScriptPlaceholder": "What you think of the script…",
+    "requestTitle": "From the writer",
+    "stage": "Stage: {{stage}}"
+  },
+  "readerStages": {
+    "rough": "Rough draft",
+    "first": "First draft",
+    "revised": "Revised draft",
+    "nearly_final": "Nearly final"
   },
   "pitch": {
     "title": "Pitch Document",
