@@ -20,7 +20,8 @@ Under ``<data>/reader_copies``:
 - ``<token>.json``: a frozen copy's paragraphs. Stopping sharing deletes this
   file, so the link stops working at once.
 - ``<token>.meta.json``: who made it, from which script, its title, its kind,
-  when, until when, whether it is still shared, and how many notes it has.
+  when, until when, what the writer asks of readers (``stage``, ``questions``),
+  whether it is still shared, and how many notes it has.
   Small, so listing and counting a writer's copies stays cheap.
 - ``<token>.notes.jsonl``: the readers' notes, one per line, appended. Each
   keeps the start of the paragraph it is on (``MAX_QUOTED``), so the writer can
@@ -76,6 +77,10 @@ LOCK_TIMEOUT = 10
 #: Element names are the app's own (sceneHeading, dialogue…); anything else is refused.
 BLOCK_TYPE_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_-]{0,39}$")
 MODES = ("frozen", "live")
+#: How far along the writer says the draft is; the app names each one in the
+#: reader's language (READER_STAGES in services/readerCopies.ts).
+STAGES = ("rough", "first", "revised", "nearly_final")
+MAX_QUESTIONS = 1_000
 # What a reader sees of a saved script (blocks_from_content), as the app's
 # readerBlocks() in services/readerCopies.ts: keep the two in step.
 _CONTAINERS = frozenset({"dualDialogue", "dualDialogueColumn", "avBlock", "avRow", "avCell"})
@@ -149,6 +154,22 @@ def is_expired(meta: dict[str, Any]) -> bool:
 def _shared(meta: dict[str, Any]) -> bool:
     """Still shared and not expired: what counts toward the limits."""
     return not meta.get("revoked_at") and not is_expired(meta)
+
+
+def _request(stage: Any, questions: Any) -> dict[str, Any]:
+    """What the writer asks of readers, as stored: the draft's stage, or None,
+    and their questions, plain text with its line breaks, or ""."""
+    if stage is not None and stage not in STAGES:
+        raise ReaderCopyError("Unknown draft stage.")
+    text = (questions if isinstance(questions, str) else "").strip()
+    if len(text) > MAX_QUESTIONS:
+        raise ReaderCopyTooLarge("The questions for readers are too long.")
+    return {"stage": stage, "questions": text}
+
+
+def _shown_request(meta: dict[str, Any]) -> dict[str, Any]:
+    """The same as read back; a copy made before there was one has none."""
+    return {"stage": meta.get("stage"), "questions": meta.get("questions") or ""}
 
 
 def _owner_key(owner: str) -> str:
@@ -306,6 +327,7 @@ def _summary(meta: dict[str, Any]) -> dict[str, Any]:
         "expires_at": meta.get("expires_at"),
         "expired": is_expired(meta),
         "show_credit": bool(meta.get("show_credit", False)),
+        **_shown_request(meta),
         "paragraphs": meta.get("paragraphs", 0),
         "feedback_count": meta.get("feedback_count", 0),
         "source": meta.get("source") or {},
@@ -359,6 +381,7 @@ def create(
     per_script: Optional[int] = None, total: Optional[int] = None,
     mode: str = "frozen", expires_at: Optional[datetime] = None,
     owner_profile: Optional[dict[str, str]] = None, show_credit: bool = False,
+    stage: Optional[str] = None, questions: str = "",
 ) -> dict[str, Any]:
     """Make a new copy and return its summary, token included.
 
@@ -383,11 +406,12 @@ def create(
     if mode == "live" and not src.get("project_id"):
         raise ReaderCopyError("A live copy is made from a script saved in a project.")
     expires = _expiry(expires_at)
+    asked = _request(stage, questions)
     token = secrets.token_urlsafe(32)
     content_path, meta_path, _ = _paths(token)
     meta = {
         "token": token, "owner": owner, "title": title, "created_at": _now(), "revoked_at": None,
-        "mode": mode, "expires_at": expires, "show_credit": bool(show_credit),
+        "mode": mode, "expires_at": expires, "show_credit": bool(show_credit), **asked,
         "paragraphs": len(clean), "source": src, "feedback_count": 0,
     }
     if mode == "live" and owner_profile:
@@ -481,6 +505,19 @@ def set_show_credit(owner: str, token: str, show_credit: bool) -> dict[str, Any]
     return _summary(meta)
 
 
+def set_request(owner: str, token: str, changes: dict[str, Any]) -> dict[str, Any]:
+    """Change what a shared copy asks of its readers: `stage` (None for none),
+    `questions`, or both; one that is not given stays as it is."""
+    _, meta_path, _ = _owned(owner, token)
+    with _lock(owner):
+        meta = _locked_meta(owner, meta_path, token)
+        if meta.get("revoked_at"):
+            raise ReaderCopyError("This copy is no longer shared.")
+        meta.update(_request(**{**_shown_request(meta), **changes}))
+        _write(meta_path, meta)
+    return _summary(meta)
+
+
 def revoke_for_source(owner: str, project_id: Optional[str] = None, script_id: Optional[str] = None) -> list[str]:
     """Stop sharing every copy the writer made of a project, or of one script
     (both given: of that script in that project). Returns the tokens stopped.
@@ -559,7 +596,7 @@ def view(meta: dict[str, Any], live_blocks: Optional[list[dict[str, str]]] = Non
     shown = {
         "title": meta.get("title", ""), "created_at": meta.get("created_at", ""),
         "mode": "live" if meta.get("mode") == "live" else "frozen", "expires_at": meta.get("expires_at"),
-        "show_credit": bool(meta.get("show_credit", False)),
+        "show_credit": bool(meta.get("show_credit", False)), **_shown_request(meta),
     }
     if shown["mode"] == "live":
         return None if live_blocks is None else {**shown, "blocks": live_blocks}

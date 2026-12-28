@@ -10,6 +10,9 @@ export const PanelPlaceContext = createContext<PanelPlace>({ where: 'none' });
 /** The Story Timeline, as the panel it pops out as: a dialog, not a dock panel. */
 export const STORY_TIMELINE_PANEL = 'story-timeline';
 
+/** Visual Boards, another dialog that pops out. */
+export const VISUAL_BOARDS_PANEL = 'visual-boards';
+
 export function panelWindowTitle(panel: string, script: string): string {
   return script.trim() ? `${panel} — ${script}` : panel;
 }

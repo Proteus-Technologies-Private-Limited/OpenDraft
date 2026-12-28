@@ -133,9 +133,21 @@ def _summary(shared: SharedProject) -> dict:
     }
 
 
+# Properties only a project's owner sees: the Idea Inbox, the Season Board, and
+# who has the script and who represents the writer. Everything that shows a
+# shared project to someone else goes through ``without_ideas``.
+OWNER_ONLY_PROPERTIES = frozenset({
+    "ideas",
+    "season_board",
+    "submissions",
+    "agent_name", "agent_contact",
+    "manager_name", "manager_contact",
+})
+
+
 def without_ideas(properties: dict | None) -> dict:
-    """A shared project's properties; the Idea Inbox stays the owner's own."""
-    return {k: v for k, v in (properties or {}).items() if k != "ideas"}
+    """A shared project's properties; the Idea Inbox and the rest of ``OWNER_ONLY_PROPERTIES`` stay the owner's own."""
+    return {k: v for k, v in (properties or {}).items() if k not in OWNER_ONLY_PROPERTIES}
 
 
 def project_file_without_ideas(raw: bytes) -> bytes | None:

@@ -34,9 +34,7 @@ export function applyScriptFormat(editor: Editor | null, templateId: string): vo
   const previous = useFormattingTemplateStore.getState().getActiveTemplate();
   useFormattingTemplateStore.getState().setActiveTemplateId(idForStore);
   adoptTemplatePageLayout(tpl, previous);
-  // A new script in a format that letters its scenes starts lettered; the
-  // setting is the script's from here on, so a format change never renumbers it.
-  useEditorStore.getState().setSceneLetters(tpl?.sceneLetters === true);
+  adoptTemplateSceneNumbers(tpl);
 
   // Tiptap's setContent has a tightly-typed signature; the prior inline call site
   // in MenuBar uses the same shape, but extracted into a helper TS narrows it. Cast
@@ -53,6 +51,17 @@ export function applyScriptFormat(editor: Editor | null, templateId: string): vo
     }
   }
   editor.commands.setContent(DEFAULT_DOC as unknown as Parameters<Editor['commands']['setContent']>[0], true);
+}
+
+/**
+ * A new script in a format that letters its scenes starts lettered, and one
+ * whose format shows scene numbers starts with them showing. The settings are
+ * the script's from here on, so a format change never renumbers it.
+ */
+export function adoptTemplateSceneNumbers(tpl: Pick<FormattingTemplate, 'sceneLetters' | 'sceneNumbers'> | null | undefined): void {
+  const store = useEditorStore.getState();
+  store.setSceneLetters(tpl?.sceneLetters === true);
+  if (tpl?.sceneNumbers) store.setSceneNumbersVisible(true);
 }
 
 /**

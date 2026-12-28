@@ -137,7 +137,13 @@
     "addAllToNotes": "Tout ajouter aux notes du scénario",
     "inNotes": "dans les notes du scénario",
     "noteTitle": "Retour de lecture",
-    "onWholeScript": "Sur tout le scénario"
+    "onWholeScript": "Sur tout le scénario",
+    "stageLabel": "Où en est ce brouillon ?",
+    "stageNone": "Non précisé",
+    "questionsLabel": "Quelles notes vous aideraient ?",
+    "questionsPlaceholder": "Par exemple : seulement une vue d’ensemble, s’il vous plaît. La fin fonctionne-t-elle ? Où avez-vous décroché ?",
+    "changeQuestions": "Étape et questions…",
+    "questionsFailed": "Impossible de modifier l’étape et les questions."
   },
   "readerPage": {
     "untitled": "Scénario sans titre",
@@ -164,7 +170,15 @@
     "writtenIn": "Écrit avec <brand>OpenDraft</brand>",
     "hintSelect": "Vous pouvez aussi sélectionner seulement les mots concernés, ou laisser une note sur tout le scénario à la fin.",
     "wholeScript": "Laisser une note sur tout le scénario",
-    "wholeScriptPlaceholder": "Ce que vous pensez du scénario…"
+    "wholeScriptPlaceholder": "Ce que vous pensez du scénario…",
+    "requestTitle": "De la part de l’auteur",
+    "stage": "Étape : {{stage}}"
+  },
+  "readerStages": {
+    "rough": "Ébauche",
+    "first": "Première version",
+    "revised": "Version révisée",
+    "nearly_final": "Presque définitive"
   },
   "pitch": {
     "title": "Dossier de présentation",
@@ -175,11 +189,26 @@
     "lengthValue": "{{pages}} · environ {{runtime}}",
     "characters": "Personnages",
     "charactersHint": "Quatre personnages tiennent sur une page. Leurs photos viennent de leurs fiches.",
+    "castingHint": "La ligne de casting vient du champ « À imaginer comme » de la fiche.",
+    "castingLine": "Imaginez : {{who}}",
+    "series": {
+      "include": "Le présenter comme une série",
+      "world": "L’univers",
+      "tone": "Le ton",
+      "seasonOne": "Saison 1",
+      "laterSeasons": "Saisons suivantes",
+      "worldHint": "Où et quand cela se passe, et les règles qui le régissent",
+      "toneHint": "Ce que l’on ressent en la regardant",
+      "seasonOneHint": "Où commence la saison, ce qui la porte et comment elle finit",
+      "laterSeasonsHint": "Où l’histoire peut aller ensuite"
+    },
     "noCharacters": "Aucun personnage pour l’instant.",
     "page": "{{number}} sur {{total}}",
     "fileSuffix": "Dossier",
     "saved": "{{name}} enregistré",
     "failed": "Impossible de créer le dossier de présentation : {{message}}",
+    "keepFailed": "Impossible de garder ces informations dans le projet : {{message}}",
+    "closeConfirm": "Fermer sans garder ce que vous avez écrit ? Ce n’est pas enregistré dans le projet.",
     "save": "Enregistrer le PDF…"
   },
   "coverage": {
