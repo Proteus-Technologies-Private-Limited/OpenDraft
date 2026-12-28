@@ -19,9 +19,12 @@ import { docJSON } from '../hooks/useEditorTransactions';
 import { useOpenScripts, useOwnProject, useSeriesBible } from '../hooks/useSeriesBible';
 import { usePluginDataStore } from '../stores/pluginDataStore';
 import { STORY_BIBLE_KEY, readStoryBible } from '../utils/storyBible';
+import { readingLanguage } from '../utils/documentLanguage';
+import { printedPages } from '../utils/printedPages';
 import { activeTimingOptions } from '../utils/scriptTiming';
 import { readOtherEpisodes } from '../services/otherEpisodes';
 import ReportBrowser, { type ReportChoice } from './ReportBrowser';
+import { withoutSuggestionsJSON } from '../editor/suggestions';
 import { useWriterContributions } from '../hooks/useWriterContributions';
 
 interface Props {
@@ -48,8 +51,11 @@ const ReportsDialog: React.FC<Props> = ({ editor, isCollabGuest = false, onClose
         const template = useFormattingTemplateStore.getState().getActiveTemplate();
         const healthOptions = r.id === 'script-health'
           ? healthOptionsForFormat(template.rules, s.sceneNumbersVisible, s.notes, scriptLengthFor(template, s.scriptPageCount)) : undefined;
+        // Its pages are the printed script's, so it reads the script as it prints.
+        const printed = r.id === 'clearance' && editorDoc ? withoutSuggestionsJSON(doc) : null;
         return {
-          doc,
+          doc: printed ?? doc,
+          ...(printed && editorDoc ? { pages: printedPages(editorDoc.type.schema.nodeFromJSON(printed), s.pageLayout), language: readingLanguage(printed) } : {}),
           characterProfiles: s.characterProfiles,
           tags: s.tags,
           tagCategories: s.tagCategories,

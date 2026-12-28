@@ -45,6 +45,7 @@ import { collectMusicalNumbers } from './musicalNumbers';
 import { MUSICAL_ID } from '../stores/templates/musicalTemplate';
 import { sceneStatusReport } from './sceneStatusReport';
 import { intimacyStuntReport } from './intimacyStuntReport';
+import { clearanceParts, clearanceReport } from './clearanceReport';
 import { contentNotesReport } from './contentNotesReport';
 import { departmentBreakdownReport, departmentsWithItems } from './departmentBreakdown';
 import type { SceneFieldSetup } from './sceneStatus';
@@ -81,6 +82,10 @@ export interface ReportInput {
   knowledge?: KnowledgeGroup[];
   /** The script's title, to tell its scenes from other episodes' on the schedule. */
   title?: string;
+  /** The language the script is written in, when it is known (readingLanguage in utils/documentLanguage). */
+  language?: string | null;
+  /** The printed page each top-level node starts on, for the clearance list. */
+  pages?: string[];
   /** Which of the report's parts to build (BuiltInReport.parts); absent for all of it. */
   part?: string;
 }
@@ -456,7 +461,7 @@ const ABBREVIATION = /(?:^|[^\p{L}])(?:Mr|Mrs|Ms|Mx|Dr|St|Jr|Sr|Prof|Rev|Capt|Lt
 /** Text before a word that starts a sentence: nothing, or an end of sentence, then quotes and brackets. */
 const SENTENCE_START = /(?:^|[.!?…:;\n])["“”'‘’()[\]\s]*$/u;
 
-function startsSentence(before: string): boolean {
+export function startsSentence(before: string): boolean {
   return SENTENCE_START.test(before) && !ABBREVIATION.test(before);
 }
 
@@ -835,6 +840,7 @@ export const BUILT_IN_REPORTS: BuiltInReport[] = [
   { id: 'breakdown', get label() { return t('messages:reports.breakdown.label'); }, get description() { return t('messages:reports.breakdown.description'); }, build: tagBreakdownReport },
   { id: 'departments', get label() { return t('messages:reports.departments.label'); }, get description() { return t('messages:reports.departments.description'); }, build: (input) => departmentBreakdownReport(input), parts: (input) => departmentsWithItems(input) },
   { id: 'intimacy-stunts', get label() { return t('messages:reports.intimacyStunts.label'); }, get description() { return t('messages:reports.intimacyStunts.description'); }, build: (input) => intimacyStuntReport(input) },
+  { id: 'clearance', get label() { return t('messages:reports.clearance.label'); }, get description() { return t('messages:reports.clearance.description'); }, build: (input) => clearanceReport(input), parts: (input) => clearanceParts(input) },
   { id: 'scene-status', get label() { return t('messages:reports.sceneStatus.label'); }, get description() { return t('messages:reports.sceneStatus.description'); }, build: (input) => sceneStatusReport(input) },
   { id: 'omitted-scenes', get label() { return t('messages:reports.omitted.label'); }, get description() { return t('messages:reports.omitted.description'); }, build: omittedScenesReport },
   { id: 'story-days', get label() { return t('messages:reports.storyDays.label'); }, get description() { return t('messages:reports.storyDays.description'); }, build: (input) => storyDaysReport(input) },

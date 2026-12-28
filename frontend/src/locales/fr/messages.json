@@ -384,6 +384,42 @@
         "storyDate": "Date dans l’histoire"
       }
     },
+    "clearance": {
+      "label": "Liste des droits à vérifier",
+      "description": "Noms, entreprises, produits, lieux et musiques à vérifier avant le tournage, chacun avec ses scènes et ses pages",
+      "toCheck": "Tout reste à vérifier",
+      "about": "Ceci est une liste de ce qu’il faut vérifier, pas une autorisation. Elle est établie sur votre appareil d’après la façon dont le scénario est écrit : un nom peut manquer, ou figurer sans avoir besoin d’être vérifié. Lisez aussi le scénario.",
+      "unnamedParts": "Laissés de côté, car ce sont des rôles sans nom : {{names}}",
+      "unnamedPlaces": "Laissés de côté, car ce sont des lieux sans nom : {{names}}",
+      "noNames": "Les noms cités dans les dialogues et les descriptions n’ont pas été recherchés, car la langue de ce scénario ne les distingue pas par une majuscule. Les numéros de téléphone, les adresses web et les mots entre guillemets figurent dans la liste.",
+      "sections": {
+        "characters": "Personnages",
+        "dialogue": "Dans les dialogues",
+        "description": "Dans les descriptions",
+        "locations": "Décors",
+        "music": "Musique"
+      },
+      "columns": {
+        "section": "Section",
+        "kind": "Type",
+        "line": "Dans le scénario"
+      },
+      "kinds": {
+        "brand": "Produit ou marque",
+        "business": "Entreprise ou organisation",
+        "place": "Lieu",
+        "person": "Personne",
+        "phone": "Numéro de téléphone",
+        "address": "Adresse",
+        "web": "Adresse web ou e-mail",
+        "plate": "Plaque d’immatriculation",
+        "flight": "Vol",
+        "quoted": "Titre ou enseigne",
+        "song": "Chanson ou morceau",
+        "lyrics": "Paroles",
+        "cue": "Balise Musique"
+      }
+    },
     "shotList": {
       "label": "Liste des plans",
       "description": "Chaque plan, scène par scène : sa valeur, son angle, son mouvement, son objectif et son temps d’installation, les personnages qu’il montre, ce qu’ils portent, ce qui y est étiqueté et sa vignette de storyboard",

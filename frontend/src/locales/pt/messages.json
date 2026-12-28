@@ -384,6 +384,42 @@
         "storyDate": "Data na história"
       }
     },
+    "clearance": {
+      "label": "Lista de direitos a verificar",
+      "description": "Nomes, empresas, produtos, lugares e músicas a verificar antes de filmar o roteiro, cada um com suas cenas e páginas",
+      "toCheck": "Tudo ainda precisa ser verificado",
+      "about": "Esta é uma lista do que verificar, não uma liberação. Ela é feita no seu dispositivo a partir de como o roteiro está escrito, por isso pode deixar passar um nome ou incluir um que não precise de verificação. Leia também o roteiro.",
+      "unnamedParts": "Deixados de fora por serem papéis sem nome: {{names}}",
+      "unnamedPlaces": "Deixados de fora por serem lugares sem nome: {{names}}",
+      "noNames": "Os nomes dentro dos diálogos e das descrições não foram procurados, porque o idioma deste roteiro não os distingue com letra maiúscula. Números de telefone, endereços da web e palavras entre aspas estão na lista.",
+      "sections": {
+        "characters": "Personagens",
+        "dialogue": "No diálogo",
+        "description": "Na descrição",
+        "locations": "Locações",
+        "music": "Música"
+      },
+      "columns": {
+        "section": "Seção",
+        "kind": "Tipo",
+        "line": "No roteiro"
+      },
+      "kinds": {
+        "brand": "Produto ou marca",
+        "business": "Empresa ou organização",
+        "place": "Lugar",
+        "person": "Pessoa",
+        "phone": "Número de telefone",
+        "address": "Endereço",
+        "web": "Endereço da web ou e-mail",
+        "plate": "Placa de veículo",
+        "flight": "Voo",
+        "quoted": "Título ou letreiro",
+        "song": "Canção ou peça",
+        "lyrics": "Letra da música",
+        "cue": "Etiqueta de música"
+      }
+    },
     "shotList": {
       "label": "Lista de planos",
       "description": "Cada plano, cena por cena: enquadramento, ângulo, movimento, lente e tempo de preparação, os personagens que mostra, o que vestem, o que está etiquetado e seu quadro de storyboard",

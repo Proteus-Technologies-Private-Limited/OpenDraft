@@ -384,6 +384,42 @@
         "storyDate": "Fecha en la historia"
       }
     },
+    "clearance": {
+      "label": "Lista de derechos por verificar",
+      "description": "Nombres, empresas, productos, lugares y música que verificar antes de rodar el guion, cada uno con sus escenas y páginas",
+      "toCheck": "Todo está aún por verificar",
+      "about": "Es una lista de lo que hay que verificar, no una autorización. Se crea en tu dispositivo a partir de cómo está escrito el guion, así que puede omitir un nombre o incluir alguno que no haga falta verificar. Lee también el guion.",
+      "unnamedParts": "Omitidos por ser papeles sin nombre: {{names}}",
+      "unnamedPlaces": "Omitidos por ser lugares sin nombre: {{names}}",
+      "noNames": "No se han buscado nombres dentro del diálogo y la descripción, porque el idioma de este guion no los distingue con mayúscula. Sí se incluyen los números de teléfono, las direcciones web y las palabras entre comillas.",
+      "sections": {
+        "characters": "Personajes",
+        "dialogue": "En el diálogo",
+        "description": "En la descripción",
+        "locations": "Localizaciones",
+        "music": "Música"
+      },
+      "columns": {
+        "section": "Sección",
+        "kind": "Tipo",
+        "line": "En el guion"
+      },
+      "kinds": {
+        "brand": "Producto o marca",
+        "business": "Empresa u organización",
+        "place": "Lugar",
+        "person": "Persona",
+        "phone": "Número de teléfono",
+        "address": "Dirección",
+        "web": "Dirección web o de correo",
+        "plate": "Matrícula",
+        "flight": "Vuelo",
+        "quoted": "Título o cartel",
+        "song": "Canción o pieza",
+        "lyrics": "Letra de canción",
+        "cue": "Etiqueta de música"
+      }
+    },
     "shotList": {
       "label": "Lista de planos",
       "description": "Cada plano, escena por escena: su tamaño, ángulo, movimiento, lente y tiempo de preparación, los personajes que muestra, lo que llevan puesto, lo que está etiquetado y su viñeta de storyboard",

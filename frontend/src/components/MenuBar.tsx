@@ -20,7 +20,7 @@ import { createPortal } from 'react-dom';
 import { Editor } from '@tiptap/react';
 import type { JSONContent } from '@tiptap/core';
 import { useEditorStore, DEFAULT_PAGE_LAYOUT, printedPageNumber, resolveHeaderFooter, useEditorFields } from '../stores/editorStore';
-import { activeTemplateHints, computeBreaks, sceneStartPages } from '../editor/pagination';
+import { activeTemplateHints, computeBreaks } from '../editor/pagination';
 import type { DocumentOrigin } from '../stores/editorStore';
 import { useProjectStore } from '../stores/projectStore';
 import { useAssetStore } from '../stores/assetStore';
@@ -69,6 +69,7 @@ import {
 } from '../utils/linkedFileFormat';
 import { useLinkedFileStore, autoSaveAppliesToOpenDocument } from '../stores/linkedFileStore';
 import { exportPDF, renderPDF, type PDFExportOptions, type PdfPageSelection } from '../utils/pdfExporter';
+import { printedPages } from '../utils/printedPages';
 import { withLargePrint } from '../utils/largePrint';
 import { buildExportFootnotePlan } from '../utils/exportFootnotes';
 import { downloadDocx } from '../utils/docxExporter';
@@ -2107,10 +2108,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
       ]);
       const doc = exportJSON(editor);
       const node = editor.schema.nodeFromJSON(doc);
-      const { breaks, pageLabels } = computeBreaks(node, s.pageLayout, activeTemplateHints());
-      // The numbers the script prints: locked labels, or counted from the starting page number.
-      const start = resolveHeaderFooter(s.pageLayout).startingPageNumber;
-      const pages = sceneStartPages(node, breaks).map((page) => pageLabels?.[page - 1] ?? printedPageNumber(page, start));
+      const pages = printedPages(node, s.pageLayout).filter((_, index) => node.child(index).type.name === 'sceneHeading');
       const file = schedulingExport({
         doc,
         characterProfiles: s.characterProfiles,
@@ -5655,6 +5653,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 <li><strong>See Which Scene You Are In</strong> &mdash; The Navigator highlights the scene the cursor is in, in the Scenes and Structure tabs, and scrolls to keep it in view as you move through the script.</li>
                 <li><strong>AI Assistant Connects to LM Studio</strong> &mdash; In the app, the AI Assistant no longer fails with <em>Failed to fetch</em> when LM Studio or Ollama has its default settings, and it can use a server on another computer on your network. If it cannot connect, <em>Test connection</em> says why.</li>
                 <li><strong>Check Your Action Lines</strong> &mdash; <em>Script Health</em> can point out action that slows a reader down: &ldquo;begins to&rdquo;, &ldquo;we see&rdquo;, a <em>(beat)</em> with nothing in it, and paragraphs that show many things at once. Tick <em>Check how action lines are written</em> in <em>Tools &rarr; Analytics &rarr; Script Health</em> to turn it on. It is for scripts in English and runs on your device.</li>
+                <li><strong>Clearance List</strong> &mdash; Before a script is shot, somebody has to check its names. The new <em>Clearance List</em> in <em>Tools &rarr; Analytics &rarr; Reports&hellip;</em> gathers what a clearance researcher looks at: the characters, the people, businesses, brands and phone numbers in the dialogue and the description, the locations and the music, each with its scenes, its pages and the line it comes from. It is a list of what to check, made on your device; it never says that a name is clear.</li>
               </ul>
               <div className="about-subsection-title">v2.21.0</div>
               <ul className="about-list">

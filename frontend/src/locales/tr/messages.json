@@ -369,6 +369,42 @@
         "storyDate": "Hikâyedeki tarih"
       }
     },
+    "clearance": {
+      "label": "Hak Kontrol Listesi",
+      "description": "Senaryo çekilmeden önce kontrol edilecek adlar, işletmeler, ürünler, yerler ve müzikler; her biri sahneleri ve sayfalarıyla",
+      "toCheck": "Hepsinin hâlâ kontrol edilmesi gerekiyor",
+      "about": "Bu, kontrol edilecek şeylerin listesidir; kullanım izni değildir. Senaryonun yazılışına bakılarak cihazınızda hazırlanır, bu yüzden bir adı atlayabilir veya kontrol gerektirmeyen birini listeleyebilir. Senaryoyu da okuyun.",
+      "unnamedParts": "Adı olmayan roller olarak dışarıda bırakıldı: {{names}}",
+      "unnamedPlaces": "Adı olmayan yerler olarak dışarıda bırakıldı: {{names}}",
+      "noNames": "Diyalog ve betimlemelerdeki adlar aranmadı, çünkü bu senaryonun dili onları büyük harfle ayırmıyor. Telefon numaraları, web adresleri ve tırnak içindeki sözcükler listelendi.",
+      "sections": {
+        "characters": "Karakterler",
+        "dialogue": "Diyalogda",
+        "description": "Betimlemede",
+        "locations": "Mekânlar",
+        "music": "Müzik"
+      },
+      "columns": {
+        "section": "Bölüm",
+        "kind": "Tür",
+        "line": "Senaryoda"
+      },
+      "kinds": {
+        "brand": "Ürün veya marka",
+        "business": "İşletme veya kuruluş",
+        "place": "Yer",
+        "person": "Kişi",
+        "phone": "Telefon numarası",
+        "address": "Adres",
+        "web": "Web veya e-posta adresi",
+        "plate": "Plaka",
+        "flight": "Uçuş",
+        "quoted": "Başlık veya tabela",
+        "song": "Şarkı veya eser",
+        "lyrics": "Şarkı sözü",
+        "cue": "Müzik etiketi"
+      }
+    },
     "shotList": {
       "label": "Çekim Listesi",
       "description": "Sahne sahne her çekim: boyutu, açısı, hareketi, lensi ve hazırlık süresi, gösterdiği karakterler, giydikleri, etiketlenenler ve storyboard karesi",
