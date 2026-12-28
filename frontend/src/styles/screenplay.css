@@ -14601,6 +14601,28 @@ del.suggestion-delete {
   margin-top: 16px;
 }
 
+/* Template from a sample script */
+.sample-template-dialog {
+  width: 640px;
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+}
+.sample-template-body { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+.sample-template-row { display: flex; flex-wrap: wrap; gap: 14px; }
+.sample-template-row > * { flex: 1 1 220px; min-width: 0; }
+.sample-template-field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--fd-text); }
+.sample-template-group { margin: 0; padding: 0; border: 0; min-width: 0; font-size: 13px; color: var(--fd-text); }
+.sample-template-group legend { padding: 0; margin-bottom: 4px; }
+.sample-template-act { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.sample-template-act .dialog-input { flex: 1 1 0; min-width: 0; }
+.sample-template-act input[type="checkbox"] { flex: none; }
+.sample-template-scenes { flex: 0 0 72px; font-size: 12px; color: var(--fd-text-dim); }
+.sample-template-check { display: flex; align-items: center; gap: 8px; min-height: 26px; }
+.sample-template-band { display: flex; gap: 8px; }
+.sample-template-band .dialog-input { flex: 1 1 0; min-width: 0; }
+.sample-template-body .template-select-hint { margin: 0 0 6px; }
+
 /* ============ SCRIPT FORMAT PREFERENCES & PICKER DIALOGS ============ */
 .fmt-dialog {
   background: var(--fd-dropdown-bg, #1e1e1e);

@@ -1,11 +1,11 @@
 {
-  "version": "4b0bdbb597cf9b6d",
+  "version": "03f99efd2831754d",
   "pages": [
     {
       "slug": "index.html",
       "title": "Home",
       "section": "Getting Started",
-      "hash": "f73470dd9c5cfb3d"
+      "hash": "dfe8b96efdad24c0"
     },
     {
       "slug": "getting-started.html",
@@ -29,7 +29,7 @@
       "slug": "formatting.html",
       "title": "Formatting",
       "section": "Writing",
-      "hash": "7c6ec365c905eff8"
+      "hash": "5fd3016cca606b32"
     },
     {
       "slug": "title-page.html",
