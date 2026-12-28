@@ -26,7 +26,7 @@ import FormatChangeDialog from './FormatChangeDialog';
 import SampleTemplateDialog from './SampleTemplateDialog';
 import { detectTemplateConflicts } from '../utils/templateConflicts';
 import { setFormat } from '../utils/formatChange';
-import { adoptTemplatePageLayout, adoptTemplateSceneNumbers } from '../utils/applyScriptFormat';
+import { adoptTemplatePageLayout, adoptTemplateSceneNumbers, seedStarterDocument } from '../utils/applyScriptFormat';
 import { openTextOrBinaryFile } from '../utils/fileOps';
 import { binaryImportExtensions, importFilters } from '../utils/importScreenplay';
 import { readSample, type SampleLayout } from '../utils/sampleTemplate';
@@ -140,7 +140,7 @@ const TemplateSelectDialog: React.FC<TemplateSelectDialogProps> = ({ editor, onC
     }
     if (template.starterDocument && template.starterDocument.length > 0 && editor && !editor.isDestroyed && isEmptyDoc()) {
       try {
-        editor.chain().focus().setContent({ type: 'doc', content: template.starterDocument as unknown as Record<string, unknown>[] }).run();
+        seedStarterDocument(editor, template.starterDocument);
       } catch (err) {
         console.warn('[TemplateSelectDialog] failed to seed starter document', err);
       }
