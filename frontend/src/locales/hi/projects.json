@@ -393,7 +393,8 @@
       "ideas": "आइडिया",
       "assets": "एसेट",
       "versions": "वर्ज़न",
-      "submissions": "सबमिशन"
+      "submissions": "सबमिशन",
+      "season": "सीज़न"
     },
     "sort": {
       "title": "शीर्षक",
@@ -678,6 +679,47 @@
       "greetingBlank": "नमस्ते,",
       "tabDue": "फ़ॉलो-अप बाकी: {{count}}"
     }
+  },
+  "season": {
+    "about": "स्क्रिप्ट बनने से पहले सीज़न की योजना बनाएँ: हर एपिसोड के लिए एक पंक्ति, हर प्लॉटलाइन के लिए एक कॉलम, और जहाँ वे मिलें वहाँ क्या होता है।",
+    "scriptsFirst": "इस प्रोजेक्ट की मौजूदा स्क्रिप्ट पहले एपिसोड बन जाती हैं।",
+    "setUp": "बोर्ड बनाएँ",
+    "storyline": "प्लॉटलाइन",
+    "storylineName": "कहानी {{letter}}",
+    "nameOf": "प्लॉटलाइन {{number}} का नाम",
+    "colorOf": "{{name}} का रंग",
+    "usedIn": "एपिसोड: {{total}} में से {{used}}",
+    "moveBack": "{{name}} को पीछे करें",
+    "moveForward": "{{name}} को आगे करें",
+    "episodeNumber": "एपिसोड {{number}}",
+    "titleOf": "{{name}} का शीर्षक",
+    "stageOf": "{{name}} का चरण",
+    "scriptOf": "{{name}} की स्क्रिप्ट",
+    "noScript": "अभी स्क्रिप्ट नहीं",
+    "openScript": "{{name}} की स्क्रिप्ट खोलें",
+    "addEpisode": "एपिसोड जोड़ें",
+    "addStoryline": "प्लॉटलाइन जोड़ें",
+    "remove": "{{name}} हटाएँ",
+    "removed": "हटाया गया: {{name}}",
+    "export": "एक्सपोर्ट करें…",
+    "loadFailed": "सीज़न बोर्ड पढ़ा नहीं जा सका: {{message}}",
+    "notSaved": "पिछले बदलाव अभी सेव नहीं हुए: {{message}}",
+    "serverTooOld": "इस सर्वर पर अभी सीज़न बोर्ड नहीं है। इसके लिए OpenDraft का नया वर्शन चाहिए।",
+    "stages": "हर चरण के एपिसोड",
+    "stage": {
+      "story": "कहानी",
+      "outline": "रूपरेखा",
+      "script": "स्क्रिप्ट",
+      "prep": "तैयारी",
+      "shooting": "शूटिंग",
+      "editing": "एडिटिंग",
+      "finished": "पूरा"
+    },
+    "report": "सीज़न बोर्ड",
+    "reportDescription": "योजना के अनुसार सीज़न: हर एपिसोड का चरण और उसमें हर प्लॉटलाइन में क्या होता है।",
+    "reportSummary": "एपिसोड: {{episodes}} · प्लॉटलाइन: {{storylines}}",
+    "number": "क्र.",
+    "stageColumn": "चरण"
   },
   "seriesReports": {
     "open": "सीरीज़ रिपोर्ट…",

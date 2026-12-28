@@ -417,7 +417,8 @@
       "ideas": "Идеи",
       "assets": "Материалы",
       "versions": "Версии",
-      "submissions": "Отправки"
+      "submissions": "Отправки",
+      "season": "Сезон"
     },
     "sort": {
       "title": "Название",
@@ -724,6 +725,47 @@
       "greetingBlank": "Здравствуйте!",
       "tabDue": "Пора напомнить: {{count}}"
     }
+  },
+  "season": {
+    "about": "Спланируйте сезон до того, как появятся сценарии: строка для каждой серии, столбец для каждой сюжетной линии, а на их пересечении — что происходит.",
+    "scriptsFirst": "Сценарии, которые уже есть в проекте, станут первыми сериями.",
+    "setUp": "Создать доску",
+    "storyline": "Сюжетная линия",
+    "storylineName": "Линия {{letter}}",
+    "nameOf": "Название сюжетной линии {{number}}",
+    "colorOf": "Цвет: {{name}}",
+    "usedIn": "Серии: {{used}} из {{total}}",
+    "moveBack": "Сдвинуть назад: {{name}}",
+    "moveForward": "Сдвинуть вперёд: {{name}}",
+    "episodeNumber": "Серия {{number}}",
+    "titleOf": "Название: {{name}}",
+    "stageOf": "Этап: {{name}}",
+    "scriptOf": "Сценарий: {{name}}",
+    "noScript": "Сценария пока нет",
+    "openScript": "Открыть сценарий: {{name}}",
+    "addEpisode": "Добавить серию",
+    "addStoryline": "Добавить линию",
+    "remove": "Удалить: {{name}}",
+    "removed": "Удалено: {{name}}",
+    "export": "Экспорт…",
+    "loadFailed": "Не удалось прочитать доску сезона: {{message}}",
+    "notSaved": "Последние изменения ещё не сохранены: {{message}}",
+    "serverTooOld": "На этом сервере ещё нет доски сезона. Нужна более новая версия OpenDraft.",
+    "stages": "Серии на каждом этапе",
+    "stage": {
+      "story": "История",
+      "outline": "План",
+      "script": "Сценарий",
+      "prep": "Подготовка",
+      "shooting": "Съёмки",
+      "editing": "Монтаж",
+      "finished": "Готово"
+    },
+    "report": "Доска сезона",
+    "reportDescription": "Сезон по плану: этап каждой серии и что в ней происходит с каждой сюжетной линией.",
+    "reportSummary": "Серии: {{episodes}} · Сюжетные линии: {{storylines}}",
+    "number": "№",
+    "stageColumn": "Этап"
   },
   "seriesReports": {
     "open": "Отчёты по сериалу…",

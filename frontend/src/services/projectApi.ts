@@ -16,8 +16,8 @@ import { offlineCloud } from './offlineCloud';
 import { forgetLastSessionFor } from './lastSession';
 import { forgetDeviceSyncStatus } from './deviceProjectSync';
 import { readStoryBible, type BibleEntry } from '../utils/storyBible';
-import { withoutStoryBible } from '../utils/seriesBible';
-import { withoutIdeas } from '../utils/ideaInbox';
+import type { SeasonItem } from '../utils/seasonBoard';
+import { withoutOwnLists } from '../utils/ownProjectLists';
 import { seriesPitchProperties, withoutSeriesPitch, type SeriesPitch } from '../utils/seriesPitch';
 
 /** The project is kept on a server that predates the shared Story Bible and dropped it. */
@@ -29,9 +29,12 @@ export class IdeasUnsupportedError extends Error {}
 /** The project is kept on a server that predates the series pitch and dropped its pages. */
 export class SeriesPitchUnsupportedError extends Error {}
 
+/** The project is kept on a server that predates the Season Board and dropped it. */
+export class SeasonUnsupportedError extends Error {}
+
 /** Properties without what has a save of its own below. */
 const withoutOwnSaves = (properties: Partial<ProjectProperties>): Partial<ProjectProperties> =>
-  withoutSeriesPitch(withoutIdeas(withoutStoryBible(properties)));
+  withoutSeriesPitch(withoutOwnLists(properties));
 
 function pick(projectId: string) {
   return useProjectStore.getState().isCloudProject(projectId) ? cloudApi : api;
@@ -94,6 +97,18 @@ export const projectApi = {
     }
     if (client === cloudApi) void offlineCloud.getProject(id).catch((err) => console.warn('[pitch] could not refresh the offline copy', err));
     return saved;
+  },
+
+  /** Change the project's Season Board, and return it as stored. Made to the board as it is now, like the lists above. */
+  changeSeasonBoard: async (id: string, edit: (items: SeasonItem[]) => SeasonItem[]): Promise<SeasonItem[]> => {
+    const client = pick(id);
+    const { properties } = await client.getProject(id);
+    const saved = await client.updateProject(id, {
+      properties: { ...withoutOwnSaves(properties), season_board: edit(properties?.season_board ?? []) },
+    });
+    if (!saved.properties?.season_board) throw new SeasonUnsupportedError('This server does not keep a Season Board.');
+    if (client === cloudApi) void offlineCloud.getProject(id).catch((err) => console.warn('[season] could not refresh the offline copy', err));
+    return saved.properties.season_board;
   },
 
   deleteProject: async (id: string) => {

@@ -4,13 +4,12 @@ import { useTranslation } from 'react-i18next';
 import { t as translate } from '../i18n';
 import type { ProjectInfo, ProjectProperties, SubmissionEntry } from '../services/api';
 import { api } from '../services/api';
-import { withoutIdeas } from '../utils/ideaInbox';
+import { withoutOwnLists } from '../utils/ownProjectLists';
 import { changedSeriesPages, SERIES_FIELDS, SERIES_PROPERTY, withoutSeriesPitch } from '../utils/seriesPitch';
 import { showToast } from './Toast';
 import Select from './Select';
 import SubmissionStatusSelect from './SubmissionStatusSelect';
 import { uuid } from '../utils/uuid';
-import { withoutStoryBible } from '../utils/seriesBible';
 import { logDate, withStatus } from '../utils/submissionTracker';
 
 const EMPTY_PROPS: ProjectProperties = {
@@ -194,7 +193,7 @@ const ProjectPropertiesDialog: React.FC<Props> = ({ project, onClose, onSaved })
     setSaving(true);
     try {
       const updated = await api.updateProject(project.id, { name, properties: {
-        ...withoutSeriesPitch(withoutIdeas(withoutStoryBible(props))),
+        ...withoutSeriesPitch(withoutOwnLists(props)),
         ...changedSeriesPages(project.properties, props),
       } });
       onSaved(updated);

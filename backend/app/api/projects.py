@@ -21,7 +21,7 @@ logger = logging.getLogger(__name__)
 
 # Properties an older client does not know, kept when an update leaves them out.
 KEPT_PROPERTIES = {
-    "story_bible", "ideas",
+    "story_bible", "ideas", "season_board",
     "series_world", "series_tone", "series_season_one", "series_later_seasons",
 }
 
@@ -96,8 +96,8 @@ async def reorder_projects(body: ReorderRequest):
 async def update_project(project_id: str, body: ProjectUpdate):
     try:
         props = body.properties.model_dump() if body.properties else None
-        # Properties are written whole. A client that does not send the shared
-        # Story Bible, the Idea Inbox or the series pitch did not mean to empty it.
+        # Properties are written whole. A client that does not send one of these
+        # did not mean to empty it.
         if props is not None:
             kept = KEPT_PROPERTIES - body.properties.model_fields_set
             if kept:

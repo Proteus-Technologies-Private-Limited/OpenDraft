@@ -96,6 +96,35 @@ describe('the series pitch', () => {
   });
 });
 
+describe('the Season Board', () => {
+  const board = (...cells: Array<[string, string]>) => ({ 'p.season_board': cells.map(([id, text]) => ({ id, kind: 'beat', text })) });
+
+  it('keeps cells filled in on both sides, even in one episode', () => {
+    expect(mergeDetails(board(['e1:a', 'old']), board(['e1:a', 'old'], ['e1:b', 'here']), board(['e1:a', 'cloud'])))
+      .toEqual(board(['e1:a', 'cloud'], ['e1:b', 'here']));
+    expect(mergeDetails(null, board(['e1:a', 'here']), board(['e2:a', 'cloud']))['p.season_board']).toHaveLength(2);
+  });
+
+  it('keeps an order changed in the cloud while a cell was filled in here', () => {
+    const list = (...ids: string[]) => ids.map((id) => ({ id, kind: 'episode', title: id }));
+    const cell = { id: 'one:a', kind: 'beat', text: 'Rain' };
+    const merged = (base: unknown[], device: unknown[], cloud: unknown[]) =>
+      (mergeDetails({ 'p.season_board': base }, { 'p.season_board': device }, { 'p.season_board': cloud })['p.season_board'] as { id: string }[]).map((i) => i.id);
+    const old = list('one', 'two', 'three');
+    expect(merged(old, [...old, cell], list('three', 'one', 'two'))).toEqual(['three', 'one:a', 'one', 'two']); // a cell's own place means nothing
+    // An episode added or deleted here keeps its place, or stays deleted.
+    expect(merged(old, list('one', 'new', 'two', 'three'), list('three', 'two', 'one'))).toEqual(['three', 'two', 'one', 'new']);
+    expect(merged(old, list('one', 'three'), list('three', 'two', 'one'))).toEqual(['three', 'one']);
+    // Reordered here, or on both sides: this device's order.
+    expect(merged(old, list('two', 'one', 'three'), [...old, cell])).toEqual(['two', 'one', 'three', 'one:a']);
+    expect(merged(old, list('two', 'one', 'three'), list('three', 'two', 'one'))).toEqual(['two', 'one', 'three']);
+  });
+
+  it('stays on the device while the server cannot keep it', () => {
+    expect(heldBy({ name: 'Film' }, { name: 'Film', ...board(['e1:a', 'x']) })).toEqual({ name: 'Film' });
+  });
+});
+
 describe('location lists', () => {
   it('merges by id: additions from both, edits from either, a deletion kept', () => {
     const base = [loc('a'), loc('b')];
