@@ -5653,6 +5653,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 <li><strong>Visual Boards in Their Own Window</strong> &mdash; On a computer, the button at the top of <em>Visual Boards</em> opens them in a window you can put on another screen and leave open while you write.</li>
                 <li><strong>Panels Are Easier to Resize</strong> &mdash; The edge of Notes and the other side panels has a grip and is easier to take hold of, and it stays under the pointer when two panels are side by side. Panels keep the size you gave them the next time you open OpenDraft. A panel in its own window reopens at the size you left it instead of a little taller each time.</li>
                 <li><strong>See Which Scene You Are In</strong> &mdash; The Navigator highlights the scene the cursor is in, in the Scenes and Structure tabs, and scrolls to keep it in view as you move through the script.</li>
+                <li><strong>AI Assistant Connects to LM Studio</strong> &mdash; In the app, the AI Assistant no longer fails with <em>Failed to fetch</em> when LM Studio or Ollama has its default settings, and it can use a server on another computer on your network. If it cannot connect, <em>Test connection</em> says why.</li>
               </ul>
               <div className="about-subsection-title">v2.21.0</div>
               <ul className="about-list">

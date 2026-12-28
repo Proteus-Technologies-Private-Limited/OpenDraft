@@ -201,8 +201,8 @@
       "noJsonAction": "لم يُعد النموذج إجراء JSON. جرّب إعادة الصياغة أو استخدم نموذجًا أكبر.",
       "noActionReceived": "لم يُستلم أي إجراء.",
       "stepLimit": "بُلغ حد الخطوات دون إجابة نهائية.",
-      "unreachableDesktop": "تعذّر الوصول إلى {{base}}. لا يسمح تطبيق سطح المكتب إلا باتصالات http العادية إلى localhost أو 127.0.0.1، لذا تحجب سياسته الأمنية الخادم على شبكتك المحلية. شغّل الخادم على هذا الحاسوب، أو استخدم OpenDraft في المتصفح.",
-      "unreachable": "تعذّر الوصول إلى {{base}}. تحقق من أن الخادم يعمل وأن أصل التطبيق مسموح به (في Ollama: OLLAMA_ORIGINS=*؛ وفي Unsloth Studio: يجب أن يستمع الخادم على {{base}}).",
+      "unreachableApp": "تعذّر الوصول إلى {{base}}. تحقق من أن الخادم يعمل وأن العنوان صحيح. ({{detail}})",
+      "unreachable": "تعذّر الوصول إلى {{base}}. تحقق من أن الخادم يعمل وأن أصل التطبيق مسموح به (في Ollama: OLLAMA_ORIGINS=*؛ وفي LM Studio: فعّل Enable CORS في إعدادات الخادم؛ وفي Unsloth Studio: يجب أن يستمع الخادم على {{base}}).",
       "model": "خطأ في النموذج: {{message}}",
       "apiKeyRequired": "يتطلب الخادم مفتاح API. انسخه من Unsloth Studio (أو من خادمك) والصقه في حقل \"مفتاح API\" في إعدادات المساعد."
     },
@@ -217,7 +217,6 @@
       "openai": "متوافق مع OpenAI (Unsloth Studio وLM Studio وllama.cpp…)",
       "addressExamples": "أمثلة — Ollama: http://localhost:11434 · Unsloth Studio: http://localhost:8080/v1 · LM Studio: http://localhost:1234/v1",
       "serverAddress": "عنوان الخادم",
-      "desktopNote": "في تطبيق سطح المكتب يجب أن يعمل الخادم على هذا الحاسوب (localhost أو 127.0.0.1)؛ وتحجب السياسة الأمنية للتطبيق الخادم على شبكتك المحلية.",
       "model": "النموذج",
       "modelHint": "للحصول على نتائج موثوقة استخدم نموذج تعليمات (instruct) بحجم 7B أو أكثر؛ فالنماذج الصغيرة كثيرًا ما تنسب سطرًا إلى شخصية خاطئة أو تُسقط إجراءات.",
       "apiKey": "مفتاح API (فقط إن كان خادمك يحتاجه)",

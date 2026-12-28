@@ -1,7 +1,7 @@
-import { describe, it, expect, vi } from 'vitest';
+import { beforeEach, describe, it, expect, vi } from 'vitest';
 import {
-  describeNetworkError,
-  isLocalHost,
+  callModel,
+  listModels,
   normalizeBaseUrl,
   ollamaToolCalls,
   openaiToolCalls,
@@ -10,8 +10,8 @@ import {
   type AiSettings,
 } from './client';
 
-// The LAN rule only applies to the desktop app, so keep isTauri deterministic.
-vi.mock('../../services/platform', () => ({ isTauri: () => true }));
+const platform = vi.hoisted(() => ({ isTauri: vi.fn(() => true), platformFetch: vi.fn() }));
+vi.mock('../../services/platform', () => platform);
 
 describe('normalizeBaseUrl', () => {
   it('drops trailing slashes', () => {
@@ -93,46 +93,44 @@ describe('toolResultMessage', () => {
   });
 });
 
-describe('isLocalHost', () => {
-  it('accepts localhost and loopback addresses', () => {
-    for (const url of [
-      'http://localhost:11434',
-      'http://127.0.0.1:8080/v1',
-      'http://[::1]:1234',
-    ]) {
-      expect(isLocalHost(url), url).toBe(true);
+describe('reaching the server', () => {
+  const settings: AiSettings = { provider: 'openai', baseUrl: 'http://192.168.1.20:1234/v1/', model: 'mock-model', apiKey: 'k' };
+  const messages = [{ role: 'user' as const, content: 'Hi' }];
+
+  beforeEach(() => {
+    platform.isTauri.mockReturnValue(true);
+    platform.platformFetch.mockReset();
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  it('lists the models and asks for text through platformFetch, never the web view', async () => {
+    const webView = vi.spyOn(globalThis, 'fetch');
+    platform.platformFetch.mockResolvedValueOnce(Response.json({ data: [{ id: 'mock-model' }] }));
+    await expect(listModels(settings)).resolves.toEqual(['mock-model']);
+    expect(platform.platformFetch).toHaveBeenLastCalledWith('http://192.168.1.20:1234/v1/models',
+      expect.objectContaining({ headers: { Authorization: 'Bearer k' }, timeoutSecs: 30 }));
+
+    platform.platformFetch.mockResolvedValueOnce(Response.json({ choices: [{ message: { content: 'Hello' } }] }));
+    await expect(callModel(settings, messages)).resolves.toMatchObject({ content: 'Hello' });
+    expect(platform.platformFetch).toHaveBeenLastCalledWith('http://192.168.1.20:1234/v1/chat/completions',
+      expect.objectContaining({ method: 'POST', timeoutSecs: 600 }));
+    expect(webView).not.toHaveBeenCalled();
+  });
+
+  it('says why the app could not connect, for Test connection and for a request', async () => {
+    // Tauri rejects with the command's error string, not an Error.
+    platform.platformFetch.mockRejectedValue('error sending request: connection refused');
+    for (const attempt of [listModels(settings), callModel(settings, messages)]) {
+      await expect(attempt).rejects.toThrow(
+        /^Could not reach http:\/\/192\.168\.1\.20:1234\/v1\. .*\(error sending request: connection refused\)$/);
     }
   });
 
-  it('rejects a LAN address', () => {
-    expect(isLocalHost('http://192.168.1.20:11434')).toBe(false);
-    expect(isLocalHost('http://10.0.0.5:8080/v1')).toBe(false);
-  });
-});
-
-describe('describeNetworkError', () => {
-  const settings = (baseUrl: string): AiSettings => ({
-    provider: 'openai',
-    baseUrl,
-    model: 'mock-model',
-    apiKey: '',
-  });
-
-  it('explains the desktop localhost-only rule for a LAN server', () => {
-    const message = describeNetworkError(
-      settings('http://192.168.1.20:11434'),
-      new TypeError('Failed to fetch'),
-    );
-    expect(message).toContain('192.168.1.20');
-    expect(message).toContain('only allows plain-http connections to localhost');
-    expect(message).not.toContain('OLLAMA_ORIGINS');
-  });
-
-  it('keeps the origin hint for a local server', () => {
-    const message = describeNetworkError(
-      settings('http://localhost:11434'),
-      new TypeError('Failed to fetch'),
-    );
-    expect(message).toContain('OLLAMA_ORIGINS');
+  it('points at the CORS settings in a browser, where they are what blocks it', async () => {
+    platform.isTauri.mockReturnValue(false);
+    platform.platformFetch.mockRejectedValue(new TypeError('Failed to fetch'));
+    const failure = listModels(settings);
+    await expect(failure).rejects.toThrow(/OLLAMA_ORIGINS/);
+    await expect(failure).rejects.toThrow(/LM Studio: turn on Enable CORS/);
   });
 });
