@@ -221,7 +221,7 @@
         <tr>
           <td><strong>Highlight color</strong></td>
           <td>Color picker</td>
-          <td>A color used to visually highlight this character's dialogue in the editor.</td>
+          <td>The character&rsquo;s color in OpenDraft. Turn <strong>Highlight</strong> on beside it to use it for <a href="#highlighting">Character Name Colors</a> on the page.</td>
         </tr>
       </tbody>
     </table>
@@ -399,11 +399,16 @@
     </ul>
     <p>The names were re-spelt, ranked and merged from these sources. Both lists are shared under CC BY-SA 4.0, as the Wikipedia material in them requires. Their files in OpenDraft&rsquo;s source, <code>frontend/src/data/names/</code>, can be read and reused; <code>README.md</code> and <code>LICENSE.md</code> there link every source and give its licence in full.</p>
 
-    <h2 id="highlighting">Character Highlighting</h2>
+    <h2 id="highlighting">Character Name Colors</h2>
 
-    <p>Each character can be assigned a highlight color. When enabled, each character's dialogue is tinted with their assigned color in the editor. This makes it easy to visually scan who's speaking at a glance. Toggle character highlighting from the <strong>Characters</strong> panel.</p>
-
-    <p>Colors are automatically assigned from a 12-color palette when characters are first detected. You can change any character's color on their Profile tab.</p>
+    <p><strong>View &gt; Highlights &gt; Character Name Colors</strong> gives each character&rsquo;s name its own color above their dialogue, so you can see at a glance who is speaking. It is off until you turn it on, and stays the way you left it on this device.</p>
+    <ul>
+      <li>OpenDraft picks the colors. Characters do not share one until there are more than eight of them, and adding a character does not change the colors of the others while the script is open.</li>
+      <li>To choose a character&rsquo;s color yourself, pick it on their Profile tab and turn <strong>Highlight</strong> on beside it.</li>
+      <li>Colors are made lighter or darker where needed, so that names stay readable on white pages, Dark Pages and color themes.</li>
+      <li>A new name gets its color when the cursor leaves it.</li>
+      <li>Only the screen changes. Printed pages and exports stay as they were. To mark a character&rsquo;s lines in a PDF, use <a href="import-export.html#highlight-characters">Highlight lines of</a>.</li>
+    </ul>
 
     <h2 id="sorting">Sorting Characters</h2>
 

@@ -131,6 +131,8 @@ import { foldLayout, FOLD_NAV_WIDTH } from '../utils/foldLayout';
 import VoiceProviderDialog from './VoiceProviderDialog';
 import { TableReadHighlight } from '../editor/extensions/TableReadHighlight';
 import { StoryLinks as StoryLinksExtension } from '../editor/extensions/StoryLinks';
+import { CharacterNameColors } from '../editor/extensions/CharacterNameColors';
+import { useCharacterNameColors } from '../hooks/useCharacterNameColors';
 import { useTableReadStore } from '../stores/tableReadStore';
 import ScriptNotes from './ScriptNotes';
 import CharacterProfiles from './CharacterProfiles';
@@ -2749,6 +2751,7 @@ const ScreenplayEditor: React.FC = () => {
       SpellCheck,
       Grammar,
       StoryLinksExtension,
+      CharacterNameColors,
       ...pluginRegistry.getEditorExtensions(),
     ],
     // In collab mode, pass fetched content so TipTap seeds the Yjs doc on first connect.
@@ -2898,6 +2901,8 @@ const ScreenplayEditor: React.FC = () => {
   const setFocusMode = useEditorStore((s) => s.setFocusMode);
   const focusActive = focusMode && !isHistoryMode;
   const scribbleDocked = !isHistoryMode && !focusActive && padPosture && padCanDock;
+
+  useCharacterNameColors(editor);
 
   // The dimming lives in the editor, which cannot see the store change.
   useEffect(() => {

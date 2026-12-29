@@ -88,6 +88,7 @@ interface ViewState extends PosturePreferences {
   authorsVisible?: boolean;
   structureBandsVisible?: boolean;
   storyLinksVisible?: boolean;
+  characterNameColorsVisible?: boolean;
   notesActiveTab?: 'script' | 'general';
   notesShowResolved?: boolean;
   zoomLevel?: number;
@@ -1300,6 +1301,9 @@ interface EditorState {
   /** View → Highlights → Story Links (components/StoryLinks). */
   storyLinksVisible: boolean;
   setStoryLinksVisible: (v: boolean) => void;
+  /** View → Highlights → Character Name Colors (editor/extensions/CharacterNameColors). */
+  characterNameColorsVisible: boolean;
+  setCharacterNameColorsVisible: (v: boolean) => void;
   tagsPanelOpen: boolean;
   toggleTagsPanel: () => void;
   locationDatabaseOpen: boolean;
@@ -2230,6 +2234,11 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
   setStoryLinksVisible: (v) => {
     saveViewState({ storyLinksVisible: v });
     set({ storyLinksVisible: v });
+  },
+  characterNameColorsVisible: _vs.characterNameColorsVisible ?? false,
+  setCharacterNameColorsVisible: (v) => {
+    saveViewState({ characterNameColorsVisible: v });
+    set({ characterNameColorsVisible: v });
   },
   structureBandsVisible: _vs.structureBandsVisible ?? false,
   setStructureBandsVisible: (v) => {

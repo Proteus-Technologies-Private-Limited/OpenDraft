@@ -440,6 +440,8 @@
     "structureColorsTip": "Faixas coloridas na margem mostram o ato e a sequência de cada cena",
     "storyLinks": "Links da história",
     "storyLinksTip": "Sublinha personagens, lugares e verbetes da Bíblia da história citados no roteiro; pare o ponteiro sobre um deles para ver o que é e onde mais aparece",
+    "characterNameColors": "Cores dos nomes de personagens",
+    "characterNameColorsTip": "Dá a cada nome de personagem uma cor própria na página; a impressão e as exportações não mudam",
     "collapseScenes": "Recolher cenas",
     "toggleSceneFold": "Recolher ou expandir esta cena",
     "collapseAllScenes": "Recolher todas as cenas",

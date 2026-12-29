@@ -1,11 +1,11 @@
 {
-  "version": "03f99efd2831754d",
+  "version": "f438217426929668",
   "pages": [
     {
       "slug": "index.html",
       "title": "Home",
       "section": "Getting Started",
-      "hash": "dfe8b96efdad24c0"
+      "hash": "c9db5714cf24f6c9"
     },
     {
       "slug": "getting-started.html",
@@ -83,7 +83,7 @@
       "slug": "characters.html",
       "title": "Character Profiles",
       "section": "Characters & Notes",
-      "hash": "b650abc9f2d2a636"
+      "hash": "fbdea14b262f39f8"
     },
     {
       "slug": "script-notes.html",
