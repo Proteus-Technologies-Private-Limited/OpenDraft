@@ -577,6 +577,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
     setStructureBandsVisible,
     storyLinksVisible,
     setStoryLinksVisible,
+    characterNameColorsVisible,
+    setCharacterNameColorsVisible,
     revisionMode,
     setRevisionMode,
     revisionColor,
@@ -676,6 +678,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
     'setStructureBandsVisible',
     'storyLinksVisible',
     'setStoryLinksVisible',
+    'characterNameColorsVisible',
+    'setCharacterNameColorsVisible',
     'revisionMode',
     'setRevisionMode',
     'revisionColor',
@@ -4404,6 +4408,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
             { icon: <FaHighlighter />, ...check(authorsVisible, t('menu:view.whoWroteWhat')), title: t('menu:view.whoWroteWhatTip'), action: () => setAuthorsVisible(!authorsVisible) },
             { icon: <FaHighlighter />, ...check(structureBandsVisible, t('menu:view.structureColors')), title: t('menu:view.structureColorsTip'), action: () => setStructureBandsVisible(!structureBandsVisible) },
             { icon: <FaHighlighter />, ...check(storyLinksVisible, t('menu:view.storyLinks')), title: t('menu:view.storyLinksTip'), action: () => setStoryLinksVisible(!storyLinksVisible) },
+            { icon: <FaHighlighter />, ...check(characterNameColorsVisible, t('menu:view.characterNameColors')), title: t('menu:view.characterNameColorsTip'), action: () => setCharacterNameColorsVisible(!characterNameColorsVisible) },
           ],
         },
         {
@@ -5659,6 +5664,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 <li><strong>Watermarked Budgets</strong> &mdash; <em>Tools &rarr; Analytics &rarr; Budget Top Sheet&hellip;</em> can now put a watermark on the PDF: CONFIDENTIAL, or the name of the person it is for, with one copy per recipient saved together in a <code>.zip</code>. It can also need a password to open.</li>
                 <li><strong>Budget Caps and Spending Limits</strong> &mdash; Cap what a line can cost, such as a kit rental at 50 a day but never more than 500. Give an account or the whole budget a spending limit, and it says how much is left or how far over you are. Both are in <em>Tools &rarr; Analytics &rarr; Budget Top Sheet&hellip;</em></li>
                 <li><strong>Template from a Sample Script</strong> &mdash; Writing a spec episode? In <em>Format &rarr; Formatting Template&hellip;</em>, choose <em>Template from a Sample Script&hellip;</em> and open a script of the show. OpenDraft reads its teaser, acts and tag, page breaks, scene numbering, header and footer into a template of your own, for you to check first. Your own templates also keep their starting outline and page settings after a restart now.</li>
+                <li><strong>Character Name Colors</strong> &mdash; <em>View &rarr; Highlights &rarr; Character Name Colors</em> gives each character&rsquo;s name its own color on the page, so you can see at a glance who is speaking. To choose a character&rsquo;s color yourself, pick it on their profile and turn <em>Highlight</em> on. Only the screen changes: printed pages and exports stay as they were.</li>
               </ul>
               <div className="about-subsection-title">v2.21.0</div>
               <ul className="about-list">

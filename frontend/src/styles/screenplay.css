@@ -2726,6 +2726,12 @@ body {
   padding-right: calc((var(--pw, 8.26in) - 7.50in - var(--pr, 0.76in)) * var(--indent-scale, 1));
 }
 
+/* View → Highlights → Character Name Colors. Screen only, so printing the page
+   keeps its ink; .page and both classes outrank a format's own cue colour. */
+@media screen {
+  .page .screenplay-element.character.character-name-color { color: var(--character-name-color); }
+}
+
 /* Parenthetical: FDX LeftIndent=3.00, RightIndent=5.50 */
 .parenthetical {
   padding-left: calc((3.00in - var(--pl, 1.50in)) * var(--indent-scale, 1));
