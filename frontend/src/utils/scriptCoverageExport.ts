@@ -146,15 +146,22 @@ export async function coveragePdf(report: CoverageReport, options: CoveragePdfOp
 
   if (report.verdicts.length) {
     const gap = 14;
-    const width = (usable - gap) / 2;
+    const columns = Math.max(2, report.verdicts.length);
+    const width = (usable - gap * (columns - 1)) / columns;
     const inner = width - 24;
     pdf.setFontSize(9);
     const labels = report.verdicts.map((v) => wrap(v.label, inner, 'normal'));
     const labelH = Math.max(...labels.map((l) => l.length)) * 12;
-    const height = labelH + 40;
+    // Smaller on a narrow page, where three boxes can't hold a word at full size.
+    const words = report.verdicts.flatMap((v) => v.value.split(/\s+/));
+    let valueSize = 15;
+    pdf.setFontSize(valueSize);
+    while (valueSize > 8 && words.some((word) => measure(word, 'bold') > inner)) pdf.setFontSize(--valueSize);
+    const values = report.verdicts.map((v) => wrap(v.value, inner, 'bold'));
+    const height = labelH + 22 + Math.max(...values.map((l) => l.length)) * 18;
     y += 12;
     room(height);
-    report.verdicts.forEach((verdict, i) => {
+    report.verdicts.forEach((_, i) => {
       const box = from(i * (width + gap), width);
       pdf.setFillColor(237, 242, 249);
       pdf.rect(box, y, width, height, 'F');
@@ -163,9 +170,9 @@ export async function coveragePdf(report: CoverageReport, options: CoveragePdfOp
         pdf.setFontSize(9);
         pdf.setTextColor(MUTED);
         labels[i].forEach((part, n) => line(part, box + 12, inner, y + 18 + n * 12, 'normal', rtl));
-        pdf.setFontSize(15);
+        pdf.setFontSize(valueSize);
         pdf.setTextColor(...ACCENT);
-        line(verdict.value, box + 12, inner, y + labelH + 26, 'bold', rtl);
+        values[i].forEach((part, n) => line(part, box + 12, inner, y + labelH + 26 + n * 18, 'bold', rtl));
         pdf.setTextColor(0);
       });
     });
@@ -180,9 +187,10 @@ export async function coveragePdf(report: CoverageReport, options: CoveragePdfOp
     const areas = grid.rows.map((row) => wrap(row.label, areaW - 12, 'normal'));
     const headH = Math.max(...heads.map((h) => h.length)) * 13 + 8;
     const heights = areas.map((lines) => lines.length * 13 + 8);
-    // The grid is read across at a glance, so it is never split.
+    // The grid is read across at a glance, so it is only split when it is
+    // taller than a page, and then its headings are drawn again.
     y += 10;
-    room(22 + headH + heights.reduce((sum, h) => sum + h, 0));
+    room(Math.min(22 + headH + heights.reduce((sum, h) => sum + h, 0), bottom - MARGIN));
     pdf.setTextColor(...ACCENT);
     block('H2', grid.heading, MARGIN, usable, 'bold', 12.5);
     pdf.setTextColor(0);
@@ -193,17 +201,30 @@ export async function coveragePdf(report: CoverageReport, options: CoveragePdfOp
     const middle = (text: string, column: number, at: number) =>
       write(text, from(areaW + column * cellW, cellW) + cellW / 2, at, 'bold', { align: 'center' });
     const table = tags.element('Table');
-    tags.open(table);
-    pdf.setFillColor(237, 242, 249);
-    pdf.rect(MARGIN, y, usable, headH, 'F');
-    tags.open(tags.element('TR'));
-    heads.forEach((lines, column) => tags.tag('TH', () => {
+    const shade = () => {
+      pdf.setFillColor(237, 242, 249);
+      pdf.rect(MARGIN, y, usable, headH, 'F');
+    };
+    const head = (lines: string[], column: number) => {
       pdf.rect(from(areaW + column * cellW, cellW), y, cellW, headH);
       lines.forEach((part, n) => middle(part, column, y + 14 + n * 13));
-    }, { scope: 'Column' }));
+    };
+    tags.open(table);
+    shade();
+    tags.open(tags.element('TR'));
+    heads.forEach((lines, column) => tags.tag('TH', () => head(lines, column), { scope: 'Column' }));
     tags.close();
     y += headH;
     grid.rows.forEach((row, r) => {
+      const page = pdf.getNumberOfPages();
+      room(heights[r]);
+      if (pdf.getNumberOfPages() > page) {
+        tags.artifact(() => {
+          shade();
+          heads.forEach(head);
+        });
+        y += headH;
+      }
       tags.open(tags.element('TR'));
       tags.tag('TH', () => {
         pdf.rect(from(0, areaW), y, areaW, heights[r]);
