@@ -1108,7 +1108,7 @@
     "confirmRemoveSend": "¿Quitar este envío del registro? No se puede deshacer.",
     "removed": "Ya no están en la lista: {{number}}",
     "putBack": "Volver a añadir",
-    "private": "La lista se guarda en el guion, así que la ven las personas con quienes compartes el proyecto. No se incluye en la colaboración en vivo, ni en los archivos exportados salvo que marques esto:",
+    "private": "Solo tú ves esta lista: las personas con quienes compartes el proyecto no la reciben. No se incluye en la colaboración en vivo, ni en los archivos exportados salvo que marques esto:",
     "include": "Incluir la lista en los archivos de OpenDraft y los ZIP de proyecto exportados",
     "recordCopies": "Registrar estas copias en la lista de distribución",
     "copiesFor": "Una copia, con su nombre como marca de agua, para cada persona seleccionada: {{names}}. Quedan registradas como enviadas al guardar los archivos.",

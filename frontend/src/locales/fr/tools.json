@@ -1108,7 +1108,7 @@
     "confirmRemoveSend": "Retirer cet envoi du journal ? Cette action est irréversible.",
     "removed": "Ne sont plus sur la liste : {{number}}",
     "putBack": "Remettre",
-    "private": "La liste est enregistrée dans le scénario : les personnes avec qui vous partagez le projet peuvent la voir. Elle est exclue de la collaboration en direct, ainsi que des fichiers exportés sauf si vous cochez ceci :",
+    "private": "Vous seul pouvez voir cette liste : les personnes avec qui vous partagez le projet ne la reçoivent pas. Elle est exclue de la collaboration en direct, ainsi que des fichiers exportés sauf si vous cochez ceci :",
     "include": "Inclure la liste dans les fichiers OpenDraft et les ZIP de projet exportés",
     "recordCopies": "Enregistrer ces copies dans la liste de diffusion",
     "copiesFor": "Une copie portant son nom en filigrane pour chaque personne sélectionnée : {{names}}. Les copies sont notées comme envoyées une fois les fichiers enregistrés.",

@@ -1108,7 +1108,7 @@
     "confirmRemoveSend": "Remover este envio do registro? Isso não pode ser desfeito.",
     "removed": "Não estão mais na lista: {{number}}",
     "putBack": "Colocar de volta",
-    "private": "A lista é salva no roteiro, então quem compartilha o projeto com você pode vê-la. Ela fica fora da colaboração ao vivo e dos arquivos exportados, a menos que você marque isto:",
+    "private": "Só você vê esta lista: as pessoas com quem você compartilha o projeto não a recebem. Ela fica fora da colaboração ao vivo e dos arquivos exportados, a menos que você marque isto:",
     "include": "Incluir a lista nos arquivos do OpenDraft e nos ZIPs de projeto exportados",
     "recordCopies": "Registrar estas cópias na lista de distribuição",
     "copiesFor": "Uma cópia, com o nome como marca d'água, para cada pessoa selecionada: {{names}}. Elas são registradas como enviadas quando os arquivos são salvos.",

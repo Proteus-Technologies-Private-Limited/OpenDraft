@@ -1072,7 +1072,7 @@
     "confirmRemoveSend": "Remove this send from the record? This cannot be undone.",
     "removed": "No longer on the list: {{number}}",
     "putBack": "Put back",
-    "private": "The list is saved in the script, so people you share the project with can see it. It is left out of live collaboration, and of exported files unless you tick this:",
+    "private": "Only you can see this list. People you share the project with don’t get it. It is left out of live collaboration, and of exported files unless you tick this:",
     "include": "Include the list in exported OpenDraft files and project ZIPs",
     "recordCopies": "Record these copies in the Distribution List",
     "copiesFor": "One copy, watermarked with their name, for each person you selected: {{names}}. They are recorded as sent once the files are saved.",

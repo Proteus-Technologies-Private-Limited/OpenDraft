@@ -1072,7 +1072,7 @@
     "confirmRemoveSend": "Bu gönderim kayıttan kaldırılsın mı? Bu işlem geri alınamaz.",
     "removed": "Artık listede olmayanlar: {{number}}",
     "putBack": "Geri koy",
-    "private": "Liste senaryoya kaydedilir, bu yüzden projeyi paylaştığınız kişiler görebilir. Canlı ortak çalışmaya katılmaz; şunu işaretlemedikçe dışa aktarılan dosyalara da eklenmez:",
+    "private": "Bu listeyi yalnızca siz görürsünüz; projeyi paylaştığınız kişilere gitmez. Canlı ortak çalışmaya katılmaz; şunu işaretlemedikçe dışa aktarılan dosyalara da eklenmez:",
     "include": "Listeyi dışa aktarılan OpenDraft dosyalarına ve proje ZIP’lerine ekle",
     "recordCopies": "Bu kopyaları dağıtım listesine kaydet",
     "copiesFor": "Seçtiğiniz her kişi için adıyla filigranlanmış bir kopya: {{names}}. Dosyalar kaydedilince gönderildi olarak işlenir.",
