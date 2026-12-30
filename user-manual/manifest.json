@@ -1,11 +1,11 @@
 {
-  "version": "eaffe87175b0ac8a",
+  "version": "92f488e487c93580",
   "pages": [
     {
       "slug": "index.html",
       "title": "Home",
       "section": "Getting Started",
-      "hash": "f4d1a3fb6db21eca"
+      "hash": "d1af9dece9788179"
     },
     {
       "slug": "getting-started.html",
@@ -71,7 +71,7 @@
       "slug": "beat-board.html",
       "title": "Beat Board",
       "section": "Story Planning",
-      "hash": "9cad94986c039a96"
+      "hash": "734282ffc0ee578d"
     },
     {
       "slug": "outline.html",

@@ -1111,6 +1111,10 @@
       "snowflake": {
         "name": "O método do floco de neve",
         "hint": "Os dez passos de Randy Ingermanson: uma frase cresce até ser um plano completo e depois um rascunho."
+      },
+      "innerOuter": {
+        "name": "Jornada interior e exterior",
+        "hint": "Oito sequências, as quatro etapas interiores do herói ao lado e para que serve cada personagem. Com base em Scott Myers."
       }
     },
     "column": {
@@ -1130,7 +1134,8 @@
       "idea": "A ideia",
       "snowSummary": "Resumir",
       "snowExpand": "Expandir",
-      "snowScenes": "Cenas"
+      "snowScenes": "Cenas",
+      "cast": "Personagens"
     },
     "beat": {
       "setup": {
@@ -1411,6 +1416,50 @@
       "snowDraft": {
         "title": "Primeiro rascunho",
         "text": "Escreva-o, cena a cena."
+      },
+      "innerDivided": {
+        "title": "Por dentro: dividido",
+        "text": "O que o herói mostra ao mundo, e o que esconde até de si mesmo?"
+      },
+      "innerApart": {
+        "title": "Por dentro: desmorona",
+        "text": "Que velhas crenças e hábitos deixam de funcionar, e o que aparece pelas rachaduras?"
+      },
+      "innerTogether": {
+        "title": "Por dentro: se refaz",
+        "text": "Em que ele começa a confiar em si mesmo, e quem o ajuda?"
+      },
+      "innerWhole": {
+        "title": "Por dentro: inteiro",
+        "text": "O que ele faz no clímax que não poderia ter feito no início?"
+      },
+      "hook": {
+        "title": "O gancho",
+        "text": "O acontecimento no fim da sequência 1 que puxa o herói para a história."
+      },
+      "lock": {
+        "title": "Sem volta",
+        "text": "O herói se compromete ou é forçado a isso. Daqui em diante não há como voltar."
+      },
+      "roleOpponent": {
+        "title": "Oponente",
+        "text": "Quem ou o que se opõe ao herói, e que defeito dele isso revela?"
+      },
+      "roleBond": {
+        "title": "Laço mais próximo",
+        "text": "De quem o herói é mais próximo, e o que essa pessoa desperta nele?"
+      },
+      "roleGuide": {
+        "title": "O guia",
+        "text": "Quem sabe algo que o herói precisa aprender, e como ensina?"
+      },
+      "roleWildCard": {
+        "title": "Curinga",
+        "text": "Quem vive testando o herói, aliado num momento e ameaça no outro?"
+      },
+      "roleHero": {
+        "title": "Protagonista",
+        "text": "O que ele quer, e do que precisa sem saber?"
       }
     },
     "added": "{{name}} foi adicionado ao quadro."
