@@ -51,7 +51,8 @@
     "beginsTo": "“{{reference}}” aksiyonu geciktiriyor. Fiili tek başına ya da daha kesin bir fiil deneyin.",
     "weSee": "“{{reference}}” okura kamerayı hatırlatıyor. Yalnızca orada olanı söylemeyi deneyin.",
     "bareBeat": "“{{reference}}” duraklamayı boş bırakıyor. Onu dolduran küçük bir hareket, bakış veya ses deneyin.",
-    "manyImages": "Bu paragraf yaklaşık {{images}} farklı şeye geçiyor. Okurun gözünde canlandırması gereken her biri için yeni bir paragraf deneyin."
+    "manyImages": "Bu paragraf yaklaşık {{images}} farklı şeye geçiyor. Okurun gözünde canlandırması gereken her biri için yeni bir paragraf deneyin.",
+    "pastTense": "“{{reference}}” geçmiş zamanda. Senaryo şu anda olanı anlatır. Bu, sahneden önce olmadıysa şimdiki veya geniş zamanı deneyin."
   },
   "statistics": {
     "title": "Senaryo istatistikleri",

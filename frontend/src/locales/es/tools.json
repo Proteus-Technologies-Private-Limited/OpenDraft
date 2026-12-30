@@ -51,7 +51,8 @@
     "beginsTo": "«{{reference}}» retrasa la acción. Prueba con el verbo solo o con uno más exacto.",
     "weSee": "«{{reference}}» le recuerda la cámara al lector. Prueba a decir solo lo que hay.",
     "bareBeat": "«{{reference}}» deja la pausa vacía. Prueba con un gesto, una mirada o un sonido que la llene.",
-    "manyImages": "Este párrafo pasa por unas {{images}} cosas distintas. Prueba con un párrafo nuevo para cada una que el lector deba imaginar."
+    "manyImages": "Este párrafo pasa por unas {{images}} cosas distintas. Prueba con un párrafo nuevo para cada una que el lector deba imaginar.",
+    "pastTense": "«{{reference}}» está en pasado. Un guion cuenta lo que ocurre ahora, así que prueba con el presente, salvo que esto pasara antes de la escena."
   },
   "statistics": {
     "title": "Estadísticas del guion",

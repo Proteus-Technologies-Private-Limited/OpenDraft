@@ -51,7 +51,8 @@
     "beginsTo": "“{{reference}}” puts off the action. Try the verb on its own, or a more exact one.",
     "weSee": "“{{reference}}” reminds the reader of the camera. Try saying only what is there.",
     "bareBeat": "“{{reference}}” leaves the pause empty. Try a small action, a look or a sound that fills it.",
-    "manyImages": "This paragraph turns to about {{images}} different things. Try a new paragraph for each one the reader should picture."
+    "manyImages": "This paragraph turns to about {{images}} different things. Try a new paragraph for each one the reader should picture.",
+    "pastTense": "“{{reference}}” is in the past tense. A script tells what happens now, so try the present, unless this happened before the scene."
   },
   "statistics": {
     "title": "Script Statistics",

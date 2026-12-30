@@ -51,7 +51,8 @@
     "beginsTo": "“{{reference}}” adia a ação. Experimente só o verbo, ou um mais exato.",
     "weSee": "“{{reference}}” lembra o leitor da câmera. Experimente dizer apenas o que está ali.",
     "bareBeat": "“{{reference}}” deixa a pausa vazia. Experimente um gesto, um olhar ou um som que a preencha.",
-    "manyImages": "Este parágrafo passa por cerca de {{images}} coisas diferentes. Experimente um novo parágrafo para cada uma que o leitor deva imaginar."
+    "manyImages": "Este parágrafo passa por cerca de {{images}} coisas diferentes. Experimente um novo parágrafo para cada uma que o leitor deva imaginar.",
+    "pastTense": "“{{reference}}” está no passado. Um roteiro conta o que acontece agora. Experimente o presente, a menos que isto tenha acontecido antes da cena."
   },
   "statistics": {
     "title": "Estatísticas do roteiro",

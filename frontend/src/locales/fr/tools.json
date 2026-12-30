@@ -51,7 +51,8 @@
     "beginsTo": "« {{reference}} » retarde l’action. Essayez le verbe seul, ou un verbe plus précis.",
     "weSee": "« {{reference}} » rappelle la caméra au lecteur. Essayez de dire seulement ce qui est là.",
     "bareBeat": "« {{reference}} » laisse la pause vide. Essayez un petit geste, un regard ou un son qui la remplit.",
-    "manyImages": "Ce paragraphe passe par environ {{images}} choses différentes. Essayez un nouveau paragraphe pour chacune de celles que le lecteur doit se représenter."
+    "manyImages": "Ce paragraphe passe par environ {{images}} choses différentes. Essayez un nouveau paragraphe pour chacune de celles que le lecteur doit se représenter.",
+    "pastTense": "« {{reference}} » est au passé. Un scénario raconte ce qui se passe maintenant. Essayez le présent, sauf si cela a eu lieu avant la scène."
   },
   "statistics": {
     "title": "Statistiques du scénario",
