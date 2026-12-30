@@ -121,7 +121,7 @@
 
     <h2 id="script-health">Script Health</h2>
 
-    <p>Open <strong>Tools &gt; Analytics &gt; Script Health</strong> to check for repeated production references, empty scene headings, incomplete dialogue blocks, unresolved script notes, <a href="script-notes.html#setups-payoffs">setups and payoffs</a> that are missing their other half or out of order, and <a href="#similar-names">character names that are easy to mix up</a>. It can also check <a href="#action-lines">how your action lines are written</a> and look for <a href="#talking-scenes">long speeches and talking scenes</a>. Checks run on your device without an account, internet connection or API key.</p>
+    <p>Open <strong>Tools &gt; Analytics &gt; Script Health</strong> to check for repeated production references, empty scene headings, incomplete dialogue blocks, unresolved script notes, <a href="script-notes.html#setups-payoffs">setups and payoffs</a> that are missing their other half or out of order, and <a href="#similar-names">character names that are easy to mix up</a>. It can also check <a href="#action-lines">how your action lines are written</a>, look for <a href="#talking-scenes">long speeches and talking scenes</a>, and compare a TV script with <a href="#network-standards">network standards</a>. Checks run on your device without an account, internet connection or API key.</p>
 
     <p>Choose <strong>Go to finding</strong> to return to the relevant text. A note that has lost its text anchor offers <strong>Open notes</strong> instead. Findings update while the report is open. <strong>Export CSV&hellip;</strong> includes all findings with scene numbers, headings and excerpts, even when only the first 300 are shown in the dialog. Excerpts are shortened to 180 characters, using the browser's character boundaries where available; older browsers may separate combined letters or emoji sequences. Export results and warnings remain visible after a racing refresh, then clear on the next document edit. Export uses the report selected when you click Export.</p>
 
@@ -165,9 +165,43 @@
     <p>Two fields under the box set how many lines and how many pages are too long for you. Lines and pages are counted as they are laid out in your format, so a script with double-spaced dialogue, such as a multi-camera sitcom, reaches a page sooner. The limits are kept on this device with the choice, and apply to the Script Health report too.</p>
     <p>Many good scenes are all talk, so take these as places to look at again. The check works in any language, in film and TV formats, not stage plays, audio, AV scripts, comics or manuscripts. It does not change the script.</p>
 
+    <h3 id="network-standards">Network standards</h3>
+
+    <p>What a TV script can say and show depends on where it airs. Choose a level under <strong>Network standards</strong> in the Script Health dialog, and Script Health lists the lines a network of that kind usually cuts:</p>
+    <table>
+      <thead>
+        <tr><th>Level</th><th>What is listed</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Broadcast</strong></td><td>Strong language, nudity and sex, and graphic violence such as a severed limb or spraying blood</td></tr>
+        <tr><td><strong>Basic cable</strong></td><td>The strongest language, with the total for the whole script because many networks allow only a few uses, and full nudity or explicit sex</td></tr>
+        <tr><td><strong>Premium cable and streaming</strong></td><td>Nothing: these allow graphic content</td></tr>
+      </tbody>
+    </table>
+    <p>Language is looked for in dialogue, lyrics, text messages, and words in quotation marks in the action, such as a sign. Nudity, sex and violence are looked for in the action and shots, not in what characters say. Each finding names the words, and <strong>Go to finding</strong> goes to the first of them. The level is saved with the script and applies to the Script Health report too.</p>
+    <p>Treat this as a guide. Networks don&rsquo;t publish a list, each has its own standards department, and a later time slot or a mature rating can change the answer. The check goes by fixed English words, so it can miss a scene that is graphic in other words, and it does not look for slurs. The choice is there for scripts in a TV format, and the check reads English. To mark sensitive passages yourself, use <a href="script-notes.html#content-notes">content warnings on script notes</a>.</p>
+
     <h3 id="accessibility-checks">Accessibility checks</h3>
 
     <p>Script Health also lists what would keep a reader who uses a screen reader, or who can&rsquo;t tell colours apart, from getting everything out of a file you export: a picture with no <a href="import-export.html#alt-text">alt text</a> (in the script, on storyboard frames, beats, mood boards and character and location profiles), a line whose colour or highlight might carry meaning, an act heading with no words, and a script long enough to judge whose language is neither set nor clear from its text. Each is something you can fix. If you don&rsquo;t need them, untick <strong>Check pictures, colour and language for accessibility</strong> in the Script Health dialog; the choice is kept on this device and applies to the Script Health report too.</p>
+
+    <h2 id="upload-check">Check Before Upload</h2>
+    <p><strong>Tools &gt; Analytics &gt; Check Before Upload&hellip;</strong> compares the open script with the rules The Black List publishes for scripts on its site. The Black List takes down scripts that do not follow its format. <strong>Uploading as</strong> starts from the script&rsquo;s format; change it if that is not what you are uploading. The script is checked on your device and is not changed.</p>
+    <table>
+      <thead><tr><th>Uploading as</th><th>Pages accepted</th></tr></thead>
+      <tbody>
+        <tr><td>Feature screenplay</td><td>65 to 160</td></tr>
+        <tr><td>One-hour pilot</td><td>45 to 75</td></tr>
+        <tr><td>Half-hour pilot, single-camera or animated</td><td>20 to 45</td></tr>
+        <tr><td>Half-hour pilot, multi-camera</td><td>35 to 65</td></tr>
+      </tbody>
+    </table>
+    <ul>
+      <li><strong>To fix</strong> goes against the rules: too few or too many pages, a font other than Courier or a size other than 12 point, narrow margins, dialogue that is not double-spaced in a multi-camera script, or a script that is not a film or TV script.</li>
+      <li><strong>Worth improving</strong> is for you to judge: a tag longer than three pages, lines spaced wider than usual, a page that is not US Letter, another font on the title page, or a title that reads like a later episode, as only pilots are accepted.</li>
+      <li><strong>Check these yourself</strong> lists what OpenDraft cannot tell, such as whether you have the rights to the story.</li>
+    </ul>
+    <p>The page count leaves out the title page. The guides do not say whether it counts, so the check tells you when it would take the PDF over the limit. They ask for standard margins without giving measurements, so the check uses the usual ones. Rules change, so open the guide from the link in the dialog, or check the site, before you pay for an evaluation. <strong>Export PDF&hellip;</strong> goes straight to the PDF options.</p>
 
     <h2 id="overview">Overview Cards</h2>
 
@@ -474,6 +508,10 @@
     <h3 id="budget-caps">Caps and spending limits</h3>
     <p>To stop a line from costing more than an agreed amount, such as a kit rental at 50 a day but never more than 500, press <strong>&le;</strong> at the end of the line and type <strong>Most this line can cost</strong>. The line counts up to that amount and no further, however many days the schedule gives it, and says what it would come to without the cap. Fringes are charged on the capped amount. The cap is on the whole line, not on each person. Press <strong>&le;</strong> again to take it off. Budget Detail has a column for the caps.</p>
     <p>A <strong>Spending limit</strong> does not change any figure. It tells you when you go over. Set one for the whole budget beside the contingency, and the foot of the window shows how much is left under it, or how far over it the grand total is. Set one inside an account, and the account says when its total, fringes included, is over. Spending limits are for you: they are not in the reports or in the CSV and PDF files. Anyone who can read the budget in the script can read them.</p>
+
+    <h3 id="budget-notes">Notes on lines</h3>
+    <p>Click the note icon at the end of a line to write down whatever its figures do not say: whose quote it is, what the rate includes, what is still to be agreed. The note stays under its line; clear the box to remove it. A closed account with notes in it has a note icon beside its name.</p>
+    <p>Notes often hold what is still being negotiated, so they stay out of what you export. To send them along, tick <strong>Every line</strong> and then <strong>Include the notes</strong>: the CSV, the PDF and a PDF with a watermark or password get a <strong>Notes</strong> column. The top sheet and <strong>Reports</strong> never show them. Notes are saved with the budget, so they go wherever the script goes, and <strong>Start from another episode&rsquo;s budget</strong> copies them too.</p>
 
     <h3 id="budget-incentives">Tax incentives</h3>
     <p>To see what a tax credit or rebate would leave you paying, open <strong>Tax incentives</strong> and add it with the percentage it pays. If the program has a limit, type the most it pays; 0 means there is none. Then tick the lines that qualify, or tick the incentive at the top of an account for all of its lines. Tick <strong>Fringes on those lines qualify too</strong> when the program counts them.</p>

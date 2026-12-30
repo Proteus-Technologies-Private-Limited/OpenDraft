@@ -1,11 +1,11 @@
 {
-  "version": "b3f66980464cb780",
+  "version": "f2ba5f2148b5c158",
   "pages": [
     {
       "slug": "index.html",
       "title": "Home",
       "section": "Getting Started",
-      "hash": "6e6b8401a4a6320c"
+      "hash": "76d9b1c9de730dbc"
     },
     {
       "slug": "getting-started.html",
@@ -23,13 +23,13 @@
       "slug": "writing-screenplay.html",
       "title": "Writing Your Screenplay",
       "section": "Writing",
-      "hash": "2bb3a5815d517385"
+      "hash": "f4fdfd4edf42459a"
     },
     {
       "slug": "formatting.html",
       "title": "Formatting",
       "section": "Writing",
-      "hash": "5968a2fa827784c4"
+      "hash": "2874c8ee01851208"
     },
     {
       "slug": "title-page.html",
@@ -101,13 +101,13 @@
       "slug": "script-statistics.html",
       "title": "Script Statistics & Timing",
       "section": "Analysis",
-      "hash": "74b38dc3c32c2796"
+      "hash": "b8f9ad90bf52b110"
     },
     {
       "slug": "table-read.html",
       "title": "Table Read",
       "section": "Analysis",
-      "hash": "5ee0a1548645ecb9"
+      "hash": "e984dd0b081d9f9f"
     },
     {
       "slug": "tags.html",
@@ -137,7 +137,7 @@
       "slug": "projects.html",
       "title": "Managing Projects",
       "section": "Projects & Files",
-      "hash": "69056cf62cbfa650"
+      "hash": "207c2d3f88fd23a4"
     },
     {
       "slug": "version-history.html",
@@ -155,7 +155,7 @@
       "slug": "import-export.html",
       "title": "Import & Export",
       "section": "Projects & Files",
-      "hash": "1d1947e3d2f60b8d"
+      "hash": "711504967ef647b1"
     },
     {
       "slug": "format-compatibility.html",

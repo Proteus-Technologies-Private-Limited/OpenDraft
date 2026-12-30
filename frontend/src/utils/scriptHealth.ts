@@ -13,11 +13,13 @@ import { takeCharacters } from './textSegmentation';
 import { readContentMarks } from './contentNotes';
 import { isPaidOff, storyLinkLabel, storyLinks, type StoryLinkNote, type StorySeries } from './setupPayoff';
 import { accessibilityFindings, type AccessibilityCheck, type AccessibilityInput } from './accessibilityHealth';
+import { networkFindings, type NetworkCheck } from './networkLevel';
+import type { NetworkLevel } from './scriptProfile';
 import { actionLineFindings, type ActionLineCheck, type ActionLinesInput } from './actionLines';
 import { talkingFindings, type TalkingCheck, type TalkingInput } from './talkingScenes';
 import { similarNames, type SimilarNamesCheck, type SimilarNamesInput } from './similarNames';
 
-export type HealthCheck = 'emptyScript' | 'emptyScene' | 'duplicateScene' | 'duplicateElement'
+export type HealthCheck = NetworkCheck | 'emptyScript' | 'emptyScene' | 'duplicateScene' | 'duplicateElement'
   | 'emptyCue' | 'missingDialogue' | 'orphanDialogue' | 'orphanParenthetical' | 'openNote'
   | 'unpaidSetup' | 'payoffWithoutSetup' | 'payoffBeforeSetup' | 'tooShort' | 'tooLong' | AccessibilityCheck | SimilarNamesCheck | ActionLineCheck | TalkingCheck;
 
@@ -30,6 +32,8 @@ export interface HealthFinding {
   excerpt: string;
   reference?: string;
   noteId?: string;
+  /** For cableLanguage: how many strong words the whole script has. */
+  total?: number;
   /** For tooShort/tooLong: the script's pages and the format's expected range. */
   length?: ScriptLength;
   /** For the similar names checks: the names, in the order they first speak. */
@@ -66,6 +70,8 @@ export interface HealthOptions {
   length?: ScriptLength;
   /** The accessibility checks' view of the rest of the project; absent = those checks are off. */
   accessibility?: AccessibilityInput;
+  /** Where the script is meant to air, for the network standards check; absent = that check is off. The caller decides. */
+  networkLevel?: NetworkLevel;
   /** The characters' profiles, for the similar names check; absent = that check is off. */
   similarNames?: SimilarNamesInput;
   /** For the check of how the action is written; absent = that check is off. English screen formats only; the caller decides. */
@@ -236,6 +242,11 @@ export function analyzeScriptHealth(doc: PmNode, options: HealthOptions): Health
       flush();
     };
     scan(doc, 0, null);
+  }
+  if (options.networkLevel) {
+    for (const finding of networkFindings(doc, options.networkLevel)) {
+      findings.push({ ...finding, scene: scenes.get(indexAt(finding.position)) ?? null, excerpt: excerpt(finding.excerpt) });
+    }
   }
   if (options.accessibility) {
     for (const finding of accessibilityFindings(doc, options.accessibility, excerpt)) {

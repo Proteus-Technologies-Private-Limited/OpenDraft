@@ -37,6 +37,8 @@ class TemplateCreate(TemplateDetails):
     firstLineIndent: dict | None = None
     # Scenes lettered A, B, C instead of numbered. See frontend utils/sceneNumbers.ts.
     sceneLetters: bool | None = None
+    # Scripts in this format are episodes of a series.
+    forSeries: bool | None = None
     # Length check {minPages, maxPages, enabled}. See frontend utils/lengthTarget.ts.
     lengthTarget: dict | None = None
     createdAt: str | None = None
@@ -52,6 +54,7 @@ class TemplateUpdate(TemplateDetails):
     lineSpacing: float | None = None
     firstLineIndent: dict | None = None
     sceneLetters: bool | None = None
+    forSeries: bool | None = None
     lengthTarget: dict | None = None
 
 

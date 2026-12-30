@@ -1,6 +1,7 @@
 import { getDb } from './db';
 import type { ScriptMeta, ScriptResponse } from './api';
 import { docHasAnyText } from '../utils/docText';
+import { scriptFormatMeta } from '../utils/savedFormat';
 import { looksLikeTreatment, normalizeFormat } from '../utils/scriptFormat';
 import { prepareReviewSave } from '../utils/reviewSave';
 import type { SyncAttempt } from './syncAttempts';
@@ -212,6 +213,7 @@ export async function pullDeviceContent(
   const body = JSON.stringify(prepareReviewSave(remote));
   const size = new TextEncoder().encode(body).length;
   const updated = new Date().toISOString();
+  const format = scriptFormatMeta(remote);
   if (!stillOpening()) return false;
   if (!original) {
     await db.execute(
@@ -221,7 +223,10 @@ export async function pullDeviceContent(
       [meta.id, binding.project_id, binding.generation, meta.title, normalizeFormat(meta.format),
         meta.created_at, updated, size, body],
     );
-    return (await readDeviceContent(binding.project_id, meta.id))?.raw === body;
+    if ((await readDeviceContent(binding.project_id, meta.id))?.raw !== body) return false;
+    await db.execute('UPDATE scripts SET template_id = $2, template_for_series = $3 WHERE id = $1',
+      [meta.id, format.template_id, format.template_for_series ? 1 : 0]);
+    return true;
   }
   const result = await db.execute(
     `INSERT INTO script_content (script_id, content)
@@ -233,10 +238,10 @@ export async function pullDeviceContent(
   );
   if (!result.rowsAffected) return false;
   await db.execute(
-    `UPDATE scripts SET size_bytes = $3, updated_at = $4
+    `UPDATE scripts SET size_bytes = $3, updated_at = $4, template_id = $6, template_for_series = $7
      WHERE project_id = $1 AND id = $2 AND EXISTS
        (SELECT 1 FROM script_content WHERE script_id = $2 AND content = $5)`,
-    [binding.project_id, meta.id, size, updated, body],
+    [binding.project_id, meta.id, size, updated, body, format.template_id, format.template_for_series ? 1 : 0],
   );
   return true;
 }

@@ -65,6 +65,18 @@ The first version covers:
   dropped when all its pairs are already listed. Sound needs the Latin alphabet.
   The dialog's checkbox turns the check off on this device (`utils/similarNamesInput.ts`),
   for the Reports version too. `utils/nameLikeness.ts` is shared with dictation.
+- Network standards (`utils/networkLevel.ts`), once the writer picks a level in
+  the dialog. The level is saved with the script (`networkLevel` in
+  `_scriptProfile`) and shared in collaboration. English scripts only, and only in
+  formats whose `scriptTypeGroup` is TV; the choice is hidden elsewhere.
+  Broadcast lists strong language, nudity and sex, and graphic violence; basic
+  cable only the strongest language, with the script's total, and nudity or
+  explicit sex; premium cable and streaming nothing. Language is read in dialogue,
+  lyrics, text messages and quoted words in the action; the rest in the action
+  and shots, outside quotation marks. One finding per paragraph and kind. The word lists are
+  a judgement, since networks publish none: the levels follow the Black List's
+  episodic guide, the FCC's indecency rules (broadcast only, 6 a.m. to 10 p.m.)
+  and press reports on basic cable. Slurs are not covered.
 - Action lines (`utils/actionLines.ts`), off until the writer ticks it
   (`utils/actionLinesInput.ts`), for the Reports version too. English scripts
   only, and not in formats whose `scriptTypeGroup` is Audio, Stage, Prose,

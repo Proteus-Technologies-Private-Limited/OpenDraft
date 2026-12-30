@@ -13,12 +13,15 @@ import { actionLinesHealthOptions, actionLinesSwitch } from '../utils/actionLine
 import { similarNamesHealthOptions, similarNamesSwitch } from '../utils/similarNamesInput';
 import { readTalkingLimit, setTalkingLimits, talkingLimits, talkingScenesHealthOptions, talkingScenesSwitch, TALKING_LIMIT_RANGE } from '../utils/talkingScenesInput';
 import type { TalkingLimits } from '../utils/talkingScenes';
+import { networkHealthOptions, networkLevelApplies } from '../utils/networkLevel';
+import { NETWORK_LEVELS, type NetworkLevel } from '../utils/scriptProfile';
 import { analyzeScriptHealth, healthOptionsForFormat, scriptLengthFor, type HealthFinding } from '../utils/scriptHealth';
 import { healthFindingMessage, reportToCsv, scriptHealthReport } from '../utils/scriptReports';
 import { sanitizeExportFilename } from '../utils/exportFilename';
 import { useStorySeries } from '../hooks/useStorySeries';
 import { allRead, useStorySeriesStore } from '../stores/storySeriesStore';
 import { saveFile } from '../utils/fileOps';
+import Select from './Select';
 
 const PREVIEW_LIMIT = 300;
 
@@ -64,15 +67,17 @@ export default function ScriptHealthDialog({ editor, isCollabGuest = false, onCl
   const [talkingScenesOn, setTalkingScenesOn] = useState(talkingScenesSwitch.isOn);
   const [limits, setLimits] = useState(talkingLimits);
   const pageLayout = useEditorStore((state) => state.pageLayout);
+  const networkLevel = profile.networkLevel;
   const options = useMemo(() => ({
     series,
     ...healthOptionsForFormat(template.rules, sceneNumbersVisible, notes, scriptLengthFor(template, pageCount)),
+    ...(doc ? networkHealthOptions(doc, template, networkLevel) : {}),
     ...(doc ? accessibilityHealthOptions(doc, accessibilityOn) : {}),
     ...similarNamesHealthOptions(similarNamesOn),
     ...(doc ? actionLinesHealthOptions(doc, template, actionLinesOn) : {}),
     ...talkingScenesHealthOptions(template, talkingScenesOn, limits),
   // eslint-disable-next-line react-hooks/exhaustive-deps -- the project data is read through accessibilityHealthOptions, similarNamesHealthOptions, actionLinesHealthOptions and talkingScenesHealthOptions; these name it as a dependency
-  }), [series, template, sceneNumbersVisible, notes, pageCount, doc, accessibilityOn, similarNamesOn, actionLinesOn, talkingScenesOn, limits, pageLayout, beats, boards, characters, profile, locations]);
+  }), [series, template, sceneNumbersVisible, notes, pageCount, doc, accessibilityOn, similarNamesOn, actionLinesOn, networkLevel, talkingScenesOn, limits, pageLayout, beats, boards, characters, profile, locations]);
   const unread = useStorySeriesStore((state) => !allRead(state));
   const actionLinesSkipped = actionLinesOn && !options.actionLines;
   const talkingScenesSkipped = talkingScenesOn && !options.talkingScenes;
@@ -127,7 +132,13 @@ export default function ScriptHealthDialog({ editor, isCollabGuest = false, onCl
     }
     const position = Math.min(Math.max(finding.position, 0), doc.content.size);
     editor.view.dispatch(editor.state.tr.setSelection(TextSelection.near(doc.resolve(position))).scrollIntoView());
-    editor.view.focus();
+    // Once the dialog is gone: the page behind it cannot take focus before.
+    requestAnimationFrame(() => { if (!editor.isDestroyed) editor.view.focus(); });
+  };
+  const networkLabels: Record<NetworkLevel, string> = {
+    broadcast: t('scriptHealth.networkBroadcast'),
+    basicCable: t('scriptHealth.networkBasicCable'),
+    premium: t('scriptHealth.networkPremium'),
   };
   const summary = t('scriptHealth.summary', { count: findings.length });
   const exportCsv = async () => {
@@ -159,6 +170,19 @@ export default function ScriptHealthDialog({ editor, isCollabGuest = false, onCl
       {series === null && <p role="status">{t('scriptHealth.readingScripts')}</p>}
       {series && unread && <p>{t('scriptHealth.scriptsUnread')}</p>}
       <p>{t('scriptHealth.excerpts')}</p>
+      {networkLevelApplies(template) && <>
+        <div className="script-health-network">
+          <label htmlFor="script-health-network">{t('scriptHealth.networkLevel')}</label>
+          <Select id="script-health-network" value={networkLevel ?? ''} disabled={!editor?.isEditable}
+            aria-describedby={networkLevel ? 'script-health-network-note' : undefined}
+            onChange={(event) => useEditorStore.getState().updateScriptProfile({ networkLevel: (event.target.value || undefined) as NetworkLevel | undefined })}>
+            <option value="">{t('scriptHealth.networkNone')}</option>
+            {NETWORK_LEVELS.map((level) => <option key={level} value={level}>{networkLabels[level]}</option>)}
+          </Select>
+        </div>
+        {networkLevel && <p id="script-health-network-note">{!options.networkLevel ? t('scriptHealth.networkSkipped')
+          : networkLevel === 'premium' ? t('scriptHealth.networkPremiumNote') : t('scriptHealth.networkNote')}</p>}
+      </>}
       <label className="script-health-switch">
         <input type="checkbox" checked={accessibilityOn}
           onChange={(event) => { accessibilitySwitch.set(event.target.checked); setAccessibilityOn(event.target.checked); }} />
