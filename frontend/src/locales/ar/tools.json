@@ -298,7 +298,18 @@
     "pageColorsPaper": "ورق أبيض",
     "pageColorsHint": "للقراءة على الشاشة. الطابعات تتوقع ورقًا أبيض.",
     "pageColorsDark": "صفحات داكنة",
-    "pageColorsMidnight": "منتصف الليل"
+    "pageColorsMidnight": "منتصف الليل",
+    "frontPages": {
+      "title": "الصفحات الافتتاحية",
+      "cast": "قائمة الممثلين",
+      "sets": "قائمة مواقع المشاهد",
+      "revisions": "سجل المراجعات",
+      "interiors": "داخلي",
+      "exteriors": "خارجي",
+      "otherSets": "مواقع أخرى",
+      "pages": "الصفحات: {{pages}}",
+      "hint": "تُطبع قبل الصفحة 1 ومن دون ترقيم. تُؤخذ أسماء الممثلين من «الممثلون والطاقم» في «جدول التصوير»."
+    }
   },
   "pdfImport": {
     "importFailed": "فشل الاستيراد: {{message}}",

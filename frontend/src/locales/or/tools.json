@@ -254,7 +254,18 @@
     "pageColorsPaper": "ଧଳା କାଗଜ",
     "pageColorsHint": "ସ୍କ୍ରିନ୍‌ରେ ପଢ଼ିବା ପାଇଁ। ଛପା ପାଇଁ ଧଳା କାଗଜ ହିଁ ରଖନ୍ତୁ।",
     "pageColorsDark": "ଗାଢ଼ ପୃଷ୍ଠା",
-    "pageColorsMidnight": "ମଧ୍ୟରାତ୍ରି"
+    "pageColorsMidnight": "ମଧ୍ୟରାତ୍ରି",
+    "frontPages": {
+      "title": "ଆରମ୍ଭ ପୃଷ୍ଠା",
+      "cast": "କଳାକାର ତାଲିକା",
+      "sets": "ସେଟ୍ ତାଲିକା",
+      "revisions": "ସଂଶୋଧନ ଇତିହାସ",
+      "interiors": "ଭିତର ସେଟ୍",
+      "exteriors": "ବାହାର ସେଟ୍",
+      "otherSets": "ଅନ୍ୟ ସେଟ୍",
+      "pages": "ପୃଷ୍ଠା: {{pages}}",
+      "hint": "ପୃଷ୍ଠା 1 ପୂର୍ବରୁ, ନମ୍ବର ବିନା ଛପାଯାଏ। କଳାକାରଙ୍କ ନାମ ସୁଟିଂ ସିଡ୍ୟୁଲ୍ର କଳାକାର ଓ କ୍ରୁରୁ ଆସେ।"
+    }
   },
   "pdfImport": {
     "importFailed": "ଇମ୍ପୋର୍ଟ ବିଫଳ ହେଲା: {{message}}",

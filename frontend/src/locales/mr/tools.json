@@ -254,7 +254,18 @@
     "pageColorsPaper": "पांढरा कागद",
     "pageColorsHint": "पडद्यावर वाचण्यासाठी. छपाईसाठी पांढरा कागदच ठेवा.",
     "pageColorsDark": "गडद पृष्ठे",
-    "pageColorsMidnight": "मध्यरात्र"
+    "pageColorsMidnight": "मध्यरात्र",
+    "frontPages": {
+      "title": "सुरुवातीची पाने",
+      "cast": "कलाकारांची यादी",
+      "sets": "सेटची यादी",
+      "revisions": "सुधारणांचा इतिहास",
+      "interiors": "आतील सेट",
+      "exteriors": "बाहेरील सेट",
+      "otherSets": "इतर सेट",
+      "pages": "पाने: {{pages}}",
+      "hint": "पान 1 च्या आधी, क्रमांकाशिवाय छापली जातात. कलाकारांची नावे शूटिंग वेळापत्रक मधील कलाकार आणि क्रू मधून येतात."
+    }
   },
   "pdfImport": {
     "importFailed": "इम्पोर्ट अयशस्वी: {{message}}",

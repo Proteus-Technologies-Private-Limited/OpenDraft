@@ -254,7 +254,18 @@
     "pageColorsPaper": "ਚਿੱਟਾ ਕਾਗ਼ਜ਼",
     "pageColorsHint": "ਸਕਰੀਨ ’ਤੇ ਪੜ੍ਹਨ ਲਈ। ਛਪਾਈ ਲਈ ਚਿੱਟਾ ਕਾਗ਼ਜ਼ ਹੀ ਰੱਖੋ।",
     "pageColorsDark": "ਗੂੜ੍ਹੇ ਪੰਨੇ",
-    "pageColorsMidnight": "ਅੱਧੀ ਰਾਤ"
+    "pageColorsMidnight": "ਅੱਧੀ ਰਾਤ",
+    "frontPages": {
+      "title": "ਸ਼ੁਰੂਆਤੀ ਪੰਨੇ",
+      "cast": "ਕਲਾਕਾਰਾਂ ਦੀ ਸੂਚੀ",
+      "sets": "ਸੈੱਟਾਂ ਦੀ ਸੂਚੀ",
+      "revisions": "ਸੋਧਾਂ ਦਾ ਇਤਿਹਾਸ",
+      "interiors": "ਅੰਦਰਲੇ ਸੈੱਟ",
+      "exteriors": "ਬਾਹਰਲੇ ਸੈੱਟ",
+      "otherSets": "ਹੋਰ ਸੈੱਟ",
+      "pages": "ਪੰਨੇ: {{pages}}",
+      "hint": "ਪੰਨਾ 1 ਤੋਂ ਪਹਿਲਾਂ, ਬਿਨਾਂ ਨੰਬਰ ਛਪਦੇ ਹਨ। ਕਲਾਕਾਰਾਂ ਦੇ ਨਾਂ ਸ਼ੂਟਿੰਗ ਸ਼ੈਡਿਊਲ ਵਿਚਲੇ ਕਲਾਕਾਰ ਅਤੇ ਅਮਲਾ ਤੋਂ ਆਉਂਦੇ ਹਨ।"
+    }
   },
   "pdfImport": {
     "importFailed": "ਇੰਪੋਰਟ ਅਸਫਲ ਰਿਹਾ: {{message}}",

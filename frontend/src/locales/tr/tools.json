@@ -254,7 +254,18 @@
     "pageColorsPaper": "Beyaz kâğıt",
     "pageColorsHint": "Ekranda okumak için. Matbaalar beyaz kâğıt bekler.",
     "pageColorsDark": "Koyu sayfalar",
-    "pageColorsMidnight": "Gece Yarısı"
+    "pageColorsMidnight": "Gece Yarısı",
+    "frontPages": {
+      "title": "Ön sayfalar",
+      "cast": "Oyuncu listesi",
+      "sets": "Set listesi",
+      "revisions": "Revizyon geçmişi",
+      "interiors": "İç mekânlar",
+      "exteriors": "Dış mekânlar",
+      "otherSets": "Diğer setler",
+      "pages": "Sayfalar: {{pages}}",
+      "hint": "1. sayfadan önce, numarasız basılır. Oyuncular Çekim planı içindeki Oyuncular ve ekip listesinden gelir."
+    }
   },
   "pdfImport": {
     "importFailed": "İçe aktarma başarısız: {{message}}",

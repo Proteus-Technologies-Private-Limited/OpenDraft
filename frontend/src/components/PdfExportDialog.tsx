@@ -16,6 +16,7 @@ import CharacterHighlightPicker from './CharacterHighlightPicker';
 import ContentCredentialsOption from './ContentCredentialsOption';
 import { isPdfPageColors, type PdfPageColors } from '../utils/pdfScreenColors';
 import type { AiStatement } from '../utils/contentCredentials';
+import type { FrontPageChoice } from '../utils/frontPages';
 
 export interface PdfExportChoice {
   /** "range" exports from → to; "pick" exports exactly `selectedScenes`. */
@@ -35,6 +36,8 @@ export interface PdfExportChoice {
   textColors: boolean;
   /** Act and sequence colour bands in the margin (utils/structureBands). */
   structureBands: boolean;
+  /** The lists that go between the title page and page 1 (utils/frontPages). */
+  frontPages: FrontPageChoice;
   /** Only the first this many pages (an excerpt); null for every page. */
   firstPages: number | null;
   /** Characters whose lines are highlighted, in the order chosen. */
@@ -83,6 +86,8 @@ const PdfExportDialog: React.FC<Props> = ({ scenes, characters, onClose, onExpor
   const rememberedBands = useSettingsStore((s) => s.pdfStructureBands);
   const setPdfStructureBands = useSettingsStore((s) => s.setPdfStructureBands);
   const [structureBands, setStructureBands] = useState(rememberedBands ?? structureBandsVisible);
+  const hasRevisions = useEditorStore((s) => s.revisionHistory.length > 0);
+  const [frontPages, setFrontPages] = useState<FrontPageChoice>({ cast: false, sets: false, revisions: false });
   const [watermark, setWatermark] = useState(false);
   // i18n-ignore: watermark text is written into the PDF, so it stays as it always was
   const [watermarkText, setWatermarkText] = useState('CONFIDENTIAL');
@@ -155,6 +160,12 @@ const PdfExportDialog: React.FC<Props> = ({ scenes, characters, onClose, onExpor
     });
   };
 
+  const frontPageOptions: Array<{ key: keyof FrontPageChoice; label: string }> = [
+    ...(characters.length > 0 ? [{ key: 'cast' as const, label: t('pdfExport.frontPages.cast') }] : []),
+    ...(scenes.length > 0 ? [{ key: 'sets' as const, label: t('pdfExport.frontPages.sets') }] : []),
+    ...(hasRevisions ? [{ key: 'revisions' as const, label: t('pdfExport.frontPages.revisions') }] : []),
+  ];
+
   const nothingPicked = mode === 'pick' && picked.size === 0;
 
   const exportNow = () => {
@@ -173,6 +184,7 @@ const PdfExportDialog: React.FC<Props> = ({ scenes, characters, onClose, onExpor
       watermarkText,
       textColors,
       structureBands,
+      frontPages,
       firstPages: firstPagesOnly ? firstPageCount : null,
       highlightCharacters,
       largePrint,
@@ -306,6 +318,22 @@ const PdfExportDialog: React.FC<Props> = ({ scenes, characters, onClose, onExpor
               <span>{t('pdfExport.firstPages')}</span>
             </label>
           </div>
+
+          {frontPageOptions.length > 0 && (
+            <div className="pdf-export-front" role="group" aria-labelledby="pdf-export-front-title" aria-describedby="pdf-export-front-hint">
+              <div id="pdf-export-front-title">{t('pdfExport.frontPages.title')}</div>
+              <div className="pdf-export-checks">
+                {frontPageOptions.map(({ key, label }) => (
+                  <label key={key} className="pdf-export-check">
+                    <input type="checkbox" checked={frontPages[key]}
+                      onChange={(e) => setFrontPages((current) => ({ ...current, [key]: e.target.checked }))} />
+                    <span>{label}</span>
+                  </label>
+                ))}
+              </div>
+              <p className="pdf-export-hint" id="pdf-export-front-hint">{t('pdfExport.frontPages.hint')}</p>
+            </div>
+          )}
 
           {firstPagesOnly && (
             <div className="pdf-export-field">

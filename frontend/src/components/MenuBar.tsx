@@ -362,6 +362,8 @@ import { confirmTargetName } from '../utils/deleteConfirm';
 import PdfExportDialog, { type PdfExportChoice } from './PdfExportDialog';
 import { sceneHeadings, sceneRangeDocument, sceneSelectionDocument } from '../utils/pdfSceneExport';
 import { withStructureBands } from '../utils/structureBands';
+import { buildFrontPages } from '../utils/frontPages';
+import { activeTimingOptions } from '../utils/scriptTiming';
 import { speakingCharacters } from '../utils/pageSelection';
 import { sanitizeExportFilename } from '../utils/exportFilename';
 import { zipPdfCopies } from '../utils/pdfCopies';
@@ -3021,10 +3023,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
           ? `${documentTitle || 'Untitled'} - Selected Scenes`
           : `${documentTitle || 'Untitled'} - Scenes ${choice.fromIndex + 1}-${choice.toIndex + 1}`;
       const name = choice.firstPages ? `${scenesName || 'Untitled'} - First ${choice.firstPages} Pages` : scenesName;
-      // A font that would not load leaves the script it was for blank on the
-      // page — the writer has to hear that now, not from whoever they send it
-      // to. See RenderedPDF.warning.
-      const warning = await exportPDF(doc, name, ...withLargePrint(choice.largePrint, pageLayout, {
+      const [layout, options] = withLargePrint(choice.largePrint, pageLayout, {
         ...base,
         includeTitlePage: choice.includeTitlePage,
         sceneNumbersVisible: choice.sceneNumbers,
@@ -3039,13 +3038,30 @@ const MenuBar: React.FC<MenuBarProps> = ({
         watermark: choice.watermark
           ? { text: choice.watermarkText.trim(), opacity: 0.15, style: 'diagonal' }
           : null,
-      }));
+      });
+      const store = useEditorStore.getState();
+      const frontPages = buildFrontPages(choice.frontPages, {
+        doc,
+        contacts: store.productionContacts,
+        characterProfiles: store.characterProfiles,
+        tags: store.tags,
+        timing: activeTimingOptions(pageLayout),
+        headingWords: useSettingsStore.getState().smartTypeLists,
+        revisionHistory: store.revisionHistory,
+        // Which pages carry revisions is known only once this file is laid out.
+        revisedPages: choice.frontPages.revisions ? (await renderPDF(doc, name, layout, options)).revisedPages ?? [] : [],
+        language: menuI18n.language,
+      });
+      // A font that would not load leaves the script it was for blank on the
+      // page — the writer has to hear that now, not from whoever they send it
+      // to. See RenderedPDF.warning.
+      const warning = await exportPDF(doc, name, layout, { ...options, frontPages });
       if (warning) showToast(warning, 'error');
     } catch (err) {
       console.error('PDF export failed:', err);
       showToast(t('menu:toasts.exportFailed', { message: err instanceof Error ? err.message : String(err) }), 'error');
     }
-  }, [editor, documentTitle, pageLayout, pdfOptions]);
+  }, [editor, documentTitle, pageLayout, pdfOptions, menuI18n]);
 
   /**
    * File → Print (and ⌘P).
@@ -5729,6 +5745,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 <li><strong>Tab Leaves No Empty Line</strong> &mdash; Pressing <kbd>Tab</kbd> on an empty line now changes that line to the next element, instead of leaving it empty and starting another below (#633).</li>
                 <li><strong>Turn an Outline Into a Script</strong> &mdash; Outline in a treatment, then click the film button beside <em>Save</em>. The acts and scenes become a new script in the format you choose, with what you wrote under each scene as its synopsis, so it is there in the Navigator and on the index cards while you write. The treatment stays as it is.</li>
                 <li><strong>Find a command</strong> &mdash; Press <kbd>&#8984;K</kbd> (<kbd>Ctrl+K</kbd> on Windows and Linux) and type part of a name to run anything in the menus, from <em>Dual Dialogue</em> to <em>Export</em>, without reaching for the mouse. It works in <em>Focus Mode</em> too, and is also under <em>Help &rarr; Find a command&hellip;</em> (#634).</li>
+                <li><strong>Cast List and Set List Pages</strong> &mdash; Tick <em>Cast list</em>, <em>Set list</em> or <em>Revision history</em> in <em>File &rarr; Export &rarr; PDF</em> to add the front pages of a production draft: each part with its actor, the sets split into interiors and exteriors, and every revision with its date and pages. OpenDraft fills them in from the script and <em>Cast &amp; Crew</em>. They go before page 1, so the script&rsquo;s page numbers stay the same.</li>
               </ul>
               <div className="about-subsection-title">v2.21.0</div>
               <ul className="about-list">
