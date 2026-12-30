@@ -278,6 +278,17 @@
       "otherSets": "Autres décors",
       "pages": "Pages : {{pages}}",
       "hint": "Imprimées avant la page 1, sans numéro. Les acteurs viennent de Distribution et équipe, dans le Plan de tournage."
+    },
+    "blind": {
+      "option": "Copie anonyme (sans le nom de l’auteur)",
+      "writer": "Nom de l’auteur",
+      "hint": "Retire ce nom et vos coordonnées : page de titre, en-tête, pied de page, nom et propriétés du fichier. Les notes ne sont pas imprimées. Séparez les noms par des virgules et ajoutez tout autre nom que vous utilisez.",
+      "found": "Ce nom ou vos coordonnées figurent encore dans l’export. Rien n’y est modifié. Endroits à vérifier : {{count}}",
+      "more": "Autres endroits : {{count}}",
+      "clear": "Ce nom ne figure nulle part ailleurs dans les scènes exportées.",
+      "noName": "Saisissez votre nom pour le rechercher dans le scénario.",
+      "opening": "Avant la première scène",
+      "credentials": "Les Content Credentials placent le même certificat dans chaque fichier que vous signez sur cet appareil. Ne les utilisez pas si l’un de ces fichiers porte votre nom."
     }
   },
   "pdfImport": {

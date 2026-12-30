@@ -34,10 +34,11 @@ import {
 import { withLineSpacing } from '../utils/lineSpacing';
 import { jsonBodyWordCount } from '../utils/titlePageWordCount';
 import {
-  anonymousLayout, layoutHasOwnText, onePagerDocument, summaryLayout, titlePageOwnLines, writerNames, packageFileNames, packageProjectProperties, packageZip, queryLetter, readingCopyOptions,
+  anonymousLayout, layoutHasOwnText, onePagerDocument, summaryLayout, titlePageOwnLines, packageFileNames, packageProjectProperties, packageZip, queryLetter, readingCopyOptions,
   submissionLogEntry, submissionScript, wordCount,
   type SubmissionChoices, type SubmissionDetails,
 } from '../utils/submissionPackage';
+import { writerNames } from '../utils/writerNames';
 
 interface Props {
   /** The script as it exports, suggestions left out. */

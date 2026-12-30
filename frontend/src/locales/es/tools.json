@@ -278,6 +278,17 @@
       "otherSets": "Otros decorados",
       "pages": "Páginas: {{pages}}",
       "hint": "Se imprimen antes de la página 1 y sin numerar. Los actores salen de Reparto y equipo, en el Plan de rodaje."
+    },
+    "blind": {
+      "option": "Copia ciega (sin el nombre del autor)",
+      "writer": "Nombre del autor",
+      "hint": "Omite este nombre y tus datos de contacto: portada, encabezado, pie de página, nombre del archivo y propiedades del archivo. Las notas no se imprimen. Separa los nombres con comas y añade cualquier otro nombre que uses.",
+      "found": "Este nombre o tus datos de contacto siguen en la exportación. Ahí no se cambia nada. Lugares que revisar: {{count}}",
+      "more": "Más lugares: {{count}}",
+      "clear": "Este nombre no aparece en ningún otro sitio de las escenas que exportas.",
+      "noName": "Escribe tu nombre para buscarlo en el guion.",
+      "opening": "Antes de la primera escena",
+      "credentials": "Las credenciales de contenido ponen el mismo certificado en cada archivo que firmas en este dispositivo. No las uses si alguno de esos archivos lleva tu nombre."
     }
   },
   "pdfImport": {

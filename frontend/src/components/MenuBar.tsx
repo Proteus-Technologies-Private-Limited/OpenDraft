@@ -361,6 +361,8 @@ import NarrationScriptDialog from './NarrationScriptDialog';
 import { MANUSCRIPT_ID } from '../stores/templates/manuscriptTemplate';
 import DeleteScriptDialog from './DeleteScriptDialog';
 import { confirmTargetName } from '../utils/deleteConfirm';
+import { blindDocument, blindFrontPages, blindTitle } from '../utils/blindCopy';
+import { anonymousLayout } from '../utils/submissionPackage';
 import PdfExportDialog, { type PdfExportChoice } from './PdfExportDialog';
 import { sceneHeadings, sceneRangeDocument, sceneSelectionDocument } from '../utils/pdfSceneExport';
 import { withStructureBands } from '../utils/structureBands';
@@ -1628,6 +1630,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
    */
   const [pdfExportScenes, setPdfExportScenes] = useState<string[]>([]);
   const [pdfExportCharacters, setPdfExportCharacters] = useState<string[]>([]);
+  const [pdfExportDoc, setPdfExportDoc] = useState<JSONContent>({ type: 'doc', content: [] });
   // File › Delete Script…: what the dialog shows, captured when it opens so a
   // later change to the editor cannot retarget the delete.
   const [deleteScriptInfo, setDeleteScriptInfo] = useState<{
@@ -2941,6 +2944,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     const json = exportJSON(editor);
     setPdfExportScenes(sceneHeadings(json));
     setPdfExportCharacters(speakingCharacters(json));
+    setPdfExportDoc(json);
     setPdfExportOpen(true);
   }, [editor]);
 
@@ -3010,7 +3014,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
       const exported = exportJSON(editor);
       // Bands come from the whole script, so a range that starts mid-act keeps its act's colour.
       const json = choice.structureBands ? { ...exported, content: withStructureBands(exported.content ?? []) } : exported;
-      const doc = choice.mode === 'pick'
+      const chosen = choice.mode === 'pick'
         ? sceneSelectionDocument(json, {
           scenes: choice.selectedScenes,
           oneScenePerPage: choice.oneScenePerPage,
@@ -3020,6 +3024,9 @@ const MenuBar: React.FC<MenuBarProps> = ({
           to: choice.toIndex,
           oneScenePerPage: choice.oneScenePerPage,
         });
+      const blind = choice.blindCopy;
+      const doc = blind ? blindDocument(chosen, blind, pageLayout) : chosen;
+      const scriptTitle = blind ? blindTitle(documentTitle, chosen, blind) : documentTitle;
       const base = pdfOptions(doc);
       const sceneCount = sceneHeadings(json).length;
       const fullRange = choice.mode === 'pick'
@@ -3029,13 +3036,16 @@ const MenuBar: React.FC<MenuBarProps> = ({
       // wrong on it; the same goes for one-scene-per-page, which re-paginates.
       const keepsPageLabels = fullRange && !choice.oneScenePerPage;
       const scenesName = keepsPageLabels
-        ? documentTitle
+        ? scriptTitle
         : choice.mode === 'pick'
-          ? `${documentTitle || 'Untitled'} - Selected Scenes`
-          : `${documentTitle || 'Untitled'} - Scenes ${choice.fromIndex + 1}-${choice.toIndex + 1}`;
-      const name = choice.firstPages ? `${scenesName || 'Untitled'} - First ${choice.firstPages} Pages` : scenesName;
-      const [layout, options] = withLargePrint(choice.largePrint, pageLayout, {
+          ? `${scriptTitle || 'Untitled'} - Selected Scenes`
+          : `${scriptTitle || 'Untitled'} - Scenes ${choice.fromIndex + 1}-${choice.toIndex + 1}`;
+      const pagesName = choice.firstPages ? `${scenesName || 'Untitled'} - First ${choice.firstPages} Pages` : scenesName;
+      const name = blind ? `${pagesName || 'Untitled'} - Blind Copy` : pagesName; // i18n-ignore: a file name, as the ones above
+      const [layout, options] = withLargePrint(choice.largePrint, blind ? anonymousLayout(pageLayout, blind) : pageLayout, {
         ...base,
+        // Printed notes are the writer's own working notes, which a blind read has no use for.
+        ...(blind ? { documentTitle: scriptTitle, footnotes: null } : {}),
         includeTitlePage: choice.includeTitlePage,
         sceneNumbersVisible: choice.sceneNumbers,
         pageNumbers: choice.pageNumbers,
@@ -3067,7 +3077,10 @@ const MenuBar: React.FC<MenuBarProps> = ({
       // A font that would not load leaves the script it was for blank on the
       // page — the writer has to hear that now, not from whoever they send it
       // to. See RenderedPDF.warning.
-      const warning = await exportPDF(doc, name, layout, { ...options, frontPages });
+      const warning = await exportPDF(doc, name, layout, {
+        ...options,
+        frontPages: blind ? blindFrontPages(frontPages, blind) : frontPages,
+      });
       if (warning) showToast(warning, 'error');
     } catch (err) {
       console.error('PDF export failed:', err);
@@ -5781,6 +5794,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 <li><strong>Turn an Outline Into a Script</strong> &mdash; Outline in a treatment, then click the film button beside <em>Save</em>. The acts and scenes become a new script in the format you choose, with what you wrote under each scene as its synopsis, so it is there in the Navigator and on the index cards while you write. The treatment stays as it is.</li>
                 <li><strong>Find a command</strong> &mdash; Press <kbd>&#8984;K</kbd> (<kbd>Ctrl+K</kbd> on Windows and Linux) and type part of a name to run anything in the menus, from <em>Dual Dialogue</em> to <em>Export</em>, without reaching for the mouse. It works in <em>Focus Mode</em> too, and is also under <em>Help &rarr; Find a command&hellip;</em> (#634).</li>
                 <li><strong>Cast List and Set List Pages</strong> &mdash; Tick <em>Cast list</em>, <em>Set list</em> or <em>Revision history</em> in <em>File &rarr; Export &rarr; PDF</em> to add the front pages of a production draft: each part with its actor, the sets split into interiors and exteriors, and every revision with its date and pages. OpenDraft fills them in from the script and <em>Cast &amp; Crew</em>. They go before page 1, so the script&rsquo;s page numbers stay the same.</li>
+                <li><strong>Blind Copies for Contests</strong> &mdash; For contests and fellowships that read without names. Tick <em>Blind copy</em> in <em>File &rarr; Export &rarr; PDF</em> to leave your name and contact details out of the title page, header, footer, file name and file properties. If the script itself still names you, the dialog shows you where.</li>
                 <li><strong>Script Supervisor Tools</strong> &mdash; Log a shoot day as you shoot it. The new camera button on each day of <em>Tools &rarr; Analytics &rarr; Shooting Schedule&hellip;</em> keeps every setup and take, with circled takes, times, rolls and notes, and lines the scene with each setup: straight on camera, wavy off camera. Save the lined script and a daily report of scenes, pages and setups as PDF. The take log is also in <em>Reports</em>.</li>
                 <li><strong>Action Sequences on a Floor Plan</strong> &mdash; Work out a fight, a chase or an escape on the map of the place it happens in. In <em>View &rarr; Panels &rarr; Location Profiles</em>, open a location&rsquo;s <em>Map</em> tab and choose <em>New action sequence&hellip;</em> Each event is numbered in the order it happens and tied to its scene.</li>
                 <li><strong>Room Notes</strong> &mdash; Keep notes of each writers&rsquo; room session in the project&rsquo;s new <em>Room Notes</em> tab: the date, who was there, the episodes it was about, what was said, and who does what next. Whatever is still to do from any session is listed at the top, person by person. <em>Tools &rarr; Idea Inbox&hellip;</em> opens the notes over the script, and <em>Project &rarr; Series Reports&hellip;</em> exports one session&rsquo;s notes, or one person&rsquo;s next steps, to send round.</li>
@@ -6667,6 +6681,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     )}
     {pdfExportOpen && (
       <PdfExportDialog
+        doc={pdfExportDoc}
         scenes={pdfExportScenes}
         characters={pdfExportCharacters}
         onExport={handleExportPDFWithChoice}

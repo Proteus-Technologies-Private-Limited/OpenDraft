@@ -267,6 +267,17 @@
       "otherSets": "Other sets",
       "pages": "Pages: {{pages}}",
       "hint": "Printed before page 1 and not numbered. Actors come from Cast & Crew in the Shooting Schedule."
+    },
+    "blind": {
+      "option": "Blind copy (no writer’s name)",
+      "writer": "Writer’s name",
+      "hint": "Leaves out this name and your contact details: title page, header, footer, file name and file properties. Notes are not printed. Use commas between names, and add any other name you go by.",
+      "found": "This name or your contact details are still in the export. Nothing there is changed. Places to check: {{count}}",
+      "more": "More places: {{count}}",
+      "clear": "This name isn’t anywhere else in the scenes you are exporting.",
+      "noName": "Enter your name to check the script for it.",
+      "opening": "Before the first scene",
+      "credentials": "Content Credentials put the same certificate in every file you sign on this device. Leave them off if any of those files has your name."
     }
   },
   "pdfImport": {

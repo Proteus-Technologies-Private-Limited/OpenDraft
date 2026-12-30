@@ -278,6 +278,17 @@
       "otherSets": "Outros cenários",
       "pages": "Páginas: {{pages}}",
       "hint": "Impressas antes da página 1 e sem número. Os atores vêm de Elenco e equipe, no Plano de filmagem."
+    },
+    "blind": {
+      "option": "Cópia cega (sem o nome do autor)",
+      "writer": "Nome do autor",
+      "hint": "Omite este nome e os seus dados de contato: página de título, cabeçalho, rodapé, nome e propriedades do arquivo. As notas não são impressas. Separe os nomes com vírgulas e inclua qualquer outro nome que você use.",
+      "found": "Este nome ou os seus dados de contato ainda estão na exportação. Nada é alterado ali. Lugares para verificar: {{count}}",
+      "more": "Mais lugares: {{count}}",
+      "clear": "Este nome não aparece em nenhum outro lugar das cenas exportadas.",
+      "noName": "Digite o seu nome para procurá-lo no roteiro.",
+      "opening": "Antes da primeira cena",
+      "credentials": "As credenciais de conteúdo colocam o mesmo certificado em todos os arquivos que você assina neste dispositivo. Não as use se algum desses arquivos tiver o seu nome."
     }
   },
   "pdfImport": {

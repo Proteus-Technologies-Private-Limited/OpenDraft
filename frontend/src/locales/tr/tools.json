@@ -267,6 +267,17 @@
       "otherSets": "Diğer setler",
       "pages": "Sayfalar: {{pages}}",
       "hint": "1. sayfadan önce, numarasız basılır. Oyuncular Çekim planı içindeki Oyuncular ve ekip listesinden gelir."
+    },
+    "blind": {
+      "option": "Kör kopya (yazar adı olmadan)",
+      "writer": "Yazarın adı",
+      "hint": "Bu adı ve iletişim bilgilerinizi başlık sayfasından, üst bilgiden, alt bilgiden, dosya adından ve dosya özelliklerinden çıkarır. Notlar yazdırılmaz. Adları virgülle ayırın ve kullandığınız başka adları ekleyin.",
+      "found": "Bu ad veya iletişim bilgileriniz dışa aktarılan dosyada hâlâ var. Oralarda hiçbir şey değiştirilmez. Kontrol edilecek yer: {{count}}",
+      "more": "Diğer yerler: {{count}}",
+      "clear": "Bu ad, dışa aktardığınız sahnelerde başka hiçbir yerde geçmiyor.",
+      "noName": "Senaryoda aramak için adınızı girin.",
+      "opening": "İlk sahneden önce",
+      "credentials": "Content Credentials, bu cihazda imzaladığınız her dosyaya aynı sertifikayı koyar. Bu dosyalardan birinde adınız varsa kullanmayın."
     }
   },
   "pdfImport": {

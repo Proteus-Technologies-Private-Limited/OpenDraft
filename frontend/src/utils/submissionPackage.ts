@@ -30,6 +30,7 @@ import { findTitlePageRegion, titlePageAttrsCarryData, titlePageNodeInfo } from 
 import { jsonBlockText } from './nodeText';
 import { blankLine, generalLine } from './storyExport';
 import { sanitizeExportFilename } from './exportFilename';
+import { bandWithoutWriter, namesWriter, writerNames } from './writerNames';
 import { t } from '../i18n';
 
 export interface SubmissionDetails {
@@ -159,22 +160,6 @@ function rebalance(nodes: JSONContent[], at: number, delta: number, custom: bool
 }
 
 /**
- * What names the writer, to look for on a page, in lower case: their name and
- * each line of their contact details (a short one, like an initial, would
- * match too much and is left out).
- */
-export function writerNames(details: Pick<SubmissionDetails, 'author' | 'contact'>): string[] {
-  return [details.author, ...details.contact.split('\n')]
-    .map((name) => name.trim().toLowerCase())
-    .filter((name) => name.length > 2);
-}
-
-const namesWriter = (text: string, names: readonly string[]) => {
-  const lower = text.toLowerCase();
-  return names.some((name) => lower.includes(name));
-};
-
-/**
  * The title page without the writer: the writer's own fields, and any other
  * line that names them — a note, a line typed on a designed page, a source
  * "based on" their own work — become blank lines, so the rest of the page
@@ -288,14 +273,14 @@ export function submissionScript(
 
 const BAND_SLOTS = ['left', 'center', 'right'] as const;
 
-/** The page layout with any header or footer text that names the writer left out. */
+/**
+ * The page layout with the writer left out of its header and footer. What else
+ * a slot prints stays: "Doe / {title} / {page}" keeps its title and page.
+ */
 export function anonymousLayout(layout: PageLayout, details: Pick<SubmissionDetails, 'author' | 'contact'>): PageLayout {
-  const names = writerNames(details);
   const clean = (band: HeaderFooterContent): HeaderFooterContent => ({
     ...band,
-    ...Object.fromEntries(BAND_SLOTS
-      .filter((slot) => names.some((name) => band[slot].toLowerCase().includes(name)))
-      .map((slot) => [slot, ''])),
+    ...Object.fromEntries(BAND_SLOTS.map((slot) => [slot, bandWithoutWriter(band[slot], details)])),
   });
   const { headerContent, footerContent } = resolveHeaderFooter(layout);
   return { ...layout, headerContent: clean(headerContent), footerContent: clean(footerContent) };

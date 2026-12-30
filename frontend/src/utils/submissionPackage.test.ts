@@ -12,8 +12,9 @@ import { buildTitlePageBlocks, titlePageLines } from './titlePageBlocks';
 import { jsonBlockText } from './nodeText';
 import {
   onePagerDocument, packageFileNames, packageProjectProperties, packageZip, projectFieldsOf, queryLetter, readingCopyOptions,
-  anonymousLayout, layoutHasOwnText, summaryLayout, titlePageOwnLines, writerNames, representationOf, submissionDetails, submissionLogEntry, submissionScript, wordCount, type SubmissionDetails,
+  anonymousLayout, layoutHasOwnText, summaryLayout, titlePageOwnLines, representationOf, submissionDetails, submissionLogEntry, submissionScript, wordCount, type SubmissionDetails,
 } from './submissionPackage';
+import { writerNames } from './writerNames';
 
 const TITLE_PAGE = {
   tpTitle: 'The Harbour Light',
