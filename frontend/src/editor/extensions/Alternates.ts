@@ -41,6 +41,21 @@ const DESCEND: ReadonlySet<string> = new Set(['doc', 'dualDialogue', 'dualDialog
 
 type Cycle = (state: EditorState, pos: number, direction: 1 | -1) => Transaction | null;
 
+/**
+ * Switch the version of the element whose text starts at `pos`, keeping its
+ * chip where it was on screen. A version of another length can push the element
+ * onto the next page, which would take the arrow out from under the pointer.
+ */
+function switchInPlace(view: EditorView, chipEl: HTMLElement, pos: number, tr: Transaction): void {
+  const scroller = view.dom.closest('.editor-main');
+  const before = chipEl.getBoundingClientRect().top;
+  view.dispatch(tr);
+  // The numbers changed, so the chip was redrawn: find the new one.
+  const element = view.nodeDOM(pos - 1);
+  const redrawn = element instanceof HTMLElement ? element.querySelector('.alternate-chip') : null;
+  if (scroller && redrawn) scroller.scrollTop += redrawn.getBoundingClientRect().top - before;
+}
+
 function chip(
   view: EditorView,
   getPos: () => number | undefined,
@@ -54,6 +69,11 @@ function chip(
   el.title = scene
     ? `Scene version ${index + 1} of ${count} — only this one prints. Right-click in the scene for more.`
     : `Version ${index + 1} of ${count} — only this one prints. Right-click the line for more.`;
+  // A press that misses the arrows must not put the caret beside the chip.
+  el.addEventListener('mousedown', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+  });
   const cycle: Cycle = scene ? cycleSceneAlternateTransaction : cycleAlternateTransaction;
   const step = (direction: 1 | -1, label: string, text: string) => {
     const b = document.createElement('button');
@@ -61,14 +81,12 @@ function chip(
     b.className = 'alternate-chip-step';
     b.textContent = text;
     b.setAttribute('aria-label', label);
-    // mousedown, not click: the editor must not take the caret off the line.
-    b.addEventListener('mousedown', (e) => {
-      e.preventDefault();
+    b.addEventListener('click', (e) => {
       e.stopPropagation();
       const pos = getPos();
       if (pos === undefined) return;
       const tr = cycle(view.state, pos, direction);
-      if (tr) view.dispatch(tr);
+      if (tr) switchInPlace(view, el, pos, tr);
       else console.warn('[alternates] could not switch version at', pos);
     });
     return b;

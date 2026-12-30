@@ -2541,32 +2541,52 @@ body {
   margin-right: calc(-0.55in - 0.05in);
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 2px;
+  justify-content: space-between;
   font-family: system-ui, -apple-system, sans-serif;
   font-size: 10px;
   font-weight: normal;
   font-style: normal;
   text-transform: none;
-  line-height: 16px;
+  line-height: 22px;
+  /* Taller than a line, but it takes up the height of one: centred on it. */
+  margin-top: -4px;
+  margin-bottom: -4px;
   color: var(--fd-accent);
   border: 1px solid var(--fd-accent);
-  border-radius: 8px;
+  border-radius: 12px;
   background: var(--fd-page-bg, white);
   user-select: none;
   white-space: nowrap;
 }
 .alternate-chip-step {
+  position: relative;
+  flex: 1;
   border: none;
+  border-radius: 11px;
   background: none;
-  padding: 0 2px;
+  padding: 0;
   color: inherit;
   font: inherit;
-  font-size: 12px;
+  font-size: 18px;
   cursor: pointer;
 }
-.alternate-chip-step:hover { color: var(--fd-text); }
-.alternate-chip-label { min-width: 22px; text-align: center; }
+/* The part that can be clicked reaches past the chip, as far as the text on
+   one side and the revision asterisks on the other. */
+.alternate-chip-step::before {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
+.alternate-chip-step:first-child::before { left: -5px; }
+.alternate-chip-step:last-child::before { right: -5px; }
+.alternate-chip-step:hover {
+  color: var(--fd-page-bg, white);
+  background: var(--fd-accent);
+}
+.alternate-chip-label { text-align: center; }
+@media (pointer: coarse) {
+  .alternate-chip-step::before { inset: -10px 0; }
+}
 
 /* ── Revision marks (Tools → Production → Revision Mode) ──
    One asterisk in the right margin beside every line holding revised text,
@@ -15580,10 +15600,15 @@ del.suggestion-delete {
   .page.phone-view.show-element-numbers [data-element-number]::before {
     display: none;
   }
-  /* No margin to sit in: the chip takes a little of the line's own width. */
+  /* No margin to sit in: the text wraps around the chip instead, for the two
+     lines it and the space under it take up. The arrows reach no further than
+     that, so they never cover the words. */
   .page.phone-view .alternate-chip {
-    margin-right: 0;
-    margin-left: 4px;
+    margin: 0 0 8px 8px;
+    width: 84px;
+  }
+  .page.phone-view .alternate-chip-step::before {
+    inset: 0 0 -8px;
   }
   /* Small enough for the 18px beside the text, so it is seen without moving the line. */
   .page.phone-view .episode-marker {
@@ -16002,9 +16027,8 @@ html.phone .menu-bar.chrome-comfortable .menu-item { min-height: 46px; }
 }
 .page.phone-view .alternate-chip.scene-alternate-chip {
   float: right;
-  width: auto;
-  margin-right: 0;
-  margin-left: 4px;
+  width: 112px;
+  margin: 0 0 8px 8px;
   top: 0;
 }
 /* ============ PDF IMPORT PREVIEW (components/PdfImportPreview.tsx) ============
