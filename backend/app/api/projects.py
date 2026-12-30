@@ -14,6 +14,7 @@ from app.plugins import run_hooks, run_gate_hooks
 from app.services import activity_service, project_service, script_service, shared_projects
 from app.services.activity_service import project_name
 from app.services.auth_service import AuthUser
+from app.services.owner_only_fields import without_owner_fields
 from app.services.quota_service import check_create_script, gate_create_script, quota_write
 
 router = APIRouter()
@@ -139,13 +140,17 @@ async def create_script(
     body: ScriptCreate,
     user: AuthUser = Depends(require_verified_user),
 ):
+    content = body.content
+    if content is not None and shared_projects.is_shared_ref(project_id):
+        # What only the owner sees is the owner's to add.
+        content = without_owner_fields(content)
     try:
         limits_for = await shared_projects.limits_account(user, project_id)
         await gate_create_script(limits_for)
         async with quota_write() as root:
-            await check_create_script(limits_for, root, size=_content_size(body.content))
+            await check_create_script(limits_for, root, size=_content_size(content))
             result = script_service.create_script(
-                project_id, body.title, body.content, body.format
+                project_id, body.title, content, body.format
             )
     except FileNotFoundError as exc:
         raise HTTPException(status_code=404, detail=str(exc))
@@ -203,6 +208,8 @@ async def get_script(project_id: str, script_id: str, user: AuthUser = Depends(r
         result = script_service.get_script(project_id, script_id)
     except FileNotFoundError as exc:
         raise HTTPException(status_code=404, detail=str(exc))
+    if shared_projects.is_shared_ref(project_id):
+        result = script_service.for_reader(result)
     if script_id in await shared_projects.live_script_ids(user, project_id):
         result["live"] = True
     return result
@@ -272,6 +279,7 @@ async def update_script(project_id: str, script_id: str, body: ScriptUpdate,
             script_service.update_script, project_id, script_id, body.title, body.content,
             color=body.color, pinned=body.pinned, sort_order=body.sort_order,
             allow_empty_body=body.allow_empty_body,
+            owner_save=not shared_projects.is_shared_ref(project_id),
         )
         if is_content_save:
             await run_hooks("script:after_save", project_id=project_id,
@@ -300,6 +308,7 @@ async def update_offline_content(
             script_service.update_script, project_id, script_id, content=body.content,
             expected_content_revision=body.expected_content_revision,
             before_write=lambda: from_thread.run(before_save),
+            owner_save=not shared_projects.is_shared_ref(project_id),
         )
         if result.pop("offline_applied"):
             await run_hooks("script:after_save", project_id=project_id,

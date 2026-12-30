@@ -36,6 +36,7 @@ import type { ShootDay } from '../../utils/shootingSchedule';
 import { normalizeContacts, type ProductionContact } from '../../utils/productionContacts';
 import { normalizeBudget, type Budget } from '../../utils/budget';
 import { normalizeShootLog, type ShootLog } from '../../utils/shootLog';
+import { normalizeDistribution, type Distribution } from '../../utils/distribution';
 import { normalizePlotlines, type Plotline } from '../../utils/plotlines';
 
 export interface LoadedScript {
@@ -52,6 +53,7 @@ export interface LoadedScript {
   productionContacts: ProductionContact[];
   budget: Budget | null;
   shootLog: ShootLog | null;
+  distribution: Distribution | null;
   plotlines: Plotline[];
   sceneFieldSetup: SceneFieldSetup | null;
   templateId: string | null;
@@ -121,6 +123,7 @@ function buildLoadedScriptFromImport(
     productionContacts: normalizeContacts(parseArray<unknown>(payload._productionContacts, [])),
     budget: normalizeBudget(payload._budget),
     shootLog: normalizeShootLog(payload._shootLog),
+    distribution: normalizeDistribution(payload._distribution),
     plotlines: normalizePlotlines(parseArray<unknown>(payload._plotlines, [])),
     sceneFieldSetup: normalizeSceneFieldSetup(payload._sceneFields),
     templateId,
@@ -175,6 +178,7 @@ export async function loadScriptFromFile(file: File, options: LoadScriptOptions 
         productionContacts: [],
         budget: null,
         shootLog: null,
+        distribution: null,
         plotlines: [],
         sceneFieldSetup: null,
         templateId: null,
@@ -223,6 +227,7 @@ export function sampleToLoadedScript(
     productionContacts: [],
     budget: null,
     shootLog: null,
+    distribution: null,
     plotlines: [],
     sceneFieldSetup: null,
     templateId: sample.templateId,

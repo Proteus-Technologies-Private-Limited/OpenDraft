@@ -152,6 +152,7 @@ A complete list of features in OpenDraft.
 - **Selected Pages** -- Every page where a character speaks, every page at a location, or every page holding a tagged item, exported or printed (File → Print Selected Pages)
 - **Two Pages per Sheet** -- Sides and selected pages side by side on landscape paper, each page keeping its own numbers
 - **Watermarked PDF** -- A watermark on every page, with one copy per recipient carrying their name
+- **Distribution List** -- Who was sent which draft and who is missing one, with a watermarked copy for each person and two reports
 - **Password-Protected PDF** -- A password to open the file, and printing or copying switched off
 - **Revision Colors** -- The standard production cycle: White, Blue, Pink, Yellow, Green, Goldenrod, Buff, Salmon, Cherry, Tan, then Double White, Double Blue and on to Triple Tan. Scripts already in revision keep the classic order (Cherry, then 2nd Blue to 2nd Green); Revision Settings switches between them
 - **Front Pages** -- The cast with their actors, the sets split into interiors and exteriors, and the revision history with dates and pages, between the title page and page 1 of the PDF (File → Export → PDF → Front pages)

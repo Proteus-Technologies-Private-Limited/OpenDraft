@@ -227,6 +227,7 @@ export function resetStoresForImport(): void {
   store.setShootingSchedule([]);
   store.setBudget(null);
   store.setShootLog(null);
+  store.setDistribution(null);
   store.setProductionContacts([]);
   store.setHouseStyle(null);
   store.setSceneFieldSetup(null);

@@ -504,6 +504,23 @@ describe('a complete project archive', () => {
     expect(holding[0]).toMatch(/^scripts\//);
   });
 
+  it('keeps the distribution list out of the scripts and their check-ins unless it is included', async () => {
+    const holding = async (includeInExports: boolean) => {
+      const { source, pid } = await withHistory();
+      const [script] = source.scripts.get(pid)!;
+      const people = [{ id: 'a', name: 'Ana', email: 'ana@example.com', group: '' }];
+      script.content = { ...script.content, _distribution: { people, sends: [], includeInExports } };
+      const old = source.versions.get(pid)![1].scripts.find((s) => s.script_id === script.meta.id)!;
+      old.content = { ...old.content, _distribution: { people, sends: [] } };
+      const zip = await JSZip.loadAsync((await buildProjectZip(pid, source, { history: true })).data);
+      const found = [];
+      for (const f of Object.values(zip.files)) if (!f.dir && (await f.async('string')).includes('ana@example.com')) found.push(f.name);
+      return found;
+    };
+    expect(await holding(false)).toEqual([]);
+    expect(await holding(true)).toHaveLength(2);
+  });
+
   it('leaves the history out unless asked, and says when it cannot be kept here', async () => {
     const { source, pid } = await withHistory();
     const { target, result } = await roundTrip(source, pid);

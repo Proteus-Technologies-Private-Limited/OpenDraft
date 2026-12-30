@@ -105,6 +105,7 @@ function metadataUnchanged(a: StoreState, b: StoreState): boolean {
     a.shootLog === b.shootLog &&
     a.visualBoards === b.visualBoards &&
     a.productionContacts === b.productionContacts &&
+    a.distribution === b.distribution &&
     a.sceneFieldSetup === b.sceneFieldSetup &&
     a.savedSceneFilters === b.savedSceneFilters &&
     a.dismissedTagSuggestions === b.dismissedTagSuggestions &&

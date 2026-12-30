@@ -80,7 +80,7 @@ import { downloadDocx } from '../utils/docxExporter';
 import { exportOdt } from '../utils/odtExporter';
 import { parseDocx } from '../utils/docxImporter';
 import { downloadOdraft } from '../utils/odraftFormat';
-import { withoutPrivateBudget } from '../utils/budget';
+import { exportedContent } from '../utils/exportPrivacy';
 import { packScratchAssets } from '../services/snapshotAssets';
 import { pasteAsFountain } from '../utils/pasteFountain';
 import { copySelection, cutSelection, pasteIntoEditor } from '../utils/clipboardCommands';
@@ -154,6 +154,8 @@ import DocumentOpenElsewhereDialog from './DocumentOpenElsewhereDialog';
  * could not honour.
  */
 const HouseStyleDialog = lazy(() => import('./HouseStyleDialog'));
+const DistributionDialog = lazy(() => import('./DistributionDialog'));
+const DistributionUnavailable = lazy(() => import('./DistributionDialog').then((m) => ({ default: m.DistributionUnavailable })));
 
 const IN_PLACE_EDITABLE_EXTENSIONS = ['odraft', 'fdx', 'fountain', 'fadein', 'osf', 'txt'];
 
@@ -348,7 +350,7 @@ import DubbingPackDialog from './DubbingPackDialog';
 import ScriptHealthDialog from './ScriptHealthDialog';
 import ShortenScriptDialog from './ShortenScriptDialog';
 import SidesDialog, { type SidesIntent } from './SidesDialog';
-import PdfSecurityDialog, { type PdfSecurityRequest } from './PdfSecurityDialog';
+import PdfSecurityDialog, { type DistributionCopies, type PdfSecurityRequest } from './PdfSecurityDialog';
 import PublishBookDialog from './PublishBookDialog';
 import BookDetailsDialog from './BookDetailsDialog';
 import PrintCheckDialog from './PrintCheckDialog';
@@ -1607,6 +1609,9 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [dubbing, setDubbing] = useState<JSONContent | null>(null);
   const [scriptHealthOpen, setScriptHealthOpen] = useState(false);
   const [pdfSecurityOpen, setPdfSecurityOpen] = useState(false);
+  const [distributionOpen, setDistributionOpen] = useState(false);
+  /** The people on the distribution list that copies are being made for, and what is being sent. */
+  const [distributionCopies, setDistributionCopies] = useState<DistributionCopies | null>(null);
   /** File → Export → Book: the script it was opened on. */
   const [bookDoc, setBookDoc] = useState<JSONContent | null>(null);
   const [bookDetailsDoc, setBookDetailsDoc] = useState<JSONContent | null>(null);
@@ -2381,6 +2386,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     store.setShootingSchedule([]);
     store.setBudget(null);
     store.setShootLog(null);
+    store.setDistribution(null);
     store.setProductionContacts([]);
     store.setHouseStyle(null);
     store.setSceneFieldSetup(null);
@@ -2835,18 +2841,21 @@ const MenuBar: React.FC<MenuBarProps> = ({
   /**
    * File → Export → PDF with Watermark or Password…: one file, or one per
    * recipient saved together as a .zip so the writer is asked where once.
+   * False when the writer cancelled the save.
    */
-  const handleExportSecured = useCallback(async ({ copies, security }: PdfSecurityRequest) => {
-    if (!editor) return;
+  const handleExportSecured = useCallback(async ({ copies, security, revisedPagesOnly }: PdfSecurityRequest): Promise<boolean> => {
+    if (!editor) return false;
     const json = exportJSON(editor);
-    const title = documentTitle || 'Untitled';
-    const base = pdfOptions(json);
+    const title = `${documentTitle || 'Untitled'}${revisedPagesOnly ? ' - Revised Pages' : ''}`;
+    const base = { ...pdfOptions(json), ...(revisedPagesOnly ? { revisedPagesOnly } : {}) };
+    const { saveFile } = await import('../utils/fileOps');
     if (copies.length === 1) {
       const [copy] = copies;
       const name = copy.recipient ? `${title} - ${copy.recipient}` : title;
-      const warning = await exportPDF(json, name, pageLayout, { ...base, watermark: copy.watermark, security });
+      const { bytes, filename, warning } = await renderPDF(json, name, pageLayout, { ...base, watermark: copy.watermark, security });
+      const saved = await saveFile(bytes, filename, [{ name: 'PDF', extensions: ['pdf'] }]);
       if (warning) showToast(warning, 'error');
-      return;
+      return !!saved;
     }
     let warning: string | undefined;
     const bytes = await zipPdfCopies(copies, title, async (watermark) => {
@@ -2854,10 +2863,10 @@ const MenuBar: React.FC<MenuBarProps> = ({
       warning = warning ?? rendered.warning;
       return rendered.bytes;
     });
-    const { saveFile } = await import('../utils/fileOps');
     const saved = await saveFile(bytes, `${sanitizeExportFilename(`${title} - Watermarked`)}.zip`, [{ name: 'ZIP archive', extensions: ['zip'] }]);
     if (warning) showToast(warning, 'error');
     else if (saved) showToast(t('menu:toasts.watermarkedCopiesSaved', { count: copies.length }), 'success');
+    return !!saved;
   }, [editor, documentTitle, pageLayout, pdfOptions]);
 
   /** File → Export → a format a plugin added. */
@@ -3366,7 +3375,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
       // script it came from.
       const saved = buildSaveContent();
       if (!saved) return;
-      const content = withoutPrivateBudget(saved);
+      const content = exportedContent(saved);
       // A document with no project keeps its images in the scratch store, so
       // they have to be packed into the file explicitly. They used to travel
       // (as base64) simply by being inside the document; without this they
@@ -3959,6 +3968,12 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 icon: <FaCalendarAlt />, label: t('menu:file.exportScheduling'),
                 title: t('menu:file.exportSchedulingTip'),
                 action: () => { void handleExportScheduling(); },
+                disabled: !editor,
+              },
+              {
+                icon: <FaUsers />, label: t('menu:file.distributionList'),
+                title: t('menu:file.distributionListTip'),
+                action: () => setDistributionOpen(true),
                 disabled: !editor,
               },
             ],
@@ -5768,6 +5783,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 <li><strong>Script Supervisor Tools</strong> &mdash; Log a shoot day as you shoot it. The new camera button on each day of <em>Tools &rarr; Analytics &rarr; Shooting Schedule&hellip;</em> keeps every setup and take, with circled takes, times, rolls and notes, and lines the scene with each setup: straight on camera, wavy off camera. Save the lined script and a daily report of scenes, pages and setups as PDF. The take log is also in <em>Reports</em>.</li>
                 <li><strong>Action Sequences on a Floor Plan</strong> &mdash; Work out a fight, a chase or an escape on the map of the place it happens in. In <em>View &rarr; Panels &rarr; Location Profiles</em>, open a location&rsquo;s <em>Map</em> tab and choose <em>New action sequence&hellip;</em> Each event is numbered in the order it happens and tied to its scene.</li>
                 <li><strong>Room Notes</strong> &mdash; Keep notes of each writers&rsquo; room session in the project&rsquo;s new <em>Room Notes</em> tab: the date, who was there, the episodes it was about, what was said, and who does what next. Whatever is still to do from any session is listed at the top, person by person. <em>Tools &rarr; Idea Inbox&hellip;</em> opens the notes over the script, and <em>Project &rarr; Series Reports&hellip;</em> exports one session&rsquo;s notes, or one person&rsquo;s next steps, to send round.</li>
+                <li><strong>Distribution List</strong> &mdash; Keep track of who was sent which draft, and who is missing one. <em>File &rarr; Export &rarr; Story and Production &rarr; Distribution List&hellip;</em> can also make a watermarked PDF for each person you choose. The list is left out of the files you export unless you say otherwise.</li>
               </ul>
               <div className="about-subsection-title">v2.21.0</div>
               <ul className="about-list">
@@ -6581,8 +6597,20 @@ const MenuBar: React.FC<MenuBarProps> = ({
     {reportsOpen && (
       <ReportsDialog editor={editor} isCollabGuest={isCollabGuest} onClose={() => setReportsOpen(false)} />
     )}
-    {pdfSecurityOpen && (
-      <PdfSecurityDialog onExport={handleExportSecured} onClose={() => setPdfSecurityOpen(false)} />
+    {distributionOpen && (
+      <Suspense fallback={null}>
+        {isCollabGuest
+          ? <DistributionUnavailable onClose={() => setDistributionOpen(false)} />
+          : <DistributionDialog onMakeCopies={setDistributionCopies} onClose={() => setDistributionOpen(false)} />}
+      </Suspense>
+    )}
+    {(pdfSecurityOpen || distributionCopies) && (
+      <PdfSecurityDialog
+        onExport={handleExportSecured}
+        copiesFor={distributionCopies ?? undefined}
+        canRecord={!isCollabGuest}
+        onClose={() => { setPdfSecurityOpen(false); setDistributionCopies(null); }}
+      />
     )}
     {deleteScriptInfo && (
       <DeleteScriptDialog

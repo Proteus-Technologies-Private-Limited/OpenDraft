@@ -496,6 +496,8 @@
       "_beatColumns": "Beat panosu sütunu",
       "_plotlines": "Olay örgüsü",
       "_drafts": "Taslak",
+      "_distributionPeople": "Dağıtım listesindeki kişi",
+      "_distributionSends": "Dağıtım listesindeki gönderim",
       "_currentDraft": "Geçerli taslak",
       "_revisionHistory": "Revizyon geçmişi",
       "_titlePage": "Kapak sayfası",

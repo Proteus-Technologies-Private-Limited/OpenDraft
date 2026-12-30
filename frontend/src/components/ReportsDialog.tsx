@@ -69,6 +69,7 @@ const ReportsDialog: React.FC<Props> = ({ editor, isCollabGuest = false, onClose
           productionContacts: s.productionContacts,
           budget: s.budget,
           shootLog: s.shootLog,
+          distribution: s.distribution,
           plotlines: s.plotlines,
           sceneFieldSetup: s.sceneFieldSetup,
           knowledge: [
@@ -85,6 +86,8 @@ const ReportsDialog: React.FC<Props> = ({ editor, isCollabGuest = false, onClose
         description: r.description,
         build: async (part) => {
           const asked = input(part);
+          // Not shared in a live session, so an empty table would read as nobody being on the list.
+          if (isCollabGuest && r.id.startsWith('distribution')) return { ...r.build(asked), summary: t('distribution.live') };
           if (!asked.budget || !r.id.startsWith('budget')) return r.build(asked);
           // Another episode's schedule can have this script's scenes on it.
           const { scriptId, scripts, unread } = await readOtherEpisodes();
@@ -103,7 +106,7 @@ const ReportsDialog: React.FC<Props> = ({ editor, isCollabGuest = false, onClose
       build: () => r.build({ editor, doc: editorDoc?.toJSON() ?? { type: 'doc', content: [] }, title: useEditorStore.getState().documentTitle }),
     }));
     return { builtIn, fromPlugins };
-  }, [editor, editorDoc, doc, bible, scripts, t]);
+  }, [editor, editorDoc, doc, bible, scripts, isCollabGuest, t]);
   const choices = useMemo<ReportChoice[]>(
     () => [...listed.builtIn, contributions, ...listed.fromPlugins], [listed, contributions]);
 
