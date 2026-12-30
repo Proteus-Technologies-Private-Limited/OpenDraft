@@ -523,12 +523,11 @@
     "thesaurus": "Eş Anlamlılar Sözlüğü…"
   },
   "palette": {
-    "placeholder": "Bir komut yazın…",
     "nothing": "“{{query}}” ile eşleşen komut yok"
   },
   "help": {
     "help": "Yardım",
-    "commandPalette": "Komut paleti…",
+    "commandPalette": "Komut bul…",
     "commandPaletteTip": "Menülerdeki herhangi bir komutu adıyla bulun ve klavyeden çalıştırın",
     "userManual": "Kullanım kılavuzu…",
     "website": "OpenDraft Web Sitesi",

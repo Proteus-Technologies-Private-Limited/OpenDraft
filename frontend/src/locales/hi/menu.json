@@ -523,12 +523,11 @@
     "thesaurus": "पर्यायवाची कोश…"
   },
   "palette": {
-    "placeholder": "कमांड लिखें…",
     "nothing": "“{{query}}” से मेल खाता कोई कमांड नहीं"
   },
   "help": {
     "help": "मदद",
-    "commandPalette": "कमांड पैलेट…",
+    "commandPalette": "कमांड खोजें…",
     "commandPaletteTip": "मेन्यू का कोई भी कमांड नाम से खोजें और कीबोर्ड से चलाएँ",
     "userManual": "यूज़र मैन्युअल…",
     "website": "OpenDraft वेबसाइट",

@@ -543,12 +543,11 @@
     "thesaurus": "قاموس المرادفات…"
   },
   "palette": {
-    "placeholder": "اكتب أمرًا…",
     "nothing": "لا يوجد أمر يطابق “{{query}}”"
   },
   "help": {
     "help": "مساعدة",
-    "commandPalette": "لوحة الأوامر…",
+    "commandPalette": "البحث عن أمر…",
     "commandPaletteTip": "ابحث عن أي أمر في القوائم باسمه ونفّذه من لوحة المفاتيح",
     "userManual": "دليل المستخدم…",
     "website": "موقع OpenDraft",

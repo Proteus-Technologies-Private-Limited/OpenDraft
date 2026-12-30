@@ -523,12 +523,11 @@
     "thesaurus": "সমার্থক শব্দকোষ…"
   },
   "palette": {
-    "placeholder": "কমান্ড লিখুন…",
     "nothing": "“{{query}}” এর সাথে মেলে এমন কোনো কমান্ড নেই"
   },
   "help": {
     "help": "সহায়তা",
-    "commandPalette": "কমান্ড প্যালেট…",
+    "commandPalette": "কমান্ড খুঁজুন…",
     "commandPaletteTip": "মেনুর যেকোনো কমান্ড নাম দিয়ে খুঁজুন এবং কীবোর্ড থেকে চালান",
     "userManual": "ব্যবহার নির্দেশিকা…",
     "website": "OpenDraft ওয়েবসাইট",

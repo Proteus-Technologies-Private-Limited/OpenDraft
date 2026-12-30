@@ -523,12 +523,11 @@
     "thesaurus": "સમાનાર્થી કોશ…"
   },
   "palette": {
-    "placeholder": "કમાન્ડ લખો…",
     "nothing": "“{{query}}” સાથે મેળ ખાતો કોઈ કમાન્ડ નથી"
   },
   "help": {
     "help": "મદદ",
-    "commandPalette": "કમાન્ડ પેલેટ…",
+    "commandPalette": "કમાન્ડ શોધો…",
     "commandPaletteTip": "મેનુનો કોઈપણ કમાન્ડ નામથી શોધો અને કીબોર્ડથી ચલાવો",
     "userManual": "યુઝર મેન્યુઅલ…",
     "website": "OpenDraft વેબસાઇટ",

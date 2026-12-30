@@ -523,12 +523,11 @@
     "thesaurus": "Thesaurus…"
   },
   "palette": {
-    "placeholder": "Type a command…",
     "nothing": "No command matches “{{query}}”"
   },
   "help": {
     "help": "Help",
-    "commandPalette": "Command Palette…",
+    "commandPalette": "Find a command…",
     "commandPaletteTip": "Find any menu command by name and run it from the keyboard",
     "userManual": "User Manual…",
     "website": "OpenDraft Website",

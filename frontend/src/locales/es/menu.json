@@ -528,12 +528,11 @@
     "thesaurus": "Diccionario de sinónimos…"
   },
   "palette": {
-    "placeholder": "Escribe un comando…",
     "nothing": "Ningún comando coincide con «{{query}}»"
   },
   "help": {
     "help": "Ayuda",
-    "commandPalette": "Paleta de comandos…",
+    "commandPalette": "Buscar un comando…",
     "commandPaletteTip": "Busca cualquier comando de los menús por su nombre y ejecútalo desde el teclado",
     "userManual": "Manual del usuario…",
     "website": "Sitio web de OpenDraft",

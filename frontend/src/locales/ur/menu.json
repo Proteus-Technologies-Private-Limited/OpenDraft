@@ -523,12 +523,11 @@
     "thesaurus": "مترادفات کی لغت…"
   },
   "palette": {
-    "placeholder": "کمانڈ لکھیں…",
     "nothing": "“{{query}}” سے کوئی کمانڈ نہیں ملتی"
   },
   "help": {
     "help": "مدد",
-    "commandPalette": "کمانڈ پیلیٹ…",
+    "commandPalette": "کمانڈ تلاش کریں…",
     "commandPaletteTip": "مینو کی کوئی بھی کمانڈ نام سے تلاش کریں اور کی بورڈ سے چلائیں",
     "userManual": "صارف دستی…",
     "website": "OpenDraft ویب سائٹ",

@@ -66,7 +66,7 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({ commands, onRun, onClos
           aria-autocomplete="list"
           aria-activedescendant={results.length ? optionId(current) : undefined}
           className="command-palette-input"
-          placeholder={t('palette.placeholder')}
+          placeholder={t('help.commandPalette')}
           value={query}
           autoFocus
           autoComplete="off"

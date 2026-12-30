@@ -1,6 +1,6 @@
 /**
- * The command palette's list: every command in the menus, flattened, and the
- * search over it. Read off the menus themselves, so a new menu item, an add-on's
+ * The command palette's list ("Find a command" on screen): every command in
+ * the menus, flattened, and the search over it. Read off the menus themselves, so a new menu item, an add-on's
  * included, is in the palette without being listed anywhere else.
  */
 import type { MenuItem, MenuSection } from '../components/MenuBar';

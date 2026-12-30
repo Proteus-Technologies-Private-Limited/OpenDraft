@@ -523,12 +523,11 @@
     "thesaurus": "పర్యాయపద నిఘంటువు…"
   },
   "palette": {
-    "placeholder": "కమాండ్ టైప్ చేయండి…",
     "nothing": "“{{query}}” కు సరిపోలే కమాండ్ లేదు"
   },
   "help": {
     "help": "సహాయం",
-    "commandPalette": "కమాండ్ పాలెట్…",
+    "commandPalette": "కమాండ్ వెతుకు…",
     "commandPaletteTip": "మెనూల్లోని ఏ కమాండ్‌నైనా పేరుతో వెతికి కీబోర్డ్ నుండి అమలు చేయండి",
     "userManual": "యూజర్ మాన్యువల్…",
     "website": "OpenDraft వెబ్‌సైట్",

@@ -20,7 +20,7 @@ const sections = [
     { label: 'Título de página', action: run },
     { label: 'No macros yet' },
   ] },
-  { id: 'Help', label: 'Help', items: [{ label: 'Command Palette…', action: run, hideInPalette: true }] },
+  { id: 'Help', label: 'Help', items: [{ label: 'Find a command…', action: run, hideInPalette: true }] },
 ];
 const commands = collectCommands(sections);
 const found = (query: string) => searchCommands(commands, query).map((c) => c.label);

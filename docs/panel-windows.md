@@ -30,7 +30,7 @@ menu command.
   tab). A window whose last panel moves away closes; closing a shared window
   puts all its panels back.
 - App shortcuts typed in a panel window (Save, Find, …) work as in the editor.
-  The command palette is the exception: it opens only from the editor window,
+  Find a command is the exception: it opens only from the editor window,
   because its search box would open there without the keyboard.
   A field's own editing keys (copy, paste, undo, select all) stay with the field.
 - The first time, a panel's window opens right where the panel was in its

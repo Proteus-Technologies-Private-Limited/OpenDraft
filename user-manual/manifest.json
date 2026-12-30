@@ -1,11 +1,11 @@
 {
-  "version": "54ed26e596e4243a",
+  "version": "c5920a0d4921a9ea",
   "pages": [
     {
       "slug": "index.html",
       "title": "Home",
       "section": "Getting Started",
-      "hash": "eaeb25ee2b0c2c20"
+      "hash": "3e425da1548fe83e"
     },
     {
       "slug": "getting-started.html",
@@ -23,7 +23,7 @@
       "slug": "writing-screenplay.html",
       "title": "Writing Your Screenplay",
       "section": "Writing",
-      "hash": "3028089d72e3d1a3"
+      "hash": "8868b17cb03516ad"
     },
     {
       "slug": "formatting.html",
@@ -185,7 +185,7 @@
       "slug": "keyboard-shortcuts.html",
       "title": "Keyboard Shortcuts",
       "section": "Customization",
-      "hash": "ba8bc5ec4ec0bc8a"
+      "hash": "2bb71a857053834e"
     },
     {
       "slug": "accessibility.html",

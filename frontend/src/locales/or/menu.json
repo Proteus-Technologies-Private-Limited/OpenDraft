@@ -523,12 +523,11 @@
     "thesaurus": "ସମାନାର୍ଥକ ଶବ୍ଦକୋଷ…"
   },
   "palette": {
-    "placeholder": "କମାଣ୍ଡ ଲେଖନ୍ତୁ…",
     "nothing": "“{{query}}” ସହ ମେଳ ଖାଉଥିବା କୌଣସି କମାଣ୍ଡ ନାହିଁ"
   },
   "help": {
     "help": "ସହାୟତା",
-    "commandPalette": "କମାଣ୍ଡ ପ୍ୟାଲେଟ୍…",
+    "commandPalette": "କମାଣ୍ଡ ଖୋଜନ୍ତୁ…",
     "commandPaletteTip": "ମେନୁର ଯେକୌଣସି କମାଣ୍ଡ ନାମରେ ଖୋଜନ୍ତୁ ଓ କୀବୋର୍ଡରୁ ଚଲାନ୍ତୁ",
     "userManual": "ଉପଭୋକ୍ତା ମାନୁଆଲ୍…",
     "website": "OpenDraft ୱେବସାଇଟ୍",

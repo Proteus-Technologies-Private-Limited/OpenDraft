@@ -528,12 +528,11 @@
     "thesaurus": "Dictionnaire des synonymes…"
   },
   "palette": {
-    "placeholder": "Saisissez une commande…",
     "nothing": "Aucune commande ne correspond à « {{query}} »"
   },
   "help": {
     "help": "Aide",
-    "commandPalette": "Palette de commandes…",
+    "commandPalette": "Rechercher une commande…",
     "commandPaletteTip": "Trouver une commande des menus par son nom et la lancer au clavier",
     "userManual": "Manuel d’utilisation…",
     "website": "Site web d’OpenDraft",

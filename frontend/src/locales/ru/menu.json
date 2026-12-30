@@ -533,12 +533,11 @@
     "thesaurus": "Тезаурус…"
   },
   "palette": {
-    "placeholder": "Введите команду…",
     "nothing": "Нет команд по запросу «{{query}}»"
   },
   "help": {
     "help": "Справка",
-    "commandPalette": "Палитра команд…",
+    "commandPalette": "Найти команду…",
     "commandPaletteTip": "Найти любую команду меню по названию и выполнить её с клавиатуры",
     "userManual": "Руководство пользователя…",
     "website": "Сайт OpenDraft",

@@ -523,12 +523,11 @@
     "thesaurus": "فرهنگ مترادف‌ها…"
   },
   "palette": {
-    "placeholder": "یک فرمان بنویسید…",
     "nothing": "هیچ فرمانی با «{{query}}» مطابقت ندارد"
   },
   "help": {
     "help": "راهنما",
-    "commandPalette": "پالت فرمان‌ها…",
+    "commandPalette": "یافتن فرمان…",
     "commandPaletteTip": "هر فرمانی از منوها را با نامش پیدا کنید و با صفحه‌کلید اجرا کنید",
     "userManual": "راهنمای کاربر…",
     "website": "وب‌سایت OpenDraft",

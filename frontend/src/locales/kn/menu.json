@@ -523,12 +523,11 @@
     "thesaurus": "ಸಮಾನಾರ್ಥಕ ಕೋಶ…"
   },
   "palette": {
-    "placeholder": "ಕಮಾಂಡ್ ಟೈಪ್ ಮಾಡಿ…",
     "nothing": "“{{query}}” ಗೆ ಹೊಂದುವ ಕಮಾಂಡ್ ಇಲ್ಲ"
   },
   "help": {
     "help": "ಸಹಾಯ",
-    "commandPalette": "ಕಮಾಂಡ್ ಪ್ಯಾಲೆಟ್…",
+    "commandPalette": "ಕಮಾಂಡ್ ಹುಡುಕಿ…",
     "commandPaletteTip": "ಮೆನುಗಳಲ್ಲಿನ ಯಾವುದೇ ಕಮಾಂಡ್ ಅನ್ನು ಹೆಸರಿನಿಂದ ಹುಡುಕಿ ಕೀಬೋರ್ಡ್‌ನಿಂದ ಚಲಾಯಿಸಿ",
     "userManual": "ಬಳಕೆದಾರ ಕೈಪಿಡಿ…",
     "website": "OpenDraft ವೆಬ್‌ಸೈಟ್",

@@ -523,12 +523,11 @@
     "thesaurus": "ਸਮਾਨਾਰਥੀ ਕੋਸ਼…"
   },
   "palette": {
-    "placeholder": "ਕਮਾਂਡ ਲਿਖੋ…",
     "nothing": "“{{query}}” ਨਾਲ ਮੇਲ ਖਾਂਦੀ ਕੋਈ ਕਮਾਂਡ ਨਹੀਂ"
   },
   "help": {
     "help": "ਮਦਦ",
-    "commandPalette": "ਕਮਾਂਡ ਪੈਲੇਟ…",
+    "commandPalette": "ਕਮਾਂਡ ਲੱਭੋ…",
     "commandPaletteTip": "ਮੀਨੂ ਦੀ ਕੋਈ ਵੀ ਕਮਾਂਡ ਨਾਂ ਨਾਲ ਲੱਭੋ ਅਤੇ ਕੀਬੋਰਡ ਤੋਂ ਚਲਾਓ",
     "userManual": "ਯੂਜ਼ਰ ਮੈਨੂਅਲ…",
     "website": "OpenDraft ਵੈੱਬਸਾਈਟ",
