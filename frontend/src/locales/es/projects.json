@@ -917,5 +917,36 @@
     "imported": "Importado como proyecto nuevo",
     "notRestored": "No se pudieron traer aquí",
     "open": "Abrir proyecto"
+  },
+  "guide": {
+    "title": "Guía para guionistas",
+    "intro": "Lo que necesita saber un guionista nuevo en la serie, en PDF o en un documento de Word. Lo que escribas aquí se guarda con el proyecto. Las partes vacías se omiten.",
+    "show": "La serie",
+    "labelled": "{{label}}: {{text}}",
+    "field": {
+      "format": "Formato",
+      "formula": "Fórmula del episodio",
+      "dos": "Qué hacer",
+      "donts": "Qué no hacer"
+    },
+    "hint": {
+      "format": "Cuánto dura un episodio, sus actos, cómo empieza y qué punto de vista seguimos",
+      "formula": "Lo que pasa en cada episodio, en orden: el arranque, el problema, el giro, el final",
+      "dos": "Lo que debe hacer cada episodio, uno por línea",
+      "donts": "Lo que la serie nunca hace, uno por línea"
+    },
+    "stories": "Lista de historias",
+    "includeStories": "Incluir todos los episodios",
+    "fromBoard": "Del tablero de temporada: cada episodio, su etapa y lo que pasa en cada trama.",
+    "noBoard": "Enumera los guiones del proyecto por título. Planifica la temporada en la pestaña Temporada para contar qué pasa en cada uno.",
+    "noCharacters": "Ningún personaje tiene perfil todavía. Complétalos en Personajes con un guion abierto.",
+    "charactersHint": "Las descripciones, los arcos y las voces salen de los perfiles de los personajes.",
+    "world": "De la biblia de la serie",
+    "noWorld": "La biblia de la serie está vacía.",
+    "worldFailed": "No se pudo leer la biblia de la serie, así que la guía no incluye nada de ella.",
+    "secretsHint": "Los secretos y la investigación se omiten hasta que los marques.",
+    "saveFailed": "No se pudo guardar tu texto con el proyecto: {{message}}",
+    "serverTooOld": "Este servidor aún no puede guardar toda la guía. Necesita una versión más reciente de OpenDraft.",
+    "failed": "No se pudo crear la guía para guionistas: {{message}}"
   }
 }

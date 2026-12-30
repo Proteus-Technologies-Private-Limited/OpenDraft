@@ -96,6 +96,33 @@ export interface TableReadOptions {
 /** The pauses offered between lines, in seconds. */
 export const LINE_GAPS = [0, 1, 2, 3, 5] as const;
 
+/**
+ * A voice on a speech server of the writer's own, saved under a name with the
+ * settings it is read with, to give to a character in the cast.
+ */
+export interface VoicePreset {
+  /**
+   * What a character's voice refers to, as `preset:<id>`. Made from the first
+   * name (presetIdFor), so a preset with the same name on another computer
+   * reads the same characters, and renaming one keeps its characters.
+   */
+  id: string;
+  name: string;
+  /** Up to and including /v1. */
+  baseUrl: string;
+  key: string;
+  model: string;
+  voice: string;
+  /** The server's own speed setting; the Table Read slider comes on top. */
+  speed: number;
+  /** Anything else the server takes, sent with every line ("exaggeration": 0.7). */
+  extra: Record<string, unknown>;
+}
+
+export const PRESET_PREFIX = 'preset:';
+/** What OpenAI's speech API accepts, and the servers that copy it. */
+export const PRESET_SPEED = { min: 0.25, max: 4 } as const;
+
 export interface VoiceSettingsState {
   enginePreference: EnginePreference;
   /**
@@ -116,6 +143,8 @@ export interface VoiceSettingsState {
   compatibleModel: string;
   /** Voices to offer when the compatible server cannot list its own. */
   compatibleVoices: string;
+  /** Offered beside the voices of whichever AI provider is chosen. */
+  voicePresets: VoicePreset[];
   /** The voice for scene headings, action and transitions. */
   narratorVoice: CharacterVoice;
   options: TableReadOptions;
@@ -130,6 +159,9 @@ export interface VoiceSettingsState {
   setCompatibleBaseUrl: (url: string) => void;
   setCompatibleModel: (m: string) => void;
   setCompatibleVoices: (v: string) => void;
+  /** Add a preset, or replace the one with its id. */
+  saveVoicePreset: (preset: VoicePreset) => void;
+  removeVoicePreset: (id: string) => void;
   setNarratorVoice: (slot: keyof CharacterVoice, id: string | undefined) => void;
   setOptions: (patch: Partial<TableReadOptions>) => void;
 }
@@ -153,7 +185,7 @@ export const DEFAULT_TABLE_READ_OPTIONS: TableReadOptions = {
 type Persisted = Omit<VoiceSettingsState,
   | 'setEnginePreference' | 'setAiProvider' | 'setApiKey' | 'setOpenaiModel'
   | 'setElevenlabsModel' | 'setGeminiModel' | 'setAzureRegion' | 'setCompatibleBaseUrl' | 'setCompatibleModel'
-  | 'setCompatibleVoices' | 'setNarratorVoice' | 'setOptions'>;
+  | 'setCompatibleVoices' | 'saveVoicePreset' | 'removeVoicePreset' | 'setNarratorVoice' | 'setOptions'>;
 
 const DEFAULTS: Persisted = {
   enginePreference: 'system',
@@ -167,6 +199,7 @@ const DEFAULTS: Persisted = {
   compatibleBaseUrl: 'http://localhost:8880/v1',
   compatibleModel: 'kokoro',
   compatibleVoices: '',
+  voicePresets: [],
   narratorVoice: {},
   options: DEFAULT_TABLE_READ_OPTIONS,
 };
@@ -179,6 +212,43 @@ function clampGap(gap: unknown): number {
 function clampRate(rate: unknown): number {
   const n = typeof rate === 'number' && Number.isFinite(rate) ? rate : 1;
   return Math.min(2, Math.max(0.5, n));
+}
+
+function clampSpeed(speed: unknown): number {
+  const n = typeof speed === 'number' && Number.isFinite(speed) ? speed : 1;
+  return Math.min(PRESET_SPEED.max, Math.max(PRESET_SPEED.min, n));
+}
+
+/** The id for a new preset called `name`, free among `taken`. */
+export function presetIdFor(name: string, taken: string[]): string {
+  // ":" and "." are left out because a voice picker cuts an unknown voice's id there to show it.
+  const base = name.normalize('NFC').toLowerCase().replace(/[\s:.]+/g, ' ').trim() || 'voice';
+  let id = base;
+  for (let n = 2; taken.includes(id); n++) id = `${base} ${n}`;
+  return id;
+}
+
+/** The stored presets, without any that could not be read with or whose id is taken. */
+function loadPresets(raw: unknown): VoicePreset[] {
+  if (!Array.isArray(raw)) return [];
+  const out: VoicePreset[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const r = item as Record<string, unknown>;
+    const text = (k: string) => (typeof r[k] === 'string' ? (r[k] as string) : '');
+    if (!text('id') || !text('baseUrl') || !text('voice') || out.some((p) => p.id === r.id)) continue;
+    out.push({
+      id: text('id'),
+      name: text('name') || text('id'),
+      baseUrl: text('baseUrl'),
+      key: text('key'),
+      model: text('model'),
+      voice: text('voice'),
+      speed: clampSpeed(r.speed),
+      extra: r.extra && typeof r.extra === 'object' && !Array.isArray(r.extra) ? (r.extra as Record<string, unknown>) : {},
+    });
+  }
+  return out;
 }
 
 /** Read the stored settings, falling back field by field so one bad value cannot wipe the rest. */
@@ -232,6 +302,7 @@ export function loadVoiceSettings(raw: string | null): Persisted {
     compatibleBaseUrl: str('compatibleBaseUrl', DEFAULTS.compatibleBaseUrl),
     compatibleModel: str('compatibleModel', DEFAULTS.compatibleModel),
     compatibleVoices: str('compatibleVoices', ''),
+    voicePresets: loadPresets(parsed.voicePresets),
     narratorVoice: narrator,
     options: opts,
   };
@@ -258,6 +329,7 @@ function persist(state: VoiceSettingsState) {
     compatibleBaseUrl: state.compatibleBaseUrl,
     compatibleModel: state.compatibleModel,
     compatibleVoices: state.compatibleVoices,
+    voicePresets: state.voicePresets,
     narratorVoice: state.narratorVoice,
     options: state.options,
   };
@@ -289,6 +361,15 @@ export const useVoiceSettingsStore = create<VoiceSettingsState>((set, get) => {
     setCompatibleBaseUrl: (url) => update({ compatibleBaseUrl: url.trim() }),
     setCompatibleModel: (m) => update({ compatibleModel: m.trim() }),
     setCompatibleVoices: (v) => update({ compatibleVoices: v }),
+    saveVoicePreset: (preset) => {
+      const list = get().voicePresets;
+      update({
+        voicePresets: list.some((p) => p.id === preset.id)
+          ? list.map((p) => (p.id === preset.id ? preset : p))
+          : [...list, preset],
+      });
+    },
+    removeVoicePreset: (id) => update({ voicePresets: get().voicePresets.filter((p) => p.id !== id) }),
     setNarratorVoice: (slot, id) => {
       const next = { ...get().narratorVoice };
       if (id) next[slot] = id;
@@ -317,4 +398,9 @@ export function isAiProviderConfigured(
 /** Whether the provider sends the script's text off this device. */
 export function providerIsRemote(id: AiProviderId | ''): boolean {
   return !!id && !AI_PROVIDERS.find((p) => p.id === id)?.local;
+}
+
+/** Whether any of these voices is a preset set up on this device. */
+export function usesVoicePreset(presets: VoicePreset[], voiceIds: (string | null | undefined)[]): boolean {
+  return presets.some((p) => voiceIds.includes(PRESET_PREFIX + p.id));
 }

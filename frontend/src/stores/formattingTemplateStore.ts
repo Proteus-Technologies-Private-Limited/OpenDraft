@@ -8,6 +8,7 @@
 import { uuid } from '../utils/uuid';
 import { create } from 'zustand';
 import { showToast } from '../components/Toast';
+import { savedTemplateId } from '../utils/savedFormat';
 import { templateDetails } from '../utils/templateDetails';
 import { parseTemplateSnapshot, sameTemplateDefinition } from '../utils/templateSnapshot';
 import type { FormattingTemplate } from './formattingTypes';
@@ -30,7 +31,7 @@ import { PODCAST_TEMPLATE, PODCAST_ID } from './templates/podcastTemplate';
 import { COMIC_TEMPLATE, COMIC_ID } from './templates/comicTemplate';
 import { AV_SCRIPT_TEMPLATE, AV_SCRIPT_ID } from './templates/avScriptTemplate';
 import { MANUSCRIPT_TEMPLATE, MANUSCRIPT_ID, SHORT_STORY_TEMPLATE, SHORT_STORY_ID } from './templates/manuscriptTemplate';
-import { api } from '../services/api';
+import { api, type ScriptMeta } from '../services/api';
 import { useSettingsStore } from './settingsStore';
 import { t } from '../i18n';
 
@@ -218,21 +219,21 @@ export function findTemplate(id: string | null | undefined): FormattingTemplate 
   return resolveTemplate(id, useFormattingTemplateStore.getState().templates);
 }
 
-/**
- * The format id a saved script names, and its snapshot read: `_templateId`,
- * or for a script saved before that field existed, the snapshot's own id.
- */
-function savedTemplateId(value: unknown, snapshot: unknown): { id: string | null; payload: unknown } {
-  let payload = snapshot;
-  if (typeof payload === 'string') { try { payload = JSON.parse(payload); } catch { payload = null; } }
-  const legacyId = value === undefined && payload && typeof payload === 'object' && 'id' in payload ? (payload as { id: unknown }).id : null;
-  const selected = value ?? legacyId;
-  return { id: typeof selected === 'string' && selected ? selected : null, payload };
-}
-
 /** Radio plays and podcasts: formats with nothing to see, whose template's script type group is Audio. */
 export function isAudioOnlyTemplate(template: Pick<FormattingTemplate, 'scriptTypeGroup'> | null | undefined): boolean {
   return template?.scriptTypeGroup === 'Audio';
+}
+
+/**
+ * Whether a script in a list uses a format meant for a series. The writer's own
+ * template answers as it is now; a script brought from elsewhere, by the copy
+ * of its format it carries.
+ */
+export function usesSeriesFormat(
+  script: Pick<ScriptMeta, 'template_id' | 'template_for_series'>, templates: FormattingTemplate[],
+): boolean {
+  const known = resolveTemplate(script.template_id, templates);
+  return (known ? known.forSeries : script.template_for_series) === true;
 }
 
 /** Resolve a saved script independently of whichever document is open here. */
@@ -392,6 +393,7 @@ export const useFormattingTemplateStore = create<FormattingTemplateState>((set, 
         await (api as any).updateFormattingTemplate(id, {
           ...updated, lineSpacing: updated.lineSpacing ?? 1, firstLineIndent: updated.firstLineIndent ?? {},
           sceneLetters: updated.sceneLetters === true,
+          forSeries: updated.forSeries === true,
           lengthTarget: updated.lengthTarget ?? {},
         });
       } catch (err) {

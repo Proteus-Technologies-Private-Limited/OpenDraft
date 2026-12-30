@@ -34,6 +34,7 @@ export const ONE_HOUR_DRAMA_TEMPLATE: FormattingTemplate = {
   createdAt: '',
   updatedAt: '',
   scriptTypeGroup: 'TV',
+  forSeries: true,
   scriptTypeTagline: '1-hour single-camera drama (Breaking Bad, Stranger Things)',
   pageTimeSeconds: 60,
   // Network 52 to 60 pages (2026); cable 55 to 65 and streaming 48 to 58 are presets

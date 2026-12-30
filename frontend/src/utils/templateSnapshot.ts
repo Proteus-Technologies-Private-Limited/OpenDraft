@@ -249,6 +249,7 @@ export function parseTemplateSnapshot(
       return null;
     if (value.sceneLetters !== undefined && typeof value.sceneLetters !== 'boolean') return null;
     if (value.sceneNumbers !== undefined && typeof value.sceneNumbers !== 'boolean') return null;
+    if (value.forSeries !== undefined && typeof value.forSeries !== 'boolean') return null;
     if (
       value.pageTimeSeconds !== undefined &&
       (!finite(value.pageTimeSeconds) || value.pageTimeSeconds <= 0)

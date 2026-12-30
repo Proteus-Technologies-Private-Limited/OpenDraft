@@ -12,7 +12,7 @@
  * ElevenLabs returns per-character timings, which drive the word highlight
  * exactly; for the others the word clock estimates it from playback progress.
  */
-import type { AiProviderId, VoiceSettingsState } from '../../stores/voiceSettingsStore';
+import { PRESET_PREFIX, type AiProviderId, type VoicePreset, type VoiceSettingsState } from '../../stores/voiceSettingsStore';
 import type { SpeakOptions, TtsEngine, VoiceInfo } from './types';
 import { LineNotReadError, TtsUnavailableError } from './types';
 import { NO_ADJUSTMENT, deliveryOf } from './delivery';
@@ -25,7 +25,14 @@ import { t } from '../../i18n';
 
 type ProviderConfig = Pick<VoiceSettingsState,
   | 'aiProvider' | 'apiKeys' | 'openaiModel' | 'elevenlabsModel' | 'geminiModel' | 'azureRegion'
-  | 'compatibleBaseUrl' | 'compatibleModel' | 'compatibleVoices'>;
+  | 'compatibleBaseUrl' | 'compatibleModel' | 'compatibleVoices'>
+  & Partial<Pick<VoiceSettingsState, 'voicePresets'>>;
+
+/** Where a line is sent on a server that speaks OpenAI's speech API, and what with it. */
+interface SpeechServer extends Pick<VoicePreset, 'baseUrl' | 'key' | 'model'>, Partial<Pick<VoicePreset, 'speed' | 'extra'>> {
+  /** What errors call it. */
+  name: string;
+}
 
 const ELEVENLABS_BASE = 'https://api.elevenlabs.io/v1';
 const GEMINI_BASE = 'https://generativelanguage.googleapis.com/v1beta';
@@ -313,9 +320,31 @@ async function request(url: string, init: RequestInit, provider: string, fromApp
     }
     throw new Error(
       `Could not reach ${provider} at ${origin}. Check the network connection` +
-      (provider === 'the speech server' ? ', the server address, and that the server allows requests from this page (CORS).' : '.'),
+      (provider.startsWith(PROVIDER_NAMES['openai-compatible']) ? ', the server address, and that the server allows requests from this page (CORS).' : '.'),
     );
   }
+}
+
+/** The voices a server lists for itself; none when it has no such list. */
+export async function listServerVoices(
+  server: Pick<VoicePreset, 'baseUrl' | 'key'>, name = PROVIDER_NAMES['openai-compatible'],
+): Promise<{ id: string; name: string }[]> {
+  const res = await request(`${bareAddress(server.baseUrl)}/audio/voices`, {
+    headers: server.key ? { Authorization: `Bearer ${server.key}` } : {},
+  }, name, isTauri());
+  if (res.status === 401 || res.status === 403) throw new Error(await describeHttpError(res, name));
+  if (!res.ok) return [];
+  return parseServerVoices((await res.json() as { voices?: unknown[] }).voices);
+}
+
+/** A server address as typed, less any trailing slash. */
+function bareAddress(url: string): string {
+  return url.trim().replace(/\/+$/, '');
+}
+
+/** The part of a preset's address that says which computer it is on. */
+function hostOf(url: string): string {
+  try { return new URL(url).host; } catch { return url; }
 }
 
 export class AiEngine implements TtsEngine {
@@ -353,14 +382,16 @@ export class AiEngine implements TtsEngine {
     return this.cfg.apiKeys[this.provider] || '';
   }
 
-  /** The server address as typed, less any trailing slash. */
-  private get compatibleBase(): string {
-    return this.cfg.compatibleBaseUrl.trim().replace(/\/+$/, '');
+  /** The preset a voice id names, if it names one. */
+  private presetOf(voiceId: string | null): VoicePreset | undefined {
+    if (!voiceId?.startsWith(PRESET_PREFIX)) return undefined;
+    return this.cfg.voicePresets?.find((p) => PRESET_PREFIX + p.id === voiceId);
   }
 
-  /** The writer's own server is asked from the app itself, never from its web view. */
-  private get fromApp(): boolean {
-    return this.provider === 'openai-compatible' && isTauri();
+  /** Who reads with this voice, for errors: a preset's server is not the provider's. */
+  private nameFor(voiceId: string | null): string {
+    const preset = this.presetOf(voiceId);
+    return preset ? `${PROVIDER_NAMES['openai-compatible']} for “${preset.name}”` : this.providerName;
   }
 
   prime(): void {
@@ -386,8 +417,10 @@ export class AiEngine implements TtsEngine {
       list = await this.compatibleVoices();
     }
     if (!list.length) throw new TtsUnavailableError(`${capitalise(this.providerName)} has no voices to offer.`);
-    this.voiceList = list;
-    return list;
+    this.voiceList = [...list, ...(this.cfg.voicePresets ?? []).map((p): VoiceInfo => (
+      { id: PRESET_PREFIX + p.id, name: p.name, lang: '', detail: hostOf(p.baseUrl), preset: true }
+    ))];
+    return this.voiceList;
   }
 
   private async elevenLabsVoices(): Promise<VoiceInfo[]> {
@@ -443,14 +476,8 @@ export class AiEngine implements TtsEngine {
     // Kokoro-FastAPI and several others list their voices here; servers that
     // do not are offered OpenAI's names, which most of them accept.
     try {
-      const res = await request(`${this.compatibleBase}/audio/voices`, {
-        headers: this.key ? { Authorization: `Bearer ${this.key}` } : {},
-      }, this.providerName, this.fromApp);
-      if (res.ok) {
-        const json = await res.json() as { voices?: unknown[] };
-        const voices = parseServerVoices(json.voices);
-        if (voices.length) return voices.map((v) => toInfo(v.id, v.name));
-      }
+      const voices = await listServerVoices({ baseUrl: this.cfg.compatibleBaseUrl, key: this.key });
+      if (voices.length) return voices.map((v) => toInfo(v.id, v.name));
     } catch (err) {
       console.info('[tableRead] speech server does not list voices; offering the standard names', err);
     }
@@ -475,6 +502,7 @@ export class AiEngine implements TtsEngine {
 
   /** Whether the voice itself performs the parenthetical. */
   private performs(voiceId: string, direction?: string): boolean {
+    if (this.presetOf(voiceId)) return false;
     return this.takesInstructions
       || (this.takesAudioTags && !!deliveryOf(direction)?.tag)
       || (this.provider === 'azure' && !!this.azureStyleFor(bareVoice('azure', voiceId) ?? '', direction));
@@ -483,7 +511,8 @@ export class AiEngine implements TtsEngine {
   private cacheKey(text: string, voice: string, style?: string, direction?: string): string {
     // Only what the provider is told about delivery may split the cache.
     let note = '';
-    if (this.takesInstructions) note = style ?? '';
+    if (this.presetOf(voice)) note = '';
+    else if (this.takesInstructions) note = style ?? '';
     else if (this.takesAudioTags || this.provider === 'azure') note = deliveryOf(direction)?.id ?? '';
     return `${voice}\u0000${note}\u0000${text}`;
   }
@@ -511,6 +540,8 @@ export class AiEngine implements TtsEngine {
   }
 
   private async synthesise(text: string, voiceId: string, style?: string, signal?: AbortSignal, direction?: string): Promise<Clip> {
+    const preset = this.presetOf(voiceId);
+    if (preset) return this.serverClip({ ...preset, name: this.nameFor(voiceId) }, preset.voice, text, signal);
     const p = this.provider;
     if (p === 'kokoro') {
       const voice = bareVoice(p, voiceId);
@@ -609,15 +640,22 @@ export class AiEngine implements TtsEngine {
     if (!voice) throw new Error(t('messages:tts.noVoice'));
     if (p === 'openai') return this.openAiClip(text, voice, style, signal);
 
-    const model = this.cfg.compatibleModel;
+    return this.serverClip({
+      baseUrl: this.cfg.compatibleBaseUrl, key: this.key, model: this.cfg.compatibleModel, name: this.providerName,
+    }, voice, text, signal);
+  }
+
+  /** A line from a server that speaks OpenAI's `/audio/speech` API. */
+  private async serverClip(server: SpeechServer, voice: string, text: string, signal?: AbortSignal): Promise<Clip> {
+    const { name } = server;
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-    if (this.key) headers.Authorization = `Bearer ${this.key}`;
-    const send = () => request(`${this.compatibleBase}/audio/speech`, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify({ model, voice, input: text, response_format: 'mp3' }),
-      signal,
-    }, this.providerName, this.fromApp);
+    if (server.key) headers.Authorization = `Bearer ${server.key}`;
+    const body: Record<string, unknown> = { response_format: 'mp3', ...server.extra, model: server.model, voice, input: text };
+    if (server.speed && server.speed !== 1) body.speed = server.speed;
+    // The app asks the server itself, never through its web view (see fetchFromApp).
+    const send = () => request(`${bareAddress(server.baseUrl)}/audio/speech`, {
+      method: 'POST', headers, body: JSON.stringify(body), signal,
+    }, name, isTauri());
     let res = await send();
     // A server on the writer's own machine often has one worker, and Table Read
     // asks for the next line while this one plays — so it answers "busy, try
@@ -630,9 +668,9 @@ export class AiEngine implements TtsEngine {
       await waitFor(ms, signal);
       res = await send();
     }
-    if (!res.ok) throw new Error(await describeHttpError(res, this.providerName));
+    if (!res.ok) throw new Error(await describeHttpError(res, name));
     const blob = await res.blob();
-    if (!blob.size) throw new Error(`${capitalise(this.providerName)} returned no audio.`);
+    if (!blob.size) throw new Error(`${capitalise(name)} returned no audio.`);
     return { url: URL.createObjectURL(blob.type ? blob : new Blob([blob], { type: 'audio/mpeg' })) };
   }
 
@@ -727,7 +765,7 @@ export class AiEngine implements TtsEngine {
         if (audio.currentTime > 0 || opts.signal.aborted) return;
         cleanup();
         audio.pause();
-        reject(new Error(t('messages:tts.audioNoStart', { provider: this.providerName })));
+        reject(new Error(t('messages:tts.audioNoStart', { provider: this.nameFor(voice) })));
       }, 15000);
       const cleanup = () => {
         clearTimeout(stall);
@@ -750,7 +788,7 @@ export class AiEngine implements TtsEngine {
       };
       audio.onerror = () => {
         cleanup();
-        reject(new Error(`${t('messages:tts.audioNoPlay', { provider: this.providerName })} ${t('a11y:errors.voiceNext')}`));
+        reject(new Error(`${t('messages:tts.audioNoPlay', { provider: this.nameFor(voice) })} ${t('a11y:errors.voiceNext')}`));
       };
       audio.play().then(() => {
         raf = requestAnimationFrame(tick);
@@ -778,7 +816,7 @@ export class AiEngine implements TtsEngine {
       const bytes = await (await fetch(clip.url)).arrayBuffer();
       buffer = await ctx.decodeAudioData(bytes);
     } catch (err) {
-      throw new Error(t('messages:tts.audioNoDecode', { provider: this.providerName, message: err instanceof Error ? err.message : String(err) }));
+      throw new Error(t('messages:tts.audioNoDecode', { provider: this.nameFor(opts.voiceId), message: err instanceof Error ? err.message : String(err) }));
     }
     if (opts.signal.aborted) return;
     const source = ctx.createBufferSource();
