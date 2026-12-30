@@ -317,7 +317,11 @@ in `live_script_ids`, are edited in a live session: the app opens them through
 `POST /api/projects/{project_id}/scripts/{script_id}/join`, which returns the
 provider's collaboration invite, and a direct save of one is refused with 409
 `script_is_live`. Something must keep that live session saved to the owner's
-file, as a host does in an ordinary session. Without a provider, or when it
+file, as a host does in an ordinary session. Save it with
+`script_service.update_script`: some fields of a script are only its owner's
+(`OWNER_ONLY_SCRIPT_FIELDS` in `app/services/owner_only_fields.py`), are left
+out of what the people it is shared with read, and are kept as stored unless
+the call says `owner_save=True`. Without a provider, or when it
 fails, nothing is shared, except that while `live_script_ids` is failing,
 direct saves wait with 503 `sharing_unavailable` instead of risking a live
 session being overwritten. With a provider registered, that applies to every
