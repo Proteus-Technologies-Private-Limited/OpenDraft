@@ -11,6 +11,8 @@ import { useLocationStore } from '../stores/locationStore';
 import { accessibilityHealthOptions, accessibilitySwitch } from '../utils/accessibilityInput';
 import { actionLinesHealthOptions, actionLinesSwitch } from '../utils/actionLinesInput';
 import { similarNamesHealthOptions, similarNamesSwitch } from '../utils/similarNamesInput';
+import { readTalkingLimit, setTalkingLimits, talkingLimits, talkingScenesHealthOptions, talkingScenesSwitch, TALKING_LIMIT_RANGE } from '../utils/talkingScenesInput';
+import type { TalkingLimits } from '../utils/talkingScenes';
 import { analyzeScriptHealth, healthOptionsForFormat, scriptLengthFor, type HealthFinding } from '../utils/scriptHealth';
 import { healthFindingMessage, reportToCsv, scriptHealthReport } from '../utils/scriptReports';
 import { sanitizeExportFilename } from '../utils/exportFilename';
@@ -19,6 +21,22 @@ import { allRead, useStorySeriesStore } from '../stores/storySeriesStore';
 import { saveFile } from '../utils/fileOps';
 
 const PREVIEW_LIMIT = 300;
+
+/** A limit of the talking scenes check. What can't be used is left out until the field is left, then put back. */
+function LimitField({ limit, label, value, onChange }: { limit: keyof TalkingLimits; label: string; value: number; onChange(value: number): void }) {
+  const [text, setText] = useState(String(value));
+  return (
+    <label className="shorten-limit">
+      {label}
+      <input type="number" {...TALKING_LIMIT_RANGE[limit]} value={text} onBlur={() => setText(String(value))}
+        onChange={(event) => {
+          setText(event.target.value);
+          const next = readTalkingLimit(limit, event.target.value);
+          if (next !== null) onChange(next);
+        }} />
+    </label>
+  );
+}
 
 export default function ScriptHealthDialog({ editor, isCollabGuest = false, onClose }: { editor: Editor | null; isCollabGuest?: boolean; onClose(): void }) {
   const { t } = useTranslation(['tools', 'common']);
@@ -43,16 +61,26 @@ export default function ScriptHealthDialog({ editor, isCollabGuest = false, onCl
   const [similarNamesOn, setSimilarNamesOn] = useState(similarNamesSwitch.isOn);
   const series = useStorySeries(isCollabGuest, notes.some((note) => note.storyRole));
   const [actionLinesOn, setActionLinesOn] = useState(actionLinesSwitch.isOn);
+  const [talkingScenesOn, setTalkingScenesOn] = useState(talkingScenesSwitch.isOn);
+  const [limits, setLimits] = useState(talkingLimits);
+  const pageLayout = useEditorStore((state) => state.pageLayout);
   const options = useMemo(() => ({
     series,
     ...healthOptionsForFormat(template.rules, sceneNumbersVisible, notes, scriptLengthFor(template, pageCount)),
     ...(doc ? accessibilityHealthOptions(doc, accessibilityOn) : {}),
     ...similarNamesHealthOptions(similarNamesOn),
     ...(doc ? actionLinesHealthOptions(doc, template, actionLinesOn) : {}),
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- the project data is read through accessibilityHealthOptions, similarNamesHealthOptions and actionLinesHealthOptions; these name it as a dependency
-  }), [series, template, sceneNumbersVisible, notes, pageCount, doc, accessibilityOn, similarNamesOn, actionLinesOn, beats, boards, characters, profile, locations]);
+    ...talkingScenesHealthOptions(template, talkingScenesOn, limits),
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- the project data is read through accessibilityHealthOptions, similarNamesHealthOptions, actionLinesHealthOptions and talkingScenesHealthOptions; these name it as a dependency
+  }), [series, template, sceneNumbersVisible, notes, pageCount, doc, accessibilityOn, similarNamesOn, actionLinesOn, talkingScenesOn, limits, pageLayout, beats, boards, characters, profile, locations]);
   const unread = useStorySeriesStore((state) => !allRead(state));
   const actionLinesSkipped = actionLinesOn && !options.actionLines;
+  const talkingScenesSkipped = talkingScenesOn && !options.talkingScenes;
+  const changeLimit = (limit: keyof TalkingLimits) => (value: number) => {
+    const next = { ...limits, [limit]: value };
+    setTalkingLimits(next);
+    setLimits(next);
+  };
   const { findings, error } = useMemo(() => {
     try {
       return { findings: doc ? analyzeScriptHealth(doc, options) : [], error: null };
@@ -147,6 +175,16 @@ export default function ScriptHealthDialog({ editor, isCollabGuest = false, onCl
         {t('scriptHealth.actionLinesCheck')}
       </label>
       {actionLinesSkipped && <p id="script-health-action-lines">{t('scriptHealth.actionLinesSkipped')}</p>}
+      <label className="script-health-switch">
+        <input type="checkbox" checked={talkingScenesOn} aria-describedby={talkingScenesSkipped ? 'script-health-talking' : undefined}
+          onChange={(event) => { talkingScenesSwitch.set(event.target.checked); setTalkingScenesOn(event.target.checked); }} />
+        {t('scriptHealth.talkingScenesCheck')}
+      </label>
+      {talkingScenesSkipped && <p id="script-health-talking">{t('scriptHealth.talkingScenesSkipped')}</p>}
+      {options.talkingScenes && <div className="script-health-limits">
+        <LimitField limit="speechLines" label={t('scriptHealth.speechLinesLimit')} value={limits.speechLines} onChange={changeLimit('speechLines')} />
+        <LimitField limit="dialoguePages" label={t('scriptHealth.dialoguePagesLimit')} value={limits.dialoguePages} onChange={changeLimit('dialoguePages')} />
+      </div>}
       {visibleFeedback && <p role={visibleFeedback.error ? 'alert' : 'status'}>{visibleFeedback.text}</p>}
       <ol className="script-health-findings">
         {findings.slice(0, PREVIEW_LIMIT).map((finding, index) => (

@@ -121,7 +121,7 @@
 
     <h2 id="script-health">Script Health</h2>
 
-    <p>Open <strong>Tools &gt; Analytics &gt; Script Health</strong> to check for repeated production references, empty scene headings, incomplete dialogue blocks, unresolved script notes, <a href="script-notes.html#setups-payoffs">setups and payoffs</a> that are missing their other half or out of order, and <a href="#similar-names">character names that are easy to mix up</a>. It can also check <a href="#action-lines">how your action lines are written</a>. Checks run on your device without an account, internet connection or API key.</p>
+    <p>Open <strong>Tools &gt; Analytics &gt; Script Health</strong> to check for repeated production references, empty scene headings, incomplete dialogue blocks, unresolved script notes, <a href="script-notes.html#setups-payoffs">setups and payoffs</a> that are missing their other half or out of order, and <a href="#similar-names">character names that are easy to mix up</a>. It can also check <a href="#action-lines">how your action lines are written</a> and look for <a href="#talking-scenes">long speeches and talking scenes</a>. Checks run on your device without an account, internet connection or API key.</p>
 
     <p>Choose <strong>Go to finding</strong> to return to the relevant text. A note that has lost its text anchor offers <strong>Open notes</strong> instead. Findings update while the report is open. <strong>Export CSV&hellip;</strong> includes all findings with scene numbers, headings and excerpts, even when only the first 300 are shown in the dialog. Excerpts are shortened to 180 characters, using the browser's character boundaries where available; older browsers may separate combined letters or emoji sequences. Export results and warnings remain visible after a racing refresh, then clear on the next document edit. Export uses the report selected when you click Export.</p>
 
@@ -154,6 +154,16 @@
       <li><strong>The past tense</strong>, as in <em>Ana walked in</em>, where a script says <em>Ana walks in</em>. It is left alone for what happened before the scene, as in <em>the man who shot her brother</em> or <em>it was once a church</em>. When the check can&rsquo;t tell a past tense verb from a description, it says nothing, so it doesn&rsquo;t catch every one.</li>
     </ul>
     <p>These are matters of style, and each has its uses, so keep the ones you mean. Words in quotation marks, such as a sign, are not checked, and nothing in the script is changed. The check covers English scripts in film and TV formats, not stage plays, audio, AV scripts, comics or manuscripts. For passive voice, use <strong>Edit &gt; Spelling &amp; Grammar &gt; Writing Suggestions&hellip;</strong>.</p>
+
+    <h3 id="talking-scenes">Long speeches and talking scenes</h3>
+
+    <p>Tick <strong>Check for long speeches and long stretches of dialogue with no action</strong> in the Script Health dialog to see where people talk for a long time. The check is off until you turn it on. It lists:</p>
+    <ul>
+      <li><strong>Long speeches</strong>: more than 8 lines of dialogue from one character. A parenthetical doesn&rsquo;t end the speech; action does.</li>
+      <li><strong>Long stretches of dialogue</strong>: more than one page in which two or more speeches follow each other with nothing to look at in between. Any action line ends the stretch, and so does a new scene heading, a shot, a picture, a song or a text message. A parenthetical does not.</li>
+    </ul>
+    <p>Two fields under the box set how many lines and how many pages are too long for you. Lines and pages are counted as they are laid out in your format, so a script with double-spaced dialogue, such as a multi-camera sitcom, reaches a page sooner. The limits are kept on this device with the choice, and apply to the Script Health report too.</p>
+    <p>Many good scenes are all talk, so take these as places to look at again. The check works in any language, in film and TV formats, not stage plays, audio, AV scripts, comics or manuscripts. It does not change the script.</p>
 
     <h3 id="accessibility-checks">Accessibility checks</h3>
 
