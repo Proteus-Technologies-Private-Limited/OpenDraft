@@ -14,7 +14,7 @@
  *
  * A server that predates these routes answers 404 or 405; that part is skipped
  * and the screenplays still sync. */
-import { api, ApiError, type LocationEntry, type ProjectInfo, type ProjectProperties } from './api';
+import { api, ApiError, type LocationEntry, type MapSequence, type ProjectInfo, type ProjectProperties } from './api';
 import { cloudApi, type CloudRequestScope } from './cloudApi';
 import {
   readDeviceLocationsRaw, readProjectSyncBases, rememberProjectSyncBases, writeDeviceLocations,
@@ -106,6 +106,43 @@ export function mergeLocationLists(base: LocationEntry[] | null, device: Locatio
   return Array.isArray(merged) ? merged as LocationEntry[] : [];
 }
 
+/** A location whose map says this about its action sequences; undefined for nothing at all. */
+function withSequences(location: LocationEntry, sequences: MapSequence[] | undefined): LocationEntry {
+  if (!location.map) return location;
+  const { imageAssetId, pins } = location.map;
+  return { ...location, map: { imageAssetId, pins, ...(sequences ? { sequences } : {}) } };
+}
+
+/** The ids of the locations whose map says nothing about action sequences: it was written by something too old to keep them. */
+const silentMaps = (locations: LocationEntry[]) => new Set(locations.filter(l => l.map && !l.map.sequences).map(l => l.id));
+
+/**
+ * The two lists merged, where either side may be too old to keep a map's action
+ * sequences. A map that says nothing about them is not one whose sequences were
+ * removed (that one says it has none):
+ * - from the cloud, they are left out of the merge and stay on this device;
+ * - from this device, an older version of the app wrote it, and they are put back
+ *   as both sides last had them.
+ * `agreed` is what both sides can hold, to remember as the base; `local` is that
+ * with this device's own sequences.
+ */
+export function mergeSyncedLocations(base: LocationEntry[] | null, device: LocationEntry[], cloud: LocationEntry[]):
+{ agreed: LocationEntry[]; local: LocationEntry[] } {
+  const last = new Map(base?.map(l => [l.id, l.map?.sequences]));
+  const here = device.map(l => (l.map && !l.map.sequences ? withSequences(l, last.get(l.id)) : l));
+  const silent = silentMaps(cloud);
+  const unsaid = (list: LocationEntry[]) => list.map(l => (silent.has(l.id) ? withSequences(l, undefined) : l));
+  const agreed = mergeLocationLists(base && unsaid(base), unsaid(here), cloud);
+  const own = new Map(here.map(l => [l.id, l.map?.sequences]));
+  return { agreed, local: agreed.map(l => (silent.has(l.id) ? withSequences(l, own.get(l.id)) : l)) };
+}
+
+/** A list as the server says it now has it: without the action sequences it did not keep. */
+function keptBy(server: LocationEntry[], sent: LocationEntry[]): LocationEntry[] {
+  const silent = silentMaps(sanitizeLocations({ locations: server }));
+  return sent.map(l => (silent.has(l.id) ? withSequences(l, undefined) : l));
+}
+
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 function parse<T>(raw: string | null | undefined, fallback: T): T {
@@ -182,21 +219,24 @@ async function syncLocations(binding: DeviceBinding, scope: CloudRequestScope, r
     throw error;
   }
   const remote = sanitizeLocations({ locations: cloud.locations });
-  const merged = mergeLocationLists(baseRaw ? sanitizeLocations(parse<unknown>(baseRaw, [])) : null, device, remote);
+  const { agreed, local } = mergeSyncedLocations(baseRaw ? sanitizeLocations(parse<unknown>(baseRaw, [])) : null, device, remote);
+  let held = agreed;
   let revision = cloud.revision;
-  if (!same(merged, remote)) {
+  if (!same(agreed, remote)) {
     try {
-      revision = (await cloudApi.replaceLocationList(remoteId, merged, cloud.revision, scope)).revision;
+      const stored = await cloudApi.replaceLocationList(remoteId, local, cloud.revision, scope);
+      revision = stored.revision;
+      held = keptBy(stored.locations, local);
     } catch (error) {
       // Another device wrote meanwhile: not a failure, the next pass merges again.
       if (error instanceof ApiError && error.status === 412) return false;
       throw error;
     }
   }
-  if (!same(merged, device) && !await writeDeviceLocations(binding.project_id, raw, merged)) {
+  if (!same(local, device) && !await writeDeviceLocations(binding.project_id, raw, local)) {
     return false; // edited here during the pass: try again next time, base unchanged
   }
-  await rememberProjectSyncBases(binding, { locations_base: JSON.stringify(merged), locations_revision: revision });
+  await rememberProjectSyncBases(binding, { locations_base: JSON.stringify(held), locations_revision: revision });
   return true;
 }
 
@@ -346,10 +386,18 @@ export async function keepProjectPart(binding: DeviceBinding, scope: CloudReques
   const cloud = await cloudApi.readLocationList(remoteId, scope);
   const remote = sanitizeLocations({ locations: cloud.locations });
   let revision = cloud.revision;
-  if (side === 'device') revision = (await cloudApi.replaceLocationList(remoteId, device, cloud.revision, scope)).revision;
-  else if (!await writeDeviceLocations(binding.project_id, raw, remote)) {
-    throw new DeviceSyncMessage(t('projects:syncIssues.changedMeanwhile'));
+  let chosen = remote;
+  if (side === 'device') {
+    const stored = await cloudApi.replaceLocationList(remoteId, device, cloud.revision, scope);
+    revision = stored.revision;
+    chosen = keptBy(stored.locations, device);
+  } else {
+    // The cloud's copy, with the action sequences here that it could not hold.
+    const own = new Map(device.map(l => [l.id, l.map?.sequences]));
+    const next = remote.map(l => (l.map && !l.map.sequences ? withSequences(l, own.get(l.id)) : l));
+    if (!await writeDeviceLocations(binding.project_id, raw, next)) {
+      throw new DeviceSyncMessage(t('projects:syncIssues.changedMeanwhile'));
+    }
   }
-  const chosen = side === 'device' ? device : remote;
   await rememberProjectSyncBases(binding, { locations_base: JSON.stringify(chosen), locations_revision: revision });
 }

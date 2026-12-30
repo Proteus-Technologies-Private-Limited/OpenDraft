@@ -46,7 +46,8 @@ class LocationMap(BaseModel):
     """A picture of an area with other locations pinned on it. No picture means no map."""
     imageAssetId: str = ""
     pins: list[LocationPin] = []
-    sequences: list[MapSequence] = []
+    # Left out by an app that predates them: the stored ones are kept.
+    sequences: list[MapSequence] | None = None
 
 
 class LocationCreate(BaseModel):

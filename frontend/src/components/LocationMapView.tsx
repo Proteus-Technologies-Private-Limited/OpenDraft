@@ -15,7 +15,7 @@ import { useTranslation } from 'react-i18next';
 import type { LocationEntry, LocationMap } from '../services/api';
 import type { SceneBrief } from '../utils/sceneDetails';
 import type { LinkableScene } from '../utils/beatScenes';
-import { addSequence, mapsShowing, newMapId, onMap, withEvent, withPin, withSequence, withoutPin, withoutSequence } from '../utils/locationData';
+import { NO_MAP, addSequence, mapsShowing, newMapId, onMap, withEvent, withPin, withSequence, withoutPin, withoutSequence } from '../utils/locationData';
 import { singleLine } from '../utils/nodeText';
 import { useImageSrc } from '../hooks/useImageSrc';
 import { confirmAction } from '../utils/confirmAction';
@@ -31,7 +31,6 @@ const NUDGE = 0.005;
 const NUDGE_FAR = 0.05;
 /** The view choice that starts a sequence rather than showing one. */
 const NEW_SEQUENCE = 'new';
-const NO_MAP: LocationMap = { imageAssetId: '', pins: [] };
 const ARROWS: Record<string, [number, number]> = {
   ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1],
 };

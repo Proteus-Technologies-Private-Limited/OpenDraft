@@ -328,8 +328,10 @@ describe('action sequences on a map', () => {
     ]);
   });
 
-  it('leaves a map without any as it was', () => {
-    expect(applyLocationUpdate(location(), { map: { imageAssetId: 'a1', pins: [], sequences: [] } }, NOW).map).toEqual({ imageAssetId: 'a1', pins: [] });
+  it('tells a map whose last sequence was removed from one that says nothing about them', () => {
+    const none = { imageAssetId: 'a1', pins: [], sequences: [] };
+    expect(applyLocationUpdate(location(), { map: none }, NOW).map).toEqual(none);
+    expect(applyLocationUpdate(location(), { map: { imageAssetId: 'a1', pins: [] } }, NOW).map).toEqual({ imageAssetId: 'a1', pins: [] });
   });
 
   it('survives changes to the pins and a move to new location ids', () => {

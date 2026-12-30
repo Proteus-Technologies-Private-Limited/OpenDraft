@@ -34,8 +34,8 @@ const mapOf = (raw: unknown): { map?: LocationMap } => {
     seen.add(locationId);
     pins.push({ locationId, x: onMap(x), y: onMap(y) });
   }
-  const sequences = cleanSequences(r.sequences);
-  return { map: { imageAssetId, pins, ...(sequences.length ? { sequences } : {}) } };
+  // An empty list says the last one was removed; none at all, that whoever wrote the map does not know them.
+  return { map: { imageAssetId, pins, ...(Array.isArray(r.sequences) ? { sequences: cleanSequences(r.sequences) } : {}) } };
 };
 
 /**
@@ -65,6 +65,9 @@ function cleanSequences(raw: unknown): MapSequence[] {
   }
   return out;
 }
+
+/** A map before it has a picture, and what taking one off saves. */
+export const NO_MAP: LocationMap = { imageAssetId: '', pins: [], sequences: [] };
 
 /** A position kept on the picture. */
 export const onMap = (n: number): number => Math.min(1, Math.max(0, n));

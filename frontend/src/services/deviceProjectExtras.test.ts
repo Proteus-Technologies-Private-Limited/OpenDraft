@@ -12,9 +12,10 @@ vi.mock('./api', () => ({
 vi.mock('./cloudApi', () => ({ cloudApi: {}, CloudUnreachable: class extends Error {} }));
 vi.mock('./deviceSyncStore', () => ({}));
 
-const { heldBy, mergeDetails, mergeLocationLists, projectDetails } = await import('./deviceProjectExtras');
+const { heldBy, mergeDetails, keepProjectPart, mergeLocationLists, projectDetails, syncProjectExtras } = await import('./deviceProjectExtras');
 const { ApiError } = await import('./api') as unknown as { ApiError: new (status: number) => Error };
 const { MAX_SYNC_ATTEMPTS, SyncAttempts } = await import('./syncAttempts');
+const { sanitizeLocations } = await import('../utils/locationData');
 const { CloudUnreachable } = await import('./cloudApi');
 
 /** A pass's failure counts, held in memory, on a clock the test moves. */
@@ -411,3 +412,108 @@ describe('failures that keep happening', () => {
   });
 });
 
+
+describe('action sequences and a server or an app that does not know them', () => {
+  type Stored = import('./api').LocationEntry;
+  type Sequences = NonNullable<Stored['map']>['sequences'];
+  const fight: Sequences = [{ id: 'seq-1', name: 'Fight', events: [{ id: 'evt-1', text: 'Falls', x: 0.5, y: 0.5 }] }];
+  const house = (sequences?: Sequences, notes = '', pinX = 0): Stored => sanitizeLocations([{
+    id: 'loc-1', name: 'HOUSE', notes,
+    map: { imageAssetId: 'a1', pins: [{ locationId: 'loc-2', x: pinX, y: 0 }], ...(sequences ? { sequences } : {}) },
+  }])[0];
+  const strip = (l: Stored): Stored => (l.map ? { ...l, map: { imageAssetId: l.map.imageAssetId, pins: l.map.pins } } : l);
+
+  /** A device and a server, synced a pass at a time. */
+  async function sync(first: { device: Stored[]; cloud: Stored[] }) {
+    const state = { ...first, base: null as string | null, old: true, puts: 0 };
+    const answer = () => ({
+      // A server that knows sequences always says which there are.
+      locations: state.old ? state.cloud.map(strip) : state.cloud.map(l => (l.map ? { ...l, map: { ...l.map, sequences: l.map.sequences ?? [] } } : l)),
+      revision: `r${state.puts}`,
+    });
+    const { api } = await import('./api');
+    const { cloudApi } = await import('./cloudApi');
+    const project = { id: 'p', name: 'P', color: '', properties: {} };
+    Object.assign(api, { getProject: async () => project, updateProject: async () => project });
+    Object.assign(cloudApi, {
+      getProject: async () => project, updateProject: async () => project,
+      readLocationList: async () => answer(),
+      replaceLocationList: async (_id: string, list: Stored[]) => {
+        state.puts++;
+        const before = new Map(state.cloud.map(l => [l.id, l.map?.sequences]));
+        state.cloud = state.old ? list.map(strip)
+          : list.map(l => (l.map ? { ...l, map: { ...l.map, sequences: l.map.sequences ?? before.get(l.id) } } : l));
+        return answer();
+      },
+    });
+    Object.assign(await import('./deviceSyncStore'), {
+      readProjectSyncBases: async () => ({ locations_base: state.base }),
+      readDeviceLocationsRaw: async () => JSON.stringify(state.device),
+      writeDeviceLocations: async (_id: string, _raw: string, list: Stored[]) => { state.device = list; return true; },
+      rememberProjectSyncBases: async (_b: unknown, bases: { locations_base?: string }) => { state.base = bases.locations_base ?? state.base; },
+    });
+    const binding = { project_id: 'p' } as never;
+    const scope = { isCurrent: () => true } as never;
+    return {
+      state, binding, scope,
+      pass: async () => { await syncProjectExtras(binding, scope, 'remote', tracker().attempts); },
+      sequences: () => state.device[0].map?.sequences,
+    };
+  }
+
+  it('keeps them on the device through repeated syncs, without sending them over and over', async () => {
+    const { state, pass, sequences } = await sync({ device: [house(fight)], cloud: [] });
+    for (let n = 0; n < 3; n++) { await pass(); expect(sequences()).toEqual(fight); }
+    expect(state.puts).toBe(1);
+  });
+
+  it('still takes the pins and notes changed in the cloud', async () => {
+    const { state, pass, sequences } = await sync({ device: [house(fight)], cloud: [house()] });
+    await pass();
+    state.cloud = [house(undefined, 'from the web', 0.7)];
+    await pass();
+    expect(state.device[0]).toMatchObject({ notes: 'from the web', map: { pins: [{ x: 0.7 }] } });
+    expect(sequences()).toEqual(fight);
+  });
+
+  it('sends them up once the server can hold them', async () => {
+    const { state, pass, sequences } = await sync({ device: [house(fight)], cloud: [] });
+    await pass();
+    state.old = false;
+    await pass();
+    expect(state.cloud[0].map?.sequences).toEqual(fight);
+    expect(sequences()).toEqual(fight);
+  });
+
+  it('puts them back when an older version of the app wrote the list', async () => {
+    const { state, pass, sequences } = await sync({ device: [house(fight)], cloud: [] });
+    state.old = false;
+    await pass();
+    state.device = [house(undefined, 'edited in the older app')];
+    await pass();
+    expect(sequences()).toEqual(fight);
+    expect(state.cloud[0]).toMatchObject({ notes: 'edited in the older app', map: { sequences: fight } });
+  });
+
+  it('copies the removal of the last one, either way', async () => {
+    const { state, pass, sequences } = await sync({ device: [house(fight)], cloud: [] });
+    state.old = false;
+    await pass();
+    state.device = [house([])];
+    await pass();
+    expect(state.cloud[0].map?.sequences).toEqual([]);
+    state.device = [house(fight)];
+    await pass();
+    state.cloud = [house([])];
+    await pass();
+    expect(sequences()).toEqual([]);
+  });
+
+  it('keeps them when the writer settles a sync issue with the cloud copy', async () => {
+    const { state, binding, scope, pass, sequences } = await sync({ device: [house(fight, 'here')], cloud: [house(undefined, 'there')] });
+    await keepProjectPart(binding, scope, 'remote', 'locations', 'cloud');
+    expect(state.device[0].notes).toBe('there');
+    await pass();
+    expect(sequences()).toEqual(fight);
+  });
+});

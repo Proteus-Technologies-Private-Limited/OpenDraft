@@ -366,7 +366,10 @@ export interface LocationMap {
   /** The project asset that shows the area. '' in an update takes the map off. */
   imageAssetId: string;
   pins: LocationPin[];
-  /** Action sequences played out on the picture. Absent = none. */
+  /**
+   * Action sequences played out on the picture. Empty once there are none left;
+   * absent on a map from an app or server that does not know them.
+   */
   sequences?: MapSequence[];
 }
 

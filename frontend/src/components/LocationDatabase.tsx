@@ -28,7 +28,7 @@ import { showToast } from './Toast';
 import { useDelayedUnmount, useSwipeDismiss } from '../hooks/useTouch';
 import { useEditorDoc } from '../hooks/useEditorTransactions';
 import { blockContentRange, singleLine } from '../utils/nodeText';
-import { lookForScene, locationNamed, newLookId, normalizeLocationName, parseLocationFromHeading } from '../utils/locationData';
+import { NO_MAP, lookForScene, locationNamed, newLookId, normalizeLocationName, parseLocationFromHeading } from '../utils/locationData';
 import { collectSceneBriefs, costumesIn, type SceneBrief } from '../utils/sceneDetails';
 import { linkableScenes, type LinkableScene } from '../utils/beatScenes';
 import { withSceneUid } from './ideaScenes';
@@ -789,7 +789,7 @@ const LocationDatabase: React.FC<Props> = ({ editor, style }) => {
               onShowSequence={(id) => setShownSequences((shown) => ({ ...shown, [loc.id]: id }))}
               imageMissing={!!loc.map && !!knownAssetIds && !knownAssetIds.has(loc.map.imageAssetId)}
               onSave={(change) => save(loc.id, (stored) => {
-                const map = change(stored.map ?? { imageAssetId: '', pins: [] });
+                const map = change(stored.map ?? NO_MAP);
                 // A picture just uploaded, here or by a co-writer, is not in the list of assets read before it.
                 setKnownAssetIds((prev) => (prev && map.imageAssetId ? new Set(prev).add(map.imageAssetId) : prev));
                 return { map };
