@@ -36,6 +36,7 @@ export const VERTICAL_SERIES_TEMPLATE: FormattingTemplate = {
   createdAt: '',
   updatedAt: '',
   scriptTypeGroup: 'TV',
+  forSeries: true,
   scriptTypeTagline: 'Micro drama, episodes of 1 to 3 minutes',
   pageTimeSeconds: 60,
   starterDocument: STARTER,

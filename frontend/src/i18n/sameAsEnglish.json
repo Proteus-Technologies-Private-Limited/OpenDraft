@@ -180,6 +180,7 @@
     "projects:batchExport.format",
     "projects:batchExport.formats",
     "projects:deleteScript.pages_other",
+    "projects:guide.field.format",
     "projects:list.cloudBadge",
     "projects:list.localBadge",
     "projects:projectRename.kind.mention",

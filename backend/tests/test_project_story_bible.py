@@ -38,6 +38,13 @@ def test_sending_none_empties_them(project_id):
     assert _put(project_id, {"story_bible": []})["story_bible"] == []
 
 
+def test_the_writers_guide_is_kept_the_same_way(project_id):
+    _put(project_id, {"series_formula": "A leap, a problem.", "series_dos": "Be kind."})
+    after = _put(project_id, {"logline": "A new logline.", "series_dos": ""})
+    assert after["series_formula"] == "A leap, a problem."
+    assert after["series_dos"] == ""
+
+
 def test_the_series_pitch_is_kept_the_same_way(project_id):
     _put(project_id, {"series_world": "A drowned city.", "series_season_one": "The water rises."})
     after = _put(project_id, {"logline": "A new logline.", "series_season_one": ""})

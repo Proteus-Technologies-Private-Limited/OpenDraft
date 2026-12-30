@@ -59,6 +59,7 @@ A complete list of features in OpenDraft.
 - **Project Folders** -- On the desktop, save a project's scripts as files in any folder (external disk, RAID, network drive), with changes made elsewhere detected
 - **Asset Management** -- Attach reference images, research docs, and notes to projects
 - **Season Board** -- Plan a season as a grid of episodes against storylines before any script exists, with each episode's stage from story to finished and a link to its script; exports as PDF or CSV
+- **Writers' Guide** -- Give a new writer the show in one PDF or Word document: premise, format, world, tone, episode formula, dos and don'ts, the characters and their voices, the Series Bible and a story listing from the Season Board
 - **Series Bible** -- Share Story Bible entries with every script in a project, so the episodes or books of a series read the same ones; record who knows each entry and the scene they learn it in, with a warning and a Who Knows What report for anyone who speaks of it too soon
 - **Room Notes** -- Writers' room notes in the project: dated sessions linked to the episodes they were about, saved as you type and ending with who does what next; everything still to do is gathered by person, and one session's notes or one person's steps export as PDF or CSV from Series Reports
 - **Story Questions** -- Keep what the audience is left wondering in the Story Bible: a working answer to lock once it is settled, the scenes that raise it, give a clue or answer it, and a Story Questions report for one script or a whole series
