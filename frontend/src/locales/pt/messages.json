@@ -401,6 +401,20 @@
         "storyDate": "Data na história"
       }
     },
+    "costlyScenes": {
+      "label": "Cenas caras",
+      "description": "As cenas que fazem um roteiro parecer caro de filmar, por página: multidões, dublês, efeitos, veículos, externas noturnas e locações usadas uma só vez",
+      "summary": "{{costly}} de {{scenes}} cenas · {{length}} páginas",
+      "reasons": "Motivos",
+      "about": "Multidões, dublês, efeitos e veículos vêm das marcações de análise técnica. Uma locação de uso único é um lugar que só aparece em uma cena. O relatório mostra o que pode encarecer a filmagem; não estima um orçamento.",
+      "untagged": "* Está na descrição, mas ainda não foi marcado. Marque ou descarte em {{panel}}, em {{tab}}.",
+      "kinds": {
+        "crowds": "Multidões",
+        "effects": "Efeitos",
+        "nightExteriors": "Externas noturnas",
+        "oneOffLocations": "Locações de uso único"
+      }
+    },
     "clearance": {
       "label": "Lista de direitos a verificar",
       "description": "Nomes, empresas, produtos, lugares e músicas a verificar antes de filmar o roteiro, cada um com suas cenas e páginas",

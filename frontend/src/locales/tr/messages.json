@@ -386,6 +386,20 @@
         "storyDate": "Hikâyedeki tarih"
       }
     },
+    "costlyScenes": {
+      "label": "Maliyetli sahneler",
+      "description": "Senaryonun çekimini pahalı gösteren sahneler, sayfa sırasıyla: kalabalıklar, dublörlük, efektler, araçlar, gece dış çekimler ve tek seferlik mekânlar",
+      "summary": "{{scenes}} sahneden {{costly}} · {{length}} sayfa",
+      "reasons": "Nedenler",
+      "about": "Kalabalıklar, dublörlük, efektler ve araçlar döküm etiketlerinden gelir. Tek seferlik mekân, yalnızca bir sahnede kullanılan yerdir. Rapor, çekimi neyin pahalılaştırabileceğini gösterir; bütçe tahmini yapmaz.",
+      "untagged": "* Betimlemede geçiyor ama henüz etiketlenmedi. {{panel}} içinde {{tab}} altında etiketleyin veya reddedin.",
+      "kinds": {
+        "crowds": "Kalabalıklar",
+        "effects": "Efektler",
+        "nightExteriors": "Gece dış çekimler",
+        "oneOffLocations": "Tek seferlik mekânlar"
+      }
+    },
     "clearance": {
       "label": "Hak Kontrol Listesi",
       "description": "Senaryo çekilmeden önce kontrol edilecek adlar, işletmeler, ürünler, yerler ve müzikler; her biri sahneleri ve sayfalarıyla",

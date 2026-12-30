@@ -386,6 +386,20 @@
         "storyDate": "Date in the story"
       }
     },
+    "costlyScenes": {
+      "label": "Costly Scenes",
+      "description": "The scenes that make a script look expensive to shoot, by page: crowds, stunts, effects, vehicles, night exteriors and one-off locations",
+      "summary": "{{costly}} of {{scenes}} scenes · {{length}} pages",
+      "reasons": "Reasons",
+      "about": "Crowds, stunts, effects and vehicles come from the breakdown tags. A one-off location is a place only one scene uses. The report shows what may cost more to shoot; it does not estimate a budget.",
+      "untagged": "* In the description but not tagged yet. Tag it, or turn it down, in {{panel}} under {{tab}}.",
+      "kinds": {
+        "crowds": "Crowds",
+        "effects": "Effects",
+        "nightExteriors": "Night Exteriors",
+        "oneOffLocations": "One-Off Locations"
+      }
+    },
     "clearance": {
       "label": "Clearance List",
       "description": "Names, businesses, products, places and music to check before the script is shot, each with its scenes and pages",

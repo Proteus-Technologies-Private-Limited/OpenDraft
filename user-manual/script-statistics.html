@@ -323,6 +323,7 @@
         <tr><td>Split Between Writers</td><td>How many scenes and pages each writer has, how many are finished, and which are still to finish. Under <strong>Show</strong>, choose a writer to see only their scenes. See <a href="scene-details.html#writer-split">Split Between Writers</a></td></tr>
         <tr id="department-breakdown"><td>Department Breakdown</td><td>What each department brings to each scene, from the <a href="tags.html">tags</a>: the scene, its set, time and length, the item, who is in the scene, and the tag&rsquo;s notes. Under <strong>Show</strong>, choose a department to see and export only its list. Scenes on the <a href="#shooting-schedule">Shooting Schedule</a> come first, in shooting order and with their shoot day. The departments are Extras, Props, Art and Set Dressing (with Greenery), Costume, Hair and Makeup, Stunts and Intimacy, Special Effects (with Mechanical FX), Visual Effects (with Optical FX), Camera and Grip (Special Equipment), Sound and Music, Transport (Vehicles), Animals (with Animal Handler), and Production (Security and Additional Labor); a tag category you added is a department of its own. Costume also lists who wears what, from Scene Details. Cast tags are left to the Cast Report</td></tr>
         <tr><td>Intimacy and Stunt Scenes</td><td>Every scene with something <a href="tags.html#intimacy">tagged Intimacy</a> or Stunts: number, heading, length, the tagged item, who is in the scene, speaking or not, what the intimacy requires (nudity, simulated sex, a closed set, an intimacy coordinator) and the notes. A tag that is not in a scene comes last</td></tr>
+        <tr><td>Costly Scenes</td><td>The scenes that make a script look expensive to shoot, by page, and why: crowds, stunts, effects, vehicles, night exteriors and one-off locations. See <a href="#costly-scenes">Costly Scenes</a></td></tr>
         <tr><td>Clearance List</td><td>What has to be checked before the script is shot: names, businesses, brands, places and music, each with its scenes, pages and the line it comes from. See <a href="#clearance-list">Clearance List</a></td></tr>
         <tr><td>Tone Meeting</td><td>For the meeting with the director: every scene with its synopsis, <a href="scene-details.html#tone-meeting">what matters in it, its tone and what not to lose</a>. The summary counts the scenes with notes. Once only some have them, <strong>Show</strong> can narrow it to those</td></tr>
         <tr><td>Story Days</td><td>Each <a href="scene-details.html#story-day">story day</a> in the order the script reaches it, with every character in it: their scenes, the costumes they wear there, and any change of costume between two scenes of the same day, to check for continuity. Scenes without a story day come last</td></tr>
@@ -343,6 +344,16 @@
       </tbody>
     </table>
     <p>The CSV opens in Excel, Numbers and Google Sheets with accented names intact. Plugins can add reports of their own to the list.</p>
+
+    <h3 id="costly-scenes">Costly Scenes</h3>
+    <p>A reader who thinks a spec looks expensive from its first pages may pass on it. The <strong>Costly Scenes</strong> report lists the scenes that give that impression, in script order, with the page each starts on, its length and how many of these reasons it has:</p>
+    <ul>
+      <li><strong>Crowds</strong>, <strong>Stunts</strong>, <strong>Effects</strong> and <strong>Vehicles</strong> &mdash; what is <a href="tags.html">tagged</a> in the scene as Extras, Stunts, Special Effects, Mechanical FX, Visual Effects or Vehicles.</li>
+      <li><strong>Night Exteriors</strong> &mdash; headings with EXT. or INT./EXT. at night, in the evening or at midnight. A scene marked CONTINUOUS, LATER or SAME takes the time of the scene before it.</li>
+      <li><strong>One-Off Locations</strong> &mdash; a place only one scene uses. Rooms of one place count together, so HOUSE - KITCHEN and HOUSE - HALL are one location.</li>
+    </ul>
+    <p>A star (*) marks something that is in the description but not tagged yet, found the same way as the <a href="tags.html">Suggestions</a> in the Production Tags panel. Tag it there and the star goes; turn it down and it leaves the report. These words are looked for in English scripts; in other languages, only more mentions of what you have tagged are found. A single passer-by is not counted as a crowd unless you tag them.</p>
+    <p>Under <strong>Show</strong>, choose one reason to see and export only its scenes. Omitted scenes are left out. The report points to what may cost more; it does not estimate what the script costs. For that, use the <a href="#budget">budget</a>.</p>
 
     <h3 id="clearance-list">Clearance List</h3>
     <p>A clearance researcher checks that a script does not use a real person&rsquo;s name, a business, a trademark or a song by accident. The <strong>Clearance List</strong> report gathers what they look at, in the order their own reports usually run:</p>

@@ -401,6 +401,20 @@
         "storyDate": "Fecha en la historia"
       }
     },
+    "costlyScenes": {
+      "label": "Escenas costosas",
+      "description": "Las escenas que hacen que un guion parezca caro de rodar, por página: multitudes, acrobacias, efectos, vehículos, exteriores de noche y localizaciones de un solo uso",
+      "summary": "{{costly}} de {{scenes}} escenas · {{length}} páginas",
+      "reasons": "Motivos",
+      "about": "Las multitudes, las acrobacias, los efectos y los vehículos salen de las etiquetas de desglose. Una localización de un solo uso es un lugar que solo aparece en una escena. El informe muestra lo que puede encarecer el rodaje; no calcula un presupuesto.",
+      "untagged": "* Está en la descripción, pero aún no está etiquetado. Etiquétalo o descártalo en {{panel}}, en {{tab}}.",
+      "kinds": {
+        "crowds": "Multitudes",
+        "effects": "Efectos",
+        "nightExteriors": "Exteriores de noche",
+        "oneOffLocations": "Localizaciones de un solo uso"
+      }
+    },
     "clearance": {
       "label": "Lista de derechos por verificar",
       "description": "Nombres, empresas, productos, lugares y música que verificar antes de rodar el guion, cada uno con sus escenas y páginas",

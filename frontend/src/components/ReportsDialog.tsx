@@ -21,6 +21,9 @@ import { usePluginDataStore } from '../stores/pluginDataStore';
 import { STORY_BIBLE_KEY, readStoryBible } from '../utils/storyBible';
 import { readingLanguage } from '../utils/documentLanguage';
 import { printedPages } from '../utils/printedPages';
+import { untaggedCosts } from '../utils/costlyScenesReport';
+import { findTagSuggestions } from '../utils/tagSuggestions';
+import { scriptIsEnglish } from '../utils/acceptTagSuggestions';
 import { activeTimingOptions } from '../utils/scriptTiming';
 import { readOtherEpisodes } from '../services/otherEpisodes';
 import { readStorySeries } from '../stores/storySeriesStore';
@@ -30,6 +33,9 @@ import { withoutSuggestionsJSON } from '../editor/suggestions';
 import WriterSplitDialog from './WriterSplitDialog';
 import { canEditScript } from '../utils/storyboardUpload';
 import { useWriterContributions } from '../hooks/useWriterContributions';
+
+/** The reports that name printed pages. */
+const PAGED_REPORTS = new Set(['clearance', 'costly-scenes']);
 
 interface Props {
   editor: Editor | null;
@@ -61,11 +67,17 @@ const ReportsDialog: React.FC<Props> = ({ editor, isCollabGuest = false, onClose
         const template = useFormattingTemplateStore.getState().getActiveTemplate();
         const healthOptions = r.id === 'script-health'
           ? healthOptionsForFormat(template.rules, s.sceneNumbersVisible, s.notes, scriptLengthFor(template, s.scriptPageCount)) : undefined;
-        // Its pages are the printed script's, so it reads the script as it prints.
-        const printed = r.id === 'clearance' && editorDoc ? withoutSuggestionsJSON(doc) : null;
+        // Their pages are the printed script's, so they read the script as it prints.
+        const printed = PAGED_REPORTS.has(r.id) && editorDoc ? withoutSuggestionsJSON(doc) : null;
+        const printedDoc = printed && editorDoc ? editorDoc.type.schema.nodeFromJSON(printed) : null;
         return {
           doc: printed ?? doc,
-          ...(printed && editorDoc ? { pages: printedPages(editorDoc.type.schema.nodeFromJSON(printed), s.pageLayout), language: readingLanguage(printed) } : {}),
+          ...(printed && printedDoc ? { pages: printedPages(printedDoc, s.pageLayout), language: readingLanguage(printed) } : {}),
+          ...(printedDoc && r.id === 'costly-scenes' ? {
+            untagged: untaggedCosts(printedDoc, findTagSuggestions({
+              doc: printedDoc, tags: s.tags, tagCategories: s.tagCategories, dismissed: s.dismissedTagSuggestions, english: scriptIsEnglish(printedDoc),
+            })),
+          } : {}),
           characterProfiles: s.characterProfiles,
           tags: s.tags,
           tagCategories: s.tagCategories,
