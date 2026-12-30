@@ -9,10 +9,12 @@ import * as os from 'os';
 import * as fs from 'fs';
 import { execFileSync } from 'child_process';
 import { monitorEventLoopDelay } from 'perf_hooks';
+import { config } from '../config';
 
 const SAMPLE_INTERVAL_MS = 10_000;
-/** 360 samples x 10 s = the last hour. */
-const HISTORY_LENGTH = 360;
+/** The charts keep at most this many points however long they reach back, so a
+ *  long history costs no more memory, and no more to send, than a short one. */
+const HISTORY_POINTS = 360;
 const MAX_REFRESH_FAILURES = 200;
 
 export interface Sample {
@@ -52,7 +54,10 @@ export interface RefreshFailure {
   ip: string;
 }
 
-const history: Sample[] = [];
+/** Oldest first. `n` is how many samples a point stands for. */
+let history: { sample: Sample; n: number }[] = [];
+let samplesPerPoint = 1;
+let latest: Sample | null = null;
 const connections = new Map<string, LiveConnection>();
 const refreshFailures: RefreshFailure[] = [];
 /** userId -> last time we saw an authenticated request or refresh from them. */
@@ -192,6 +197,47 @@ function cpuTotals(): { idle: number; total: number } {
   return { idle, total };
 }
 
+/** Two stretches as one: the highest memory, lag and connection count, so a
+ *  spike is never averaged away, and the average of the rest. */
+function merged(a: { sample: Sample; n: number }, b: { sample: Sample; n: number }) {
+  const n = a.n + b.n;
+  const average = (key: 'cpu' | 'procCpu' | 'rps') => (a.sample[key] * a.n + b.sample[key] * b.n) / n;
+  const highest = (key: 'memPct' | 'rssMb' | 'loopLagMs' | 'ws') => Math.max(a.sample[key], b.sample[key]);
+  return {
+    n,
+    sample: {
+      t: b.sample.t,
+      cpu: average('cpu'), procCpu: average('procCpu'), rps: average('rps'),
+      memPct: highest('memPct'), rssMb: highest('rssMb'), loopLagMs: highest('loopLagMs'), ws: highest('ws'),
+    },
+  };
+}
+
+/** Add a sample to the history. A fresh server gets a point per sample; each
+ *  time the points run out, neighbours are joined and a point covers twice as
+ *  long, until they reach back `hours`. After that the oldest go. */
+export function addToHistory(sample: Sample, hours = config.adminHistoryHours): void {
+  latest = sample;
+  const last = history[history.length - 1];
+  if (last && last.n < samplesPerPoint) history[history.length - 1] = merged(last, { sample, n: 1 });
+  else history.push({ sample, n: 1 });
+
+  const windowMs = hours * 3600_000;
+  if (history.length > HISTORY_POINTS) {
+    if (HISTORY_POINTS * samplesPerPoint * SAMPLE_INTERVAL_MS < windowMs) {
+      const joined: typeof history = [];
+      for (let i = 0; i < history.length; i += 2) {
+        joined.push(i + 1 < history.length ? merged(history[i], history[i + 1]) : history[i]);
+      }
+      history = joined;
+      samplesPerPoint *= 2;
+    } else {
+      history.shift();
+    }
+  }
+  while (history.length > 1 && history[0].sample.t < sample.t - windowMs) history.shift();
+}
+
 function takeSample(): void {
   try {
     const now = Date.now();
@@ -220,7 +266,7 @@ function takeSample(): void {
     const loopLagMs = loopDelay.percentile(99) / 1e6;
     loopDelay.reset();
 
-    history.push({
+    addToHistory({
       t: now,
       cpu: round1(cpu),
       procCpu: round1(procCpu),
@@ -230,7 +276,6 @@ function takeSample(): void {
       ws: connections.size,
       rps: round1(requestsInWindow / (elapsedMs / 1000)),
     });
-    if (history.length > HISTORY_LENGTH) history.shift();
     requestsInWindow = 0;
     prevSampleAt = now;
   } catch (err) {
@@ -251,7 +296,14 @@ export function startSampling(): void {
 }
 
 export function getHistory(): Sample[] {
-  return history.slice();
+  return history.map(({ sample }) => ({
+    ...sample, cpu: round1(sample.cpu), procCpu: round1(sample.procCpu), rps: round1(sample.rps),
+  }));
+}
+
+/** The newest sample on its own: the last point of a long history covers minutes. */
+export function getLatestSample(): Sample | null {
+  return latest;
 }
 
 export function recordRequest(status: number, durationMs: number): void {
@@ -311,7 +363,6 @@ export function systemSnapshot() {
   const sc = scope();
   const total = sc.memTotal;
   const free = Math.max(0, sc.memTotal - sc.memUsed);
-  const latest = history[history.length - 1];
   return {
     scope: sc.kind,
     hostCores: sc.hostCores,

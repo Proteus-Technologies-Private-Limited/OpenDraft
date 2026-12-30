@@ -63,7 +63,7 @@ td.nowrap{white-space:nowrap}
   <section><h2>Resource usage: used vs free</h2><div class="g2" id="usage"></div>
     <div class="wrap" id="comps" style="margin-top:12px"></div><div class="grid" id="internals" style="margin-top:12px"></div></section>
   <section><h2>Database</h2><div class="g2" id="dbcard"></div></section>
-  <section><h2>Last hour</h2><div class="grid" id="charts"></div></section>
+  <section><h2 id="histtitle">History</h2><div class="grid" id="charts"></div></section>
   <section><h2>Why people get signed out</h2><div class="wrap" id="auth"></div></section>
   <section><h2>Signed-in users</h2>
     <div class="row"><input id="filter" type="search" placeholder="Filter by name or email"><span class="sub" id="usersum"></span></div>
@@ -218,11 +218,14 @@ function spark(title,keys,colors,unit,max){
   var paths=keys.map(function(k,i){
     var pts=s.map(function(x,j){return(j/(s.length-1)*W).toFixed(1)+','+(H-2-(x[k]/m)*(H-4)).toFixed(1)});
     return'<polyline fill="none" stroke="'+colors[i]+'" stroke-width="1.6" points="'+pts.join(' ')+'"/>'}).join('');
-  var last=s[s.length-1];
-  return'<div class="card"><h3>'+esc(title)+'</h3><svg class="spark" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="'+esc(title)+' over the last hour">'+paths+'</svg>'+
+  var last=hist.latest||s[s.length-1];
+  return'<div class="card"><h3>'+esc(title)+'</h3><svg class="spark" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="'+esc(title)+' over time">'+paths+'</svg>'+
    '<div class="legend">'+keys.map(function(k,i){return'<span><span style="color:'+colors[i]+'">●</span> '+esc(k)+' '+last[k]+unit+'</span>'}).join('')+'<span>max '+Math.round(m*10)/10+unit+'</span></div></div>';
 }
 function renderCharts(){
+  var s=hist.samples,secs=s.length?(s[s.length-1].t-s[0].t)/1000:0,full=hist.hours*3600,name=hist.hours===1?'hour':hist.hours+' hours';
+  // Until the history has filled up, say how much there is: it starts again with the server.
+  $('histtitle').textContent=secs>=full*.98?'Last '+name:'Last '+dur(Math.max(60,secs))+' (since the server started; keeps up to '+(hist.hours===1?'1 hour':name)+')';
   $('charts').innerHTML=spark('CPU',['cpu','procCpu'],['#2f6fed','#d9a441'],'%',100)+spark('RAM',['memPct'],['#8957e5'],'%',100)+
    spark('Server RSS',['rssMb'],['#1a7f37'],' MB')+spark('Event-loop lag',['loopLagMs'],['#cf222e'],' ms')+
    spark('WebSocket connections',['ws'],['#2f6fed'],'')+spark('Requests / s',['rps'],['#d9a441'],'');
