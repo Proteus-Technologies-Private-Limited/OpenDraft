@@ -132,6 +132,7 @@ A complete list of features in OpenDraft.
 - **Stripboard & Call Sheets** -- The Shooting Schedule shows scenes as coloured strips (interior/exterior, day/night) you drag between days, with banners and day breaks; each day prints a call sheet with crew call, scenes, numbered cast, location addresses and notes
 - **Script Supervisor Log** -- Each shoot day keeps its setups and takes (slate, timer, circled takes, rolls, notes) and lines the scene with every setup, straight on camera and wavy off; saves a lined script and a daily progress report as PDF, and a take log as CSV or PDF
 - **Multi-Unit & Multi-Episode Scheduling** -- Give shoot days to a second unit, show and export one unit alone, and put scenes from the project's other episodes on the same schedule; Day Out of Days counts by date across units
+- **Split Between Writers** -- Give scenes or whole acts to different writers, and see who has finished which
 - **Department Breakdown** -- What each department (props, costume, stunts and so on) brings to each scene, in shooting order, for a script or a whole series, exported per department as CSV or PDF
 - **Cast & Crew** -- A contact list kept in the script: the actor and phone for each character, and the crew with their jobs; call sheets list both
 - **Availability & Schedule Conflicts** -- Give cast and crew the dates they can or cannot work; the Shooting Schedule warns when a shoot day falls on a date someone cannot work, or a person works two days with the same date, and a report lists every conflict

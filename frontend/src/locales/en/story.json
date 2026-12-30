@@ -1423,10 +1423,30 @@
       "firstDraft": "First Draft",
       "revised": "Revised",
       "locked": "Locked",
-      "pov": "POV"
+      "pov": "POV",
+      "writer": "Writer"
     },
     "restored": "Statuses and fields are back to the defaults.",
     "undo": "Undo"
+  },
+  "writerSplit": {
+    "title": "Split Between Writers",
+    "open": "Split between writers",
+    "intro": "Give each scene to the writer who will write it, one at a time or a whole act at once.",
+    "writers": "Writers",
+    "newWriter": "Name of a writer",
+    "addWriter": "Add writer",
+    "nameOf": "Rename {{name}}",
+    "progress": "Finished: {{finished}} of {{total}} · Pages: {{pages}}",
+    "finishedFrom": "A scene counts as finished from this status on",
+    "scenes": "Scenes",
+    "selectAll": "Select all scenes",
+    "selected": "Selected: {{number}}",
+    "giveTo": "Give the selected scenes to",
+    "assign": "Assign",
+    "noOne": "Not assigned",
+    "changed": "Scenes changed: {{number}}",
+    "failed": "Could not save the writers."
   },
   "characterArcs": {
     "title": "Character Arcs",

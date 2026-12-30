@@ -50,6 +50,7 @@ import { firstAppearancesReport, representationReport } from './representationRe
 import { collectMusicalNumbers } from './musicalNumbers';
 import { MUSICAL_ID } from '../stores/templates/musicalTemplate';
 import { sceneStatusReport } from './sceneStatusReport';
+import { writerSplitParts, writerSplitReport } from './writerSplit';
 import { intimacyStuntReport } from './intimacyStuntReport';
 import { clearanceParts, clearanceReport } from './clearanceReport';
 import { contentNotesReport } from './contentNotesReport';
@@ -862,6 +863,7 @@ export const BUILT_IN_REPORTS: BuiltInReport[] = [
   { id: 'intimacy-stunts', get label() { return t('messages:reports.intimacyStunts.label'); }, get description() { return t('messages:reports.intimacyStunts.description'); }, build: (input) => intimacyStuntReport(input) },
   { id: 'clearance', get label() { return t('messages:reports.clearance.label'); }, get description() { return t('messages:reports.clearance.description'); }, build: (input) => clearanceReport(input), parts: (input) => clearanceParts(input) },
   { id: 'scene-status', get label() { return t('messages:reports.sceneStatus.label'); }, get description() { return t('messages:reports.sceneStatus.description'); }, build: (input) => sceneStatusReport(input) },
+  { id: 'writer-split', get label() { return t('story:writerSplit.title'); }, get description() { return t('messages:reports.writerSplit.description'); }, build: (input) => writerSplitReport(input), parts: (input) => writerSplitParts(input) },
   { id: 'omitted-scenes', get label() { return t('messages:reports.omitted.label'); }, get description() { return t('messages:reports.omitted.description'); }, build: omittedScenesReport },
   { id: 'story-days', get label() { return t('messages:reports.storyDays.label'); }, get description() { return t('messages:reports.storyDays.description'); }, build: (input) => storyDaysReport(input) },
   { id: 'character-ages', get label() { return t('messages:reports.characterAges.label'); }, get description() { return t('messages:reports.characterAges.description'); }, build: (input) => characterAgesReport(input) },

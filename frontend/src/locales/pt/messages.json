@@ -360,6 +360,16 @@
         "status": "Status"
       }
     },
+    "writerSplit": {
+      "description": "Quais cenas cada roteirista tem e quanto está concluído",
+      "progress": "Concluídas: {{finished}} de {{total}}",
+      "note": "Uma cena conta como concluída quando seu status é {{status}} ou posterior.",
+      "columns": {
+        "finished": "Concluídas",
+        "pagesFinished": "Páginas concluídas",
+        "left": "A concluir"
+      }
+    },
     "storyDays": {
       "label": "Dias da história",
       "description": "As cenas dia a dia da história, quem está nelas e o que veste, e mudanças de figurino a verificar",

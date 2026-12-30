@@ -360,6 +360,16 @@
         "status": "Estado"
       }
     },
+    "writerSplit": {
+      "description": "Qué escenas tiene cada guionista y cuánto está terminado",
+      "progress": "Terminadas: {{finished}} de {{total}}",
+      "note": "Una escena cuenta como terminada cuando su estado es {{status}} o posterior.",
+      "columns": {
+        "finished": "Terminadas",
+        "pagesFinished": "Páginas terminadas",
+        "left": "Por terminar"
+      }
+    },
     "storyDays": {
       "label": "Días de la historia",
       "description": "Las escenas día a día de la historia, quién aparece y qué lleva, y cambios de vestuario que revisar",

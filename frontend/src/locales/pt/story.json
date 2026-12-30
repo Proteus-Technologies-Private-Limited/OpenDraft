@@ -1441,10 +1441,30 @@
       "firstDraft": "Primeiro rascunho",
       "revised": "Revisada",
       "locked": "Fechada",
-      "pov": "Ponto de vista"
+      "pov": "Ponto de vista",
+      "writer": "Roteirista"
     },
     "restored": "Os estados e campos voltaram ao padrão.",
     "undo": "Desfazer"
+  },
+  "writerSplit": {
+    "title": "Dividir entre roteiristas",
+    "open": "Dividir entre roteiristas",
+    "intro": "Dê cada cena a quem vai escrevê-la, uma de cada vez ou um ato inteiro de uma só vez.",
+    "writers": "Roteiristas",
+    "newWriter": "Nome de um roteirista",
+    "addWriter": "Adicionar roteirista",
+    "nameOf": "Renomear {{name}}",
+    "progress": "Concluídas: {{finished}} de {{total}} · Páginas: {{pages}}",
+    "finishedFrom": "Uma cena conta como concluída a partir deste status",
+    "scenes": "Cenas",
+    "selectAll": "Selecionar todas as cenas",
+    "selected": "Selecionadas: {{number}}",
+    "giveTo": "Dar as cenas selecionadas a",
+    "assign": "Atribuir",
+    "noOne": "Não atribuída",
+    "changed": "Cenas alteradas: {{number}}",
+    "failed": "Não foi possível salvar os roteiristas."
   },
   "characterArcs": {
     "title": "Arcos dos personagens",

@@ -345,6 +345,16 @@
         "status": "Durum"
       }
     },
+    "writerSplit": {
+      "description": "Her yazarın hangi sahneleri aldığı ve ne kadarının bittiği",
+      "progress": "Biten: {{finished}} / {{total}}",
+      "note": "Bir sahne, durumu {{status}} veya sonrası olduğunda bitmiş sayılır.",
+      "columns": {
+        "finished": "Biten",
+        "pagesFinished": "Biten sayfalar",
+        "left": "Bitirilecek"
+      }
+    },
     "storyDays": {
       "label": "Hikâye Günleri",
       "description": "Hikâyenin günlerine göre sahneler, kimlerin olduğu ve ne giydikleri, kontrol edilecek kostüm değişiklikleri",
