@@ -157,7 +157,29 @@
     "voicesPlaceholder": "Déjalo vacío para consultar al servidor",
     "voicesHint": "Nombres de voz separados por comas, si el servidor no puede listar los suyos.",
     "testing": "Probando…",
-    "test": "Probar voz"
+    "test": "Probar voz",
+    "presets": {
+      "title": "Voces guardadas",
+      "hint": "Una voz de tu propio servidor de voz, guardada con sus ajustes bajo un nombre. Elígela para un personaje en el reparto de la lectura, sea cual sea el proveedor que lea el resto. Cada una puede estar en un servidor distinto.",
+      "add": "Añadir una voz guardada…",
+      "startFrom": "Partir de",
+      "otherServer": "Otro servidor",
+      "namePlaceholder": "p. ej., Abuelo, cansado",
+      "list": "Listar voces",
+      "speed": "Velocidad del servidor",
+      "extra": "Ajustes adicionales",
+      "extraHint": "Opcional. Cualquier otra cosa que acepte tu servidor, escrita como JSON y enviada con cada línea.",
+      "testOk": "Funciona.",
+      "noList": "Este servidor no muestra la lista de sus voces. Escribe el nombre de la voz.",
+      "needName": "Ponle un nombre a la voz guardada.",
+      "needAddress": "Introduce la dirección del servidor, que empieza por http:// o https://.",
+      "needVoice": "Introduce una voz.",
+      "needSpeed": "Introduce una velocidad entre {{min}} y {{max}}.",
+      "needExtra": "Los ajustes adicionales deben ser JSON entre llaves, como { \"temperature\": 0.8 }.",
+      "editNamed": "Editar {{name}}",
+      "removeNamed": "Quitar {{name}}",
+      "confirmRemove": "¿Quitar la voz guardada «{{name}}»? Los personajes que la usan tendrán una voz automática."
+    }
   },
   "addOns": {
     "toastOn": "{{name}} está activado",
