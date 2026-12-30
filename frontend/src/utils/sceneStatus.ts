@@ -38,6 +38,8 @@ export interface SceneField {
 export interface SceneFieldSetup {
   statuses: SceneStatus[];
   fields: SceneField[];
+  /** Id of the status from which a scene counts as finished (utils/writerSplit). Absent for the usual one. */
+  finishedFrom?: string;
 }
 
 export const DEFAULT_STATUS_IDS = ['outline', 'firstDraft', 'revised', 'locked'] as const;
@@ -47,7 +49,10 @@ const DEFAULT_STATUS_COLORS: Record<(typeof DEFAULT_STATUS_IDS)[number], string>
   revised: '#4a9eff',
   locked: '#6abf69',
 };
-const DEFAULT_FIELD_IDS = ['pov'] as const;
+/** The field that says who writes the scene: a choice field whose choices are the writers (utils/writerSplit). */
+export const WRITER_FIELD_ID = 'writer';
+/** The fields that have a translated name of their own; a script starts with POV only. */
+const NAMED_FIELD_IDS = ['pov', WRITER_FIELD_ID] as const;
 
 export const DEFAULT_SCENE_FIELD_SETUP: SceneFieldSetup = Object.freeze({
   statuses: DEFAULT_STATUS_IDS.map((id) => ({ id, name: '', color: DEFAULT_STATUS_COLORS[id] })),
@@ -100,7 +105,8 @@ export function normalizeSceneFieldSetup(raw: unknown): SceneFieldSetup | null {
       options: cleanOptions(Array.isArray(options) ? options : []),
     });
   }
-  return { statuses, fields };
+  const finishedFrom = typeof r.finishedFrom === 'string' && statusIds.has(r.finishedFrom) ? r.finishedFrom : '';
+  return { statuses, fields, ...(finishedFrom ? { finishedFrom } : {}) };
 }
 
 /** Choices as kept: one line each, no blanks, no repeats. */
@@ -113,9 +119,9 @@ export function activeSceneFieldSetup(setup: SceneFieldSetup | null | undefined)
   return setup ?? DEFAULT_SCENE_FIELD_SETUP;
 }
 
-type DefaultId = (typeof DEFAULT_STATUS_IDS)[number] | (typeof DEFAULT_FIELD_IDS)[number];
+type DefaultId = (typeof DEFAULT_STATUS_IDS)[number] | (typeof NAMED_FIELD_IDS)[number];
 const isDefaultId = (id: string): id is DefaultId =>
-  (DEFAULT_STATUS_IDS as readonly string[]).includes(id) || (DEFAULT_FIELD_IDS as readonly string[]).includes(id);
+  (DEFAULT_STATUS_IDS as readonly string[]).includes(id) || (NAMED_FIELD_IDS as readonly string[]).includes(id);
 
 /** The status's name: its own, or a default's in the reader's language; empty when it has neither. */
 export function sceneStatusName(status: SceneStatus): string {

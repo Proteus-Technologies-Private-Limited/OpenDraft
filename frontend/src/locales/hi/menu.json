@@ -196,6 +196,8 @@
     "exportBreakdownSheetsTip": "हर सीन अपने पेज पर: कलाकार, पोशाक और उसमें टैग की गई हर चीज़, PDF में",
     "exportScheduling": "शेड्यूलिंग फ़ाइल (.sex)…",
     "exportSchedulingTip": "हर सीन की लंबाई, कलाकार और टैग की गई चीज़ें, Movie Magic Scheduling या Gorilla Scheduling में इंपोर्ट करने के लिए",
+    "distributionList": "वितरण सूची…",
+    "distributionListTip": "इस स्क्रिप्ट का कौन-सा ड्राफ़्ट किसे भेजा गया, और किसे नहीं मिला",
     "exportSubmission": "सबमिशन पैकेज…",
     "exportSubmissionTip": "पढ़ने की कॉपी के रूप में स्क्रिप्ट, एक पेज का सारांश और क्वेरी लेटर, एक ZIP में",
     "exportPitch": "पिच दस्तावेज़…",
@@ -523,8 +525,13 @@
     "storyBibleTip": "प्रॉप्स, जगहें, नियम और कहानी की दुनिया, आपस में और पात्रों से जुड़े",
     "thesaurus": "पर्यायवाची कोश…"
   },
+  "palette": {
+    "nothing": "“{{query}}” से मेल खाता कोई कमांड नहीं"
+  },
   "help": {
     "help": "मदद",
+    "commandPalette": "कमांड खोजें…",
+    "commandPaletteTip": "मेन्यू का कोई भी कमांड नाम से खोजें और कीबोर्ड से चलाएँ",
     "userManual": "यूज़र मैन्युअल…",
     "website": "OpenDraft वेबसाइट",
     "getApps": "डेस्कटॉप और मोबाइल ऐप पाएँ",

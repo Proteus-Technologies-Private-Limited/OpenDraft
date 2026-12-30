@@ -6,6 +6,7 @@ import type { Node as PmNode } from '@tiptap/pm/model';
 import type { PageLayout } from '../stores/editorStore';
 import { resolveMoresContds } from '../stores/editorStore';
 import { elementIdOf as getElementId, singleLine } from '../utils/nodeText';
+import { editsAtCaret } from './editAtCaret';
 // Line counting lives with the PDF exporter's word wrapper — the two must
 // agree exactly or the editor paginates differently from the exported file.
 import { SPLIT_PARAGRAPH_TYPES, paragraphFragments, originalTextOffset } from '../utils/paragraphPagination';
@@ -441,9 +442,10 @@ export function createPaginationPlugin(
             set: last.set.map(tr.mapping, newEditorState.doc),
           };
         }
-        // Only for real edits: a template or page-layout repagination must not
-        // yank the view around while the writer is looking somewhere else.
-        if (tr.docChanged && !mapped && breaksDiffer(oldState, result)) revealCaret = true;
+        // Only for edits at the caret: a template or page-layout repagination,
+        // or a version switched from its arrows, must not yank the view around
+        // while the writer is looking somewhere else.
+        if (tr.docChanged && !mapped && breaksDiffer(oldState, result) && editsAtCaret(tr)) revealCaret = true;
         onUpdate(result);
         return result;
       },

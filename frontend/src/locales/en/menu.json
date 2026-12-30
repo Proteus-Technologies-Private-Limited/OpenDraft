@@ -196,6 +196,8 @@
     "exportBreakdownSheetsTip": "Every scene on a page of its own: cast, costumes and every element tagged in it, as PDF",
     "exportScheduling": "Scheduling File (.sex)…",
     "exportSchedulingTip": "Every scene’s length, cast and tagged elements, to import into Movie Magic Scheduling or Gorilla Scheduling",
+    "distributionList": "Distribution List…",
+    "distributionListTip": "Who was sent which draft of this script, and who is missing one",
     "exportSubmission": "Submission Package…",
     "exportSubmissionTip": "The script as a reading copy, a one-page summary and a query letter, in one ZIP",
     "exportPitch": "Pitch Document…",
@@ -523,8 +525,13 @@
     "storyBibleTip": "Props, places, rules and lore, linked to each other and to the characters",
     "thesaurus": "Thesaurus…"
   },
+  "palette": {
+    "nothing": "No command matches “{{query}}”"
+  },
   "help": {
     "help": "Help",
+    "commandPalette": "Find a command…",
+    "commandPaletteTip": "Find any menu command by name and run it from the keyboard",
     "userManual": "User Manual…",
     "website": "OpenDraft Website",
     "getApps": "Get the Desktop and Mobile Apps",

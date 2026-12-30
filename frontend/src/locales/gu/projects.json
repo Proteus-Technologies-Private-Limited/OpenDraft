@@ -391,6 +391,7 @@
     "tab": {
       "scripts": "સ્ક્રિપ્ટ",
       "ideas": "વિચારો",
+      "room": "રાઇટર્સ રૂમની નોંધો",
       "assets": "ઍસેટ",
       "versions": "વર્ઝન",
       "submissions": "સબમિશન",
@@ -495,6 +496,8 @@
       "_beatColumns": "બીટ બોર્ડ કૉલમ",
       "_plotlines": "પ્લૉટલાઇન",
       "_drafts": "ડ્રાફ્ટ",
+      "_distributionPeople": "વિતરણ યાદીની વ્યક્તિ",
+      "_distributionSends": "વિતરણ યાદીની નોંધ",
       "_currentDraft": "હાલનો ડ્રાફ્ટ",
       "_revisionHistory": "રિવિઝન ઇતિહાસ",
       "_titlePage": "ટાઇટલ પેજ",
@@ -770,6 +773,18 @@
       "contingency": "આકસ્મિક રકમ",
       "counted": "બજેટવાળા એપિસોડ: {{total}} માંથી {{budgets}}",
       "mixed": "આ એપિસોડનાં બજેટ અલગ અલગ ચલણમાં છે, તેથી તેમનો સરવાળો કર્યો નથી"
+    },
+    "setups": {
+      "label": "સેટઅપ અને પેઑફ",
+      "description": "સિરીઝનું દરેક સેટઅપ, તેનું પેઑફ ક્યાં છે, અને કયાંનું ક્યારેય થતું નથી.",
+      "summary": "સેટઅપ: {{setups}} · પેઑફ વિના: {{unpaid}} · પેઑફ બીજા એપિસોડમાં: {{across}}",
+      "setup": "સેટઅપ",
+      "payoff": "પેઑફ",
+      "unpaid": "કોઈ પેઑફ નથી",
+      "early": "પેઑફ સેટઅપ પહેલાં આવે છે",
+      "noSetup": "કોઈ સેટઅપ નથી",
+      "payoffNotKnown": "પેઑફ જાણમાં નથી",
+      "setupNotKnown": "સેટઅપ જાણમાં નથી ({{script}})"
     }
   },
   "projectRename": {

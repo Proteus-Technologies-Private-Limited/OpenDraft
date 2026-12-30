@@ -8,6 +8,7 @@ import { applyCharacterRename, findCharacterRenameMatches } from '../editor/char
 import { renameCharacterInScript } from '../utils/sceneDetails';
 import { characterFieldIds } from '../utils/sceneStatus';
 import { renameInBudget } from '../utils/budget';
+import { renameInShootLog } from '../utils/shootLog';
 import { showToast } from './Toast';
 import { usePluginDataStore } from '../stores/pluginDataStore';
 import { pluginRegistry } from '../plugins/registry';
@@ -106,6 +107,9 @@ const RenameCharacterDialog: React.FC<RenameCharacterDialogProps> = ({ editor, n
       const { budget, setBudget } = useEditorStore.getState();
       const renamed = renameInBudget(budget, name, targetKey);
       if (renamed !== budget) setBudget(renamed);
+      const { shootLog, setShootLog } = useEditorStore.getState();
+      const logged = renameInShootLog(shootLog, name, targetKey);
+      if (logged !== shootLog) setShootLog(logged);
     }
     const cueCount = matches.cues.length;
     const details = [

@@ -16,6 +16,7 @@ import { offlineCloud } from './offlineCloud';
 import { forgetLastSessionFor } from './lastSession';
 import { forgetDeviceSyncStatus } from './deviceProjectSync';
 import { readStoryBible, type BibleEntry } from '../utils/storyBible';
+import { readRoomNotes, type RoomSession } from '../utils/roomNotes';
 import type { SeasonItem } from '../utils/seasonBoard';
 import { withoutOwnSaves } from '../utils/ownProjectLists';
 import { seriesPitchProperties, type SeriesPages } from '../utils/seriesPitch';
@@ -25,6 +26,9 @@ export class StoryBibleUnsupportedError extends Error {}
 
 /** The project is kept on a server that predates the Idea Inbox and dropped the ideas. */
 export class IdeasUnsupportedError extends Error {}
+
+/** The project is kept on a server that predates writers' room notes and dropped them. */
+export class RoomNotesUnsupportedError extends Error {}
 
 /** The project is kept on a server that predates the series pitch and dropped its pages. */
 export class SeriesPitchUnsupportedError extends Error {}
@@ -80,6 +84,18 @@ export const projectApi = {
     // Bring the offline copy up to date, so opening the project offline shows the change.
     if (client === cloudApi) void offlineCloud.getProject(id).catch((err) => console.warn('[ideas] could not refresh the offline copy', err));
     return saved.properties.ideas;
+  },
+
+  /** Change the project's writers' room notes, and return them as stored; as `changeIdeas` does the ideas. */
+  changeRoomNotes: async (id: string, edit: (sessions: RoomSession[]) => RoomSession[]): Promise<RoomSession[]> => {
+    const client = pick(id);
+    const { properties } = await client.getProject(id);
+    const saved = await client.updateProject(id, {
+      properties: { ...withoutOwnSaves(properties), room_notes: edit(readRoomNotes(properties?.room_notes)) },
+    });
+    if (!saved.properties?.room_notes) throw new RoomNotesUnsupportedError('This server does not keep room notes.');
+    if (client === cloudApi) void offlineCloud.getProject(id).catch((err) => console.warn('[room notes] could not refresh the offline copy', err));
+    return readRoomNotes(saved.properties.room_notes);
   },
 
   /** Save the pages about the series given, leaving the others as they are stored, and return the project. */

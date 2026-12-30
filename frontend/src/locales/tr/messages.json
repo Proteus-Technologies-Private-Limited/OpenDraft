@@ -345,6 +345,23 @@
         "status": "Durum"
       }
     },
+    "toneMeeting": {
+      "label": "Ton Toplantısı",
+      "description": "Yönetmenle üzerinden geçmek için her sahne; önemli olan, tonu ve kaybedilmemesi gerekenle birlikte",
+      "noted": "Notu olan: {{noted}}",
+      "onlyNoted": "Notu olan sahneler",
+      "empty": "Henüz hiçbir sahnede ton notu yok. Sahne ayrıntılarında Ton toplantısı için not ekle’yi seçin."
+    },
+    "writerSplit": {
+      "description": "Her yazarın hangi sahneleri aldığı ve ne kadarının bittiği",
+      "progress": "Biten: {{finished}} / {{total}}",
+      "note": "Bir sahne, durumu {{status}} veya sonrası olduğunda bitmiş sayılır.",
+      "columns": {
+        "finished": "Biten",
+        "pagesFinished": "Biten sayfalar",
+        "left": "Bitirilecek"
+      }
+    },
     "storyDays": {
       "label": "Hikâye Günleri",
       "description": "Hikâyenin günlerine göre sahneler, kimlerin olduğu ve ne giydikleri, kontrol edilecek kostüm değişiklikleri",

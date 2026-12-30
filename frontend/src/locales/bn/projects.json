@@ -391,6 +391,7 @@
     "tab": {
       "scripts": "স্ক্রিপ্ট",
       "ideas": "আইডিয়া",
+      "room": "রাইটার্স রুমের নোট",
       "assets": "অ্যাসেট",
       "versions": "ভার্সন",
       "submissions": "জমা",
@@ -495,6 +496,8 @@
       "_beatColumns": "বিট বোর্ডের কলাম",
       "_plotlines": "প্লটলাইন",
       "_drafts": "খসড়া",
+      "_distributionPeople": "বিতরণ তালিকার ব্যক্তি",
+      "_distributionSends": "বিতরণ তালিকার এন্ট্রি",
       "_currentDraft": "বর্তমান খসড়া",
       "_revisionHistory": "রিভিশন ইতিহাস",
       "_titlePage": "টাইটেল পেজ",
@@ -770,6 +773,18 @@
       "contingency": "আপৎকালীন অর্থ",
       "counted": "বাজেট আছে এমন পর্ব: {{total}}টির মধ্যে {{budgets}}টি",
       "mixed": "এই পর্বগুলোর বাজেট আলাদা মুদ্রায়, তাই এগুলো যোগ করা হয়নি"
+    },
+    "setups": {
+      "label": "সেটআপ ও পেঅফ",
+      "description": "সিরিজের প্রতিটি সেটআপ, তার পেঅফ কোথায়, আর কোনগুলোর পেঅফ কখনও হয় না।",
+      "summary": "সেটআপ: {{setups}} · পেঅফ ছাড়া: {{unpaid}} · পেঅফ অন্য পর্বে: {{across}}",
+      "setup": "সেটআপ",
+      "payoff": "পেঅফ",
+      "unpaid": "পেঅফ নেই",
+      "early": "পেঅফ সেটআপের আগে আসে",
+      "noSetup": "সেটআপ নেই",
+      "payoffNotKnown": "পেঅফ জানা নেই",
+      "setupNotKnown": "সেটআপ জানা নেই ({{script}})"
     }
   },
   "projectRename": {

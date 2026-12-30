@@ -54,12 +54,14 @@ import { useSettingsStore } from '../stores/settingsStore';
 import AssetManager from './AssetManager';
 import ProjectPropertiesDialog from './ProjectPropertiesDialog';
 import IdeaInbox from './IdeaInbox';
+import RoomNotes from './RoomNotes';
 import SeasonBoard from './SeasonBoard';
 import { ensureTemplatesLoaded, useFormattingTemplateStore, usesSeriesFormat } from '../stores/formattingTemplateStore';
 import { useSeasonStore } from '../stores/seasonStore';
 import { readSeason } from '../utils/seasonBoard';
 import SubmissionTracker from './SubmissionTracker';
 import { followUpDue } from '../utils/submissionTracker';
+import { useRoomNotesStore } from '../stores/roomNotesStore';
 import SeriesReportsDialog from './SeriesReportsDialog';
 import WritersGuideDialog from './WritersGuideDialog';
 import { episodeScripts } from '../utils/seriesReports';
@@ -212,7 +214,7 @@ const ScriptActionsMenu: React.FC<{
   );
 };
 
-type TabKey = 'scripts' | 'season' | 'assets' | 'versions' | 'ideas' | 'submissions';
+type TabKey = 'scripts' | 'season' | 'assets' | 'versions' | 'ideas' | 'room' | 'submissions';
 type ScriptSortKey = 'custom' | 'title' | 'created' | 'updated' | 'color' | 'size' | 'pages';
 
 // ── Sortable script row ──────────────────────────────────────────────────
@@ -876,6 +878,9 @@ const ProjectView: React.FC = () => {
   useEffect(() => { void ensureTemplatesLoaded(); }, []);
   const offersGuide = !sharedProject && (scripts.length ? scripts.some((s) => usesSeriesFormat(s, templates)) : hasSeason && !loading);
   const seriesEpisodes = React.useMemo(() => episodeScripts(scripts), [scripts]);
+  // Notes from before the first script can be sent round too.
+  const roomSessions = useRoomNotesStore((s) => (s.projectId === projectId && s.ready ? s.sessions : null));
+  const hasRoomNotes = !sharedProject && (roomSessions ?? project?.properties?.room_notes ?? []).length > 0;
   const readEpisode = React.useCallback((scriptId: string) => client.getScript(projectId!, scriptId), [client, projectId]);
   // Rename a character or location in every script (ProjectRenameDialog). Treatments have no cues or headings.
   const [renameOpen, setRenameOpen] = useState(false);
@@ -916,6 +921,8 @@ const ProjectView: React.FC = () => {
     edStore.setSavedSceneFilters([]);
     edStore.setShootingSchedule([]);
     edStore.setBudget(null);
+    edStore.setShootLog(null);
+    edStore.setDistribution(null);
     edStore.setProductionContacts([]);
     edStore.setHouseStyle(null);
     edStore.setSceneFieldSetup(null);
@@ -1254,7 +1261,7 @@ const ProjectView: React.FC = () => {
       action: () => setRenameOpen(true),
       disabled: loading,
     }] : []),
-    ...(seriesEpisodes.length > 0 || hasSeason ? [{
+    ...(seriesEpisodes.length > 0 || hasSeason || hasRoomNotes ? [{
       icon: <FaChartBar />,
       label: translate('menu:file.seriesReports'),
       action: () => setSeriesReportsOpen('reports'),
@@ -1420,7 +1427,7 @@ const ProjectView: React.FC = () => {
 
       {/* Tabs */}
       <div className="project-view-tabs">
-        {(['scripts', ...(sharedProject ? [] : ['season', 'ideas']), 'assets', 'versions', ...(sharedProject ? [] : ['submissions'])] as TabKey[]).map((tab) => (
+        {(['scripts', ...(sharedProject ? [] : ['season', 'ideas', 'room']), 'assets', 'versions', ...(sharedProject ? [] : ['submissions'])] as TabKey[]).map((tab) => (
           <button
             key={tab}
             className={`project-tab ${activeTab === tab ? 'active' : ''}`}
@@ -1663,6 +1670,8 @@ const ProjectView: React.FC = () => {
         )}
 
         {activeTab === 'ideas' && project && !sharedProject && <IdeaInbox key={project.id} projectId={project.id} />}
+
+        {activeTab === 'room' && project && !sharedProject && <RoomNotes key={project.id} projectId={project.id} />}
 
         {activeTab === 'submissions' && project && !sharedProject && (
           <SubmissionTracker key={`${project.id}:${propertiesSaves}`} project={project} onSaved={setProject} />

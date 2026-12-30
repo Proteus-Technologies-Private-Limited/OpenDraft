@@ -4,6 +4,7 @@ import { DEFAULT_TAG_CATEGORIES, withBuiltInTagCategories, type CharacterProfile
 import type { ReportInput } from './scriptReports';
 import { savedTimingOptions } from './scriptTiming';
 import { normalizeBudget } from './budget';
+import { normalizeShootLog } from './shootLog';
 import { normalizeSchedule } from './shootingSchedule';
 
 /** A value saved as such, or as JSON text, as some storage writes it. */
@@ -27,5 +28,6 @@ export function savedReportInput(content: Record<string, unknown> | null | undef
     timing: savedTimingOptions(saved),
     shootingSchedule: normalizeSchedule(savedList(saved._shootingSchedule)),
     budget: normalizeBudget(savedValue(saved._budget)),
+    shootLog: normalizeShootLog(saved._shootLog),
   };
 }

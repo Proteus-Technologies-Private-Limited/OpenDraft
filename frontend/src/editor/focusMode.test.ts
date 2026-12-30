@@ -1,5 +1,6 @@
-import { describe, it, expect } from 'vitest';
-import { EditorState, TextSelection } from '@tiptap/pm/state';
+import { describe, it, expect, vi } from 'vitest';
+import { EditorState, TextSelection, type Plugin, type Transaction } from '@tiptap/pm/state';
+import type { EditorView } from '@tiptap/pm/view';
 import { getExtensionField } from '@tiptap/core';
 import { testSchema, block, doc } from '../test/screenplaySchema';
 import {
@@ -112,5 +113,44 @@ describe('focus mode plugin', () => {
     config.current = { typewriter: false, dim: 'off', mark: 'frame' };
     s = s.apply(s.tr.setMeta(FOCUS_MODE_REFRESH, true));
     expect(marked(s)).toEqual([]);
+  });
+});
+
+describe('typewriter scrolling', () => {
+  /** Whether `edit` moves the page to hold the caret's line. */
+  function holdsLine(edit: (state: EditorState) => Transaction): boolean {
+    const make = getExtensionField<() => Plugin[]>(FocusMode, 'addProseMirrorPlugins', {
+      name: 'focusMode', options: { getConfig: () => ({ dim: 'off', typewriter: true }) }, storage: {},
+    } as never);
+    const [plugin] = make();
+    const base = EditorState.create({ doc: pmDoc, plugins: [plugin] });
+    const state = base.apply(base.tr.setSelection(TextSelection.create(pmDoc, inside('In B.'))));
+    const container = { scrollTop: 0, getBoundingClientRect: () => ({ top: 0, height: 800 }) };
+    vi.stubGlobal('requestAnimationFrame', (run: () => void) => { run(); return 0; });
+    vi.stubGlobal('cancelAnimationFrame', () => {});
+    try {
+      const view = {
+        state, hasFocus: () => true, dom: { closest: () => container },
+        coordsAtPos: () => ({ top: 5000, bottom: 5016 }),
+      };
+      const pluginView = plugin.spec.view!(view as unknown as EditorView);
+      pluginView.update!(view as unknown as EditorView, base);
+      container.scrollTop = 0;
+      view.state = state.apply(edit(state));
+      pluginView.update!(view as unknown as EditorView, state);
+      return container.scrollTop !== 0;
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  }
+
+  it('follows typing and the caret', () => {
+    expect(holdsLine((s) => s.tr.insertText('Now ', inside('In B.')))).toBe(true);
+    expect(holdsLine((s) => s.tr.setSelection(TextSelection.create(s.doc, inside('In A.'))))).toBe(true);
+  });
+
+  it('stays put when another line changes', () => {
+    expect(holdsLine((s) => s.tr.insertText('Now ', inside('In A.')))).toBe(false);
+    expect(holdsLine((s) => s.tr.insertText('Now ', inside('After the act.')))).toBe(false);
   });
 });

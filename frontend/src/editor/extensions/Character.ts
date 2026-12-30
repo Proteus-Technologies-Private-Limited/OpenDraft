@@ -1,4 +1,5 @@
 import { Node, mergeAttributes } from '@tiptap/core';
+import { tabToElement } from '../tabToElement';
 
 export const Character = Node.create({
   name: 'character',
@@ -40,11 +41,7 @@ export const Character = Node.create({
       Tab: ({ editor }) => {
         if (!editor.isActive('character')) return false;
         // Tab from character goes to parenthetical
-        return editor
-          .chain()
-          .splitBlock()
-          .setNode('parenthetical')
-          .run();
+        return tabToElement(editor, 'parenthetical');
       },
     };
   },

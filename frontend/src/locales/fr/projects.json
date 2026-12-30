@@ -403,6 +403,7 @@
     "tab": {
       "scripts": "Scénarios",
       "ideas": "Idées",
+      "room": "Notes d’atelier",
       "assets": "Ressources",
       "versions": "Versions",
       "submissions": "Envois",
@@ -511,6 +512,8 @@
       "_beatColumns": "Colonne du tableau de beats",
       "_plotlines": "Intrigue",
       "_drafts": "Version de travail",
+      "_distributionPeople": "Personne de la liste de diffusion",
+      "_distributionSends": "Envoi de la liste de diffusion",
       "_currentDraft": "Version de travail actuelle",
       "_revisionHistory": "Historique des révisions",
       "_titlePage": "Page de titre",
@@ -793,6 +796,18 @@
       "contingency": "Imprévus",
       "counted": "Épisodes avec un budget : {{budgets}} sur {{total}}",
       "mixed": "Ces épisodes sont budgétés dans des devises différentes, ils ne sont donc pas additionnés"
+    },
+    "setups": {
+      "label": "Préparations et paiements",
+      "description": "Toutes les préparations de la série, où elles sont payées et celles qui ne le sont jamais.",
+      "summary": "Préparations : {{setups}} · Non payées : {{unpaid}} · Payées dans un autre épisode : {{across}}",
+      "setup": "Préparation",
+      "payoff": "Paiement",
+      "unpaid": "Sans paiement",
+      "early": "Le paiement arrive avant la préparation",
+      "noSetup": "Sans préparation",
+      "payoffNotKnown": "Paiement inconnu",
+      "setupNotKnown": "Préparation inconnue ({{script}})"
     }
   },
   "projectRename": {
