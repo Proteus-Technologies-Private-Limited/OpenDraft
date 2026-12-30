@@ -8,12 +8,13 @@
  * Status report. Finished is read from the scene's status, so writers keep one
  * record of where a scene stands.
  */
+import type { Node } from '@tiptap/pm/model';
 import type { EditorState, Transaction } from '@tiptap/pm/state';
 import type { ReportTable } from '../plugins/registry';
 import { jsonBlockText, singleLine } from './nodeText';
 import { collectReportScenes, formatEighths, type ReportInput, type ReportPart, type ReportScene } from './scriptReports';
 import { topLevelSceneHeadingPositions } from './sceneHeadingPositions';
-import { sceneUidOf } from './beatScenes';
+import { ensureSceneUid, sceneUidOf } from './beatScenes';
 import { readSceneDetails, sceneDetailsAttr, sceneFieldValue, SCENE_DETAILS_ATTR, withSceneField } from './sceneDetails';
 import {
   activeSceneFieldSetup, cleanOptions, copyOfDefaults, sceneStatusName, statusById, WRITER_FIELD_ID,
@@ -52,7 +53,7 @@ function isFinished(setup: SceneFieldSetup, status: SceneStatus | null): boolean
   return !!status && !!from && setup.statuses.indexOf(status) >= setup.statuses.indexOf(from);
 }
 
-/** Every scene with its act, its writer and whether it is finished. */
+/** Every scene with its act, its writer and whether it is finished. An omitted scene has nothing left to write. */
 export function splitScenes(input: Pick<ReportInput, 'doc' | 'timing' | 'sceneFieldSetup'>): SplitScene[] {
   const setup = activeSceneFieldSetup(input.sceneFieldSetup);
   const acts: Pick<SplitScene, 'act' | 'actIndex'>[] = [];
@@ -62,13 +63,15 @@ export function splitScenes(input: Pick<ReportInput, 'doc' | 'timing' | 'sceneFi
     acts.push(current);
     if (node.type === 'endOfAct') current = { act: '', actIndex: -1 };
   });
-  return collectReportScenes(input.doc, input.timing).map((scene) => {
-    const details = readSceneDetails(input.doc.content?.[scene.nodeIndex]?.attrs?.[SCENE_DETAILS_ATTR]);
+  return collectReportScenes(input.doc, input.timing).flatMap((scene) => {
+    const attrs = input.doc.content?.[scene.nodeIndex]?.attrs;
+    if (attrs?.omitted === true) return [];
+    const details = readSceneDetails(attrs?.[SCENE_DETAILS_ATTR]);
     const status = statusById(setup, details.status);
-    return {
+    return [{
       scene, ...acts[scene.nodeIndex], status, finished: isFinished(setup, status),
       writer: sceneFieldValue(details.fields, WRITER_FIELD_ID),
-    };
+    }];
   });
 }
 
@@ -101,32 +104,73 @@ export function withWriters(setup: SceneFieldSetup | null | undefined, writers: 
   };
 }
 
+/** The setup with a removed writer listed again, where they were. */
+export function withWriterBack(setup: SceneFieldSetup | null | undefined, writer: string, place: number): SceneFieldSetup {
+  const writers = writersOf(setup, []).filter((w) => w !== writer);
+  return withWriters(setup, [...writers.slice(0, place), writer, ...writers.slice(place)]);
+}
+
 /** What tells a scene from the others while the script is being edited: its own id, or its place when it has none. */
 export const splitSceneKey = (scene: Pick<ReportScene, 'uid' | 'index'>): string => scene.uid ?? `#${scene.index}`;
 
-/**
- * One transaction that sets the writer of the scenes `writerFor` returns a
- * name for ('' for no one); undefined leaves a scene as it is. One Undo takes
- * it back. Null when nothing changes.
- */
-export function assignWritersTransaction(state: EditorState, writerFor: (key: string, writer: string) => string | undefined): Transaction | null {
-  const tr = state.tr;
+/** Writers given to scenes, and the way back. */
+export interface WriterAssignment {
+  tr: Transaction;
+  /** How many scenes have another writer now. */
+  changed: number;
+  /**
+   * Gives those scenes their earlier writers in the script as it is by then,
+   * leaving everything else noted on them alone. A scene deleted or given to
+   * someone else meanwhile is passed over. Null when there is nothing to do.
+   */
+  takeBack: (state: EditorState) => Transaction | null;
+}
+
+/** Every scene heading with the key splitScenes gives it: an empty one is no scene, and a copied id belongs to its first scene. */
+function* splitHeadings(doc: Node): Generator<{ pos: number; node: Node; key: string; uid: string | null }> {
   const uids = new Set<string>();
   let index = 0;
-  for (const pos of topLevelSceneHeadingPositions(state.doc)) {
-    const node = state.doc.nodeAt(pos)!;
-    // Counted as collectReportScenes does: an empty heading is no scene, and a copied id belongs to its first scene.
+  for (const pos of topLevelSceneHeadingPositions(doc)) {
+    const node = doc.nodeAt(pos)!;
     if (!singleLine(node.textContent).trim()) continue;
     const id = sceneUidOf(node.attrs);
     const uid = id && !uids.has(id) ? id : null;
     if (uid) uids.add(uid);
-    const before = readSceneDetails(node.attrs[SCENE_DETAILS_ATTR]);
-    const writer = writerFor(splitSceneKey({ uid, index: index++ }), sceneFieldValue(before.fields, WRITER_FIELD_ID));
-    if (writer === undefined) continue;
-    const after = withSceneField(before, WRITER_FIELD_ID, writer);
-    if (after !== before) tr.setNodeAttribute(pos, SCENE_DETAILS_ATTR, sceneDetailsAttr(after));
+    yield { pos, node, uid, key: splitSceneKey({ uid, index: index++ }) };
   }
-  return tr.docChanged ? tr : null;
+}
+
+/**
+ * Sets the writer of the scenes `writerFor` returns a name for ('' for no
+ * one); undefined leaves a scene as it is. Null when nothing changes.
+ *
+ * Kept out of undo history, as scene details are everywhere: Undo would put
+ * back all of a scene's details, and with them lose what was noted since. The
+ * scenes are given ids of their own instead, for `takeBack` to find them by.
+ */
+export function assignWriters(state: EditorState, writerFor: (key: string, writer: string) => string | undefined): WriterAssignment | null {
+  const tr = state.tr.setMeta('addToHistory', false);
+  const given = new Map<string, { from: string; to: string }>();
+  for (const { pos, node, key, uid } of splitHeadings(state.doc)) {
+    const from = sceneFieldValue(readSceneDetails(node.attrs[SCENE_DETAILS_ATTR]).fields, WRITER_FIELD_ID);
+    const to = writerFor(key, from);
+    if (to === undefined || to === from) continue;
+    const id = uid ? null : ensureSceneUid(state, pos);
+    if (id?.tr) for (const step of id.tr.steps) tr.step(step);
+    // Read again: a copied scene that gets its own id leaves the original's links behind.
+    const before = readSceneDetails(tr.doc.nodeAt(pos)!.attrs[SCENE_DETAILS_ATTR]);
+    tr.setNodeAttribute(pos, SCENE_DETAILS_ATTR, sceneDetailsAttr(withSceneField(before, WRITER_FIELD_ID, to)));
+    given.set(uid ?? id!.uid, { from, to });
+  }
+  if (!given.size) return null;
+  return {
+    tr,
+    changed: given.size,
+    takeBack: (now) => assignWriters(now, (key, writer) => {
+      const was = given.get(key);
+      return was?.to === writer ? was.from : undefined;
+    })?.tr ?? null,
+  };
 }
 
 // ── Report ──────────────────────────────────────────────────────────────────

@@ -1429,6 +1429,7 @@
     "giveTo": "Dar las escenas seleccionadas a",
     "assign": "Asignar",
     "noOne": "Sin asignar",
+    "changed": "Escenas cambiadas: {{number}}",
     "failed": "No se pudieron guardar los guionistas."
   },
   "characterArcs": {

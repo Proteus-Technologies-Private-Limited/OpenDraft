@@ -32,29 +32,13 @@ const SceneStatusFields: React.FC<Props> = ({ editor, sceneKey, details, onChang
   const [editing, setEditing] = useState(false);
   const [splitting, setSplitting] = useState(false);
   const status = statusById(setup, details.status);
-  const split = canEdit && editor && (
-    <>
-      <div className="sp-field">
-        <button type="button" className="sp-link sp-note" onClick={() => setSplitting(true)}>{t('writerSplit.open')}</button>
-      </div>
-      {splitting && <WriterSplitDialog editor={editor} onClose={() => setSplitting(false)} />}
-    </>
-  );
 
   // A script that has never used statuses keeps the panel as it was, with only the way in.
-  if (!inUse) {
-    return canEdit ? (
-      <>
-        <div className="sp-field">
-          <button type="button" className="sp-link sp-note" onClick={() => setEditing(true)}>{t('sceneStatus.edit')}</button>
-        </div>
-        {split}
-        {editing && <SceneFieldsDialog onClose={() => setEditing(false)} />}
-      </>
-    ) : null;
-  }
-
-  return (
+  const fields = !inUse ? canEdit && (
+    <div className="sp-field">
+      <button type="button" className="sp-link sp-note" onClick={() => setEditing(true)}>{t('sceneStatus.edit')}</button>
+    </div>
+  ) : (
     <>
       <div className="sp-field">
         <div className="sp-label-row">
@@ -96,7 +80,20 @@ const SceneStatusFields: React.FC<Props> = ({ editor, sceneKey, details, onChang
           </div>
         );
       })}
-      {split}
+    </>
+  );
+
+  // The dialogs keep one place whether or not fields are in use: adding the
+  // first writer or status changes that, and must not start the dialog over.
+  return (
+    <>
+      {fields}
+      {canEdit && editor && (
+        <div className="sp-field">
+          <button type="button" className="sp-link sp-note" onClick={() => setSplitting(true)}>{t('writerSplit.open')}</button>
+        </div>
+      )}
+      {splitting && canEdit && editor && <WriterSplitDialog editor={editor} onClose={() => setSplitting(false)} />}
       {editing && canEdit && <SceneFieldsDialog onClose={() => setEditing(false)} />}
     </>
   );

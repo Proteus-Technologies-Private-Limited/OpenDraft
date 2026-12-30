@@ -1429,6 +1429,7 @@
     "giveTo": "Dar as cenas selecionadas a",
     "assign": "Atribuir",
     "noOne": "Não atribuída",
+    "changed": "Cenas alteradas: {{number}}",
     "failed": "Não foi possível salvar os roteiristas."
   },
   "characterArcs": {

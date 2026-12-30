@@ -1429,6 +1429,7 @@
     "giveTo": "Confier les scènes sélectionnées à",
     "assign": "Attribuer",
     "noOne": "Non attribuée",
+    "changed": "Scènes modifiées : {{number}}",
     "failed": "Impossible d’enregistrer les auteurs."
   },
   "characterArcs": {

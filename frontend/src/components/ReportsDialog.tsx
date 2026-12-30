@@ -42,8 +42,11 @@ const ReportsDialog: React.FC<Props> = ({ editor, isCollabGuest = false, onClose
   // The script as it was when the dialog opened, so every report reads the same text.
   // Read again after scenes are given to writers from here (WriterSplitDialog).
   const [editorDoc, setEditorDoc] = useState(() => editor?.state.doc);
+  const readAgain = () => setEditorDoc(editor?.state.doc);
   const doc = useMemo<JSONContent>(() => (editorDoc ? docJSON(editorDoc) : { type: 'doc', content: [] }), [editorDoc]);
   const [splitting, setSplitting] = useState(false);
+  // The other window changes this one too, and its reports count by it.
+  const sceneFieldSetup = useEditorStore((s) => s.sceneFieldSetup);
   const contributions = useWriterContributions(doc);
   const bible = useSeriesBible(useOwnProject(isCollabGuest));
   const scripts = useOpenScripts(editorDoc ? doc : null, bible?.projectId ?? null);
@@ -73,7 +76,7 @@ const ReportsDialog: React.FC<Props> = ({ editor, isCollabGuest = false, onClose
           productionContacts: s.productionContacts,
           budget: s.budget,
           plotlines: s.plotlines,
-          sceneFieldSetup: s.sceneFieldSetup,
+          sceneFieldSetup,
           knowledge: [
             { entries: bible?.entries ?? [], scripts: scripts.series },
             { entries: readStoryBible(usePluginDataStore.getState().data[STORY_BIBLE_KEY]), scripts: scripts.own },
@@ -109,7 +112,7 @@ const ReportsDialog: React.FC<Props> = ({ editor, isCollabGuest = false, onClose
       build: () => r.build({ editor, doc: editorDoc?.toJSON() ?? { type: 'doc', content: [] }, title: useEditorStore.getState().documentTitle }),
     }));
     return { builtIn, fromPlugins };
-  }, [editor, editorDoc, doc, bible, scripts, t]);
+  }, [editor, editorDoc, doc, bible, scripts, sceneFieldSetup, t]);
   const choices = useMemo<ReportChoice[]>(
     () => [...listed.builtIn, contributions, ...listed.fromPlugins], [listed, contributions]);
 
@@ -123,7 +126,7 @@ const ReportsDialog: React.FC<Props> = ({ editor, isCollabGuest = false, onClose
         onClose={onClose}
       />
       {splitting && editor && (
-        <WriterSplitDialog editor={editor} onClose={() => { setSplitting(false); setEditorDoc(editor.state.doc); }} />
+        <WriterSplitDialog editor={editor} onClose={() => { setSplitting(false); readAgain(); }} onTakenBack={readAgain} />
       )}
     </>
   );

@@ -13,6 +13,7 @@ import Select from './Select';
 import { DraftText } from './StoryPanelParts';
 import { showToast } from './Toast';
 import { useEditorStore } from '../stores/editorStore';
+import { useProjectStore } from '../stores/projectStore';
 import { useSuggestModeStore } from '../stores/suggestModeStore';
 import { docJSON, useEditorDoc, useEditorSelector } from '../hooks/useEditorTransactions';
 import { knownPeople } from '../utils/noteThreads';
@@ -22,13 +23,15 @@ import { activeTimingOptions } from '../utils/scriptTiming';
 import { formatEighths } from '../utils/scriptReports';
 import { canEditScript } from '../utils/storyboardUpload';
 import {
-  assignWritersTransaction, finishedFromStatus, splitSceneKey, splitScenes, withWriters, writerShares, writersOf,
-  type SplitScene,
+  assignWriters, finishedFromStatus, splitSceneKey, splitScenes, withWriterBack, withWriters, writerShares, writersOf,
+  type SplitScene, type WriterAssignment,
 } from '../utils/writerSplit';
 
 interface Props {
   editor: Editor;
   onClose: () => void;
+  /** After a change was taken back from its message, which can outlast this dialog. */
+  onTakenBack?: () => void;
 }
 
 interface ActGroup {
@@ -41,8 +44,8 @@ const NO_ONE = '\n';
 
 const clean = (name: string) => singleLine(name).replace(/\s+/g, ' ').trim();
 
-const WriterSplitDialog: React.FC<Props> = ({ editor, onClose }) => {
-  const { t } = useTranslation(['story', 'common']);
+const WriterSplitDialog: React.FC<Props> = ({ editor, onClose, onTakenBack }) => {
+  const { t } = useTranslation(['story', 'common', 'projects']);
   const id = useId();
   const ownSetup = useEditorStore((s) => s.sceneFieldSetup);
   const setSetup = useEditorStore((s) => s.setSceneFieldSetup);
@@ -102,7 +105,7 @@ const WriterSplitDialog: React.FC<Props> = ({ editor, onClose }) => {
     lastPicked.current = key;
   };
 
-  const write = (tr: Transaction | null): boolean => {
+  const write = (tr: Transaction | null | undefined): boolean => {
     if (!tr) return true;
     try {
       editor.view.dispatch(tr);
@@ -112,6 +115,22 @@ const WriterSplitDialog: React.FC<Props> = ({ editor, onClose }) => {
       showToast(t('writerSplit.failed'), 'error');
       return false;
     }
+  };
+  /** Says what was done, with an Undo that touches only the writers (assignWriters says why). */
+  const offerUndo = (message: string, given: WriterAssignment | null, restoreList?: () => void) => {
+    const scriptId = useProjectStore.getState().currentScriptId;
+    showToast(message, 'info', {
+      label: t('sceneStatus.undo'),
+      run: () => {
+        if (!canEditScript(editor) || useProjectStore.getState().currentScriptId !== scriptId) {
+          showToast(t('writerSplit.failed'), 'error');
+          return;
+        }
+        if (!write(given?.takeBack(editor.state))) return;
+        restoreList?.();
+        onTakenBack?.();
+      },
+    });
   };
 
   const addWriter = () => {
@@ -127,21 +146,26 @@ const WriterSplitDialog: React.FC<Props> = ({ editor, onClose }) => {
     const typed = clean(value);
     if (!typed || !canEditScript(editor)) return false;
     const name = writers.find((w) => w !== writer && w.toLowerCase() === typed.toLowerCase()) ?? typed;
-    // Outside Undo, like the list itself: taking back a name but not the list would leave two writers.
-    if (!write(assignWritersTransaction(editor.state, (_key, w) => (w === writer ? name : undefined))?.setMeta('addToHistory', false) ?? null)) return false;
+    if (!write(assignWriters(editor.state, (_key, w) => (w === writer ? name : undefined))?.tr)) return false;
     setSetup(withWriters(ownSetup, writers.map((w) => (w === writer ? name : w))));
     if (target === writer) setTarget(name);
     return true;
   };
   const removeWriter = (writer: string) => {
     if (!canEditScript(editor)) return;
-    if (!write(assignWritersTransaction(editor.state, (_key, w) => (w === writer ? '' : undefined)))) return;
+    const taken = assignWriters(editor.state, (_key, w) => (w === writer ? '' : undefined));
+    if (!write(taken?.tr)) return;
     setSetup(withWriters(ownSetup, writers.filter((w) => w !== writer)));
+    offerUndo(t('projects:season.removed', { name: writer }), taken,
+      () => setSetup(withWriterBack(useEditorStore.getState().sceneFieldSetup, writer, writers.indexOf(writer))));
   };
   const assign = () => {
     if (!canEditScript(editor)) return;
     const wanted = new Set(selected);
-    if (write(assignWritersTransaction(editor.state, (key) => (wanted.has(key) ? (giveTo === NO_ONE ? '' : giveTo) : undefined)))) setPicked(new Set());
+    const given = assignWriters(editor.state, (key) => (wanted.has(key) ? (giveTo === NO_ONE ? '' : giveTo) : undefined));
+    if (!write(given?.tr)) return;
+    setPicked(new Set());
+    if (given) offerUndo(t('writerSplit.changed', { number: given.changed }), given);
   };
 
   const sceneRow = (s: SplitScene) => {

@@ -1411,6 +1411,7 @@
     "giveTo": "Give the selected scenes to",
     "assign": "Assign",
     "noOne": "Not assigned",
+    "changed": "Scenes changed: {{number}}",
     "failed": "Could not save the writers."
   },
   "characterArcs": {

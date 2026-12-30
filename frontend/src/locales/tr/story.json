@@ -1411,6 +1411,7 @@
     "giveTo": "Seçili sahneleri şu yazara ver",
     "assign": "Ata",
     "noOne": "Atanmadı",
+    "changed": "Değiştirilen sahne: {{number}}",
     "failed": "Yazarlar kaydedilemedi."
   },
   "characterArcs": {
