@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { savedProfileFields } from './editorStore';
+import { renameCharacterData, savedProfileFields, type CharacterProfile } from './editorStore';
 
 describe('savedProfileFields', () => {
   it('keeps the Table Read voice when a saved script is opened (issue #131)', () => {
@@ -34,6 +34,22 @@ describe('savedProfileFields', () => {
     expect(savedProfileFields({ name: 'A', interview }).interview).toBe(interview);
     expect('interview' in savedProfileFields({ name: 'A' })).toBe(false);
     expect('interview' in savedProfileFields({ name: 'A', interview: 5 })).toBe(false);
+  });
+
+  it('keeps the want, need and contradiction that are filled in', () => {
+    const fields = savedProfileFields({ name: 'A', want: 'To win', need: ' ', contradiction: 5 });
+    expect(fields.want).toBe('To win');
+    expect('need' in fields || 'contradiction' in fields).toBe(false);
+  });
+
+  it('fills an empty need from a profile merged into this one, and keeps its own want', () => {
+    const profile = (name: string, more: object) => ({ ...savedProfileFields({ name }), name, ...more }) as CharacterProfile;
+    const { characterProfiles } = renameCharacterData({
+      characterProfiles: [profile('SARA', { want: 'Revenge', need: 'Peace' }), profile('SARAH', { want: 'To win' })],
+      characterRelationships: [], tags: [],
+    }, 'SARA', 'SARAH');
+    expect(characterProfiles).toHaveLength(1);
+    expect(characterProfiles[0]).toMatchObject({ name: 'SARAH', want: 'To win', need: 'Peace' });
   });
 
   it('keeps the casting line, and adds none to a profile without one', () => {

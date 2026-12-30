@@ -393,7 +393,8 @@
       "ideas": "ایده‌ها",
       "assets": "دارایی‌ها",
       "versions": "نسخه‌ها",
-      "submissions": "ارسال‌ها"
+      "submissions": "ارسال‌ها",
+      "season": "فصل"
     },
     "sort": {
       "title": "عنوان",
@@ -652,6 +653,17 @@
     "statusFor": "وضعیت {{name}}",
     "unnamed": "بی‌نام",
     "saveFailed": "ذخیرهٔ فهرست ارسال‌ها ممکن نشد: {{message}}",
+    "agency": "آژانس",
+    "management": "مدیریت برنامه",
+    "buyer": "خریدار",
+    "buyerPlaceholder": "استودیو، شبکه یا تهیه‌کننده",
+    "deal": "قرارداد",
+    "deals": {
+      "none": "هنوز هیچ",
+      "option": "حق خرید",
+      "purchase": "خرید"
+    },
+    "labelled": "{{label}}: {{value}}",
     "status": {
       "sent": "ارسال شد",
       "considering": "در حال بررسی",
@@ -678,6 +690,47 @@
       "greetingBlank": "سلام،",
       "tabDue": "برای پیگیری: {{count}}"
     }
+  },
+  "season": {
+    "about": "فصل را پیش از نوشته شدن فیلمنامه‌هایش برنامه‌ریزی کنید: یک سطر برای هر قسمت، یک ستون برای هر خط داستانی، و آنچه در محل برخوردشان رخ می‌دهد.",
+    "scriptsFirst": "فیلمنامه‌هایی که در این پروژه هستند، نخستین قسمت‌ها می‌شوند.",
+    "setUp": "ساختن تخته",
+    "storyline": "خط داستانی",
+    "storylineName": "داستان {{letter}}",
+    "nameOf": "نام خط داستانی {{number}}",
+    "colorOf": "رنگ {{name}}",
+    "usedIn": "قسمت‌ها: {{used}} از {{total}}",
+    "moveBack": "بردن {{name}} به عقب",
+    "moveForward": "بردن {{name}} به جلو",
+    "episodeNumber": "قسمت {{number}}",
+    "titleOf": "عنوان {{name}}",
+    "stageOf": "مرحلهٔ {{name}}",
+    "scriptOf": "فیلمنامهٔ {{name}}",
+    "noScript": "هنوز فیلمنامه ندارد",
+    "openScript": "باز کردن فیلمنامهٔ {{name}}",
+    "addEpisode": "افزودن قسمت",
+    "addStoryline": "افزودن خط داستانی",
+    "remove": "حذف {{name}}",
+    "removed": "حذف شد: {{name}}",
+    "export": "برون‌بری…",
+    "loadFailed": "خواندن تختهٔ فصل ممکن نشد: {{message}}",
+    "notSaved": "آخرین تغییرها هنوز ذخیره نشده‌اند: {{message}}",
+    "serverTooOld": "این سرور هنوز تختهٔ فصل ندارد. به نسخهٔ تازه‌تری از OpenDraft نیاز دارد.",
+    "stages": "قسمت‌ها در هر مرحله",
+    "stage": {
+      "story": "داستان",
+      "outline": "طرح کلی",
+      "script": "فیلمنامه",
+      "prep": "پیش‌تولید",
+      "shooting": "فیلم‌برداری",
+      "editing": "تدوین",
+      "finished": "تمام‌شده"
+    },
+    "report": "تختهٔ فصل",
+    "reportDescription": "فصل آن‌گونه که برنامه‌ریزی شده است: مرحلهٔ هر قسمت و آنچه در آن برای هر خط داستانی رخ می‌دهد.",
+    "reportSummary": "قسمت‌ها: {{episodes}} · خط‌های داستانی: {{storylines}}",
+    "number": "شماره",
+    "stageColumn": "مرحله"
   },
   "seriesReports": {
     "open": "گزارش‌های سریال…",

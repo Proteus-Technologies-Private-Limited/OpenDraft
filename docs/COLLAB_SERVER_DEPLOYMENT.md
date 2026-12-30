@@ -71,7 +71,7 @@ address comes from the last entry in `X-Forwarded-For` when `NODE_ENV` is
 
 `/health` reports `cowriteProtocol: 1` once they are on. Until then the app
 says that the server does not offer invite codes; invite links are unaffected.
-`WS_MAX_CONNECTIONS_PER_IP` covers these connections too.
+The connection limits below cover these connections too.
 
 **A leaked code lets a stranger in.** Whoever has one can open the script, and
 with a Co-Edit code change it, until the host revokes it or ends the session.
@@ -88,6 +88,23 @@ connections must reach the same server process.
 While a suggester is connected, the server keeps a second copy of that
 document in memory to try their changes on before applying them — budget
 about twice the document's size for each document with a suggester in it.
+
+### Connection limits
+
+Each script open in a live session holds one WebSocket connection.
+
+| Variable | Default | Meaning |
+|----------|---------|---------|
+| `WS_MAX_CONNECTIONS_PER_IP` | `50` | Open at once from one network address; the next is refused with 429 |
+| `WS_MAX_CONNECTIONS_PER_USER` | `10` | Open at once by one person |
+| `WS_MAX_CONNECTIONS_TOTAL` | `500` | Open at once on the whole server; the next is refused with 503 |
+
+`0` switches a limit off; anything but a whole number gives the default. The
+address is the last entry in `X-Forwarded-For` when `NODE_ENV` is `production`,
+so the proxy in front must set that header (Caddy does). Without it, everybody
+counts as the proxy's one address. An IPv6 address counts by its /64 network.
+Raise the per-address limit if many people share one address, such as a school.
+`connections` in `/health` shows the total and the number of addresses.
 
 The Cloud Run service below is an alternative deployment target — useful for
 free-tier hosting or when you don't want to run a VM. Both layouts are
@@ -161,6 +178,7 @@ Set via Cloud Run service configuration:
 | DOC_IDLE_TIMEOUT_MINUTES | 30 |
 | WS_MAX_CONNECTIONS_PER_IP | 50 |
 | WS_MAX_CONNECTIONS_PER_USER | 10 |
+| WS_MAX_CONNECTIONS_TOTAL | 500 (default) |
 | RATE_LIMIT_WINDOW_MS | 900000 |
 | RATE_LIMIT_MAX | 100 |
 | CORS_ORIGINS | Cloud Run URL + localhost + Tauri origins |

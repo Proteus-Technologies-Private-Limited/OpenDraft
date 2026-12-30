@@ -442,6 +442,8 @@
     "structureColorsTip": "Bandas de color en el margen muestran el acto y la secuencia de cada escena",
     "storyLinks": "Enlaces de la historia",
     "storyLinksTip": "Subraya los personajes, lugares y entradas de la Biblia de la historia nombrados en el guion; deja el puntero sobre uno para ver qué es y dónde más aparece",
+    "characterNameColors": "Colores de los nombres de personajes",
+    "characterNameColorsTip": "Da a cada nombre de personaje un color propio en la página; lo impreso y lo exportado no cambian",
     "collapseScenes": "Contraer escenas",
     "toggleSceneFold": "Contraer o expandir esta escena",
     "collapseAllScenes": "Contraer todas las escenas",

@@ -393,7 +393,8 @@
       "ideas": "વિચારો",
       "assets": "ઍસેટ",
       "versions": "વર્ઝન",
-      "submissions": "સબમિશન"
+      "submissions": "સબમિશન",
+      "season": "સીઝન"
     },
     "sort": {
       "title": "શીર્ષક",
@@ -652,6 +653,17 @@
     "statusFor": "{{name}} ની સ્થિતિ",
     "unnamed": "નામ વગરનું",
     "saveFailed": "સબમિશન લૉગ સાચવી શકાયો નહીં: {{message}}",
+    "agency": "એજન્સી",
+    "management": "મેનેજમેન્ટ",
+    "buyer": "ખરીદનાર",
+    "buyerPlaceholder": "સ્ટુડિયો, નેટવર્ક અથવા નિર્માતા",
+    "deal": "સોદો",
+    "deals": {
+      "none": "હજી કોઈ નહીં",
+      "option": "ઑપ્શન",
+      "purchase": "ખરીદી"
+    },
+    "labelled": "{{label}}: {{value}}",
     "status": {
       "sent": "મોકલ્યું",
       "considering": "વિચારણા હેઠળ",
@@ -678,6 +690,47 @@
       "greetingBlank": "નમસ્તે,",
       "tabDue": "ફોલો-અપ બાકી: {{count}}"
     }
+  },
+  "season": {
+    "about": "સ્ક્રિપ્ટ બને તે પહેલાં સીઝનનું આયોજન કરો: દરેક એપિસોડ માટે એક હરોળ, દરેક પ્લૉટલાઇન માટે એક કૉલમ, અને તે મળે ત્યાં શું થાય છે.",
+    "scriptsFirst": "આ પ્રોજેક્ટમાં રહેલી સ્ક્રિપ્ટ પહેલા એપિસોડ બને છે.",
+    "setUp": "બોર્ડ બનાવો",
+    "storyline": "પ્લૉટલાઇન",
+    "storylineName": "વાર્તા {{letter}}",
+    "nameOf": "પ્લૉટલાઇન {{number}}નું નામ",
+    "colorOf": "{{name}}નો રંગ",
+    "usedIn": "એપિસોડ: {{total}}માંથી {{used}}",
+    "moveBack": "{{name}}ને પાછળ ખસેડો",
+    "moveForward": "{{name}}ને આગળ ખસેડો",
+    "episodeNumber": "એપિસોડ {{number}}",
+    "titleOf": "{{name}}નું શીર્ષક",
+    "stageOf": "{{name}}નો તબક્કો",
+    "scriptOf": "{{name}}ની સ્ક્રિપ્ટ",
+    "noScript": "હજી સ્ક્રિપ્ટ નથી",
+    "openScript": "{{name}}ની સ્ક્રિપ્ટ ખોલો",
+    "addEpisode": "એપિસોડ ઉમેરો",
+    "addStoryline": "પ્લૉટલાઇન ઉમેરો",
+    "remove": "{{name}} કાઢી નાખો",
+    "removed": "કાઢી નાખ્યું: {{name}}",
+    "export": "એક્સપોર્ટ કરો…",
+    "loadFailed": "સીઝન બોર્ડ વાંચી શકાયું નહીં: {{message}}",
+    "notSaved": "છેલ્લા ફેરફારો હજી સેવ થયા નથી: {{message}}",
+    "serverTooOld": "આ સર્વર પર હજી સીઝન બોર્ડ નથી. તેને OpenDraftનું નવું વર્ઝન જોઈએ.",
+    "stages": "દરેક તબક્કે રહેલા એપિસોડ",
+    "stage": {
+      "story": "વાર્તા",
+      "outline": "રૂપરેખા",
+      "script": "સ્ક્રિપ્ટ",
+      "prep": "તૈયારી",
+      "shooting": "શૂટિંગ",
+      "editing": "એડિટિંગ",
+      "finished": "પૂર્ણ"
+    },
+    "report": "સીઝન બોર્ડ",
+    "reportDescription": "આયોજન પ્રમાણેની સીઝન: દરેક એપિસોડનો તબક્કો અને તેમાં દરેક પ્લૉટલાઇનમાં શું થાય છે.",
+    "reportSummary": "એપિસોડ: {{episodes}} · પ્લૉટલાઇન: {{storylines}}",
+    "number": "ક્રમ",
+    "stageColumn": "તબક્કો"
   },
   "seriesReports": {
     "open": "સિરીઝ રિપોર્ટ…",
