@@ -45,6 +45,14 @@ All of these accept direct browser requests (CORS checked). Lines are fetched
 one ahead (two for remote providers); the current line is requested first so a
 one-at-a-time engine (Kokoro) is never queued behind the prefetch.
 
+**Voice presets.** `voicePresets` (`voiceSettingsStore.ts`, edited in
+`VoicePresets.tsx`) are named voices on the writer's own OpenAI-compatible
+servers: address, key, model, voice, speed, and extra JSON sent with each line.
+`AiEngine` lists them after the provider's voices as `preset:<id>` and sends
+their lines to their own server, whichever provider is active. They are never
+cast automatically. The id comes from the preset's first name (`presetIdFor`),
+so the same name on another computer reads the same characters.
+
 **Confidentiality.** Every provider but Kokoro sends script text to a third
 party. `ConfidentialityWarning` (VoiceProviderSettings.tsx) is shown in the
 setup dialog and Settings, and the panel shows a warning strip while a remote
@@ -81,7 +89,7 @@ never starts into a visible error instead of a silent hang.
 - `CharacterProfile.voice = { system?, ai? }` — saved with the script. Two slots,
   because a system voice is whatever the reading machine has installed (falls back
   to automatic when missing) while an AI voice (`<provider>:<id>`) travels intact.
-- Provider, keys, models, narrator voice and read options are per device, in
+- Provider, keys, models, voice presets, narrator voice and read options are per device, in
   localStorage `opendraft:tableRead` (`voiceSettingsStore.ts`). API keys go only to
   the provider, straight from the browser — never through OpenDraft's servers.
 

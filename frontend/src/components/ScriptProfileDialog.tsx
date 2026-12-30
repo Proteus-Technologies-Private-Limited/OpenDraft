@@ -129,7 +129,7 @@ const ScriptProfileDialog: React.FC<Props> = ({ onClose, getDoc }) => {
     try {
       // A half-typed genre the writer did not press Add for is still meant.
       const pending = custom.split(',').map(cleanGenre).filter(Boolean);
-      useEditorStore.getState().setScriptProfile({
+      useEditorStore.getState().updateScriptProfile({
         pacing, genres: normalizeGenres([...genres, ...pending]), language: language || undefined,
       });
       onClose();

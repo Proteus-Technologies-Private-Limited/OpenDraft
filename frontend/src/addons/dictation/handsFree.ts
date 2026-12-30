@@ -137,7 +137,7 @@ export async function startHandsFree(editor: Editor): Promise<void> {
   const recognise = (audio: Float32Array | null, names: readonly string[]) => new Promise<string>((resolve, reject) => {
     let text = '';
     let failure = '';
-    dropInference = transcribeClip(audio, language, names, {
+    dropInference = transcribeClip(audio, settings, names, {
       result: (value) => { text = value.trim(); },
       interim: (value) => { if (!listener) show(value); },
       error: (message) => { failure = message; },

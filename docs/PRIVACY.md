@@ -36,13 +36,13 @@ Some features are **add-ons** that you can choose to turn on in Settings → Add
 
 **Dictation** is also off until enabled here. The engine is chosen before activation:
 
-- **Local Whisper:** recorded audio stays on your device. First use downloads model assets from **huggingface.co**, which sees your IP address. Downloads can recur if the browser cache is cleared or unavailable. No audio is uploaded.
+- **Local Whisper:** recorded audio stays on your device. First use of each speech model downloads its assets from **huggingface.co**, which sees your IP address. Downloads can recur if the browser cache is cleared or unavailable. No audio is uploaded.
 - **Browser speech service:** recorded voice may be sent to **Google, Apple or Microsoft**, depending on the browser.
 - **Device speech service:** iOS requests on-device recognition when supported for the language; otherwise **Apple** may process audio remotely. Android requests offline recognition from the installed provider (usually **Google**); providers can ignore that preference.
 
 The names of characters and places in the open script help recognition only on this device (Local Whisper, and Apple's recogniser when it runs on-device). They are not sent to a speech service.
 
-Recording starts only when you click Start or hold the push-to-talk shortcut you have chosen (there is none until you set one), and stops when you let go of it. Hands-free dictation keeps the microphone on from **Start hands-free** until you stop it, hide the app or say nothing for 5 minutes, with a label on screen throughout. While you are in another window or a dialog, what the microphone picks up is thrown away unheard. It works only with Local Whisper: a speech detector, also downloaded from huggingface.co on first use, picks out speech on your device, and no audio is uploaded or saved. Engine, language, voice-command, shortcut and pause preferences are stored only on this device and can be deleted when turning the add-on off. Closing or disabling dictation stops capture and discards pending results.
+Recording starts only when you click Start or hold the push-to-talk shortcut you have chosen (there is none until you set one), and stops when you let go of it. Hands-free dictation keeps the microphone on from **Start hands-free** until you stop it, hide the app or say nothing for 5 minutes, with a label on screen throughout. While you are in another window or a dialog, what the microphone picks up is thrown away unheard. It works only with Local Whisper: a speech detector, also downloaded from huggingface.co on first use, picks out speech on your device, and no audio is uploaded or saved. Engine, speech model, language, voice-command, shortcut and pause preferences are stored only on this device and can be deleted when turning the add-on off. Closing or disabling dictation stops capture and discards pending results.
 
 OpenDraft never turns on an AI feature for you. Whether to use AI in your writing is your choice.
 

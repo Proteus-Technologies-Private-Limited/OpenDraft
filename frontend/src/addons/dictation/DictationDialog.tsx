@@ -10,8 +10,10 @@ import { insertDictation } from './editor/dictation';
 import { scriptNames } from './names';
 import { tidiedText, tidyTranscript } from './transcript';
 import { parseDictation } from './utils/dictation';
+import { formatNumber } from '../../i18n/format';
 import { getOS } from '../../services/platform';
 import type { RecognitionSession } from './services/recognition';
+import { modelMiB } from './services/models';
 import { disposeLocalRecognition } from './services/local';
 import { isDictating, startRecognition } from './services/start';
 import './DictationDialog.css';
@@ -20,7 +22,7 @@ export default function DictationDialog({ editor }: { editor: Editor }) {
   const { t } = useTranslation(['addons', 'common']);
   const close = () => document.dispatchEvent(new CustomEvent(PLUGIN_PANEL_CLOSE_EVENT));
   const [settings] = useState(loadSettings);
-  const { engine, language, commands } = settings;
+  const { engine, model, language, commands } = settings;
   const handsFree = useHandsFree((s) => s.status !== null);
   const stopHandsFree = useHandsFree((s) => s.stop);
   const [text, setText] = useState('');
@@ -137,7 +139,7 @@ export default function DictationDialog({ editor }: { editor: Editor }) {
       </p>
       <p>{enginePrivacy(engine)}</p>
       {engine === 'local' && (
-        <p>{t('dictation.localNote')}</p>
+        <p>{t('dictation.localNote', { size: formatNumber(modelMiB(model)) })}</p>
       )}
       {engine === 'device' && getOS() === 'android' && (
         <p>{t('dictation.androidNote')}</p>
