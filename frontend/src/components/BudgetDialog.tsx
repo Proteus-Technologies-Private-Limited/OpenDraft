@@ -198,12 +198,13 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
   };
 
   /** A failure is shown in the dialog that asked. */
-  const exportCopies = async (request: PdfSecurityRequest) => {
+  const exportCopies = async (request: PdfSecurityRequest): Promise<boolean> => {
     const shown = shownTable();
-    if (!(await saveReportCopies(shown, request, documentTitle))) return;
+    if (!(await saveReportCopies(shown, request, documentTitle))) return false;
     showToast(request.copies.length > 1
       ? t('menu:toasts.watermarkedCopiesSaved', { count: request.copies.length })
       : t('reports.exported', { title: shown.title }), 'success');
+    return true;
   };
 
   const cannotExport = !doc || !others || (view !== 'budget' && !table?.rows.length);

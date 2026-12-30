@@ -36,6 +36,10 @@ export interface ServerConfig {
   // audit_log rows older than this many days are deleted daily (0 = keep forever)
   auditRetentionDays: number;
 
+  // How far back the admin console's charts go. Held in memory, so a restart
+  // starts them again.
+  adminHistoryHours: number;
+
   // Database
   dbType: 'sqlite' | 'postgresql';
   dbHost: string;
@@ -131,6 +135,8 @@ function loadConfig(): ServerConfig {
       const days = parseInt(process.env.AUDIT_RETENTION_DAYS ?? '365', 10);
       return Number.isFinite(days) && days >= 0 ? days : 365;
     })(),
+
+    adminHistoryHours: atLeastOne(process.env.ADMIN_HISTORY_HOURS, 60),
 
     // Database (default: sqlite)
     dbType: (process.env.DB_TYPE === 'postgresql' ? 'postgresql' : 'sqlite') as 'sqlite' | 'postgresql',

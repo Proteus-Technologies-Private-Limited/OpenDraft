@@ -64,14 +64,14 @@ import { getElementNumberingRules } from '../utils/elementNumbers';
 import { registerAvCellPicker, isInAvCell, AV_BASE_CELL_ELEMENT_IDS } from '../editor/extensions/AvBlock';
 import { avCellElementRules } from '../utils/avCellElements';
 import { isBlankBlock, previousSiblingBlock, blankLineTypeFor } from '../editor/blankLine';
-import { enterFromNumberedHeading } from '../editor/numberedHeadingEnter';
+import { enterFromNumberedHeading, showsInlineNumber } from '../editor/numberedHeadingEnter';
 import Strike from '@tiptap/extension-strike';
 import Subscript from '@tiptap/extension-subscript';
 import Superscript from '@tiptap/extension-superscript';
 import { PastedHighlight } from '../editor/extensions/PastedHighlight';
 import { SmartPunctuation } from '../editor/extensions/SmartPunctuation';
 import { AutoParentheses } from '../editor/extensions/AutoParentheses';
-import { PARENTHETICAL, wrapEmptyParenthetical } from '../editor/autoParentheses';
+import { tabToElement } from '../editor/tabToElement';
 import { useFormattingTemplateStore, subscribeActiveTemplate } from '../stores/formattingTemplateStore';
 import { generateTemplateCss, generatePlaceholderLocaleCss, generateLineSpacingCss, generateFirstLineIndentCss, generateSpeechBesideCss, injectTemplateCss } from '../utils/templateCss';
 import { docHasAnyText } from '../utils/docText';
@@ -2590,21 +2590,19 @@ const ScreenplayEditor: React.FC = () => {
             // Check if next type is a built-in or custom element
             const isBuiltIn = ALL_ELEMENT_TYPES.includes(nextId as ElementType);
 
-            if (isBuiltIn) {
-              // A new, empty direction line starts as "()" with the cursor
-              // between (#438; editor/autoParentheses).
-              return editor.chain().splitBlock().setNode(nextId)
-                .command(({ tr }) => { if (nextId === PARENTHETICAL) wrapEmptyParenthetical(tr); return true; })
-                .run();
-            } else {
-              // Custom element
-              const nextRule = activeTemplate.rules[nextId];
-              if (nextRule) {
-                return editor.chain().splitBlock().setNode('customElement', {
-                  customTypeId: nextId,
-                  customLabel: nextRule.label,
-                }).run();
-              }
+            // An empty heading that still reads "PANEL 3" stays, as on Enter.
+            const options = {
+              keepLine: showsInlineNumber(currentNode, activeTemplate.rules, useEditorStore.getState().elementNumbersVisible),
+              suggesting: useSuggestModeStore.getState().suggesting,
+            };
+
+            if (isBuiltIn) return tabToElement(editor, nextId, {}, options);
+            const nextRule = activeTemplate.rules[nextId];
+            if (nextRule) {
+              return tabToElement(editor, 'customElement', {
+                customTypeId: nextId,
+                customLabel: nextRule.label,
+              }, options);
             }
             return false;
           },
@@ -3666,6 +3664,8 @@ const ScreenplayEditor: React.FC = () => {
     store.setSavedSceneFilters([]);
     store.setShootingSchedule([]);
     store.setBudget(null);
+    store.setShootLog(null);
+    store.setDistribution(null);
     store.setVisualBoards([]);
     store.setProductionContacts([]);
     store.setHouseStyle(null);
@@ -4249,8 +4249,10 @@ const ScreenplayEditor: React.FC = () => {
         state.plotlines === prev.plotlines &&
         state.shootingSchedule === prev.shootingSchedule &&
         state.budget === prev.budget &&
+        state.shootLog === prev.shootLog &&
         state.visualBoards === prev.visualBoards &&
         state.productionContacts === prev.productionContacts &&
+        state.distribution === prev.distribution &&
         state.sceneFieldSetup === prev.sceneFieldSetup &&
         state.savedSceneFilters === prev.savedSceneFilters &&
         state.dismissedTagSuggestions === prev.dismissedTagSuggestions &&
@@ -4777,6 +4779,8 @@ const ScreenplayEditor: React.FC = () => {
           store.setSavedSceneFilters([]);
           store.setShootingSchedule([]);
           store.setBudget(null);
+          store.setShootLog(null);
+          store.setDistribution(null);
           store.setVisualBoards([]);
           store.setProductionContacts([]);
           store.setHouseStyle(null);
@@ -4821,6 +4825,8 @@ const ScreenplayEditor: React.FC = () => {
             store.setPlotlines(parseAttr(c._plotlines) as import('../utils/plotlines').Plotline[]);
             store.setShootingSchedule(parseAttr(c._shootingSchedule));
             store.setBudget(c._budget);
+            store.setShootLog(c._shootLog);
+            store.setDistribution(c._distribution);
             store.setVisualBoards(parseAttr(c._visualBoards));
             store.setProductionContacts(parseAttr(c._productionContacts));
             store.setSceneFieldSetup(c._sceneFields ?? null);
@@ -5470,6 +5476,8 @@ const ScreenplayEditor: React.FC = () => {
         store.setSavedSceneFilters([]);
         store.setShootingSchedule([]);
         store.setBudget(null);
+        store.setShootLog(null);
+        store.setDistribution(null);
         store.setVisualBoards([]);
         store.setProductionContacts([]);
         store.setHouseStyle(null);
@@ -5517,6 +5525,8 @@ const ScreenplayEditor: React.FC = () => {
           store.setPlotlines(parseAttr2(c._plotlines) as import('../utils/plotlines').Plotline[]);
           store.setShootingSchedule(parseAttr2(c._shootingSchedule));
           store.setBudget(c._budget);
+          store.setShootLog(c._shootLog);
+          store.setDistribution(c._distribution);
           store.setVisualBoards(parseAttr2(c._visualBoards));
           store.setProductionContacts(parseAttr2(c._productionContacts));
           store.setHouseStyle(c._houseStyle);
@@ -6464,7 +6474,7 @@ const ScreenplayEditor: React.FC = () => {
   const dockPanels: Record<string, DockPanelDef> = {};
   if (dockLayout) {
     for (const panel of BUILT_IN_PANELS) dockPanels[panel] = { open: panelOpenIn(panel, openFlags), render: () => null };
-    dockPanels.notes.render = (w) => <ScriptNotes editor={editor} style={panelWidthStyle(w)} />;
+    dockPanels.notes.render = (w) => <ScriptNotes editor={editor} isCollabGuest={isCollabGuest} style={panelWidthStyle(w)} />;
     dockPanels.characters.render = (w) => <CharacterProfiles editor={editor} projectId={currentProject?.id || ''} style={panelWidthStyle(w)} />;
     dockPanels.tags.render = (w) => <TagsPanel editor={editor} style={panelWidthStyle(w)} />;
     dockPanels['location-db'].render = (w) => <LocationDatabase editor={editor} style={panelWidthStyle(w)} />;
@@ -6482,7 +6492,7 @@ const ScreenplayEditor: React.FC = () => {
     // They are in no layout, so they are only ever drawn in a dock as nothing.
     dockPanels[STORY_TIMELINE_PANEL] = {
       open: storyTimelineOpen && !!editor,
-      render: () => (editor ? <StoryTimeline editor={editor} windowed onClose={closeStoryTimeline} /> : null),
+      render: () => (editor ? <StoryTimeline editor={editor} isCollabGuest={isCollabGuest} windowed onClose={closeStoryTimeline} /> : null),
     };
     dockPanels[VISUAL_BOARDS_PANEL] = {
       open: visualBoardsOpen,
@@ -7030,7 +7040,7 @@ const ScreenplayEditor: React.FC = () => {
           )}
           {/* Table Read docks over the bottom of the script it is reading. */}
           {storyTimelineOpen && editor && !(dockLayout && poppedOut[STORY_TIMELINE_PANEL]) && (
-            <StoryTimeline editor={editor} docked={foldDock} canPopOut={dockLayout} onClose={closeStoryTimeline} />
+            <StoryTimeline editor={editor} isCollabGuest={isCollabGuest} docked={foldDock} canPopOut={dockLayout} onClose={closeStoryTimeline} />
           )}
           <div className="fold-panel-home" ref={tableReadHome} />
           {dockLayout && bottomDockVisible && (
@@ -7081,7 +7091,7 @@ const ScreenplayEditor: React.FC = () => {
           <FoldablePanelDock key="fold-panels" active={!isHistoryMode && foldDock} panels={[
             companionPanel,
             ...(!isHistoryMode ? [
-              { id: 'notes', label: tg('menu:view.notesPanel'), open: scriptNotesOpen, content: <ScriptNotes editor={editor} style={{ width: rightPanelWidth, minWidth: rightPanelWidth }} /> },
+              { id: 'notes', label: tg('menu:view.notesPanel'), open: scriptNotesOpen, content: <ScriptNotes editor={editor} isCollabGuest={isCollabGuest} style={{ width: rightPanelWidth, minWidth: rightPanelWidth }} /> },
               { id: 'characters', label: tg('menu:view.characters'), open: characterProfilesOpen, content: <CharacterProfiles editor={editor} projectId={currentProject?.id || ''} style={{ width: rightPanelWidth, minWidth: rightPanelWidth }} /> },
               { id: 'tags', label: tg('menu:view.tags'), open: tagsPanelOpen, content: <TagsPanel editor={editor} style={{ width: rightPanelWidth, minWidth: rightPanelWidth }} /> },
               { id: 'locations', label: tg('menu:view.locations'), open: locationDatabaseOpen, content: <LocationDatabase editor={editor} style={{ width: rightPanelWidth, minWidth: rightPanelWidth }} /> },

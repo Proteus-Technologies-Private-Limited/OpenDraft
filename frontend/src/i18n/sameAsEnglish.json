@@ -317,7 +317,9 @@
     "tools:tableRead.pause",
     "tools:tableRead.toggles.action",
     "tools:tableRead.toggles.transitions",
-    "story:storyBible.question.report.question"
+    "story:storyBible.question.report.question",
+    "story:room.date",
+    "story:room.notes"
   ],
   "pt": [
     "addons:assistant.settings.addressExamples",
@@ -402,7 +404,9 @@
     "tools:budget.total",
     "tools:budget.sectionTotal",
     "tools:budget.subtotal",
-    "tools:budget.namedPercent"
+    "tools:budget.namedPercent",
+    "tools:shootLog.take",
+    "tools:shootLog.takes"
   ],
   "tr": [
     "addons:assistant.settings.addressExamples",

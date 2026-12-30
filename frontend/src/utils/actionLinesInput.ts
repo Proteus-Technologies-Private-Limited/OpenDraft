@@ -1,7 +1,9 @@
 /** Whether Script Health's action line check runs on the open script (utils/actionLines), and its switch. */
 import type { Node as PmNode } from '@tiptap/pm/model';
 import type { FormattingTemplate } from '../stores/formattingTypes';
+import { useEditorStore } from '../stores/editorStore';
 import { scriptIsEnglish } from './acceptTagSuggestions';
+import type { ActionLinesInput } from './actionLines';
 import { healthSwitch } from './healthSwitch';
 
 /** Off until the writer turns it on: how to write action is a matter of taste. */
@@ -13,6 +15,7 @@ const NOT_FOR_THE_SCREEN = new Set(['Audio', 'Stage', 'Prose', 'Comics', 'AV']);
 /** The action line part of Script Health's options: none while the check is off, or where it does not apply. */
 export function actionLinesHealthOptions(
   doc: PmNode, template: Pick<FormattingTemplate, 'scriptTypeGroup'>, on = actionLinesSwitch.isOn(),
-): { actionLines?: true } {
-  return on && !NOT_FOR_THE_SCREEN.has(template.scriptTypeGroup ?? '') && scriptIsEnglish(doc) ? { actionLines: true } : {};
+): { actionLines?: ActionLinesInput } {
+  return on && !NOT_FOR_THE_SCREEN.has(template.scriptTypeGroup ?? '') && scriptIsEnglish(doc)
+    ? { actionLines: { characters: useEditorStore.getState().characterProfiles } } : {};
 }

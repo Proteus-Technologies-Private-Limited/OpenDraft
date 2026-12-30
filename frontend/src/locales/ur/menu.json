@@ -196,6 +196,8 @@
     "exportBreakdownSheetsTip": "ہر منظر اپنے صفحے پر: کاسٹ، ملبوسات اور اس میں ٹیگ کی گئی ہر چیز، PDF میں",
     "exportScheduling": "شیڈولنگ فائل (.sex)…",
     "exportSchedulingTip": "ہر منظر کی لمبائی، کاسٹ اور ٹیگ کیے گئے عناصر، Movie Magic Scheduling یا Gorilla Scheduling میں درآمد کرنے کے لیے",
+    "distributionList": "تقسیم کی فہرست…",
+    "distributionListTip": "اس اسکرپٹ کا کون سا مسودہ کس کو بھیجا گیا، اور کس کو نہیں ملا",
     "exportSubmission": "جمع کرانے کا پیکج…",
     "exportSubmissionTip": "پڑھنے کی کاپی کے طور پر اسکرپٹ، ایک صفحے کا خلاصہ اور تعارفی خط، ایک ZIP میں",
     "exportPitch": "پچ دستاویز…",
@@ -522,8 +524,13 @@
     "storyBibleTip": "اشیا، جگہیں، اصول اور پس منظر، آپس میں اور کرداروں سے جڑے",
     "thesaurus": "مترادفات کی لغت…"
   },
+  "palette": {
+    "nothing": "“{{query}}” سے کوئی کمانڈ نہیں ملتی"
+  },
   "help": {
     "help": "مدد",
+    "commandPalette": "کمانڈ تلاش کریں…",
+    "commandPaletteTip": "مینو کی کوئی بھی کمانڈ نام سے تلاش کریں اور کی بورڈ سے چلائیں",
     "userManual": "صارف دستی…",
     "website": "OpenDraft ویب سائٹ",
     "getApps": "ڈیسک ٹاپ اور موبائل ایپس حاصل کریں",
