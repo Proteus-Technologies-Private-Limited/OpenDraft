@@ -92,7 +92,7 @@ describe('pacing in the runtime estimate', () => {
   });
 
   it('the open script\'s pacing reaches the status bar\'s options', () => {
-    useEditorStore.getState().setScriptProfile({ pacing: 'measured' });
+    useEditorStore.getState().updateScriptProfile({ pacing: 'measured' });
     expect(activeTimingOptions().pacingMultiplier).toBe(1.3);
     useEditorStore.getState().setScriptProfile(DEFAULT_SCRIPT_PROFILE);
     expect(activeTimingOptions().pacingMultiplier).toBe(1);
@@ -101,7 +101,7 @@ describe('pacing in the runtime estimate', () => {
   it('genres do not move the estimate', () => {
     useEditorStore.getState().setScriptProfile({ pacing: 'standard', genres: [] });
     const before = computeSceneTiming(script).totalSeconds;
-    useEditorStore.getState().setScriptProfile({ genres: ['Horror', 'Western', 'My Own Thing'] });
+    useEditorStore.getState().updateScriptProfile({ genres: ['Horror', 'Western', 'My Own Thing'] });
     expect(computeSceneTiming(script).totalSeconds).toBe(before);
   });
 });
@@ -127,6 +127,16 @@ describe('saved with the script', () => {
   it('a script saved before profiles existed does not inherit the last one\'s', () => {
     useEditorStore.getState().setScriptProfile({ pacing: 'measured', genres: ['Drama'] });
     hydrateEditorStoresFromContent({ _notes: [] });
+    expect(useEditorStore.getState().scriptProfile).toEqual(DEFAULT_SCRIPT_PROFILE);
+  });
+
+  it('a script with no language or network level does not take on those of the last one', () => {
+    useEditorStore.getState().updateScriptProfile({ language: 'fr', networkLevel: 'broadcast' });
+    hydrateEditorStoresFromContent({ _notes: [], _scriptProfile: { pacing: 'brisk', genres: [] } });
+    expect(useEditorStore.getState().scriptProfile).toEqual({ pacing: 'brisk', genres: [] });
+
+    useEditorStore.getState().updateScriptProfile({ language: 'fr', networkLevel: 'broadcast' });
+    resetStoresForImport();
     expect(useEditorStore.getState().scriptProfile).toEqual(DEFAULT_SCRIPT_PROFILE);
   });
 });

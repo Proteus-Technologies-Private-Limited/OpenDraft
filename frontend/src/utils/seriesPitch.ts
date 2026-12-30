@@ -23,7 +23,18 @@ export const SERIES_PROPERTY = {
   laterSeasons: 'series_later_seasons',
 } as const satisfies Record<keyof SeriesPitch, keyof ProjectProperties>;
 
-type SeriesProperty = (typeof SERIES_PROPERTY)[keyof SeriesPitch];
+/** Every page about the series kept that way: the pitch's, and those only a writers' guide has (utils/writersGuide). */
+export const SERIES_PAGE_PROPERTY = {
+  ...SERIES_PROPERTY,
+  format: 'series_format',
+  formula: 'series_formula',
+  dos: 'series_dos',
+  donts: 'series_donts',
+} as const satisfies Record<string, keyof ProjectProperties>;
+export type SeriesPages = Record<keyof typeof SERIES_PAGE_PROPERTY, string>;
+export const SERIES_PAGES = Object.keys(SERIES_PAGE_PROPERTY) as (keyof SeriesPages)[];
+
+type SeriesProperty = (typeof SERIES_PAGE_PROPERTY)[keyof SeriesPages];
 
 export function seriesPitchOf(props: Partial<ProjectProperties> | null): SeriesPitch {
   const read = (key: keyof SeriesPitch) => props?.[SERIES_PROPERTY[key]] ?? '';
@@ -31,8 +42,8 @@ export function seriesPitchOf(props: Partial<ProjectProperties> | null): SeriesP
 }
 
 /** The pages given, as project properties. */
-export function seriesPitchProperties(series: Partial<SeriesPitch>): Partial<ProjectProperties> {
-  return Object.fromEntries(SERIES_FIELDS.filter((key) => series[key] !== undefined).map((key) => [SERIES_PROPERTY[key], series[key]]));
+export function seriesPitchProperties(series: Partial<SeriesPages>): Partial<ProjectProperties> {
+  return Object.fromEntries(SERIES_PAGES.filter((key) => series[key] !== undefined).map((key) => [SERIES_PAGE_PROPERTY[key], series[key]]));
 }
 
 export const hasSeriesPitch = (series: SeriesPitch) => SERIES_FIELDS.some((key) => series[key].trim());
@@ -51,7 +62,7 @@ export function startsAsSeries(series: SeriesPitch, scriptTypeGroup: string | un
  */
 export function withoutSeriesPitch<P extends Partial<ProjectProperties>>(properties: P): Omit<P, SeriesProperty> {
   const rest = { ...properties };
-  for (const key of SERIES_FIELDS) delete rest[SERIES_PROPERTY[key]];
+  for (const key of SERIES_PAGES) delete rest[SERIES_PAGE_PROPERTY[key]];
   return rest;
 }
 

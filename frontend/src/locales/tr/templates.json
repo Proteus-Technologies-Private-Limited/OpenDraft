@@ -219,6 +219,8 @@
     "selectElement": "Biçimlendirmesini düzenlemek için listeden bir öğe seçin.",
     "lineSpacing": "Satır aralığı",
     "lineSpacingHint": "Her öğenin satırlarını açar. Biçimin zaten aralıklı yazdığı bir öğe, örneğin çift aralıklı diyalog, aynı oranda açılır. Sayfa sayısı açık olan senaryo içindir.",
+    "forSeries": "Bu biçim bir dizi için",
+    "forSeriesHint": "Bu biçimdeki senaryolar bir dizinin bölümleridir. Projelerinin menüsünde “Yazar Rehberi” bulunur.",
     "lengthCheck": "Senaryonun uzunluğunu denetle",
     "lengthCheckHint": "Bu biçimdeki bir senaryo bu sayfa aralığından kısa veya uzun olduğunda Senaryo denetimi uyarır.",
     "lengthMin": "En az sayfa",

@@ -74,7 +74,12 @@ export interface ScriptProfile {
    * (utils/documentLanguage).
    */
   language?: string;
+  /** Where the script is meant to air, for Script Health's network standards check; absent = not chosen. */
+  networkLevel?: NetworkLevel;
 }
+
+export const NETWORK_LEVELS = ['broadcast', 'basicCable', 'premium'] as const;
+export type NetworkLevel = typeof NETWORK_LEVELS[number];
 
 export const DEFAULT_SCRIPT_PROFILE: ScriptProfile = { pacing: DEFAULT_PACING, genres: [] };
 
@@ -130,5 +135,6 @@ export function normalizeScriptProfile(raw: unknown): ScriptProfile {
   const v = value as Record<string, unknown>;
   const pacing = PACING_OPTIONS.some((o) => o.id === v.pacing) ? (v.pacing as Pacing) : DEFAULT_PACING;
   const language = languageTag(v.language);
-  return { pacing, genres: normalizeGenres(v.genres), ...(language ? { language } : {}) };
+  const networkLevel = NETWORK_LEVELS.find((level) => level === v.networkLevel);
+  return { pacing, genres: normalizeGenres(v.genres), ...(language ? { language } : {}), ...(networkLevel ? { networkLevel } : {}) };
 }

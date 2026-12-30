@@ -24,6 +24,7 @@ import {
 import { sanitizeLocations } from '../utils/locationData';
 import { DeviceSyncMessage, itemId, itemKey, type SyncAttempts } from './syncAttempts';
 import { t } from '../i18n';
+import { SERIES_PAGE_PROPERTY } from '../utils/seriesPitch';
 import { applyMerge, mergeScripts, type ScriptMergeResult } from '../utils/scriptMerge';
 import { mergeSessions, readRoomNotes } from '../utils/roomNotes';
 
@@ -44,7 +45,7 @@ const ROOM_NOTES = 'p.room_notes';
 /** Details a server may be too old to keep. */
 const NEWER_DETAILS = [
   'p.story_bible', IDEAS, SEASON, ROOM_NOTES,
-  'p.series_world', 'p.series_tone', 'p.series_season_one', 'p.series_later_seasons',
+  ...Object.values(SERIES_PAGE_PROPERTY).map((key) => `p.${key}`),
 ];
 type AssetMeta = { id: string; filename: string; original_name?: string; mime_type: string; size_bytes?: number };
 type LocalAssets = {
@@ -184,7 +185,7 @@ export function detailsToWrite(read: Details, now: Details, merged: Details): De
 
 /**
  * Details a server may not keep. One that predates the shared Story Bible, the
- * Idea Inbox, the Season Board, the room notes or a page of the series pitch answers without it,
+ * Idea Inbox, the Season Board, the room notes or a page about the series answers without it,
  * while one that has it always sends it, empty or not.
  * Its silence is not a deletion: that detail is left out of the merge, and out of
  * what both sides last agreed on, so it goes up whole once the server can hold it.
