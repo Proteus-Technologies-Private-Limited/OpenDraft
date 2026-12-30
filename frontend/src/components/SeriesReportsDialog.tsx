@@ -7,6 +7,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ScriptMeta, ScriptResponse } from '../services/api';
 import { SERIES_REPORTS, type Episode } from '../utils/seriesReports';
+import { seasonReport, type SeasonItem } from '../utils/seasonBoard';
 import { savedTimingOptions } from '../utils/scriptTiming';
 import { useSeriesBible } from '../hooks/useSeriesBible';
 import ReportBrowser, { type ReportChoice } from './ReportBrowser';
@@ -17,10 +18,15 @@ interface Props {
   /** The project's episodes in its order (utils/seriesReports, episodeScripts). */
   scripts: ScriptMeta[];
   readScript: (scriptId: string) => Promise<ScriptResponse>;
+  /** The Season Board, when the project has one (utils/seasonBoard). */
+  season?: SeasonItem[];
+  /** All the project's scripts, for the titles of the board's episodes. */
+  titles: ScriptMeta[];
+  startWithSeason?: boolean;
   onClose: () => void;
 }
 
-const SeriesReportsDialog: React.FC<Props> = ({ project, projectName, scripts: opened, readScript, onClose }) => {
+const SeriesReportsDialog: React.FC<Props> = ({ project, projectName, scripts: opened, readScript, season, titles, startWithSeason, onClose }) => {
   const { t } = useTranslation(['projects']);
   // The episodes as they were when the dialog opened: the project list
   // refreshing in the background must not read every script again.
@@ -54,19 +60,24 @@ const SeriesReportsDialog: React.FC<Props> = ({ project, projectName, scripts: o
   }, [scripts, readScript]);
 
   const bible = useSeriesBible(project);
-  const choices = useMemo<ReportChoice[]>(() => SERIES_REPORTS.map((r) => ({
+  const choices = useMemo<ReportChoice[]>(() => [...(scripts.length ? SERIES_REPORTS : []).map((r) => ({
     key: r.id,
     label: r.label,
     description: r.description,
-    build: (part) => r.build(episodes ?? [], bible?.entries, part),
+    build: (part?: string) => r.build(episodes ?? [], bible?.entries, part),
     parts: r.parts ? () => r.parts!(episodes ?? []) : undefined,
-  })), [episodes, bible]);
+  })), ...(season ? [{
+    key: 'season',
+    label: t('season.report'),
+    description: t('season.reportDescription'),
+    build: () => seasonReport(season, titles),
+  }] : [])], [scripts, episodes, bible, season, titles, t]);
 
   return (
     <ReportBrowser
       title={t('seriesReports.title')}
       choices={choices}
-      initial="characters"
+      initial={startWithSeason || !scripts.length ? 'season' : 'characters'}
       sourceTitle={projectName}
       pending={episodes ? undefined : t('seriesReports.loading', { done, total: scripts.length })}
       notice={unread.length ? t('seriesReports.leftOut', { titles: unread.join(', ') }) : undefined}
