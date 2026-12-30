@@ -7,7 +7,8 @@
  * agreed on, so a change on either side reaches the other; where both changed
  * the same field or record, this device's version wins and the cloud's is
  * replaced — there is nothing as large as a scene to lose, and asking about a
- * logline in the background would be worse. Assets never change once stored,
+ * logline in the background would be worse. A session of the writers' room is
+ * the exception: it holds pages of notes, so both sides' are kept. Assets never change once stored,
  * so they are a union: each side gets what it lacks. Like screenplays, a
  * deletion is not copied: a picture deleted on one side is left on the other,
  * where a document may still show it.
@@ -23,7 +24,8 @@ import {
 import { sanitizeLocations } from '../utils/locationData';
 import { DeviceSyncMessage, itemId, itemKey, type SyncAttempts } from './syncAttempts';
 import { t } from '../i18n';
-import { applyMerge, mergeScripts } from '../utils/scriptMerge';
+import { applyMerge, mergeScripts, type ScriptMergeResult } from '../utils/scriptMerge';
+import { mergeSessions, readRoomNotes } from '../utils/roomNotes';
 
 /** Properties that describe this device's copy, not the project. */
 const DEVICE_ONLY = new Set(['folder_path', 'file_format']);
@@ -37,9 +39,11 @@ type Details = Record<string, unknown>;
 const IDEAS = 'p.ideas';
 /** The Season Board among a project's details. */
 const SEASON = 'p.season_board';
+/** The writers' room notes among a project's details. */
+const ROOM_NOTES = 'p.room_notes';
 /** Details a server may be too old to keep. */
 const NEWER_DETAILS = [
-  'p.story_bible', IDEAS, SEASON,
+  'p.story_bible', IDEAS, SEASON, ROOM_NOTES,
   'p.series_world', 'p.series_tone', 'p.series_season_one', 'p.series_later_seasons',
 ];
 type AssetMeta = { id: string; filename: string; original_name?: string; mime_type: string; size_bytes?: number };
@@ -75,10 +79,11 @@ export function mergeDetails(base: Details | null, device: Details, cloud: Detai
   if (!base) {
     const out: Details = { ...cloud };
     for (const [key, value] of Object.entries(device)) if (!blank(value) || !(key in cloud)) out[key] = value;
-    // Ideas written down on both sides are all kept, and so is a season planned on both.
-    for (const key of [IDEAS, SEASON]) {
+    // Ideas written down on both sides are all kept, and so are room sessions and a season planned on both.
+    for (const key of [IDEAS, SEASON, ROOM_NOTES]) {
       if (!Array.isArray(device[key]) || !Array.isArray(cloud[key])) continue;
-      out[key] = applyMerge(mergeScripts(null, prefixed({ [key]: device[key] }), prefixed({ [key]: cloud[key] })), {})[`_d.${key}`];
+      const lists = mergeScripts(null, prefixed({ [key]: device[key] }), prefixed({ [key]: cloud[key] }));
+      out[key] = applyMerge(keepBothSessions(lists, null), {})[`_d.${key}`];
     }
     return out;
   }
@@ -87,10 +92,25 @@ export function mergeDetails(base: Details | null, device: Details, cloud: Detai
     { type: 'doc', content: [], ...prefixed(device) },
     { type: 'doc', content: [], ...prefixed(cloud) },
   );
-  const merged = applyMerge(result, {}); // unchosen conflicts keep this device's side
+  const merged = applyMerge(keepBothSessions(result, base), {}); // unchosen conflicts keep this device's side
   const out: Details = {};
   for (const [key, value] of Object.entries(merged)) if (key.startsWith('_d.')) out[key.slice(3)] = value;
   return out;
+}
+
+/** Room sessions changed on both sides, merged in place of this device's; one deleted on a side and changed on the other stays. */
+function keepBothSessions(result: ScriptMergeResult, base: Details | null): ScriptMergeResult {
+  const agreed = readRoomNotes(base?.[ROOM_NOTES]);
+  return {
+    ...result,
+    conflicts: result.conflicts.map((conflict) => {
+      if (conflict.kind !== 'item' || conflict.key !== `_d.${ROOM_NOTES}`) return conflict;
+      const [mine] = readRoomNotes([conflict.device]);
+      const [theirs] = readRoomNotes([conflict.cloud]);
+      if (!mine || !theirs) return { ...conflict, device: conflict.device ?? conflict.cloud };
+      return { ...conflict, device: mergeSessions(agreed.find((s) => s.id === mine.id), mine, theirs) };
+    }),
+  };
 }
 
 const prefixed = (details: Details) => Object.fromEntries(Object.entries(details).map(([k, v]) => [`_d.${k}`, v]));
@@ -164,7 +184,7 @@ export function detailsToWrite(read: Details, now: Details, merged: Details): De
 
 /**
  * Details a server may not keep. One that predates the shared Story Bible, the
- * Idea Inbox, the Season Board or a page of the series pitch answers without it,
+ * Idea Inbox, the Season Board, the room notes or a page of the series pitch answers without it,
  * while one that has it always sends it, empty or not.
  * Its silence is not a deletion: that detail is left out of the merge, and out of
  * what both sides last agreed on, so it goes up whole once the server can hold it.

@@ -19,6 +19,7 @@ import { knowledgeReport, knowledgeScenes, type KnowledgeGroup, type KnowledgeSc
 import { questionsReport } from './storyQuestions';
 import { t } from '../i18n';
 import { seriesDepartmentReport, seriesDepartments } from './departmentBreakdown';
+import { nextStepsParts, nextStepsReport, roomNotesParts, roomNotesReport, type RoomSession } from './roomNotes';
 import { episodeBudgetsReport, seriesBudgetReport } from './seriesBudget';
 
 export interface Episode {
@@ -197,10 +198,18 @@ export interface SeriesReport {
   id: string;
   label: string;
   description: string;
-  /** `shared` is the Story Bible the project's scripts share. */
-  build: (episodes: Episode[], shared?: BibleEntry[], part?: string) => ReportTable;
+  /** `shared` is the Story Bible the project's scripts share, `room` its writers' room notes. */
+  build: (episodes: Episode[], shared?: BibleEntry[], part?: string, room?: RoomSession[]) => ReportTable;
   /** The parts the report can be narrowed to, for these episodes. */
-  parts?: (episodes: Episode[]) => ReportPart[];
+  parts?: (episodes: Episode[], room?: RoomSession[]) => ReportPart[];
+  /** Made from what only the project's owner sees, so not offered in a project someone else shares. */
+  ownerOnly?: boolean;
+}
+
+/** The episodes by the names the reports call them, as the room notes link them. */
+function episodeNames(episodes: Episode[]) {
+  const labels = episodeLabels(episodes.map((e) => e.title));
+  return episodes.flatMap((e, i) => (e.id ? [{ id: e.id, title: labels[i] }] : []));
 }
 
 /** The shared entries against every episode in order, then each episode's own. */
@@ -237,4 +246,6 @@ export const SERIES_REPORTS: SeriesReport[] = [
   { id: 'departments', get label() { return t('messages:reports.departments.label'); }, get description() { return t('projects:seriesReports.departments.description'); }, build: (episodes, _shared, part) => seriesDepartmentReport(episodes, part), parts: (episodes) => seriesDepartments(episodes) },
   { id: 'who-knows-what', get label() { return t('story:storyBible.report.label'); }, get description() { return t('story:storyBible.report.description'); }, build: seriesKnowledgeReport },
   { id: 'story-questions', get label() { return t('story:storyBible.question.report.label'); }, get description() { return t('story:storyBible.question.report.description'); }, build: seriesQuestionsReport },
+  { id: 'next-steps', get label() { return t('story:room.steps.label'); }, get description() { return t('story:room.steps.description'); }, build: (episodes, _shared, part, room = []) => nextStepsReport(room, episodeNames(episodes), part), parts: (_episodes, room = []) => nextStepsParts(room), ownerOnly: true },
+  { id: 'room-notes', get label() { return t('story:room.report.label'); }, get description() { return t('story:room.report.description'); }, build: (episodes, _shared, part, room = []) => roomNotesReport(room, episodeNames(episodes), part), parts: (episodes, room = []) => roomNotesParts(room, episodeNames(episodes)), ownerOnly: true },
 ];

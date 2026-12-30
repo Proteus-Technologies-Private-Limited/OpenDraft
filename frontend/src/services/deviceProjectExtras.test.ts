@@ -56,6 +56,27 @@ describe('project details', () => {
 
   it('keeps every idea on the first pass', () => {
     expect(ids(mergeDetails(null, { 'p.ideas': ideas('a') }, { 'p.ideas': ideas('b') }))).toEqual(['a', 'b']);
+    const room = mergeDetails(null, { 'p.room_notes': ideas('a') }, { 'p.room_notes': ideas('b') });
+    expect(room['p.room_notes']).toHaveLength(2);
+  });
+
+  it('keeps both sides of a room session changed on both', () => {
+    const step = (id: string, more = {}) => ({ id, text: id, who: '', due: '', script_id: '', done: false, ...more });
+    const session = (more = {}) => ({ id: 'r', date: '2027-01-04', title: '', present: 'Ana', script_ids: ['e1'], notes: 'Cold open', steps: [step('a'), step('b')], ...more });
+    const merge = (base: object | null, device: object[], cloud: object[]) =>
+      mergeDetails(base && { 'p.room_notes': [base] }, { 'p.room_notes': device }, { 'p.room_notes': cloud })['p.room_notes'];
+    const here = session({ title: 'Break ep 2', notes: 'Cold open\n\nFrom here', script_ids: ['e1', 'e2'], steps: [step('a', { done: true }), step('here')] });
+    const there = session({ present: 'Ana, Ben', notes: 'Cold open, from there', script_ids: [], steps: [step('a', { who: 'Ben' }), step('b'), step('there')] });
+    expect(merge(session(), [here], [there])).toEqual([session({
+      title: 'Break ep 2', present: 'Ana, Ben', script_ids: ['e2'], notes: 'Cold open, from there\n\nFrom here',
+      steps: [step('a', { done: true, who: 'Ben' }), step('here'), step('there')],
+    })]);
+    // The first pass has nothing to compare with, and keeps everything.
+    expect(merge(null, [here], [there])).toMatchObject([{ title: 'Break ep 2', script_ids: ['e1', 'e2'], notes: 'Cold open, from there\n\nCold open\n\nFrom here' }]);
+    // Deleted on one side while the other wrote in it.
+    expect(merge(session(), [], [there])).toEqual([there]);
+    expect(merge(session(), [here], [])).toEqual([here]);
+    expect(merge(session(), [], [session()])).toEqual([]);
   });
 
   it('leaves the ideas out for a server that keeps none, and sends them once it can', () => {

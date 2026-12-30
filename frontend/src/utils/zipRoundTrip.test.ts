@@ -270,6 +270,16 @@ describe('project zip round trip', () => {
     });
   });
 
+  it('keeps room notes linked to their episode, which has a new id', async () => {
+    const actOne = source.scripts.get(pid)!.find((s) => s.meta.title === 'Act One')!.meta.id;
+    await source.updateProject(pid, { properties: { room_notes: [{ id: 'r', script_ids: [actOne], steps: [{ id: 's', text: 'Outline', script_id: actOne }] }] } });
+    const { result, target } = await roundTrip(source, pid);
+    const imported = target.scripts.get(result.projectId)!.find((s) => s.meta.title === 'Act One')!.meta.id;
+    expect(target.projects.get(result.projectId)!.properties).toMatchObject({
+      room_notes: [{ id: 'r', script_ids: [imported], steps: [{ text: 'Outline', script_id: imported }] }],
+    });
+  });
+
   it('keeps the season board, its episodes given their scripts’ new ids', async () => {
     const actOne = source.scripts.get(pid)!.find((s) => s.meta.title === 'Act One')!.meta.id;
     const episode = { id: 'e', kind: 'episode' as const, title: '', stage: 'prep' as const, script_id: actOne };

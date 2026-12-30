@@ -1,5 +1,6 @@
 import type { AltTextMap } from '../utils/altText';
 import type { BibleEntry } from '../utils/storyBible';
+import type { RoomSession } from '../utils/roomNotes';
 import type { SeasonItem } from '../utils/seasonBoard';
 import { prepareScriptWrite } from '../utils/reviewSave';
 import { getApiBase, getCollabWsUrl } from '../config';
@@ -237,6 +238,9 @@ export interface ProjectProperties {
   /** The Idea Inbox. Changed only through stores/ideaStore: anything else saving
    *  properties leaves it out (`withoutIdeas`), which keeps what is stored. */
   ideas?: IdeaEntry[];
+  /** Writers' room notes, a session each (utils/roomNotes). Written only by
+   *  projectApi.changeRoomNotes. Absent from a server that cannot keep them. */
+  room_notes?: RoomSession[];
   /**
    * The Story Bible entries every script in the project shares (utils/seriesBible).
    * Written only by projectApi.changeStoryBible. Absent from a server that cannot keep them.

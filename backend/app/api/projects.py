@@ -21,7 +21,7 @@ logger = logging.getLogger(__name__)
 
 # Properties an older client does not know, kept when an update leaves them out.
 KEPT_PROPERTIES = {
-    "story_bible", "ideas", "season_board",
+    "story_bible", "ideas", "season_board", "room_notes",
     "series_world", "series_tone", "series_season_one", "series_later_seasons",
 }
 
