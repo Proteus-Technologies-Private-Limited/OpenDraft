@@ -21,7 +21,7 @@ import {
   SCENE_DETAILS_ATTR, SHOT_COSTUMES_ATTR,
   addPresentCharacter, addSceneCostume, collectSceneBriefs, costumesIn, moveSceneCostume,
   readSceneDetails, readShotCostumes, removePresentCharacter, removeSceneCostume, sceneAt,
-  setSceneCostumeWhen, shotCostumeFor, shotShowsCharacter, storyDayChoices, withStoryDate, withStoryDay,
+  setSceneCostumeWhen, shotCostumeFor, shotShowsCharacter, storyDayChoices, testsIn, withStoryDate, withStoryDay, withTest,
   type SceneBrief, type SceneDetails,
 } from '../utils/sceneDetails';
 import { ageLabel, ageOn, briefDates, cleanStoryDate } from '../utils/characterAges';
@@ -31,6 +31,7 @@ import { characterKey } from '../utils/nodeText';
 import { goToPosition, useNarrowPanel, writeSceneDetails, jumpToPanel } from '../utils/storyPanels';
 import { characterRoleLabel } from './RelationshipMap';
 import { DraftText, StoryPanelHeader } from './StoryPanelParts';
+import DesireMarks from './DesireMarks';
 import SceneIdeas from './SceneIdeas';
 import VoiceNotes from './VoiceNotes';
 import SceneStatusFields from './SceneStatusFields';
@@ -430,6 +431,14 @@ const SceneDetailsPanel: React.FC<Props> = ({ editor, projectId, isCollabGuest =
               </button>
             )}
           </div>
+          <DesireMarks
+            character={member.name}
+            profile={prof}
+            scene={scene.number ?? scene.index + 1}
+            marked={testsIn(details, member.name)}
+            disabled={!editable || suggesting}
+            onToggle={(kind, on) => writeDetails(scene.pos, (d) => withTest(d, member.name, kind, on))}
+          />
           {worn.map((ref, i) => {
             const costume = owned.find((c) => c.id === ref.costumeId);
             const label = costume?.name ?? t('sceneDetails.costumeGone');

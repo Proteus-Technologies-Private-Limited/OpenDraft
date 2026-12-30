@@ -197,8 +197,8 @@
       "noJsonAction": "ماڈل نے JSON عمل واپس نہیں کیا۔ دوسرے الفاظ آزمائیں یا بڑا ماڈل استعمال کریں۔",
       "noActionReceived": "کوئی عمل موصول نہیں ہوا۔",
       "stepLimit": "حتمی جواب کے بغیر مراحل کی حد پوری ہو گئی۔",
-      "unreachableDesktop": "{{base}} تک رسائی نہیں ہو سکی۔ ڈیسک ٹاپ ایپ صرف localhost یا 127.0.0.1 سے سادہ http کنکشن کی اجازت دیتی ہے، اس لیے آپ کے مقامی نیٹ ورک کا سرور اس کی سکیورٹی پالیسی سے بند ہے۔ سرور اسی کمپیوٹر پر چلائیں، یا OpenDraft کو براؤزر میں استعمال کریں۔",
-      "unreachable": "{{base}} تک رسائی نہیں ہو سکی۔ دیکھیں کہ سرور چل رہا ہے اور ایپ کی origin کی اجازت ہے (Ollama کے لیے: OLLAMA_ORIGINS=*؛ Unsloth Studio کے لیے: سرور {{base}} پر سن رہا ہو)۔",
+      "unreachableApp": "{{base}} تک رسائی نہیں ہو سکی۔ دیکھیں کہ سرور چل رہا ہے اور پتہ درست ہے۔ ({{detail}})",
+      "unreachable": "{{base}} تک رسائی نہیں ہو سکی۔ دیکھیں کہ سرور چل رہا ہے اور ایپ کی origin کی اجازت ہے (Ollama کے لیے: OLLAMA_ORIGINS=*؛ LM Studio کے لیے: سرور کی سیٹنگز میں Enable CORS آن کریں؛ Unsloth Studio کے لیے: سرور {{base}} پر سن رہا ہو)۔",
       "model": "ماڈل کی خرابی: {{message}}",
       "apiKeyRequired": "سرور کو API کلید درکار ہے۔ اسے Unsloth Studio (یا اپنے سرور) سے کاپی کریں اور اسسٹنٹ کی ترتیبات میں “API key” کے خانے میں پیسٹ کریں۔"
     },
@@ -213,7 +213,6 @@
       "openai": "OpenAI سے ہم آہنگ (Unsloth Studio، LM Studio، llama.cpp…)",
       "addressExamples": "مثالیں — Ollama: http://localhost:11434 · Unsloth Studio: http://localhost:8080/v1 · LM Studio: http://localhost:1234/v1",
       "serverAddress": "سرور کا پتا",
-      "desktopNote": "ڈیسک ٹاپ ایپ میں سرور اسی کمپیوٹر پر چلنا چاہیے (localhost یا 127.0.0.1)؛ آپ کے مقامی نیٹ ورک کا سرور ایپ کی سکیورٹی پالیسی سے بند ہے۔",
       "model": "ماڈل",
       "modelHint": "قابلِ بھروسا نتائج کے لیے 7B یا اس سے بڑا instruct ماڈل استعمال کریں؛ چھوٹے ماڈل اکثر لائن کسی اور سے منسوب کر دیتے ہیں یا اعمال چھوڑ دیتے ہیں۔",
       "apiKey": "API کلید (صرف اگر آپ کے سرور کو درکار ہو)",

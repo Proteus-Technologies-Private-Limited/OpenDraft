@@ -13,10 +13,9 @@ import type { JSONContent } from '@tiptap/react';
 import { useEditorStore } from '../stores/editorStore';
 import { SAVE_METADATA_KEYS } from './saveContent';
 import { normalizeScriptProfile } from './scriptProfile';
-import { scriptLanguage } from './pdfDocumentInfo';
+import { scriptLanguage, textLanguage } from './pdfDocumentInfo';
 import { jsonBlockText } from './nodeText';
 import { cleanLanguageTag } from './languageNames';
-
 
 /** The language the writer set for this document, or null. */
 export function writerLanguage(doc: JSONContent | null | undefined): string | null {
@@ -32,5 +31,16 @@ export function savedLanguage(metadata: Record<string, unknown>): string | null 
 
 /** The language to declare for `doc`: the writer's, else the text's, else null. */
 export function documentLanguage(doc: JSONContent | null | undefined): string | null {
-  return writerLanguage(doc) ?? scriptLanguage((doc?.content ?? []).map((n) => jsonBlockText(n)).join('\n'));
+  return writerLanguage(doc) ?? scriptLanguage(textOf(doc));
 }
+
+/**
+ * The language `doc` is written in, to read it by rather than to declare: a
+ * detected language the app has no catalog for, such as German, is named too.
+ * `writer` is the language the writer set, for a document that is not the open one.
+ */
+export function readingLanguage(doc: JSONContent | null | undefined, writer = writerLanguage(doc)): string | null {
+  return writer ?? textLanguage(textOf(doc));
+}
+
+const textOf = (doc: JSONContent | null | undefined) => (doc?.content ?? []).map((n) => jsonBlockText(n)).join('\n');

@@ -2,7 +2,7 @@
  * Stamp watermarks and PDF security directly onto an existing PDF's bytes,
  * preserving original pages, artwork, embedded fonts, and pagination.
  */
-import { PDFDocument, StandardFonts, degrees, rgb, type PDFFont, type PDFPage } from '@cantoo/pdf-lib';
+import { PDFDocument, StandardFonts, beginMarkedContent, degrees, endMarkedContent, rgb, type PDFFont, type PDFPage } from '@cantoo/pdf-lib';
 import { pdfEncryption, type PdfSecurity, type PdfWatermark } from './pdfSecurity';
 
 export interface StampOriginalPdfOptions {
@@ -34,13 +34,10 @@ async function loadPdfDocument(pdfBytes: Uint8Array): Promise<PDFDocument> {
   }
 }
 
+/** Asked of the font's own list: encodeText does not fail on a letter it lacks, it writes "?". */
 function canEncode(font: PDFFont, text: string): boolean {
-  try {
-    font.encodeText(text);
-    return true;
-  } catch {
-    return false;
-  }
+  const known = new Set(font.getCharacterSet());
+  return Array.from(text).every((ch) => known.has(ch.codePointAt(0)!));
 }
 
 function sanitizeWinAnsi(font: PDFFont, text: string): string {
@@ -223,7 +220,11 @@ export async function stampOriginalPdf(
   const pdfDoc = await loadPdfDocument(pdfBytes);
 
   if (options.watermark?.text.trim()) {
+    // An artifact, so a screen reader skips it in a tagged file.
+    const pages = pdfDoc.getPages();
+    pages.forEach((page) => page.pushOperators(beginMarkedContent('Artifact')));
     await stampTextOnPages(pdfDoc, options.watermark);
+    pages.forEach((page) => page.pushOperators(endMarkedContent()));
   }
 
   const encryption = pdfEncryption(options.security);

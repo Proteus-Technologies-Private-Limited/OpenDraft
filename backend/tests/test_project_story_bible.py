@@ -36,3 +36,11 @@ def test_a_client_that_does_not_send_them_leaves_them_alone(project_id):
 def test_sending_none_empties_them(project_id):
     _put(project_id, {"story_bible": [ENTRY]})
     assert _put(project_id, {"story_bible": []})["story_bible"] == []
+
+
+def test_the_series_pitch_is_kept_the_same_way(project_id):
+    _put(project_id, {"series_world": "A drowned city.", "series_season_one": "The water rises."})
+    after = _put(project_id, {"logline": "A new logline.", "series_season_one": ""})
+    assert after["series_world"] == "A drowned city."
+    assert after["series_season_one"] == ""
+    assert after["series_tone"] == ""
