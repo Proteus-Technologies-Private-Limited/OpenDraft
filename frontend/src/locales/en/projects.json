@@ -870,5 +870,36 @@
     "imported": "Imported as a new project",
     "notRestored": "Could not be brought in here",
     "open": "Open Project"
+  },
+  "guide": {
+    "title": "Writers’ Guide",
+    "intro": "What a writer new to the show needs to know, as a PDF or a Word document. What you write here is kept with the project. A part with nothing in it is left out.",
+    "show": "The show",
+    "labelled": "{{label}}: {{text}}",
+    "field": {
+      "format": "Format",
+      "formula": "Episode Formula",
+      "dos": "Do",
+      "donts": "Don’t"
+    },
+    "hint": {
+      "format": "How long an episode runs, its acts, how it opens and whose side we stay on",
+      "formula": "What happens in every episode, in order: the opening, the problem, the turn, the ending",
+      "dos": "What every episode should do, one to a line",
+      "donts": "What the show never does, one to a line"
+    },
+    "stories": "Story Listing",
+    "includeStories": "Include every episode",
+    "fromBoard": "From the Season Board: each episode, its stage and what happens in each storyline.",
+    "noBoard": "Lists the project’s scripts by title. Plan the season on the Season tab to say what happens in each.",
+    "noCharacters": "No character has a profile yet. Fill them in under Characters while a script is open.",
+    "charactersHint": "Descriptions, arcs and voices come from the characters’ profiles.",
+    "world": "From the Series Bible",
+    "noWorld": "The Series Bible is empty.",
+    "worldFailed": "The Series Bible could not be read, so nothing from it is in the guide.",
+    "secretsHint": "Secrets and research are left out until you tick them.",
+    "saveFailed": "Your text could not be kept with the project: {{message}}",
+    "serverTooOld": "This server cannot keep all of the guide yet. It needs a newer version of OpenDraft.",
+    "failed": "Could not make the writers’ guide: {{message}}"
   }
 }

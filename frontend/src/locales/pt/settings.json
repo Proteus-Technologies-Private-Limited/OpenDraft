@@ -157,7 +157,29 @@
     "voicesPlaceholder": "Deixe vazio para perguntar ao servidor",
     "voicesHint": "Nomes de vozes separados por vírgula, se o servidor não puder listar as próprias.",
     "testing": "Testando…",
-    "test": "Testar voz"
+    "test": "Testar voz",
+    "presets": {
+      "title": "Vozes salvas",
+      "hint": "Uma voz do seu próprio servidor de fala, salva com um nome e suas configurações. Escolha-a para um personagem no elenco da leitura, seja qual for o provedor que lê o resto. Cada uma pode estar em um servidor diferente.",
+      "add": "Adicionar uma voz salva…",
+      "startFrom": "Começar com",
+      "otherServer": "Outro servidor",
+      "namePlaceholder": "ex.: Vovô, cansado",
+      "list": "Listar vozes",
+      "speed": "Velocidade do servidor",
+      "extra": "Configurações extras",
+      "extraHint": "Opcional. Qualquer outra coisa que o seu servidor aceite, escrita em JSON e enviada com cada fala.",
+      "testOk": "Funcionando.",
+      "noList": "Este servidor não lista as próprias vozes. Digite o nome da voz.",
+      "needName": "Dê um nome à voz salva.",
+      "needAddress": "Digite o endereço do servidor, começando com http:// ou https://.",
+      "needVoice": "Digite uma voz.",
+      "needSpeed": "Digite uma velocidade de {{min}} a {{max}}.",
+      "needExtra": "As configurações extras devem ser JSON entre chaves, como { \"temperature\": 0.8 }.",
+      "editNamed": "Editar {{name}}",
+      "removeNamed": "Remover {{name}}",
+      "confirmRemove": "Remover a voz salva “{{name}}”? Os personagens que a usam receberão uma voz automática."
+    }
   },
   "addOns": {
     "toastOn": "{{name}} está ativado",

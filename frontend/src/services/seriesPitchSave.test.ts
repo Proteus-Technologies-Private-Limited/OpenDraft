@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { changedSeriesPages, withoutSeriesPitch } from '../utils/seriesPitch';
+import { changedSeriesPages, SERIES_PAGE_PROPERTY, withoutSeriesPitch } from '../utils/seriesPitch';
 
-const PAGES = ['series_world', 'series_tone', 'series_season_one', 'series_later_seasons'];
+const PAGES = Object.values(SERIES_PAGE_PROPERTY);
 const server = vi.hoisted(() => ({ properties: {} as Record<string, unknown>, supported: true }));
 vi.mock('./deviceProjectSync', () => ({ wakeDeviceProjectSync: vi.fn(), forgetDeviceSyncStatus: vi.fn() }));
 vi.mock('./cloudApi', () => ({
@@ -19,6 +19,7 @@ vi.mock('./cloudApi', () => ({
 vi.mock('./offlineCloud', () => ({ offlineCloud: { getProject: async (id: string) => ({ id, properties: {} }) } }));
 const { useProjectStore } = await import('../stores/projectStore');
 const { projectApi } = await import('./projectApi');
+const { saveWritersGuide } = await import('./writersGuideSave');
 
 beforeEach(() => {
   Object.assign(server, { properties: { logline: 'x', series_world: 'A drowned city.', series_tone: 'Warm.' }, supported: true });
@@ -40,6 +41,28 @@ describe('saving the series pitch', () => {
   it('says so when the server drops the pages', async () => {
     server.supported = false;
     await expect(projectApi.changeSeriesPitch('p', { world: 'New.' })).rejects.toThrow('series pitch');
+  });
+
+  it('keeps what is written in the Writers’ Guide, and only that', async () => {
+    const kept: string[][] = [];
+    server.properties.series_dos = 'Be kind.';
+    await saveWritersGuide('p', { logline: 'New.', world: 'A lab.', formula: 'A leap.' }, (_stored, fields) => kept.push(fields));
+    expect(server.properties).toMatchObject({ logline: 'New.', series_world: 'A lab.', series_formula: 'A leap.', series_tone: 'Warm.', series_dos: 'Be kind.' });
+    expect(kept).toEqual([['logline'], ['world', 'formula']]);
+  });
+
+  it('leaves the guide’s pages alone when a tab opened before them saves', async () => {
+    Object.assign(server.properties, { series_format: 'An hour.', series_formula: 'A leap.', series_dos: 'Be kind.', series_donts: 'No dogs die.' });
+    await projectApi.updateProject('p', { properties: { logline: 'y', series_format: '', series_formula: 'Old.', series_dos: '', series_donts: '' } });
+    await projectApi.changeSeasonBoard('p', () => []).catch(() => {});
+    expect(server.properties).toMatchObject({ logline: 'y', series_format: 'An hour.', series_formula: 'A leap.', series_dos: 'Be kind.', series_donts: 'No dogs die.' });
+  });
+
+  it('counts the premise as kept when the server drops the guide’s pages', async () => {
+    server.supported = false;
+    const kept: string[][] = [];
+    await expect(saveWritersGuide('p', { logline: 'New.', donts: 'x' }, (_stored, fields) => kept.push(fields))).rejects.toThrow();
+    expect(kept).toEqual([['logline']]);
   });
 
   it('sends from Project Properties only the pages changed there', () => {

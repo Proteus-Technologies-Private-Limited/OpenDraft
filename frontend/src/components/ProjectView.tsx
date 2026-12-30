@@ -56,12 +56,14 @@ import ProjectPropertiesDialog from './ProjectPropertiesDialog';
 import IdeaInbox from './IdeaInbox';
 import RoomNotes from './RoomNotes';
 import SeasonBoard from './SeasonBoard';
+import { ensureTemplatesLoaded, useFormattingTemplateStore, usesSeriesFormat } from '../stores/formattingTemplateStore';
 import { useSeasonStore } from '../stores/seasonStore';
 import { readSeason } from '../utils/seasonBoard';
 import SubmissionTracker from './SubmissionTracker';
 import { followUpDue } from '../utils/submissionTracker';
 import { useRoomNotesStore } from '../stores/roomNotesStore';
 import SeriesReportsDialog from './SeriesReportsDialog';
+import WritersGuideDialog from './WritersGuideDialog';
 import { episodeScripts } from '../utils/seriesReports';
 import SeriesBibleDialog from './SeriesBibleDialog';
 import { useSeriesBibleStore } from '../stores/seriesBibleStore';
@@ -870,6 +872,11 @@ const ProjectView: React.FC = () => {
   const seasonItems = openSeason ?? project?.properties?.season_board;
   const hasSeason = React.useMemo(() => !sharedProject && readSeason(seasonItems).episodes.length > 0, [seasonItems, sharedProject]);
   const [seriesBibleOpen, setSeriesBibleOpen] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
+  // The Writers' Guide is for a series: a script in a series format, or a season planned before any script.
+  const templates = useFormattingTemplateStore((s) => s.templates);
+  useEffect(() => { void ensureTemplatesLoaded(); }, []);
+  const offersGuide = !sharedProject && (scripts.length ? scripts.some((s) => usesSeriesFormat(s, templates)) : hasSeason && !loading);
   const seriesEpisodes = React.useMemo(() => episodeScripts(scripts), [scripts]);
   // Notes from before the first script can be sent round too.
   const roomSessions = useRoomNotesStore((s) => (s.projectId === projectId && s.ready ? s.sessions : null));
@@ -916,6 +923,7 @@ const ProjectView: React.FC = () => {
     edStore.setBudget(null);
     edStore.setShootLog(null);
     edStore.setDistribution(null);
+    edStore.setRights(null);
     edStore.setSelfCheck([]);
     edStore.setProductionContacts([]);
     edStore.setHouseStyle(null);
@@ -1267,6 +1275,12 @@ const ProjectView: React.FC = () => {
       action: () => setSeriesBibleOpen(true),
       disabled: !project || loading,
     },
+    ...(offersGuide ? [{
+      icon: <FaBookOpen />,
+      label: translate('menu:file.writersGuide'),
+      action: () => setGuideOpen(true),
+      disabled: !project || loading,
+    }] : []),
     { separator: true, label: '' },
     ...(exportableScripts.length > 0 ? [{
       icon: <FaFileExport />,
@@ -1829,6 +1843,18 @@ const ProjectView: React.FC = () => {
           scripts={seriesEpisodes}
           readScript={readEpisode}
           onClose={() => setSeriesBibleOpen(false)}
+        />
+      )}
+
+      {guideOpen && project && (
+        <WritersGuideDialog
+          project={project}
+          scripts={seriesEpisodes}
+          readScript={readEpisode}
+          season={hasSeason ? seasonItems : undefined}
+          titles={scripts}
+          onSaved={setProject}
+          onClose={() => setGuideOpen(false)}
         />
       )}
 

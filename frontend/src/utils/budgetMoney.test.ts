@@ -265,3 +265,31 @@ describe('the rate list', () => {
     expect(lineAtRate(newBudgetLine({ quantity: 5 }), rate, 'USD')).toMatchObject({ name: 'Lead', quantity: 5 });
   });
 });
+
+describe('notes on lines', () => {
+  const noted = withAccounts({
+    camera: { fringe: 10, lines: [flat(100, { name: 'Lens', note: ' Quote from Ames,\nvalid to May ' }), flat(50, { name: 'Tripod' })] },
+  });
+
+  it('puts them beside their lines in the detail when asked, never on the top sheet', () => {
+    const { columns, rows } = budgetDetail(noted, noDays, true);
+    expect(columns.slice(-2)).toEqual(['Notes', 'Total']);
+    expect(rows.filter((r) => r[2]).slice(0, 2).map((r) => r.at(-2))).toEqual(['Quote from Ames,\nvalid to May', '']);
+    expect(rows.every((r) => r.length === columns.length)).toBe(true);
+    expect(topSheet(noted, noDays)).toEqual(topSheet(withAccounts({ camera: { fringe: 10, lines: [flat(100), flat(50)] } }), noDays));
+  });
+
+  it('leaves them out unless asked, also of Reports, and has no column when there are none', () => {
+    expect(budgetDetail(noted, noDays).columns).not.toContain('Notes');
+    expect(JSON.stringify(budgetDetail(noted, noDays))).not.toContain('Ames');
+    expect(budgetDetail(withAccounts({ camera: { lines: [flat(1, { note: '  ' })] } }), noDays, true).columns).not.toContain('Notes');
+  });
+
+  it('are read back from a saved script, and dropped when they are not text', () => {
+    expect(normalizeBudget(JSON.parse(JSON.stringify(noted)))).toEqual(noted);
+    for (const note of [5, {}, '', ' \n']) {
+      const [line] = normalizeBudget({ accounts: [{ lines: [{ name: 'Lens', note }] }] })!.accounts[0].lines;
+      expect('note' in line).toBe(false);
+    }
+  });
+});

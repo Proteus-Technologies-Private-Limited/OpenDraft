@@ -339,7 +339,9 @@
 .voice-provider-settings .od-select,
 .voice-provider-settings input[type='text'],
 .voice-provider-settings input[type='url'],
-.voice-provider-settings input[type='password'] {
+.voice-provider-settings input[type='password'],
+.voice-provider-settings input[type='number'],
+.voice-provider-settings textarea {
   height: 34px;
   font-size: 14px;
   background: var(--fd-input-bg);
@@ -378,6 +380,28 @@
 .voice-provider-test button:disabled { opacity: 0.5; cursor: default; }
 .voice-provider-ok { color: #66bb6a; font-size: 13px; }
 .voice-provider-error { color: #ef5350; font-size: 13px; line-height: 1.4; flex-basis: 100%; }
+.voice-presets { margin: 20px 0 12px; padding-top: 16px; border-top: 1px solid var(--fd-border); }
+.voice-presets-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+.voice-presets button {
+  min-height: 34px;
+  padding: 0 14px;
+  background: var(--fd-toolbar-bg);
+  color: var(--fd-text);
+  border: 1px solid var(--fd-border);
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 13px;
+}
+.voice-presets button:disabled { opacity: 0.5; cursor: default; }
+.voice-presets > button { margin-top: 10px; }
+.voice-presets-list { list-style: none; margin: 10px 0 0; padding: 0; }
+.voice-presets-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 0; font-size: 14px; }
+.voice-presets-name { font-weight: 600; overflow-wrap: anywhere; }
+.voice-presets-detail { flex: 1 1 160px; min-width: 0; color: var(--fd-text-muted); font-size: 12px; overflow-wrap: anywhere; }
+.voice-presets-form { margin-top: 14px; }
+.voice-provider-settings input[type='number'] { width: 100px; }
+.voice-provider-settings textarea { height: auto; padding: 8px 10px; font-family: monospace; resize: vertical; }
+.voice-provider-key-row .od-select { flex: 1; min-width: 0; }
 .voice-provider-settings a { color: var(--fd-accent); }
 
 /* ── Run Lines ── */

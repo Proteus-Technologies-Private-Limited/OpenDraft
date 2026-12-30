@@ -5,6 +5,7 @@ import { formatNumber } from '../../i18n/format';
 import { availableEngines, engineName, enginePrivacy, localCaptureProblem } from './capabilities';
 import ShortcutField from '../../components/ShortcutField';
 import { pushToTalkAvailable, shortcutTaken } from './pushToTalk';
+import { availableModels, modelMiB, type SpeechModel } from './services/models';
 import { PAUSE_MS, loadSettings, saveSettings, type Engine, type Pause } from './settings';
 export default function DictationSettingsForm({ registerSave }: PluginSettingsProps) {
   const { t } = useTranslation('addons');
@@ -31,6 +32,12 @@ export default function DictationSettingsForm({ registerSave }: PluginSettingsPr
       {engines.map(engine => <option key={engine} value={engine}>{engine !== 'local' ? t('dictation.settings.engineMayLeave', { name: engineName(engine) }) : engineName(engine)}</option>)}
     </select></label>
     {engines.length ? <p>{enginePrivacy(settings.engine)}</p> : <p role="alert">{localCaptureProblem() ?? t('dictation.settings.noEngineBrowser')}</p>}
+    {settings.engine === 'local' && engines.includes('local') && <>
+      <label style={{ display: 'block', marginTop: 12 }}>{t('dictation.model.label')} <select aria-label={t('dictation.model.label')} aria-describedby="dictation-model-hint" value={settings.model} onChange={e => setSettings({ ...settings, model: e.target.value as SpeechModel })}>
+        {availableModels().map(model => <option key={model} value={model}>{t(`dictation.model.${model}`, { size: formatNumber(modelMiB(model)) })}</option>)}
+      </select></label>
+      <p id="dictation-model-hint">{t('dictation.model.hint')}</p>
+    </>}
     <label style={{ display: 'block', marginTop: 12 }}>{t('dictation.settings.language')} <select aria-label={t('dictation.settings.language')} value={settings.language} onChange={e => setSettings({ ...settings, language: e.target.value })}>
       {Object.entries(languages).map(([code, name]) => <option key={code} value={code}>{name}</option>)}
     </select></label>

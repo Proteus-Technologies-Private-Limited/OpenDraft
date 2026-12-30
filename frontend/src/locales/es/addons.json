@@ -54,7 +54,7 @@
     "openEditable": "Abre un guion editable para usar el dictado.",
     "title": "Dictado",
     "intro": "Di una frase corta, revísala e insértala en el cursor del guion.",
-    "localNote": "El primer uso descarga 39 MiB de pesos del modelo q8, además de recursos del tokenizador y del entorno de ejecución. Las grabaciones se detienen a los 30 segundos; el primer reconocimiento puede tardar unos minutos.",
+    "localNote": "El primer uso descarga {{size}} MiB de pesos del modelo q8, además de recursos del tokenizador y del entorno de ejecución. Las grabaciones se detienen a los 30 segundos; el primer reconocimiento puede tardar unos minutos.",
     "androidNote": "Usa el diálogo de voz del sistema para terminar o cancelar la grabación.",
     "names": {
       "matched": "Ajustado a los nombres del guion: {{names}}.",
@@ -84,6 +84,13 @@
       "noEngine": "No hay ningún motor de reconocimiento compatible en esta plataforma.",
       "noEngineBrowser": "No hay ningún motor de voz compatible en este navegador.",
       "saveFailed": "No se pudieron guardar los ajustes de dictado: {{error}}"
+    },
+    "model": {
+      "label": "Modelo de voz",
+      "tiny": "Más pequeño: {{size}} MiB, el más rápido, más errores",
+      "base": "Equilibrado: {{size}} MiB",
+      "small": "Más preciso: {{size}} MiB, el más lento",
+      "hint": "Un modelo más grande se equivoca menos, pero tarda más en escribir cada frase. Se descarga la próxima vez que dictes y después funciona sin conexión."
     },
     "languages": {
       "en": "Inglés",

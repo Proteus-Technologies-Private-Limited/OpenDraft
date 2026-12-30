@@ -70,12 +70,10 @@ The code is `handsFree.ts`, `services/listen.ts`, `services/speechWorker.ts` and
 ## Recognition choices
 
 - **Local Whisper** (default wherever supported): records up to 30 seconds, releases
-  the microphone, and runs multilingual Whisper Tiny in a WebAssembly worker.
-  The first recognition downloads model assets from **huggingface.co**, exposing
-  your IP address. The pinned q8 weights total **40,844,231 bytes (38.95 MiB)**:
-  encoder_model_quantized.onnx = 10,124,990 bytes and
-  decoder_model_merged_quantized.onnx = 30,719,241 bytes, measured using the
-  Hugging Face tree API at revision `ff4177021cc41f7db950912b73ea4fdf7d01d8e7`.
+  the microphone, and runs a multilingual Whisper model in a WebAssembly worker.
+  The writer chooses one of three (see [Speech models](#speech-models)).
+  The first recognition with a model downloads its assets from **huggingface.co**, exposing
+  your IP address.
   Tokenizer/configuration and bundled ONNX runtime assets are additional.
   The browser can cache model assets; cache eviction or unavailable caching causes re-downloads. Audio is not uploaded. Model loading and
   inference may take several minutes on slower devices. This is phrase-based,
@@ -100,6 +98,34 @@ Microphone denial, unsupported engines, unavailable providers and download or
 inference failures are shown in the dialog instead of silently switching engines.
 
 Native Linux WebKitGTK capture is unsupported in this build; use a microphone-capable browser for Local Whisper. Unsupported engines are omitted rather than silently falling back to a remote provider.
+
+## Speech models
+
+**Speech model**, in the add-on's settings, sets which Whisper the local engine runs, for the panel, push-to-talk, hands-free, **Speak** and **Write It Out** alike. All three know every dictation language and take the script's names as a hint. OpenAI publishes their weights under Apache 2.0.
+
+| Setting | Model and pinned revision | q8 weights |
+|---|---|---|
+| Smallest | `onnx-community/whisper-tiny` at `ff4177021cc41f7db950912b73ea4fdf7d01d8e7` | 40,844,231 bytes (39 MiB) |
+| Balanced (default) | `onnx-community/whisper-base` at `27a07b4b52b3a4c5886134bb4320e93e1a4bbc7c` | 76,894,629 bytes (73 MiB) |
+| Most accurate | `onnx-community/whisper-small` at `36050c46d777d46dc4b5f43f6d90574fc38f8732` | 249,077,005 bytes (238 MiB) |
+
+Preferences saved before there was a choice stay on Smallest, the model already downloaded, so nobody is caught offline by a new download.
+
+Wrong words per 100, on 20 recordings of real speakers per language (the first in the FLEURS test set), without names; characters instead of words for Japanese:
+
+| | en | fr | de | es | it | pt | pl | ja |
+|---|---|---|---|---|---|---|---|---|
+| Smallest | 35 | 213 | 50 | 91 | 70 | 118 | 424 | 160 |
+| Balanced | 10 | 33 | 22 | 8 | 21 | 18 | 44 | 28 |
+| Most accurate | 7 | 19 | 12 | 5 | 12 | 7 | 22 | 12 |
+
+A figure above 100 means that more words were written than said: the smallest model can get stuck repeating a word. The sample is small, so read the table as a ranking, not as exact rates.
+
+In Chromium on a 2.1 GHz server processor, a phrase of 6 to 9 seconds took about 2 to 3 seconds with Smallest, 4 to 5 with Balanced and 15 to 18 with Most accurate, whose page peaked at about 1.5 GB of memory (0.9 GB with Balanced). A phone or tablet may close a page that large, so Most accurate is not offered there.
+
+Changing the model starts a new worker, which frees the old model's memory. The old download stays in the browser's cache until the browser clears it. A download has no time limit as long as it moves; recognition stops with a message after three minutes without progress.
+
+The models are listed in `frontend/src/addons/dictation/services/models.ts`.
 
 ## Names from the script
 

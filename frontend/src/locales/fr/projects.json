@@ -900,5 +900,36 @@
     "imported": "Importé comme nouveau projet",
     "notRestored": "N’ont pas pu être importés ici",
     "open": "Ouvrir le projet"
+  },
+  "guide": {
+    "title": "Guide des scénaristes",
+    "intro": "Ce qu’un scénariste qui rejoint la série doit savoir, en PDF ou en document Word. Ce que vous écrivez ici est conservé avec le projet. Une partie vide est omise.",
+    "show": "La série",
+    "labelled": "{{label}} : {{text}}",
+    "field": {
+      "format": "Format",
+      "formula": "Formule de l’épisode",
+      "dos": "À faire",
+      "donts": "À ne pas faire"
+    },
+    "hint": {
+      "format": "La durée d’un épisode, ses actes, son ouverture et le point de vue suivi",
+      "formula": "Ce qui se passe dans chaque épisode, dans l’ordre : l’ouverture, le problème, le tournant, la fin",
+      "dos": "Ce que chaque épisode doit faire, un point par ligne",
+      "donts": "Ce que la série ne fait jamais, un point par ligne"
+    },
+    "stories": "Liste des histoires",
+    "includeStories": "Inclure tous les épisodes",
+    "fromBoard": "D’après le tableau de saison : chaque épisode, son étape et ce qui se passe dans chaque intrigue.",
+    "noBoard": "Énumère les scénarios du projet par titre. Planifiez la saison dans l’onglet Saison pour dire ce qui se passe dans chacun.",
+    "noCharacters": "Aucun personnage n’a encore de fiche. Remplissez-les dans Personnages lorsqu’un scénario est ouvert.",
+    "charactersHint": "Les descriptions, les arcs et les voix viennent des fiches des personnages.",
+    "world": "Extrait de la bible de la série",
+    "noWorld": "La bible de la série est vide.",
+    "worldFailed": "La bible de la série n’a pas pu être lue, le guide n’en contient donc rien.",
+    "secretsHint": "Les secrets et les recherches sont omis tant que vous ne les cochez pas.",
+    "saveFailed": "Votre texte n’a pas pu être conservé avec le projet : {{message}}",
+    "serverTooOld": "Ce serveur ne peut pas encore conserver tout le guide. Il lui faut une version plus récente d’OpenDraft.",
+    "failed": "Impossible de créer le guide des scénaristes : {{message}}"
   }
 }

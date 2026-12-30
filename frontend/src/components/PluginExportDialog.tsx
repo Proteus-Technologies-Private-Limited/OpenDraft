@@ -13,8 +13,9 @@ import { useTranslation } from 'react-i18next';
 import { ModalOverlay } from './ModalOverlay';
 import { showToast } from './Toast';
 import { useTableReadStore } from '../stores/tableReadStore';
-import { AI_PROVIDERS, isAiProviderConfigured, providerIsRemote, useVoiceSettingsStore } from '../stores/voiceSettingsStore';
+import { isAiProviderConfigured, useVoiceSettingsStore } from '../stores/voiceSettingsStore';
 import { activeEngineKind } from '../services/tts/engines';
+import { useRemoteVoices } from '../hooks/useRemoteVoices';
 import { onKokoroProgress } from '../services/tts/kokoroClient';
 import { LineNotReadError } from '../services/tts/types';
 import type { JSONContent } from '@tiptap/core';
@@ -68,11 +69,8 @@ const PluginExportDialog: React.FC<Props> = ({ exporter, editor, title, snapshot
 
   const usesAi = activeEngineKind(settings) === 'ai';
   const voicesReady = !exporter.usesTableRead || (usesAi && isAiProviderConfigured(settings));
-  const remoteProvider = exporter.usesTableRead && voicesReady && providerIsRemote(settings.aiProvider)
-    ? (settings.aiProvider === 'openai-compatible'
-        ? t('tableRead.yourSpeechServer')
-        : AI_PROVIDERS.find((p) => p.id === settings.aiProvider)?.label ?? t('tableRead.theProvider'))
-    : null;
+  const remoteVoices = useRemoteVoices();
+  const remoteProvider = exporter.usesTableRead && voicesReady ? remoteVoices : null;
   const busy = progress !== null;
   const canRun = !!plan && !plan.unavailable && voicesReady;
 

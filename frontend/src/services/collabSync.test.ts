@@ -143,6 +143,20 @@ describe('collaborating on notes', () => {
     expect(useEditorStore.getState().distribution).toBeNull();
   });
 
+  it('never shares the rights record, and takes a guest\'s own away', () => {
+    const store = useEditorStore.getState();
+    store.setRights({ sales: [{ right: 'print', buyer: 'Verlag Eins' }] });
+    hostWith([]);
+    store.setRights({ sales: [{ right: 'print', buyer: 'Verlag Zwei' }] });
+    store.setGeneralNotes([general('new')]);
+    expect(useEditorStore.getState().rights?.sales[0].buyer).toBe('Verlag Zwei');
+    const sent = JSON.stringify([...mine.share.keys()].map((name) => mine.getMap(name).toJSON()));
+    expect(sent).toContain('new');
+    expect(sent).not.toContain('Verlag');
+    startCollabSync(mine, false);
+    expect(useEditorStore.getState().rights).toBeNull();
+  });
+
   it('never shares the self-check, and takes a guest\'s own away', () => {
     const answers = (note: string) => [{ id: 'd1', name: 'Draft 1', date: '2026-12-30', entries: { hook: { note } } }];
     const store = useEditorStore.getState();
@@ -180,6 +194,14 @@ describe('collaborating on notes', () => {
     peer.getMap<string>('metadata').set('beats', JSON.stringify([{ ...b, sceneIds: ['scene-a', 'scene-b'] }]));
     exchange();
     expect(useEditorStore.getState().beats[0].sceneIds).toEqual(['scene-a', 'scene-b']);
+  });
+
+  it('clears the network level and the language when a co-writer clears them', () => {
+    useEditorStore.getState().setScriptProfile({ pacing: 'brisk', genres: ['Drama'], language: 'fr', networkLevel: 'broadcast' });
+    hostWith([]);
+    peer.getMap<string>('metadata').set('scriptProfile', JSON.stringify({ pacing: 'brisk', genres: ['Drama'] }));
+    exchange();
+    expect(useEditorStore.getState().scriptProfile).toEqual({ pacing: 'brisk', genres: ['Drama'] });
   });
 
   it('sends nothing back when it has nothing to add', () => {
