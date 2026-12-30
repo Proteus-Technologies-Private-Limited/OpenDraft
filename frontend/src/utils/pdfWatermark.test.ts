@@ -1,7 +1,7 @@
 /**
  * @vitest-environment node
  */
-import { describe, it, expect } from 'vitest';
+import { afterEach, describe, it, expect, vi } from 'vitest';
 import { PDFDocument, PDFName, degrees, rgb } from '@cantoo/pdf-lib';
 import { stampOriginalPdf } from './pdfWatermark';
 
@@ -36,6 +36,24 @@ async function buildSamplePdf(): Promise<Uint8Array> {
 }
 
 describe('stampOriginalPdf', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it.each(['diagonal', 'footer'] as const)('draws a name the PDF font has no letters for as a picture, not as question marks (%s)', async (style) => {
+    const drawn: string[] = [];
+    vi.stubGlobal('document', {
+      createElement: () => ({
+        getContext: () => ({ measureText: () => ({ width: 100 }), scale: () => {}, fillText: (text: string) => drawn.push(text) }),
+        toDataURL: () => 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+      }),
+    });
+    const out = await stampOriginalPdf(await buildSamplePdf(), { watermark: { text: 'Анна Петрова', style } });
+    expect(drawn).toContain('Анна Петрова');
+    const doc = await pdfjs.getDocument({ data: out.slice() }).promise;
+    const { fnArray } = await (await doc.getPage(1)).getOperatorList();
+    expect(fnArray).toContain(pdfjs.OPS.paintImageXObject);
+    expect((await extractTextPerPage(out)).join(' ')).not.toContain('?');
+  });
+
   it('preserves original pages, artwork, dimensions, cropBox, and rotation while stamping diagonal watermark', async () => {
     const src = await buildSamplePdf();
     const out = await stampOriginalPdf(src, {

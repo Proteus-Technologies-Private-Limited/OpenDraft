@@ -193,7 +193,7 @@ export const PluginPanelTabs: React.FC<Props> = ({
               aria-label={t('pluginPanels.resize')}
               role="separator" aria-orientation="vertical"
               tabIndex={onResizeKeyboard ? 0 : undefined}
-              aria-valuenow={onResizeKeyboard ? width : undefined}
+              aria-valuenow={onResizeKeyboard ? Math.round(width) : undefined}
               aria-valuemin={onResizeKeyboard ? 200 : undefined} aria-valuemax={onResizeKeyboard ? 600 : undefined}
               onKeyDown={event => {
                 if (!onResizeKeyboard) return;

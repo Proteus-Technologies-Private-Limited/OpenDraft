@@ -198,8 +198,8 @@
       "noJsonAction": "O modelo não retornou uma ação em JSON. Tente reformular ou use um modelo maior.",
       "noActionReceived": "Nenhuma ação recebida.",
       "stepLimit": "O limite de etapas foi atingido sem uma resposta final.",
-      "unreachableDesktop": "Não foi possível acessar {{base}}. O app para computador só permite conexões http simples com localhost ou 127.0.0.1, então um servidor na sua rede local é bloqueado pela política de segurança dele. Execute o servidor neste computador ou use o OpenDraft no navegador.",
-      "unreachable": "Não foi possível acessar {{base}}. Verifique se o servidor está em execução e se a origem do app é permitida (para o Ollama: OLLAMA_ORIGINS=*; para o Unsloth Studio: o servidor deve estar escutando em {{base}}).",
+      "unreachableApp": "Não foi possível acessar {{base}}. Verifique se o servidor está em execução e se o endereço está correto. ({{detail}})",
+      "unreachable": "Não foi possível acessar {{base}}. Verifique se o servidor está em execução e se a origem do app é permitida (para o Ollama: OLLAMA_ORIGINS=*; para o LM Studio: ative Enable CORS nas configurações do servidor; para o Unsloth Studio: o servidor deve estar escutando em {{base}}).",
       "model": "Erro do modelo: {{message}}",
       "apiKeyRequired": "O servidor exige uma chave de API. Copie-a do Unsloth Studio (ou do seu servidor) e cole no campo \"Chave de API\" nas configurações do assistente."
     },
@@ -214,7 +214,6 @@
       "openai": "Compatível com OpenAI (Unsloth Studio, LM Studio, llama.cpp…)",
       "addressExamples": "Ollama: http://localhost:11434 · Unsloth Studio: http://localhost:8080/v1 · LM Studio: http://localhost:1234/v1",
       "serverAddress": "Endereço do servidor",
-      "desktopNote": "No app para computador, o servidor deve rodar neste computador (localhost ou 127.0.0.1); um servidor na sua rede local é bloqueado pela política de segurança do app.",
       "model": "Modelo",
       "modelHint": "Para resultados confiáveis, use um modelo instruct de 7B ou mais; modelos pequenos costumam atribuir uma fala à pessoa errada ou omitir ações.",
       "apiKey": "Chave de API (somente se o seu servidor exigir)",

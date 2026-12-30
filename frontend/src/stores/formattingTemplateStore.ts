@@ -8,6 +8,7 @@
 import { uuid } from '../utils/uuid';
 import { create } from 'zustand';
 import { showToast } from '../components/Toast';
+import { templateDetails } from '../utils/templateDetails';
 import { parseTemplateSnapshot, sameTemplateDefinition } from '../utils/templateSnapshot';
 import type { FormattingTemplate } from './formattingTypes';
 import { INDUSTRY_STANDARD_ID } from './formattingTypes';
@@ -163,20 +164,12 @@ function withMissingRules(template: FormattingTemplate): FormattingTemplate {
  * module-level singleton the template editor must never be able to reach.
  */
 function optionalFormatFields(source: Partial<FormattingTemplate>): Partial<FormattingTemplate> {
-  const out: Partial<FormattingTemplate> = {};
-  if (source.pageLayout) out.pageLayout = source.pageLayout;
-  if (source.starterDocument?.length) out.starterDocument = source.starterDocument;
-  if (source.pageTimeSeconds !== undefined) out.pageTimeSeconds = source.pageTimeSeconds;
+  const out: Partial<FormattingTemplate> = templateDetails(source);
   if (source.lengthTarget) out.lengthTarget = source.lengthTarget;
-  if (source.titlePageFields?.length) out.titlePageFields = source.titlePageFields;
-  if (source.titlePageLayout) out.titlePageLayout = source.titlePageLayout;
   if (source.forceBreakBefore?.length) out.forceBreakBefore = source.forceBreakBefore;
-  if (source.lineHeightMultiplier) out.lineHeightMultiplier = source.lineHeightMultiplier;
   if (source.lineSpacing !== undefined) out.lineSpacing = source.lineSpacing;
   if (source.sceneLetters) out.sceneLetters = true;
   if (source.firstLineIndent) out.firstLineIndent = source.firstLineIndent;
-  if (source.scriptTypeGroup) out.scriptTypeGroup = source.scriptTypeGroup;
-  if (source.scriptTypeTagline) out.scriptTypeTagline = source.scriptTypeTagline;
   return out;
 }
 
