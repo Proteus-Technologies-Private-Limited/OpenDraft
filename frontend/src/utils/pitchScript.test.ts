@@ -7,7 +7,7 @@ const testWindow = globalThis.window as unknown as Record<string, unknown> | und
 if (testWindow && typeof testWindow.atob !== 'function') { testWindow.atob = atob; testWindow.btoa = btoa; }
 
 const {
-  draftPitchScript, nextId, pitchScriptReport, pitchTiming, readPitchScript, splitWriters, withoutSpeaker, READING_SIZE,
+  draftPitchScript, mergePitchScripts, pitchScriptReport, pitchTiming, readPitchScript, splitWriters, withoutSpeaker, READING_SIZE,
 } = await import('./pitchScript');
 const { pitchDocumentPdf } = await import('./pitchDocument');
 const { coveragePdf, coverageDocx } = await import('./scriptCoverageExport');
@@ -85,7 +85,6 @@ describe('pitch to read aloud', () => {
     const one = withoutSpeaker(script, 's2');
     expect(one.turns[0].speaker).toBe('s1');
     expect(withoutSpeaker(one, 's1')).toBe(one);
-    expect(nextId('s', two)).toBe('s3');
   });
 
   it('reads back what the script keeps, and survives anything else', () => {
@@ -122,5 +121,43 @@ describe('pitch to read aloud', () => {
     const xml = await zip.file('word/document.xml')!.async('string');
     expect(xml).toContain('Slide: The World');
     expect(xml).toContain(`<w:sz w:val="${READING_SIZE * 2}"/>`);
+  });
+
+  describe('with two writers', () => {
+    const base = { speakers: two, pace: 120, minutes: null, turns: [turn('a', 's1', 'One.'), turn('b', 's2', 'Two.'), turn('c', 's1', 'Three.')] };
+    const texts = (script: typeof base) => script.turns.map((t) => t.text);
+
+    it('keeps the parts, speakers and settings each of them changed', () => {
+      const merged = mergePitchScripts(base,
+        { ...base, minutes: 10 as unknown as null, turns: base.turns.map((t) => (t.id === 'c' ? { ...t, text: 'Mine.' } : t)) },
+        { ...base, pace: 150, speakers: [two[0], { id: 's2', name: 'Bo' }], turns: base.turns.map((t) => (t.id === 'a' ? { ...t, text: 'Theirs.' } : t)) });
+      expect(texts(merged as typeof base)).toEqual(['Theirs.', 'Two.', 'Mine.']);
+      expect(merged).toMatchObject({ pace: 150, minutes: 10, speakers: [{ name: 'Ann' }, { name: 'Bo' }] });
+    });
+
+    it('keeps parts both added, and an order one of them changed', () => {
+      const [a, b, c] = base.turns;
+      const mine = { ...base, turns: [c, a, b, turn('m', 's1', 'Mine.')] };
+      const theirs = { ...base, turns: [a, turn('t', 's1', 'Theirs.'), b, c] };
+      expect(texts(mergePitchScripts(base, mine, theirs) as typeof base)).toEqual(['Three.', 'One.', 'Theirs.', 'Two.', 'Mine.']);
+      expect(texts(mergePitchScripts(base, theirs, mine) as typeof base)).toEqual(['Three.', 'One.', 'Theirs.', 'Two.', 'Mine.']);
+    });
+
+    it('takes out what either removed, but never words the other has just changed', () => {
+      const [a, b, c] = base.turns;
+      const edited = { ...base, turns: [{ ...a, text: 'Edited.' }, b, c] };
+      const removed = { ...base, turns: [c] };
+      expect(texts(mergePitchScripts(base, edited, removed) as typeof base)).toEqual(['Edited.', 'Three.']);
+      expect(texts(mergePitchScripts(base, removed, edited) as typeof base)).toEqual(['Edited.', 'Three.']);
+    });
+
+    it('leaves no part without a speaker, and never no speakers', () => {
+      const without = mergePitchScripts(base, { ...base, turns: [...base.turns, turn('m', 's2', 'Mine.')] }, withoutSpeaker(base, 's2'));
+      expect(without.speakers).toEqual([two[0]]);
+      expect(without.turns.every((t) => t.speaker === 's1')).toBe(true);
+      const crossed = mergePitchScripts(base, withoutSpeaker(base, 's1'), withoutSpeaker(base, 's2'));
+      expect(crossed.speakers).toEqual([two[0]]);
+      expect(crossed.turns.every((t) => t.speaker === 's1')).toBe(true);
+    });
   });
 });

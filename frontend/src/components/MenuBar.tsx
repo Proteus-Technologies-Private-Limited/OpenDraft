@@ -1587,7 +1587,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [shortenOpen, setShortenOpen] = useState(false);
   const [houseStyleOpen, setHouseStyleOpen] = useState(false);
   const [submission, setSubmission] = useState<{ doc: JSONContent; pages: number; pageEnds: number[] } | null>(null);
-  const [pitch, setPitch] = useState<{ doc: JSONContent; pages: number } | null>(null);
+  const [pitch, setPitch] = useState<{ doc: JSONContent; pages: number; canKeep: boolean } | null>(null);
   const [pitchScript, setPitchScript] = useState<{ doc: JSONContent; pages: number; canKeep: boolean } | null>(null);
   const [coverage, setCoverage] = useState<{ doc: JSONContent; pages: number; canKeep: boolean } | null>(null);
   const [dubbing, setDubbing] = useState<JSONContent | null>(null);
@@ -3906,7 +3906,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 action: () => {
                   if (!editor) return;
                   const pages = computeBreaks(editor.state.doc, useEditorStore.getState().pageLayout, activeTemplateHints()).pageCount;
-                  setPitch({ doc: exportJSON(editor), pages });
+                  setPitch({ doc: exportJSON(editor), pages, canKeep: editor.isEditable && !suggesting });
                 },
                 disabled: !editor,
               },
@@ -6485,7 +6485,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     {submission && (
       <SubmissionPackageDialog {...submission} onClose={() => setSubmission(null)} />
     )}
-    {pitch && <PitchDocumentDialog doc={pitch.doc} pages={pitch.pages} onClose={() => setPitch(null)} />}
+    {pitch && <PitchDocumentDialog doc={pitch.doc} pages={pitch.pages} canKeep={pitch.canKeep} onClose={() => setPitch(null)} />}
     {pitchScript && <PitchScriptDialog {...pitchScript} onClose={() => setPitchScript(null)} />}
     {coverage && <ScriptCoverageDialog {...coverage} onClose={() => setCoverage(null)} />}
     {dubbing && <DubbingPackDialog doc={dubbing} onClose={() => setDubbing(null)} />}

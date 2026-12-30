@@ -6,7 +6,7 @@
  * or a Word document. It is drafted from the pitch and, once changed, kept in
  * the script; see utils/pitchScript.
  */
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import type { JSONContent } from '@tiptap/react';
 import { useTranslation } from 'react-i18next';
 import { FaArrowDown, FaArrowUp, FaTimes } from 'react-icons/fa';
@@ -14,20 +14,23 @@ import { ModalOverlay } from './ModalOverlay';
 import Select from './Select';
 import { showToast } from './Toast';
 import { useSubmissionDetails } from '../hooks/useSubmissionDetails';
-import { pluginRegistry } from '../plugins/registry';
 import { tagPdfsOn } from '../stores/accessibilityStore';
 import { useEditorStore } from '../stores/editorStore';
 import { useFormattingTemplateStore } from '../stores/formattingTemplateStore';
+import { usePluginDataStore } from '../stores/pluginDataStore';
 import { confirmAction } from '../utils/confirmAction';
 import { scriptLanguage } from '../utils/pdfDocumentInfo';
+import { PITCH_CHOICES_KEY, pitchedCharacters, pitchesAsSeries, readPitchChoices } from '../utils/pitchChoices';
 import { pitchCharacters } from '../utils/pitchDocument';
 import {
-  PACE_RANGE, PITCH_SCRIPT_KEY, READING_SIZE, draftPitchScript, nextId, pitchScriptReport, pitchTiming, readPitchScript, speakerName,
+  PACE_RANGE, READING_SIZE, draftPitchScript, pitchScriptReport, pitchTiming, speakerName,
   takeTurns, withoutSpeaker, type PitchScript, type PitchTurn,
 } from '../utils/pitchScript';
+import { PitchScriptSession } from '../utils/pitchScriptSession';
 import { formatClock } from '../utils/podcastExport';
 import { computeSceneTiming, formatRuntime } from '../utils/scriptTiming';
-import { seriesPitchOf, startsAsSeries } from '../utils/seriesPitch';
+import { seriesPitchOf } from '../utils/seriesPitch';
+import { uuid } from '../utils/uuid';
 import '../styles/pitchScript.css';
 
 interface Props {
@@ -39,9 +42,6 @@ interface Props {
   onClose: () => void;
 }
 
-/** As many as the Pitch Document starts with, on one page. */
-const FIRST_CHARACTERS = 4;
-
 /** Tall enough to show the words as they wrap, up to eight lines. */
 const rowsFor = (text: string) =>
   Math.min(8, Math.max(2, text.split('\n').reduce((rows, line) => rows + Math.max(1, Math.ceil(line.length / 100)), 0)));
@@ -51,14 +51,17 @@ const PitchScriptDialog: React.FC<Props> = ({ doc, pages, canKeep, onClose }) =>
   const { details, properties } = useSubmissionDetails(doc);
   const profiles = useEditorStore((s) => s.characterProfiles);
   const scriptTypeGroup = useFormattingTemplateStore((s) => s.getActiveTemplate().scriptTypeGroup);
+  // What the Pitch Document prints, so the cues match its slides.
+  const chosen = usePluginDataStore((s) => s.data[PITCH_CHOICES_KEY]);
   const draft = useMemo(() => {
     if (!details) return null;
+    const choices = readPitchChoices(chosen);
     const series = seriesPitchOf(properties);
     return draftPitchScript({
       details,
       length: pages > 0 ? formatRuntime(computeSceneTiming(doc).totalSeconds) : '',
-      characters: pitchCharacters(doc, profiles, () => null).slice(0, FIRST_CHARACTERS),
-      series: startsAsSeries(series, scriptTypeGroup, properties?.format) ? series : null,
+      characters: pitchedCharacters(choices, pitchCharacters(doc, profiles, () => null)),
+      series: pitchesAsSeries(choices, series, scriptTypeGroup, properties?.format) ? series : null,
     }, {
       opening: (title) => t('pitchScript.opening', { title }),
       cover: t('pitchScript.cover'),
@@ -72,7 +75,7 @@ const PitchScriptDialog: React.FC<Props> = ({ doc, pages, canKeep, onClose }) =>
       },
       writer: t('submission.summary.bio'),
     });
-  }, [details, properties, doc, pages, profiles, scriptTypeGroup, t]);
+  }, [details, properties, doc, pages, profiles, scriptTypeGroup, chosen, t]);
   // The form opens once, on the draft as it is then.
   return details && draft && (
     <PitchScriptForm canKeep={canKeep} onClose={onClose} draft={draft} title={details.title} author={details.author} />
@@ -83,29 +86,24 @@ const PitchScriptForm: React.FC<Pick<Props, 'canKeep' | 'onClose'> & { draft: Pi
   { canKeep, onClose, draft, title, author },
 ) => {
   const { t, i18n } = useTranslation(['dialogs', 'common']);
-  const [script, setScript] = useState<PitchScript>(() => readPitchScript(pluginRegistry.getDocumentData(PITCH_SCRIPT_KEY)) ?? draft);
-  // Typed freely and used once it is a pace someone could speak at.
-  const [paceText, setPaceText] = useState(String(script.pace));
+  const [session] = useState(() => new PitchScriptSession(draft));
+  const script = useSyncExternalStore(session.subscribe, session.getScript);
+  useEffect(() => session.setDraft(draft), [session, draft]);
+  // While it is typed, until the field is left; used once it is a pace someone could speak at.
+  const [paceText, setPaceText] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const timing = pitchTiming(script);
   const unnamed = (number: number) => t('pitchScript.speaker', { number });
   const several = script.speakers.length > 1;
-  const set = (patch: Partial<PitchScript>) => setScript((prev) => ({ ...prev, ...patch }));
+  const set = (patch: Partial<PitchScript>) => session.change((prev) => ({ ...prev, ...patch }));
   const setTurn = (id: string, patch: Partial<PitchTurn>) =>
-    setScript((prev) => ({ ...prev, turns: prev.turns.map((turn) => (turn.id === id ? { ...turn, ...patch } : turn)) }));
+    session.change((prev) => ({ ...prev, turns: prev.turns.map((turn) => (turn.id === id ? { ...turn, ...patch } : turn)) }));
 
-  // Kept as each field is left as well as on closing. A draft nobody changed
-  // is not kept, so it goes on following the pitch.
-  const toKeep = (value: PitchScript) => (JSON.stringify(value) === JSON.stringify(draft) ? undefined : value);
-  const kept = useRef(JSON.stringify(toKeep(script)));
-  const keep = (value: PitchScript) => {
+  // As each field is left as well as on closing.
+  const keep = () => {
     if (!canKeep) return;
-    const next = toKeep(value);
-    const json = JSON.stringify(next);
-    if (json === kept.current) return;
     try {
-      pluginRegistry.setDocumentData(PITCH_SCRIPT_KEY, next);
-      kept.current = json;
+      session.keep();
     } catch (err) {
       console.error('[pitchScript] could not keep the pitch in the script', err);
       showToast(t('pitchScript.keepFailed'), 'error');
@@ -113,22 +111,21 @@ const PitchScriptForm: React.FC<Pick<Props, 'canKeep' | 'onClose'> & { draft: Pi
   };
   const close = () => {
     if (busy) return;
-    keep(script);
+    keep();
     onClose();
   };
   const startAgain = async () => {
     if (!(await confirmAction(t('pitchScript.clearConfirm')))) return;
-    setScript(draft);
-    setPaceText(String(draft.pace));
-    keep(draft);
+    session.startAgain();
+    keep();
   };
 
-  const addSpeaker = () => set({ speakers: [...script.speakers, { id: nextId('s', script.speakers), name: '' }] });
+  const addSpeaker = () => set({ speakers: [...script.speakers, { id: uuid(), name: '' }] });
   const addTurn = () => {
     // The next in the rotation after whoever speaks last.
     const last = script.speakers.findIndex((s) => s.id === script.turns[script.turns.length - 1]?.speaker);
     const speaker = script.speakers[(last + 1) % script.speakers.length].id;
-    set({ turns: [...script.turns, { id: nextId('t', script.turns), slide: '', speaker, text: '' }] });
+    set({ turns: [...script.turns, { id: uuid(), slide: '', speaker, text: '' }] });
   };
   const move = (i: number, by: 1 | -1) => {
     const turns = [...script.turns];
@@ -139,7 +136,7 @@ const PitchScriptForm: React.FC<Pick<Props, 'canKeep' | 'onClose'> & { draft: Pi
   const save = async (kind: 'pdf' | 'docx') => {
     setBusy(true);
     try {
-      keep(script);
+      keep();
       const heading = t('pitchScript.title');
       const report = pitchScriptReport(script, { title, author }, {
         heading,
@@ -179,7 +176,7 @@ const PitchScriptForm: React.FC<Pick<Props, 'canKeep' | 'onClose'> & { draft: Pi
 
   return (
     <ModalOverlay className="dialog-overlay" onClick={close}>
-      <div className="dialog-box submission-dialog pitch-script-dialog" onClick={(e) => e.stopPropagation()} onBlur={() => keep(script)}
+      <div className="dialog-box submission-dialog pitch-script-dialog" onClick={(e) => e.stopPropagation()} onBlur={() => keep()}
         role="dialog" aria-modal="true" aria-labelledby="pitch-script-title">
         <div className="dialog-header" id="pitch-script-title">{t('pitchScript.title')}</div>
         <div className="dialog-body submission-body">
@@ -197,7 +194,7 @@ const PitchScriptForm: React.FC<Pick<Props, 'canKeep' | 'onClose'> & { draft: Pi
                     }} />
                   <span className="pitch-script-clock">{formatClock(timing.speakers[speaker.id])}</span>
                   {several && (
-                    <button className="pitch-script-icon" onClick={() => setScript((prev) => withoutSpeaker(prev, speaker.id))}
+                    <button className="pitch-script-icon" onClick={() => session.change((prev) => withoutSpeaker(prev, speaker.id))}
                       aria-label={t('pitchScript.removeSpeaker', { name: speakerName(script, speaker.id, unnamed) })}><FaTimes /></button>
                   )}
                 </div>
@@ -224,13 +221,13 @@ const PitchScriptForm: React.FC<Pick<Props, 'canKeep' | 'onClose'> & { draft: Pi
               <div className="props-grid">
                 <div className="props-field">
                   <label className="props-label" htmlFor="pitch-script-pace">{t('pitchScript.pace')}</label>
-                  <input id="pitch-script-pace" className="props-input" type="number" min={PACE_RANGE[0]} max={PACE_RANGE[1]} value={paceText}
+                  <input id="pitch-script-pace" className="props-input" type="number" min={PACE_RANGE[0]} max={PACE_RANGE[1]} value={paceText ?? script.pace}
                     onChange={(e) => {
                       setPaceText(e.target.value);
                       const pace = Number(e.target.value);
                       if (pace >= PACE_RANGE[0] && pace <= PACE_RANGE[1]) set({ pace });
                     }}
-                    onBlur={() => setPaceText(String(script.pace))} />
+                    onBlur={() => setPaceText(null)} />
                 </div>
                 <div className="props-field">
                   <label className="props-label" htmlFor="pitch-script-minutes">{t('pitchScript.minutes')}</label>

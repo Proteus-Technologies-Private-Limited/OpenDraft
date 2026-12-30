@@ -50,12 +50,6 @@ export function splitWriters(author: string): string[] {
   return author.split(/\s*(?:[&/]|,(?!\s*[js]r\b)|\sand\s)\s*/i).map((name) => name.trim()).filter(Boolean);
 }
 
-/** An id none of `items` has: "t4". */
-export function nextId(prefix: string, items: readonly { id: string }[]): string {
-  const used = items.map((item) => Number(item.id.slice(prefix.length))).filter(Number.isFinite);
-  return `${prefix}${Math.max(0, ...used) + 1}`;
-}
-
 /** The turns given to each speaker in rotation. */
 export const takeTurns = (turns: readonly PitchTurn[], speakers: readonly PitchSpeaker[]): PitchTurn[] =>
   turns.map((turn, i) => ({ ...turn, speaker: speakers[i % speakers.length].id }));
@@ -76,24 +70,25 @@ export interface PitchDraftText {
 export function draftPitchScript({ details, length, characters, series }: PitchContent, text: PitchDraftText): PitchScript {
   const names = splitWriters(details.author);
   const speakers = (names.length ? names : ['']).map((name, i) => ({ id: `s${i + 1}`, name }));
-  const parts: { slide: string; text: string }[] = [];
-  const add = (slide: string, ...said: string[]) => {
-    parts.push({ slide, text: said.map((s) => s.trim()).filter(Boolean).join('\n') });
+  // Named for what they say, so that two writers' drafts agree on which part is which.
+  const parts: { id: string; slide: string; text: string }[] = [];
+  const add = (id: string, slide: string, ...said: string[]) => {
+    parts.push({ id, slide, text: said.map((s) => s.trim()).filter(Boolean).join('\n') });
   };
   const seriesPage = (key: (typeof SERIES_FIELDS)[number]) => {
-    if (series?.[key].trim()) add(text.series[key], series[key]);
+    if (series?.[key].trim()) add(key, text.series[key], series[key]);
   };
-  add(text.cover, text.opening(details.title.trim()));
-  if (details.logline.trim() || details.synopsis.trim()) add(text.story, details.logline, details.synopsis);
+  add('cover', text.cover, text.opening(details.title.trim()));
+  if (details.logline.trim() || details.synopsis.trim()) add('story', text.story, details.logline, details.synopsis);
   seriesPage('world');
   seriesPage('tone');
   // The page prints for a genre or a length alone, so it still needs its cue.
-  if (details.genre.trim() || length || details.comparables.trim()) add(text.glance, details.comparables);
-  characters.forEach((c, i) => add(i ? '' : text.characters, c.name, c.castingLine ? text.castingLine(c.castingLine) : '', c.description));
+  if (details.genre.trim() || length || details.comparables.trim()) add('glance', text.glance, details.comparables);
+  characters.forEach((c, i) => add(`character:${c.name}`, i ? '' : text.characters, c.name, c.castingLine ? text.castingLine(c.castingLine) : '', c.description));
   seriesPage('seasonOne');
   seriesPage('laterSeasons');
-  if ([details.bio, details.contact, details.representation].some((v) => v.trim())) add(text.writer, details.bio);
-  const turns = parts.map((part, i) => ({ id: `t${i + 1}`, speaker: '', ...part }));
+  if ([details.bio, details.contact, details.representation].some((v) => v.trim())) add('writer', text.writer, details.bio);
+  const turns = parts.map((part) => ({ speaker: '', ...part }));
   return { speakers, turns: takeTurns(turns, speakers), pace: DEFAULT_PACE, minutes: null };
 }
 
@@ -126,6 +121,57 @@ export function withoutSpeaker(script: PitchScript, id: string): PitchScript {
   const speakers = script.speakers.filter((s) => s.id !== id);
   if (!speakers.length) return script;
   return { ...script, speakers, turns: script.turns.map((turn) => (turn.speaker === id ? { ...turn, speaker: speakers[0].id } : turn)) };
+}
+
+/** Whether two pitches say the same, however each was put together. */
+export const samePitchScript = (a: PitchScript, b: PitchScript) => JSON.stringify(readPitchScript(a)) === JSON.stringify(readPitchScript(b));
+
+/** `from`'s items missing in `list`, each put after the one it follows in `from`. */
+function insertMissing<T extends { id: string }>(list: readonly T[], from: readonly T[]): T[] {
+  const out = [...list];
+  from.forEach((item, i) => {
+    if (out.some((o) => o.id === item.id)) return;
+    const after = from.slice(0, i).reverse().find((o) => out.some((other) => other.id === o.id));
+    out.splice(after ? out.findIndex((o) => o.id === after.id) + 1 : 0, 0, item);
+  });
+  return out;
+}
+
+/** Two versions of a list that both started from `base`. What is written in the `words` fields is never lost to a removal. */
+function mergeItems<T extends { id: string }>(base: readonly T[], mine: readonly T[], theirs: readonly T[], words: readonly (keyof T)[]): T[] {
+  const find = (items: readonly T[], id: string) => items.find((item) => item.id === id);
+  const merged = (id: string): T | null => {
+    const [was, m, o] = [find(base, id), find(mine, id), find(theirs, id)];
+    if (m && o) {
+      const changed = Object.entries(m).filter(([key, value]) => !was || was[key as keyof T] !== value);
+      return { ...o, ...Object.fromEntries(changed) };
+    }
+    const left = m ?? o;
+    // Only one has it: the other never had it, or took it out.
+    return left && (!was || words.some((key) => left[key] !== was[key])) ? left : null;
+  };
+  const order = (items: readonly T[], other: readonly T[]) => items.filter((item) => find(other, item.id)).map((item) => item.id).join('\n');
+  const moved = order(mine, base) !== order(base, mine);
+  const all = moved ? insertMissing(mine, theirs) : insertMissing(theirs, mine);
+  return all.map((item) => merged(item.id)).filter((item): item is T => !!item);
+}
+
+/**
+ * This writer's changes since `base` put into the version another writer kept
+ * meanwhile, by part and by speaker. Where both changed the same field, this
+ * writer's stands.
+ */
+export function mergePitchScripts(base: PitchScript, mine: PitchScript, theirs: PitchScript): PitchScript {
+  const people = mergeItems(base.speakers, mine.speakers, theirs.speakers, ['name']);
+  // Each took out the speaker the other one left.
+  const speakers = people.length ? people : theirs.speakers;
+  return {
+    speakers,
+    turns: mergeItems(base.turns, mine.turns, theirs.turns, ['slide', 'text'])
+      .map((turn) => (speakers.some((s) => s.id === turn.speaker) ? turn : { ...turn, speaker: speakers[0].id })),
+    pace: mine.pace === base.pace ? theirs.pace : mine.pace,
+    minutes: mine.minutes === base.minutes ? theirs.minutes : mine.minutes,
+  };
 }
 
 export interface PitchTiming {
