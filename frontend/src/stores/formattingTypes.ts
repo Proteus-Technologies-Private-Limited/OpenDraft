@@ -194,6 +194,9 @@ export interface FormattingTemplate {
   /** The page range readers and contests expect for this format. Script Health checks it
    *  only once the writer switches it on (`enabled`); a built-in format's range is a starting value. */
   lengthTarget?: PageRange;
+  /** Scripts in this format are episodes of a series: a project with one offers the
+   *  Writers' Guide. On for the built-in TV formats; a writer's own is theirs to set. */
+  forSeries?: boolean;
   /** Subset of title-page fields to display, in order. If unset, shows all default fields. */
   titlePageFields?: string[];
   /** Element ids that must start on a new page (e.g. sitcom: every sceneHeading). */

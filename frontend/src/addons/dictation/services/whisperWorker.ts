@@ -1,21 +1,25 @@
 /// <reference lib="webworker" />
 import { pipeline, env, type AutomaticSpeechRecognitionPipeline } from '@huggingface/transformers';
 import { configureBundledOnnxWasm } from '../../../services/onnxWasm';
+import { SPEECH_MODELS, downloadProgress, type SpeechModel } from './models';
 import { transcribe } from './whisperPrompt';
 declare const self: DedicatedWorkerGlobalScope;
 env.allowLocalModels = false;
 configureBundledOnnxWasm(env as unknown as Parameters<typeof configureBundledOnnxWasm>[0], self.location.href);
 // No audio leaves the worker. Only model assets are fetched, on explicit start.
+// One worker has one model; the page starts another worker for another model.
 let recognizer: Promise<AutomaticSpeechRecognitionPipeline> | null = null;
 const createRecognizer = pipeline as (task: 'automatic-speech-recognition', model: string, options: Record<string, unknown>) => Promise<AutomaticSpeechRecognitionPipeline>;
-self.onmessage = async (event: MessageEvent<{ id: string; audio: Float32Array | null; language: string; names?: string[] }>) => {
-  const id = event.data.id;
+self.onmessage = async (event: MessageEvent<{ id: string; audio: Float32Array | null; language: string; model: SpeechModel; names?: string[] }>) => {
+  const { id, model: name } = event.data;
   try {
-    recognizer ??= createRecognizer('automatic-speech-recognition', 'onnx-community/whisper-tiny', {
+    const { repository, revision } = SPEECH_MODELS[name];
+    const percent = downloadProgress(name);
+    recognizer ??= createRecognizer('automatic-speech-recognition', repository, {
       device: 'wasm', dtype: 'q8',
-      revision: 'ff4177021cc41f7db950912b73ea4fdf7d01d8e7',
-      progress_callback: (p: { progress?: number }) => {
-        if ('progress' in p) self.postMessage({ id, kind: 'progress', progress: p.progress });
+      revision,
+      progress_callback: (p: { status: string; file?: string; loaded?: number }) => {
+        if (p.status === 'progress') self.postMessage({ id, kind: 'progress', progress: percent(p.file ?? '', p.loaded ?? 0) });
       },
     });
     const model = await recognizer;

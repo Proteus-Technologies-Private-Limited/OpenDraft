@@ -157,7 +157,29 @@
     "voicesPlaceholder": "Laissez vide pour interroger le serveur",
     "voicesHint": "Noms de voix séparés par des virgules, si le serveur ne peut pas lister les siens.",
     "testing": "Test en cours…",
-    "test": "Tester la voix"
+    "test": "Tester la voix",
+    "presets": {
+      "title": "Voix enregistrées",
+      "hint": "Une voix de votre propre serveur vocal, enregistrée sous un nom avec ses réglages. Choisissez-la pour un personnage dans la distribution de la lecture, quel que soit le fournisseur qui lit le reste. Chacune peut être sur un serveur différent.",
+      "add": "Ajouter une voix enregistrée…",
+      "startFrom": "Partir de",
+      "otherServer": "Un autre serveur",
+      "namePlaceholder": "p. ex. Papi, fatigué",
+      "list": "Lister les voix",
+      "speed": "Vitesse du serveur",
+      "extra": "Réglages supplémentaires",
+      "extraHint": "Facultatif. Tout autre réglage accepté par votre serveur, écrit en JSON et envoyé avec chaque réplique.",
+      "testOk": "Cela fonctionne.",
+      "noList": "Ce serveur ne donne pas la liste de ses voix. Saisissez le nom de la voix.",
+      "needName": "Donnez un nom à la voix enregistrée.",
+      "needAddress": "Saisissez l’adresse du serveur, qui commence par http:// ou https://.",
+      "needVoice": "Saisissez une voix.",
+      "needSpeed": "Saisissez une vitesse entre {{min}} et {{max}}.",
+      "needExtra": "Les réglages supplémentaires doivent être en JSON entre accolades, par exemple { \"temperature\": 0.8 }.",
+      "editNamed": "Modifier {{name}}",
+      "removeNamed": "Retirer {{name}}",
+      "confirmRemove": "Retirer la voix enregistrée « {{name}} » ? Les personnages qui l’utilisent auront une voix automatique."
+    }
   },
   "addOns": {
     "toastOn": "{{name}} est activé",

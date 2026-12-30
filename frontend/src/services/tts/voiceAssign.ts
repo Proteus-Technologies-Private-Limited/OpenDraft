@@ -92,8 +92,8 @@ export function castVoices(args: {
 
   // Voices in the writer's language first; the rest only if there are none.
   // Voices that report no language at all (AI providers) count as a match.
-  // Novelty voices are for choosing by hand, never for casting.
-  const reading = voices.filter((v) => !v.novelty);
+  // Novelty voices and presets are for choosing by hand, never for casting.
+  const reading = voices.filter((v) => !v.novelty && !v.preset);
   const candidates = reading.length ? reading : voices;
   const inLang = candidates.filter((v) => !v.lang || langOf(v.lang) === want);
   const pool = inLang.length ? inLang : candidates;

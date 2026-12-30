@@ -439,6 +439,20 @@ async function migrateFromOldSchema(db: Database): Promise<void> {
   if (!scriptColNames.has('template_id')) {
     await db.execute(`ALTER TABLE scripts ADD COLUMN template_id TEXT DEFAULT NULL`);
   }
+  // Whether the script's own copy of its format is for a series (utils/savedFormat).
+  // `template_id` was never written before this column, so scripts already saved get theirs once, here.
+  if (!scriptColNames.has('template_for_series')) {
+    await db.execute(`ALTER TABLE scripts ADD COLUMN template_for_series INTEGER NOT NULL DEFAULT 0`);
+    try {
+      await db.execute(
+        `UPDATE scripts SET template_id = (
+           SELECT COALESCE(json_extract(content, '$._templateId'), json_extract(content, '$._templateSnapshot.id'))
+           FROM script_content WHERE script_id = scripts.id AND json_valid(content))`,
+      );
+    } catch (err) {
+      console.warn('[db] could not note the format of the scripts already saved', err);
+    }
+  }
   // A script's format (screenplay / treatment). Before this column a treatment
   // written on this device reopened in the screenplay editor; the ones already
   // saved are recognised by their content, once, as the column is added.

@@ -243,7 +243,7 @@ export interface CoverageReport {
   lists?: CoverageList[];
 }
 
-/** Bold names, each with what there is to say about it; a new line starts a new paragraph. */
+/** Bold names, each with what there is to say about it; a new line starts a new paragraph. Without a name, it is plain text. */
 export interface CoverageList { heading: string; list: { name: string; about: string }[] }
 
 export function coverageReport(
