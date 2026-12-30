@@ -33,6 +33,16 @@ describe('castVoices', () => {
     expect([...c.bySpeaker.values()]).toEqual(['b', 'c', 'd']);
   });
 
+  it('gives a preset only to the character it was chosen for', () => {
+    const mine = { ...v('preset:grandpa', ''), preset: true };
+    const c = castVoices({
+      kind: 'ai', voices: [mine, v('openai:ash', '')], speakers: ['ANNA', 'BEN', 'CAL'],
+      profiles: [profile('BEN', { voice: { ai: 'preset:grandpa' } })], narrator: {}, preferredLang: 'en',
+    });
+    expect(c.narrator).toBe('openai:ash');
+    expect([...c.bySpeaker]).toEqual([['BEN', 'preset:grandpa'], ['ANNA', 'openai:ash'], ['CAL', 'openai:ash']]);
+  });
+
   it('keeps a voice the writer chose, and casts around it', () => {
     const c = castVoices({
       kind: 'system', voices, speakers: ['ANNA', 'BEN'],

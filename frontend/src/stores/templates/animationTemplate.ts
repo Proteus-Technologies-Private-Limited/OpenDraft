@@ -41,6 +41,7 @@ export const ANIMATION_TEMPLATE: FormattingTemplate = {
   createdAt: '',
   updatedAt: '',
   scriptTypeGroup: 'TV',
+  forSeries: true,
   scriptTypeTagline: 'Animated series, 11- or 22-minute episodes',
   pageTimeSeconds: 40,
   // A 22-minute episode at about 1.5 pages a minute; contests take a half-hour at 20 to 45.

@@ -899,5 +899,36 @@
     "imported": "Importado como projeto novo",
     "notRestored": "Não foi possível trazer para cá",
     "open": "Abrir projeto"
+  },
+  "guide": {
+    "title": "Guia para roteiristas",
+    "intro": "O que um roteirista novo na série precisa saber, em PDF ou em documento do Word. O que você escreve aqui fica guardado com o projeto. Partes vazias são omitidas.",
+    "show": "A série",
+    "labelled": "{{label}}: {{text}}",
+    "field": {
+      "format": "Formato",
+      "formula": "Fórmula do episódio",
+      "dos": "O que fazer",
+      "donts": "O que não fazer"
+    },
+    "hint": {
+      "format": "Quanto dura um episódio, seus atos, como ele abre e de quem é o ponto de vista",
+      "formula": "O que acontece em todo episódio, em ordem: a abertura, o problema, a virada, o final",
+      "dos": "O que todo episódio deve fazer, um por linha",
+      "donts": "O que a série nunca faz, um por linha"
+    },
+    "stories": "Lista de histórias",
+    "includeStories": "Incluir todos os episódios",
+    "fromBoard": "Do quadro da temporada: cada episódio, sua etapa e o que acontece em cada trama.",
+    "noBoard": "Lista os roteiros do projeto por título. Planeje a temporada na aba Temporada para dizer o que acontece em cada um.",
+    "noCharacters": "Nenhum personagem tem perfil ainda. Preencha-os em Personagens com um roteiro aberto.",
+    "charactersHint": "As descrições, os arcos e as vozes vêm dos perfis dos personagens.",
+    "world": "Da Bíblia da série",
+    "noWorld": "A Bíblia da série está vazia.",
+    "worldFailed": "Não foi possível ler a Bíblia da série, então o guia não traz nada dela.",
+    "secretsHint": "Segredos e pesquisa ficam de fora até você marcá-los.",
+    "saveFailed": "Não foi possível guardar seu texto com o projeto: {{message}}",
+    "serverTooOld": "Este servidor ainda não consegue guardar o guia inteiro. Ele precisa de uma versão mais recente do OpenDraft.",
+    "failed": "Não foi possível criar o guia para roteiristas: {{message}}"
   }
 }
