@@ -345,6 +345,28 @@
         "status": "Durum"
       }
     },
+    "firstPages": {
+      "label": "İlk On Sayfa",
+      "description": "Açılışın kimi nasıl tanıttığı, ilk çatışma işareti ve ne kadarının diyalog olduğu",
+      "introduced": "Tanıtılan karakterler: {{introduced}} / {{characters}}",
+      "dialogue": "Diyalog: sözcüklerin {{share}} kadarı",
+      "conflictOn": "İlk çatışma işareti: sayfa {{page}}",
+      "noConflict": "Çatışma işareti bulunamadı",
+      "about": "Karakterler replik adlarından, profillerinden ve yaşıyla birlikte büyük harfle yazılmış adlardan bulunur. Diyalog payı, konuşulan sözcükleri betimlemeyle karşılaştırır; başlıklar, karakter adları ve parantez içi notlar sayılmaz.",
+      "guess": "Olası çatışma bir tahmindir: karşı çıkan ilk yanıt ya da kavga veya tehdit gibi okunan ilk eylem. Bir karakteri sınayan sahneleri {{path}} bölümünde işaretleyin; ilki burada da listelenir.",
+      "noGuess": "Çatışma yalnızca İngilizce senaryolarda aranır. Bir karakteri sınayan sahneleri {{path}} bölümünde işaretleyin; ilki burada listelenir.",
+      "estimated": "Sayfa numaraları burada tahminidir. Düzenleyicide rapor, senaryonun kendi sayfalarını kullanır.",
+      "columns": {
+        "page": "Sayfa",
+        "what": "Ne oluyor"
+      },
+      "kinds": {
+        "described": "Betimlemede tanıtılıyor",
+        "speaksFirst": "Betimlenmeden önce konuşuyor",
+        "tests": "Bir karakteri sınıyor diye işaretli",
+        "conflict": "Olası ilk çatışma"
+      }
+    },
     "toneMeeting": {
       "label": "Ton Toplantısı",
       "description": "Yönetmenle üzerinden geçmek için her sahne; önemli olan, tonu ve kaybedilmemesi gerekenle birlikte",

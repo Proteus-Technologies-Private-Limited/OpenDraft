@@ -20,7 +20,7 @@ import { useOpenScripts, useOwnProject, useSeriesBible } from '../hooks/useSerie
 import { usePluginDataStore } from '../stores/pluginDataStore';
 import { STORY_BIBLE_KEY, readStoryBible } from '../utils/storyBible';
 import { readingLanguage } from '../utils/documentLanguage';
-import { printedPages } from '../utils/printedPages';
+import { scriptPages } from '../utils/printedPages';
 import { activeTimingOptions } from '../utils/scriptTiming';
 import { readOtherEpisodes } from '../services/otherEpisodes';
 import { readStorySeries } from '../stores/storySeriesStore';
@@ -62,10 +62,10 @@ const ReportsDialog: React.FC<Props> = ({ editor, isCollabGuest = false, onClose
         const healthOptions = r.id === 'script-health'
           ? healthOptionsForFormat(template.rules, s.sceneNumbersVisible, s.notes, scriptLengthFor(template, s.scriptPageCount)) : undefined;
         // Its pages are the printed script's, so it reads the script as it prints.
-        const printed = r.id === 'clearance' && editorDoc ? withoutSuggestionsJSON(doc) : null;
+        const printed = (r.id === 'clearance' || r.id === 'first-pages') && editorDoc ? withoutSuggestionsJSON(doc) : null;
         return {
           doc: printed ?? doc,
-          ...(printed && editorDoc ? { pages: printedPages(editorDoc.type.schema.nodeFromJSON(printed), s.pageLayout), language: readingLanguage(printed) } : {}),
+          ...(printed && editorDoc ? { ...scriptPages(editorDoc.type.schema.nodeFromJSON(printed), s.pageLayout), language: readingLanguage(printed) } : {}),
           characterProfiles: s.characterProfiles,
           tags: s.tags,
           tagCategories: s.tagCategories,

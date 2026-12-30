@@ -345,6 +345,28 @@
         "status": "Status"
       }
     },
+    "firstPages": {
+      "label": "First Ten Pages",
+      "description": "Who the opening introduces and how, the first sign of conflict, and how much of it is dialogue",
+      "introduced": "Characters introduced: {{introduced}} of {{characters}}",
+      "dialogue": "Dialogue: {{share}} of the words",
+      "conflictOn": "First sign of conflict: page {{page}}",
+      "noConflict": "No sign of conflict found",
+      "about": "Characters are found by their cues, their profiles, and names in capitals with an age. The dialogue share compares spoken words with description, leaving out headings, cues and parentheticals.",
+      "guess": "A possible conflict is a guess: the first reply that refuses, or the first action that reads like a fight or a threat. Mark the scenes that test a character in {{path}}, and the first of them is listed here too.",
+      "noGuess": "Conflict is only looked for in English scripts. Mark the scenes that test a character in {{path}}, and the first of them is listed here.",
+      "estimated": "Page numbers are estimated here. In the editor, the report uses the script’s own pages.",
+      "columns": {
+        "page": "Page",
+        "what": "What Happens"
+      },
+      "kinds": {
+        "described": "Introduced in the description",
+        "speaksFirst": "Speaks before being described",
+        "tests": "Marked as testing a character",
+        "conflict": "Possible first conflict"
+      }
+    },
     "toneMeeting": {
       "label": "Tone Meeting",
       "description": "Every scene with what matters in it, its tone and what not to lose, to go through with the director",

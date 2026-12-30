@@ -360,6 +360,28 @@
         "status": "Status"
       }
     },
+    "firstPages": {
+      "label": "As dez primeiras páginas",
+      "description": "Quem a abertura apresenta e como, o primeiro sinal de conflito e quanto é diálogo",
+      "introduced": "Personagens apresentados: {{introduced}} de {{characters}}",
+      "dialogue": "Diálogo: {{share}} das palavras",
+      "conflictOn": "Primeiro sinal de conflito: página {{page}}",
+      "noConflict": "Nenhum sinal de conflito encontrado",
+      "about": "Os personagens são encontrados pelos nomes acima das falas, pelos perfis e por nomes em maiúsculas com idade. A parcela de diálogo compara as palavras faladas com a descrição, sem contar cabeçalhos, nomes de personagem e parênteses.",
+      "guess": "O possível conflito é um palpite: a primeira resposta que recusa, ou a primeira ação que parece uma briga ou ameaça. Marque em {{path}} as cenas que põem um personagem à prova, e a primeira também aparecerá aqui.",
+      "noGuess": "O conflito só é procurado em roteiros em inglês. Marque em {{path}} as cenas que põem um personagem à prova, e a primeira aparecerá aqui.",
+      "estimated": "Os números de página são estimados aqui. No editor, o relatório usa as páginas do próprio roteiro.",
+      "columns": {
+        "page": "Página",
+        "what": "O que acontece"
+      },
+      "kinds": {
+        "described": "Apresentado na descrição",
+        "speaksFirst": "Fala antes de ser descrito",
+        "tests": "Marcada como prova para um personagem",
+        "conflict": "Possível primeiro conflito"
+      }
+    },
     "toneMeeting": {
       "label": "Reunião de tom",
       "description": "Cada cena com o que importa nela, seu tom e o que não perder, para repassar com a direção",
