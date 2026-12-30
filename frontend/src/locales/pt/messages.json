@@ -238,6 +238,22 @@
         "sceneNumbers": "Números das cenas"
       }
     },
+    "characterVoices": {
+      "label": "Vozes dos personagens",
+      "description": "As falas de dois personagens lado a lado, com o tamanho das frases e as palavras que só um deles usa",
+      "columns": {
+        "compared": "Comparação"
+      },
+      "perSpeech": "Palavras por fala",
+      "perSentence": "Palavras por frase",
+      "longest": "Frase mais longa, em palavras",
+      "onlyWords": "Palavras que só este personagem usa",
+      "beforeScenes": "Antes da primeira cena",
+      "first": "Primeiro personagem",
+      "second": "Segundo personagem",
+      "empty": "Dois personagens precisam ter diálogos para que suas vozes possam ser comparadas.",
+      "note": "O número depois de uma palavra é quantas vezes ela é dita, e o + no final conta as palavras que não estão na lista. Os nomes dos personagens ficam de fora. Quanto mais um personagem fala, mais palavras só ele usa, então a comparação mais justa é entre dois que falam mais ou menos o mesmo tanto."
+    },
     "locations": {
       "label": "Relatório de locações",
       "description": "Cada locação, com que frequência é usada e por quantas páginas",

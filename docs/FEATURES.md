@@ -141,6 +141,7 @@ A complete list of features in OpenDraft.
 - **Reports** -- Scene, character, location, cast, shooting schedule, Day Out of Days, breakdown, story days (with costume continuity), shot list, word usage, repeated phrases and notes reports, exported as CSV or PDF
 - **Tone Meeting** -- Write what matters in each scene, its tone and what not to lose in Scene Details, and take them to the director as one document, scene by scene
 - **Story Days** -- Mark which day of the story each scene happens on (DAY 1, NIGHT 1…) in Scene Details, with one-click same day and next day
+- **Character Voices** -- Two characters' lines side by side, scene by scene, with their sentence length and the words only one of them uses, exported as CSV or PDF
 - **Character Ages** -- Give characters a date of birth and scenes a date (or a year in the heading), and see how old everyone is in each scene, on the breakdown sheets and in a Character Ages report for casting
 - **Clearance List** -- What a clearance researcher has to check before a script is shot: character names, people, businesses, brands, phone numbers and signs in the dialogue and description, named locations and music, each with its scenes, pages and line; found on the device, and never marked as clear
 - **Breakdown Sheets** -- A page per scene with its place, time, length, synopsis, cast and costumes, and every element tagged in it by category (File → Export → Story and Production → Breakdown Sheets…)
