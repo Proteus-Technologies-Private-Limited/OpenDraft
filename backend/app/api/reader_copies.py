@@ -1,8 +1,8 @@
 """Reader copies, frozen or live (services/reader_copy_service).
 
-Two routers: the writer's, behind sign-in, to make, list, set the expiry of,
-stop sharing and delete copies and read or delete their feedback; and the
-reader's, open to anyone holding a copy's link, to read it and leave feedback
+Two routers: the writer's, behind sign-in, to make, list and change (the
+expiry, the credit, what readers are asked), stop sharing and delete copies,
+and read or delete their feedback; and the reader's, open to anyone holding a copy's link, to read it and leave feedback
 on the whole script, a paragraph, or words of one. Request bodies are capped by
 BODY_LIMITS (middleware/body_limit, set up in app.main).
 
@@ -53,6 +53,8 @@ BODY_LIMITS = [
     ("POST", re.compile(r"^/api/read/[^/]+/feedback/?$"), MAX_FEEDBACK_BODY),
 ]
 
+Stage = Literal[copies.STAGES]
+Questions = Annotated[str, StringConstraints(strip_whitespace=True, max_length=copies.MAX_QUESTIONS)]
 Id = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=copies.MAX_ID)]
 
 
@@ -74,6 +76,10 @@ class CreateCopy(BaseModel):
     mode: Literal["frozen", "live"] = "frozen"
     expires_at: Optional[AwareDatetime] = None
     show_credit: bool = False
+    #: What the writer tells readers before they start: how far along the draft
+    #: is, and the notes they are after.
+    stage: Optional[Stage] = None
+    questions: Questions = ""
 
     @model_validator(mode="after")
     def _blocks_for_frozen(self) -> "CreateCopy":
@@ -83,16 +89,19 @@ class CreateCopy(BaseModel):
 
 
 class UpdateCopy(BaseModel):
-    #: At least one field must be set explicitly (null removes expiry).
+    #: At least one field must be set explicitly (null removes the expiry or the stage).
     expires_at: Optional[AwareDatetime] = None
     show_credit: Optional[bool] = None
+    stage: Optional[Stage] = None
+    questions: Optional[Questions] = None
 
     @model_validator(mode="after")
     def _at_least_one(self) -> "UpdateCopy":
-        if not ({"expires_at", "show_credit"} & self.model_fields_set):
-            raise ValueError("Provide expires_at or show_credit.")
-        if "show_credit" in self.model_fields_set and self.show_credit is None:
-            raise ValueError("show_credit cannot be null.")
+        if not self.model_fields_set:
+            raise ValueError("Provide expires_at, show_credit, stage or questions.")
+        for name in ("show_credit", "questions"):
+            if name in self.model_fields_set and getattr(self, name) is None:
+                raise ValueError(f"{name} cannot be null.")
         return self
 
 
@@ -219,7 +228,7 @@ async def create_copy(body: CreateCopy, user: AuthUser = Depends(require_verifie
         # counted inside, under that lock.
         made = await run_in_threadpool(
             copies.create, user.id, body.title, blocks, src, per_script, total,
-            body.mode, body.expires_at, profile, body.show_credit,
+            body.mode, body.expires_at, profile, body.show_credit, body.stage, body.questions,
         )
     except shared_projects.ProviderUnavailable:
         raise _busy()
@@ -265,7 +274,8 @@ def delete_feedback(token: str, feedback_id: str, user: AuthUser = Depends(requi
 
 @router.patch("/{token}")
 async def update_copy(token: str, body: UpdateCopy, user: AuthUser = Depends(require_verified_user)) -> dict[str, Any]:
-    """Update a shared copy's expiry (null for none) or attribution footer.
+    """Update a shared copy's expiry (null for none), attribution footer, or
+    what it asks of readers (a null stage for none).
     An expired copy brought back takes a slot again, so expiry changes pass
     the same gates and limits as a new copy."""
     try:
@@ -286,6 +296,9 @@ async def update_copy(token: str, body: UpdateCopy, user: AuthUser = Depends(req
                 raise reader_copy_quota_error(plan, err.kind, err.limit, err.current)
         if "show_credit" in fields and body.show_credit is not None:
             updated = await run_in_threadpool(copies.set_show_credit, user.id, token, body.show_credit)
+        asked = {name: getattr(body, name) for name in ("stage", "questions") if name in fields}
+        if asked:
+            updated = await run_in_threadpool(copies.set_request, user.id, token, asked)
     except KeyError:
         raise _not_found()
     except copies.ReaderCopyError as err:

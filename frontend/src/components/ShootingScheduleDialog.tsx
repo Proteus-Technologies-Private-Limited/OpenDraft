@@ -8,14 +8,15 @@
  * or a meal between them. A day can be a second unit's, and one unit can be
  * shown and exported alone; scenes of the project's other episodes can be put
  * on the days beside the script's own (utils/scheduleEpisodes). A day someone
- * cannot work says so (utils/scheduleConflicts). Each day opens a call sheet (CallSheetDialog). The
+ * cannot work says so (utils/scheduleConflicts). Each day opens a call sheet (CallSheetDialog)
+ * and, once it is shot, the script supervisor's log (ShootLogDialog). The
  * schedule is saved with the script and exports, like a report, as CSV for a
  * scheduling program or as a PDF to hand round.
  */
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Editor } from '@tiptap/react';
-import { FaArrowDown, FaArrowUp, FaClipboardList, FaTimes, FaGripVertical } from 'react-icons/fa';
+import { FaArrowDown, FaArrowUp, FaClipboardList, FaTimes, FaGripVertical, FaVideo } from 'react-icons/fa';
 import { ModalOverlay } from './ModalOverlay';
 import { showToast } from './Toast';
 import { useEditorStore } from '../stores/editorStore';
@@ -28,14 +29,17 @@ import { savedReportInput } from '../utils/savedReportInput';
 import { episodeSceneOf, refreshEpisode, scheduledEpisodeIds, unscheduledIn, type ReadEpisode } from '../utils/scheduleEpisodes';
 import { useSettledEditorDoc, docJSON } from '../hooks/useEditorTransactions';
 import { activeTimingOptions } from '../utils/scriptTiming';
-import { formatEighths, scheduleReport, scheduleScenes, shootDayName, shootDayTitle, unitName } from '../utils/scriptReports';
+import { formatEighths, scheduleReport, scheduleScenes, shootDayName, shootDayTitle, unitName, type ReportInput } from '../utils/scriptReports';
 import { ensureSceneUid, linkableScenes } from '../utils/beatScenes';
 import { saveReport } from '../utils/reportExport';
+import { confirmAction } from '../utils/confirmAction';
+import { dayHasLog, withoutDay } from '../utils/shootLog';
 import {
   assignScene, cleanUnit, isBanner, layOutSchedule, moveItem, newBannerId, newShootDay, placeEpisodeScene, placeStrip,
   scheduleUnits, stripColor, unitKey, type EpisodeScene, type ScheduledDay, type ScheduleScene, type ShootDay,
 } from '../utils/shootingSchedule';
 import CallSheetDialog from './CallSheetDialog';
+import ShootLogDialog from './ShootLogDialog';
 import CastCrewDialog from './CastCrewDialog';
 import { castOrder } from '../utils/callSheet';
 import { charactersAway, scheduleConflicts } from '../utils/scheduleConflicts';
@@ -76,7 +80,8 @@ const UnitInput: React.FC<{ unit: string; units: string[]; onChange: (unit: stri
   );
 };
 
-const ShootingScheduleDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ editor, onClose }) => {
+const ShootingScheduleDialog: React.FC<{ editor: Editor; /** Save these scenes as a lined script PDF. */
+  onExportLined: (sceneIds: string[]) => Promise<void>; onClose: () => void }> = ({ editor, onExportLined, onClose }) => {
   const { t } = useTranslation(['tools', 'common']);
   const days = useEditorStore((s) => s.shootingSchedule);
   const setDays = useEditorStore((s) => s.setShootingSchedule);
@@ -87,6 +92,7 @@ const ShootingScheduleDialog: React.FC<{ editor: Editor; onClose: () => void }> 
   const [drag, setDrag] = useState<Drag | null>(null);
   const [over, setOver] = useState<Drop | null>(null);
   const [callSheetDay, setCallSheetDay] = useState<string | null>(null);
+  const [logDay, setLogDay] = useState<string | null>(null);
   const [castCrewOpen, setCastCrewOpen] = useState(false);
   const projectId = useProjectStore((s) => s.currentProject?.id);
   const scriptId = useProjectStore((s) => s.currentScriptId);
@@ -249,16 +255,26 @@ const ShootingScheduleDialog: React.FC<{ editor: Editor; onClose: () => void }> 
   });
   const isOver = (dayId: string | null, beforeId: string | null) => over?.dayId === dayId && over?.beforeId === beforeId;
 
+  const removeDay = async (id: string) => {
+    if (dayHasLog(useEditorStore.getState().shootLog, id) && !await confirmAction(t('shootLog.removeDay'))) return;
+    const s = useEditorStore.getState();
+    s.setShootLog(withoutDay(s.shootLog, id));
+    setDays(s.shootingSchedule.filter((x) => x.id !== id));
+  };
+
+  const reportInput = (): ReportInput => {
+    const s = useEditorStore.getState();
+    return {
+      doc: docJSON(doc!), characterProfiles: s.characterProfiles, tags: s.tags, tagCategories: s.tagCategories,
+      timing: activeTimingOptions(s.pageLayout), shootingSchedule: s.shootingSchedule, shootLog: s.shootLog, sceneFieldSetup: s.sceneFieldSetup,
+      title: documentTitle,
+    };
+  };
   const exportAs = async (kind: 'csv' | 'pdf') => {
     if (!doc) return;
     setBusy(true);
     try {
-      const s = useEditorStore.getState();
-      const table = scheduleReport({
-        doc: docJSON(doc), characterProfiles: s.characterProfiles, tags: s.tags, tagCategories: s.tagCategories,
-        timing: activeTimingOptions(s.pageLayout), shootingSchedule: s.shootingSchedule, sceneFieldSetup: s.sceneFieldSetup,
-        title: documentTitle, part: unit ?? undefined,
-      });
+      const table = scheduleReport({ ...reportInput(), part: unit ?? undefined });
       if (await saveReport(table, kind, documentTitle)) showToast(t('reports.exported', { title: table.title }), 'success');
     } catch (err) {
       console.error('[schedule] export failed', err);
@@ -323,12 +339,14 @@ const ShootingScheduleDialog: React.FC<{ editor: Editor; onClose: () => void }> 
                   <span className="schedule-day-tools">
                     <button type="button" aria-label={t('schedule.callSheet')} title={t('schedule.callSheet')}
                       onClick={() => setCallSheetDay(d.day.id)}><FaClipboardList /></button>
+                    <button type="button" aria-label={t('shootLog.open')} title={t('shootLog.open')}
+                      onClick={() => setLogDay(d.day.id)}><FaVideo /></button>
                     <button type="button" aria-label={t('schedule.dayEarlier')} title={t('schedule.dayEarlier')} disabled={dayIndex === 0}
                       onClick={() => moveDay(d, -1)}><FaArrowUp /></button>
                     <button type="button" aria-label={t('schedule.dayLater')} title={t('schedule.dayLater')} disabled={dayIndex === shownDays.length - 1}
                       onClick={() => moveDay(d, 1)}><FaArrowDown /></button>
                     <button type="button" aria-label={t('schedule.removeDay', { day: shootDayTitle(d) })} title={t('schedule.removeDay', { day: shootDayTitle(d) })}
-                      onClick={() => update(days.filter((x) => x.id !== d.day.id))}><FaTimes /></button>
+                      onClick={() => void removeDay(d.day.id)}><FaTimes /></button>
                   </span>
                 </div>
                 <ScheduleConflictList found={conflicts.get(d.day.id)!} days={layout.days} />
@@ -434,6 +452,10 @@ const ShootingScheduleDialog: React.FC<{ editor: Editor; onClose: () => void }> 
     </ModalOverlay>
     {callSheetDay && layout.days.some((d) => d.day.id === callSheetDay) && (
       <CallSheetDialog days={layout.days} dayId={callSheetDay} characters={characters} onClose={() => setCallSheetDay(null)} />
+    )}
+    {logDay && doc && layout.days.some((d) => d.day.id === logDay) && (
+      <ShootLogDialog days={layout.days} dayId={logDay} doc={docJSON(doc)} scenes={scenes} sceneIdFor={(scene) => uidFor(scene, scenes.indexOf(scene))}
+        reportInput={reportInput} onExportLined={onExportLined} onClose={() => setLogDay(null)} />
     )}
     {castCrewOpen && <CastCrewDialog characters={characters} onClose={() => setCastCrewOpen(false)} />}
     </>

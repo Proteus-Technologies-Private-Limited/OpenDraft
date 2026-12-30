@@ -36,6 +36,10 @@ export interface ServerConfig {
   // audit_log rows older than this many days are deleted daily (0 = keep forever)
   auditRetentionDays: number;
 
+  // How far back the admin console's charts go. Held in memory, so a restart
+  // starts them again.
+  adminHistoryHours: number;
+
   // Database
   dbType: 'sqlite' | 'postgresql';
   dbHost: string;
@@ -50,6 +54,8 @@ export interface ServerConfig {
   // WebSocket connection limits
   wsMaxConnectionsPerIp: number;
   wsMaxConnectionsPerUser: number;
+  /** Connections open at once on the whole server. */
+  wsMaxConnectionsTotal: number;
 
   // Co-writing by invite code: anyone may open an encrypted session here
   // without an account, so an operator turns it on.
@@ -65,6 +71,14 @@ export interface ServerConfig {
 function atLeastOne(value: string | undefined, fallback: number): number {
   const n = Number(value);
   return Number.isInteger(n) && n >= 1 ? n : fallback;
+}
+
+/** A limit that 0 switches off. Anything but a whole number gives the default,
+ *  so a typo never leaves the server without the limit. */
+function zeroOrMore(value: string | undefined, fallback: number): number {
+  if (!value?.trim()) return fallback;
+  const n = Number(value);
+  return Number.isInteger(n) && n >= 0 ? n : fallback;
 }
 
 function loadConfig(): ServerConfig {
@@ -122,6 +136,8 @@ function loadConfig(): ServerConfig {
       return Number.isFinite(days) && days >= 0 ? days : 365;
     })(),
 
+    adminHistoryHours: atLeastOne(process.env.ADMIN_HISTORY_HOURS, 60),
+
     // Database (default: sqlite)
     dbType: (process.env.DB_TYPE === 'postgresql' ? 'postgresql' : 'sqlite') as 'sqlite' | 'postgresql',
     dbHost: process.env.DB_HOST || 'localhost',
@@ -134,8 +150,9 @@ function loadConfig(): ServerConfig {
     docIdleTimeoutMinutes: parseInt(process.env.DOC_IDLE_TIMEOUT_MINUTES || '30', 10),
 
     // WebSocket connection limits (0 = unlimited)
-    wsMaxConnectionsPerIp: parseInt(process.env.WS_MAX_CONNECTIONS_PER_IP || '50', 10),
-    wsMaxConnectionsPerUser: parseInt(process.env.WS_MAX_CONNECTIONS_PER_USER || '10', 10),
+    wsMaxConnectionsPerIp: zeroOrMore(process.env.WS_MAX_CONNECTIONS_PER_IP, 50),
+    wsMaxConnectionsPerUser: zeroOrMore(process.env.WS_MAX_CONNECTIONS_PER_USER, 10),
+    wsMaxConnectionsTotal: zeroOrMore(process.env.WS_MAX_CONNECTIONS_TOTAL, 500),
 
     inviteCodeSessions: ['1', 'true', 'yes', 'on'].includes((process.env.INVITE_CODE_SESSIONS || '').toLowerCase()),
     inviteCodeMaxSessions: atLeastOne(process.env.INVITE_CODE_MAX_SESSIONS, 50),

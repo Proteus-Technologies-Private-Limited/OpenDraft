@@ -95,6 +95,7 @@
     "select": "— Select —",
     "saveFailed": "Failed to save",
     "saving": "Saving...",
+    "seriesPitch": "Series Pitch",
     "registrationLegal": "Registration & Legal",
     "submissionLog": "Submission Log",
     "field": {
@@ -390,9 +391,11 @@
     "tab": {
       "scripts": "Scripts",
       "ideas": "Ideas",
+      "room": "Room Notes",
       "assets": "Assets",
       "versions": "Versions",
-      "submissions": "Submissions"
+      "submissions": "Submissions",
+      "season": "Season"
     },
     "sort": {
       "title": "Title",
@@ -493,6 +496,8 @@
       "_beatColumns": "Beat board column",
       "_plotlines": "Plotline",
       "_drafts": "Draft",
+      "_distributionPeople": "Distribution list person",
+      "_distributionSends": "Distribution list send",
       "_currentDraft": "Current draft",
       "_revisionHistory": "Revision history",
       "_titlePage": "Title page",
@@ -651,6 +656,17 @@
     "statusFor": "Status for {{name}}",
     "unnamed": "Unnamed",
     "saveFailed": "Could not save the submission log: {{message}}",
+    "agency": "Agency",
+    "management": "Management",
+    "buyer": "Buyer",
+    "buyerPlaceholder": "Studio, network or producer",
+    "deal": "Deal",
+    "deals": {
+      "none": "None yet",
+      "option": "Option",
+      "purchase": "Purchase"
+    },
+    "labelled": "{{label}}: {{value}}",
     "status": {
       "sent": "Sent",
       "considering": "Considering",
@@ -677,6 +693,47 @@
       "greetingBlank": "Hi,",
       "tabDue": "To follow up: {{count}}"
     }
+  },
+  "season": {
+    "about": "Plan a season before its scripts exist: a row for each episode, a column for each storyline, and what happens where they meet.",
+    "scriptsFirst": "The scripts already in this project become the first episodes.",
+    "setUp": "Set Up Board",
+    "storyline": "Storyline",
+    "storylineName": "{{letter}} Story",
+    "nameOf": "Name of storyline {{number}}",
+    "colorOf": "Color of {{name}}",
+    "usedIn": "Episodes: {{used}} of {{total}}",
+    "moveBack": "Move {{name}} back",
+    "moveForward": "Move {{name}} forward",
+    "episodeNumber": "Episode {{number}}",
+    "titleOf": "Title of {{name}}",
+    "stageOf": "Stage of {{name}}",
+    "scriptOf": "Script of {{name}}",
+    "noScript": "No script yet",
+    "openScript": "Open the script of {{name}}",
+    "addEpisode": "Add Episode",
+    "addStoryline": "Add Storyline",
+    "remove": "Delete {{name}}",
+    "removed": "Deleted: {{name}}",
+    "export": "Export…",
+    "loadFailed": "Could not read the season board: {{message}}",
+    "notSaved": "The last changes are not saved yet: {{message}}",
+    "serverTooOld": "This server has no Season Board yet. It needs a newer version of OpenDraft.",
+    "stages": "Episodes at each stage",
+    "stage": {
+      "story": "Story",
+      "outline": "Outline",
+      "script": "Script",
+      "prep": "Prep",
+      "shooting": "Shooting",
+      "editing": "Editing",
+      "finished": "Finished"
+    },
+    "report": "Season Board",
+    "reportDescription": "The season as planned: each episode’s stage and what happens in it to each storyline.",
+    "reportSummary": "Episodes: {{episodes}} · Storylines: {{storylines}}",
+    "number": "No.",
+    "stageColumn": "Stage"
   },
   "seriesReports": {
     "open": "Series Reports…",
@@ -716,6 +773,18 @@
       "contingency": "Contingency",
       "counted": "Episodes with a budget: {{budgets}} of {{total}}",
       "mixed": "These episodes are budgeted in different currencies, so they are not added together"
+    },
+    "setups": {
+      "label": "Setups and Payoffs",
+      "description": "Every setup in the series, where it pays off, and which ones never do.",
+      "summary": "Setups: {{setups}} · No payoff: {{unpaid}} · Paid off in another episode: {{across}}",
+      "setup": "Setup",
+      "payoff": "Payoff",
+      "unpaid": "No payoff",
+      "early": "Payoff comes before the setup",
+      "noSetup": "No setup",
+      "payoffNotKnown": "Payoff not known",
+      "setupNotKnown": "Setup not known ({{script}})"
     }
   },
   "projectRename": {

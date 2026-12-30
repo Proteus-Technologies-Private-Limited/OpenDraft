@@ -4,10 +4,10 @@ from pydantic import BaseModel
 
 
 class SubmissionUpdate(BaseModel):
-    """A change of a submission's status, or a follow-up, and the day it happened."""
+    """A change of a submission's status, a follow-up or a deal, and the day it happened."""
     date: str = ""
     status: str = ""
-    kind: str = ""               # "followUp": chased up, status unchanged
+    kind: str = ""               # "followUp": chased up; "option", "purchase": the deal made. Status unchanged
 
 
 class SubmissionEntry(BaseModel):
@@ -18,6 +18,10 @@ class SubmissionEntry(BaseModel):
     type: str = ""               # e.g. General Meeting, Submission, Query
     status: str = ""             # e.g. Pending, Read request, Passed, Considering
     notes: str = ""
+    agency: str = ""             # who represents the writer on it
+    management: str = ""
+    buyer: str = ""              # e.g. the studio, network or producer
+    deal: str = ""               # "option", "purchase", or "" for none
     history: list[SubmissionUpdate] = []
 
 
@@ -39,6 +43,11 @@ class ProjectProperties(BaseModel):
     synopsis: str = ""
     comparables: str = ""        # comparable titles for a pitch
     bio: str = ""                # a few lines about the writer
+    # The series pages of a pitch. An update that leaves one out keeps the stored text.
+    series_world: str = ""
+    series_tone: str = ""
+    series_season_one: str = ""
+    series_later_seasons: str = ""
     author: str = ""
     contact: str = ""
     copyright: str = ""
@@ -68,6 +77,11 @@ class ProjectProperties(BaseModel):
     # Story Bible entries shared by every script in this project. Kept as the
     # client sent them, so an entry with newer fields is not trimmed here.
     story_bible: list[dict[str, Any]] = []
+    # Writers' room notes, a session each. Kept as sent, like the Story Bible.
+    room_notes: list[dict[str, Any]] = []
+    # The Season Board: its storylines, its episodes and what happens where they
+    # meet, one record each. Kept as sent, and by updates that leave it out.
+    season_board: list[dict[str, Any]] = []
 
 
 class ProjectCreate(BaseModel):

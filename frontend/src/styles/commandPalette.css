@@ -1,0 +1,32 @@
+/* Command palette (components/CommandPalette.tsx). The box, and its full-width
+   sheet on a phone, are .dialog-box. */
+/* Above the side panels, which cover the screen on a phone. */
+.dialog-overlay.command-palette-overlay { z-index: 3500; }
+.dialog-box.command-palette { width: 560px; max-width: 100%; max-height: min(520px, calc(var(--vv-height, 100dvh) - 10vh)); overflow: hidden; }
+.command-palette-input {
+  flex: none; height: 48px; padding: 0 16px; border: 0; border-bottom: 1px solid var(--fd-border);
+  background: transparent; color: var(--fd-text); font-size: 16px; border-radius: 8px 8px 0 0;
+}
+/* Drawn inside: the box clips anything outside it. */
+.command-palette .command-palette-input:focus-visible { outline-offset: -2px; }
+.command-palette-list { list-style: none; margin: 0; padding: 6px; overflow-y: auto; flex: 0 1 auto; }
+.command-palette-list:empty { display: none; }
+.command-palette-item {
+  display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 4px;
+  color: var(--fd-text); cursor: pointer;
+}
+.command-palette-item:hover { background: var(--fd-overlay-subtle); }
+.command-palette-item[aria-selected="true"] {
+  background: var(--fd-accent-fill); color: var(--fd-on-accent);
+  /* Forced colours drop the background, so the choice keeps an outline there. */
+  outline: 1px solid transparent; outline-offset: -1px;
+}
+.command-palette-item[aria-disabled="true"] { cursor: default; }
+.command-palette-item[aria-disabled="true"] > * { opacity: .5; }
+.command-palette-icon { flex: none; width: 16px; display: inline-flex; justify-content: center; font-size: 13px; }
+.command-palette-text { flex: 1; min-width: 0; }
+.command-palette-label { display: block; font-size: 14px; overflow-wrap: anywhere; }
+.command-palette-path { display: block; font-size: 12px; color: var(--fd-text-muted); overflow-wrap: anywhere; }
+.command-palette-keys { flex: none; font-size: 12px; color: var(--fd-text-muted); }
+.command-palette-item[aria-selected="true"] :is(.command-palette-path, .command-palette-keys) { color: inherit; }
+.command-palette-empty { padding: 16px; font-size: 14px; color: var(--fd-text-muted); overflow-wrap: anywhere; }

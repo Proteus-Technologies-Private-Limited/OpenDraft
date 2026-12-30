@@ -23,8 +23,11 @@ function pickFor(projectId: string, scriptId: string) {
 }
 
 export const scriptApi = {
-  getScript: async (projectId: string, scriptId: string): Promise<ScriptResponse> => {
-    if (pickFor(projectId, scriptId) === cloudApi) return offlineCloud.getScript(projectId, scriptId);
+  /** The script to open or read. `checkLive: false` only reads it as it is
+   *  here: nothing is synced or settled first, as opening it would do. */
+  getScript: async (projectId: string, scriptId: string, options?: { checkLive?: boolean }): Promise<ScriptResponse> => {
+    if (pickFor(projectId, scriptId) === cloudApi) return offlineCloud.getScript(projectId, scriptId, options);
+    if (options?.checkLive === false) return api.getScript(projectId, scriptId);
     await refreshDeviceScript(projectId, scriptId).catch(error => console.warn('[cloud] local script refresh:', error));
     return api.getScript(projectId, scriptId);
   },

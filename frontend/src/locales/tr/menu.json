@@ -196,6 +196,8 @@
     "exportBreakdownSheetsTip": "Her sahne kendi sayfasında: oyuncular, kostümler ve sahnede etiketlenen her şey, PDF olarak",
     "exportScheduling": "Çekim Planı Dosyası (.sex)…",
     "exportSchedulingTip": "Her sahnenin uzunluğu, oyuncuları ve etiketlenen öğeleri; Movie Magic Scheduling veya Gorilla Scheduling’e aktarmak için",
+    "distributionList": "Dağıtım listesi…",
+    "distributionListTip": "Bu senaryonun hangi taslağı kime gönderildi, kimde eksik var",
     "exportSubmission": "Gönderim paketi…",
     "exportSubmissionTip": "Okuma kopyası olarak senaryo, tek sayfalık özet ve tanıtım mektubu, tek bir ZIP’te",
     "exportPitch": "Sunum Dosyası…",
@@ -437,6 +439,8 @@
     "structureColorsTip": "Kenar boşluğundaki renkli şeritler her sahnenin perdesini ve sekansını gösterir",
     "storyLinks": "Hikâye bağlantıları",
     "storyLinksTip": "Senaryoda adı geçen karakterlerin, mekânların ve Hikâye kılavuzu kayıtlarının altını çizer; ne olduğunu ve başka nerede geçtiğini görmek için imleci adın üzerinde bekletin",
+    "characterNameColors": "Karakter Adı Renkleri",
+    "characterNameColorsTip": "Sayfada her karakterin adına ayrı bir renk verir; yazdırılan sayfalar ve dışa aktarılan dosyalar değişmez",
     "collapseScenes": "Sahneleri Daralt",
     "toggleSceneFold": "Bu Sahneyi Daralt veya Genişlet",
     "collapseAllScenes": "Tüm Sahneleri Daralt",
@@ -522,8 +526,13 @@
     "storyBibleTip": "Eşyalar, mekânlar, kurallar ve evren bilgisi; birbirine ve karakterlere bağlı",
     "thesaurus": "Eş Anlamlılar Sözlüğü…"
   },
+  "palette": {
+    "nothing": "“{{query}}” ile eşleşen komut yok"
+  },
   "help": {
     "help": "Yardım",
+    "commandPalette": "Komut bul…",
+    "commandPaletteTip": "Menülerdeki herhangi bir komutu adıyla bulun ve klavyeden çalıştırın",
     "userManual": "Kullanım kılavuzu…",
     "website": "OpenDraft Web Sitesi",
     "getApps": "Masaüstü ve Mobil Uygulamaları Edinin",

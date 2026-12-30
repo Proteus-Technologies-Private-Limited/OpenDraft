@@ -50,8 +50,11 @@ services:
       DB_TYPE: sqlite
       JWT_SECRET: ${JWT_SECRET}
       DOC_IDLE_TIMEOUT_MINUTES: "30"
-      WS_MAX_CONNECTIONS_PER_IP: "50"
-      WS_MAX_CONNECTIONS_PER_USER: "10"
+      # Live connections one address, one user and the whole server may have
+      # open at once (0 = no limit).
+      WS_MAX_CONNECTIONS_PER_IP: ${WS_MAX_CONNECTIONS_PER_IP:-50}
+      WS_MAX_CONNECTIONS_PER_USER: ${WS_MAX_CONNECTIONS_PER_USER:-10}
+      WS_MAX_CONNECTIONS_TOTAL: ${WS_MAX_CONNECTIONS_TOTAL:-500}
       RATE_LIMIT_WINDOW_MS: "900000"
       RATE_LIMIT_MAX: "100"
       CORS_ORIGINS: ${CORS_ORIGINS}
@@ -62,6 +65,8 @@ services:
       # Accounts allowed into the admin console at https://$COLLAB_HOST/admin
       # (comma-separated). Unset, /admin answers 404. See docs/ADMIN_CONSOLE.md.
       ADMIN_EMAILS: ${ADMIN_EMAILS:-}
+      # Hours the admin console's charts reach back.
+      ADMIN_HISTORY_HOURS: ${ADMIN_HISTORY_HOURS:-60}
       # Co-writing by invite code, with no account (1 = on). See
       # docs/COLLAB_SERVER_DEPLOYMENT.md.
       INVITE_CODE_SESSIONS: ${INVITE_CODE_SESSIONS:-}

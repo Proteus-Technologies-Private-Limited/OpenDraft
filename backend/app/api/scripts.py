@@ -60,7 +60,7 @@ async def update_script(script_id: str, body: ScriptUpdate, user: AuthUser = Dep
         old_meta = script_service.read_meta(project_id, script_id) if body.title is not None else None
         result = await run_in_threadpool(
             script_service.update_script, project_id, script_id, body.title, body.content,
-            allow_empty_body=body.allow_empty_body,
+            allow_empty_body=body.allow_empty_body, owner_save=True,
         )
         if old_meta is not None and body.title != old_meta.get("title"):
             activity_service.record("script_renamed", project=DEFAULT_PROJECT, projectId=project_id,

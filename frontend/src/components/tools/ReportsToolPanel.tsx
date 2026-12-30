@@ -8,6 +8,7 @@ import { DEFAULT_TIMING_OPTIONS } from '../../utils/scriptTiming';
 import { normalizePluginData } from '../../utils/pluginData';
 import { STORY_BIBLE_KEY, readStoryBible } from '../../utils/storyBible';
 import { knowledgeScenes } from '../../utils/storyKnowledge';
+import { readingLanguage, savedLanguage } from '../../utils/documentLanguage';
 import type { LoadedScript } from './toolTypes';
 
 interface Props {
@@ -41,8 +42,12 @@ const ReportsToolPanel: React.FC<Props> = ({ loaded, onError }) => {
         shootingSchedule: loaded.shootingSchedule,
         productionContacts: loaded.productionContacts,
         budget: loaded.budget,
+        shootLog: loaded.shootLog,
+        distribution: loaded.distribution,
+        plotlines: loaded.plotlines,
         sceneFieldSetup: loaded.sceneFieldSetup,
         title: loaded.title,
+        language: readingLanguage(loaded.doc, savedLanguage(loaded.payload ?? {})),
         knowledge: [{
           entries: readStoryBible(normalizePluginData(loaded.payload?._pluginData)[STORY_BIBLE_KEY]),
           scripts: [{ title: loaded.title, scenes: knowledgeScenes(loaded.doc) }],
@@ -136,6 +141,9 @@ const ReportsToolPanel: React.FC<Props> = ({ loaded, onError }) => {
                 </table>
               </div>
             </>
+          )}
+          {!!table.notes?.length && (
+            <div className="reports-notes">{table.notes.map((note, i) => <p key={i}>{note}</p>)}</div>
           )}
         </div>
       )}

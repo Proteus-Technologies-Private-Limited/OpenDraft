@@ -6,6 +6,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { skipUnchanged } from './skipUnchanged';
 import { uuid } from '../utils/uuid';
 import { characterKey } from '../utils/nodeText';
+import { DESIRE_KINDS } from '../utils/sceneDetails';
 import { cleanCostumes, mergeCostumes, type CharacterCostume } from '../utils/characterCostumes';
 import { cleanStoryDate } from '../utils/characterAges';
 import { cleanTraits, mergeTraits } from '../utils/characterTraits';
@@ -16,7 +17,9 @@ import { normalizeHouseStyle, type HouseStyle } from '../utils/houseStyleData';
 import type { DraftTree } from '../utils/draftTree';
 import { normalizeSchedule, type ShootDay } from '../utils/shootingSchedule';
 import { normalizeBudget, type Budget } from '../utils/budget';
+import { normalizeShootLog, type ShootLog } from '../utils/shootLog';
 import { normalizeBoards, type VisualBoard } from '../utils/visualBoards';
+import { normalizeDistribution, type Distribution } from '../utils/distribution';
 import { normalizeContacts, type ProductionContact } from '../utils/productionContacts';
 import { applyAppearance, applyNativeTheme, readAppearance, saveAppearance, themeOf, type Appearance } from '../utils/appearance';
 import {
@@ -47,9 +50,12 @@ import {
 } from '../utils/toolbarLayout';
 import {
   isWorkspacePreset,
+  NAVIGATOR_PANELS,
   normaliseSavedWorkspaceLayouts,
   normaliseWorkspaceLayout,
+  placeOfPanel,
   workspacePreset,
+  type NavigatorPanelId,
   type SavedWorkspaceLayout,
   type WorkspaceLayout,
 } from '../utils/workspaceLayout';
@@ -66,6 +72,7 @@ function savedZoom(saved: { zoomLevel?: number; phoneZoomLevel?: number; speedZo
 const VIEW_STATE_KEY = 'opendraft:viewState';
 interface ViewState extends PosturePreferences {
   navigatorOpen?: boolean;
+  navigatorClosed?: NavigatorPanelId[];
   navigatorHeadingFont?: NavigatorHeadingFont;
   indexCardsOpen?: boolean;
   beatBoardOpen?: boolean;
@@ -83,6 +90,7 @@ interface ViewState extends PosturePreferences {
   authorsVisible?: boolean;
   structureBandsVisible?: boolean;
   storyLinksVisible?: boolean;
+  characterNameColorsVisible?: boolean;
   notesActiveTab?: 'script' | 'general';
   notesShowResolved?: boolean;
   zoomLevel?: number;
@@ -649,6 +657,9 @@ export interface NoteInfo extends NoteThread {
    *  (utils/setupPayoff). Optional, so older documents read back as neither. */
   storyRole?: StoryRole;
   setupId?: string;
+  /** Set when that setup is in another script of the project. */
+  setupScriptId?: string;
+  setupScript?: string;
   /** What readers may want to be warned about in the text, or a portrayal to
    *  check (utils/contentNotes). Read through `readContentMarks`. */
   contentMarks?: ContentMark[];
@@ -808,6 +819,14 @@ export interface CharacterProfile {
   backstory: string;
   /** Character arc — how the character changes through the story (HTML string; OpenDraft-only) */
   arc: string;
+  /**
+   * What the character is after, what they are missing, and why they cannot
+   * have both (plain text; OpenDraft-only). Scenes mark which of them they
+   * test (utils/sceneDetails). Optional, and absent when not filled in.
+   */
+  want?: string;
+  need?: string;
+  contradiction?: string;
   /** Questions put to the character and their answers (HTML string; OpenDraft-only), see utils/characterInterview. */
   interview?: string;
   /** Dialogue voice profile (OpenDraft-only) */
@@ -845,6 +864,8 @@ export interface CharacterProfile {
    * in each scene is worked out (utils/characterAges). Optional.
    */
   birthDate?: string;
+  /** Who to picture in the part ("Columbo with a law degree"), for a pitch. Optional. */
+  castingLine?: string;
 }
 
 /**
@@ -898,6 +919,10 @@ export function savedProfileFields(prof: Record<string, unknown>): Partial<Omit<
     costumes: cleanCostumes(prof.costumes),
   };
   if (typeof prof.interview === 'string' && prof.interview) fields.interview = prof.interview;
+  for (const kind of DESIRE_KINDS) {
+    const value = str(prof[kind]);
+    if (value.trim()) fields[kind] = value;
+  }
   const traits = cleanTraits(prof.traits);
   if (Object.keys(traits).length) fields.traits = traits;
   const imageAlts = cleanAltMap(prof.imageAlts);
@@ -905,6 +930,7 @@ export function savedProfileFields(prof: Record<string, unknown>): Partial<Omit<
   if (typeof prof.pronunciation === 'string' && prof.pronunciation.trim()) fields.pronunciation = prof.pronunciation.trim();
   const birthDate = cleanStoryDate(prof.birthDate);
   if (birthDate) fields.birthDate = birthDate;
+  if (typeof prof.castingLine === 'string' && prof.castingLine.trim()) fields.castingLine = prof.castingLine.trim();
   const v = prof.voice;
   if (v && typeof v === 'object') {
     const voice: CharacterVoice = {};
@@ -1011,6 +1037,17 @@ interface EditorState {
   navigatorHeadingFont: NavigatorHeadingFont;
   setNavigatorHeadingFont: (font: NavigatorHeadingFont) => void;
   toggleNavigator: () => void;
+  /** Navigator panels closed one by one while the rest stay open, where the
+   * layout places them apart. Empty whenever the Navigator itself is closed. */
+  navigatorClosed: NavigatorPanelId[];
+  /** Close these; closing the last one showing closes the Navigator. */
+  closeNavigatorPanels: (panels: NavigatorPanelId[]) => void;
+  /** Bring back panels closed one by one. */
+  reopenNavigatorPanels: (panels: NavigatorPanelId[]) => void;
+  /** Whether the panels are in docks on this screen (ScreenplayEditor sets it).
+   * Elsewhere the Navigator is one overlay with all its tabs. */
+  panelDocksShown: boolean;
+  setPanelDocksShown: (shown: boolean) => void;
 
   // Panels
   indexCardsOpen: boolean;
@@ -1092,9 +1129,15 @@ interface EditorState {
   /** The production budget (utils/budget); null until the writer starts one. */
   budget: Budget | null;
   setBudget: (budget: unknown) => void;
+  /** The script supervisor's setups, takes and days (utils/shootLog); null until something is logged. */
+  shootLog: ShootLog | null;
+  setShootLog: (log: unknown) => void;
   /** Mind maps and mood boards (utils/visualBoards). */
   visualBoards: VisualBoard[];
   setVisualBoards: (boards: unknown) => void;
+  /** Who was sent which draft (utils/distribution); null until the writer starts a list. */
+  distribution: Distribution | null;
+  setDistribution: (distribution: unknown) => void;
   /** Cast and crew for call sheets (utils/productionContacts). */
   productionContacts: ProductionContact[];
   setProductionContacts: (contacts: unknown) => void;
@@ -1119,6 +1162,8 @@ interface EditorState {
    *  editor's to change — see removePlotlineFromScenesTransaction. */
   deletePlotline: (id: string) => void;
   storyTimelineOpen: boolean;
+  visualBoardsOpen: boolean;
+  setVisualBoardsOpen: (open: boolean) => void;
   setStoryTimelineOpen: (open: boolean) => void;
 
   // Beats
@@ -1267,6 +1312,9 @@ interface EditorState {
   /** View → Highlights → Story Links (components/StoryLinks). */
   storyLinksVisible: boolean;
   setStoryLinksVisible: (v: boolean) => void;
+  /** View → Highlights → Character Name Colors (editor/extensions/CharacterNameColors). */
+  characterNameColorsVisible: boolean;
+  setCharacterNameColorsVisible: (v: boolean) => void;
   tagsPanelOpen: boolean;
   toggleTagsPanel: () => void;
   locationDatabaseOpen: boolean;
@@ -1645,9 +1693,24 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
   navigatorOpen: _vs.navigatorOpen ?? (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0 ? false : true),
   toggleNavigator: () => set((s) => {
     const v = !s.navigatorOpen;
-    saveViewState({ navigatorOpen: v });
-    return { navigatorOpen: v };
+    saveViewState({ navigatorOpen: v, navigatorClosed: [] });
+    return { navigatorOpen: v, navigatorClosed: [] };
   }),
+  navigatorClosed: Array.isArray(_vs.navigatorClosed) ? NAVIGATOR_PANELS.filter((p) => _vs.navigatorClosed!.includes(p)) : [],
+  closeNavigatorPanels: (panels) => set((s) => {
+    const closed = NAVIGATOR_PANELS.filter((p) => s.navigatorClosed.includes(p) || panels.includes(p));
+    const left = NAVIGATOR_PANELS.some((p) => !closed.includes(p) && placeOfPanel(s.workspaceLayout, p) !== 'hidden');
+    const next = left ? { navigatorClosed: closed } : { navigatorOpen: false, navigatorClosed: [] };
+    saveViewState(next);
+    return next;
+  }),
+  reopenNavigatorPanels: (panels) => set((s) => {
+    const navigatorClosed = s.navigatorClosed.filter((p) => !panels.includes(p));
+    saveViewState({ navigatorClosed });
+    return { navigatorClosed };
+  }),
+  panelDocksShown: true,
+  setPanelDocksShown: (panelDocksShown) => set({ panelDocksShown }),
 
   indexCardsOpen: _vs.indexCardsOpen ?? false,
   toggleIndexCards: () => set((s) => {
@@ -1884,8 +1947,12 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
   setShootingSchedule: (days) => set({ shootingSchedule: normalizeSchedule(days) }),
   budget: null,
   setBudget: (budget) => set({ budget: normalizeBudget(budget) }),
+  shootLog: null,
+  setShootLog: (log) => set({ shootLog: normalizeShootLog(log) }),
   visualBoards: [],
   setVisualBoards: (boards) => set({ visualBoards: normalizeBoards(boards) }),
+  distribution: null,
+  setDistribution: (distribution) => set({ distribution: normalizeDistribution(distribution) }),
   productionContacts: [],
   setProductionContacts: (contacts) => set({ productionContacts: normalizeContacts(contacts) }),
   sceneFieldSetup: null,
@@ -1914,6 +1981,8 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
         ? s.beats.map((b) => (b.plotlineIds?.includes(id) ? { ...b, plotlineIds: b.plotlineIds.filter((x) => x !== id) } : b))
         : s.beats,
     })),
+  visualBoardsOpen: false,
+  setVisualBoardsOpen: (visualBoardsOpen) => set({ visualBoardsOpen }),
   storyTimelineOpen: false,
   setStoryTimelineOpen: (open) => set(open
     ? { storyTimelineOpen: true, outlineOpen: false }
@@ -2181,6 +2250,11 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
     saveViewState({ storyLinksVisible: v });
     set({ storyLinksVisible: v });
   },
+  characterNameColorsVisible: _vs.characterNameColorsVisible ?? false,
+  setCharacterNameColorsVisible: (v) => {
+    saveViewState({ characterNameColorsVisible: v });
+    set({ characterNameColorsVisible: v });
+  },
   structureBandsVisible: _vs.structureBandsVisible ?? false,
   setStructureBandsVisible: (v) => {
     saveViewState({ structureBandsVisible: v });
@@ -2387,16 +2461,16 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
   },
   workspaceLayout: normaliseWorkspaceLayout(_vs.workspaceLayout),
   setWorkspaceLayout: (layout) => {
-    set({ workspaceLayout: layout, workspacePreset: 'custom' });
-    saveViewState({ workspaceLayout: layout, workspacePreset: 'custom' });
+    set({ workspaceLayout: layout, workspacePreset: 'custom', navigatorClosed: [] });
+    saveViewState({ workspaceLayout: layout, workspacePreset: 'custom', navigatorClosed: [] });
   },
   workspacePreset: _vs.workspacePreset ?? 'classic',
   applyWorkspacePreset: (id) => {
     const saved = get().savedWorkspaceLayouts.find((entry) => entry.id === id);
     const layout = isWorkspacePreset(id) ? workspacePreset(id) : saved ? structuredCloneSafe(saved.layout) : null;
     if (!layout) return;
-    set({ workspaceLayout: layout, workspacePreset: id, dockActive: {} });
-    saveViewState({ workspaceLayout: layout, workspacePreset: id });
+    set({ workspaceLayout: layout, workspacePreset: id, dockActive: {}, navigatorClosed: [] });
+    saveViewState({ workspaceLayout: layout, workspacePreset: id, navigatorClosed: [] });
   },
   savedWorkspaceLayouts: normaliseSavedWorkspaceLayouts(_vs.workspaceLayouts),
   saveWorkspaceLayout: (label) => {

@@ -31,6 +31,7 @@ import type { JSONContent } from '@tiptap/core';
 import { prepareReviewSave, restoreReviewContent, REVIEW_SNAPSHOT_KEY } from './reviewSave';
 import { jsonBlockText } from './nodeText';
 import { PLUGIN_DATA_KEY } from './pluginData';
+import { DISTRIBUTION_KEY, DISTRIBUTION_PEOPLE_KEY, DISTRIBUTION_SENDS_KEY, distributionCopies } from './distributionMerge';
 import { alignDrafts, DRAFT_BLOCKS_KEY, openDraftIn } from './draftTree';
 
 export type ScriptContent = Record<string, unknown>;
@@ -452,7 +453,7 @@ const listKind = (...values: unknown[]): 'records' | 'primitives' | null => {
 export function recordLabel(record: unknown): string {
   if (!record || typeof record !== 'object') return '';
   const item = record as Record<string, unknown>;
-  for (const field of ['name', 'title', 'text', 'label', 'content', 'description', 'note']) {
+  for (const field of ['name', 'title', 'text', 'label', 'content', 'description', 'note', 'draft', 'email']) {
     const value = item[field];
     if (typeof value === 'string' && value.trim()) return value.trim().slice(0, 80);
   }
@@ -465,13 +466,17 @@ function mergeRecords(
 ): Rec[] {
   const byId = (list: Rec[] | undefined) => new Map((list ?? []).map(item => [item.id, item]));
   const b = byId(base), d = byId(device), c = byId(cloud);
-  // Device order first; records only the cloud has go in after the record that
-  // precedes them there, so a new note lands near where it was written.
-  const order: string[] = [...d.keys()];
-  const cloudOrder = [...c.keys()];
-  cloudOrder.forEach((id, index) => {
-    if (d.has(id)) return;
-    const previous = cloudOrder.slice(0, index).reverse().find(other => order.includes(other));
+  // Device order first, unless only the cloud put the records in another order.
+  // Records only the other side has go in after the record that precedes them
+  // there, so a new note lands near where it was written.
+  const inAll = (list: Map<string, Rec>) => [...list.keys()].filter(id => b.has(id) && d.has(id) && c.has(id));
+  const cloudFirst = !twoWay && same(inAll(d), inAll(b)) && !same(inAll(c), inAll(b));
+  const [first, second] = cloudFirst ? [c, d] : [d, c];
+  const order: string[] = [...first.keys()];
+  const secondOrder = [...second.keys()];
+  secondOrder.forEach((id, index) => {
+    if (first.has(id)) return;
+    const previous = secondOrder.slice(0, index).reverse().find(other => order.includes(other));
     order.splice(previous === undefined ? order.length : order.indexOf(previous) + 1, 0, id);
   });
   const merged: Rec[] = [];
@@ -554,6 +559,15 @@ function mergeMetadata(
   keys.delete('content');
   for (const key of keys) {
     const bv = base?.[key], dv = device[key], cv = cloud[key];
+    if (key === DISTRIBUTION_KEY && !same(dv, cv)) {
+      const lists = distributionCopies(bv, dv, cv, twoWay);
+      const records = (name: string, field: 'people' | 'sends') => mergeRecords(name, lists.base?.[field] as unknown as Rec[] | undefined,
+        lists.device[field] as unknown as Rec[], lists.cloud[field] as unknown as Rec[], twoWay, conflicts);
+      const people = records(DISTRIBUTION_PEOPLE_KEY, 'people');
+      const sends = records(DISTRIBUTION_SENDS_KEY, 'sends');
+      if (people.length || sends.length) out[key] = { people, sends, ...(lists.includeInExports ? { includeInExports: true } : {}) };
+      continue;
+    }
     // The lines the stored drafts share. One side may have dropped a line the
     // other side's drafts still use, so both sides' lines are kept.
     if (key === DRAFT_BLOCKS_KEY) { out[key] = { ...(cv as object | undefined), ...(dv as object | undefined) }; continue; }
@@ -636,15 +650,18 @@ export function applyMerge(result: ScriptMergeResult, choices: Record<string, Me
     const conflict = conflicts.get(marker) as ItemConflict | undefined;
     return conflict && (pick(marker) === 'cloud' ? conflict.cloud : conflict.device);
   };
+  const chosenItems = (list: unknown[]) => list.flatMap(item => {
+    const marker = markerOf(item);
+    if (!marker) return [item];
+    const chosen = chosenFor(marker);
+    return chosen === undefined ? [] : [chosen];
+  });
   const metadata: ScriptContent = {};
   for (const [key, value] of Object.entries(result.metadata)) {
     if (Array.isArray(value)) {
-      metadata[key] = value.flatMap(item => {
-        const marker = markerOf(item);
-        if (!marker) return [item];
-        const chosen = chosenFor(marker);
-        return chosen === undefined ? [] : [chosen];
-      });
+      metadata[key] = chosenItems(value);
+    } else if (key === DISTRIBUTION_KEY && isPlainObject(value)) {
+      metadata[key] = { ...value, people: chosenItems(value.people as unknown[]), sends: chosenItems(value.sends as unknown[]) };
     } else if (KEYED_MAPS.has(key) && isPlainObject(value)) {
       const entries: Record<string, unknown> = {};
       for (const [id, item] of Object.entries(value)) {

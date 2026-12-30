@@ -95,6 +95,7 @@
     "select": "— বেছে নিন —",
     "saveFailed": "সংরক্ষণ করা যায়নি",
     "saving": "সংরক্ষণ হচ্ছে...",
+    "seriesPitch": "সিরিজের পিচ",
     "registrationLegal": "নিবন্ধন ও আইনি তথ্য",
     "submissionLog": "জমা দেওয়ার লগ",
     "field": {
@@ -390,9 +391,11 @@
     "tab": {
       "scripts": "স্ক্রিপ্ট",
       "ideas": "আইডিয়া",
+      "room": "রাইটার্স রুমের নোট",
       "assets": "অ্যাসেট",
       "versions": "ভার্সন",
-      "submissions": "জমা"
+      "submissions": "জমা",
+      "season": "সিজন"
     },
     "sort": {
       "title": "শিরোনাম",
@@ -493,6 +496,8 @@
       "_beatColumns": "বিট বোর্ডের কলাম",
       "_plotlines": "প্লটলাইন",
       "_drafts": "খসড়া",
+      "_distributionPeople": "বিতরণ তালিকার ব্যক্তি",
+      "_distributionSends": "বিতরণ তালিকার এন্ট্রি",
       "_currentDraft": "বর্তমান খসড়া",
       "_revisionHistory": "রিভিশন ইতিহাস",
       "_titlePage": "টাইটেল পেজ",
@@ -651,6 +656,17 @@
     "statusFor": "{{name}}-এর অবস্থা",
     "unnamed": "নামহীন",
     "saveFailed": "জমার তালিকা সংরক্ষণ করা যায়নি: {{message}}",
+    "agency": "এজেন্সি",
+    "management": "ম্যানেজমেন্ট",
+    "buyer": "ক্রেতা",
+    "buyerPlaceholder": "স্টুডিও, নেটওয়ার্ক বা প্রযোজক",
+    "deal": "চুক্তি",
+    "deals": {
+      "none": "এখনও নেই",
+      "option": "অপশন",
+      "purchase": "ক্রয়"
+    },
+    "labelled": "{{label}}: {{value}}",
     "status": {
       "sent": "পাঠানো হয়েছে",
       "considering": "বিবেচনাধীন",
@@ -677,6 +693,47 @@
       "greetingBlank": "নমস্কার,",
       "tabDue": "ফলো-আপ বাকি: {{count}}"
     }
+  },
+  "season": {
+    "about": "স্ক্রিপ্ট তৈরির আগেই সিজনের পরিকল্পনা করুন: প্রতিটি পর্বের জন্য একটি সারি, প্রতিটি প্লটলাইনের জন্য একটি কলাম, আর যেখানে তারা মেলে সেখানে কী ঘটে।",
+    "scriptsFirst": "এই প্রজেক্টে থাকা স্ক্রিপ্টগুলো প্রথম পর্ব হয়ে যায়।",
+    "setUp": "বোর্ড তৈরি করুন",
+    "storyline": "প্লটলাইন",
+    "storylineName": "গল্প {{letter}}",
+    "nameOf": "প্লটলাইন {{number}}-এর নাম",
+    "colorOf": "{{name}}-এর রং",
+    "usedIn": "পর্ব: {{total}}টির মধ্যে {{used}}টি",
+    "moveBack": "{{name}} পিছনে সরান",
+    "moveForward": "{{name}} সামনে সরান",
+    "episodeNumber": "পর্ব {{number}}",
+    "titleOf": "{{name}}-এর শিরোনাম",
+    "stageOf": "{{name}}-এর ধাপ",
+    "scriptOf": "{{name}}-এর স্ক্রিপ্ট",
+    "noScript": "এখনও স্ক্রিপ্ট নেই",
+    "openScript": "{{name}}-এর স্ক্রিপ্ট খুলুন",
+    "addEpisode": "পর্ব যোগ করুন",
+    "addStoryline": "প্লটলাইন যোগ করুন",
+    "remove": "{{name}} মুছুন",
+    "removed": "মোছা হয়েছে: {{name}}",
+    "export": "এক্সপোর্ট করুন…",
+    "loadFailed": "সিজন বোর্ড পড়া যায়নি: {{message}}",
+    "notSaved": "শেষ পরিবর্তনগুলো এখনও সেভ হয়নি: {{message}}",
+    "serverTooOld": "এই সার্ভারে এখনও সিজন বোর্ড নেই। এর জন্য OpenDraft-এর নতুন সংস্করণ দরকার।",
+    "stages": "প্রতিটি ধাপে থাকা পর্ব",
+    "stage": {
+      "story": "গল্প",
+      "outline": "রূপরেখা",
+      "script": "স্ক্রিপ্ট",
+      "prep": "প্রস্তুতি",
+      "shooting": "শুটিং",
+      "editing": "সম্পাদনা",
+      "finished": "সম্পূর্ণ"
+    },
+    "report": "সিজন বোর্ড",
+    "reportDescription": "পরিকল্পনা অনুযায়ী সিজন: প্রতিটি পর্বের ধাপ এবং তাতে প্রতিটি প্লটলাইনে কী ঘটে।",
+    "reportSummary": "পর্ব: {{episodes}} · প্লটলাইন: {{storylines}}",
+    "number": "নং",
+    "stageColumn": "ধাপ"
   },
   "seriesReports": {
     "open": "সিরিজ রিপোর্ট…",
@@ -716,6 +773,18 @@
       "contingency": "আপৎকালীন অর্থ",
       "counted": "বাজেট আছে এমন পর্ব: {{total}}টির মধ্যে {{budgets}}টি",
       "mixed": "এই পর্বগুলোর বাজেট আলাদা মুদ্রায়, তাই এগুলো যোগ করা হয়নি"
+    },
+    "setups": {
+      "label": "সেটআপ ও পেঅফ",
+      "description": "সিরিজের প্রতিটি সেটআপ, তার পেঅফ কোথায়, আর কোনগুলোর পেঅফ কখনও হয় না।",
+      "summary": "সেটআপ: {{setups}} · পেঅফ ছাড়া: {{unpaid}} · পেঅফ অন্য পর্বে: {{across}}",
+      "setup": "সেটআপ",
+      "payoff": "পেঅফ",
+      "unpaid": "পেঅফ নেই",
+      "early": "পেঅফ সেটআপের আগে আসে",
+      "noSetup": "সেটআপ নেই",
+      "payoffNotKnown": "পেঅফ জানা নেই",
+      "setupNotKnown": "সেটআপ জানা নেই ({{script}})"
     }
   },
   "projectRename": {

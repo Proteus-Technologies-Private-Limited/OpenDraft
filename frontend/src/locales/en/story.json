@@ -114,6 +114,15 @@
     },
     "exportEpub": "Export as EPUB e-book",
     "exportEpubFailed": "Could not export the EPUB",
+    "toScript": {
+      "title": "Turn into Script",
+      "intro": "Makes a new script in this project. Acts and scene headings are carried over, and the text under each scene becomes its synopsis. Your treatment stays as it is.",
+      "headingsAreScenes": "Make scenes of headings that do not start with INT. or EXT.",
+      "preview": "Acts and scenes found",
+      "empty": "No scenes found. Start a line with INT. or EXT., or give each scene a heading.",
+      "create": "Create Script",
+      "failed": "Could not create the script: {{message}}"
+    },
     "contents": "Contents",
     "cloud": {
       "deleted": "This treatment was deleted from the cloud. Your copy is still on this device.",
@@ -170,6 +179,8 @@
     "unpaidSetupLine": "Setup, no payoff: {{label}}",
     "payoffLine": "Payoff: {{label}}",
     "orphanPayoffLine": "Payoff, no setup: {{label}}",
+    "setupElsewhereLine": "Setup, pays off in {{scripts}}: {{label}}",
+    "payoffElsewhereLine": "Payoff, set up in {{scripts}}: {{label}}",
     "untitledNote": "Untitled note",
     "order": "Order",
     "scriptOrder": "Script order",
@@ -408,7 +419,32 @@
       "removePin": "Remove pin",
       "replace": "Replace picture",
       "remove": "Remove map",
-      "confirmRemove": "Remove the map of \"{{name}}\" and its pins? The picture stays in the project."
+      "confirmRemove": "Remove the map of \"{{name}}\" and its pins? The picture stays in the project.",
+      "confirmRemoveAll": "Remove the map of \"{{name}}\", its pins and its action sequences? The picture stays in the project."
+    },
+    "sequence": {
+      "view": "Show on the map",
+      "locations": "Locations",
+      "new": "New action sequence…",
+      "defaultName": "Sequence {{n}}",
+      "unnamed": "Unnamed sequence",
+      "help": "Plan a fight, a chase or an escape. Add each event where it happens, in order, and choose its scene.",
+      "addEvent": "Add event",
+      "event": "Event {{n}}",
+      "eventPlaceholder": "What happens here, and to whom?",
+      "moving": "Click where event {{n}} happens, or drag it. The arrow keys move it too.",
+      "scene": "Scene",
+      "noScene": "No scene",
+      "otherScene": "A scene that is not in this script",
+      "earlier": "Earlier",
+      "later": "Later",
+      "move": "Move event",
+      "removeEvent": "Remove event",
+      "confirmRemoveEvent": "Remove event {{n}}?",
+      "name": "Sequence name",
+      "delete": "Delete sequence",
+      "confirmDelete": "Delete \"{{name}}\" and its events?",
+      "sceneLocked": "The event could not be tied to that scene, because this script cannot be changed right now."
     }
   },
   "tags": {
@@ -673,6 +709,7 @@
       "gender": "Gender",
       "age": "Age",
       "birthDate": "Date of birth",
+      "castingLine": "Think of them as",
       "role": "Role",
       "backstory": "Backstory",
       "arc": "Character Arc",
@@ -691,6 +728,7 @@
       "description": "A weary detective in his 50s, haunted by a cold case...",
       "gender": "e.g. Male",
       "age": "e.g. 30s",
+      "castingLine": "e.g. Columbo with a law degree",
       "backstory": "Character history, motivations, secrets...",
       "arc": "How does this character change through the story...",
       "speechPatternShort": "Short sentences, formal tone...",
@@ -797,6 +835,7 @@
     "removeTraitConfirm": "Remove the {{field}} field, and what it says, from every character?",
     "pronunciationHint": "Table Read says the name this way wherever it appears.",
     "birthDateHint": "A year is enough. Scenes with a date then show how old they are.",
+    "castingLineHint": "Who to picture in the part. The Pitch Document prints it under the name.",
     "interview": {
       "help": "Add a set of questions, then answer them as the character would.",
       "add": "Add questions:",
@@ -822,6 +861,22 @@
         "others4": "What do you lie about, and to whom?",
         "others5": "What do people say about you when you leave the room?"
       }
+    },
+    "desire": {
+      "title": "Want and Need",
+      "help": "what they are after, what they are missing, and why they cannot have both",
+      "want": "Want",
+      "need": "Need",
+      "contradiction": "Contradiction",
+      "placeholder": {
+        "want": "What they are after, and would say out loud...",
+        "need": "What they are missing, often without knowing it...",
+        "contradiction": "Why getting one costs them the other..."
+      },
+      "testedIn": "Tested in scenes",
+      "untested": "No scene tests this yet. Mark one on the Scenes tab or in Character Arcs.",
+      "tests": "Tests",
+      "marksLabel": "What scene {{scene}} tests in {{character}}"
     }
   },
   "storyMap": {
@@ -866,6 +921,16 @@
     "goToScene": "Go to this scene in the script",
     "synopsis": "Synopsis",
     "synopsisPlaceholder": "What happens in this scene?",
+    "toneNotes": {
+      "title": "Tone meeting",
+      "add": "Add notes for the tone meeting",
+      "matters": "What matters",
+      "mattersPlaceholder": "What is this scene really about?",
+      "tone": "Tone",
+      "tonePlaceholder": "How should it feel? What should it not become?",
+      "keep": "What not to lose",
+      "keepPlaceholder": "The line, look or beat that has to survive the shoot"
+    },
     "storyDay": "Story day",
     "storyDayPlaceholder": "e.g. DAY 1, NIGHT 1",
     "storyDaySame": "Same as before: {{day}}",
@@ -1370,14 +1435,35 @@
       "firstDraft": "First Draft",
       "revised": "Revised",
       "locked": "Locked",
-      "pov": "POV"
+      "pov": "POV",
+      "writer": "Writer"
     },
     "restored": "Statuses and fields are back to the defaults.",
     "undo": "Undo"
   },
+  "writerSplit": {
+    "title": "Split Between Writers",
+    "open": "Split between writers",
+    "intro": "Give each scene to the writer who will write it, one at a time or a whole act at once.",
+    "writers": "Writers",
+    "newWriter": "Name of a writer",
+    "addWriter": "Add writer",
+    "nameOf": "Rename {{name}}",
+    "progress": "Finished: {{finished}} of {{total}} · Pages: {{pages}}",
+    "finishedFrom": "A scene counts as finished from this status on",
+    "scenes": "Scenes",
+    "selectAll": "Select all scenes",
+    "selected": "Selected: {{number}}",
+    "giveTo": "Give the selected scenes to",
+    "assign": "Assign",
+    "noOne": "Not assigned",
+    "changed": "Scenes changed: {{number}}",
+    "failed": "Could not save the writers."
+  },
   "characterArcs": {
     "title": "Character Arcs",
     "intro": "Note where each character stands in each scene: what they want, feel or know. Shaded cells are scenes the character speaks or is listed in.",
+    "testsIntro": "If a character’s profile has a want, a need or a contradiction, the buttons under each note mark the scenes that test it.",
     "characters": "Characters",
     "scene": "Scene",
     "cell": "{{character}} in scene {{scene}}",
@@ -1422,6 +1508,7 @@
       "event": "History & Events",
       "lore": "Lore",
       "secret": "Secrets",
+      "question": "Story Questions",
       "research": "Research",
       "other": "Other"
     },
@@ -1438,6 +1525,35 @@
       "tooSoon": "Speaks of it before learning it",
       "gone": "Scene not found",
       "notListed": "Not listed as knowing it"
+    },
+    "question": {
+      "lock": "Locked: this is the answer",
+      "locked": "Locked",
+      "scenes": "Scenes that show it",
+      "noScenes": "No scene shows this question yet.",
+      "addScene": "Add a scene…",
+      "part": "What {{place}} does",
+      "parts": {
+        "raised": "Raises it",
+        "clue": "Gives a clue",
+        "answered": "Answers it"
+      },
+      "status": {
+        "open": "No answer yet",
+        "working": "Working answer"
+      },
+      "checks": {
+        "answeredEarly": "Answered before it is raised",
+        "notLocked": "Answered in a scene, but the answer is not locked"
+      },
+      "report": {
+        "label": "Story Questions",
+        "description": "Every open question in the story, its working answer, whether that is locked, and the scenes that show it.",
+        "summary": "Questions: {{questions}} · Locked: {{locked}} · Not answered in a scene: {{unanswered}} · To check: {{toCheck}}",
+        "question": "Question",
+        "answer": "Answer",
+        "status": "Status"
+      }
     },
     "series": {
       "title": "Series Bible",
@@ -1483,7 +1599,8 @@
       "broken": "What happens if it is broken",
       "when": "When it happened",
       "cause": "What caused it",
-      "consequences": "What it changed"
+      "consequences": "What it changed",
+      "answer": "Working answer"
     }
   },
   "storyLinks": {
@@ -1580,6 +1697,56 @@
     "pick": "File an idea here…",
     "unfile": "Back to the inbox",
     "idea": "Idea"
+  },
+  "room": {
+    "new": "New Session",
+    "show": "Show",
+    "allEpisodes": "All episodes",
+    "next": "Who does what next",
+    "sessions": "Sessions",
+    "empty": "No sessions yet. Start one when the room meets: write down what was said, tick the episodes it was about, and end with who does what next.",
+    "left": "To do: {{open}}",
+    "nobody": "Nobody yet",
+    "dueOn": "by {{date}}",
+    "wasDue": "was due {{date}}",
+    "done": "Done",
+    "stepDone": "Done: {{step}}",
+    "markDone": "Done: {{step}}",
+    "date": "Date",
+    "title": "Title",
+    "titleHint": "What the session was about",
+    "present": "Who was there",
+    "episodes": "Episodes",
+    "notes": "Notes",
+    "unsaved": "Not saved yet, but kept on this device: {{message}}",
+    "who": "Who",
+    "what": "What",
+    "whatHint": "What happens next?",
+    "due": "By when",
+    "addStep": "Add Step",
+    "removeStep": "Remove step",
+    "stepEpisode": "Episode this is for",
+    "noEpisode": "No episode",
+    "delete": "Delete session",
+    "deleted": "Session deleted",
+    "untitled": "Untitled session",
+    "loadFailed": "Could not load the room notes: {{message}}",
+    "saveFailed": "Could not save the room notes: {{message}}",
+    "serverTooOld": "This server cannot keep room notes yet. It needs a newer version of OpenDraft.",
+    "report": {
+      "label": "Room Notes",
+      "description": "What each session of the writers’ room said, and who does what next. Choose one session to send its notes round.",
+      "summary": "Sessions: {{sessions}}",
+      "session": "Session",
+      "section": "Section"
+    },
+    "steps": {
+      "label": "Room Next Steps",
+      "description": "Everything the writers’ room gave somebody to do, person by person, what is still open first.",
+      "summary": "Open: {{open}} · Done: {{done}}",
+      "status": "Status",
+      "open": "Open"
+    }
   },
   "voiceNotes": {
     "title": "Voice Notes",

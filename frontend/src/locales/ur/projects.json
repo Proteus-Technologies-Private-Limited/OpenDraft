@@ -95,6 +95,7 @@
     "select": "— منتخب کریں —",
     "saveFailed": "محفوظ نہیں ہو سکا",
     "saving": "محفوظ ہو رہا ہے...",
+    "seriesPitch": "سیریز کی پچ",
     "registrationLegal": "رجسٹریشن اور قانونی",
     "submissionLog": "جمع کرانے کا لاگ",
     "field": {
@@ -390,9 +391,11 @@
     "tab": {
       "scripts": "اسکرپٹس",
       "ideas": "خیالات",
+      "room": "رائٹرز روم کے نوٹس",
       "assets": "اثاثے",
       "versions": "ورژنز",
-      "submissions": "ارسال"
+      "submissions": "ارسال",
+      "season": "سیزن"
     },
     "sort": {
       "title": "عنوان",
@@ -493,6 +496,8 @@
       "_beatColumns": "بیٹ بورڈ کالم",
       "_plotlines": "پلاٹ لائن",
       "_drafts": "مسودہ",
+      "_distributionPeople": "تقسیم کی فہرست کا فرد",
+      "_distributionSends": "تقسیم کی فہرست کا اندراج",
       "_currentDraft": "موجودہ مسودہ",
       "_revisionHistory": "ریوژن ہسٹری",
       "_titlePage": "ٹائٹل پیج",
@@ -651,6 +656,17 @@
     "statusFor": "{{name}} کی حالت",
     "unnamed": "بے نام",
     "saveFailed": "ارسال کا ریکارڈ محفوظ نہیں ہو سکا: {{message}}",
+    "agency": "ایجنسی",
+    "management": "مینجمنٹ",
+    "buyer": "خریدار",
+    "buyerPlaceholder": "اسٹوڈیو، نیٹ ورک یا پروڈیوسر",
+    "deal": "سودا",
+    "deals": {
+      "none": "ابھی کوئی نہیں",
+      "option": "آپشن",
+      "purchase": "خریداری"
+    },
+    "labelled": "{{label}}: {{value}}",
     "status": {
       "sent": "بھیجا گیا",
       "considering": "زیرِ غور",
@@ -677,6 +693,47 @@
       "greetingBlank": "السلام علیکم،",
       "tabDue": "پیروی باقی: {{count}}"
     }
+  },
+  "season": {
+    "about": "اسکرپٹ بننے سے پہلے سیزن کا منصوبہ بنائیں: ہر قسط کے لیے ایک قطار، ہر پلاٹ لائن کے لیے ایک کالم، اور جہاں وہ ملیں وہاں کیا ہوتا ہے۔",
+    "scriptsFirst": "اس پروجیکٹ میں موجود اسکرپٹ پہلی اقساط بن جاتے ہیں۔",
+    "setUp": "بورڈ بنائیں",
+    "storyline": "پلاٹ لائن",
+    "storylineName": "کہانی {{letter}}",
+    "nameOf": "پلاٹ لائن {{number}} کا نام",
+    "colorOf": "{{name}} کا رنگ",
+    "usedIn": "اقساط: {{total}} میں سے {{used}}",
+    "moveBack": "{{name}} کو پیچھے کریں",
+    "moveForward": "{{name}} کو آگے کریں",
+    "episodeNumber": "قسط {{number}}",
+    "titleOf": "{{name}} کا عنوان",
+    "stageOf": "{{name}} کا مرحلہ",
+    "scriptOf": "{{name}} کا اسکرپٹ",
+    "noScript": "ابھی اسکرپٹ نہیں",
+    "openScript": "{{name}} کا اسکرپٹ کھولیں",
+    "addEpisode": "قسط شامل کریں",
+    "addStoryline": "پلاٹ لائن شامل کریں",
+    "remove": "{{name}} حذف کریں",
+    "removed": "حذف ہوا: {{name}}",
+    "export": "برآمد کریں…",
+    "loadFailed": "سیزن بورڈ پڑھا نہیں جا سکا: {{message}}",
+    "notSaved": "آخری تبدیلیاں ابھی محفوظ نہیں ہوئیں: {{message}}",
+    "serverTooOld": "اس سرور پر ابھی سیزن بورڈ نہیں ہے۔ اسے OpenDraft کا نیا ورژن درکار ہے۔",
+    "stages": "ہر مرحلے پر اقساط",
+    "stage": {
+      "story": "کہانی",
+      "outline": "خاکہ",
+      "script": "اسکرپٹ",
+      "prep": "تیاری",
+      "shooting": "شوٹنگ",
+      "editing": "ایڈیٹنگ",
+      "finished": "مکمل"
+    },
+    "report": "سیزن بورڈ",
+    "reportDescription": "منصوبے کے مطابق سیزن: ہر قسط کا مرحلہ اور اس میں ہر پلاٹ لائن کے ساتھ کیا ہوتا ہے۔",
+    "reportSummary": "اقساط: {{episodes}} · پلاٹ لائنیں: {{storylines}}",
+    "number": "نمبر",
+    "stageColumn": "مرحلہ"
   },
   "seriesReports": {
     "open": "سیریز رپورٹس…",
@@ -716,6 +773,18 @@
       "contingency": "ہنگامی رقم",
       "counted": "بجٹ والی اقساط: {{total}} میں سے {{budgets}}",
       "mixed": "ان اقساط کے بجٹ مختلف کرنسیوں میں ہیں، اس لیے انہیں جمع نہیں کیا گیا"
+    },
+    "setups": {
+      "label": "سیٹ اپ اور پے آف",
+      "description": "سیریز کا ہر سیٹ اپ، اس کا پے آف کہاں ہے، اور کن کا کبھی نہیں ہوتا۔",
+      "summary": "سیٹ اپ: {{setups}} · بغیر پے آف: {{unpaid}} · پے آف کسی اور قسط میں: {{across}}",
+      "setup": "سیٹ اپ",
+      "payoff": "پے آف",
+      "unpaid": "کوئی پے آف نہیں",
+      "early": "پے آف سیٹ اپ سے پہلے آتا ہے",
+      "noSetup": "کوئی سیٹ اپ نہیں",
+      "payoffNotKnown": "پے آف معلوم نہیں",
+      "setupNotKnown": "سیٹ اپ معلوم نہیں ({{script}})"
     }
   },
   "projectRename": {

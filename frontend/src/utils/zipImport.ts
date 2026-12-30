@@ -21,6 +21,8 @@ import { uuid } from './uuid';
 import { t } from '../i18n';
 import { remapBoardAssets } from './visualBoards';
 import { withScriptIds } from './ideaInbox';
+import { readRoomNotes, withNewScriptIds } from './roomNotes';
+import { withSeasonScriptIds } from './seasonBoard';
 import { STORYBOARD_ATTR, storyboardFramesIn } from './storyboard';
 import { readVoiceNotes } from './voiceNotes';
 
@@ -581,13 +583,18 @@ export async function importProjectArchive(
       throw new Error(t('messages:import.zipNoneImported', { count: failed.length }));
     }
 
-    // ── Ideas ── filed under the scripts' new ids.
+    // ── Ideas, the Season Board and room notes ── filed under the scripts' new ids.
     const properties = isRecord(projectData.properties) ? projectData.properties as Partial<ProjectProperties> : {};
-    if (propertiesRestored && Array.isArray(properties.ideas) && properties.ideas.some((i) => i?.script_id)) {
+    const filed: Partial<ProjectProperties> = {};
+    if (Array.isArray(properties.ideas) && properties.ideas.some((i) => i?.script_id)) filed.ideas = withScriptIds(properties.ideas, scriptIds);
+    if (Array.isArray(properties.season_board)) filed.season_board = withSeasonScriptIds(properties.season_board, scriptIds);
+    const room = readRoomNotes(properties.room_notes);
+    if (room.length) filed.room_notes = withNewScriptIds(room, scriptIds);
+    if (propertiesRestored && Object.keys(filed).length > 0) {
       try {
-        await client.updateProject(project.id, { properties: { ...properties, ideas: withScriptIds(properties.ideas, scriptIds) } });
+        await client.updateProject(project.id, { properties: { ...properties, ...filed } });
       } catch (err) {
-        console.warn('[zipImport] could not file the ideas under the new scripts', err);
+        console.warn('[zipImport] could not file the ideas, episodes and room notes under the new scripts', err);
         propertiesRestored = false;
       }
     }

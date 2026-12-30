@@ -7,14 +7,15 @@
  * agreed on, so a change on either side reaches the other; where both changed
  * the same field or record, this device's version wins and the cloud's is
  * replaced — there is nothing as large as a scene to lose, and asking about a
- * logline in the background would be worse. Assets never change once stored,
+ * logline in the background would be worse. A session of the writers' room is
+ * the exception: it holds pages of notes, so both sides' are kept. Assets never change once stored,
  * so they are a union: each side gets what it lacks. Like screenplays, a
  * deletion is not copied: a picture deleted on one side is left on the other,
  * where a document may still show it.
  *
  * A server that predates these routes answers 404 or 405; that part is skipped
  * and the screenplays still sync. */
-import { api, ApiError, type LocationEntry, type ProjectInfo, type ProjectProperties } from './api';
+import { api, ApiError, type LocationEntry, type MapSequence, type ProjectInfo, type ProjectProperties } from './api';
 import { cloudApi, type CloudRequestScope } from './cloudApi';
 import {
   readDeviceLocationsRaw, readProjectSyncBases, rememberProjectSyncBases, writeDeviceLocations,
@@ -23,7 +24,8 @@ import {
 import { sanitizeLocations } from '../utils/locationData';
 import { DeviceSyncMessage, itemId, itemKey, type SyncAttempts } from './syncAttempts';
 import { t } from '../i18n';
-import { applyMerge, mergeScripts } from '../utils/scriptMerge';
+import { applyMerge, mergeScripts, type ScriptMergeResult } from '../utils/scriptMerge';
+import { mergeSessions, readRoomNotes } from '../utils/roomNotes';
 
 /** Properties that describe this device's copy, not the project. */
 const DEVICE_ONLY = new Set(['folder_path', 'file_format']);
@@ -35,8 +37,15 @@ export type ProjectExtra = 'details' | 'locations' | 'assets';
 type Details = Record<string, unknown>;
 /** The Idea Inbox among a project's details. */
 const IDEAS = 'p.ideas';
+/** The Season Board among a project's details. */
+const SEASON = 'p.season_board';
+/** The writers' room notes among a project's details. */
+const ROOM_NOTES = 'p.room_notes';
 /** Details a server may be too old to keep. */
-const NEWER_DETAILS = ['p.story_bible', IDEAS];
+const NEWER_DETAILS = [
+  'p.story_bible', IDEAS, SEASON, ROOM_NOTES,
+  'p.series_world', 'p.series_tone', 'p.series_season_one', 'p.series_later_seasons',
+];
 type AssetMeta = { id: string; filename: string; original_name?: string; mime_type: string; size_bytes?: number };
 type LocalAssets = {
   listAssets: (projectId: string) => Promise<AssetMeta[]>;
@@ -70,9 +79,11 @@ export function mergeDetails(base: Details | null, device: Details, cloud: Detai
   if (!base) {
     const out: Details = { ...cloud };
     for (const [key, value] of Object.entries(device)) if (!blank(value) || !(key in cloud)) out[key] = value;
-    // Ideas written down on both sides are all kept.
-    if (Array.isArray(device[IDEAS]) && Array.isArray(cloud[IDEAS])) {
-      out[IDEAS] = applyMerge(mergeScripts(null, prefixed({ [IDEAS]: device[IDEAS] }), prefixed({ [IDEAS]: cloud[IDEAS] })), {})[`_d.${IDEAS}`];
+    // Ideas written down on both sides are all kept, and so are room sessions and a season planned on both.
+    for (const key of [IDEAS, SEASON, ROOM_NOTES]) {
+      if (!Array.isArray(device[key]) || !Array.isArray(cloud[key])) continue;
+      const lists = mergeScripts(null, prefixed({ [key]: device[key] }), prefixed({ [key]: cloud[key] }));
+      out[key] = applyMerge(keepBothSessions(lists, null), {})[`_d.${key}`];
     }
     return out;
   }
@@ -81,10 +92,25 @@ export function mergeDetails(base: Details | null, device: Details, cloud: Detai
     { type: 'doc', content: [], ...prefixed(device) },
     { type: 'doc', content: [], ...prefixed(cloud) },
   );
-  const merged = applyMerge(result, {}); // unchosen conflicts keep this device's side
+  const merged = applyMerge(keepBothSessions(result, base), {}); // unchosen conflicts keep this device's side
   const out: Details = {};
   for (const [key, value] of Object.entries(merged)) if (key.startsWith('_d.')) out[key.slice(3)] = value;
   return out;
+}
+
+/** Room sessions changed on both sides, merged in place of this device's; one deleted on a side and changed on the other stays. */
+function keepBothSessions(result: ScriptMergeResult, base: Details | null): ScriptMergeResult {
+  const agreed = readRoomNotes(base?.[ROOM_NOTES]);
+  return {
+    ...result,
+    conflicts: result.conflicts.map((conflict) => {
+      if (conflict.kind !== 'item' || conflict.key !== `_d.${ROOM_NOTES}`) return conflict;
+      const [mine] = readRoomNotes([conflict.device]);
+      const [theirs] = readRoomNotes([conflict.cloud]);
+      if (!mine || !theirs) return { ...conflict, device: conflict.device ?? conflict.cloud };
+      return { ...conflict, device: mergeSessions(agreed.find((s) => s.id === mine.id), mine, theirs) };
+    }),
+  };
 }
 
 const prefixed = (details: Details) => Object.fromEntries(Object.entries(details).map(([k, v]) => [`_d.${k}`, v]));
@@ -98,6 +124,43 @@ export function mergeLocationLists(base: LocationEntry[] | null, device: Locatio
   );
   const merged = applyMerge(result, {})._locations;
   return Array.isArray(merged) ? merged as LocationEntry[] : [];
+}
+
+/** A location whose map says this about its action sequences; undefined for nothing at all. */
+function withSequences(location: LocationEntry, sequences: MapSequence[] | undefined): LocationEntry {
+  if (!location.map) return location;
+  const { imageAssetId, pins } = location.map;
+  return { ...location, map: { imageAssetId, pins, ...(sequences ? { sequences } : {}) } };
+}
+
+/** The ids of the locations whose map says nothing about action sequences: it was written by something too old to keep them. */
+const silentMaps = (locations: LocationEntry[]) => new Set(locations.filter(l => l.map && !l.map.sequences).map(l => l.id));
+
+/**
+ * The two lists merged, where either side may be too old to keep a map's action
+ * sequences. A map that says nothing about them is not one whose sequences were
+ * removed (that one says it has none):
+ * - from the cloud, they are left out of the merge and stay on this device;
+ * - from this device, an older version of the app wrote it, and they are put back
+ *   as both sides last had them.
+ * `agreed` is what both sides can hold, to remember as the base; `local` is that
+ * with this device's own sequences.
+ */
+export function mergeSyncedLocations(base: LocationEntry[] | null, device: LocationEntry[], cloud: LocationEntry[]):
+{ agreed: LocationEntry[]; local: LocationEntry[] } {
+  const last = new Map(base?.map(l => [l.id, l.map?.sequences]));
+  const here = device.map(l => (l.map && !l.map.sequences ? withSequences(l, last.get(l.id)) : l));
+  const silent = silentMaps(cloud);
+  const unsaid = (list: LocationEntry[]) => list.map(l => (silent.has(l.id) ? withSequences(l, undefined) : l));
+  const agreed = mergeLocationLists(base && unsaid(base), unsaid(here), cloud);
+  const own = new Map(here.map(l => [l.id, l.map?.sequences]));
+  return { agreed, local: agreed.map(l => (silent.has(l.id) ? withSequences(l, own.get(l.id)) : l)) };
+}
+
+/** A list as the server says it now has it: without the action sequences it did not keep. */
+function keptBy(server: LocationEntry[], sent: LocationEntry[]): LocationEntry[] {
+  const silent = silentMaps(sanitizeLocations({ locations: server }));
+  return sent.map(l => (silent.has(l.id) ? withSequences(l, undefined) : l));
 }
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
@@ -120,9 +183,10 @@ export function detailsToWrite(read: Details, now: Details, merged: Details): De
 }
 
 /**
- * Details a server may not keep. One that predates the shared Story Bible or
- * the Idea Inbox answers without it, while one that has it always sends a list.
- * Its silence is not a deletion: that list is left out of the merge, and out of
+ * Details a server may not keep. One that predates the shared Story Bible, the
+ * Idea Inbox, the Season Board, the room notes or a page of the series pitch answers without it,
+ * while one that has it always sends it, empty or not.
+ * Its silence is not a deletion: that detail is left out of the merge, and out of
  * what both sides last agreed on, so it goes up whole once the server can hold it.
  */
 export function heldBy(cloud: Details, details: Details): Details {
@@ -175,21 +239,24 @@ async function syncLocations(binding: DeviceBinding, scope: CloudRequestScope, r
     throw error;
   }
   const remote = sanitizeLocations({ locations: cloud.locations });
-  const merged = mergeLocationLists(baseRaw ? sanitizeLocations(parse<unknown>(baseRaw, [])) : null, device, remote);
+  const { agreed, local } = mergeSyncedLocations(baseRaw ? sanitizeLocations(parse<unknown>(baseRaw, [])) : null, device, remote);
+  let held = agreed;
   let revision = cloud.revision;
-  if (!same(merged, remote)) {
+  if (!same(agreed, remote)) {
     try {
-      revision = (await cloudApi.replaceLocationList(remoteId, merged, cloud.revision, scope)).revision;
+      const stored = await cloudApi.replaceLocationList(remoteId, local, cloud.revision, scope);
+      revision = stored.revision;
+      held = keptBy(stored.locations, local);
     } catch (error) {
       // Another device wrote meanwhile: not a failure, the next pass merges again.
       if (error instanceof ApiError && error.status === 412) return false;
       throw error;
     }
   }
-  if (!same(merged, device) && !await writeDeviceLocations(binding.project_id, raw, merged)) {
+  if (!same(local, device) && !await writeDeviceLocations(binding.project_id, raw, local)) {
     return false; // edited here during the pass: try again next time, base unchanged
   }
-  await rememberProjectSyncBases(binding, { locations_base: JSON.stringify(merged), locations_revision: revision });
+  await rememberProjectSyncBases(binding, { locations_base: JSON.stringify(held), locations_revision: revision });
   return true;
 }
 
@@ -339,10 +406,18 @@ export async function keepProjectPart(binding: DeviceBinding, scope: CloudReques
   const cloud = await cloudApi.readLocationList(remoteId, scope);
   const remote = sanitizeLocations({ locations: cloud.locations });
   let revision = cloud.revision;
-  if (side === 'device') revision = (await cloudApi.replaceLocationList(remoteId, device, cloud.revision, scope)).revision;
-  else if (!await writeDeviceLocations(binding.project_id, raw, remote)) {
-    throw new DeviceSyncMessage(t('projects:syncIssues.changedMeanwhile'));
+  let chosen = remote;
+  if (side === 'device') {
+    const stored = await cloudApi.replaceLocationList(remoteId, device, cloud.revision, scope);
+    revision = stored.revision;
+    chosen = keptBy(stored.locations, device);
+  } else {
+    // The cloud's copy, with the action sequences here that it could not hold.
+    const own = new Map(device.map(l => [l.id, l.map?.sequences]));
+    const next = remote.map(l => (l.map && !l.map.sequences ? withSequences(l, own.get(l.id)) : l));
+    if (!await writeDeviceLocations(binding.project_id, raw, next)) {
+      throw new DeviceSyncMessage(t('projects:syncIssues.changedMeanwhile'));
+    }
   }
-  const chosen = side === 'device' ? device : remote;
   await rememberProjectSyncBases(binding, { locations_base: JSON.stringify(chosen), locations_revision: revision });
 }
