@@ -15,7 +15,8 @@ import type { ScriptMeta } from '../services/api';
 import { formatSceneDuration, type TimingOptions } from './scriptTiming';
 import { PLUGIN_DATA_KEY, normalizePluginData } from './pluginData';
 import { STORY_BIBLE_KEY, readStoryBible, type BibleEntry } from './storyBible';
-import { knowledgeReport, knowledgeScenes, type KnowledgeScript } from './storyKnowledge';
+import { knowledgeReport, knowledgeScenes, type KnowledgeGroup, type KnowledgeScript } from './storyKnowledge';
+import { questionsReport } from './storyQuestions';
 import { t } from '../i18n';
 import { seriesDepartmentReport, seriesDepartments } from './departmentBreakdown';
 import { episodeBudgetsReport, seriesBudgetReport } from './seriesBudget';
@@ -202,13 +203,23 @@ export interface SeriesReport {
   parts?: (episodes: Episode[]) => ReportPart[];
 }
 
-/** Who knows what across the series: the shared entries against every episode in order, then each episode's own. */
-export function seriesKnowledgeReport(episodes: Episode[], shared: BibleEntry[] = []): ReportTable {
+/** The shared entries against every episode in order, then each episode's own. */
+function bibleGroups(episodes: Episode[], shared: BibleEntry[]): KnowledgeGroup[] {
   const scripts = episodes.map((e): KnowledgeScript => ({ id: e.id, title: e.title, scenes: knowledgeScenes(e.doc) }));
-  return knowledgeReport([
+  return [
     { entries: shared, scripts },
     ...episodes.map((e, i) => ({ entries: scriptBible(e.doc), scripts: [scripts[i]], label: scripts[i].title })),
-  ]);
+  ];
+}
+
+/** Who knows what across the series. */
+export function seriesKnowledgeReport(episodes: Episode[], shared: BibleEntry[] = []): ReportTable {
+  return knowledgeReport(bibleGroups(episodes, shared));
+}
+
+/** The story's questions across the series. */
+export function seriesQuestionsReport(episodes: Episode[], shared: BibleEntry[] = []): ReportTable {
+  return questionsReport(bibleGroups(episodes, shared));
 }
 
 /** A saved script's own Story Bible entries. */
@@ -225,4 +236,5 @@ export const SERIES_REPORTS: SeriesReport[] = [
   { id: 'episode-budgets', get label() { return t('projects:seriesReports.budget.episodesLabel'); }, get description() { return t('projects:seriesReports.budget.episodesDescription'); }, build: episodeBudgetsReport },
   { id: 'departments', get label() { return t('messages:reports.departments.label'); }, get description() { return t('projects:seriesReports.departments.description'); }, build: (episodes, _shared, part) => seriesDepartmentReport(episodes, part), parts: (episodes) => seriesDepartments(episodes) },
   { id: 'who-knows-what', get label() { return t('story:storyBible.report.label'); }, get description() { return t('story:storyBible.report.description'); }, build: seriesKnowledgeReport },
+  { id: 'story-questions', get label() { return t('story:storyBible.question.report.label'); }, get description() { return t('story:storyBible.question.report.description'); }, build: seriesQuestionsReport },
 ];

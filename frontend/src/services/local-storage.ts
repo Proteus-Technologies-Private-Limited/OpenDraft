@@ -43,6 +43,7 @@ import { looksLikeTreatment, normalizeFormat } from '../utils/scriptFormat';
 import { createLocationApi } from './localLocations';
 import { cleanFirstLineIndents } from '../utils/firstLineIndent';
 import { cleanLengthTarget } from '../utils/lengthTarget';
+import { parseTemplateDetails, serializeTemplateDetails } from '../utils/templateDetails';
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -1173,6 +1174,7 @@ export async function createLocalStorage() {
         ...(cleanFirstLineIndents(r.first_line_indent) ? { firstLineIndent: cleanFirstLineIndents(r.first_line_indent) } : {}),
         ...(cleanLengthTarget(r.length_target) ? { lengthTarget: cleanLengthTarget(r.length_target) } : {}),
         ...(Number(r.scene_letters) === 1 ? { sceneLetters: true } : {}),
+        ...parseTemplateDetails(r.details, JSON.parse(r.rules)),
         createdAt: r.created_at,
         updatedAt: r.updated_at,
       }));
@@ -1180,8 +1182,8 @@ export async function createLocalStorage() {
 
     async createFormattingTemplate(template: any): Promise<void> {
       await db.execute(
-        `INSERT INTO formatting_templates (id, name, description, mode, rules, force_break_before, line_spacing, first_line_indent, length_target, scene_letters, created_at, updated_at)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
+        `INSERT INTO formatting_templates (id, name, description, mode, rules, force_break_before, line_spacing, first_line_indent, length_target, scene_letters, details, created_at, updated_at)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)`,
         [
           template.id,
           template.name,
@@ -1193,6 +1195,7 @@ export async function createLocalStorage() {
           serializeFirstLineIndents(template.firstLineIndent),
           serializeLengthTarget(template.lengthTarget),
           template.sceneLetters === true ? 1 : null,
+          serializeTemplateDetails(template),
           template.createdAt,
           template.updatedAt,
         ],
@@ -1201,7 +1204,7 @@ export async function createLocalStorage() {
 
     async updateFormattingTemplate(id: string, template: any): Promise<void> {
       await db.execute(
-        `UPDATE formatting_templates SET name = $1, description = $2, mode = $3, rules = $4, force_break_before = $5, line_spacing = $6, first_line_indent = $7, length_target = $8, scene_letters = $9, updated_at = $10 WHERE id = $11`,
+        `UPDATE formatting_templates SET name = $1, description = $2, mode = $3, rules = $4, force_break_before = $5, line_spacing = $6, first_line_indent = $7, length_target = $8, scene_letters = $9, details = $10, updated_at = $11 WHERE id = $12`,
         [
           template.name,
           template.description,
@@ -1212,6 +1215,7 @@ export async function createLocalStorage() {
           serializeFirstLineIndents(template.firstLineIndent),
           serializeLengthTarget(template.lengthTarget),
           template.sceneLetters === true ? 1 : null,
+          serializeTemplateDetails(template),
           template.updatedAt,
           id,
         ],

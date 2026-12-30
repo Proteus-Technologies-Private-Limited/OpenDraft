@@ -133,9 +133,6 @@ const AssistantSettingsForm: React.FC<PluginSettingsProps> = ({ registerSave }) 
           onChange={field('baseUrl')}
           placeholder="http://localhost:11434"
         />
-        <div className="settings-hint">
-          {t('assistant.settings.desktopNote')}
-        </div>
       </div>
       <div className="settings-row">
         <label htmlFor="ai-model">{t('assistant.settings.model')}</label>

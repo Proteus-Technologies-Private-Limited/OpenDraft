@@ -50,8 +50,11 @@ services:
       DB_TYPE: sqlite
       JWT_SECRET: ${JWT_SECRET}
       DOC_IDLE_TIMEOUT_MINUTES: "30"
-      WS_MAX_CONNECTIONS_PER_IP: "50"
-      WS_MAX_CONNECTIONS_PER_USER: "10"
+      # Live connections one address, one user and the whole server may have
+      # open at once (0 = no limit).
+      WS_MAX_CONNECTIONS_PER_IP: ${WS_MAX_CONNECTIONS_PER_IP:-50}
+      WS_MAX_CONNECTIONS_PER_USER: ${WS_MAX_CONNECTIONS_PER_USER:-10}
+      WS_MAX_CONNECTIONS_TOTAL: ${WS_MAX_CONNECTIONS_TOTAL:-500}
       RATE_LIMIT_WINDOW_MS: "900000"
       RATE_LIMIT_MAX: "100"
       CORS_ORIGINS: ${CORS_ORIGINS}

@@ -20,7 +20,7 @@ import { useTranslation } from 'react-i18next';
 import type { Editor } from '@tiptap/react';
 import { FaPlus, FaPen, FaTimes, FaTrashAlt } from 'react-icons/fa';
 import { useEditorStore } from '../stores/editorStore';
-import { topLevelSceneHeadingPositions, topLevelSceneOrdinals } from '../utils/sceneHeadingPositions';
+import { sceneIndexAt, topLevelSceneHeadingPositions, topLevelSceneOrdinals } from '../utils/sceneHeadingPositions';
 import { activeTemplateHints, computeSceneLengths } from '../editor/pagination';
 import { computeScriptStructure, type StructureScene, type StructureSection } from '../utils/scriptStructure';
 import { safeSequenceColor } from '../utils/formatAnnotations';
@@ -67,8 +67,7 @@ function sectionSceneIndexes(section: StructureSection): number[] {
 function currentSceneIndex(editor: Editor): number | null {
   const positions = topLevelSceneHeadingPositions(editor.state.doc);
   if (!positions.length) return null;
-  const current = positions.findLastIndex((pos) => pos < editor.state.selection.from);
-  return Math.max(0, current);
+  return Math.max(0, sceneIndexAt(positions, editor.state.selection.from));
 }
 
 const OutlineView: React.FC<Props> = ({ editor, embedded = false, onRequestClose }) => {
