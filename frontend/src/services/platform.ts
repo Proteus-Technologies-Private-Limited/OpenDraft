@@ -282,6 +282,11 @@ export interface PlatformFetchOptions extends RequestInit {
    * an empty {@link PAYLOAD_TOO_LARGE}. A browser reads it all (the caller checks).
    */
   maxBytes?: number;
+  /**
+   * Seconds the apps wait for the whole answer, in place of the usual 10 (300
+   * for pictures); `http_fetch` caps it at 600. A browser has no limit of its own.
+   */
+  timeoutSecs?: number;
 }
 
 export async function platformFetch(url: string, options?: PlatformFetchOptions): Promise<Response> {
@@ -314,7 +319,7 @@ export async function platformFetch(url: string, options?: PlatformFetchOptions)
       contentType,
       authorization: pickHeader(options?.headers, 'Authorization'),
       headers: collectExtraHeaders(options?.headers),
-      timeoutSecs: binaryTransfer ? BINARY_TRANSFER_TIMEOUT_SECS : undefined,
+      timeoutSecs: options?.timeoutSecs ?? (binaryTransfer ? BINARY_TRANSFER_TIMEOUT_SECS : undefined),
       maxBytes: options?.maxBytes,
     });
     if (result.too_large) {

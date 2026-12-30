@@ -137,7 +137,7 @@
 
     <p>Click <strong>Test connection</strong> to check the settings. It lists the models the server offers, or tells you the server has none loaded yet. To change the settings later, click <strong>Settings&hellip;</strong> beside the add-on in <strong>Settings &rarr; Add-ons</strong>.</p>
 
-    <p>In the desktop app, the server must run on the same computer (<code>localhost</code> or <code>127.0.0.1</code>): the app&rsquo;s security policy blocks plain <code>http://</code> servers elsewhere on your network. To use a server on another machine, use OpenDraft in the browser.</p>
+    <p>In the desktop and mobile apps, the server can run on the same computer or on another one on your network: enter that computer&rsquo;s address, such as <code>http://192.168.1.20:1234/v1</code>, and let the server accept connections from the network. In a web browser, the server must also allow requests from web pages; see <a href="#troubleshooting">Troubleshooting</a>.</p>
 
     <h2 id="use">Asking for Text</h2>
 
@@ -154,7 +154,7 @@
 
     <h2 id="privacy">What Is Sent</h2>
 
-    <p>Each request sends the AI server your request, the selected text, the current scene heading and paragraph, and the lists of character names and scene headings. It does <strong>not</strong> send the whole script. With Ollama, the last few messages of the conversation go too. With a server on your own computer, nothing leaves your device.</p>
+    <p>Each request sends the AI server your request, the selected text, the current scene heading and paragraph, and the lists of character names and scene headings. It does <strong>not</strong> send the whole script. With Ollama, the last few messages of the conversation go too. With a server on your own computer, nothing leaves your device. With one elsewhere, a plain <code>http://</code> address is not encrypted on the way.</p>
 
     <p>The server address, model name and API key are stored on this device only, never in your scripts. The API key is kept unencrypted in the app&rsquo;s storage, so use a key made just for this purpose.</p>
 
@@ -166,7 +166,7 @@
 
     <ul>
       <li><strong>&ldquo;Set the AI server and model in Settings &rarr; Add-ons first.&rdquo;</strong> &mdash; the server address or model is empty.</li>
-      <li><strong>&ldquo;Could not reach&hellip;&rdquo;</strong> &mdash; check that the server is running at that address. In a web browser, Ollama must also allow the page&rsquo;s origin: start it with <code>OLLAMA_ORIGINS=*</code>.</li>
+      <li><strong>&ldquo;Could not reach&hellip;&rdquo;</strong> &mdash; check that the server is running at that address. In a web browser, the server must also allow the page&rsquo;s origin: start Ollama with <code>OLLAMA_ORIGINS=*</code>, or turn on <em>Enable CORS</em> in LM Studio&rsquo;s server settings.</li>
       <li><strong>&ldquo;The server requires an API key.&rdquo;</strong> &mdash; copy the key from your server and paste it into <strong>API key</strong>.</li>
       <li><strong>&ldquo;The model did not return a JSON action.&rdquo;</strong> &mdash; rephrase the request, or use a larger model.</li>
       <li><strong>&ldquo;The proposal is too large&rdquo;</strong> &mdash; ask for less at a time; a proposal can hold up to 40 blocks.</li>

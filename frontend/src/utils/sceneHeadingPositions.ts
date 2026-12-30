@@ -42,3 +42,11 @@ export function topLevelSceneOrdinals(doc: Node): number[] {
   const all = new Map(sceneHeadingPositions(doc).map((pos, i) => [pos, i]));
   return topLevelSceneHeadingPositions(doc).map((pos) => all.get(pos)!);
 }
+
+/**
+ * Which of `positions` (scene headings, in document order) starts the scene
+ * that `pos` is in, or -1 before the first.
+ */
+export function sceneIndexAt(positions: readonly number[], pos: number): number {
+  return positions.findLastIndex((heading) => heading < pos);
+}

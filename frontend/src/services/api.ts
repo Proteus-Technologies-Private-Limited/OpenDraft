@@ -1,5 +1,6 @@
 import type { AltTextMap } from '../utils/altText';
 import type { BibleEntry } from '../utils/storyBible';
+import type { SeasonItem } from '../utils/seasonBoard';
 import { prepareScriptWrite } from '../utils/reviewSave';
 import { getApiBase, getCollabWsUrl } from '../config';
 import { useSettingsStore } from '../stores/settingsStore';
@@ -153,12 +154,15 @@ export interface LinkPreview {
   site_name: string;
 }
 
-/** A change of a submission's status, and the day it happened. */
+/** What a buyer took: the right to buy the script for a time, or the script itself. */
+export type SubmissionDeal = 'option' | 'purchase';
+
+/** A change of a submission's status, a follow-up or a deal, and the day it happened. */
 export interface SubmissionUpdate {
   date: string;
   status: string;
-  /** 'followUp': the writer chased it up, the status unchanged. Absent: the status changed. */
-  kind?: 'followUp';
+  /** 'followUp': the writer chased it up. A deal: the one made. Both leave the status unchanged. Absent: the status changed. */
+  kind?: 'followUp' | SubmissionDeal;
 }
 
 export interface SubmissionEntry {
@@ -168,6 +172,12 @@ export interface SubmissionEntry {
   type: string;
   status: string;
   notes: string;
+  /** Who represents the writer on it, and who would be buying. Absent in older logs. */
+  agency?: string;
+  management?: string;
+  buyer?: string;
+  /** The deal it led to; '' or absent while there is none. */
+  deal?: SubmissionDeal | '';
   /** Each change of status, oldest first. Absent in logs kept before the tracker. */
   history?: SubmissionUpdate[];
 }
@@ -196,6 +206,11 @@ export interface ProjectProperties {
   comparables?: string;
   /** A few lines about the writer, for a query letter or a one-page summary. */
   bio?: string;
+  // The series pages of a pitch (utils/pitchDocument), shared by every episode.
+  series_world?: string;
+  series_tone?: string;
+  series_season_one?: string;
+  series_later_seasons?: string;
   author: string;
   contact: string;
   copyright: string;
@@ -227,6 +242,8 @@ export interface ProjectProperties {
    * Written only by projectApi.changeStoryBible. Absent from a server that cannot keep them.
    */
   story_bible?: BibleEntry[];
+  /** The Season Board (utils/seasonBoard). Written only by projectApi.changeSeasonBoard. */
+  season_board?: SeasonItem[];
   /**
    * Folder on disk this project's scripts are saved to, desktop only
    * (issue #135). Absent or '' = the project lives in the library only.

@@ -197,8 +197,8 @@
       "noJsonAction": "Model bir JSON işlemi döndürmedi. İsteği yeniden yazmayı deneyin ya da daha büyük bir model kullanın.",
       "noActionReceived": "İşlem alınmadı.",
       "stepLimit": "Nihai yanıt olmadan adım sınırına ulaşıldı.",
-      "unreachableDesktop": "{{base}} adresine erişilemedi. Masaüstü uygulaması yalnızca localhost veya 127.0.0.1 için düz http bağlantılarına izin verir; bu yüzden yerel ağınızdaki bir sunucu güvenlik ilkesi tarafından engellenir. Sunucuyu bu bilgisayarda çalıştırın ya da OpenDraft'ı tarayıcıda kullanın.",
-      "unreachable": "{{base}} adresine erişilemedi. Sunucunun çalıştığını ve uygulamanın kaynağına izin verildiğini kontrol edin (Ollama için: OLLAMA_ORIGINS=*; Unsloth Studio için: sunucunun {{base}} adresinde dinliyor olması gerekir).",
+      "unreachableApp": "{{base}} adresine erişilemedi. Sunucunun çalıştığını ve adresin doğru olduğunu kontrol edin. ({{detail}})",
+      "unreachable": "{{base}} adresine erişilemedi. Sunucunun çalıştığını ve uygulamanın kaynağına izin verildiğini kontrol edin (Ollama için: OLLAMA_ORIGINS=*; LM Studio için: sunucu ayarlarında Enable CORS seçeneğini açın; Unsloth Studio için: sunucunun {{base}} adresinde dinliyor olması gerekir).",
       "model": "Model hatası: {{message}}",
       "apiKeyRequired": "Sunucu bir API anahtarı gerektiriyor. Onu Unsloth Studio'dan (veya sunucunuzdan) kopyalayıp asistan ayarlarındaki “API anahtarı” alanına yapıştırın."
     },
@@ -213,7 +213,6 @@
       "openai": "OpenAI uyumlu (Unsloth Studio, LM Studio, llama.cpp…)",
       "addressExamples": "Ollama: http://localhost:11434 · Unsloth Studio: http://localhost:8080/v1 · LM Studio: http://localhost:1234/v1",
       "serverAddress": "Sunucu adresi",
-      "desktopNote": "Masaüstü uygulamasında sunucu bu bilgisayarda (localhost veya 127.0.0.1) çalışmalıdır; yerel ağınızdaki bir sunucu uygulamanın güvenlik ilkesi tarafından engellenir.",
       "model": "Model",
       "modelHint": "Güvenilir sonuçlar için 7B veya daha büyük bir talimat (instruct) modeli kullanın; küçük modeller sık sık bir repliği yanlış kişiye atar veya işlemleri atlar.",
       "apiKey": "API anahtarı (yalnızca sunucunuz gerektiriyorsa)",

@@ -698,6 +698,7 @@
       "gender": "Cinsiyet",
       "age": "Yaş",
       "birthDate": "Doğum tarihi",
+      "castingLine": "Şöyle hayal edin",
       "role": "Rol",
       "backstory": "Geçmiş hikâye",
       "arc": "Karakter yayı",
@@ -716,6 +717,7 @@
       "description": "Çözülmemiş bir dosyanın peşini bırakamayan, 50'li yaşlarında yorgun bir dedektif...",
       "gender": "örn. Erkek",
       "age": "örn. 30'lu yaşlar",
+      "castingLine": "örn. hukuk diplomalı Komiser Kolombo",
       "backstory": "Karakterin geçmişi, motivasyonları, sırları...",
       "arc": "Bu karakter hikâye boyunca nasıl değişiyor...",
       "speechPatternShort": "Kısa cümleler, resmî ton...",
@@ -822,6 +824,7 @@
     "removeTraitConfirm": "{{field}} alanı ve içeriği tüm karakterlerden kaldırılsın mı?",
     "pronunciationHint": "Sesli Okuma adı geçtiği her yerde böyle söyler.",
     "birthDateHint": "Yıl yeterli. Tarihi olan sahneler o zaman yaşını gösterir.",
+    "castingLineHint": "Rolde kimin hayal edileceği. Sunum Dosyası bunu adın altına basar.",
     "interview": {
       "help": "Bir soru grubu ekleyin, sonra karakterin vereceği gibi yanıtlayın.",
       "add": "Soru ekle:",
@@ -847,6 +850,22 @@
         "others4": "Ne hakkında yalan söylersiniz, kime?",
         "others5": "Odadan çıktığınızda arkanızdan ne derler?"
       }
+    },
+    "desire": {
+      "title": "İstek ve ihtiyaç",
+      "help": "neyin peşinde olduğu, neyin eksik olduğu ve neden ikisine birden sahip olamayacağı",
+      "want": "İstek",
+      "need": "İhtiyaç",
+      "contradiction": "Çelişki",
+      "placeholder": {
+        "want": "Peşinde olduğu ve yüksek sesle söyleyeceği şey...",
+        "need": "Çoğu zaman farkında olmadan eksikliğini çektiği şey...",
+        "contradiction": "Birini elde etmenin neden ötekine mal olduğu..."
+      },
+      "testedIn": "Sınandığı sahneler",
+      "untested": "Henüz hiçbir sahne bunu sınamıyor. “Sahneler” sekmesinde ya da “Karakter yayları” penceresinde bir sahne işaretleyin.",
+      "tests": "Sınadığı",
+      "marksLabel": "{{scene}} numaralı sahnenin {{character}} karakterinde sınadığı"
     }
   },
   "storyMap": {
@@ -1403,6 +1422,7 @@
   "characterArcs": {
     "title": "Karakter yayları",
     "intro": "Her karakterin her sahnede nerede durduğunu not edin: ne istediğini, hissettiğini ya da bildiğini. Gölgeli hücreler, karakterin konuştuğu ya da listelendiği sahnelerdir.",
+    "testsIntro": "Bir karakterin profilinde istek, ihtiyaç ya da çelişki varsa, her notun altındaki düğmeler bunları sınayan sahneleri işaretler.",
     "characters": "Karakterler",
     "scene": "Sahne",
     "cell": "{{scene}}. sahnede {{character}}",
@@ -1447,6 +1467,7 @@
       "event": "Tarih ve Olaylar",
       "lore": "Evren bilgisi",
       "secret": "Sırlar",
+      "question": "Hikâye soruları",
       "research": "Araştırma",
       "other": "Diğer"
     },
@@ -1463,6 +1484,35 @@
       "tooSoon": "Öğrenmeden önce söz ediyor",
       "gone": "Sahne bulunamadı",
       "notListed": "Bilenler arasında yok"
+    },
+    "question": {
+      "lock": "Kilitli: cevap bu",
+      "locked": "Kilitli",
+      "scenes": "Soruyu gösteren sahneler",
+      "noScenes": "Henüz hiçbir sahne bu soruyu göstermiyor.",
+      "addScene": "Sahne ekle…",
+      "part": "{{place}} ne yapıyor",
+      "parts": {
+        "raised": "Soruyu ortaya atar",
+        "clue": "İpucu verir",
+        "answered": "Cevaplar"
+      },
+      "status": {
+        "open": "Henüz cevap yok",
+        "working": "Geçici cevap"
+      },
+      "checks": {
+        "answeredEarly": "Sorulmadan önce cevaplanıyor",
+        "notLocked": "Bir sahnede cevaplanıyor ama cevap kilitli değil"
+      },
+      "report": {
+        "label": "Hikâye soruları",
+        "description": "Hikâyedeki her açık soru, geçici cevabı, cevabın kilitli olup olmadığı ve soruyu gösteren sahneler.",
+        "summary": "Sorular: {{questions}} · Kilitli: {{locked}} · Sahnede cevaplanmamış: {{unanswered}} · Kontrol edilecek: {{toCheck}}",
+        "question": "Soru",
+        "answer": "Cevap",
+        "status": "Durum"
+      }
     },
     "series": {
       "title": "Dizi kılavuzu",
@@ -1508,7 +1558,8 @@
       "broken": "Çiğnenirse ne olur",
       "when": "Ne zaman oldu",
       "cause": "Nedeni ne",
-      "consequences": "Neyi değiştirdi"
+      "consequences": "Neyi değiştirdi",
+      "answer": "Geçici cevap"
     }
   },
   "storyLinks": {

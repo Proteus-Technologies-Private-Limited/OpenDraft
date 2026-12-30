@@ -132,6 +132,14 @@ export function placeOfPanel(layout: WorkspaceLayout, panel: string): PanelPlace
   return (group && dockOfGroup(layout, group)) || 'hidden';
 }
 
+/** The Navigator panels drawn as one with this one, so they close and open
+ * together: its fellow tabs, or it alone where each has a place of its own. */
+export function navigatorPanelsWith(layout: WorkspaceLayout, panel: NavigatorPanelId): NavigatorPanelId[] {
+  const id = groupOfPanel(layout, panel);
+  const group = id ? layout.groups[id] : undefined;
+  return group?.mode === 'tabs' ? group.panels.filter(isNavigatorPanel) : [panel];
+}
+
 /** The groups of a dock with at least one panel showing. */
 export function visibleGroups(layout: WorkspaceLayout, dock: DockId, isOpen: (panel: string) => boolean): PanelGroup[] {
   return layout.docks[dock]

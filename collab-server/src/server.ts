@@ -82,6 +82,12 @@ function decrementCounter(map: Map<string, number>, key: string): void {
   }
 }
 
+function totalConnections(): number {
+  let total = 0;
+  for (const count of connectionsPerIp.values()) total += count;
+  return total;
+}
+
 // ── Document activity tracking for eviction ──
 
 const docLastActivity = new Map<string, number>();
@@ -465,7 +471,6 @@ app.use('/api/collab', collabRoutes);
 // Health check with memory & connection stats
 app.get('/health', (_req, res) => {
   const mem = process.memoryUsage();
-  const totalWsConnections = Array.from(connectionsPerIp.values()).reduce((a, b) => a + b, 0);
 
   res.json({
     status: 'ok',
@@ -485,7 +490,7 @@ app.get('/health', (_req, res) => {
       tracked: docLastActivity.size,
     },
     connections: {
-      total: totalWsConnections,
+      total: totalConnections(),
       unique_ips: connectionsPerIp.size,
       unique_users: connectionsPerUser.size,
     },
@@ -623,8 +628,24 @@ async function main(): Promise<void> {
   const cowriteWss = new WebSocketServer({ noServer: true, maxPayload: 16 * 1024 * 1024 });
 
   httpServer.on('upgrade', (request, socket, head) => {
+    // In production everybody arrives through the proxy, so the socket's own
+    // address is the proxy's: count by the address the proxy reports instead,
+    // or all writers would share one address's limit.
+    const forwarded = process.env.NODE_ENV === 'production' ? request.headers['x-forwarded-for'] : undefined;
+    const ip = clientAddress(String(forwarded || ''), request.socket.remoteAddress || 'unknown');
+
+    // Whole-server limit check
+    if (config.wsMaxConnectionsTotal > 0) {
+      const total = totalConnections();
+      if (total >= config.wsMaxConnectionsTotal) {
+        console.warn(`[upgrade] Server connection limit reached (${total}/${config.wsMaxConnectionsTotal})`);
+        socket.write('HTTP/1.1 503 Service Unavailable\r\n\r\n');
+        socket.destroy();
+        return;
+      }
+    }
+
     // Per-IP connection limit check
-    const ip = request.socket.remoteAddress || 'unknown';
     if (config.wsMaxConnectionsPerIp > 0) {
       const ipCount = connectionsPerIp.get(ip) || 0;
       if (ipCount >= config.wsMaxConnectionsPerIp) {
@@ -650,9 +671,7 @@ async function main(): Promise<void> {
       });
 
       if (isCowrite) {
-        // In production everybody arrives through the proxy.
-        const forwarded = process.env.NODE_ENV === 'production' ? request.headers['x-forwarded-for'] : undefined;
-        handleCowriteSocket(ws, clientAddress(String(forwarded || ''), ip));
+        handleCowriteSocket(ws, ip);
         return;
       }
 
@@ -675,7 +694,7 @@ async function main(): Promise<void> {
     console.log(`  Backend:   ${config.backendUrl}`);
     console.log(`  Database:  ${config.dbType}`);
     console.log(`  Admin:     ${config.adminEmails.length ? `/admin (${config.adminEmails.length} admin account(s))` : 'disabled (set ADMIN_EMAILS to enable)'}`);
-    console.log(`  WS limits: ${config.wsMaxConnectionsPerIp}/IP, ${config.wsMaxConnectionsPerUser}/user`);
+    console.log(`  WS limits: ${config.wsMaxConnectionsPerIp}/IP, ${config.wsMaxConnectionsPerUser}/user, ${config.wsMaxConnectionsTotal || 'unlimited'} in total`);
     console.log(`  Invite codes: ${cowriteRelay ? `on (up to ${config.inviteCodeMaxSessions} sessions, ${config.inviteCodesPerUser} codes/user, ${config.inviteCodesPerAddress}/address)` : 'off (set INVITE_CODE_SESSIONS=1 to enable)'}`);
     console.log(`  Audit log: ${config.auditRetentionDays ? `kept ${config.auditRetentionDays} days` : 'kept forever'}`);
   });
