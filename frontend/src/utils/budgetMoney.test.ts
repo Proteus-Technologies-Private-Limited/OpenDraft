@@ -67,6 +67,59 @@ describe('tax incentives', () => {
   });
 });
 
+describe('caps and spending limits', () => {
+  const budget = withAccounts({
+    camera: { fringe: 10, limit: 400, lines: [
+      newBudgetLine({ name: 'Kit', count: 2, quantity: 10, rate: 50, cap: 500, incentives: ['x'] }), flat(100, { name: 'Tape', cap: 500 }), flat(-900, { name: 'Refund', cap: 5 }),
+    ] },
+  }, { limit: 1000, currencies: [{ code: 'EUR', rate: 1.25 }], incentives: [{ id: 'x', name: 'X', percent: 10, cap: 0, fringes: false }] });
+  const camera = (b: Budget) => budgetTotals(b, noDays).sections.flatMap((s) => s.accounts).find((a) => a.account.id === 'camera')!;
+
+  it('counts a line up to its cap, and charges fringes and incentives on that', () => {
+    expect(camera(budget)).toMatchObject({ lines: [500, 100, -900], uncapped: [1000, 100, -900], amount: -300, fringes: -30 });
+    expect(budgetTotals(budget, noDays).incentives[0].qualifying).toBe(500);
+  });
+
+  it('caps a line in another currency in the budget’s own', () => {
+    expect(camera(withAccounts({ camera: { lines: [flat(100, { currency: 'EUR', cap: 110 })] } }, { currencies: budget.currencies }))).toMatchObject({ lines: [110], uncapped: [125] });
+  });
+
+  it('changes no figure for a spending limit, and leaves it out of the top sheet', () => {
+    const { limit, ...without } = budget;
+    expect(limit).toBe(1000);
+    const free = { ...without, accounts: budget.accounts.map((a) => ({ ...a, limit: undefined })) };
+    expect(topSheet(budget, noDays)).toEqual(topSheet(free, noDays));
+  });
+
+  it('shows the caps in the detail, only when there are some', () => {
+    const { columns, rows } = budgetDetail(budget, noDays);
+    const cap = columns.indexOf('Most this line can cost');
+    expect(rows.filter((r) => ['Kit', 'Tape', 'Refund'].includes(String(r[2]))).map((r) => [r[cap], r.at(-1)])).toEqual([[500, 500], [500, 100], [5, -900]]);
+    expect(rows.every((r) => r.length === columns.length)).toBe(true);
+    expect(budgetDetail(withAccounts({ camera: { lines: [flat(1)] } }), noDays).columns).not.toContain('Most this line can cost');
+  });
+
+  it('spends no more than the cap over the weeks', () => {
+    const days = budgetDays(['2027-03-01', '2027-03-08', '2027-03-15'].map((date, i) => ({ day: { id: date, label: '', date, sceneIds: [] }, number: i + 1, scenes: [], strips: [], missing: [], eighths: 0 })));
+    const daily = withAccounts({ camera: { lines: [newBudgetLine({ follows: 'shoot', rate: 100, cap: 150 })] } }, { prepWeeks: 0, postWeeks: 0 });
+    expect(cashFlowTable(daily, days).rows.at(-1)!.slice(-3)).toEqual([50, 100, 150]);
+  });
+
+  it('converts both with the budget, and back', () => {
+    const euro = convertBudget(budget, 'EUR')!;
+    expect(euro.limit).toBe(800);
+    expect(camera(euro).account).toMatchObject({ limit: 320, lines: [{ cap: 400 }, { cap: 400 }, { cap: 4 }] });
+    expect(convertBudget(euro, 'USD')!.limit).toBe(1000);
+    expect('limit' in convertBudget({ ...budget, limit: undefined }, 'EUR')!.accounts[0]).toBe(false);
+  });
+
+  it('survives a save, and drops one that is not an amount', () => {
+    expect(normalizeBudget(JSON.parse(JSON.stringify(budget)))).toEqual(budget);
+    const damaged = normalizeBudget({ limit: -5, accounts: [{ limit: 'x', lines: [{ cap: 0 }, { cap: '9' }] }] })!;
+    expect([damaged, damaged.accounts[0]].some((x) => 'limit' in x) || damaged.accounts[0].lines.some((l) => 'cap' in l)).toBe(false);
+  });
+});
+
 describe('several currencies', () => {
   const budget = withAccounts({
     camera: { lines: [flat(100, { name: 'Local' }), flat(100, { name: 'Paris', currency: 'EUR', fringes: ['f'] })] },

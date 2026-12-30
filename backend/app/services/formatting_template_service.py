@@ -96,6 +96,18 @@ def _length_target(value: object) -> dict | None:
     return out
 
 
+# The parts of a format outside its rules (frontend utils/templateDetails.ts),
+# stored as sent. The app checks them again when it reads a format.
+_DETAIL_FIELDS = (
+    "pageLayout", "starterDocument", "pageTimeSeconds", "lineHeightMultiplier", "sceneNumbers",
+    "titlePageFields", "titlePageLayout", "scriptTypeGroup", "scriptTypeTagline",
+)
+
+
+def _details(data: dict) -> dict:
+    return {k: data[k] for k in _DETAIL_FIELDS if data.get(k) is not None}
+
+
 def get_template(template_id: str) -> dict:
     """Get a single formatting template by ID."""
     path = _templates_dir() / f"{template_id}.json"
@@ -130,6 +142,7 @@ def create_template(data: dict) -> dict:
     length = _length_target(data.get("lengthTarget"))
     if length is not None:
         template["lengthTarget"] = length
+    template.update(_details(data))
     path = _templates_dir() / f"{template_id}.json"
     path.write_text(json.dumps(template, indent=2), encoding="utf-8")
     return template
@@ -172,6 +185,7 @@ def update_template(template_id: str, data: dict) -> dict:
             existing.pop("lengthTarget", None)
         else:
             existing["lengthTarget"] = length
+    existing.update(_details(data))
     existing["updatedAt"] = now
     path.write_text(json.dumps(existing, indent=2), encoding="utf-8")
     return existing
