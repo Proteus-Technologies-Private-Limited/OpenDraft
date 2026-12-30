@@ -16,6 +16,10 @@
  * it. Tax incentives are estimated the same way fringes are charged: a
  * percentage of the lines that name them, taken off the grand total.
  *
+ * A line can have a cap, the most it is ever counted at. An account and the
+ * whole budget can have a spending limit, which changes no figure: the dialog
+ * says how far under or over it they are.
+ *
  * Saved with the script as `_budget` (utils/saveContent); null until the
  * writer changes something. Pure: no store, no document.
  */
@@ -88,6 +92,8 @@ export interface BudgetLine {
   currency?: string;
   /** The incentives it qualifies for, by id. */
   incentives?: string[];
+  /** The most the line counts for, before fringes, in the budget's currency; without it, no cap. */
+  cap?: number;
   /** What the writer wants to remember about it: whose quote it is, what it includes. */
   note?: string;
   /** The script element the line was added for: a character, a location or a tagged item. */
@@ -104,6 +110,8 @@ export interface BudgetAccount {
   fringe: number;
   /** When its lines are paid for; without it, what is usual for the account (`paidWhen`). */
   paid?: BudgetPaid;
+  /** The most it should come to, fringes included; without it, no limit. */
+  limit?: number;
   lines: BudgetLine[];
 }
 
@@ -112,6 +120,8 @@ export interface Budget {
   currency: string;
   /** Percentage of everything else. */
   contingency: number;
+  /** The most the grand total should come to; without it, no limit. */
+  limit?: number;
   /** The fringes and taxes a line can name. */
   fringes: BudgetFringe[];
   /** The other currencies its lines can be in. */
@@ -190,6 +200,8 @@ const text = (v: unknown): string => (typeof v === 'string' ? v : '');
 const number = (v: unknown, fallback: number): number => (typeof v === 'number' && Number.isFinite(v) ? v : fallback);
 /** A number of weeks from 0 to 104, or `fallback`. */
 const weeks = (v: unknown, fallback: number): number => Math.min(104, Math.max(0, Math.round(number(v, fallback))));
+/** A cap or a spending limit; undefined for none, so that 0 is never taken for "spend nothing". */
+export const amountOrNone = (v: unknown): number | undefined => (number(v, 0) > 0 ? number(v, 0) : undefined);
 const isCurrency = (v: unknown): v is string => /^[A-Z]{3}$/.test(text(v));
 const idList = (v: unknown): string[] | undefined =>
   (Array.isArray(v) ? [...new Set(v.filter((id): id is string => typeof id === 'string'))] : undefined);
@@ -213,7 +225,8 @@ export function normalizeBudget(raw: unknown): Budget | null {
   }
   // Fields this version does not know are kept (the spreads), so an older app saving a newer file loses nothing.
   const line = (l: Record<string, unknown>): BudgetLine => {
-    const { follows, source, fringes: charged, incentives: qualifies, currency: paidIn, note, ...rest } = l;
+    const { follows, source, fringes: charged, incentives: qualifies, currency: paidIn, cap: most, note, ...rest } = l;
+    const cap = amountOrNone(most);
     const [fringes, incentives] = [idList(charged), idList(qualifies)];
     const foreign = isCurrency(paidIn) && paidIn !== currency ? paidIn : undefined;
     // Listed without a rate, so that the line says it needs one instead of counting as the budget's currency.
@@ -228,20 +241,23 @@ export function normalizeBudget(raw: unknown): Budget | null {
       ...(fringes ? { fringes } : {}),
       ...(incentives ? { incentives } : {}),
       ...(foreign ? { currency: foreign } : {}),
+      ...(cap ? { cap } : {}),
       ...(text(note).trim() ? { note: text(note) } : {}),
       ...(kind && isRecord(source) ? { source: { ...source, kind, name: text(source.name) } } : {}),
     };
   };
-  const account = ({ paid, ...a }: Record<string, unknown>): BudgetAccount => {
+  const account = ({ paid, limit: most, ...a }: Record<string, unknown>): BudgetAccount => {
+    const limit = amountOrNone(most);
     const when = oneOf(BUDGET_PAID, paid);
     return {
       ...a,
       id: uniqueId(a.id), section: oneOf(BUDGET_SECTIONS, a.section) ?? 'other', code: text(a.code), name: text(a.name),
-      fringe: Math.max(0, number(a.fringe, 0)), ...(when ? { paid: when } : {}),
+      fringe: Math.max(0, number(a.fringe, 0)), ...(when ? { paid: when } : {}), ...(limit ? { limit } : {}),
       lines: Array.isArray(a.lines) ? a.lines.filter(isRecord).map(line) : [],
     };
   };
-  const { leaveOut, ...rest } = raw;
+  const { leaveOut, limit: most, ...rest } = raw;
+  const limit = amountOrNone(most);
   // Read before the currencies are listed: a line can add one.
   const accounts = raw.accounts.filter(isRecord).map(account);
   return {
@@ -249,6 +265,7 @@ export function normalizeBudget(raw: unknown): Budget | null {
     ...(leaveOut === true ? { leaveOut } : {}),
     currency,
     contingency: Math.max(0, number(raw.contingency, 0)),
+    ...(limit ? { limit } : {}),
     fringes: (Array.isArray(raw.fringes) ? raw.fringes : []).filter(isRecord).map((f) => ({
       ...f, id: uniqueId(f.id), name: text(f.name), percent: Math.max(0, number(f.percent, 0)), cutoff: Math.max(0, number(f.cutoff, 0)),
     })),
@@ -371,7 +388,7 @@ export const currenciesUsed = (budget: Budget): BudgetCurrency[] => {
 /**
  * The same budget in another of its currencies, or null when that one has no
  * exchange rate. Every line keeps the rate it was typed in, so only the totals,
- * the cutoffs and the limits are converted.
+ * the cutoffs, the caps and the limits are converted.
  */
 export function convertBudget(budget: Budget, to: string): Budget | null {
   const exchange = budget.currencies.find((c) => c.code === to)?.rate ?? 0;
@@ -382,8 +399,10 @@ export function convertBudget(budget: Budget, to: string): Budget | null {
   const round = moneyRounder(to);
   // A limit must not be rounded to 0, which means there is none.
   const limit = (n: number) => round(n / exchange) || digits(n / exchange);
+  const converted = <K extends 'cap' | 'limit'>(key: K, n: number | undefined) => (n ? { [key]: limit(n) } : {});
   return {
     ...budget,
+    ...converted('limit', budget.limit),
     currency: to,
     currencies: [
       { code: from, rate: digits(1 / exchange) },
@@ -391,11 +410,12 @@ export function convertBudget(budget: Budget, to: string): Budget | null {
     ],
     fringes: budget.fringes.map((f) => ({ ...f, cutoff: limit(f.cutoff) })),
     incentives: budget.incentives.map((i) => ({ ...i, cap: limit(i.cap) })),
-    accounts: mapLines(budget, ({ currency, ...l }) => {
+    accounts: mapLines(budget, ({ currency, ...rest }) => {
+      const l = { ...rest, ...converted('cap', rest.cap) };
       // A line still without a rate will be typed in the new currency.
       const own = currency ?? (l.rate === 0 ? to : from);
       return own === to ? l : { ...l, currency: own };
-    }),
+    }).map((a) => ({ ...a, ...converted('limit', a.limit) })),
   };
 }
 
@@ -411,7 +431,9 @@ export const relabelBudget = (budget: Budget, to: string): Budget => ({
 export interface FringeCharge { id: string; label: string; amount: number }
 export interface AccountTotal {
   account: BudgetAccount;
+  /** What each line counts for, and what it would without its cap. */
   lines: number[];
+  uncapped: number[];
   /** Each line's share of the fringes, not rounded. */
   lineFringes: number[];
   charges: FringeCharge[];
@@ -453,7 +475,8 @@ export function budgetTotals(budget: Budget, days: BudgetDays): BudgetTotals {
   const sum = (list: number[]) => round(list.reduce((a, b) => a + b, 0));
   const sections = BUDGET_SECTIONS.map((section): SectionTotal => {
     const accounts = budget.accounts.filter((a) => a.section === section).map((account): AccountTotal => {
-      const lines = account.lines.map((l) => round(l.count * lineQuantity(l, days) * l.rate * lineExchange(budget, l)));
+      const uncapped = account.lines.map((l) => round(l.count * lineQuantity(l, days) * l.rate * lineExchange(budget, l)));
+      const lines = account.lines.map((l, i) => (l.cap ? Math.min(uncapped[i], round(l.cap)) : uncapped[i]));
       const amount = sum(lines);
       const lineFringes = lines.map(() => 0);
       const charges: FringeCharge[] = [];
@@ -471,7 +494,7 @@ export function budgetTotals(budget: Budget, days: BudgetDays): BudgetTotals {
       charge(ACCOUNT_FRINGE, t('tools:budget.fringesAt', { percent: formatNumber(account.fringe) }), account.fringe, 0);
       for (const f of budget.fringes) charge(f.id, chargeLabel(f), f.percent, f.cutoff);
       const fringes = sum(charges.map((c) => c.amount));
-      return { account, lines, lineFringes, charges, amount, fringes, total: sum([amount, fringes]) };
+      return { account, lines, uncapped, lineFringes, charges, amount, fringes, total: sum([amount, fringes]) };
     });
     return {
       section, accounts, amount: sum(accounts.map((a) => a.amount)),
@@ -667,18 +690,21 @@ export function topSheet(budget: Budget, days: BudgetDays): ReportTable {
 /** Do any of its lines have a note? */
 export const hasNotes = (accounts: readonly BudgetAccount[]): boolean => accounts.some((a) => a.lines.some((l) => l.note?.trim()));
 
-/** Every line behind the top sheet, account by account, closing on the same totals; `withNotes` false leaves the lines' notes out. */
-export function budgetDetail(budget: Budget, days: BudgetDays, withNotes = true): ReportTable {
+/** Every line behind the top sheet, account by account, closing on the same totals; the lines' notes only when asked for. */
+export function budgetDetail(budget: Budget, days: BudgetDays, withNotes = false): ReportTable {
   const totals = budgetTotals(budget, days);
   // Counts are text: the table's number format is the currency's.
   const plain = (n: number) => String(shown(n));
   const manyCurrencies = currenciesUsed(budget).length > 0;
   const { incentives } = budget;
+  // A capped line is not how many × quantity × rate, so the cap is shown beside it.
+  const hasCaps = budget.accounts.some((a) => a.lines.some((l) => l.cap));
   const notes = withNotes && hasNotes(budget.accounts);
   const columns = [
     t('tools:budget.code'), t('tools:budget.accountColumn'), t('tools:budget.line'), t('tools:budget.count'),
     t('tools:budget.quantity'), t('tools:budget.unitColumn'), t('tools:budget.rate'),
     ...(manyCurrencies ? [t('tools:budget.currency')] : []),
+    ...(hasCaps ? [t('tools:budget.lineCap')] : []),
     ...(incentives.length > 0 ? [t('tools:budget.qualifiesFor')] : []),
     ...(notes ? [t('tools:budget.notes')] : []),
     t('tools:budget.total'),
@@ -694,6 +720,7 @@ export function budgetDetail(budget: Budget, days: BudgetDays, withNotes = true)
       account.lines.forEach((l, i) => rows.push([
         account.code, name, l.name, plain(l.count), plain(lineQuantity(l, days)), t(`tools:budget.unit.${l.follows ? 'day' : l.unit}`), l.rate,
         ...(manyCurrencies ? [l.currency ?? budget.currency] : []),
+        ...(hasCaps ? [l.cap ?? ''] : []),
         ...(incentives.length > 0 ? [incentives.filter((x) => l.incentives?.includes(x.id)).map(chargeLabel).join(', ')] : []),
         ...(notes ? [l.note?.trim() ?? ''] : []),
         lines[i],

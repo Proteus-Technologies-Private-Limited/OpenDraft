@@ -55,10 +55,12 @@ const MoveMenu: React.FC<Props> = ({ itemLabel, options, onStep, parentFocuses, 
   useLayoutEffect(() => {
     if (!open || !trigger.current) return;
     const r = trigger.current.getBoundingClientRect();
-    const below = window.innerHeight - r.bottom;
+    // The window the button is in, which may be a panel's own.
+    const view = trigger.current.ownerDocument.defaultView ?? window;
+    const below = view.innerHeight - r.bottom;
     const style: React.CSSProperties = { position: 'fixed', zIndex: 10050, maxHeight: Math.max(160, Math.min(360, Math.max(below, r.top) - 12)) };
-    if (below >= 200 || below >= r.top) style.top = r.bottom + 4; else style.bottom = window.innerHeight - r.top + 4;
-    if (interfaceIsRtl()) style.right = Math.max(8, window.innerWidth - r.right); else style.left = Math.max(8, Math.min(r.left, window.innerWidth - 248));
+    if (below >= 200 || below >= r.top) style.top = r.bottom + 4; else style.bottom = view.innerHeight - r.top + 4;
+    if (interfaceIsRtl()) style.right = Math.max(8, view.innerWidth - r.right); else style.left = Math.max(8, Math.min(r.left, view.innerWidth - 248));
     setPos(style);
   }, [open]);
 
@@ -69,8 +71,9 @@ const MoveMenu: React.FC<Props> = ({ itemLabel, options, onStep, parentFocuses, 
       const target = e.target as Node;
       if (!list.current?.contains(target) && !trigger.current?.contains(target)) close(false);
     };
-    document.addEventListener('pointerdown', onDown, true);
-    return () => document.removeEventListener('pointerdown', onDown, true);
+    const doc = trigger.current?.ownerDocument ?? document;
+    doc.addEventListener('pointerdown', onDown, true);
+    return () => doc.removeEventListener('pointerdown', onDown, true);
   }, [open, pos, close]);
 
   const onTriggerKey = (e: React.KeyboardEvent) => {
@@ -86,7 +89,7 @@ const MoveMenu: React.FC<Props> = ({ itemLabel, options, onStep, parentFocuses, 
 
   const onListKey = (e: React.KeyboardEvent) => {
     const items = Array.from(list.current?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)') ?? []);
-    const at = items.indexOf(document.activeElement as HTMLButtonElement);
+    const at = items.indexOf(e.currentTarget.ownerDocument.activeElement as HTMLButtonElement);
     let next = -1;
     if (e.key === 'ArrowDown') next = (at + 1) % items.length;
     else if (e.key === 'ArrowUp') next = (at - 1 + items.length) % items.length;
@@ -137,7 +140,7 @@ const MoveMenu: React.FC<Props> = ({ itemLabel, options, onStep, parentFocuses, 
             </React.Fragment>
           ))}
         </div>,
-        modalPortalContainer(),
+        modalPortalContainer(trigger.current?.ownerDocument),
       )}
     </>
   );
