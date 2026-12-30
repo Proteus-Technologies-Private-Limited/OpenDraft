@@ -89,6 +89,23 @@ describe('hidden budget amounts', () => {
     expect(covered).toContain('value="8"');
   });
 
+  it('cover the note on a line, and how long it is', async () => {
+    const page = async (note: string) => {
+      vi.resetModules();
+      const [{ createElement }, { renderToStaticMarkup }, { LineNote }] =
+        await Promise.all([import('react'), import('react-dom/server'), import('./BudgetLists')]);
+      return renderToStaticMarkup(createElement(LineNote, { note, onChange: () => {}, onFocus: () => {}, onBlur: () => {} }));
+    };
+    const notes = ['Quote from Ana: 4,250 all in', 'Asked for 900\nOffered 750\nWaiting'];
+    expect(await page(notes[0])).toContain('4,250');
+    useBudgetAmountsStore.getState().setHidden(true);
+    const covered = await Promise.all([await page(notes[0]), await page(notes[1])]);
+    expect(covered[0]).toContain(`value="${HIDDEN_AMOUNT}"`);
+    expect(covered[0]).toContain('readOnly=""');
+    expect(covered[0]).not.toMatch(/Ana|4,250/);
+    expect(covered[1]).toBe(covered[0]);
+  });
+
   it('cover spending limits, what is left or over, and caps', async () => {
     const page = async (limit: number) => {
       vi.resetModules();

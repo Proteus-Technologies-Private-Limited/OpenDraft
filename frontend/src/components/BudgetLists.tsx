@@ -41,6 +41,33 @@ export const MoneyBox: React.FC<React.ComponentProps<typeof NumberBox>> = (props
     : <NumberBox {...props} />;
 };
 
+interface LineNoteProps {
+  note: string | undefined;
+  onChange: (note: string | undefined) => void;
+  onFocus: () => void;
+  onBlur: () => void;
+}
+
+/** The note under a line. It can have amounts written in it, so it is covered with them, its length too. */
+export const LineNote: React.FC<LineNoteProps> = ({ note, onChange, onFocus, onBlur }) => {
+  const { t } = useTranslation(['tools']);
+  const hidden = useBudgetAmountsStore((s) => s.hidden);
+  if (hidden) {
+    return <input type="text" readOnly className="budget-line-note" aria-label={t('budget.note')} title={t('budget.showToChange')} value={HIDDEN_AMOUNT} />;
+  }
+  return (
+    <textarea className="budget-line-note" rows={Math.min(5, (note ?? '').split('\n').length)} value={note ?? ''}
+      placeholder={t('budget.note')} aria-label={t('budget.note')} autoFocus={!note}
+      onFocus={onFocus} onChange={(e) => onChange(e.target.value)}
+      onBlur={(e) => {
+        onBlur();
+        // Clearing the box removes the note.
+        const kept = e.target.value.trim() || undefined;
+        if (kept !== note) onChange(kept);
+      }} />
+  );
+};
+
 interface ListProps {
   budget: Budget;
   /** Change the budget as it is at that moment. */
