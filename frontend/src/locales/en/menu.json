@@ -522,7 +522,9 @@
     "characterArcsTip": "Where each character stands in each scene, as a grid",
     "storyBible": "Story Bible…",
     "storyBibleTip": "Props, places, rules and lore, linked to each other and to the characters",
-    "thesaurus": "Thesaurus…"
+    "thesaurus": "Thesaurus…",
+    "selfCheck": "Self-Check…",
+    "selfCheckTip": "Answer the questions a reader is likely to ask before you send the script out, and compare your answers draft by draft"
   },
   "palette": {
     "nothing": "No command matches “{{query}}”"

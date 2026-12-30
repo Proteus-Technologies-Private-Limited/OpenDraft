@@ -522,7 +522,9 @@
     "characterArcsTip": "Her karakterin her sahnedeki durumu, tablo hâlinde",
     "storyBible": "Hikâye kılavuzu…",
     "storyBibleTip": "Eşyalar, mekânlar, kurallar ve evren bilgisi; birbirine ve karakterlere bağlı",
-    "thesaurus": "Eş Anlamlılar Sözlüğü…"
+    "thesaurus": "Eş Anlamlılar Sözlüğü…",
+    "selfCheck": "Öz Değerlendirme…",
+    "selfCheckTip": "Senaryoyu göndermeden önce bir okurun sorması olası soruları yanıtlayın ve yanıtlarınızı taslak taslak karşılaştırın"
   },
   "palette": {
     "nothing": "“{{query}}” ile eşleşen komut yok"

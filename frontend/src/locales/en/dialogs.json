@@ -552,5 +552,72 @@
     "transcriptHint": "The transcript is what the script says. Correct it where the recording differs.",
     "saveTranscript": "Save Transcript…",
     "failed": "The podcast files could not be saved: {{message}}"
+  },
+  "selfCheck": {
+    "title": "Self-Check",
+    "intro": "Questions a reader is likely to ask, for you to answer before you send the script out. There is no score.",
+    "kept": "Your answers are kept in the script, so collaborators and anyone you send the script file to can read them. They are not in PDFs or printouts.",
+    "draft": "Draft",
+    "draftName": "Draft name",
+    "draftNumber": "Draft {{number}}",
+    "newDraft": "Check a New Draft",
+    "newDraftTip": "Start again with no answers, and see this draft’s answers beside each question",
+    "compare": "Compare with",
+    "compareNone": "No other draft",
+    "show": "Show",
+    "filter": {
+      "all": "All questions",
+      "unanswered": "Not answered",
+      "notYet": "Answered “Not yet”",
+      "changed": "Changed answers"
+    },
+    "progress": "Answered: {{done}} of {{total}} · Not yet: {{notYet}}",
+    "empty": "No questions to show.",
+    "answer": {
+      "yes": "Yes",
+      "notYet": "Not yet",
+      "notApplicable": "Doesn’t apply"
+    },
+    "noAnswer": "No answer",
+    "before": "{{draft}}: {{answer}}",
+    "changed": "Changed",
+    "note": "Note",
+    "delete": "Delete This Check",
+    "deleteConfirm": "Delete your answers and notes for “{{draft}}”?",
+    "saveFailed": "Your answers could not be saved in the script.",
+    "area": {
+      "concept": "Concept",
+      "plot": "Plot",
+      "character": "Character",
+      "voice": "Voice",
+      "craft": "Craft"
+    },
+    "question": {
+      "hook": "Could you pitch the idea in one sentence and have someone ask what happens next?",
+      "fresh": "Is there something here a reader hasn’t met in other scripts?",
+      "audience": "Can you say who would choose to watch it, and why?",
+      "stakes": "Is it clear what is lost if the main character fails?",
+      "meaning": "Is it about something larger than its events, without a character having to say so?",
+      "opening": "Do the first ten pages give a reader a reason to go on?",
+      "goal": "Can a reader tell early on what the main character is after?",
+      "pressure": "Does each obstacle ask more of the main character than the one before?",
+      "cause": "Does each scene lead to the next, instead of only coming before it?",
+      "surprise": "Is there a turn that a reader won’t see coming, but will believe looking back?",
+      "ending": "Does the ending settle what the opening set going?",
+      "choices": "Do the main characters’ own decisions move the story, more than luck does?",
+      "believable": "Does everyone act the way that person would, even where the plot would be easier otherwise?",
+      "entrance": "Does each main character’s first scene show who they are?",
+      "change": "Is someone different by the end, or is staying the same the point?",
+      "care": "Would a reader mind what happens to these people?",
+      "distinct": "With the names covered, could you tell who is speaking?",
+      "tone": "Does the tone hold from scene to scene, and shift only where you mean it to?",
+      "own": "Does the writing sound like you, and not like a script you admire?",
+      "world": "Does the way people speak suit the place and the time?",
+      "needed": "Would the story miss any scene you took out?",
+      "late": "Does each scene start as late and end as early as it can?",
+      "shown": "Is what matters shown, instead of explained in dialogue?",
+      "filmable": "Can everything in the action lines be seen or heard?",
+      "clean": "Has it been proofread, and laid out the way a reader expects?"
+    }
   }
 }

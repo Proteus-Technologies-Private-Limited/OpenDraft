@@ -154,6 +154,7 @@ import DocumentOpenElsewhereDialog from './DocumentOpenElsewhereDialog';
  * could not honour.
  */
 const HouseStyleDialog = lazy(() => import('./HouseStyleDialog'));
+const SelfCheckDialog = lazy(() => import('./SelfCheckDialog'));
 const DistributionDialog = lazy(() => import('./DistributionDialog'));
 const DistributionUnavailable = lazy(() => import('./DistributionDialog').then((m) => ({ default: m.DistributionUnavailable })));
 
@@ -1603,6 +1604,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [teleprompterOpen, setTeleprompterOpen] = useState(false);
   const [shortenOpen, setShortenOpen] = useState(false);
   const [houseStyleOpen, setHouseStyleOpen] = useState(false);
+  const [selfCheckOpen, setSelfCheckOpen] = useState(false);
   const [submission, setSubmission] = useState<{ doc: JSONContent; pages: number; pageEnds: number[] } | null>(null);
   const [pitch, setPitch] = useState<{ doc: JSONContent; pages: number } | null>(null);
   const [coverage, setCoverage] = useState<{ doc: JSONContent; pages: number; canKeep: boolean } | null>(null);
@@ -4694,6 +4696,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
           icon: <FaStream />, label: t('menu:tools.analytics'),
           children: [
             { icon: <FaClipboardCheck />, label: t('tools:scriptHealth.title'), action: () => setScriptHealthOpen(true), disabled: !editor },
+            { icon: <FaQuestionCircle />, label: t('menu:tools.selfCheck'), title: t('menu:tools.selfCheckTip'), action: () => setSelfCheckOpen(true), disabled: !editor },
             { icon: <FaStream />, label: t('menu:tools.scriptStatistics'), action: () => {
               const s = useEditorStore.getState();
               s.setStatisticsScrollTo(null);
@@ -5787,6 +5790,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 <li><strong>Distribution List</strong> &mdash; Keep track of who was sent which draft, and who is missing one. <em>File &rarr; Export &rarr; Story and Production &rarr; Distribution List&hellip;</em> can also make a watermarked PDF for each person you choose. The list is left out of the files you export unless you say otherwise.</li>
                 <li><strong>Split a Script Between Writers</strong> &mdash; When several of you write one script, say who has which scenes. In Scene Details, choose <em>Split between writers</em>, add the writers, then tick scenes, or a whole act at once, and give them to one of them. A scene counts as finished once its status is <em>First Draft</em>, or the status you choose. <em>Split Between Writers</em> in <em>Tools &rarr; Analytics &rarr; Reports&hellip;</em> shows how far each writer is and what is still to finish.</li>
                 <li><strong>Notes for the Tone Meeting</strong> &mdash; In <em>Scene Details</em>, write what matters in a scene, its tone and what not to lose. The <em>Tone Meeting</em> report in <em>Tools &rarr; Analytics &rarr; Reports&hellip;</em> puts every scene&rsquo;s notes in one PDF to go through with the director.</li>
+                <li><strong>Check Your Script Before You Send It</strong> &mdash; Before you send a script out, answer the questions a reader is likely to ask about its concept, plot, characters, voice and craft. <em>Tools &rarr; Analytics &rarr; Self-Check&hellip;</em> asks 25 of them. Answer <em>Yes</em>, <em>Not yet</em> or <em>Doesn&rsquo;t apply</em>, add a note, link the scenes that show it, and compare your answers with the last draft&rsquo;s. There is no score.</li>
               </ul>
               <div className="about-subsection-title">v2.21.0</div>
               <ul className="about-list">
@@ -6591,6 +6595,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     {removeElementsOpen && <RemoveElementsDialog editor={editor} isCollabGuest={isCollabGuest} onClose={() => setRemoveElementsOpen(false)} />}
     {shortenOpen && <ShortenScriptDialog editor={editor} onClose={() => setShortenOpen(false)} />}
     {houseStyleOpen && <Suspense fallback={null}><HouseStyleDialog editor={editor} onClose={() => setHouseStyleOpen(false)} /></Suspense>}
+    {selfCheckOpen && editor && <Suspense fallback={null}><SelfCheckDialog editor={editor} onClose={() => setSelfCheckOpen(false)} /></Suspense>}
     {submission && (
       <SubmissionPackageDialog {...submission} onClose={() => setSubmission(null)} />
     )}

@@ -527,7 +527,9 @@
     "characterArcsTip": "Onde cada personagem está em cada cena, numa grade",
     "storyBible": "Bíblia da história…",
     "storyBibleTip": "Objetos, lugares, regras e lore, ligados entre si e aos personagens",
-    "thesaurus": "Dicionário de sinônimos…"
+    "thesaurus": "Dicionário de sinônimos…",
+    "selfCheck": "Autoavaliação…",
+    "selfCheckTip": "Responda às perguntas que um leitor provavelmente fará antes de enviar o roteiro e compare suas respostas de um tratamento para outro"
   },
   "palette": {
     "nothing": "Nenhum comando corresponde a “{{query}}”"

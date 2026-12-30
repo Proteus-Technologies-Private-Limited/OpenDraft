@@ -527,7 +527,9 @@
     "characterArcsTip": "Où en est chaque personnage dans chaque scène, en grille",
     "storyBible": "Bible de l’histoire…",
     "storyBibleTip": "Accessoires, lieux, règles et univers, liés entre eux et aux personnages",
-    "thesaurus": "Dictionnaire des synonymes…"
+    "thesaurus": "Dictionnaire des synonymes…",
+    "selfCheck": "Autoévaluation…",
+    "selfCheckTip": "Répondre aux questions qu’un lecteur se posera sans doute avant d’envoyer le scénario, et comparer vos réponses d’une version à l’autre"
   },
   "palette": {
     "nothing": "Aucune commande ne correspond à « {{query}} »"
