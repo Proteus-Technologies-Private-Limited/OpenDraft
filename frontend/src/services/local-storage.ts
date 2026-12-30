@@ -43,6 +43,7 @@ import { looksLikeTreatment, normalizeFormat } from '../utils/scriptFormat';
 import { createLocationApi } from './localLocations';
 import { cleanFirstLineIndents } from '../utils/firstLineIndent';
 import { cleanLengthTarget } from '../utils/lengthTarget';
+import { scriptFormatMeta } from '../utils/savedFormat';
 import { parseTemplateDetails, serializeTemplateDetails } from '../utils/templateDetails';
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -383,7 +384,7 @@ export async function createLocalStorage() {
     async listScripts(projectId: string): Promise<ScriptMeta[]> {
       const rows = await db.select<any[]>(
         `SELECT id, project_id, title, page_count, size_bytes, created_at, updated_at,
-                color, pinned, sort_order, format
+                color, pinned, sort_order, format, template_id, template_for_series
          FROM scripts WHERE project_id = $1 ORDER BY created_at`,
         [projectId],
       );
@@ -400,8 +401,8 @@ export async function createLocalStorage() {
       const sizeBytes = contentStr ? new Blob([contentStr]).size : 0;
       const format = normalizeFormat(data.format);
       await db.execute(
-        'INSERT INTO scripts (id, project_id, title, size_bytes, created_at, updated_at, format) VALUES ($1, $2, $3, $4, $5, $6, $7)',
-        [id, projectId, data.title, sizeBytes, ts, ts, format],
+        'INSERT INTO scripts (id, project_id, title, size_bytes, created_at, updated_at, format, template_id, template_for_series) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)',
+        [id, projectId, data.title, sizeBytes, ts, ts, format, ...formatColumns(data.content)],
       );
       if (contentStr) {
         await db.execute(
@@ -507,13 +508,13 @@ export async function createLocalStorage() {
       }
 
       await db.execute(
-        'UPDATE scripts SET title = $1, size_bytes = $2, updated_at = $3, color = $4, pinned = $5, sort_order = $6 WHERE id = $7',
-        [title, sizeBytes, ts, color, pinned ? 1 : 0, sort_order, scriptId],
+        'UPDATE scripts SET title = $1, size_bytes = $2, updated_at = $3, color = $4, pinned = $5, sort_order = $6, template_id = $7, template_for_series = $8 WHERE id = $9',
+        [title, sizeBytes, ts, color, pinned ? 1 : 0, sort_order, ...formatColumns(content), scriptId],
       );
 
       await db.execute('UPDATE projects SET updated_at = $1 WHERE id = $2', [ts, projectId]);
 
-      const meta = { ...existing.meta, title, size_bytes: sizeBytes, updated_at: ts, color, pinned, sort_order };
+      const meta = { ...existing.meta, title, size_bytes: sizeBytes, updated_at: ts, color, pinned, sort_order, ...scriptFormatMeta(content) };
       // A pin or a colour is library-only; the file hears about the text and
       // the title (which names the file in a project folder).
       if (!data.skipFileSync && (data.content !== undefined || title !== existing.meta.title)) {
@@ -567,8 +568,8 @@ export async function createLocalStorage() {
       const title = `${original.meta.title} (Copy)`;
 
       await db.execute(
-        'INSERT INTO scripts (id, project_id, title, size_bytes, created_at, updated_at, format) VALUES ($1, $2, $3, $4, $5, $6, $7)',
-        [id, projectId, title, sizeBytes, ts, ts, normalizeFormat(original.meta.format)],
+        'INSERT INTO scripts (id, project_id, title, size_bytes, created_at, updated_at, format, template_id, template_for_series) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)',
+        [id, projectId, title, sizeBytes, ts, ts, normalizeFormat(original.meta.format), ...formatColumns(original.content)],
       );
       if (contentStr) {
         await db.execute(
@@ -821,12 +822,14 @@ export async function createLocalStorage() {
       for (const s of versionScripts) {
         const sizeBytes = s.content ? new Blob([s.content]).size : 0;
         let format = formats.get(s.script_id);
-        if (!format && s.content) {
-          try { format = looksLikeTreatment(JSON.parse(s.content)) ? 'treatment' : null; } catch { /* keep default */ }
+        let content: Record<string, unknown> | null = null;
+        if (s.content) {
+          try { content = JSON.parse(s.content); } catch { /* keep the defaults */ }
         }
+        if (!format && content) format = looksLikeTreatment(content) ? 'treatment' : null;
         await db.execute(
-          'INSERT INTO scripts (id, project_id, title, size_bytes, created_at, updated_at, format) VALUES ($1, $2, $3, $4, $5, $6, $7)',
-          [s.script_id, projectId, s.title, sizeBytes, ts, ts, normalizeFormat(format)],
+          'INSERT INTO scripts (id, project_id, title, size_bytes, created_at, updated_at, format, template_id, template_for_series) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)',
+          [s.script_id, projectId, s.title, sizeBytes, ts, ts, normalizeFormat(format), ...formatColumns(content)],
         );
         if (s.content) {
           await db.execute(
@@ -1275,6 +1278,12 @@ function rowToProject(r: any): ProjectInfo {
   };
 }
 
+/** The `template_id` and `template_for_series` columns of a script with this content. */
+function formatColumns(content: unknown): [string | null, number] {
+  const { template_id, template_for_series } = scriptFormatMeta(content);
+  return [template_id, template_for_series ? 1 : 0];
+}
+
 function rowToScriptMeta(r: any): ScriptMeta {
   return {
     id: r.id,
@@ -1289,5 +1298,7 @@ function rowToScriptMeta(r: any): ScriptMeta {
     pinned: !!r.pinned,
     sort_order: r.sort_order ?? 0,
     preview: '',
+    template_id: r.template_id ?? null,
+    template_for_series: !!r.template_for_series,
   };
 }

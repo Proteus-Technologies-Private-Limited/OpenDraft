@@ -48,6 +48,11 @@ class ProjectProperties(BaseModel):
     series_tone: str = ""
     series_season_one: str = ""
     series_later_seasons: str = ""
+    # The pages a writers' guide adds to those, kept the same way.
+    series_format: str = ""
+    series_formula: str = ""
+    series_dos: str = ""         # one to a line
+    series_donts: str = ""
     author: str = ""
     contact: str = ""
     copyright: str = ""

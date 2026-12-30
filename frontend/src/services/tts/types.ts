@@ -25,6 +25,8 @@ export interface VoiceInfo {
   detail?: string;
   /** A sound effect rather than a reading voice (macOS's Bubbles, Zarvox …): never cast automatically. */
   novelty?: boolean;
+  /** A preset the writer made with someone in mind: never cast automatically. */
+  preset?: boolean;
 }
 
 export interface SpeakOptions {

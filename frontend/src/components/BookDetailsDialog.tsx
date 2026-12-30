@@ -83,7 +83,7 @@ const BookDetailsDialog: React.FC<Props> = ({ doc, documentTitle, onClose }) => 
   const keep = () => {
     const kept: BookDetails = { ...details, subjects: details.subjects.filter((s) => s.code.trim() || s.heading.trim()) };
     if (JSON.stringify(kept) !== JSON.stringify(readBookDetails())) pluginRegistry.setDocumentData(BOOK_DETAILS_KEY, kept);
-    if (language !== (writerLanguage(doc) ?? '')) useEditorStore.getState().setScriptProfile({ language: language || undefined });
+    if (language !== (writerLanguage(doc) ?? '')) useEditorStore.getState().updateScriptProfile({ language: language || undefined });
   };
   const close = () => {
     if (busy) return;

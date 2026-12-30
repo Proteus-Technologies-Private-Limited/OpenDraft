@@ -181,6 +181,7 @@
     "projects:batchExport.format",
     "projects:batchExport.formats",
     "projects:deleteScript.pages_other",
+    "projects:guide.field.format",
     "projects:list.cloudBadge",
     "projects:list.localBadge",
     "projects:projectRename.kind.mention",
@@ -321,6 +322,7 @@
     "story:storyBible.question.report.question",
     "story:room.date",
     "story:room.notes",
+    "tools:rights.note",
     "templates:system.scriptment.name",
     "templates:system.scriptment.prose"
   ],

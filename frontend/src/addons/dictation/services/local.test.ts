@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { startLocalRecognition, disposeLocalRecognition } from './local';
+import { startLocalRecognition, disposeLocalRecognition, transcribeClip } from './local';
+const english = { language: 'en', model: 'tiny' as const };
 const callbacks = () => ({ result: vi.fn(), interim: vi.fn(), error: vi.fn(), end: vi.fn() });
 afterEach(() => {
   disposeLocalRecognition();
@@ -20,7 +21,7 @@ describe('local recording resource ownership', () => {
     });
     vi.stubGlobal('MediaRecorder', class {});
     const abort = new AbortController();
-    const pending = startLocalRecognition('en', callbacks(), abort.signal);
+    const pending = startLocalRecognition(english, callbacks(), abort.signal);
     abort.abort();
     grant({ getTracks: () => [{ stop }] });
     await expect(pending).rejects.toThrow(/Cancelled/);
@@ -40,7 +41,7 @@ describe('local recording resource ownership', () => {
       },
     );
     await expect(
-      startLocalRecognition('en', callbacks(), new AbortController().signal),
+      startLocalRecognition(english, callbacks(), new AbortController().signal),
     ).rejects.toThrow('No audio codec');
     expect(stop).toHaveBeenCalledOnce();
   });
@@ -67,7 +68,7 @@ describe('local recording resource ownership', () => {
     );
     const abort = new AbortController();
     const cb = callbacks();
-    await startLocalRecognition('en', cb, abort.signal);
+    await startLocalRecognition(english, cb, abort.signal);
     abort.abort();
     expect(stop).toHaveBeenCalled();
     expect(worker).not.toHaveBeenCalled();
@@ -105,7 +106,7 @@ describe('local recording resource ownership', () => {
       },
     );
     const cb = callbacks();
-    const session = await startLocalRecognition('en', cb, new AbortController().signal);
+    const session = await startLocalRecognition(english, cb, new AbortController().signal);
     session.stop();
     await vi.waitFor(() => expect(cb.error).toHaveBeenCalledWith('Invalid audio'));
     expect(close).toHaveBeenCalledOnce();
@@ -170,7 +171,7 @@ it('reuses the loaded worker for successive phrases and releases it on close', a
   for (const phrase of ['first phrase', 'second phrase']) {
     const cb = callbacks();
     const abort = new AbortController();
-    const session = await startLocalRecognition('en', cb, abort.signal, ['Siobhan']);
+    const session = await startLocalRecognition(english, cb, abort.signal, ['Siobhan']);
     session.stop();
     await vi.waitFor(() => expect(workers[0]?.postMessage).toHaveBeenCalled());
     expect(workers[0].postMessage.mock.lastCall![0].names).toEqual(['Siobhan']);
@@ -195,7 +196,7 @@ it('terminates cancelled inference and ignores the old worker result', async () 
   const workers = localEnvironment();
   const cb = callbacks();
   const abort = new AbortController();
-  const session = await startLocalRecognition('en', cb, abort.signal);
+  const session = await startLocalRecognition(english, cb, abort.signal);
   session.stop();
   await vi.waitFor(() => expect(workers[0]?.postMessage).toHaveBeenCalled());
   const oldHandler = workers[0].onmessage!;
@@ -217,7 +218,7 @@ it('explains a denied microphone before any recorder or worker is created', asyn
   });
   vi.stubGlobal('MediaRecorder', recorder);
   await expect(
-    startLocalRecognition('en', callbacks(), new AbortController().signal),
+    startLocalRecognition(english, callbacks(), new AbortController().signal),
   ).rejects.toThrow(/Allow microphone access.*browser settings/);
   expect(recorder).not.toHaveBeenCalled();
 });
@@ -237,7 +238,7 @@ it('handles an AudioContext close rejection without losing the recognition failu
   );
   try {
     const cb = callbacks();
-    const session = await startLocalRecognition('en', cb, new AbortController().signal);
+    const session = await startLocalRecognition(english, cb, new AbortController().signal);
     session.stop();
     await vi.waitFor(() =>
       expect(warn).toHaveBeenCalledWith(
@@ -250,4 +251,32 @@ it('handles an AudioContext close rejection without losing the recognition failu
   } finally {
     warn.mockRestore();
   }
+});
+
+it('starts another worker for another model, and tells it which one to load', () => {
+  const workers = localEnvironment();
+  const load = (model: 'tiny' | 'small') => transcribeClip(null, { language: 'en', model }, [], callbacks());
+  load('tiny');
+  const { id } = workers[0].postMessage.mock.lastCall![0];
+  workers[0].onmessage!({ data: { id, kind: 'result', text: '' } });
+  load('small');
+  expect(workers).toHaveLength(2);
+  expect(workers[0].terminate).toHaveBeenCalledOnce();
+  expect(workers[1].postMessage.mock.lastCall![0].model).toBe('small');
+});
+
+it('waits for a slow download, but not for one that stands still', () => {
+  vi.useFakeTimers();
+  const workers = localEnvironment();
+  const cb = callbacks();
+  transcribeClip(null, { language: 'en', model: 'small' }, [], cb);
+  const { id } = workers[0].postMessage.mock.lastCall![0];
+  for (const progress of [30, 60, 90]) {
+    vi.advanceTimersByTime(170_000);
+    workers[0].onmessage!({ data: { id, kind: 'progress', progress } });
+  }
+  expect(cb.error).not.toHaveBeenCalled();
+  vi.advanceTimersByTime(180_000);
+  expect(cb.error).toHaveBeenCalledOnce();
+  expect(cb.end).toHaveBeenCalledOnce();
 });
