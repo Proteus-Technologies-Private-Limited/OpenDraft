@@ -561,7 +561,8 @@
   "selfCheck": {
     "title": "Autoévaluation",
     "intro": "Des questions qu’un lecteur se posera sans doute, auxquelles répondre avant d’envoyer le scénario. Il n’y a pas de note chiffrée.",
-    "kept": "Vos réponses sont conservées dans le scénario : vos collaborateurs et toute personne à qui vous envoyez le fichier du scénario peuvent les lire. Elles ne figurent ni dans les PDF ni à l’impression.",
+    "kept": "Vos réponses sont enregistrées avec le scénario et vous seul pouvez les voir. Elles ne sont pas partagées avec vos collaborateurs et ne figurent ni dans les fichiers exportés, ni dans les PDF, ni à l’impression.",
+    "ownerOnly": "Seul le propriétaire du scénario peut voir son autoévaluation. Elle n’est pas partagée avec les collaborateurs.",
     "draft": "Version",
     "draftName": "Nom de la version",
     "draftNumber": "Version {{number}}",
@@ -589,7 +590,6 @@
     "note": "Remarque",
     "delete": "Supprimer cette évaluation",
     "deleteConfirm": "Supprimer vos réponses et remarques pour « {{draft}} » ?",
-    "saveFailed": "Vos réponses n’ont pas pu être enregistrées dans le scénario.",
     "area": {
       "concept": "Idée",
       "plot": "Intrigue",

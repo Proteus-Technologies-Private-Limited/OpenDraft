@@ -556,7 +556,8 @@
   "selfCheck": {
     "title": "Öz Değerlendirme",
     "intro": "Bir okurun sorması olası sorular; senaryoyu göndermeden önce yanıtlamanız için. Puanlama yoktur.",
-    "kept": "Yanıtlarınız senaryonun içinde saklanır; ortak çalışanlar ve senaryo dosyasını gönderdiğiniz herkes okuyabilir. PDF’lerde ve çıktılarda yer almaz.",
+    "kept": "Yanıtlarınız senaryoyla birlikte kaydedilir ve onları yalnızca siz görebilirsiniz. Ortak çalışanlarla paylaşılmaz; dışa aktarılan dosyalarda, PDF’lerde ve çıktılarda yer almaz.",
+    "ownerOnly": "Senaryonun öz değerlendirmesini yalnızca sahibi görebilir. Ortak çalışanlarla paylaşılmaz.",
     "draft": "Taslak",
     "draftName": "Taslak adı",
     "draftNumber": "Taslak {{number}}",
@@ -584,7 +585,6 @@
     "note": "Açıklama",
     "delete": "Bu Değerlendirmeyi Sil",
     "deleteConfirm": "“{{draft}}” için yanıtlarınız ve açıklamalarınız silinsin mi?",
-    "saveFailed": "Yanıtlarınız senaryoya kaydedilemedi.",
     "area": {
       "concept": "Fikir",
       "plot": "Olay örgüsü",

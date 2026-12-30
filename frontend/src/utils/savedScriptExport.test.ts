@@ -129,6 +129,13 @@ describe('a saved script’s own settings', () => {
     expect(await exported(true)).toHaveProperty('_distribution');
   });
 
+  it('leaves the self-check out of every file', async () => {
+    const content = { ...doc(scene('INT. A - DAY')), _selfCheck: [{ id: 'd1', name: 'Draft 1', entries: { hook: { note: 'secret' } } }] };
+    for (const format of ['odraft', 'fdx'] as const) {
+      expect(String((await exportSavedScript(meta('s1', 'Pilot'), content, format)).data)).not.toContain('secret');
+    }
+  });
+
   it('leaves the budget out of an .odraft file only when the writer asked', async () => {
     const exported = async (_budget: Record<string, unknown>) => JSON.parse(String(
       (await exportSavedScript(meta('s1', 'Pilot'), { ...doc(scene('INT. A - DAY')), _budget }, 'odraft')).data)).content;

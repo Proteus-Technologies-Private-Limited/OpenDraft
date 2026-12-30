@@ -20,6 +20,7 @@ import { normalizeBudget, type Budget } from '../utils/budget';
 import { normalizeShootLog, type ShootLog } from '../utils/shootLog';
 import { normalizeBoards, type VisualBoard } from '../utils/visualBoards';
 import { normalizeDistribution, type Distribution } from '../utils/distribution';
+import { readSelfChecks, type SelfCheckDraft } from '../utils/selfCheck';
 import { normalizeContacts, type ProductionContact } from '../utils/productionContacts';
 import { applyAppearance, applyNativeTheme, readAppearance, saveAppearance, themeOf, type Appearance } from '../utils/appearance';
 import {
@@ -1138,6 +1139,9 @@ interface EditorState {
   /** Who was sent which draft (utils/distribution); null until the writer starts a list. */
   distribution: Distribution | null;
   setDistribution: (distribution: unknown) => void;
+  /** The writer's answers to the self-check, a set per draft (utils/selfCheck). */
+  selfCheck: SelfCheckDraft[];
+  setSelfCheck: (drafts: unknown) => void;
   /** Cast and crew for call sheets (utils/productionContacts). */
   productionContacts: ProductionContact[];
   setProductionContacts: (contacts: unknown) => void;
@@ -1953,6 +1957,8 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
   setVisualBoards: (boards) => set({ visualBoards: normalizeBoards(boards) }),
   distribution: null,
   setDistribution: (distribution) => set({ distribution: normalizeDistribution(distribution) }),
+  selfCheck: [],
+  setSelfCheck: (drafts) => set({ selfCheck: readSelfChecks(drafts) }),
   productionContacts: [],
   setProductionContacts: (contacts) => set({ productionContacts: normalizeContacts(contacts) }),
   sceneFieldSetup: null,

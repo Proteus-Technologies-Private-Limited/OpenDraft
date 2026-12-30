@@ -4,14 +4,16 @@
  * check of its own, so its answers can be read beside an earlier draft's.
  *
  * The app only asks. It answers nothing itself, and adds up no score.
+ *
+ * Saved with the script as `_selfCheck` (utils/saveContent), for its owner
+ * alone: not sent to a live session or anyone the script is shared with, and
+ * left out of exported files (utils/exportPrivacy).
  */
+import i18next from 'i18next';
 import { coverageDate } from './scriptCoverage';
 import { singleLine } from './nodeText';
 import { readSceneRef, type SceneRef } from './storyBible';
 import { uuid } from './uuid';
-
-/** The script's document-data key for its self-checks. */
-export const SELF_CHECK_KEY = 'opendraft.selfCheck';
 
 /** The questions by area, in the order they are asked. An id is kept in scripts, so it never changes meaning. */
 export const SELF_CHECK_QUESTIONS = {
@@ -71,11 +73,10 @@ function tidyEntry({ answer, note, scenes }: SelfCheckEntry): SelfCheckEntry | n
   return Object.keys(entry).length ? entry : null;
 }
 
-/** The checks a script holds under SELF_CHECK_KEY, oldest first, with anything unreadable left out. */
+/** The checks a script holds, oldest first, with anything unreadable left out. */
 export function readSelfChecks(raw: unknown): SelfCheckDraft[] {
-  const drafts = (raw as { drafts?: unknown } | null | undefined)?.drafts;
   const seen = new Set<string>();
-  return (Array.isArray(drafts) ? drafts : []).flatMap((item): SelfCheckDraft[] => {
+  return (Array.isArray(raw) ? raw : []).flatMap((item): SelfCheckDraft[] => {
     if (!item || typeof item !== 'object') return [];
     const value = item as Record<string, unknown>;
     const id = text(value.id);
@@ -92,11 +93,6 @@ export function readSelfChecks(raw: unknown): SelfCheckDraft[] {
       })),
     }];
   });
-}
-
-/** The value to keep in the document data: undefined when there is nothing. */
-export function selfChecksValue(drafts: readonly SelfCheckDraft[]): { drafts: SelfCheckDraft[] } | undefined {
-  return drafts.length ? { drafts: [...drafts] } : undefined;
 }
 
 export function newSelfCheck(name: string, now = new Date()): SelfCheckDraft {
@@ -133,3 +129,13 @@ export function filterQuestions(filter: SelfCheckFilter, draft: SelfCheckDraft, 
 }
 
 export const SELF_CHECK_TOTAL = ALL_QUESTIONS.length;
+
+/** A check in one line, for choosing between two copies of it: how far it got, and its notes. */
+export function selfCheckLine(draft: SelfCheckDraft): string {
+  const entries = Object.values(draft.entries ?? {});
+  const progress = i18next.t('dialogs:selfCheck.progress', {
+    done: entries.filter((entry) => entry.answer).length, total: SELF_CHECK_TOTAL, notYet: entries.filter((entry) => entry.answer === 'notYet').length,
+  });
+  const notes = entries.flatMap((entry) => (entry.note ? [singleLine(entry.note)] : [])).join(' · ');
+  return notes ? `${progress} · ${notes}` : progress;
+}

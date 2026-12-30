@@ -561,7 +561,8 @@
   "selfCheck": {
     "title": "Autoavaliação",
     "intro": "Perguntas que um leitor provavelmente fará, para você responder antes de enviar o roteiro. Não há pontuação.",
-    "kept": "Suas respostas ficam guardadas no roteiro, então colaboradores e qualquer pessoa a quem você enviar o arquivo do roteiro podem lê-las. Elas não aparecem em PDFs nem na impressão.",
+    "kept": "Suas respostas são salvas com o roteiro e só você pode vê-las. Elas não são compartilhadas com colaboradores e ficam fora dos arquivos exportados, dos PDFs e da impressão.",
+    "ownerOnly": "Só o proprietário do roteiro pode ver a autoavaliação dele. Ela não é compartilhada com colaboradores.",
     "draft": "Tratamento",
     "draftName": "Nome do tratamento",
     "draftNumber": "Tratamento {{number}}",
@@ -589,7 +590,6 @@
     "note": "Observação",
     "delete": "Excluir esta avaliação",
     "deleteConfirm": "Excluir suas respostas e observações de “{{draft}}”?",
-    "saveFailed": "Não foi possível salvar suas respostas no roteiro.",
     "area": {
       "concept": "Conceito",
       "plot": "Trama",

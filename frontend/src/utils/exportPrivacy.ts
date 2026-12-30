@@ -1,13 +1,17 @@
 /**
  * What stays behind when a script leaves as a file: the budget when the writer
- * leaves it out, and the distribution list unless the writer includes it.
- * Backups, and a file the writer opened and saves back to, keep both.
+ * leaves it out, the distribution list unless the writer includes it, and the
+ * self-check always. Backups, and a file the writer opened and saves back to,
+ * keep them all.
  */
 import { keepsBudgetPrivate, withoutPrivateBudget } from './budget';
 
-const includesDistribution = (content: Record<string, unknown> | null | undefined): boolean => {
-  const list = content?._distribution;
-  return !!list && typeof list === 'object' && (list as { includeInExports?: unknown }).includeInExports === true;
+/** Script keys that only go into an exported file when they say so themselves. The self-check never does. */
+const LEFT_OUT = ['_distribution', '_selfCheck'] as const;
+
+const isIncluded = (content: Record<string, unknown> | null | undefined, key: string): boolean => {
+  const saved = content?.[key];
+  return !!saved && typeof saved === 'object' && (saved as { includeInExports?: unknown }).includeInExports === true;
 };
 
 /**
@@ -16,8 +20,9 @@ const includesDistribution = (content: Record<string, unknown> | null | undefine
  */
 export function exportedContent<T extends Record<string, unknown>>(content: T, current: Record<string, unknown> | null = content): T {
   const out = withoutPrivateBudget(content, keepsBudgetPrivate(current) || keepsBudgetPrivate(content));
-  if (!('_distribution' in out) || includesDistribution(current)) return out;
-  const without = { ...out };
-  delete without._distribution;
-  return without;
+  const leave = LEFT_OUT.filter((key) => key in out && !isIncluded(current, key));
+  if (!leave.length) return out;
+  const without: Record<string, unknown> = { ...out };
+  for (const key of leave) delete without[key];
+  return without as T;
 }

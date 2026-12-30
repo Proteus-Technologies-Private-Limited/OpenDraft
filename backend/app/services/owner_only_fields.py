@@ -15,6 +15,7 @@ logger = logging.getLogger(__name__)
 
 OWNER_ONLY_SCRIPT_FIELDS = frozenset({
     "_distribution",  # who was sent which draft, with their email addresses
+    "_selfCheck",  # the writer's own answers and notes on each draft
 })
 
 

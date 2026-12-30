@@ -556,7 +556,8 @@
   "selfCheck": {
     "title": "Self-Check",
     "intro": "Questions a reader is likely to ask, for you to answer before you send the script out. There is no score.",
-    "kept": "Your answers are kept in the script, so collaborators and anyone you send the script file to can read them. They are not in PDFs or printouts.",
+    "kept": "Your answers are saved with the script, and only you can see them. They are not shared with collaborators, and they are left out of exported files, PDFs and printouts.",
+    "ownerOnly": "Only the script’s owner can see its self-check. It is not shared with collaborators.",
     "draft": "Draft",
     "draftName": "Draft name",
     "draftNumber": "Draft {{number}}",
@@ -584,7 +585,6 @@
     "note": "Note",
     "delete": "Delete This Check",
     "deleteConfirm": "Delete your answers and notes for “{{draft}}”?",
-    "saveFailed": "Your answers could not be saved in the script.",
     "area": {
       "concept": "Concept",
       "plot": "Plot",

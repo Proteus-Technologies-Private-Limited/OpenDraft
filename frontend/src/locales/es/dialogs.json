@@ -561,7 +561,8 @@
   "selfCheck": {
     "title": "Autoevaluación",
     "intro": "Preguntas que probablemente se hará un lector, para que las respondas antes de enviar el guion. No hay puntuación.",
-    "kept": "Tus respuestas se guardan en el guion, así que pueden leerlas tus colaboradores y cualquiera a quien envíes el archivo del guion. No aparecen en los PDF ni en las copias impresas.",
+    "kept": "Tus respuestas se guardan con el guion y solo tú puedes verlas. No se comparten con tus colaboradores ni se incluyen en los archivos exportados, los PDF o las copias impresas.",
+    "ownerOnly": "Solo el propietario del guion puede ver su autoevaluación. No se comparte con los colaboradores.",
     "draft": "Borrador",
     "draftName": "Nombre del borrador",
     "draftNumber": "Borrador {{number}}",
@@ -589,7 +590,6 @@
     "note": "Nota",
     "delete": "Eliminar esta evaluación",
     "deleteConfirm": "¿Eliminar tus respuestas y notas de «{{draft}}»?",
-    "saveFailed": "No se pudieron guardar tus respuestas en el guion.",
     "area": {
       "concept": "Concepto",
       "plot": "Trama",

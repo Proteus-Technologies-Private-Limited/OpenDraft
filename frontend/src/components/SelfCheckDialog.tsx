@@ -3,7 +3,7 @@
  *
  * Questions a reader is likely to ask, answered by the writer for each draft,
  * with notes and the scenes that show it, and read beside an earlier draft's
- * answers. Kept in the script; see utils/selfCheck.
+ * answers. Kept in the script for its owner alone; see utils/selfCheck.
  */
 import React, { useEffect, useMemo, useState } from 'react';
 import type { Editor } from '@tiptap/react';
@@ -11,10 +11,8 @@ import { useTranslation } from 'react-i18next';
 import { FaTimes } from 'react-icons/fa';
 import { ModalOverlay } from './ModalOverlay';
 import Select from './Select';
-import { showToast } from './Toast';
 import { docJSON, useEditorDoc } from '../hooks/useEditorTransactions';
-import { pluginRegistry } from '../plugins/registry';
-import { usePluginDataStore } from '../stores/pluginDataStore';
+import { useEditorStore } from '../stores/editorStore';
 import { useSuggestModeStore } from '../stores/suggestModeStore';
 import { formatDate } from '../i18n/format';
 import { ensureSceneUid } from '../utils/beatScenes';
@@ -22,8 +20,8 @@ import { confirmAction } from '../utils/confirmAction';
 import { topLevelPos } from '../utils/nodeText';
 import { parseCoverageDate } from '../utils/scriptCoverage';
 import {
-  SELF_CHECK_ANSWERS, SELF_CHECK_AREAS, SELF_CHECK_FILTERS, SELF_CHECK_KEY, SELF_CHECK_QUESTIONS, SELF_CHECK_TOTAL,
-  answerChanged, filterQuestions, newSelfCheck, readSelfChecks, selfChecksValue, withEntry,
+  SELF_CHECK_ANSWERS, SELF_CHECK_AREAS, SELF_CHECK_FILTERS, SELF_CHECK_QUESTIONS, SELF_CHECK_TOTAL,
+  answerChanged, filterQuestions, newSelfCheck, withEntry,
   type SelfCheckDraft, type SelfCheckEntry, type SelfCheckFilter, type SelfCheckQuestion,
 } from '../utils/selfCheck';
 import type { SceneRef } from '../utils/storyBible';
@@ -37,22 +35,17 @@ interface Props {
   onClose: () => void;
 }
 
-const readChecks = () => readSelfChecks(usePluginDataStore.getState().data[SELF_CHECK_KEY]);
-
 const SelfCheckDialog: React.FC<Props> = ({ editor, onClose }) => {
   const { t } = useTranslation(['dialogs', 'story', 'common']);
   const doc = useEditorDoc(editor);
-  const raw = usePluginDataStore((s) => s.data[SELF_CHECK_KEY]);
+  const kept = useEditorStore((s) => s.selfCheck);
   const suggesting = useSuggestModeStore((s) => s.suggesting);
   const readOnly = !editor.isEditable;
   const editable = !readOnly && !suggesting;
 
   // Shown until there is something to keep: opening the dialog changes nothing in the script.
   const [first] = useState(() => newSelfCheck(t('selfCheck.draftNumber', { number: 1 })));
-  const drafts = useMemo(() => {
-    const kept = readSelfChecks(raw);
-    return kept.length ? kept : [first];
-  }, [raw, first]);
+  const drafts = useMemo(() => (kept.length ? kept : [first]), [kept, first]);
   const [draftId, setDraftId] = useState<string | null>(null);
   const index = Math.max(0, drafts.findIndex((d) => d.id === (draftId ?? drafts[drafts.length - 1].id)));
   const draft = drafts[index];
@@ -76,18 +69,11 @@ const SelfCheckDialog: React.FC<Props> = ({ editor, onClose }) => {
   // Read afresh for every change: leaving a note saves it just before the click that did so.
   const change = (to: (list: SelfCheckDraft[]) => SelfCheckDraft[]): boolean => {
     if (editor.isDestroyed || !editor.isEditable || useSuggestModeStore.getState().suggesting) return false;
-    const kept = readChecks();
-    const before = kept.length ? kept : [first];
+    const store = useEditorStore.getState();
+    const before = store.selfCheck.length ? store.selfCheck : [first];
     const next = to(before);
-    if (JSON.stringify(next) === JSON.stringify(before)) return true;
-    try {
-      pluginRegistry.setDocumentData(SELF_CHECK_KEY, selfChecksValue(next));
-      return true;
-    } catch (err) {
-      console.error('[self-check] could not save', err);
-      showToast(t('selfCheck.saveFailed'), 'error');
-      return false;
-    }
+    if (JSON.stringify(next) !== JSON.stringify(before)) store.setSelfCheck(next);
+    return true;
   };
   const changeDraft = (to: (d: SelfCheckDraft) => SelfCheckDraft) => change((list) => list.map((d) => (d.id === draft.id ? to(d) : d)));
   const changeEntry = (question: SelfCheckQuestion, to: (entry: SelfCheckEntry) => SelfCheckEntry) =>
@@ -253,8 +239,8 @@ const SelfCheckDialog: React.FC<Props> = ({ editor, onClose }) => {
           })}
         </div>
         <div className="dialog-actions">
-          <button onClick={() => { void removeDraft(); }} disabled={!editable || !raw}>{t('selfCheck.delete')}</button>
-          <button onClick={startDraft} disabled={!editable || !raw} title={t('selfCheck.newDraftTip')}>{t('selfCheck.newDraft')}</button>
+          <button onClick={() => { void removeDraft(); }} disabled={!editable || !kept.length}>{t('selfCheck.delete')}</button>
+          <button onClick={startDraft} disabled={!editable || !kept.length} title={t('selfCheck.newDraftTip')}>{t('selfCheck.newDraft')}</button>
           <button className="dialog-primary" onClick={close}>{t('common:close')}</button>
         </div>
       </div>
