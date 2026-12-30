@@ -3650,6 +3650,7 @@ const ScreenplayEditor: React.FC = () => {
     store.setBudget(null);
     store.setShootLog(null);
     store.setDistribution(null);
+    store.setRights(null);
     store.setVisualBoards([]);
     store.setProductionContacts([]);
     store.setHouseStyle(null);
@@ -4237,6 +4238,7 @@ const ScreenplayEditor: React.FC = () => {
         state.visualBoards === prev.visualBoards &&
         state.productionContacts === prev.productionContacts &&
         state.distribution === prev.distribution &&
+        state.rights === prev.rights &&
         state.sceneFieldSetup === prev.sceneFieldSetup &&
         state.savedSceneFilters === prev.savedSceneFilters &&
         state.dismissedTagSuggestions === prev.dismissedTagSuggestions &&
@@ -4765,6 +4767,7 @@ const ScreenplayEditor: React.FC = () => {
           store.setBudget(null);
           store.setShootLog(null);
           store.setDistribution(null);
+          store.setRights(null);
           store.setVisualBoards([]);
           store.setProductionContacts([]);
           store.setHouseStyle(null);
@@ -4811,6 +4814,7 @@ const ScreenplayEditor: React.FC = () => {
             store.setBudget(c._budget);
             store.setShootLog(c._shootLog);
             store.setDistribution(c._distribution);
+            store.setRights(c._rights);
             store.setVisualBoards(parseAttr(c._visualBoards));
             store.setProductionContacts(parseAttr(c._productionContacts));
             store.setSceneFieldSetup(c._sceneFields ?? null);
@@ -5462,6 +5466,7 @@ const ScreenplayEditor: React.FC = () => {
         store.setBudget(null);
         store.setShootLog(null);
         store.setDistribution(null);
+        store.setRights(null);
         store.setVisualBoards([]);
         store.setProductionContacts([]);
         store.setHouseStyle(null);
@@ -5511,6 +5516,7 @@ const ScreenplayEditor: React.FC = () => {
           store.setBudget(c._budget);
           store.setShootLog(c._shootLog);
           store.setDistribution(c._distribution);
+          store.setRights(c._rights);
           store.setVisualBoards(parseAttr2(c._visualBoards));
           store.setProductionContacts(parseAttr2(c._productionContacts));
           store.setHouseStyle(c._houseStyle);

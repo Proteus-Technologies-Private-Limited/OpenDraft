@@ -258,3 +258,44 @@ describeSqlite('local storage importAsset', () => {
     ]);
   });
 });
+
+describeSqlite('the format each listed script uses', () => {
+  const doc = (extra: object) => ({ type: 'doc', content: [{ type: 'action', content: [{ type: 'text', text: 'Rain.' }] }], ...extra });
+  const own = doc({ _templateId: 'own', _templateSnapshot: { id: 'own', forSeries: true } });
+  const listed = async (storage: Awaited<ReturnType<typeof setup>>['storage'], id: string) => {
+    const meta = (await storage.listScripts(PROJECT)).find((s) => s.id === id);
+    return [meta?.template_id, meta?.template_for_series];
+  };
+
+  it('is kept with the script as it is made, saved, copied and restored', async () => {
+    const { storage, checkin } = await setup();
+    const { meta } = await storage.createScript(PROJECT, { title: 'Pilot', content: own });
+    expect(await listed(storage, meta.id)).toEqual(['own', true]);
+    const copy = await storage.duplicateScript(PROJECT, meta.id);
+    expect(await listed(storage, copy.meta.id)).toEqual(['own', true]);
+    const version = await checkin('one');
+    await storage.saveScript(PROJECT, meta.id, { content: doc({ _templateId: '__one_hour_drama__' }) });
+    await storage.saveScript(PROJECT, meta.id, { color: 'red' });
+    expect(await listed(storage, meta.id)).toEqual(['__one_hour_drama__', false]);
+    await storage.restoreVersion(PROJECT, version.hash);
+    expect(await listed(storage, meta.id)).toEqual(['own', true]);
+  });
+
+  it('is filled in for scripts saved before it was kept', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'od-format-'));
+    const dbPath = join(dir, 'opendraft.db');
+    try {
+      const { storage } = await setup(dbPath);
+      const { meta } = await storage.createScript(PROJECT, { title: 'Pilot', content: own });
+      sqlite.exec('ALTER TABLE scripts DROP COLUMN template_for_series; UPDATE scripts SET template_id = NULL');
+      sqlite.close();
+      vi.resetModules();
+      sqlite = new DatabaseSync!(dbPath);
+      const reopened = await (await import('./local-storage')).createLocalStorage();
+      expect((await reopened.listScripts(PROJECT)).find((s) => s.id === meta.id)?.template_id).toBe('own');
+    } finally {
+      sqlite.close();
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
