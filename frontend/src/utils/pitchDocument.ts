@@ -1,15 +1,17 @@
 /**
  * File → Export → Pitch Document…: the project on a few landscape pages to
  * send or present: a cover with the logline, the story, the script at a
- * glance, its characters with their pictures, and the writer. A page with
+ * glance, its characters with their pictures, and the writer. A series adds
+ * its world, its tone, season one and the seasons after it. A page with
  * nothing to say is left out.
  *
- * The details are the submission details (utils/submissionPackage); the
- * characters come from their profiles.
+ * The details are the submission details (utils/submissionPackage), the series
+ * pages are kept on the project, and the characters come from their profiles.
  */
 import type { jsPDF } from 'jspdf';
 import type { JSONContent } from '@tiptap/react';
 import type { CharacterProfile } from '../stores/editorStore';
+import { SERIES_FIELDS, type SeriesPitch } from './seriesPitch';
 import type { SubmissionDetails } from './submissionPackage';
 import { computeCharacterDialogue } from './scriptStatistics';
 import { characterKey } from './nodeText';
@@ -23,6 +25,8 @@ export interface PitchCharacter {
   name: string;
   role: string;
   age: string;
+  /** Who to picture in the part. */
+  castingLine?: string;
   description: string;
   imageUrl: string | null;
 }
@@ -32,6 +36,8 @@ export interface PitchContent {
   /** "110 pages · about 1h 50m", or empty. */
   length: string;
   characters: PitchCharacter[];
+  /** Left out when the script is pitched on its own. */
+  series?: SeriesPitch | null;
 }
 
 export interface PitchText {
@@ -44,6 +50,9 @@ export interface PitchText {
   length: string;
   comparables: string;
   characters: string;
+  castingLine: (who: string) => string;
+  /** The headings of the series pages. */
+  series: SeriesPitch;
   writer: string;
   contact: string;
   representation: string;
@@ -82,7 +91,7 @@ export function pitchCharacters(
   const byKey = new Map(profiles.map((p) => [characterKey(p.name), p]));
   const keys = new Set([
     ...lines.keys(),
-    ...profiles.filter((p) => p.role || p.description || p.arc || p.images?.length).map((p) => characterKey(p.name)),
+    ...profiles.filter((p) => p.role || p.description || p.arc || p.castingLine || p.images?.length).map((p) => characterKey(p.name)),
   ]);
   keys.delete('');
   return [...keys]
@@ -93,6 +102,7 @@ export function pitchCharacters(
         name: profile?.name ?? spoken.get(key) ?? key,
         role: profile?.role ?? '',
         age: profile?.age ?? '',
+        castingLine: profile?.castingLine?.trim(),
         description: plainText(profile?.description ?? '') || plainText(profile?.arc ?? ''),
         imageUrl: profile?.images?.[0] ? imageUrl(profile.images[0]) : null,
       };
@@ -108,7 +118,7 @@ const CARD_GAP = 24;
 const PORTRAIT = { w: 96, h: 120 };
 
 export async function pitchDocumentPdf(content: PitchContent, text: PitchText, load?: PitchPictureLoader): Promise<Uint8Array> {
-  const { details, characters } = content;
+  const { details, characters, series } = content;
   const loadPicture = load ?? (async (url: string) => (await import('./imageAsset')).loadImageData(url));
   const { default: JsPDF } = await import('jspdf');
   const pdf: jsPDF = new JsPDF({ unit: 'pt', format: 'letter', orientation: 'landscape' });
@@ -130,6 +140,8 @@ export async function pitchDocumentPdf(content: PitchContent, text: PitchText, l
   ].filter(([, value]) => value);
   const writer = [details.bio, details.contact, details.representation].some((v) => v.trim());
 
+  const seriesPages = series ? SERIES_FIELDS.filter((key) => series[key].trim()) : [];
+
   const drawn: StyledText[] = [
     { text: details.title, bold: true },
     { text: text.writtenBy(details.author) },
@@ -137,7 +149,8 @@ export async function pitchDocumentPdf(content: PitchContent, text: PitchText, l
     ...[details.synopsis, details.bio, details.contact, details.representation, ...glance.flat(), text.page(1, 1)].map((t) => ({ text: t })),
     ...[text.story, text.logline, text.synopsis, text.glance, text.characters, text.writer, text.contact, text.representation]
       .map((t) => ({ text: t, bold: true })),
-    ...characters.flatMap((c) => [{ text: c.name, bold: true }, { text: [c.role, c.age].join(' ') }, { text: c.description }]),
+    ...seriesPages.flatMap((key) => [{ text: text.series[key], bold: true }, { text: series?.[key] ?? '' }]),
+    ...characters.flatMap((c) => [{ text: c.name, bold: true }, { text: c.castingLine ? text.castingLine(c.castingLine) : '', italic: true }, { text: [c.role, c.age].join(' ') }, { text: c.description }]),
   ].map((item) => ({ ...item, sans: true }));
   const fonts = await embedUnicodeFonts(pdf, requiredUnicodeFaces(drawn), 0);
   const { write, wrap } = await pdfTextKit(pdf, fonts);
@@ -220,6 +233,14 @@ export async function pitchDocumentPdf(content: PitchContent, text: PitchText, l
     if (details.synopsis.trim()) { label(text.synopsis, text.story, MARGIN, 12); flow(details.synopsis, 12, text.story); }
   }
 
+  const seriesPage = (key: keyof SeriesPitch) => {
+    if (!series || !seriesPages.includes(key)) return;
+    heading(text.series[key]);
+    flow(series[key], 13, text.series[key]);
+  };
+  seriesPage('world');
+  seriesPage('tone');
+
   if (glance.length) {
     heading(text.glance);
     for (const [name, value] of glance) { label(name, text.glance); flow(value, 13, text.glance); y += 6; }
@@ -258,6 +279,11 @@ export async function pitchDocumentPdf(content: PitchContent, text: PitchText, l
         pdf.setTextColor(0);
         ty += 18;
       }
+      if (c.castingLine) {
+        pdf.setFontSize(10.5);
+        for (const line of fitted(text.castingLine(c.castingLine), tw, 'italic', 2)) { write(line, tx, ty + 10.5, 'italic'); ty += 15; }
+        ty += 4;
+      }
       if (c.description) {
         pdf.setFontSize(10.5);
         const lineH = 10.5 * 1.4;
@@ -271,6 +297,9 @@ export async function pitchDocumentPdf(content: PitchContent, text: PitchText, l
       }
     });
   }
+
+  seriesPage('seasonOne');
+  seriesPage('laterSeasons');
 
   if (writer) {
     heading(text.writer);

@@ -13,11 +13,12 @@ import { takeCharacters } from './textSegmentation';
 import { readContentMarks } from './contentNotes';
 import { storyLinkLabel, storyLinks, type StoryLinkNote } from './setupPayoff';
 import { accessibilityFindings, type AccessibilityCheck, type AccessibilityInput } from './accessibilityHealth';
+import { actionLineFindings, type ActionLineCheck } from './actionLines';
 import { similarNames, type SimilarNamesCheck, type SimilarNamesInput } from './similarNames';
 
 export type HealthCheck = 'emptyScript' | 'emptyScene' | 'duplicateScene' | 'duplicateElement'
   | 'emptyCue' | 'missingDialogue' | 'orphanDialogue' | 'orphanParenthetical' | 'openNote'
-  | 'unpaidSetup' | 'payoffWithoutSetup' | 'payoffBeforeSetup' | 'tooShort' | 'tooLong' | AccessibilityCheck | SimilarNamesCheck;
+  | 'unpaidSetup' | 'payoffWithoutSetup' | 'payoffBeforeSetup' | 'tooShort' | 'tooLong' | AccessibilityCheck | SimilarNamesCheck | ActionLineCheck;
 
 export interface HealthFinding {
   check: HealthCheck;
@@ -32,6 +33,8 @@ export interface HealthFinding {
   length?: ScriptLength;
   /** For the similar names checks: the names, in the order they first speak. */
   names?: string[];
+  /** For manyImages: about how many images the paragraph holds. */
+  images?: number;
 }
 
 export interface ScriptLength extends PageRange {
@@ -57,6 +60,8 @@ export interface HealthOptions {
   accessibility?: AccessibilityInput;
   /** The characters' profiles, for the similar names check; absent = that check is off. */
   similarNames?: SimilarNamesInput;
+  /** Whether to check how the action is written. English screen formats only; the caller decides. */
+  actionLines?: boolean;
 }
 
 export function healthOptionsForFormat(
@@ -230,6 +235,11 @@ export function analyzeScriptHealth(doc: PmNode, options: HealthOptions): Health
   if (options.similarNames) {
     for (const finding of similarNames(doc, options.similarNames)) {
       findings.push({ ...finding, scene: scenes.get(indexAt(finding.position)) ?? null, excerpt: '' });
+    }
+  }
+  if (options.actionLines) {
+    for (const { excerpt: sentence, ...finding } of actionLineFindings(doc)) {
+      findings.push({ ...finding, scene: scenes.get(indexAt(finding.position)) ?? null, excerpt: excerpt(sentence) });
     }
   }
   const positionOf = (note: HealthNote) => anchors.get(note.id)?.position ?? null;

@@ -136,6 +136,11 @@ html.phone .toolbar.toolbar-comfortable .has-labels .toolbar-btn,
 .workspace-dock-end .scene-navigator { border-right: none; border-inline-start: 1px solid var(--fd-border); }
 .workspace-dock .scene-navigator-bare { border: none; }
 .panel-resize-handle-row { width: auto; height: 4px; cursor: row-resize; flex-shrink: 0; }
+.panel-resize-handle-row::before { inset-block: 0 -6px; inset-inline: 0; }
+.panel-resize-handle-row::after { width: 36px; height: 4px; }
+@media (pointer: coarse) {
+  .panel-resize-handle-row::before { inset-block: -6px -12px; inset-inline: 0; }
+}
 
 /* ── Docks opening and closing (220ms, as WorkspaceDock's DOCK_ANIM_MS) ──
    A whole side dock grows or shrinks sideways and its panels slide with it;

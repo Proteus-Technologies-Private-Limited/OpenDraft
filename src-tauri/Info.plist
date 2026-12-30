@@ -27,6 +27,8 @@
 </array>
 <key>NSMicrophoneUsageDescription</key>
 <string>Record your voice for dictation, voice notes and running lines.</string>
+<key>NSLocalNetworkUsageDescription</key>
+<string>Connect to a server on your own network when you set one up, such as an AI model for the AI Assistant.</string>
 <!-- Names for the script files, which Quick Look needs to find the preview
      extension (preview/macos/Info.plist lists the same ones). Imported,
      so each gives way to the app that owns the format. -->

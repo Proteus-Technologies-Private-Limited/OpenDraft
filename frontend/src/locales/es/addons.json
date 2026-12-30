@@ -198,8 +198,8 @@
       "noJsonAction": "El modelo no devolvió una acción JSON. Prueba a reformular o usa un modelo más grande.",
       "noActionReceived": "No se recibió ninguna acción.",
       "stepLimit": "Se alcanzó el límite de pasos sin una respuesta final.",
-      "unreachableDesktop": "No se pudo acceder a {{base}}. La aplicación de escritorio solo permite conexiones http sin cifrar a localhost o 127.0.0.1, así que su política de seguridad bloquea un servidor de tu red local. Ejecuta el servidor en este equipo o usa OpenDraft en el navegador.",
-      "unreachable": "No se pudo acceder a {{base}}. Comprueba que el servidor esté en ejecución y que el origen de la aplicación esté permitido (en Ollama: OLLAMA_ORIGINS=*; en Unsloth Studio: el servidor debe escuchar en {{base}}).",
+      "unreachableApp": "No se pudo acceder a {{base}}. Comprueba que el servidor esté en ejecución y que la dirección sea correcta. ({{detail}})",
+      "unreachable": "No se pudo acceder a {{base}}. Comprueba que el servidor esté en ejecución y que el origen de la aplicación esté permitido (en Ollama: OLLAMA_ORIGINS=*; en LM Studio: activa Enable CORS en los ajustes del servidor; en Unsloth Studio: el servidor debe escuchar en {{base}}).",
       "model": "Error del modelo: {{message}}",
       "apiKeyRequired": "El servidor requiere una clave de API. Cópiala de Unsloth Studio (o de tu servidor) y pégala en el campo «Clave de API» de los ajustes del asistente."
     },
@@ -214,7 +214,6 @@
       "openai": "Compatible con OpenAI (Unsloth Studio, LM Studio, llama.cpp…)",
       "addressExamples": "Ollama: http://localhost:11434 · Unsloth Studio: http://localhost:8080/v1 · LM Studio: http://localhost:1234/v1",
       "serverAddress": "Dirección del servidor",
-      "desktopNote": "En la aplicación de escritorio el servidor debe ejecutarse en este equipo (localhost o 127.0.0.1); la política de seguridad de la aplicación bloquea un servidor de tu red local.",
       "model": "Modelo",
       "modelHint": "Para obtener resultados fiables usa un modelo de instrucciones de 7B o más; los modelos pequeños suelen atribuir mal una línea u omitir acciones.",
       "apiKey": "Clave de API (solo si tu servidor la requiere)",
