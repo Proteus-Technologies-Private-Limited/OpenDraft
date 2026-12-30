@@ -349,5 +349,29 @@
     "problemUnnamed": "Chaque acte doit avoir un nom.",
     "problemOrder": "Chaque acte doit commencer sur une scène postérieure à celle du précédent.",
     "noRoom": "Chaque acte divisible ne compte plus qu'une scène : il ne reste aucune scène où commencer un autre acte."
+  },
+  "sample": {
+    "title": "Modèle à partir d’un scénario existant",
+    "buttonTip": "Lit la mise en page d’un scénario, par exemple un épisode de la série pour laquelle vous écrivez, et en fait un modèle personnel",
+    "found": "Lu dans {{file}}. Pages : {{pages}}. Scènes : {{scenes}}.",
+    "foundEstimate": "Lu dans {{file}}. Pages : environ {{pages}}. Scènes : {{scenes}}.",
+    "onlyLayout": "Seule la mise en page est reprise. Aucune scène ni aucun dialogue de l’exemple n’entre dans le modèle.",
+    "defaultName": "Modèle {{title}}",
+    "storedDescription": "Mise en page lue dans {{file}}",
+    "own": "Le format propre à l’exemple",
+    "actsHint": "Un nouveau scénario fondé sur ce modèle commence par ces actes, avec une scène provisoire dans chacun. Décochez un acte pour l’exclure.",
+    "noActs": "Aucun titre d’acte trouvé. Ajoutez les actes de la série, ou laissez vide.",
+    "actName": "Titre de l’acte",
+    "actEnd": "Ligne de fin",
+    "actInclude": "Inclure {{name}}",
+    "actScenes": "Scènes : {{scenes}}",
+    "breaks": "Commencer une nouvelle page",
+    "breakActs": "À chaque acte",
+    "breakScenes": "À chaque scène",
+    "numberingNone": "Aucun, comme dans la plupart des spec scripts",
+    "fieldsHint": "OpenDraft remplit {page}, {title} et {date}. Modifiez les autres mots propres à l’exemple.",
+    "created": "Modèle créé. « {{apply}} » l’utilise dans ce scénario, et « {{makeDefault}} » l’utilise pour les nouveaux.",
+    "nothing": "Aucune scène ni aucun acte trouvé dans {{file}} : il n’y a pas de mise en page à lire.",
+    "failed": "Impossible de lire {{file}}. {{message}}"
   }
 }

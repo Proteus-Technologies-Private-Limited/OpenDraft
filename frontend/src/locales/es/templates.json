@@ -349,5 +349,29 @@
     "problemUnnamed": "Cada acto necesita un nombre.",
     "problemOrder": "Cada acto debe empezar en una escena posterior a la del anterior.",
     "noRoom": "Cada acto que se puede dividir tiene ya una sola escena, así que no queda ninguna escena en la que empezar otro acto."
+  },
+  "sample": {
+    "title": "Plantilla a partir de un guion de muestra",
+    "buttonTip": "Lee la estructura de un guion, por ejemplo un episodio de la serie para la que escribes, y crea con ella una plantilla propia",
+    "found": "Leído de {{file}}. Páginas: {{pages}}. Escenas: {{scenes}}.",
+    "foundEstimate": "Leído de {{file}}. Páginas: unas {{pages}}. Escenas: {{scenes}}.",
+    "onlyLayout": "Solo se usa la estructura. Ninguna escena ni diálogo de la muestra pasa a la plantilla.",
+    "defaultName": "Plantilla de {{title}}",
+    "storedDescription": "Estructura leída de {{file}}",
+    "own": "El formato propio de la muestra",
+    "actsHint": "Un guion nuevo con esta plantilla empieza con estos actos, cada uno con una escena provisional. Desmarca un acto para dejarlo fuera.",
+    "noActs": "No se encontraron encabezados de acto. Añade los actos que usa la serie o deja esto vacío.",
+    "actName": "Encabezado de acto",
+    "actEnd": "Línea de cierre",
+    "actInclude": "Incluir {{name}}",
+    "actScenes": "Escenas: {{scenes}}",
+    "breaks": "Empezar página nueva",
+    "breakActs": "En cada acto",
+    "breakScenes": "En cada escena",
+    "numberingNone": "Ninguno, como en la mayoría de los guiones de muestra",
+    "fieldsHint": "OpenDraft rellena {page}, {title} y {date}. Cambia las demás palabras que solo correspondan a la muestra.",
+    "created": "Plantilla creada. «{{apply}}» la usa en este guion y «{{makeDefault}}» empieza los guiones nuevos con ella.",
+    "nothing": "No se encontraron escenas ni actos en {{file}}, así que no hay estructura que leer.",
+    "failed": "No se pudo leer {{file}}. {{message}}"
   }
 }
