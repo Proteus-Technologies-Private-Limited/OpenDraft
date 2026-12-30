@@ -263,9 +263,16 @@ export interface ReportTable {
   repeatColumns?: number;
   /**
    * The column (from 0) that holds running text, such as notes. In the PDF it
-   * wraps in the width the others leave, instead of squeezing them.
+   * wraps in the width the others leave, instead of squeezing them. Not used
+   * with `columnShares`.
    */
   textColumn?: number;
+  /**
+   * How the PDF shares the page's width between the columns, one figure for
+   * each, for a table with several columns of prose. Without it a column's
+   * width follows its longest cell. Not used by a table that repeats columns.
+   */
+  columnShares?: number[];
   /**
    * How number cells read in the preview and the PDF, where they are also set
    * to the right as figures (`Intl.NumberFormat` options). CSV always has the
