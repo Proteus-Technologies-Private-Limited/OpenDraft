@@ -909,6 +909,7 @@ const ProjectView: React.FC = () => {
     edStore.setSavedSceneFilters([]);
     edStore.setShootingSchedule([]);
     edStore.setBudget(null);
+    edStore.setShootLog(null);
     edStore.setProductionContacts([]);
     edStore.setHouseStyle(null);
     edStore.setSceneFieldSetup(null);

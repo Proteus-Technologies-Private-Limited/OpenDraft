@@ -27,6 +27,8 @@ import { scheduleConflictsReport } from './scheduleConflicts';
 import type { ProductionContact } from './productionContacts';
 import { budgetDetail, startingBudget, topSheet, type Budget } from './budget';
 import { cashFlowTable } from './budgetCashFlow';
+import type { ShootLog } from './shootLog';
+import { takeLogParts, takeLogReport } from './shootLogReports';
 import { ownEpisodeDays, type SeriesScript } from './seriesBudget';
 import { formatNumber } from '../i18n/format';
 import { dayOutOfDays } from './dayOutOfDays';
@@ -76,6 +78,8 @@ export interface ReportInput {
   productionContacts?: ProductionContact[];
   /** The production budget; absent or null reads as an empty one. */
   budget?: Budget | null;
+  /** The setups and takes logged on set; absent or null reads as none. */
+  shootLog?: ShootLog | null;
   /** The open script's id in its project, and the project's other episodes, whose schedules can have its scenes. */
   scriptId?: string;
   otherEpisodes?: SeriesScript[];
@@ -541,8 +545,9 @@ export function scheduleScenes(input: ReportInput): ScheduleScene[] {
   for (const [name, list] of silent) for (const scene of list) quiet.set(scene.index, [...(quiet.get(scene.index) ?? []), name]);
   return scenes.map((scene) => ({
     uid: scene.uid, number: scene.number, heading: scene.heading, location: scene.location,
-    timeOfDay: scene.timeOfDay, prefix: scene.prefix, eighths: scene.eighths,
+    timeOfDay: scene.timeOfDay, prefix: scene.prefix, eighths: scene.eighths, seconds: scene.seconds,
     cast: [...scene.speakers, ...(quiet.get(scene.index) ?? []).sort()],
+    ...(input.doc.content?.[scene.nodeIndex]?.attrs?.omitted === true ? { omitted: true as const } : {}),
   }));
 }
 
@@ -839,6 +844,7 @@ export const BUILT_IN_REPORTS: BuiltInReport[] = [
   { id: 'schedule', get label() { return t('messages:reports.schedule.label'); }, get description() { return t('messages:reports.schedule.description'); }, build: scheduleReport },
   { id: 'day-out-of-days', get label() { return t('messages:reports.dayOutOfDays.label'); }, get description() { return t('messages:reports.dayOutOfDays.description'); }, build: dayOutOfDaysReport },
   { id: 'schedule-conflicts', get label() { return t('messages:reports.conflicts.label'); }, get description() { return t('messages:reports.conflicts.description'); }, build: conflictsReport },
+  { id: 'take-log', get label() { return t('tools:shootLog.takeLog'); }, get description() { return t('tools:shootLog.takeLogDescription'); }, build: (input) => takeLogReport(input), parts: (input) => takeLogParts(input) },
   { id: 'budget', get label() { return t('tools:budget.title'); }, get description() { return t('tools:budget.reportDescription'); }, build: (input) => topSheet(input.budget ?? startingBudget(), daysOf(input)) },
   { id: 'budget-detail', get label() { return t('tools:budget.detailTitle'); }, get description() { return t('tools:budget.detailDescription'); }, build: (input) => budgetDetail(input.budget ?? startingBudget(), daysOf(input)) },
   {

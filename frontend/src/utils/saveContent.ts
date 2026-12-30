@@ -43,6 +43,7 @@ export const SAVE_METADATA_KEYS = [
   '_plotlines',
   '_shootingSchedule',
   '_budget',
+  '_shootLog',
   '_visualBoards',
   '_productionContacts',
   '_sceneFields',
@@ -108,6 +109,7 @@ export function buildSaveContent(editor: Editor | null): Record<string, unknown>
     ...(store.plotlines.length ? { _plotlines: store.plotlines } : {}),
     ...(store.shootingSchedule.length ? { _shootingSchedule: store.shootingSchedule } : {}),
     ...(store.budget ? { _budget: store.budget } : {}),
+    ...(store.shootLog ? { _shootLog: store.shootLog } : {}),
     ...(store.visualBoards.length ? { _visualBoards: store.visualBoards } : {}),
     ...(store.productionContacts.length ? { _productionContacts: store.productionContacts } : {}),
     // Written only once the writer changes the statuses or fields; absent reads as the defaults.

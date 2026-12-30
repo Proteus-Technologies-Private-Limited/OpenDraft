@@ -83,6 +83,8 @@ import {
 } from './structureBands';
 import type { FrontPage } from './frontPages';
 import { drawFrontPages } from './frontPagesPdf';
+import { drawLinedScript } from './linedScriptPdf';
+import { tramlines, type Setup, type Tramline } from './shootLog';
 
 // --- Constants matching pagination.ts ---
 
@@ -820,6 +822,8 @@ export interface PDFExportOptions {
    * counted. Absent or empty draws none.
    */
   frontPages?: readonly FrontPage[] | null;
+  /** The setups to line the script with (utils/linedScriptPdf). Absent or empty draws none. */
+  linedSetups?: readonly Setup[] | null;
 }
 
 export interface PdfPageSelection {
@@ -858,7 +862,7 @@ export interface RenderedPDF {
    * script it was for blank on the page — the shape issue #128 was reported
    * in, a PDF that had simply lost its dialogue, and it must never be silent
    * again, on any platform — and a title page too long for its sheet, whose
-   * overflowing lines and images are left out.
+   * overflowing lines and images are left out — and setups lined on a guess.
    */
   warning?: string;
   /**
@@ -897,6 +901,12 @@ function fallbackWarning(fallbacks: UnicodeFallbacks): string | undefined {
   }
 
   return parts.length > 0 ? parts.join(' ') : undefined;
+}
+
+/** The setups whose lines on the PDF are a guess, by slate, for the writer to check. */
+function setupsWarning(lines: readonly Tramline[]): string | undefined {
+  const slates = lines.filter((line) => line.check).map((line) => line.slate || '?');
+  return slates.length > 0 ? t('tools:shootLog.checkSetups', { slates: slates.join(', ') }) : undefined;
 }
 
 /**
@@ -1262,6 +1272,9 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
     drawn.push({ text: revisionMarkFor(revisionMarkX.settings, null), bold: true });
     for (const c of REVISION_COLORS) drawn.push({ text: revisionMarkFor(revisionMarkX.settings, c.name), bold: true });
   }
+  // From the script as written: a number at the start of a line is not among the words a setup keeps.
+  const setupLines = options?.linedSetups?.length ? tramlines(unnumbered, options.linedSetups) : [];
+  for (const line of setupLines) drawn.push({ text: line.slate, bold: true });
   const watermark = options?.watermark?.text?.trim() ? options.watermark : null;
   if (watermark) drawn.push({ text: watermark.text.trim(), bold: watermark.style !== 'footer' });
   drawn.push(
@@ -1308,7 +1321,7 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
    * kept when a page selection needs it — to know which sheets hold the
    * selected elements, and what on them to cross out.
    */
-  const placements: Placement[] | null = options?.pageSelection || options?.structureBands ? [] : null;
+  const placements: Placement[] | null = options?.pageSelection || options?.structureBands || setupLines.length ? [] : null;
   /** The sheet each top-level block starts on, for locked page labels, and the one it ends on, for bookmarks. */
   const firstSheet = new Map<number, number>();
   const lastSheet = new Map<number, number>();
@@ -2418,6 +2431,18 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
     }
   }
 
+  if (setupLines.length && placements) {
+    const edges = { left: layout.leftMargin * PTS_PER_INCH, right: pageWidthPt - layout.rightMargin * PTS_PER_INCH };
+    for (let sheet = titleSheets + 1; sheet <= totalSheets; sheet++) {
+      if (keep && !keep.has(sheet)) continue;
+      pdf.setPage(sheet);
+      drawLinedScript(pdf, setupLines, placements, sheet, edges, (text, x, y) => {
+        pdf.setFontSize(FONT_PT);
+        drawPlain(pdf, text, x - measurePlain(pdf, text, fonts, { bold: true }) / 2, y, fonts, { bold: true });
+      });
+    }
+  }
+
   if (watermark) {
     for (let sheet = 1; sheet <= totalSheets; sheet++) {
       if (keep && !keep.has(sheet)) continue;
@@ -2462,7 +2487,7 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
   return {
     bytes: new Uint8Array(pdf.output('arraybuffer')),
     filename,
-    warning: [fallbackWarning(fonts.fallbacks), titlePageWarning].filter(Boolean).join(' ') || undefined,
+    warning: [fallbackWarning(fonts.fallbacks), titlePageWarning, setupsWarning(setupLines)].filter(Boolean).join(' ') || undefined,
     revisedPages,
   };
 }

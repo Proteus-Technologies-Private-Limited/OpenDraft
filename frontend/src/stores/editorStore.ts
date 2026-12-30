@@ -17,6 +17,7 @@ import { normalizeHouseStyle, type HouseStyle } from '../utils/houseStyleData';
 import type { DraftTree } from '../utils/draftTree';
 import { normalizeSchedule, type ShootDay } from '../utils/shootingSchedule';
 import { normalizeBudget, type Budget } from '../utils/budget';
+import { normalizeShootLog, type ShootLog } from '../utils/shootLog';
 import { normalizeBoards, type VisualBoard } from '../utils/visualBoards';
 import { normalizeContacts, type ProductionContact } from '../utils/productionContacts';
 import { applyAppearance, applyNativeTheme, readAppearance, saveAppearance, themeOf, type Appearance } from '../utils/appearance';
@@ -1124,6 +1125,9 @@ interface EditorState {
   /** The production budget (utils/budget); null until the writer starts one. */
   budget: Budget | null;
   setBudget: (budget: unknown) => void;
+  /** The script supervisor's setups, takes and days (utils/shootLog); null until something is logged. */
+  shootLog: ShootLog | null;
+  setShootLog: (log: unknown) => void;
   /** Mind maps and mood boards (utils/visualBoards). */
   visualBoards: VisualBoard[];
   setVisualBoards: (boards: unknown) => void;
@@ -1936,6 +1940,8 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
   setShootingSchedule: (days) => set({ shootingSchedule: normalizeSchedule(days) }),
   budget: null,
   setBudget: (budget) => set({ budget: normalizeBudget(budget) }),
+  shootLog: null,
+  setShootLog: (log) => set({ shootLog: normalizeShootLog(log) }),
   visualBoards: [],
   setVisualBoards: (boards) => set({ visualBoards: normalizeBoards(boards) }),
   productionContacts: [],

@@ -364,6 +364,7 @@ import { sceneHeadings, sceneRangeDocument, sceneSelectionDocument } from '../ut
 import { withStructureBands } from '../utils/structureBands';
 import { buildFrontPages } from '../utils/frontPages';
 import { activeTimingOptions } from '../utils/scriptTiming';
+import { sceneUidOf } from '../utils/beatScenes';
 import { speakingCharacters } from '../utils/pageSelection';
 import { sanitizeExportFilename } from '../utils/exportFilename';
 import { zipPdfCopies } from '../utils/pdfCopies';
@@ -2379,6 +2380,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     store.setSavedSceneFilters([]);
     store.setShootingSchedule([]);
     store.setBudget(null);
+    store.setShootLog(null);
     store.setProductionContacts([]);
     store.setHouseStyle(null);
     store.setSceneFieldSetup(null);
@@ -3030,6 +3032,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
         pageNumbers: choice.pageNumbers,
         textColors: choice.textColors,
         structureBands: choice.structureBands,
+        linedSetups: choice.linedScript ? useEditorStore.getState().shootLog?.setups : null,
         highlightCharacters: choice.highlightCharacters,
         pageColors: choice.pageColors,
         contentCredentials: choice.contentCredentials,
@@ -3062,6 +3065,22 @@ const MenuBar: React.FC<MenuBarProps> = ({
       showToast(t('menu:toasts.exportFailed', { message: err instanceof Error ? err.message : String(err) }), 'error');
     }
   }, [editor, documentTitle, pageLayout, pdfOptions, menuI18n]);
+
+  /** Tools → Shooting Schedule → a day's log: the scenes shot that day, with their setups drawn on them. */
+  const handleExportLined = useCallback(async (sceneIds: string[]) => {
+    if (!editor) return;
+    const json = exportJSON(editor);
+    const headings = (json.content ?? []).filter((node) => node.type === 'sceneHeading');
+    const chosen = sceneIds.map((id) => headings.findIndex((node) => sceneUidOf(node.attrs) === id)).filter((i) => i >= 0);
+    const doc = sceneSelectionDocument(json, { scenes: chosen, oneScenePerPage: false });
+    const warning = await exportPDF(doc, `${documentTitle || 'Untitled'} - Lined Script`, pageLayout, {
+      ...pdfOptions(doc),
+      includeTitlePage: false,
+      pageLabels: null,
+      linedSetups: useEditorStore.getState().shootLog?.setups,
+    });
+    if (warning) showToast(warning, 'error');
+  }, [editor, documentTitle, pageLayout, pdfOptions]);
 
   /**
    * File → Print (and ⌘P).
@@ -5746,6 +5765,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 <li><strong>Turn an Outline Into a Script</strong> &mdash; Outline in a treatment, then click the film button beside <em>Save</em>. The acts and scenes become a new script in the format you choose, with what you wrote under each scene as its synopsis, so it is there in the Navigator and on the index cards while you write. The treatment stays as it is.</li>
                 <li><strong>Find a command</strong> &mdash; Press <kbd>&#8984;K</kbd> (<kbd>Ctrl+K</kbd> on Windows and Linux) and type part of a name to run anything in the menus, from <em>Dual Dialogue</em> to <em>Export</em>, without reaching for the mouse. It works in <em>Focus Mode</em> too, and is also under <em>Help &rarr; Find a command&hellip;</em> (#634).</li>
                 <li><strong>Cast List and Set List Pages</strong> &mdash; Tick <em>Cast list</em>, <em>Set list</em> or <em>Revision history</em> in <em>File &rarr; Export &rarr; PDF</em> to add the front pages of a production draft: each part with its actor, the sets split into interiors and exteriors, and every revision with its date and pages. OpenDraft fills them in from the script and <em>Cast &amp; Crew</em>. They go before page 1, so the script&rsquo;s page numbers stay the same.</li>
+                <li><strong>Script Supervisor Tools</strong> &mdash; Log a shoot day as you shoot it. The new camera button on each day of <em>Tools &rarr; Analytics &rarr; Shooting Schedule&hellip;</em> keeps every setup and take, with circled takes, times, rolls and notes, and lines the scene with each setup: straight on camera, wavy off camera. Save the lined script and a daily report of scenes, pages and setups as PDF. The take log is also in <em>Reports</em>.</li>
               </ul>
               <div className="about-subsection-title">v2.21.0</div>
               <ul className="about-list">
@@ -6523,7 +6543,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
       <BudgetDialog editor={editor} onClose={() => setBudgetOpen(false)} />
     )}
     {scheduleOpen && editor && (
-      <ShootingScheduleDialog editor={editor} onClose={() => setScheduleOpen(false)} />
+      <ShootingScheduleDialog editor={editor} onExportLined={handleExportLined} onClose={() => setScheduleOpen(false)} />
     )}
     {storyExport && (
       <StoryExportDialog editor={editor} kind={storyExport} onClose={() => setStoryExport(null)} />
