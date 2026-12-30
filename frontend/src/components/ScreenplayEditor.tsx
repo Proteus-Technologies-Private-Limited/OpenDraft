@@ -71,6 +71,7 @@ import Superscript from '@tiptap/extension-superscript';
 import { PastedHighlight } from '../editor/extensions/PastedHighlight';
 import { SmartPunctuation } from '../editor/extensions/SmartPunctuation';
 import { AutoParentheses } from '../editor/extensions/AutoParentheses';
+import { DEFAULT_NEXT_TYPE } from '../editor/nextElement';
 import { tabToElement } from '../editor/tabToElement';
 import { useFormattingTemplateStore, subscribeActiveTemplate } from '../stores/formattingTemplateStore';
 import { generateTemplateCss, generatePlaceholderLocaleCss, generateLineSpacingCss, generateFirstLineIndentCss, generateSpeechBesideCss, injectTemplateCss } from '../utils/templateCss';
@@ -397,23 +398,6 @@ const COLLAB_COLORS = [
 function randomCollabColor() {
   return COLLAB_COLORS[Math.floor(Math.random() * COLLAB_COLORS.length)];
 }
-
-// Default next element type when pressing Enter
-const DEFAULT_NEXT_TYPE: Record<string, string> = {
-  sceneHeading: 'action',
-  action: 'action',
-  character: 'dialogue',
-  dialogue: 'dialogue',
-  parenthetical: 'dialogue',
-  transition: 'sceneHeading',
-  general: 'general',
-  shot: 'action',
-  newAct: 'sceneHeading',
-  endOfAct: 'newAct',
-  lyrics: 'lyrics',
-  showEpisode: 'action',
-  castList: 'castList',
-};
 
 const ALL_ELEMENT_TYPES: ElementType[] = [
   'sceneHeading', 'action', 'character', 'dialogue', 'parenthetical',

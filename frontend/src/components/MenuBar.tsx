@@ -223,7 +223,7 @@ import {
   FaBookmark,
   FaKeyboard,
   FaBullseye,
-  FaInbox, FaUserTag,
+  FaInbox, FaPenFancy, FaUserTag,
   FaImages,
   FaFilter,
   FaCompressAlt,
@@ -335,6 +335,7 @@ import ReaderCopiesDialog from './ReaderCopiesDialog';
 import ReportsDialog from './ReportsDialog';
 import StoryExportDialog, { type StoryExportKind } from './StoryExportDialog';
 import IdeaInboxDialog from './IdeaInboxDialog';
+import RewritePracticeDialog from './RewritePracticeDialog';
 import NameIdeasDialog from './NameIdeasDialog';
 import CharacterArcsDialog from './CharacterArcsDialog';
 import StoryBibleDialog from './StoryBibleDialog';
@@ -1588,6 +1589,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [draftsOpen, setDraftsOpen] = useState(false);
   const [storyExport, setStoryExport] = useState<StoryExportKind | null>(null);
   const [ideaInboxOpen, setIdeaInboxOpen] = useState(false);
+  const [practiceOpen, setPracticeOpen] = useState(false);
   const [nameIdeasOpen, setNameIdeasOpen] = useState(false);
   const [arcsOpen, setArcsOpen] = useState(false);
   const [bibleOpen, setBibleOpen] = useState(false);
@@ -4682,6 +4684,10 @@ const MenuBar: React.FC<MenuBarProps> = ({
           // The inbox belongs to the project, and to its owner.
           disabled: !editor || !currentProject || !!currentProject.shared || isCollabGuest,
         },
+        {
+          icon: <FaPenFancy />, label: t('menu:tools.rewritePractice'), title: t('menu:tools.rewritePracticeTip'), action: () => setPracticeOpen(true),
+          disabled: !editor?.isEditable,
+        },
         { icon: <FaUserTag />, label: t('menu:tools.nameIdeas'), action: () => setNameIdeasOpen(true), disabled: !editor },
         { icon: <FaChartLine />, label: t('menu:tools.characterArcs'), title: t('menu:tools.characterArcsTip'), action: () => setArcsOpen(true), disabled: !editor },
         { icon: <FaBook />, label: t('menu:tools.storyBible'), title: t('menu:tools.storyBibleTip'), action: () => setBibleOpen(true), disabled: !editor },
@@ -5787,6 +5793,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 <li><strong>Distribution List</strong> &mdash; Keep track of who was sent which draft, and who is missing one. <em>File &rarr; Export &rarr; Story and Production &rarr; Distribution List&hellip;</em> can also make a watermarked PDF for each person you choose. The list is left out of the files you export unless you say otherwise.</li>
                 <li><strong>Split a Script Between Writers</strong> &mdash; When several of you write one script, say who has which scenes. In Scene Details, choose <em>Split between writers</em>, add the writers, then tick scenes, or a whole act at once, and give them to one of them. A scene counts as finished once its status is <em>First Draft</em>, or the status you choose. <em>Split Between Writers</em> in <em>Tools &rarr; Analytics &rarr; Reports&hellip;</em> shows how far each writer is and what is still to finish.</li>
                 <li><strong>Notes for the Tone Meeting</strong> &mdash; In <em>Scene Details</em>, write what matters in a scene, its tone and what not to lose. The <em>Tone Meeting</em> report in <em>Tools &rarr; Analytics &rarr; Reports&hellip;</em> puts every scene&rsquo;s notes in one PDF to go through with the director.</li>
+                <li><strong>Rewrite Practice</strong> &mdash; Learn how a scene works by rebuilding it. <em>Tools &rarr; Rewrite Practice&hellip;</em> shows you a scene while you note a short hint for each thing that happens, hides it while you rewrite it from the hints, then compares the two. Shuffle the hints to practice structure. You work on a copy, so the scene in your script never changes.</li>
               </ul>
               <div className="about-subsection-title">v2.21.0</div>
               <ul className="about-list">
@@ -6572,6 +6579,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     {ideaInboxOpen && editor && currentProject && (
       <IdeaInboxDialog editor={editor} projectId={currentProject.id} scriptId={currentScriptId} onClose={() => setIdeaInboxOpen(false)} />
     )}
+    {practiceOpen && editor && <RewritePracticeDialog editor={editor} onClose={() => setPracticeOpen(false)} />}
     {nameIdeasOpen && <NameIdeasDialog editor={editor} onClose={() => setNameIdeasOpen(false)} />}
     {arcsOpen && <CharacterArcsDialog editor={editor} onClose={() => setArcsOpen(false)} />}
     {(bibleOpen || bibleEntryAsked !== null) && (
