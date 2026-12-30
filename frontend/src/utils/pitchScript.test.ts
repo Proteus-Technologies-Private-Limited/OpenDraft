@@ -44,11 +44,16 @@ const page = { width: 8.5, height: 11 };
 const pdfOptions = { page, language: 'en', rtl: false, tagged: true, pageLabel: (n: number, t: number) => `${n} of ${t}`, listSize: READING_SIZE };
 
 describe('pitch to read aloud', () => {
-  it('drafts a cue for each page of the pitch, in the order the Pitch Document prints them', async () => {
-    const script = draftPitchScript(content, draftText);
+  it.each([['two', 2], ['five', 5]])('drafts a cue for each page of the pitch, in the order the Pitch Document prints them, with %s characters', async (_, count) => {
+    const characters = ['Rosa', 'Sam', 'Kim', 'Lee', 'Dee'].slice(0, count).map((name) => ({ ...content.characters[0], name }));
+    const script = draftPitchScript({ ...content, characters }, draftText);
     const cues = script.turns.map((t) => t.slide).filter(Boolean);
-    expect(cues).toEqual(['Cover', 'The Story', 'The World', 'At a Glance', 'Characters', 'Season One', 'Later Seasons', 'About the writer']);
-    const pages = await pdfText(await pitchDocumentPdf(content, {
+    expect(cues).toEqual([
+      'Cover', 'The Story', 'The World', 'At a Glance', 'Characters', ...(count > 4 ? ['Characters'] : []),
+      'Season One', 'Later Seasons', 'About the writer',
+    ]);
+    if (count > 4) expect(script.turns.filter((t) => t.slide === 'Characters').map((t) => t.text.split('\n')[0])).toEqual(['Rosa', 'Dee']);
+    const pages = await pdfText(await pitchDocumentPdf({ ...content, characters }, {
       ...draftText, writtenBy: (a) => a, logline: 'Logline', synopsis: 'Synopsis', genre: 'Genre', length: 'Length', comparables: 'Comparable titles',
       contact: 'Contact', representation: 'Representation', page: (n, t) => `${n} of ${t}`,
     }, async () => null));

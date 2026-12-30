@@ -9,6 +9,7 @@
  * type (utils/scriptCoverageExport).
  */
 import type { PitchContent } from './pitchDocument';
+import { CHARACTERS_PER_PAGE } from './pitchChoices';
 import { SERIES_FIELDS, type SeriesPitch } from './seriesPitch';
 import type { CoverageList, CoverageReport } from './scriptCoverage';
 import { formatClock } from './podcastExport';
@@ -84,7 +85,7 @@ export function draftPitchScript({ details, length, characters, series }: PitchC
   seriesPage('tone');
   // The page prints for a genre or a length alone, so it still needs its cue.
   if (details.genre.trim() || length || details.comparables.trim()) add('glance', text.glance, details.comparables);
-  characters.forEach((c, i) => add(`character:${c.name}`, i ? '' : text.characters, c.name, c.castingLine ? text.castingLine(c.castingLine) : '', c.description));
+  characters.forEach((c, i) => add(`character:${c.name}`, i % CHARACTERS_PER_PAGE ? '' : text.characters, c.name, c.castingLine ? text.castingLine(c.castingLine) : '', c.description));
   seriesPage('seasonOne');
   seriesPage('laterSeasons');
   if ([details.bio, details.contact, details.representation].some((v) => v.trim())) add('writer', text.writer, details.bio);

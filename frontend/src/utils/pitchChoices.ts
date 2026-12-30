@@ -16,8 +16,8 @@ export interface PitchChoices {
   characters?: string[];
 }
 
-/** As many as fit on one page of the document. */
-const FIRST_CHOSEN = 4;
+/** As many characters as fit on one page of the document, which is how many it starts with. */
+export const CHARACTERS_PER_PAGE = 4;
 
 /** Whatever the script holds under PITCH_CHOICES_KEY, with anything unreadable left out. */
 export function readPitchChoices(raw: unknown): PitchChoices {
@@ -34,7 +34,7 @@ export const pitchesAsSeries = (choices: PitchChoices, ...start: [SeriesPitch, s
 
 /** The characters the pitch shows: those chosen, or the first few. */
 export const pitchedCharacters = <C extends { name: string }>(choices: PitchChoices, candidates: readonly C[]): C[] =>
-  (choices.characters ? candidates.filter((c) => choices.characters?.includes(c.name)) : candidates.slice(0, FIRST_CHOSEN));
+  (choices.characters ? candidates.filter((c) => choices.characters?.includes(c.name)) : candidates.slice(0, CHARACTERS_PER_PAGE));
 
 /** With a character put in or taken out. */
 export function withCharacter(choices: PitchChoices, candidates: readonly { name: string }[], name: string): PitchChoices {
