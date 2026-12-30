@@ -92,6 +92,10 @@ export interface SceneDetails {
   voiceNotes?: VoiceNote[];
   /** For the director: what matters in the scene, its tone and what not to lose. Absent when none is written. */
   toneNotes?: Partial<Record<ToneNoteKind, string>>;
+  /** The turn the story takes here, named in a few words (Script Study). Absent for none. */
+  plotPoint?: string;
+  /** What the scene says about the script's theme (Script Study). Absent for none. */
+  theme?: string;
 }
 
 export const EMPTY_SCENE_DETAILS: SceneDetails = Object.freeze({
@@ -105,7 +109,7 @@ function text(value: unknown): string {
   return typeof value === 'string' ? value : '';
 }
 
-const KNOWN_KEYS = new Set(['costumes', 'present', 'lookId', 'setting', 'storyDay', 'storyDate', 'status', 'fields', 'arcs', 'tests', 'pageTarget', 'leadsTo', 'storyAfter', 'voiceNotes', 'toneNotes']);
+const KNOWN_KEYS = new Set(['costumes', 'present', 'lookId', 'setting', 'storyDay', 'storyDate', 'status', 'fields', 'arcs', 'tests', 'pageTarget', 'leadsTo', 'storyAfter', 'voiceNotes', 'toneNotes', 'plotPoint', 'theme']);
 /** Never kept: names that mean an object's prototype to code that copies keys one by one. */
 const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
@@ -170,6 +174,8 @@ export function readSceneDetails(raw: unknown): SceneDetails {
   const storyAfter = text(r.storyAfter);
   const voiceNotes = readVoiceNotes(r.voiceNotes);
   const toneNotes = readToneNotes(r.toneNotes);
+  const plotPoint = singleLine(text(r.plotPoint)).trim();
+  const theme = text(r.theme).trim();
   const details: SceneDetails = {
     ...unknownKeys(r), costumes, present, lookId, setting,
     ...(storyDay ? { storyDay } : {}),
@@ -183,6 +189,8 @@ export function readSceneDetails(raw: unknown): SceneDetails {
     ...(storyAfter ? { storyAfter } : {}),
     ...(voiceNotes.length ? { voiceNotes } : {}),
     ...(toneNotes ? { toneNotes } : {}),
+    ...(plotPoint ? { plotPoint } : {}),
+    ...(theme ? { theme } : {}),
   };
   return isEmptySceneDetails(details) ? EMPTY_SCENE_DETAILS : details;
 }
@@ -193,7 +201,7 @@ export function isEmptySceneDetails(d: SceneDetails): boolean {
     && !d.status && !Object.keys(d.fields ?? {}).length
     && !Object.keys(d.arcs ?? {}).length
     && !Object.keys(d.tests ?? {}).length
-    && !d.leadsTo?.length && !d.storyAfter && !d.voiceNotes?.length && !Object.keys(d.toneNotes ?? {}).length
+    && !d.leadsTo?.length && !d.storyAfter && !d.voiceNotes?.length && !Object.keys(d.toneNotes ?? {}).length && !d.plotPoint && !d.theme
     && !Object.keys(unknownKeys(d as unknown as Record<string, unknown>)).length;
 }
 
@@ -276,6 +284,18 @@ export function withToneNote(d: SceneDetails, kind: ToneNoteKind, note: string):
   const next: SceneDetails = { ...d };
   if (toneNotes) next.toneNotes = toneNotes;
   else delete next.toneNotes;
+  return next;
+}
+
+// ── Script Study ────────────────────────────────────────────────────────────
+
+/** The scene with its plot point or its theme note set; a blank one clears it. */
+export function withStudyNote(d: SceneDetails, kind: 'plotPoint' | 'theme', note: string): SceneDetails {
+  const value = (kind === 'plotPoint' ? singleLine(note) : note).trim();
+  if (value === (d[kind] ?? '')) return d;
+  const next: SceneDetails = { ...d };
+  if (value) next[kind] = value;
+  else delete next[kind];
   return next;
 }
 

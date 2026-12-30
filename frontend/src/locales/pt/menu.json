@@ -525,6 +525,8 @@
     "houseStyleTip": "Verificar o roteiro com as suas escolhas de estilo e a sua lista de palavras",
     "characterArcs": "Arcos dos personagens…",
     "characterArcsTip": "Onde cada personagem está em cada cena, numa grade",
+    "scriptStudy": "Estudo do roteiro…",
+    "scriptStudyTip": "Desmonte um roteiro pronto cena por cena para ver como ele funciona, com o texto bloqueado se quiser",
     "storyBible": "Bíblia da história…",
     "storyBibleTip": "Objetos, lugares, regras e lore, ligados entre si e aos personagens",
     "thesaurus": "Dicionário de sinônimos…"

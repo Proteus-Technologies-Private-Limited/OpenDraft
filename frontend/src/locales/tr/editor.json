@@ -198,7 +198,8 @@
     "lineBreak": "Bir öğenin içindeki satır sonu öneri olarak yapılamaz — bunun yerine yeni satır için Enter'a basın.",
     "alternates": "Öneri verirken bir satırın veya sahnenin sürümleri eklenemez ya da değiştirilemez. Bunun için Araçlar → Değişiklik öner seçeneğini kapatın.",
     "formatConflict": "Bu seçimde başkasının yaptığı bir biçimlendirme önerisi zaten var. Aynı stili değiştirmeden önce onu gözden geçirin.",
-    "formatting": "Bu biçimlendirme henüz öneri olarak yapılamıyor. Kalın, italik, altı çizili, üstü çizili, alt simge ve üst simge destekleniyor."
+    "formatting": "Bu biçimlendirme henüz öneri olarak yapılamıyor. Kalın, italik, altı çizili, üstü çizili, alt simge ve üst simge destekleniyor.",
+    "studyLock": "Bu senaryonun metni inceleme için kilitli. Düzenlemek için durum çubuğundaki “Metin kilitli” düğmesine tıklayın."
   },
   "toast": {
     "changedOutsideOpened": "{{name}} OpenDraft dışında değiştirilmiş — o sürüm açıldı.",

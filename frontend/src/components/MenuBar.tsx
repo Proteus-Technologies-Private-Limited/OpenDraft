@@ -296,6 +296,7 @@ import {
   FaClone,
   FaToggleOn,
   FaLock,
+  FaGlasses,
   FaFileSignature,
   FaFont,
   FaSun,
@@ -337,6 +338,7 @@ import StoryExportDialog, { type StoryExportKind } from './StoryExportDialog';
 import IdeaInboxDialog from './IdeaInboxDialog';
 import NameIdeasDialog from './NameIdeasDialog';
 import CharacterArcsDialog from './CharacterArcsDialog';
+import ScriptStudyDialog from './ScriptStudyDialog';
 import StoryBibleDialog from './StoryBibleDialog';
 import StoryboardDialog from './StoryboardDialog';
 import RemoveElementsDialog from './RemoveElementsDialog';
@@ -1590,6 +1592,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [ideaInboxOpen, setIdeaInboxOpen] = useState(false);
   const [nameIdeasOpen, setNameIdeasOpen] = useState(false);
   const [arcsOpen, setArcsOpen] = useState(false);
+  const [studyOpen, setStudyOpen] = useState(false);
   const [bibleOpen, setBibleOpen] = useState(false);
   // An entry asked for by name, from its card in the script (components/StoryLinks).
   const bibleEntryAsked = useEditorStore((s) => (s.profileFocus?.panel === 'story-bible' ? s.profileFocus.name : null));
@@ -4684,6 +4687,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
         },
         { icon: <FaUserTag />, label: t('menu:tools.nameIdeas'), action: () => setNameIdeasOpen(true), disabled: !editor },
         { icon: <FaChartLine />, label: t('menu:tools.characterArcs'), title: t('menu:tools.characterArcsTip'), action: () => setArcsOpen(true), disabled: !editor },
+        { icon: <FaGlasses />, label: t('menu:tools.scriptStudy'), title: t('menu:tools.scriptStudyTip'), action: () => setStudyOpen(true), disabled: !editor },
         { icon: <FaBook />, label: t('menu:tools.storyBible'), title: t('menu:tools.storyBibleTip'), action: () => setBibleOpen(true), disabled: !editor },
         { icon: <FaImages />, label: t('menu:tools.storyboard'), title: t('menu:tools.storyboardTip'), action: () => setStoryboardOpen(true), disabled: !editor },
         { icon: <FaFilter />, label: t('menu:tools.removeElements'), title: t('menu:tools.removeElementsTip'), action: () => setRemoveElementsOpen(true), disabled: !editor },
@@ -5757,6 +5761,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
               {/* i18n-ignore-start: release notes stay English in phase 1 */}
               <div className="about-subsection-title">v2.22.0</div>
               <ul className="about-list">
+                <li><strong>Study a Finished Script</strong> &mdash; Learn from a finished script. Open it, choose <em>Tools &rarr; Script Study&hellip;</em> and lock its words so nothing changes by accident. Then go scene by scene: what happens, which sequence and plotline it belongs to, where the story turns, how the characters change and what it says about the theme. Save the study as PDF or Word.</li>
                 <li><strong>Setups That Pay Off in Another Episode</strong> &mdash; Plant something in one episode and pay it off in another. When a note is a payoff, its menu now also lists the setups in the project&rsquo;s other scripts. Script Health and the Story Timeline count the link from both sides, and <em>Setups and Payoffs</em> in <em>Series Reports</em> lists every setup in the series, where it pays off, and the ones that never do.</li>
                 <li><strong>Close One Panel, Keep the Rest</strong> &mdash; When the Navigator&rsquo;s panels are spread out, side by side or on both sides, the close button closes only the panel it is on. Turning <em>View &rarr; Panels &rarr; Navigator</em> off and on brings them all back.</li>
                 <li><strong>Visual Boards in Their Own Window</strong> &mdash; On a computer, the button at the top of <em>Visual Boards</em> opens them in a window you can put on another screen and leave open while you write.</li>
@@ -6574,6 +6579,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     )}
     {nameIdeasOpen && <NameIdeasDialog editor={editor} onClose={() => setNameIdeasOpen(false)} />}
     {arcsOpen && <CharacterArcsDialog editor={editor} onClose={() => setArcsOpen(false)} />}
+    {studyOpen && editor && <ScriptStudyDialog editor={editor} exportDoc={() => exportJSON(editor)} onClose={() => setStudyOpen(false)} />}
     {(bibleOpen || bibleEntryAsked !== null) && (
       <StoryBibleDialog
         editor={editor}

@@ -18,9 +18,13 @@
 import type { Editor } from '@tiptap/react';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FaChevronUp } from 'react-icons/fa';
+import { FaChevronUp, FaLock } from 'react-icons/fa';
 import { useEditorStore } from '../stores/editorStore';
 import { useSuggestModeStore } from '../stores/suggestModeStore';
+import { usePluginDataStore } from '../stores/pluginDataStore';
+import { pluginRegistry } from '../plugins/registry';
+import { useEditorSelector } from '../hooks/useEditorTransactions';
+import { readStudy, STUDY_KEY, studyToKeep } from '../utils/scriptStudy';
 import { isStatusItem, splitBySide, type ToolbarSide } from '../utils/toolbarLayout';
 import { FOLD_CHANGE_EVENT } from '../utils/foldPosture';
 import { FooterControls } from './Toolbar';
@@ -434,6 +438,7 @@ const StatusBar: React.FC<StatusBarProps> = ({ editor, editorMain = null }) => {
         <div className="status-right">
           {/* Not a footer item: while edits become suggestions the writer must see it. */}
           <SuggestingPill />
+          <WordsLockedPill editor={editor} />
           <FooterRun ids={strip.end} editor={editor} editorMain={editorMain} hidden={overflow} />
           {hasRow && (
             <button
@@ -471,6 +476,21 @@ function SuggestingPill() {
       title={locked ? t('status.suggesting.lockedTitle') : t('status.suggesting.title')}
     >
       &#9998; {t('status.suggesting.label')}
+    </button>
+  );
+}
+
+/** "Words locked" while the script is studied (Script Study); click to unlock, where the script can be edited. */
+function WordsLockedPill({ editor }: { editor: Editor | null }) {
+  const { t } = useTranslation('toolbar');
+  const locked = usePluginDataStore((st) => readStudy(st.data[STUDY_KEY]).locked === true);
+  const suggesting = useSuggestModeStore((st) => st.suggesting);
+  const editable = useEditorSelector(editor, (ed) => ed.isEditable, false, 'editability', Object.is);
+  if (!locked) return null;
+  const unlock = () => pluginRegistry.setDocumentData(STUDY_KEY, studyToKeep({ ...readStudy(pluginRegistry.getDocumentData(STUDY_KEY)), locked: undefined }));
+  return (
+    <button type="button" className="suggest-mode-pill study-lock-pill" disabled={!editable || suggesting} onClick={unlock} title={t('status.studyLock.title')}>
+      <FaLock aria-hidden="true" /> {t('status.studyLock.label')}
     </button>
   );
 }

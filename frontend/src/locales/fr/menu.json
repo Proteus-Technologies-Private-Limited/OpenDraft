@@ -525,6 +525,8 @@
     "houseStyleTip": "Vérifier le scénario selon vos propres choix de style et votre liste de mots",
     "characterArcs": "Arcs des personnages…",
     "characterArcsTip": "Où en est chaque personnage dans chaque scène, en grille",
+    "scriptStudy": "Étude du scénario…",
+    "scriptStudyTip": "Démonter un scénario terminé scène par scène pour voir comment il fonctionne, avec son texte verrouillé si vous le souhaitez",
     "storyBible": "Bible de l’histoire…",
     "storyBibleTip": "Accessoires, lieux, règles et univers, liés entre eux et aux personnages",
     "thesaurus": "Dictionnaire des synonymes…"

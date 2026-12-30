@@ -520,6 +520,8 @@
     "houseStyleTip": "Check the script against your own style choices and word list",
     "characterArcs": "Character Arcs…",
     "characterArcsTip": "Where each character stands in each scene, as a grid",
+    "scriptStudy": "Script Study…",
+    "scriptStudyTip": "Take a finished script apart scene by scene to see how it works, with its words locked if you like",
     "storyBible": "Story Bible…",
     "storyBibleTip": "Props, places, rules and lore, linked to each other and to the characters",
     "thesaurus": "Thesaurus…"

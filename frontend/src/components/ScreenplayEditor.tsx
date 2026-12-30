@@ -56,6 +56,8 @@ import {
   AvBlock, AvRow, AvCell, AvPara, AvShot, AvDirection, AvGraphic, AvImage, AvKeymap, AvCueDecorations,
   StartsNewPage, Bookmark, EpisodeMarkers, Alternates, Suggestions,
 } from '../editor/extensions';
+import { readStudy, STUDY_KEY } from '../utils/scriptStudy';
+import { StudyLock } from '../editor/extensions/StudyLock';
 import { ElementNumbers, ELEMENT_NUMBERS_REFRESH } from '../editor/extensions/ElementNumbers';
 import { FocusMode, FOCUS_MODE_REFRESH } from '../editor/extensions/FocusMode';
 import { SceneFolding } from '../editor/extensions/SceneFolding';
@@ -250,6 +252,16 @@ type CowriteEntry = { host: CowriteHost } | CowriteGuest;
 /** The role an invite carries, as the editor understands it; anything unknown is an editor's, as before. */
 function collabRoleOf(role: unknown): CollabRole {
   return role === 'viewer' || role === 'suggester' ? role : 'editor';
+}
+
+/** Whether the open script's words are locked while it is studied (Script Study). */
+const studyLocked = () => readStudy(usePluginDataStore.getState().data[STUDY_KEY]).locked === true;
+let lockedToastAt = 0;
+function sayWordsLocked() {
+  const now = Date.now();
+  if (now - lockedToastAt < 8000) return;
+  lockedToastAt = now;
+  showToast(tg('editor:blocked.studyLock'), 'info');
 }
 
 /** Said once in a while, not on every keystroke, when a suggester tries what a suggestion cannot carry. */
@@ -2447,7 +2459,10 @@ const ScreenplayEditor: React.FC = () => {
               : currentType;
             const elementRule = activeTemplate.rules[effectiveType];
             const nextType = elementRule?.nextOnEnter || DEFAULT_NEXT_TYPE[currentType] || currentType;
+            const unsplit = editor.state.doc;
             editor.chain().splitBlock().run();
+            // Refused, as while the words are locked: there is no second block to fix up.
+            if (editor.state.doc === unsplit) return true;
 
             // After split, cursor is in the new (second) block.
             const { tr, schema, selection } = editor.state;
@@ -2739,6 +2754,7 @@ const ScreenplayEditor: React.FC = () => {
         allowFormatting: () => useSuggestModeStore.getState().formatSuggesting,
         dropHousekeeping: () => useSuggestModeStore.getState().locked,
       }),
+      StudyLock.configure({ isLocked: studyLocked, onBlocked: sayWordsLocked }),
       LockedPages,
       FootnoteMarkerExtension,
       PaginationExtension,
