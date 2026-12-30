@@ -54,7 +54,7 @@
     "openEditable": "Ouvrez un scénario modifiable pour utiliser la dictée.",
     "title": "Dictée",
     "intro": "Dites une courte phrase, relisez-la, puis insérez-la au niveau du curseur du scénario.",
-    "localNote": "La première utilisation télécharge 39 Mio de poids de modèle q8, plus le tokenizer et les ressources d’exécution. Les enregistrements s’arrêtent après 30 secondes ; la première reconnaissance peut prendre quelques minutes.",
+    "localNote": "La première utilisation télécharge {{size}} Mio de poids de modèle q8, plus le tokenizer et les ressources d’exécution. Les enregistrements s’arrêtent après 30 secondes ; la première reconnaissance peut prendre quelques minutes.",
     "androidNote": "Utilisez la boîte de dialogue vocale du système pour terminer ou annuler l’enregistrement.",
     "names": {
       "matched": "Ajusté aux noms du scénario : {{names}}.",
@@ -84,6 +84,13 @@
       "noEngine": "Aucun moteur de reconnaissance pris en charge n’est disponible sur cette plateforme.",
       "noEngineBrowser": "Aucun moteur vocal pris en charge n’est disponible dans ce navigateur.",
       "saveFailed": "Impossible d’enregistrer les réglages de dictée : {{error}}"
+    },
+    "model": {
+      "label": "Modèle vocal",
+      "tiny": "Le plus petit : {{size}} Mio, le plus rapide, plus d’erreurs",
+      "base": "Équilibré : {{size}} Mio",
+      "small": "Le plus précis : {{size}} Mio, le plus lent",
+      "hint": "Un modèle plus grand se trompe moins, mais met plus de temps à écrire chaque phrase. Il se télécharge à la prochaine dictée, puis fonctionne hors ligne."
     },
     "languages": {
       "en": "Anglais",
