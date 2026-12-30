@@ -1733,11 +1733,13 @@
     "setups": "Setups"
   },
   "uploadCheck": {
-    "title": "Check Before Upload: {{site}}",
+    "title": "Check Before Upload",
     "intro": "Compares this script with the rules {{site}} publishes for uploads. Nothing leaves this device.",
+    "site": "Site or contest",
     "kind": "Uploading as",
     "kinds": {
       "feature": "Feature screenplay",
+      "short": "Short screenplay",
       "oneHour": "One-hour pilot",
       "halfHour": "Half-hour pilot, single-camera or animated",
       "multiCam": "Half-hour pilot, multi-camera"
@@ -1749,10 +1751,19 @@
     "questions": {
       "pilot": "The pilot starts a series of your own. Episodes of existing shows are not accepted.",
       "rights": "The story is yours, you have permission to adapt it, or it is in the public domain.",
-      "pdf": "You are uploading one PDF with only the script in it."
+      "pdf": "You are uploading one PDF with only the script in it.",
+      "original": "The script is your own original work, not adapted from anyone else’s.",
+      "english": "The script is in English.",
+      "anonymous": "Your name and contact details are nowhere in the script.",
+      "titleOnly": "The title page has only the title.",
+      "ai": "No AI wrote any of the story, characters, dialogue or description.",
+      "noAi": "You did not use generative AI at any point while writing.",
+      "unlocked": "The PDF has no password.",
+      "under5Mb": "The PDF is smaller than 5 MB."
     },
     "limits": "Rules can change, so check the site too. The guide does not give margin measurements; this uses the usual ones.",
     "guide": "Read the guide ({{date}})",
+    "rules": "Read the rules ({{edition}})",
     "export": "Export PDF…",
     "findings": {
       "format": "This script is in another kind of format. These rules are for feature screenplays and TV pilots.",
@@ -1771,7 +1782,16 @@
       "lineSpacing": "Lines are spaced wider than usual, which adds pages.",
       "tag": "The tag is about {{length}} pages long. Keep it to {{max}} or fewer.",
       "tagOk": "The tag is no longer than {{max}} pages.",
-      "laterEpisode": "This looks like a later episode: “{{text}}”. {{site}} takes pilots only."
+      "laterEpisode": "This looks like a later episode: “{{text}}”. {{site}} takes pilots only.",
+      "featureOnly": "{{site}} takes feature screenplays only, and this script is in another kind of format.",
+      "pagesAbout": "Script pages: {{total}}. {{site}} asks for about {{min}} to {{max}} for this kind of script.",
+      "pagesUnder": "Script pages: {{total}}. {{site}} asks for fewer than {{limit}} for a short.",
+      "tooLong": "Script pages: {{total}}. {{site}} turns away scripts over {{max}} pages.",
+      "readTo": "Readers may stop after page {{page}}.",
+      "writerTitlePage": "The title page names the writer or gives contact details. {{site}} judges scripts without names.",
+      "writerHeader": "The header or footer names the writer. {{site}} judges scripts without names.",
+      "writerScript": "The writer’s name or contact details are in the script itself. {{site}} judges scripts without names.",
+      "pageNumbers": "{{site}} asks for page numbers at the top right. The header has none there."
     }
   }
 }

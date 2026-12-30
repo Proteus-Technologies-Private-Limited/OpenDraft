@@ -9,10 +9,15 @@
  * "Episodic Script Formatting Guide" (February 2026). They ask for "standard
  * screenplay margins" without measurements, so the ranges here are ours; the
  * bottom one lets through Final Draft's own page, which leaves 0.86 in.
+ *
+ * The contests: the 2026-2027 Nicholl Fellowships rules, and the rules of the
+ * 2027 PAGE Awards and the 2027 Austin Film Festival. Some of their page
+ * counts are limits and some are only recommended, which `PageRange` keeps
+ * apart. PAGE's rules ask for shorts under 30 pages.
  */
 import type { Node as PmNode } from '@tiptap/pm/model';
 import { computeBreaks, computePageBlocks, type TemplateHints } from '../editor/pagination';
-import type { PageLayout } from '../stores/editorStore';
+import { resolveHeaderFooter, type PageLayout } from '../stores/editorStore';
 import type { FormattingTemplate } from '../stores/formattingTypes';
 import { COURIER_FONTS } from './fonts';
 import type { FootnotePlan } from './footnotes';
@@ -20,23 +25,55 @@ import { BASE_FONT_PT, scriptFontSize } from './fontScale';
 import { lineMultiplierFor } from './lineSpacing';
 import { startPages } from './lockedPages';
 import { isNonPrintingType } from './nonPrinting';
+import { writerNames } from './submissionPackage';
 
-export const UPLOAD_KINDS = ['feature', 'oneHour', 'halfHour', 'multiCam'] as const;
+export const UPLOAD_KINDS = ['feature', 'short', 'oneHour', 'halfHour', 'multiCam'] as const;
 export type UploadKind = (typeof UPLOAD_KINDS)[number];
+
+/** What only the writer can answer, listed under the findings. */
+export type UploadQuestion =
+  | 'pilot' | 'rights' | 'original' | 'english' | 'anonymous' | 'titleOnly' | 'ai' | 'noAi' | 'pdf' | 'unlocked' | 'under5Mb';
 
 export interface UploadGuide {
   url: string;
   /** Year and month of the guide the rules were taken from. */
-  date: string;
+  date?: string;
+  /** For a contest, the year the rules are for. */
+  edition?: string;
+}
+
+export interface PageRange {
+  min: number;
+  max: number;
+  /** Only a recommended length: a script outside it is still accepted. */
+  recommended?: true;
 }
 
 export interface UploadSite {
   name: string;
-  pages: Record<UploadKind, { min: number; max: number }>;
+  /** The kinds of script it takes. */
+  pages: Partial<Record<UploadKind, PageRange>> & { feature: PageRange };
+  /** The most pages it accepts of any script, where the ranges are only recommended. */
+  mostPages?: number;
+  /** The page its readers may stop at. */
+  readTo?: number;
+  /** The rules say that the title page is not counted. */
+  titlePageNotCounted?: true;
   /** The longest a tag at the end of an episode should run. */
-  maxTagPages: number;
+  maxTagPages?: number;
+  /** Television has to be a pilot, not an episode of an existing show. */
+  pilotsOnly?: true;
+  /** Scripts are judged without the writer's name. */
+  anonymous?: true;
+  /** Page numbers belong at the top right: a rule (`fix`) or a recommendation. */
+  pageNumbers?: 'fix' | 'advice';
+  /** How firmly it asks for double-spaced dialogue in a multi-camera script. */
+  multiCamSpacing: 'fix' | 'advice';
+  questions: readonly UploadQuestion[];
   guides: { feature: UploadGuide; tv: UploadGuide };
 }
+
+const oneGuide = (guide: UploadGuide) => ({ feature: guide, tv: guide });
 
 export const UPLOAD_SITES = {
   blackList: {
@@ -48,15 +85,85 @@ export const UPLOAD_SITES = {
       multiCam: { min: 35, max: 65 },
     },
     maxTagPages: 3,
+    pilotsOnly: true,
+    multiCamSpacing: 'fix',
+    questions: ['pilot', 'rights', 'pdf'],
     guides: {
       feature: { url: 'https://d1dlq8f5fkueth.cloudfront.net/resources/script-standards-v3.pdf', date: '2024-08' },
       tv: { url: 'https://d1dlq8f5fkueth.cloudfront.net/resources/tv-standards-v4.pdf', date: '2026-02' },
     },
   },
+  nicholl: {
+    name: 'The Nicholl Fellowship', // i18n-ignore: brand name
+    pages: { feature: { min: 80, max: 125 } },
+    anonymous: true,
+    multiCamSpacing: 'advice',
+    questions: ['original', 'english', 'anonymous', 'ai'],
+    guides: oneGuide({
+      url: 'https://www.oscars.org/sites/oscars/files/2026-06/2026-2027%20Nicholl%20Rules%20Terms%20and%20Conditions%20(1).pdf?VersionId=nR0FBxECCDhQqRHFQbe08v4dccpBtxwf',
+      edition: '2026–2027',
+    }),
+  },
+  page: {
+    name: 'PAGE Awards', // i18n-ignore: brand name
+    pages: {
+      feature: { min: 80, max: 120, recommended: true },
+      short: { min: 1, max: 29, recommended: true },
+      oneHour: { min: 30, max: 75, recommended: true },
+      halfHour: { min: 30, max: 75, recommended: true },
+      multiCam: { min: 30, max: 75, recommended: true },
+    },
+    mostPages: 135,
+    titlePageNotCounted: true,
+    pilotsOnly: true,
+    anonymous: true,
+    pageNumbers: 'advice',
+    multiCamSpacing: 'advice',
+    questions: ['pilot', 'original', 'english', 'anonymous', 'titleOnly', 'ai', 'unlocked'],
+    guides: oneGuide({ url: 'https://pageawards.com/the-contest/the-rules/', edition: '2027' }),
+  },
+  austin: {
+    name: 'The Austin Film Festival', // i18n-ignore: brand name
+    pages: {
+      feature: { min: 90, max: 120, recommended: true },
+      short: { min: 5, max: 40 },
+      oneHour: { min: 45, max: 70, recommended: true },
+      halfHour: { min: 22, max: 40, recommended: true },
+      multiCam: { min: 52, max: 58, recommended: true },
+    },
+    readTo: 140,
+    anonymous: true,
+    pageNumbers: 'fix',
+    multiCamSpacing: 'advice',
+    questions: ['rights', 'english', 'anonymous', 'titleOnly', 'noAi', 'under5Mb'],
+    guides: oneGuide({
+      url: 'https://austinfilmfestival.com/wp-content/uploads/2026/12/SPLAY-COMPETITION-RULES.pdf',
+      edition: '2027',
+    }),
+  },
 } satisfies Record<string, UploadSite>;
 
+export type UploadSiteId = keyof typeof UPLOAD_SITES;
+export const UPLOAD_SITE_IDS = Object.keys(UPLOAD_SITES) as UploadSiteId[];
+
+/** `kind` where the site takes it, or a feature, which they all take. */
+export function kindFor(site: UploadSite, kind: UploadKind): UploadKind {
+  return site.pages[kind] ? kind : 'feature';
+}
+
+const isEpisodic = (kind: UploadKind) => kind !== 'feature' && kind !== 'short';
+
+export function guideFor(site: UploadSite, kind: UploadKind): UploadGuide {
+  return isEpisodic(kind) ? site.guides.tv : site.guides.feature;
+}
+
+export function questionsFor(site: UploadSite, kind: UploadKind): readonly UploadQuestion[] {
+  return site.questions.filter((question) => question !== 'pilot' || isEpisodic(kind));
+}
+
 export type UploadFindingId =
-  | 'format' | 'pages' | 'titlePage'
+  | 'format' | 'featureOnly' | 'pages' | 'pagesAbout' | 'pagesUnder' | 'tooLong' | 'readTo' | 'titlePage'
+  | 'writerTitlePage' | 'writerHeader' | 'writerScript' | 'pageNumbers'
   | 'font' | 'fontRuns' | 'fontSize' | 'fontOk' | 'titleFont'
   | 'margins' | 'paper' | 'marginsOk'
   | 'dialogueSpacing' | 'dialogueSpacingOk' | 'lineSpacing'
@@ -172,21 +279,91 @@ export function laterEpisode(texts: readonly string[]): string | null {
   return null;
 }
 
-export function checkUpload(script: UploadScript, site: UploadSite, kind: UploadKind): UploadFinding[] {
+/** Whole words only, so that Ann Lee is not found in Joann Leeds. */
+const mentions = (text: string, names: readonly string[]) => names.some((name) =>
+  new RegExp(`(?<![\\p{L}\\p{N}])${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'iu').test(text));
+
+/** The writers and contact details as the title page gives them. */
+function titlePageWriter(doc: PmNode): { authors: string[]; contact: string[] } {
+  const authors: string[] = [];
+  const contact: string[] = [];
+  let source = '';
+  doc.forEach((node) => {
+    if (node.type.name !== 'titlePage') return;
+    const { field, tpWrittenBy, tpContact, tpBasedOn } = node.attrs;
+    if (field === 'title') {
+      source = String(tpBasedOn ?? '').trim();
+      authors.push(String(tpWrittenBy ?? ''));
+      contact.push(String(tpContact ?? ''));
+    } else if (field === 'contact') contact.push(node.textContent);
+    // The source of an adaptation is printed on a line of the same kind.
+    else if (field === 'author' && (!source || !node.textContent.includes(source))) authors.push(node.textContent);
+  });
+  const clean = (texts: string[]) => [...new Set(texts.flatMap((text) => writerNames({ author: '', contact: text })))];
+  return { authors: clean(authors.map((text) => text.replace(/\s*(?:&|,|;|\band\b)\s*/gi, '\n'))), contact: clean(contact) };
+}
+
+/** Where the script names its writer: scripts judged without names must not. */
+function writerFindings(script: UploadScript, pageOf: readonly number[]): Pick<UploadFinding, 'id' | 'pages'>[] {
+  const { doc, layout } = script;
+  const found: Pick<UploadFinding, 'id' | 'pages'>[] = [];
+  const { authors, contact } = titlePageWriter(doc);
+  if (script.titlePage && (authors.length || contact.length)) found.push({ id: 'writerTitlePage', pages: [] });
+
+  // In the script, only what can hardly be anything else: a full name, an
+  // email address or a phone number. "Paris" in an address proves nothing.
+  const sure = [
+    ...authors.filter((name) => /\s/.test(name)),
+    ...contact.filter((line) => line.includes('@') || line.replace(/\D/g, '').length >= 7),
+  ];
+  const { headerContent, footerContent } = resolveHeaderFooter(layout);
+  const surnames = authors.map((name) => name.split(/\s+/).at(-1) ?? '').filter((name) => name.length > 2);
+  const printed = [headerContent, footerContent].flatMap(({ left, center, right }) => [left, center, right]);
+  if (printed.some((text) => mentions(text, [...sure, ...surnames]))) found.push({ id: 'writerHeader', pages: [] });
+
+  const pages = new Set<number>();
+  doc.forEach((block, _offset, index) => {
+    if (block.type.name === 'titlePage' || isNonPrintingType(block.type.name)) return;
+    if (mentions(block.textContent, sure)) pages.add(pageOf[index]);
+  });
+  if (pages.size) found.push({ id: 'writerScript', pages: [...pages].sort((a, b) => a - b) });
+  return found;
+}
+
+export function checkUpload(script: UploadScript, site: UploadSite, asked: UploadKind): UploadFinding[] {
   const { doc, layout, template } = script;
+  const kind = kindFor(site, asked);
   const findings: UploadFinding[] = [];
   const add = (level: UploadFinding['level'], id: UploadFindingId, values: UploadFinding['values'] = {}, pages: number[] = []) =>
     findings.push({ id, level, pages, values });
 
-  if (!isScreenplayFormat(template)) add('fix', 'format');
+  const television = template.scriptTypeGroup === 'TV';
+  const takesTelevision = UPLOAD_KINDS.some((k) => isEpisodic(k) && site.pages[k]);
+  if (!takesTelevision && (television || !isScreenplayFormat(template))) add('fix', 'featureOnly');
+  else if (!isScreenplayFormat(template)) add('fix', 'format');
 
   const { pageCount, breaks } = computeBreaks(doc, layout, script.hints, script.footnotes);
-  const { min, max } = site.pages[kind];
-  add(pageCount < min || pageCount > max ? 'fix' : 'ok', 'pages', { total: pageCount, min, max });
+  const { min, max, recommended } = site.pages[kind] ?? site.pages.feature;
+  const inRange = pageCount >= min && pageCount <= max;
+  if (site.mostPages && pageCount > site.mostPages) add('fix', 'tooLong', { total: pageCount, max: site.mostPages });
+  else if (!recommended) add(inRange ? 'ok' : 'fix', 'pages', { total: pageCount, min, max });
+  else if (min === 1) add(inRange ? 'ok' : 'advice', 'pagesUnder', { total: pageCount, limit: max + 1 });
+  else add(inRange ? 'ok' : 'advice', 'pagesAbout', { total: pageCount, min, max });
+  if (site.readTo && pageCount > site.readTo) add('advice', 'readTo', { page: site.readTo });
   const hasTitlePage = breaks.some((brk) => brk.isTitlePage);
-  if (script.titlePage && hasTitlePage && pageCount === max) add('advice', 'titlePage', { total: pageCount + 1 });
+  const limit = site.mostPages ?? (recommended ? undefined : max);
+  if (script.titlePage && hasTitlePage && !site.titlePageNotCounted && pageCount === limit) {
+    add('advice', 'titlePage', { total: pageCount + 1 });
+  }
 
-  const fonts = otherFonts(doc, startPages(doc.childCount, breaks));
+  const pageOf = startPages(doc.childCount, breaks);
+  if (site.anonymous) {
+    for (const { id, pages } of writerFindings(script, pageOf)) add('fix', id, {}, pages);
+  }
+  const numbered = resolveHeaderFooter(layout).headerContent.right;
+  if (site.pageNumbers && !/\{(?:act-scene-)?page\}/.test(numbered)) add(site.pageNumbers, 'pageNumbers');
+
+  const fonts = otherFonts(doc, pageOf);
   const inScript = [...fonts].filter(([, pages]) => [...pages].some((page) => page > 0));
   const inTitle = script.titlePage ? [...fonts].filter(([, pages]) => pages.has(0)) : [];
   const size = scriptFontSize(layout);
@@ -215,19 +392,22 @@ export function checkUpload(script: UploadScript, site: UploadSite, kind: Upload
   const dialogueLines = lineMultiplierFor(template, 'dialogue');
   if (kind === 'multiCam') {
     if (dialogueLines >= 2) add('ok', 'dialogueSpacingOk');
-    else add('fix', 'dialogueSpacing');
+    else add(site.multiCamSpacing, 'dialogueSpacing');
   }
   if (lineMultiplierFor(template, 'action') > 1 || (kind !== 'multiCam' && dialogueLines > 1)) add('advice', 'lineSpacing');
 
-  if (kind !== 'feature') {
+  if (isEpisodic(kind) && site.maxTagPages) {
+    const most = site.maxTagPages;
     const tags = tagLengths(script);
-    const long = tags.filter(({ length }) => length > site.maxTagPages);
+    const long = tags.filter(({ length }) => length > most);
     for (const { page, length } of long) {
       // Rounded up, so a tag just over the limit is not shown as at it.
-      add('advice', 'tag', { length: Math.ceil(length * 10) / 10, max: site.maxTagPages }, [page]);
+      add('advice', 'tag', { length: Math.ceil(length * 10) / 10, max: most }, [page]);
     }
-    if (tags.length && !long.length) add('ok', 'tagOk', { max: site.maxTagPages });
+    if (tags.length && !long.length) add('ok', 'tagOk', { max: most });
+  }
 
+  if (isEpisodic(kind) && site.pilotsOnly) {
     const names = [script.title];
     doc.forEach((node) => {
       if (node.type.name === 'titlePage' || node.type.name === 'showEpisode') names.push(node.textContent);

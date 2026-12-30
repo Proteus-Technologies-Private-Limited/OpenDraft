@@ -1775,11 +1775,13 @@
     "setups": "Plans"
   },
   "uploadCheck": {
-    "title": "Vérifier avant l’envoi : {{site}}",
+    "title": "Vérifier avant l’envoi",
     "intro": "Compare ce scénario aux règles que {{site}} publie pour les envois. Rien ne quitte cet appareil.",
+    "site": "Site ou concours",
     "kind": "Envoyé comme",
     "kinds": {
       "feature": "Scénario de long métrage",
+      "short": "Scénario de court métrage",
       "oneHour": "Pilote d’une heure",
       "halfHour": "Pilote d’une demi-heure, caméra unique ou animation",
       "multiCam": "Pilote d’une demi-heure, multicaméra"
@@ -1791,10 +1793,19 @@
     "questions": {
       "pilot": "Le pilote lance une série qui est la vôtre. Les épisodes de séries existantes ne sont pas acceptés.",
       "rights": "L’histoire est la vôtre, vous avez l’autorisation de l’adapter ou elle est dans le domaine public.",
-      "pdf": "Vous envoyez un seul PDF, qui ne contient que le scénario."
+      "pdf": "Vous envoyez un seul PDF, qui ne contient que le scénario.",
+      "original": "Le scénario est votre œuvre originale ; il n’est pas adapté de l’œuvre d’une autre personne.",
+      "english": "Le scénario est en anglais.",
+      "anonymous": "Votre nom et vos coordonnées n’apparaissent nulle part dans le scénario.",
+      "titleOnly": "La page de titre ne contient que le titre.",
+      "ai": "Aucune IA n’a écrit l’histoire, les personnages, les dialogues ou les descriptions.",
+      "noAi": "Vous n’avez utilisé l’IA générative à aucun moment de l’écriture.",
+      "unlocked": "Le PDF n’a pas de mot de passe.",
+      "under5Mb": "Le PDF pèse moins de 5 Mo."
     },
     "limits": "Les règles peuvent changer : consultez aussi le site. Le guide ne donne pas de mesures pour les marges ; celles d’usage sont utilisées ici.",
     "guide": "Lire le guide ({{date}})",
+    "rules": "Lire le règlement ({{edition}})",
     "export": "Exporter en PDF…",
     "findings": {
       "format": "Ce scénario utilise un autre type de format. Ces règles concernent les longs métrages et les pilotes de télévision.",
@@ -1813,7 +1824,16 @@
       "lineSpacing": "Les lignes sont plus espacées que d’habitude, ce qui ajoute des pages.",
       "tag": "Le tag fait environ {{length}} pages. Limitez-le à {{max}} pages au plus.",
       "tagOk": "Le tag ne dépasse pas {{max}} pages.",
-      "laterEpisode": "Cela ressemble à un épisode ultérieur : « {{text}} ». {{site}} n’accepte que les pilotes."
+      "laterEpisode": "Cela ressemble à un épisode ultérieur : « {{text}} ». {{site}} n’accepte que les pilotes.",
+      "featureOnly": "{{site}} n’accepte que les longs métrages, et ce scénario utilise un autre type de format.",
+      "pagesAbout": "Pages du scénario : {{total}}. {{site}} demande environ {{min}} à {{max}} pages pour ce type de scénario.",
+      "pagesUnder": "Pages du scénario : {{total}}. {{site}} demande moins de {{limit}} pages pour un court métrage.",
+      "tooLong": "Pages du scénario : {{total}}. {{site}} refuse les scénarios de plus de {{max}} pages.",
+      "readTo": "Les lecteurs peuvent s’arrêter après la page {{page}}.",
+      "writerTitlePage": "La page de titre donne le nom ou les coordonnées de l’auteur. {{site}} juge les scénarios sans nom.",
+      "writerHeader": "L’en-tête ou le pied de page nomme l’auteur. {{site}} juge les scénarios sans nom.",
+      "writerScript": "Le nom ou les coordonnées de l’auteur figurent dans le scénario lui-même. {{site}} juge les scénarios sans nom.",
+      "pageNumbers": "{{site}} demande les numéros de page en haut à droite. L’en-tête n’en a pas à cet endroit."
     }
   }
 }

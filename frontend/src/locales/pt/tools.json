@@ -1775,11 +1775,13 @@
     "setups": "Planos"
   },
   "uploadCheck": {
-    "title": "Verificar antes de enviar: {{site}}",
+    "title": "Verificar antes de enviar",
     "intro": "Compara este roteiro com as regras que {{site}} publica para envios. Nada sai deste dispositivo.",
+    "site": "Site ou concurso",
     "kind": "Enviar como",
     "kinds": {
       "feature": "Roteiro de longa-metragem",
+      "short": "Roteiro de curta-metragem",
       "oneHour": "Piloto de uma hora",
       "halfHour": "Piloto de meia hora, câmera única ou animação",
       "multiCam": "Piloto de meia hora, multicâmera"
@@ -1791,10 +1793,19 @@
     "questions": {
       "pilot": "O piloto inicia uma série sua. Episódios de séries existentes não são aceitos.",
       "rights": "A história é sua, você tem permissão para adaptá-la ou ela está em domínio público.",
-      "pdf": "Você está enviando um único PDF, só com o roteiro."
+      "pdf": "Você está enviando um único PDF, só com o roteiro.",
+      "original": "O roteiro é uma obra original sua, não adaptada da obra de outra pessoa.",
+      "english": "O roteiro está em inglês.",
+      "anonymous": "Seu nome e seus dados de contato não aparecem em nenhum lugar do roteiro.",
+      "titleOnly": "A página de rosto tem apenas o título.",
+      "ai": "Nenhuma IA escreveu a história, os personagens, os diálogos ou as descrições.",
+      "noAi": "Você não usou IA generativa em nenhum momento da escrita.",
+      "unlocked": "O PDF não tem senha.",
+      "under5Mb": "O PDF tem menos de 5 MB."
     },
     "limits": "As regras podem mudar, então consulte também o site. O guia não dá medidas para as margens; aqui são usadas as habituais.",
     "guide": "Ler o guia ({{date}})",
+    "rules": "Ler o regulamento ({{edition}})",
     "export": "Exportar PDF…",
     "findings": {
       "format": "Este roteiro usa outro tipo de formato. Estas regras são para longas-metragens e pilotos de TV.",
@@ -1813,7 +1824,16 @@
       "lineSpacing": "As linhas estão mais espaçadas que o habitual, o que aumenta o número de páginas.",
       "tag": "O tag tem cerca de {{length}} páginas. Mantenha-o em {{max}} ou menos.",
       "tagOk": "O tag não passa de {{max}} páginas.",
-      "laterEpisode": "Parece um episódio posterior: “{{text}}”. {{site}} só aceita pilotos."
+      "laterEpisode": "Parece um episódio posterior: “{{text}}”. {{site}} só aceita pilotos.",
+      "featureOnly": "{{site}} aceita apenas roteiros de longa-metragem, e este roteiro usa outro tipo de formato.",
+      "pagesAbout": "Páginas do roteiro: {{total}}. {{site}} pede cerca de {{min}} a {{max}} para este tipo de roteiro.",
+      "pagesUnder": "Páginas do roteiro: {{total}}. {{site}} pede menos de {{limit}} para um curta.",
+      "tooLong": "Páginas do roteiro: {{total}}. {{site}} recusa roteiros com mais de {{max}} páginas.",
+      "readTo": "Os leitores podem parar depois da página {{page}}.",
+      "writerTitlePage": "A página de rosto traz o nome ou os dados de contato do autor. {{site}} avalia roteiros sem nomes.",
+      "writerHeader": "O cabeçalho ou o rodapé traz o nome do autor. {{site}} avalia roteiros sem nomes.",
+      "writerScript": "O nome ou os dados de contato do autor estão no próprio roteiro. {{site}} avalia roteiros sem nomes.",
+      "pageNumbers": "{{site}} pede números de página no canto superior direito. O cabeçalho não tem nenhum ali."
     }
   }
 }

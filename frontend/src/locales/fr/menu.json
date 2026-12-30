@@ -529,7 +529,7 @@
     "storyBibleTip": "Accessoires, lieux, règles et univers, liés entre eux et aux personnages",
     "thesaurus": "Dictionnaire des synonymes…",
     "uploadCheck": "Vérifier avant l’envoi…",
-    "uploadCheckTip": "Comparer le scénario aux limites de pages et aux règles de format de The Black List"
+    "uploadCheckTip": "Comparer le scénario aux limites de pages et aux règles de format de The Black List et de trois concours"
   },
   "palette": {
     "nothing": "Aucune commande ne correspond à « {{query}} »"
