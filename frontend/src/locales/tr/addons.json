@@ -54,7 +54,7 @@
     "openEditable": "Dikteyi kullanmak için düzenlenebilir bir senaryo açın.",
     "title": "Dikte",
     "intro": "Kısa bir cümle söyleyin, gözden geçirin, sonra senaryo imlecine ekleyin.",
-    "localNote": "İlk kullanım, 39 MiB q8 model ağırlıklarını ve ayrıca belirteç çözümleyici ile çalışma zamanı dosyalarını indirir. Kayıtlar 30 saniye sonra durur; ilk tanıma birkaç dakika sürebilir.",
+    "localNote": "İlk kullanım, {{size}} MiB q8 model ağırlıklarını ve ayrıca belirteç çözümleyici ile çalışma zamanı dosyalarını indirir. Kayıtlar 30 saniye sonra durur; ilk tanıma birkaç dakika sürebilir.",
     "androidNote": "Kaydı bitirmek veya iptal etmek için sistem konuşma penceresini kullanın.",
     "names": {
       "matched": "Senaryodaki adlara göre düzeltildi: {{names}}.",
@@ -84,6 +84,13 @@
       "noEngine": "Bu platformda desteklenen bir tanıma motoru yok.",
       "noEngineBrowser": "Bu tarayıcıda desteklenen bir konuşma motoru yok.",
       "saveFailed": "Dikte ayarları kaydedilemedi: {{error}}"
+    },
+    "model": {
+      "label": "Konuşma modeli",
+      "tiny": "En küçük: {{size}} MiB, en hızlı, en çok hata",
+      "base": "Dengeli: {{size}} MiB",
+      "small": "En doğru: {{size}} MiB, en yavaş",
+      "hint": "Daha büyük bir model daha az yanlış duyar ama her cümleyi yazması daha uzun sürer. Bir sonraki dikte sırasında indirilir, sonrasında çevrimdışı çalışır."
     },
     "languages": {
       "en": "İngilizce",
