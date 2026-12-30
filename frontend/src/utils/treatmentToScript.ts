@@ -80,29 +80,39 @@ function linesOf(blocks: readonly JSONContent[], prefix = ''): Line[] {
   });
 }
 
+/** Words whose full stop does not end anything: "St. Mary's Church". Any word of one or two letters counts too. */
+const ABBREVIATION = /(?:^|[^\p{L}\p{N}])(?:\p{L}{1,2}|mrs|sgt|cpl|pte|pvt|capt|col|gen|maj|rev|prof|hon|gov|sen|det|insp|supt|ave|blvd|apt|bldg|dept)$/iu;
+/** The heading so far is only INT, EXT or the like. */
+const ONLY_PREFIX = /^(?:INT|EXT|EST|I\s*\/\s*E|E\s*\/\s*I|INT\.?\s*\/\s*EXT|EXT\.?\s*\/\s*INT)$/i;
+const ENDS_SENTENCE = /[.!?…]["'”’]?$/;
 const words = (text: string) => text.split(/\s+/).length;
-const isSentence = (text: string) => words(text) > 2 || (words(text) > 1 && /[.!?…]["'”’]?$/.test(text));
+const isSentence = (text: string) => words(text) > 2 || (words(text) > 1 && ENDS_SENTENCE.test(text));
 
 /** Split a line into its scene heading and a description run on after it. */
 function splitHeading(line: string): { heading: string; rest: string } {
+  const breaks = [...line.matchAll(/\s*[.:]\s+|\s+[-–—]\s+/g)].map((gap) => ({
+    heading: line.slice(0, gap.index),
+    rest: line.slice(gap.index + gap[0].length),
+    isDash: /[-–—]/.test(gap[0]),
+  })).filter(({ heading, rest, isDash }) =>
+    !ONLY_PREFIX.test(heading) && !STILL_HEADING.test(rest) && (isDash || !ABBREVIATION.test(heading)));
+
   // A heading in capitals ends where a sentence in ordinary letters starts.
-  for (const gap of line.matchAll(/\s*[.:]\s+|\s+[-–—]\s+/g)) {
-    const heading = line.slice(0, gap.index);
-    const rest = line.slice(gap.index + gap[0].length);
+  for (const { heading, rest, isDash } of breaks) {
     if (/\p{Ll}{2}/u.test(heading.replace(/^\p{L}+/u, ''))) break;
-    const next = rest.split(/[.:]\s|\s[-–—]\s/)[0];
-    const isDash = /[-–—]/.test(gap[0]);
-    if (/^(?:INT|EXT|EST|I\/E|E\/I|INT\.?\s*\/\s*EXT|EXT\.?\s*\/\s*INT)$/i.test(heading) || !/\p{Ll}{2}/u.test(next) || STILL_HEADING.test(rest)) continue;
-    if (!isDash || isSentence(rest)) return { heading, rest };
+    const [next, more] = rest.split(/[.:]\s|\s[-–—]\s/);
+    if (!/\p{Ll}{2}/u.test(next)) continue;
+    // "HOTEL - Room 12 corridor" is still the place: after a dash it takes one whole sentence.
+    if (!isDash || (more === undefined && isSentence(rest) && ENDS_SENTENCE.test(rest))) return { heading, rest };
   }
   const timed = TIMED.exec(line);
   // "Day - Later" and "Night - Flashback" are still the heading; a sentence is not.
   if (timed && (timed[2] === '.' || timed[2] === ':' || (/\p{Ll}{2}/u.test(timed[3]) && isSentence(timed[3])))) {
     return { heading: timed[1], rest: timed[3] };
   }
-  // No time of day: the first full stop that does not follow a short word such as "St." or "Dr.".
-  const sentence = /^((?:INT|EXT|EST|I\/E|E\/I)[^a-z]*\S.*?[^.\s]{4,})[.:]\s+(\S.*)$/i.exec(line);
-  if (sentence && isSentence(sentence[2]) && !STILL_HEADING.test(sentence[2])) return { heading: sentence[1], rest: sentence[2] };
+  // No time of day: the first full stop with a sentence after it.
+  const sentence = breaks.find(({ rest, isDash }) => !isDash && isSentence(rest));
+  if (sentence) return { heading: sentence.heading, rest: sentence.rest };
   return { heading: line, rest: '' };
 }
 

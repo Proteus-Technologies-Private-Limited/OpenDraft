@@ -48,6 +48,14 @@ describe('reading an outline', () => {
       ['Int. House - Day - Later', 'She waits.'],
       ['INT. DR. SMITH\'S OFFICE', 'Ana sits. She waits.'],
       ['I/E. VAN', 'Rain.'],
+      ['Int. St. Mary\'s Church', 'She lights a candle.'],
+      ['INT. ST. MARY\'S CHURCH', 'She lights a candle.'],
+      ['Int. Dr. Smith\'s office', 'Ana sits.'],
+      ['Int. Car', 'She drives.'],
+      ['INT. HOTEL - Room 12 corridor', 'She runs.'],
+      ['INT. KITCHEN', 'Maya burns toast.', ' - '],
+      ['INT. KITCHEN - DAY', 'Maya burns toast. Ben laughs.', ' - '],
+      ['INT. BANK - NIGHT', 'the crew finds the vault open', ' - '],
     ]) {
       expect(read(doc(p(heading + gap + rest)))).toEqual([['scene', heading, rest]]);
     }
@@ -55,7 +63,9 @@ describe('reading an outline', () => {
 
   it('keeps what belongs to the heading', () => {
     for (const heading of ['INT. ST. MARY\'S CHURCH - DAY', 'Int. St. Mary\'s Church - Day', 'INT. LOBBY - The Old Grand Hotel - DAY', 'INT. HARBOUR. Old Quay - NIGHT',
-      'Int. House - Day - Later', 'INT. HOUSE - DAY 2', 'Int. Kitchen', 'INT. HOUSE - DAY - LATER', 'INT. HOUSE - NIGHT (1987)', 'INT./EXT. CAR - DAY', 'I/E. VAN - NIGHT - FLASHBACK', 'EST. HARBOUR - DAWN']) {
+      'Int. House - Day - Later', 'INT. HOUSE - DAY 2', 'Int. Kitchen',
+      'Int. St. Mary\'s Church', 'INT. St. Mary\'s Church', 'INT. ST. MARY\'S CHURCH', 'Int. Dr. Smith\'s Office', 'Int. Mr. Lee\'s Shop', 'Ext. Mt. Hood Lodge Entrance',
+      'Int. Mrs. Bell\'s Front Room', 'Ext. The Old St. James Hotel', 'Int./Ext. Dr. Smith\'s Car', 'INT. HOTEL - Room 12 corridor', 'INT. HOUSE - DAY - LATER', 'INT. HOUSE - NIGHT (1987)', 'INT./EXT. CAR - DAY', 'I/E. VAN - NIGHT - FLASHBACK', 'EST. HARBOUR - DAWN']) {
       expect(read(doc(p(heading)))).toEqual([['scene', heading]]);
     }
   });
