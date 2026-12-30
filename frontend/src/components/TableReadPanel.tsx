@@ -18,7 +18,7 @@ import {
 } from 'react-icons/fa';
 import { useTableReadStore, NARRATOR_KEY } from '../stores/tableReadStore';
 import { useEditorStore } from '../stores/editorStore';
-import { AI_PROVIDERS, isAiProviderConfigured, providerIsRemote, useVoiceSettingsStore, type TableReadOptions } from '../stores/voiceSettingsStore';
+import { isAiProviderConfigured, useVoiceSettingsStore, type TableReadOptions } from '../stores/voiceSettingsStore';
 import { onKokoroProgress, type KokoroProgress } from '../services/tts/kokoroClient';
 import { activeEngineKind, availableEngineKinds, selectedEngineKind } from '../services/tts/engines';
 import { primeAudioPlayback } from '../services/tts/aiEngine';
@@ -29,6 +29,7 @@ import type { ReadLine } from '../services/tts/script';
 import { slotOf, voicesToKeep, withChosenVoice, withKeptVoice } from '../services/tts/voiceAssign';
 import { lineOwner, listeningSupported, maskLine, rehearsalCharacters } from '../services/tts/rehearsal';
 import { REHEARSAL_MASKS, type RehearsalMask } from '../stores/voiceSettingsStore';
+import { useRemoteVoices } from '../hooks/useRemoteVoices';
 import VoicePicker from './VoicePicker';
 import Select from './Select';
 import { PanelPopoutButton } from './PanelPopout';
@@ -202,11 +203,7 @@ const TableReadPanel: React.FC<{ editor: Editor }> = ({ editor }) => {
   const [kokoro, setKokoro] = useState<KokoroProgress>({ fraction: null, device: null, busy: 0 });
   useEffect(() => onKokoroProgress(setKokoro), []);
 
-  const remoteProvider = engineKind === 'ai' && providerIsRemote(voiceSettings.aiProvider)
-    ? (voiceSettings.aiProvider === 'openai-compatible'
-        ? t('tableRead.yourSpeechServer')
-        : AI_PROVIDERS.find((p) => p.id === voiceSettings.aiProvider)?.label ?? t('tableRead.theProvider'))
-    : null;
+  const remoteProvider = useRemoteVoices();
 
   /** Switch voice source from the panel; AI with no provider set up opens the setup dialog. */
   const chooseSource = useCallback((kind: 'system' | 'ai') => {

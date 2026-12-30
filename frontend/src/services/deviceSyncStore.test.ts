@@ -30,6 +30,15 @@ describe('pullDeviceContent', () => {
     expect(db.execute).not.toHaveBeenCalled();
   });
 
+  it('notes the format of the script it writes, new or not', async () => {
+    const episode = { ...screenplay, _templateId: 'own', _templateSnapshot: { id: 'own', forSeries: true } };
+    await pullDeviceContent(binding, meta('screenplay'), episode, original(screenplay));
+    db.select.mockResolvedValueOnce([{ raw: JSON.stringify(episode) }]);
+    await pullDeviceContent(binding, meta('screenplay'), episode);
+    const noted = (db.execute.mock.calls as unknown as [string, unknown[]][]).filter(([sql]) => sql.includes('template_for_series'));
+    expect(noted.map(([, values]) => values.slice(-2))).toEqual([['own', 1], ['own', 1]]);
+  });
+
   it('writes a body that fits its format', async () => {
     expect(await pullDeviceContent(binding, meta('treatment'), treatment, original(treatment))).toBe(true);
     expect(await pullDeviceContent(binding, meta('screenplay'), screenplay, original(screenplay))).toBe(true);

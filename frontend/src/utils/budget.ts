@@ -94,6 +94,8 @@ export interface BudgetLine {
   incentives?: string[];
   /** The most the line counts for, before fringes, in the budget's currency; without it, no cap. */
   cap?: number;
+  /** What the writer wants to remember about it: whose quote it is, what it includes. */
+  note?: string;
   /** The script element the line was added for: a character, a location or a tagged item. */
   source?: { kind: 'cast' | 'location' | 'tag'; name: string; categoryId?: string };
 }
@@ -223,7 +225,7 @@ export function normalizeBudget(raw: unknown): Budget | null {
   }
   // Fields this version does not know are kept (the spreads), so an older app saving a newer file loses nothing.
   const line = (l: Record<string, unknown>): BudgetLine => {
-    const { follows, source, fringes: charged, incentives: qualifies, currency: paidIn, cap: most, ...rest } = l;
+    const { follows, source, fringes: charged, incentives: qualifies, currency: paidIn, cap: most, note, ...rest } = l;
     const cap = amountOrNone(most);
     const [fringes, incentives] = [idList(charged), idList(qualifies)];
     const foreign = isCurrency(paidIn) && paidIn !== currency ? paidIn : undefined;
@@ -240,6 +242,7 @@ export function normalizeBudget(raw: unknown): Budget | null {
       ...(incentives ? { incentives } : {}),
       ...(foreign ? { currency: foreign } : {}),
       ...(cap ? { cap } : {}),
+      ...(text(note).trim() ? { note: text(note) } : {}),
       ...(kind && isRecord(source) ? { source: { ...source, kind, name: text(source.name) } } : {}),
     };
   };
@@ -692,8 +695,11 @@ export function topSheet(budget: Budget, days: BudgetDays): ReportTable {
   };
 }
 
-/** Every line behind the top sheet, account by account, closing on the same totals. */
-export function budgetDetail(budget: Budget, days: BudgetDays): ReportTable {
+/** Do any of its lines have a note? */
+export const hasNotes = (accounts: readonly BudgetAccount[]): boolean => accounts.some((a) => a.lines.some((l) => l.note?.trim()));
+
+/** Every line behind the top sheet, account by account, closing on the same totals; the lines' notes only when asked for. */
+export function budgetDetail(budget: Budget, days: BudgetDays, withNotes = false): ReportTable {
   const totals = budgetTotals(budget, days);
   // Counts are text: the table's number format is the currency's.
   const plain = (n: number) => String(shown(n));
@@ -701,12 +707,14 @@ export function budgetDetail(budget: Budget, days: BudgetDays): ReportTable {
   const { incentives } = budget;
   // A capped line is not how many × quantity × rate, so the cap is shown beside it.
   const hasCaps = budget.accounts.some((a) => a.lines.some((l) => l.cap));
+  const notes = withNotes && hasNotes(budget.accounts);
   const columns = [
     t('tools:budget.code'), t('tools:budget.accountColumn'), t('tools:budget.line'), t('tools:budget.count'),
     t('tools:budget.quantity'), t('tools:budget.unitColumn'), t('tools:budget.rate'),
     ...(manyCurrencies ? [t('tools:budget.currency')] : []),
     ...(hasCaps ? [t('tools:budget.lineCap')] : []),
     ...(incentives.length > 0 ? [t('tools:budget.qualifiesFor')] : []),
+    ...(notes ? [t('tools:budget.notes')] : []),
     t('tools:budget.total'),
   ];
   /** A row that is not a line: its names first and its figure last. */
@@ -722,6 +730,7 @@ export function budgetDetail(budget: Budget, days: BudgetDays): ReportTable {
         ...(manyCurrencies ? [l.currency ?? budget.currency] : []),
         ...(hasCaps ? [l.cap ?? ''] : []),
         ...(incentives.length > 0 ? [incentives.filter((x) => l.incentives?.includes(x.id)).map(chargeLabel).join(', ')] : []),
+        ...(notes ? [l.note?.trim() ?? ''] : []),
         lines[i],
       ]));
       for (const c of charges) rows.push(row([account.code, name, c.label], c.amount));
@@ -731,6 +740,7 @@ export function budgetDetail(budget: Budget, days: BudgetDays): ReportTable {
   }
   return {
     ...budgetTable(budget, days, t('tools:budget.detailTitle'), columns),
+    ...(notes ? { textColumn: columns.length - 2 } : {}),
     rows: [...rows, ...closingRows(budget, totals, columns.length)],
     money: amountsInText(budget, totals),
   };
