@@ -19,7 +19,7 @@ import { coverSheetEntries, formatPageList } from './revisionCoverSheet';
 import { collectReportScenes, knownCharacters, silentAppearances, type ReportScene } from './scriptReports';
 import { parseHeading } from './scriptStatistics';
 import type { TimingOptions } from './scriptTiming';
-import type { SmartTypeLists } from './smartTypeLists';
+import { matchScenePrefixChain, type SmartTypeLists } from './smartTypeLists';
 
 export interface FrontPageChoice {
   cast: boolean;
@@ -91,16 +91,22 @@ function castPage(input: FrontPageInput, scenes: ReportScene[]): FrontPage {
     doc: input.doc, characterProfiles: input.characterProfiles, tags: input.tags, tagCategories: [], timing: input.timing,
   }, scenes);
   for (const role of actors.keys()) known.add(role);
-  for (const name of speaking) known.delete(name);
-  known.delete('');
+  const heard = new Set(speaking.map(characterKey));
+  for (const name of [...known]) if (!name || heard.has(characterKey(name))) known.delete(name);
   const silent = [...silentAppearances(scenes, known, input.tags)]
     .sort((a, b) => a[1][0].index - b[1][0].index || a[0].localeCompare(b[0]))
     .map(([name]) => name);
+  // MAYA, MAYA (ON RADIO) and MAYA (VO) are one part, under the name that comes first.
+  const parts = new Map<string, string>();
+  for (const name of [...speaking, ...silent]) {
+    const key = characterKey(name);
+    if (!parts.has(key)) parts.set(key, name);
+  }
   return {
     title: t('tools:pdfExport.frontPages.cast'),
     columns: [{
-      rows: [...speaking, ...silent].map((name) => {
-        const actor = (actors.get(characterKey(name)) ?? []).join(' / ');
+      rows: [...parts].map(([key, name]) => {
+        const actor = (actors.get(key) ?? []).join(' / ');
         return actor ? { text: name, value: actor, leader: true } : { text: name };
       }),
     }],
@@ -117,7 +123,8 @@ interface SetPlace {
 
 /** Where a heading is set, or null when it names no place. */
 export function setPlace(heading: string, words: FrontPageInput['headingWords']): SetPlace | null {
-  const parsed = parseHeading(heading.replace(/\s+[–—]\s+/g, ' - '), words.scenePrefixes, words.times);
+  const line = heading.replace(/\s+[–—]\s+/g, ' - ');
+  const parsed = parseHeading(line, words.scenePrefixes, words.times);
   // "KITCHEN - NIGHT - CONTINUOUS" has two times; neither is part of the set.
   let { location } = parsed;
   for (;;) {
@@ -128,10 +135,12 @@ export function setPlace(heading: string, words: FrontPageInput['headingWords'])
   const [set, ...parts] = location.replace(/\s*(?:\([^)]*\)|\[[^\]]*\])\s*$/, '').split(/\s+-\s+/).map((s) => s.trim()).filter(Boolean);
   // A heading still being written, "INT." alone, is read as a place called INT.
   if (!set || (!parsed.prefix && /^(?:INT|EXT|EST|I\/E|E\/I|INT\.?\/EXT|EXT\.?\/INT)$/.test(set))) return null;
-  const both = /^(I\/E|E\/I)/i.test(parsed.prefix);
+  // "FLASHBACK INT. HOUSE" opens with the writer's own word; the INT. after it says where.
+  const prefix = matchScenePrefixChain(line.trim(), words.scenePrefixes).find((p) => p.standard)?.prefix ?? parsed.prefix;
+  const both = /^(I\/E|E\/I)/i.test(prefix);
   return {
-    interior: both || /INT/i.test(parsed.prefix),
-    exterior: both || /EXT|^EST/i.test(parsed.prefix),
+    interior: both || /INT/i.test(prefix),
+    exterior: both || /EXT|^EST/i.test(prefix),
     set,
     part: parts.join(' - '),
   };

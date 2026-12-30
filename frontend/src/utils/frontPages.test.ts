@@ -44,6 +44,25 @@ describe('cast list', () => {
   });
 });
 
+describe('one part under several cues', () => {
+  const names = (content: JSONContent[], more: Partial<FrontPageInput> = {}) =>
+    buildFrontPages(only('cast'), input(content, more))[0].columns[0].rows;
+
+  it('is listed once, by the first name found, whatever is in brackets', () => {
+    expect(names([scene('INT. BAR - NIGHT'), ...says('MAYA'), ...says('MAYA (ON RADIO)'), ...says('MAYA (VO)'), ...says('LEO (VO)'), ...says('LEO')],
+      { contacts: [cast('MAYA', 'Ana Ruiz')] })).toEqual([
+      { text: 'MAYA', value: 'Ana Ruiz', leader: true }, { text: 'LEO (VO)' },
+    ]);
+  });
+
+  it('is not listed again among the silent parts', () => {
+    expect(names([scene('INT. BAR - NIGHT'), text('action', 'MAYA waits with REX.'), scene('INT. CAR - DAY'), ...says('MAYA (ON RADIO)')],
+      { contacts: [cast('MAYA', 'Ana Ruiz'), cast('REX', 'Biscuit'), cast('REX (DOG)', 'Biscuit')] })).toEqual([
+      { text: 'MAYA (ON RADIO)', value: 'Ana Ruiz', leader: true }, { text: 'REX', value: 'Biscuit', leader: true },
+    ]);
+  });
+});
+
 describe('set list', () => {
   const rows = (pages: FrontPage[]) => pages[0].columns.map((c) => [c.heading, ...c.rows.map((r) => (r.indent ? `> ${r.text}` : r.text))]);
 
@@ -69,6 +88,11 @@ describe('set list', () => {
     expect(place('I/E. CAR - DAY')).toBe('I|E|CAR|');
     expect(place('EST. SKYLINE - DAWN')).toBe('|E|SKYLINE|');
     expect(place('EXT. FARM – BARN – DAY')).toBe('|E|FARM|BARN');
+    expect(place('FLASHBACK INT. HOUSE - DAY')).toBe('I||HOUSE|');
+    const own = { ...DEFAULT_SMARTTYPE_LISTS, scenePrefixes: [...DEFAULT_SMARTTYPE_LISTS.scenePrefixes, 'FLASHBACK ', 'DREAM '] };
+    expect(place('FLASHBACK INT. HOUSE - DAY', own)).toBe('I||HOUSE|');
+    expect(place('FLASHBACK DREAM EXT. HOUSE - DAY', own)).toBe('|E|HOUSE|');
+    expect(place('FLASHBACK HOUSE - DAY', own)).toBe('||HOUSE|');
     expect(place('INT. ')).toBeNull();
     expect(place('INT. CAVE - NOON', { ...DEFAULT_SMARTTYPE_LISTS, times: ['NOON'] })).toBe('I||CAVE|');
   });
