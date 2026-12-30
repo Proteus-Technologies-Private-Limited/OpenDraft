@@ -8,6 +8,9 @@ import { episodeBudgetsReport, seriesBudgetReport } from '../utils/seriesBudget'
 import { reportCellText, reportToCsv } from '../utils/scriptReports';
 import { useBudgetAmountsStore } from '../stores/budgetAmountsStore';
 
+// It looks for a browser's window as it loads, and nothing here prints.
+vi.mock('jspdf', () => ({ jsPDF: class {}, default: class {} }));
+
 const start = startingBudget();
 const budget: Budget = {
   ...start,
@@ -85,6 +88,33 @@ describe('hidden budget amounts', () => {
     expect(covered).toMatch(/readOnly="" aria-label="Rate"/);
     expect(covered).toContain('value="8"');
   });
+
+  it('cover spending limits, what is left or over, and caps', async () => {
+    const page = async (limit: number) => {
+      vi.resetModules();
+      const [{ createElement }, { renderToStaticMarkup }, { useEditorStore }, { default: BudgetDialog }] =
+        await Promise.all([import('react'), import('react-dom/server'), import('../stores/editorStore'), import('./BudgetDialog')]);
+      // A server render reads the state the store started with.
+      Object.assign(useEditorStore.getInitialState(), {
+        budget: { ...budget, contingency: 0, limit, accounts: budget.accounts.map((a) => (a.id === 'camera' ? { ...a, limit: 100 } : a)) },
+      });
+      return renderToStaticMarkup(createElement(BudgetDialog, { editor: null as never, onClose: () => {} }));
+    };
+    const [left, over] = [await page(9000), await page(400)];
+    // The lines come to 505.25.
+    for (const n of ['value="9000"', '$9,000.00', '$8,494.75', '$405.25']) expect(left).toContain(n);
+    expect(over).toContain('$105.25');
+    useBudgetAmountsStore.getState().setHidden(true);
+    for (const covered of [await page(9000), await page(400)]) {
+      expect(covered).not.toMatch(/\$|value="(9000|400)"/);
+      expect(covered).toContain(HIDDEN_AMOUNT);
+    }
+
+    const capped = { ...budget, accounts: budget.accounts.map((a) => ({ ...a, lines: a.lines.map((l) => ({ ...l, cap: 77 })) })) };
+    const detail = budgetDetail(capped, days);
+    expect(detail.rows.flat()).toContain(77);
+    expect(detail.rows.flat().map((v) => reportCellText(detail, v, true)).join()).not.toMatch(/77|\$/);
+  }, 20_000);
 
   it('stay hidden the next time the app opens, until they are shown', async () => {
     const reopened = async () => {

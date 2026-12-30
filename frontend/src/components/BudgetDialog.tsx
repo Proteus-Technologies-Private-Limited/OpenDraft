@@ -36,7 +36,7 @@ import { uuid } from '../utils/uuid';
 import { cashFlowTable } from '../utils/budgetCashFlow';
 import { compareBudgets } from '../utils/budgetCompare';
 import { lineAtRate, type RateItem } from '../utils/rateList';
-import { useMoneyText } from '../stores/budgetAmountsStore';
+import { useBudgetAmountsStore, useMoneyText } from '../stores/budgetAmountsStore';
 import { useRateListStore } from '../stores/rateListStore';
 import {
   ACCOUNT_FRINGE, accountName, addAccount, addScriptLines, amountOrNone, BUDGET_CURRENCIES, BUDGET_PAID, BUDGET_UNITS, budgetDetail, budgetForScript,
@@ -115,6 +115,7 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
   /** The table under the Cash flow and Compare views; null while there is nothing to compare with. */
   const table: ReportTable | null = view === 'cashFlow' ? cashFlowTable(budget, days)
     : view === 'compare' && other ? compareBudgets(budget, days, other) : null;
+  const hidden = useBudgetAmountsStore((s) => s.hidden);
   const moneyText = useMoneyText();
   const money = (n: number) => moneyText(n, budget.currency);
 
@@ -273,7 +274,9 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
         <MoneyBox className="budget-rate" value={line.rate} label={t('budget.rate')} onChange={(rate) => change({ rate })} />
         <span className="budget-figure">{money(total)}</span>
         {/* Pressing it must not take the focus from the box first: an empty box would close and open again. */}
-        <button type="button" className="budget-remove budget-cap" aria-pressed={showCap} aria-label={t('budget.capLine')} title={t('budget.capLine')}
+        {/* While amounts are hidden a cap can be neither read nor typed, so it cannot be removed by a slip either. */}
+        <button type="button" className="budget-remove budget-cap" aria-pressed={showCap} aria-label={t('budget.capLine')}
+          title={t(hidden ? 'budget.showToChange' : 'budget.capLine')} disabled={hidden}
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => {
             setCapping(showCap ? null : line.id);
@@ -290,7 +293,7 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
           {showCap && (
             <div className="budget-line-extras" onFocus={() => setCapping(line.id)} onBlur={() => setCapping(null)}>
               <label>{t('budget.lineCap')}
-                <NumberBox className="budget-limit" value={line.cap ?? 0} min={0} label={t('budget.lineCap')} autoFocus={capping === line.id}
+                <MoneyBox className="budget-limit" value={line.cap ?? 0} min={0} label={t('budget.lineCap')} autoFocus={capping === line.id}
                   onChange={(cap) => change({ cap: amountOrNone(cap) })} />
               </label>
             </div>
@@ -350,7 +353,7 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
                 </select>
               </label>
               <label>{t('budget.limit')}
-                <NumberBox className="budget-limit" value={account.limit ?? 0} min={0} label={t('budget.limit')}
+                <MoneyBox className="budget-limit" value={account.limit ?? 0} min={0} label={t('budget.limit')}
                   onChange={(limit) => editAccount(account.id, (a) => ({ ...a, limit: amountOrNone(limit) }))} />
               </label>
               {fringes !== 0 && <span className="budget-figure">{money(fringes)}</span>}
@@ -442,7 +445,7 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
                 onChange={(contingency) => edit({ contingency })} />
             </label>
             <label>{t('budget.limit')}
-              <NumberBox className="budget-limit" value={budget.limit ?? 0} min={0} label={t('budget.limit')}
+              <MoneyBox className="budget-limit" value={budget.limit ?? 0} min={0} label={t('budget.limit')}
                 onChange={(limit) => edit({ limit: amountOrNone(limit) })} />
             </label>
             {budgeted.length > 0 && (
