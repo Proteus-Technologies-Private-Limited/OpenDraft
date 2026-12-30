@@ -66,12 +66,9 @@ env:
   # Keep the two lists the same apart from the separator.
   SIDEKICK_REPOSITORY: Proteus-Technologies-Private-Limited/OD-Sidekick
   SCRIBE_REPOSITORY: Proteus-Technologies-Private-Limited/OD-Scribe
-  TALKINGBOOK_REPOSITORY: kandarpbaghar/OD-TalkingBook
+  TALKINGBOOK_REPOSITORY: softwaregames1/OD-TalkingBook
   # Not under this organization, so a release builds this reviewed commit and
   # never whatever is newest there. Review the changes before moving it.
-  # A fork of softwaregames1/OD-TalkingBook, for the .m4a fix waiting there as
-  # pull request 1. Once it is merged, go back to that repository. Keep the
-  # fork's branch: re-running a release that was built from it needs the commit.
   TALKINGBOOK_COMMIT: 67dfcec8d942a09a1f5b175d621779d72ff973e9
   OPENDRAFT_PLUGINS: ../build-plugins/OD-Sidekick/src/register.ts:../build-plugins/OD-Scribe/src/register.ts:../build-plugins/OD-TalkingBook/src/register.ts
   OPENDRAFT_PLUGINS_WINDOWS: ../build-plugins/OD-Sidekick/src/register.ts;../build-plugins/OD-Scribe/src/register.ts;../build-plugins/OD-TalkingBook/src/register.ts

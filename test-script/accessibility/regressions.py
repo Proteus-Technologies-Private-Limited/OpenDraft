@@ -1552,6 +1552,22 @@ class ReaderCopy(unittest.TestCase):
         self.page.reload()
         expect(self.page.locator(".reader-selection-bar")).to_have_count(1)
 
+    def test_stage_and_questions_open_the_copy_and_come_back_at_the_end(self):
+        expect(self.page.locator(".reader-request")).to_have_count(0)
+        questions = "Big picture only, please.\nDoes the ending work?"
+        self.page.route("**/api/read/copy1", lambda route: route.fulfill(json={
+            "title": "Night Kitchen", "mode": "frozen", "created_at": "2026-12-01T10:00:00Z",
+            "expires_at": None, "show_credit": False, "stage": "first", "questions": questions,
+            "blocks": [{"type": "action", "text": "Headlights sweep the trees."}],
+        }))
+        self.page.reload()
+        request = self.page.get_by_role("region", name="From the writer")
+        expect(request).to_contain_text("First draft")
+        expect(request).to_contain_text("Does the ending work?")
+        self.page.locator(".reader-whole-script button").tap()
+        expect(self.page.locator(".reader-whole-script .reader-request-questions")).to_contain_text("Does the ending work?")
+        self.audit()
+
     def test_note_on_the_whole_script(self):
         self.page.locator(".reader-whole-script button").tap()
         box = self.page.locator(".reader-whole-script textarea")

@@ -391,6 +391,42 @@
         "storyDate": "Fecha en la historia"
       }
     },
+    "clearance": {
+      "label": "Lista de derechos por verificar",
+      "description": "Nombres, empresas, productos, lugares y música que verificar antes de rodar el guion, cada uno con sus escenas y páginas",
+      "toCheck": "Todo está aún por verificar",
+      "about": "Es una lista de lo que hay que verificar, no una autorización. Se crea en tu dispositivo a partir de cómo está escrito el guion, así que puede omitir un nombre o incluir alguno que no haga falta verificar. Lee también el guion.",
+      "unnamedParts": "Omitidos por ser papeles sin nombre: {{names}}",
+      "unnamedPlaces": "Omitidos por ser lugares sin nombre: {{names}}",
+      "noNames": "No se han buscado nombres dentro del diálogo y la descripción, porque el idioma de este guion no los distingue con mayúscula. Sí se incluyen los números de teléfono, las direcciones web y las palabras entre comillas.",
+      "sections": {
+        "characters": "Personajes",
+        "dialogue": "En el diálogo",
+        "description": "En la descripción",
+        "locations": "Localizaciones",
+        "music": "Música"
+      },
+      "columns": {
+        "section": "Sección",
+        "kind": "Tipo",
+        "line": "En el guion"
+      },
+      "kinds": {
+        "brand": "Producto o marca",
+        "business": "Empresa u organización",
+        "place": "Lugar",
+        "person": "Persona",
+        "phone": "Número de teléfono",
+        "address": "Dirección",
+        "web": "Dirección web o de correo",
+        "plate": "Matrícula",
+        "flight": "Vuelo",
+        "quoted": "Título o cartel",
+        "song": "Canción o pieza",
+        "lyrics": "Letra de canción",
+        "cue": "Etiqueta de música"
+      }
+    },
     "shotList": {
       "label": "Lista de planos",
       "description": "Cada plano, escena por escena: su tamaño, ángulo, movimiento, lente y tiempo de preparación, los personajes que muestra, lo que llevan puesto, lo que está etiquetado y su viñeta de storyboard",
@@ -495,6 +531,21 @@
         "singers": "Cantada por"
       }
     },
+    "plotlines": {
+      "label": "Equilibrio de líneas argumentales",
+      "description": "Páginas y escenas de cada historia A, B y C, dónde empieza y termina cada una y su ausencia más larga",
+      "summary": "Líneas argumentales: {{plotlines}} · Escenas: {{scenes}} · Escenas sin línea argumental: {{without}}",
+      "empty": "Este guion aún no tiene líneas argumentales. Añádelas en Ver → Paneles → Línea de tiempo de la historia y haz clic en las escenas de cada una.",
+      "note": "Una escena que está en varias líneas argumentales cuenta para cada una, así que los porcentajes pueden sumar más del 100 %. Los tiempos indican en qué momento del guion empieza y termina la línea argumental.",
+      "columns": {
+        "share": "Parte del guion",
+        "starts": "Empieza",
+        "ends": "Termina",
+        "gap": "Ausencia más larga (páginas)",
+        "between": "Entre las escenas"
+      },
+      "place": "Escena {{number}} ({{time}})"
+    },
     "episodes": {
       "label": "Episodios",
       "description": "Cada episodio con su duración, sus ganchos y cuándo llegan, y si es gratis o de pago",
@@ -514,6 +565,10 @@
       "label": "Arcos de personajes",
       "description": "Dónde está cada personaje en cada escena, desde Herramientas → Arcos de personajes",
       "summary": "Personajes: {{characters}} · Escenas: {{scenes}}"
+    },
+    "wantAndNeed": {
+      "description": "Qué desea y qué necesita cada personaje, y las escenas que lo ponen a prueba",
+      "summary": "Personajes: {{characters}} · Sin ninguna escena que los ponga a prueba: {{untested}}"
     },
     "bechdel": {
       "label": "Test de Bechdel",

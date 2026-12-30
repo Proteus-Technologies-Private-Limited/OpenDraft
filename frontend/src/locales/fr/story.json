@@ -686,6 +686,7 @@
       "gender": "Genre",
       "age": "Âge",
       "birthDate": "Date de naissance",
+      "castingLine": "À imaginer comme",
       "role": "Rôle",
       "backstory": "Passé",
       "arc": "Arc du personnage",
@@ -704,6 +705,7 @@
       "description": "Un détective las dans la cinquantaine, hanté par une affaire non résolue…",
       "gender": "p. ex. Homme",
       "age": "p. ex. trentaine",
+      "castingLine": "p. ex. Columbo avec un diplôme de droit",
       "backstory": "Histoire du personnage, motivations, secrets…",
       "arc": "Comment ce personnage change-t-il au fil de l’histoire…",
       "speechPatternShort": "Phrases courtes, ton formel…",
@@ -813,6 +815,7 @@
     "removeTraitConfirm": "Retirer le champ {{field}}, et son contenu, de tous les personnages ?",
     "pronunciationHint": "La lecture à voix haute dit le nom ainsi partout où il apparaît.",
     "birthDateHint": "L’année suffit. Les scènes datées affichent alors son âge.",
+    "castingLineHint": "Qui imaginer dans le rôle. Le Dossier de présentation l’imprime sous le nom.",
     "interview": {
       "help": "Ajoutez une série de questions, puis répondez comme le ferait le personnage.",
       "add": "Ajouter des questions :",
@@ -838,6 +841,22 @@
         "others4": "Sur quoi mentez-vous, et à qui ?",
         "others5": "Que dit-on de vous quand vous quittez la pièce ?"
       }
+    },
+    "desire": {
+      "title": "Désir et besoin",
+      "help": "ce qu’il cherche, ce qui lui manque, et pourquoi il ne peut avoir les deux",
+      "want": "Désir",
+      "need": "Besoin",
+      "contradiction": "Contradiction",
+      "placeholder": {
+        "want": "Ce qu’il cherche et dirait tout haut...",
+        "need": "Ce qui lui manque, souvent sans le savoir...",
+        "contradiction": "Pourquoi obtenir l’un lui coûte l’autre..."
+      },
+      "testedIn": "Mis à l’épreuve dans les scènes",
+      "untested": "Aucune scène ne le met encore à l’épreuve. Marquez-en une dans l’onglet « Scènes » ou dans « Arcs des personnages ».",
+      "tests": "Met à l’épreuve",
+      "marksLabel": "Ce que la scène {{scene}} met à l’épreuve chez {{character}}"
     }
   },
   "storyMap": {
@@ -1406,6 +1425,7 @@
   "characterArcs": {
     "title": "Arcs des personnages",
     "intro": "Notez où en est chaque personnage dans chaque scène : ce qu’il veut, ressent ou sait. Les cases grisées sont les scènes où le personnage parle ou figure.",
+    "testsIntro": "Si la fiche d’un personnage contient un désir, un besoin ou une contradiction, les boutons sous chaque note marquent les scènes qui les mettent à l’épreuve.",
     "characters": "Personnages",
     "scene": "Scène",
     "cell": "{{character}} dans la scène {{scene}}",
@@ -1450,6 +1470,7 @@
       "event": "Histoire et événements",
       "lore": "Univers",
       "secret": "Secrets",
+      "question": "Questions de l’histoire",
       "research": "Recherches",
       "other": "Autres"
     },
@@ -1466,6 +1487,35 @@
       "tooSoon": "En parle avant de l’apprendre",
       "gone": "Scène introuvable",
       "notListed": "N’est pas indiqué comme le sachant"
+    },
+    "question": {
+      "lock": "Verrouillée : c’est la réponse",
+      "locked": "Verrouillée",
+      "scenes": "Scènes qui la montrent",
+      "noScenes": "Aucune scène ne montre encore cette question.",
+      "addScene": "Ajouter une scène…",
+      "part": "Ce que fait {{place}}",
+      "parts": {
+        "raised": "La pose",
+        "clue": "Donne un indice",
+        "answered": "Y répond"
+      },
+      "status": {
+        "open": "Pas encore de réponse",
+        "working": "Réponse provisoire"
+      },
+      "checks": {
+        "answeredEarly": "Résolue avant d’être posée",
+        "notLocked": "Résolue dans une scène, mais la réponse n’est pas verrouillée"
+      },
+      "report": {
+        "label": "Questions de l’histoire",
+        "description": "Chaque question ouverte de l’histoire, sa réponse provisoire, si elle est verrouillée, et les scènes qui la montrent.",
+        "summary": "Questions : {{questions}} · Verrouillées : {{locked}} · Sans réponse dans une scène : {{unanswered}} · À vérifier : {{toCheck}}",
+        "question": "Question",
+        "answer": "Réponse",
+        "status": "État"
+      }
     },
     "series": {
       "title": "Bible de la série",
@@ -1511,7 +1561,8 @@
       "broken": "Ce qui arrive si on l’enfreint",
       "when": "Quand c’est arrivé",
       "cause": "Ce qui l’a causé",
-      "consequences": "Ce que cela a changé"
+      "consequences": "Ce que cela a changé",
+      "answer": "Réponse provisoire"
     }
   },
   "storyLinks": {

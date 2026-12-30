@@ -258,6 +258,7 @@ router.get('/api/dashboard', async (_req, res) => {
         refreshRateLimitPer15Min: 60,
         wsPerIp: config.wsMaxConnectionsPerIp,
         wsPerUser: config.wsMaxConnectionsPerUser,
+        wsTotal: config.wsMaxConnectionsTotal,
       },
     });
   } catch (err) {

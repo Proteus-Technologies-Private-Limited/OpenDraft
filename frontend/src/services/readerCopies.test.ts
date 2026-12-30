@@ -18,7 +18,7 @@ vi.mock('./api', () => ({
 vi.mock('../config', () => ({ getApiBase: () => 'https://open-draft.com/api' }));
 const {
   readerBlocks, readerLink, readerCopies, expiryTime, readerFailure, errorCode,
-  expiryChoiceFor, refusalMessage, readCreditPreference, writeCreditPreference,
+  expiryChoiceFor, refusalMessage, requestOf, readCreditPreference, writeCreditPreference,
 } = await import('./readerCopies');
 const { sha256Hex } = await import('../utils/sha256');
 const { authedFetch } = await import('./authedFetch');
@@ -92,6 +92,28 @@ describe('reader copies', () => {
     await readerCopies.create('Pilot', doc as never, { project_id: 'p', script_id: 's' }, { mode: 'live', expiresAt: '2030-01-01T00:00:00.000Z', showCredit: false });
     expect(sent[0]).toEqual({ title: 'Pilot', source: { project_id: 'p', script_id: 's' }, mode: 'frozen', blocks: [{ type: 'action', text: 'Hello.' }], show_credit: true });
     expect(sent[1]).toEqual({ title: 'Pilot', source: { project_id: 'p', script_id: 's' }, mode: 'live', expires_at: '2030-01-01T00:00:00.000Z', show_credit: false });
+  });
+
+  it('sends what the writer asks of readers, and nothing when they ask nothing', async () => {
+    const sent: Record<string, unknown>[] = [];
+    vi.mocked(authedFetch).mockImplementation(async (_url, init) => {
+      sent.push(JSON.parse(String((init as RequestInit).body)));
+      return new Response(JSON.stringify({ token: 't' }), { status: 200 });
+    });
+    const doc = { type: 'doc', content: [el('action', 'Hello.')] } as never;
+    await readerCopies.create('Pilot', doc, { script_id: 's' }, { request: { stage: 'first', questions: ' Big picture only. ' } });
+    await readerCopies.create('Pilot', doc, { script_id: 's' }, { request: { stage: null, questions: ' ' } });
+    await readerCopies.setRequest('t', { stage: null, questions: '' });
+    expect(sent[0]).toMatchObject({ stage: 'first', questions: 'Big picture only.' });
+    expect(sent[1]).not.toHaveProperty('stage');
+    expect(sent[1]).not.toHaveProperty('questions');
+    expect(sent[2]).toEqual({ stage: null, questions: '' });
+  });
+
+  it('reads a copy from an older server, or with a stage it does not know', () => {
+    expect(requestOf({})).toEqual({ stage: null, questions: '' });
+    expect(requestOf({ stage: 'someday', questions: 'Is it funny?' })).toEqual({ stage: null, questions: 'Is it funny?' });
+    expect(requestOf({ stage: 'nearly_final' }).stage).toBe('nearly_final');
   });
 
   it('defaults the reader credit preference on and remembers when the writer unchecks it', () => {

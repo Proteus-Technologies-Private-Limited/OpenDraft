@@ -411,3 +411,49 @@ def test_show_credit_is_optional_and_toggleable_by_writer(client):
     assert updated.json()["show_credit"] is False
     assert client.get(f"/api/read/{shown['token']}").json()["show_credit"] is False
     assert client.patch(f"/api/reader-copies/{shown['token']}", json={"show_credit": None}).status_code == 422
+
+
+def test_a_writer_tells_readers_the_stage_and_what_notes_they_want(client):
+    plain = make(client)
+    assert (plain["stage"], plain["questions"]) == (None, "")
+    read = client.get(f"/api/read/{plain['token']}").json()
+    assert (read["stage"], read["questions"]) == (None, "")
+
+    asked = make(client, stage="first", questions="  Big picture only.\nDoes the ending work?  ")
+    url = f"/api/reader-copies/{asked['token']}"
+    read = client.get(f"/api/read/{asked['token']}").json()
+    assert (read["stage"], read["questions"]) == ("first", "Big picture only.\nDoes the ending work?")
+
+    # One of the two can change without the other.
+    assert client.patch(url, json={"stage": "revised"}).json()["questions"] == read["questions"]
+    changed = client.patch(url, json={"questions": "Is it funny?"}).json()
+    assert (changed["stage"], changed["questions"]) == ("revised", "Is it funny?")
+    cleared = client.patch(url, json={"stage": None, "questions": ""}).json()
+    assert (cleared["stage"], cleared["questions"]) == (None, "")
+
+    client.who["user"] = OTHER
+    assert client.patch(url, json={"questions": "Mine now"}).status_code == 404
+    client.who["user"] = WRITER
+    client.delete(url)
+    assert client.patch(url, json={"questions": "Still there?"}).status_code == 400
+
+
+def test_a_copy_made_before_there_were_questions_still_opens(client):
+    token = make(client)["token"]
+    meta_path = copies._paths(token)[1]
+    meta = copies._read(meta_path)
+    del meta["stage"], meta["questions"]
+    copies._write(meta_path, meta)
+    read = client.get(f"/api/read/{token}").json()
+    assert (read["stage"], read["questions"]) == (None, "")
+    assert client.get("/api/reader-copies").json()[0]["questions"] == ""
+
+
+@pytest.mark.parametrize("bad", [
+    {"stage": "shooting"}, {"questions": None}, {"questions": "x" * (copies.MAX_QUESTIONS + 1)},
+])
+def test_an_unknown_stage_or_overlong_questions_are_refused(client, bad):
+    token = make(client)["token"]
+    assert client.patch(f"/api/reader-copies/{token}", json=bad).status_code == 422
+    body = {"title": "Pilot", "blocks": BLOCKS, "source": {"script_id": "s1"}, **bad}
+    assert client.post("/api/reader-copies", json=body).status_code == 422

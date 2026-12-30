@@ -95,6 +95,7 @@
     "select": "— Seçin —",
     "saveFailed": "Kaydedilemedi",
     "saving": "Kaydediliyor...",
+    "seriesPitch": "Dizi Sunumu",
     "registrationLegal": "Kayıt ve hukuki bilgiler",
     "submissionLog": "Gönderim günlüğü",
     "field": {
@@ -392,7 +393,8 @@
       "ideas": "Fikirler",
       "assets": "Varlıklar",
       "versions": "Sürümler",
-      "submissions": "Gönderimler"
+      "submissions": "Gönderimler",
+      "season": "Sezon"
     },
     "sort": {
       "title": "Başlık",
@@ -651,6 +653,17 @@
     "statusFor": "{{name}} durumu",
     "unnamed": "Adsız",
     "saveFailed": "Gönderim kaydı kaydedilemedi: {{message}}",
+    "agency": "Ajans",
+    "management": "Menajerlik",
+    "buyer": "Alıcı",
+    "buyerPlaceholder": "Stüdyo, kanal veya yapımcı",
+    "deal": "Anlaşma",
+    "deals": {
+      "none": "Henüz yok",
+      "option": "Opsiyon",
+      "purchase": "Satın alma"
+    },
+    "labelled": "{{label}}: {{value}}",
     "status": {
       "sent": "Gönderildi",
       "considering": "Değerlendiriliyor",
@@ -677,6 +690,47 @@
       "greetingBlank": "Merhaba,",
       "tabDue": "Takip edilecek: {{count}}"
     }
+  },
+  "season": {
+    "about": "Senaryolar yazılmadan önce sezonu planlayın: her bölüm için bir satır, her hikâye çizgisi için bir sütun ve kesiştikleri yerde olanlar.",
+    "scriptsFirst": "Bu projedeki senaryolar ilk bölümler olur.",
+    "setUp": "Panoyu Oluştur",
+    "storyline": "Hikâye çizgisi",
+    "storylineName": "{{letter}} Hikâyesi",
+    "nameOf": "Hikâye çizgisinin adı ({{number}})",
+    "colorOf": "Renk: {{name}}",
+    "usedIn": "Bölümler: {{used}} / {{total}}",
+    "moveBack": "Geri taşı: {{name}}",
+    "moveForward": "İleri taşı: {{name}}",
+    "episodeNumber": "Bölüm {{number}}",
+    "titleOf": "Başlık: {{name}}",
+    "stageOf": "Aşama: {{name}}",
+    "scriptOf": "Senaryo: {{name}}",
+    "noScript": "Henüz senaryo yok",
+    "openScript": "Senaryoyu aç: {{name}}",
+    "addEpisode": "Bölüm Ekle",
+    "addStoryline": "Hikâye Çizgisi Ekle",
+    "remove": "Sil: {{name}}",
+    "removed": "Silindi: {{name}}",
+    "export": "Dışa Aktar…",
+    "loadFailed": "Sezon panosu okunamadı: {{message}}",
+    "notSaved": "Son değişiklikler henüz kaydedilmedi: {{message}}",
+    "serverTooOld": "Bu sunucuda henüz sezon panosu yok. Daha yeni bir OpenDraft sürümü gerekiyor.",
+    "stages": "Her aşamadaki bölümler",
+    "stage": {
+      "story": "Hikâye",
+      "outline": "Ana hat",
+      "script": "Senaryo",
+      "prep": "Hazırlık",
+      "shooting": "Çekim",
+      "editing": "Kurgu",
+      "finished": "Tamamlandı"
+    },
+    "report": "Sezon Panosu",
+    "reportDescription": "Planlandığı hâliyle sezon: her bölümün aşaması ve o bölümde her hikâye çizgisinde olanlar.",
+    "reportSummary": "Bölümler: {{episodes}} · Hikâye çizgileri: {{storylines}}",
+    "number": "No.",
+    "stageColumn": "Aşama"
   },
   "seriesReports": {
     "open": "Dizi Raporları…",

@@ -1004,10 +1004,39 @@ body {
   position: relative;
   z-index: 10;
 }
+/* A wider strip to take hold of than the line itself, reaching over what
+   follows it rather than over the scrollbar in front of it. */
+.panel-resize-handle::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline: 0 -6px;
+}
+/* The grip, so the edge can be seen to move. */
+.panel-resize-handle::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 4px;
+  height: 36px;
+  border-radius: 2px;
+  background: var(--fd-text-muted);
+  opacity: 0.6;
+  pointer-events: none;
+}
 .panel-resize-handle:hover,
-.panel-resize-handle:active {
+.panel-resize-handle:active,
+.panel-resize-handle:focus-visible {
   background: var(--fd-accent);
-  opacity: 0.5;
+}
+.panel-resize-handle:hover::after,
+.panel-resize-handle:active::after,
+.panel-resize-handle:focus-visible::after {
+  opacity: 0;
+}
+@media (pointer: coarse) {
+  .panel-resize-handle::before { inset-inline: -6px -12px; }
 }
 
 /* ============ VERSION COMPARE + SCRIPT DIFF VIEW ============ */
@@ -1466,6 +1495,13 @@ body {
 .navigator-scene:hover { background: var(--fd-overlay-subtle); border-left-color: var(--fd-accent); }
 .navigator-scene:active { background: rgba(74, 158, 255, 0.12); }
 .navigator-scene.expanded { background: var(--fd-overlay-subtle); border-left-color: var(--fd-accent); }
+/* The scene the cursor is in: outlined too, as an open or pointed-at scene
+   already has the accent edge. */
+.navigator-scene.current, .structure-scene.current {
+  background: var(--fd-accent-bg, rgba(59, 130, 246, 0.15));
+  box-shadow: inset 0 0 0 1px var(--fd-accent);
+}
+.navigator-scene.current { border-left-color: var(--fd-accent); }
 .scene-info { flex: 1; min-width: 0; }
 .scene-heading-row { display: flex; align-items: center; gap: 8px; }
 .scene-heading-text { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; font-size: 13px; font-family: inherit; color: var(--fd-text); line-height: 1.3; font-weight: 600; }
@@ -2013,7 +2049,7 @@ body {
   cursor: pointer;
   transition: background 0.1s;
 }
-.structure-scene:hover { background: var(--fd-overlay-subtle); }
+.structure-scene:not(.current):hover { background: var(--fd-overlay-subtle); }
 .structure-scene-num {
   font-size: 10px;
   color: var(--fd-text-muted);
@@ -2688,6 +2724,12 @@ body {
   margin-top: calc(12pt * var(--script-scale, 1));
   padding-left: calc((3.50in - var(--pl, 1.50in)) * var(--indent-scale, 1));
   padding-right: calc((var(--pw, 8.26in) - 7.50in - var(--pr, 0.76in)) * var(--indent-scale, 1));
+}
+
+/* View → Highlights → Character Name Colors. Screen only, so printing the page
+   keeps its ink; .page and both classes outrank a format's own cue colour. */
+@media screen {
+  .page .screenplay-element.character.character-name-color { color: var(--character-name-color); }
 }
 
 /* Parenthetical: FDX LeftIndent=3.00, RightIndent=5.50 */
@@ -3787,6 +3829,7 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
   display: block; width: 100%; min-width: 180px; box-sizing: border-box; border: 0; background: transparent;
   color: var(--fd-text); font: inherit; padding: 6px 8px; resize: vertical;
 }
+.character-arcs-table .desire-marks { padding: 0 8px 6px; }
 .character-arcs-table textarea:focus { outline: 2px solid var(--fd-accent); outline-offset: -2px; background: var(--fd-input-bg); }
 /* On a phone the frozen scene column would take two thirds of the grid and leave
    each character's cell only partly visible beside it: narrow both. */
@@ -3840,6 +3883,13 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
 .story-bible-knows li > .od-select { flex: 1 1 140px; min-width: 0; }
 .story-bible-knows-remove { border: 0; background: none; color: var(--fd-text-muted); cursor: pointer; padding: 6px; line-height: 1; }
 .story-bible-knows-warning { flex-basis: 100%; font-size: 12px; font-weight: 600; color: var(--fd-text); }
+.story-bible-lock { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--fd-text); }
+.story-bible-question-scenes li { flex-wrap: nowrap; }
+.story-bible-question-scenes li > .od-select { flex: 0 0 130px; }
+.story-bible-question-place { flex: 1; min-width: 0; padding: 4px 6px; border: 0; border-radius: 4px; background: none; text-align: left; font: inherit; font-size: 12px; color: var(--fd-text); overflow-wrap: anywhere; }
+button.story-bible-question-place { cursor: pointer; }
+button.story-bible-question-place:hover { background: var(--fd-menu-hover); }
+.story-bible-question-check { margin: 0; }
 .story-bible-entry h4 { margin: 4px 0 0; font-size: 13px; font-weight: 600; color: var(--fd-text); }
 .story-bible-scenes li:not(:has(button)) { padding: 4px 6px; font-size: 12px; text-transform: uppercase; color: var(--fd-text); }
 .story-bible-none { margin: 0; font-size: 13px; color: var(--fd-text-muted); }
@@ -3935,6 +3985,7 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
 .submission-package { display: flex; flex-direction: column; gap: 8px; }
 .submission-check { display: flex; align-items: flex-start; gap: 6px; font-size: 13px; color: var(--fd-text); margin-top: 8px; }
 .submission-package .submission-check { margin-top: 0; }
+.pitch-series { margin-top: 10px; }
 .submission-check.disabled { opacity: .5; }
 .submission-sub { display: flex; flex-direction: column; gap: 6px; padding-left: 22px; }
 .submission-note { margin: 8px 0 0; font-size: 12px; color: var(--fd-text); font-weight: 600; }
@@ -9846,6 +9897,16 @@ body.selection-bands-active .page .ProseMirror::selection { background: transpar
 }
 .submission-name {
   font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.submission-parties {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--fd-text-muted);
+  overflow-wrap: anywhere;
 }
 .submission-status {
   min-width: 160px;
@@ -9977,6 +10038,66 @@ body.selection-bands-active .page .ProseMirror::selection { background: transpar
 @media (pointer: coarse) {
   .idea-inbox .sp-btn, .idea-inbox .sp-icon-btn { min-height: 44px; min-width: 44px; }
   .idea-inbox textarea, .idea-inbox .idea-new .sp-textarea { font-size: 16px; }
+}
+
+/* ============ SEASON BOARD ============ */
+.project-view-body.project-view-body-wide { max-width: none; }
+.season-board { color: var(--fd-text); font-size: 13px; }
+.season-set-up { max-width: 560px; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+.season-set-up p { flex: 1 1 100%; margin: 0; line-height: 1.5; }
+.season-set-up label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--fd-text-muted); }
+.season-set-up .sp-input { width: 90px; }
+.season-error { margin: 0 0 12px; color: var(--od-danger-text, #e05a4a); overflow-wrap: anywhere; }
+.season-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+.season-stages { flex: 1 1 360px; display: flex; flex-wrap: wrap; gap: 4px 14px; list-style: none; margin: 0; padding: 0; font-size: 12px; color: var(--fd-text-muted); }
+.season-stages li { display: inline-flex; align-items: center; gap: 5px; }
+.season-stages strong { color: var(--fd-text); }
+.season-stages li::before, .season-dot { content: ''; width: 9px; height: 9px; flex: none; border-radius: 50%; background: var(--stage); }
+.season-board [data-stage="story"] { --stage: #9aa0a6; }
+.season-board [data-stage="outline"] { --stage: #c9a227; }
+.season-board [data-stage="script"] { --stage: #e89b4f; }
+.season-board [data-stage="prep"] { --stage: #b58ee0; }
+.season-board [data-stage="shooting"] { --stage: #e06060; }
+.season-board [data-stage="editing"] { --stage: #4a9eff; }
+.season-board [data-stage="finished"] { --stage: #6abf69; }
+.season-scroll { overflow: auto; max-height: calc(100vh - 230px); min-height: 320px; border: 1px solid var(--fd-border); border-radius: 6px; }
+.season-grid { border-collapse: separate; border-spacing: 0; width: 100%; table-layout: fixed; }
+.season-grid th, .season-grid td { width: 210px; padding: 6px; vertical-align: top; text-align: start; font-weight: 400; border-bottom: 1px solid var(--fd-border); border-inline-end: 1px solid var(--fd-border); }
+.season-grid .season-episode { min-width: 300px; width: 300px; position: sticky; inset-inline-start: 0; z-index: 1; background: var(--fd-navigator-bg); }
+.season-grid thead th { position: sticky; top: 0; z-index: 2; background: var(--fd-navigator-bg); border-top: 4px solid transparent; }
+.season-grid thead .season-episode { z-index: 3; padding: 10px; font-weight: 600; }
+.season-grid tr.dragging { position: relative; z-index: 4; opacity: .7; }
+.season-row { display: flex; align-items: center; gap: 4px; }
+.season-row .sp-input { flex: 1; min-width: 0; font-weight: 600; }
+.season-row .sp-select { flex: 1; min-width: 0; }
+.season-row input[type="color"] { width: 22px; height: 22px; flex: none; padding: 0; border: none; background: none; cursor: pointer; }
+.season-used { margin-top: 2px; font-size: 12px; color: var(--fd-text-muted); }
+.season-used span { flex: 1; min-width: 0; }
+.season-choices { margin-top: 6px; padding-inline-start: 28px; }
+.season-choices .season-dot { margin-inline-end: 2px; }
+.season-number { min-width: 18px; text-align: end; font-variant-numeric: tabular-nums; color: var(--fd-text-muted); }
+.season-grid td.filled { box-shadow: inset 0 3px 0 var(--storyline); }
+.season-grid .sp-textarea { width: 100%; min-height: 60px; field-sizing: content; max-height: 40vh; }
+.season-grid td:not(.filled) .sp-textarea:not(:hover):not(:focus) { background: transparent; border: 1px dashed var(--fd-text-muted); opacity: .35; }
+@supports (field-sizing: content) { .season-grid .sp-textarea { resize: none; } }
+@media (max-width: 768px) {
+  /* One episode under another, its storylines named beside what happens in them. */
+  .season-scroll { max-height: none; border: none; overflow: visible; }
+  .season-grid, .season-grid thead, .season-grid tbody, .season-grid tr, .season-grid th, .season-grid td { display: block; width: auto; min-width: 0; }
+  .season-grid .season-episode { width: auto; min-width: 0; position: static; }
+  .season-grid thead th { position: static; border-inline-end: none; }
+  .season-grid thead .season-episode { display: none; }
+  .season-grid thead th + th { margin-bottom: 6px; }
+  .season-grid tbody tr { margin-top: 16px; border: 1px solid var(--fd-border); border-radius: 6px; overflow: hidden; }
+  .season-grid tbody th, .season-grid td { border-inline-end: none; }
+  .season-grid td::before { content: attr(data-storyline); display: block; margin: 2px 0 4px; font-size: 12px; color: var(--fd-text-muted); }
+  .season-grid td .sp-textarea { min-height: 40px; }
+}
+@media (pointer: coarse) {
+  .season-board .sp-btn, .season-board .sp-icon-btn, .season-board .sp-select, .season-board .sp-input { min-height: 44px; }
+  .season-board .sp-icon-btn { min-width: 44px; }
+  .season-row input[type="color"] { width: 32px; height: 44px; }
+  .season-board .sp-input, .season-board .sp-textarea { font-size: 16px; }
 }
 
 /* ============ ASSET MANAGER ============ */
@@ -14486,6 +14607,28 @@ del.suggestion-delete {
   margin-top: 16px;
 }
 
+/* Template from a sample script */
+.sample-template-dialog {
+  width: 640px;
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+}
+.sample-template-body { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+.sample-template-row { display: flex; flex-wrap: wrap; gap: 14px; }
+.sample-template-row > * { flex: 1 1 220px; min-width: 0; }
+.sample-template-field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--fd-text); }
+.sample-template-group { margin: 0; padding: 0; border: 0; min-width: 0; font-size: 13px; color: var(--fd-text); }
+.sample-template-group legend { padding: 0; margin-bottom: 4px; }
+.sample-template-act { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.sample-template-act .dialog-input { flex: 1 1 0; min-width: 0; }
+.sample-template-act input[type="checkbox"] { flex: none; }
+.sample-template-scenes { flex: 0 0 72px; font-size: 12px; color: var(--fd-text-dim); }
+.sample-template-check { display: flex; align-items: center; gap: 8px; min-height: 26px; }
+.sample-template-band { display: flex; gap: 8px; }
+.sample-template-band .dialog-input { flex: 1 1 0; min-width: 0; }
+.sample-template-body .template-select-hint { margin: 0 0 6px; }
+
 /* ============ SCRIPT FORMAT PREFERENCES & PICKER DIALOGS ============ */
 .fmt-dialog {
   background: var(--fd-dropdown-bg, #1e1e1e);
@@ -17314,6 +17457,19 @@ html.foldable.wide .fold-panel-content .plugin-panel-tabs__content { flex: 1; wi
 .sp-banner { display: flex; align-items: center; gap: 8px; border: 1px solid var(--fd-border); border-radius: 5px; padding: 6px 10px; font-size: 12px; color: var(--fd-text-muted); background: var(--fd-overlay-subtle); }
 .sp-chips { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
 .sp-story-days { margin-top: 5px; }
+/* A character's want, need and contradiction, and what a scene tests of them (components/DesireMarks). */
+.sp-desire { display: flex; flex-direction: column; gap: 10px; }
+.sp-desire > .sp-sec { flex-wrap: wrap; }
+.sp-desire > .sp-sec small { margin-inline-start: 0; }
+.desire-marks { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.desire-mark {
+  padding: 1px 8px; min-height: 24px; border-radius: 999px; border: 1px solid var(--fd-text-muted); background: transparent;
+  color: var(--fd-text-muted); font: inherit; font-size: 11px; cursor: pointer;
+}
+.desire-mark.on { background: var(--fd-accent-fill); border-color: var(--fd-accent-fill-edge); color: var(--fd-on-accent); }
+.desire-mark:disabled { cursor: default; }
+.desire-mark:disabled:not(.on) { opacity: .5; }
+@media (pointer: coarse) { .desire-mark { min-height: 44px; padding: 1px 12px; } }
 /* An interview grows with its answers; the panel scrolls, not a box inside it. */
 .sp-interview .mini-rt-editor { max-height: none; }
 .sp-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; background: var(--fd-overlay-light); border: 1px solid var(--fd-border); border-radius: 4px; padding: 2px 7px; color: var(--fd-text); }
