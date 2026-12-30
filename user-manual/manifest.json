@@ -1,5 +1,5 @@
 {
-  "version": "251ab1adae103837",
+  "version": "c728a4fff489f085",
   "pages": [
     {
       "slug": "index.html",
@@ -185,7 +185,7 @@
       "slug": "keyboard-shortcuts.html",
       "title": "Keyboard Shortcuts",
       "section": "Customization",
-      "hash": "74be5c3b5baf40ec"
+      "hash": "ba8bc5ec4ec0bc8a"
     },
     {
       "slug": "accessibility.html",

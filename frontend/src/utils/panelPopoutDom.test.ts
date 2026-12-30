@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MIN_PANEL_WINDOW, cascade, onSomeDisplay, parseBounds, placePanelWindow, popupFeatures, shouldForwardShortcut } from './panelPopoutDom';
+import { MIN_PANEL_WINDOW, cascade, onSomeDisplay, forwardShortcut, isForwardedShortcut, parseBounds, placePanelWindow, popupFeatures, shouldForwardShortcut } from './panelPopoutDom';
 
 const key = (key: string, mods: Partial<{ meta: boolean; ctrl: boolean; alt: boolean }> = {}, tagName?: string, editable = false) => ({
   key, metaKey: !!mods.meta, ctrlKey: !!mods.ctrl, altKey: !!mods.alt,
@@ -13,6 +13,17 @@ describe('shortcuts typed in a panel window', () => {
     expect(shouldForwardShortcut(key('F5'))).toBe(true);
     // Undo outside a field undoes in the script.
     expect(shouldForwardShortcut(key('z', { meta: true }, 'BUTTON'))).toBe(true);
+  });
+
+  it('marks the key it passes on, so the editor window can tell it was typed elsewhere', () => {
+    const seen: Event[] = [];
+    class Key extends Event {}
+    const editorDocument = { defaultView: { KeyboardEvent: Key }, dispatchEvent: (e: Event) => seen.push(e) } as unknown as Document;
+    const typed = { ...key('k', { ctrl: true }), code: 'KeyK', defaultPrevented: false, preventDefault: () => {} } as unknown as KeyboardEvent;
+    forwardShortcut(typed, editorDocument);
+    expect(seen).toHaveLength(1);
+    expect(isForwardedShortcut(seen[0])).toBe(true);
+    expect(isForwardedShortcut(typed)).toBe(false);
   });
 
   it('leaves plain typing and a field’s own editing keys to the panel', () => {

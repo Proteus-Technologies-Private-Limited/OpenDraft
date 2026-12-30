@@ -34,6 +34,7 @@ import { formatShortcut, shortcutFromEvent } from '../utils/shortcuts';
 import { commandForSpec, elementShortcutSpec, resolvedShortcuts, type ShortcutCommandId } from '../utils/keyboardShortcuts';
 import { collectCommands, type PaletteCommand } from '../utils/commandPalette';
 import { modalPortalContainer } from '../utils/modalAccessibility';
+import { isForwardedShortcut } from '../utils/panelPopoutDom';
 import CommandPalette from './CommandPalette';
 import { PRESET_THEMES } from '../utils/colorThemes';
 import { macroLabel } from '../utils/macros';
@@ -3196,6 +3197,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
       if (e.defaultPrevented || e.repeat) return;
       const command = commandForSpec(shortcutFromEvent(e), PALETTE_SHORTCUT_COMMANDS, useSettingsStore.getState().shortcutOverrides);
       if (command !== 'command-palette') return;
+      // From a panel's own window: the search box would open here, with the keyboard still there.
+      if (isForwardedShortcut(e)) return;
       e.preventDefault();
       if (paletteOpen) setPaletteOpen(false);
       // Not over another dialog, which the command would run behind.
