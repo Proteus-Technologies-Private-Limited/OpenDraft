@@ -201,6 +201,8 @@
     "exportBreakdownSheetsTip": "Cada escena en su propia página: reparto, vestuario y todo lo etiquetado en ella, en PDF",
     "exportScheduling": "Archivo de planificación (.sex)…",
     "exportSchedulingTip": "La duración, el reparto y los elementos etiquetados de cada escena, para importar en Movie Magic Scheduling o Gorilla Scheduling",
+    "distributionList": "Lista de distribución…",
+    "distributionListTip": "A quién se envió cada borrador de este guion y a quién le falta alguno",
     "exportSubmission": "Paquete de envío…",
     "exportSubmissionTip": "El guion como copia de lectura, un resumen de una página y una carta de presentación, en un ZIP",
     "exportPitch": "Documento de pitch…",
@@ -529,8 +531,13 @@
     "storyBibleTip": "Objetos, lugares, reglas y trasfondo, enlazados entre sí y con los personajes",
     "thesaurus": "Diccionario de sinónimos…"
   },
+  "palette": {
+    "nothing": "Ningún comando coincide con «{{query}}»"
+  },
   "help": {
     "help": "Ayuda",
+    "commandPalette": "Buscar un comando…",
+    "commandPaletteTip": "Busca cualquier comando de los menús por su nombre y ejecútalo desde el teclado",
     "userManual": "Manual del usuario…",
     "website": "Sitio web de OpenDraft",
     "getApps": "Obtener las apps de escritorio y móviles",

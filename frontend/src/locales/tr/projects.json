@@ -391,6 +391,7 @@
     "tab": {
       "scripts": "Senaryolar",
       "ideas": "Fikirler",
+      "room": "Yazar Odası Notları",
       "assets": "Varlıklar",
       "versions": "Sürümler",
       "submissions": "Gönderimler",
@@ -495,6 +496,8 @@
       "_beatColumns": "Beat panosu sütunu",
       "_plotlines": "Olay örgüsü",
       "_drafts": "Taslak",
+      "_distributionPeople": "Dağıtım listesindeki kişi",
+      "_distributionSends": "Dağıtım listesindeki gönderim",
       "_currentDraft": "Geçerli taslak",
       "_revisionHistory": "Revizyon geçmişi",
       "_titlePage": "Kapak sayfası",
@@ -770,6 +773,18 @@
       "contingency": "Beklenmeyen giderler",
       "counted": "Bütçesi olan bölümler: {{budgets}} / {{total}}",
       "mixed": "Bu bölümlerin bütçeleri farklı para birimlerinde olduğundan birbirine eklenmez"
+    },
+    "setups": {
+      "label": "Hazırlıklar ve karşılıklar",
+      "description": "Dizideki her hazırlık, karşılığını nerede bulduğu ve hiç bulmayanlar.",
+      "summary": "Hazırlık: {{setups}} · Karşılıksız: {{unpaid}} · Karşılığı başka bölümde: {{across}}",
+      "setup": "Hazırlık",
+      "payoff": "Karşılık",
+      "unpaid": "Karşılık yok",
+      "early": "Karşılık hazırlıktan önce geliyor",
+      "noSetup": "Hazırlık yok",
+      "payoffNotKnown": "Karşılık bilinmiyor",
+      "setupNotKnown": "Hazırlık bilinmiyor ({{script}})"
     }
   },
   "projectRename": {

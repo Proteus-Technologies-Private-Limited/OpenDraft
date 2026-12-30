@@ -20,6 +20,7 @@ import { Extension } from '@tiptap/core';
 import type { Node as PMNode } from '@tiptap/pm/model';
 import { Plugin, PluginKey } from '@tiptap/pm/state';
 import { Decoration, DecorationSet, type EditorView } from '@tiptap/pm/view';
+import { editsAtCaret } from '../editAtCaret';
 
 export type FocusDim = 'off' | 'element' | 'scene';
 
@@ -135,12 +136,17 @@ export const FocusMode = Extension.create<FocusModeOptions>({
 
   addProseMirrorPlugins() {
     const { getConfig } = this.options;
+    // Set by an edit at the caret or a move of it, and spent by the next view
+    // update. A change elsewhere shifts the caret too, but is not a reason to
+    // scroll to it.
+    let followCaret = false;
     return [
       new Plugin<DecorationSet>({
         key: focusModePluginKey,
         state: {
           init: (_, state) => buildDecorations(state.doc, state.selection.head, getConfig()),
           apply: (tr, old, _oldState, newState) => {
+            if (editsAtCaret(tr)) followCaret = true;
             if (!tr.docChanged && !tr.selectionSet && !tr.getMeta(FOCUS_MODE_REFRESH)) return old;
             const config = getConfig();
             if (!decorates(config)) return old === DecorationSet.empty ? old : DecorationSet.empty;
@@ -154,8 +160,10 @@ export const FocusMode = Extension.create<FocusModeOptions>({
           let frame = 0;
           return {
             update: (view, prevState) => {
+              const follow = followCaret;
+              followCaret = false;
               const config = getConfig();
-              if (!config?.typewriter || !view.hasFocus()) return;
+              if (!follow || !config?.typewriter || !view.hasFocus()) return;
               if (view.state.selection.eq(prevState.selection) && view.state.doc === prevState.doc) return;
               // After the browser has laid out the edit, and after ProseMirror's
               // own scroll-into-view, which would otherwise undo this.

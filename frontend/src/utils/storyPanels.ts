@@ -3,6 +3,7 @@
  */
 import { useEffect, useState } from 'react';
 import type { Editor } from '@tiptap/react';
+import { ensureSceneUid, sceneUidOf } from './beatScenes';
 import { hidePanel, showPanel } from './panelActions';
 import { SCENE_DETAILS_ATTR, readSceneDetails, sceneDetailsAttr, type SceneDetails } from './sceneDetails';
 import { observeSize } from './panelPopoutDom';
@@ -52,17 +53,44 @@ export function useNarrowPanel(ref: React.RefObject<HTMLElement | null>, enabled
 }
 
 /**
+ * The id of the scene at `pos`, for text saved later than it is started: a
+ * co-writer can move the scene meanwhile, and their edits arrive as a new
+ * document, so a position cannot be followed. Gives the scene an id if it has
+ * none. Null when there is no scene there.
+ */
+export function holdScene(editor: Editor | null, pos: number): string | null {
+  if (!editor || editor.isDestroyed) return null;
+  const given = ensureSceneUid(editor.state, pos);
+  if (given?.tr) editor.view.dispatch(given.tr);
+  return given?.uid ?? null;
+}
+
+/** Where the heading `holdScene` gave this id for is now, or null when it is gone. */
+function heldScenePos(editor: Editor, uid: string): number | null {
+  let found: number | null = null;
+  editor.state.doc.descendants((node, pos) => {
+    if (found !== null) return false;
+    if (node.type.name === 'sceneHeading' && sceneUidOf(node.attrs) === uid) found = pos;
+    return !node.isTextblock;
+  });
+  return found;
+}
+
+/**
  * Rewrite one scene heading's details (utils/sceneDetails), outside the undo
- * history as the synopsis and scene colour are. Returns false when nothing
+ * history as the synopsis and scene colour are. The scene is given by its
+ * position, or by its id from `holdScene`. Returns false when nothing
  * needed changing; throws when the heading is gone or the write fails, so
  * the caller can tell the writer.
  */
 export function writeSceneDetails(
   editor: Editor | null,
-  pos: number,
+  scene: number | string,
   change: (details: SceneDetails) => SceneDetails,
 ): boolean {
   if (!editor || editor.isDestroyed) throw new Error('The script is not open.');
+  const pos = typeof scene === 'number' ? scene : heldScenePos(editor, scene);
+  if (pos === null) throw new Error(`The scene ${scene} is no longer in the script.`);
   const node = editor.state.doc.nodeAt(pos);
   if (!node || node.type.name !== 'sceneHeading') throw new Error(`No scene heading at ${pos}.`);
   const before = readSceneDetails(node.attrs[SCENE_DETAILS_ATTR]);

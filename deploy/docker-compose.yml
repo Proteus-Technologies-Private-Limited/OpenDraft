@@ -65,6 +65,8 @@ services:
       # Accounts allowed into the admin console at https://$COLLAB_HOST/admin
       # (comma-separated). Unset, /admin answers 404. See docs/ADMIN_CONSOLE.md.
       ADMIN_EMAILS: ${ADMIN_EMAILS:-}
+      # Hours the admin console's charts reach back.
+      ADMIN_HISTORY_HOURS: ${ADMIN_HISTORY_HOURS:-60}
       # Co-writing by invite code, with no account (1 = on). See
       # docs/COLLAB_SERVER_DEPLOYMENT.md.
       INVITE_CODE_SESSIONS: ${INVITE_CODE_SESSIONS:-}

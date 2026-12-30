@@ -196,6 +196,8 @@
     "exportBreakdownSheetsTip": "Her sahne kendi sayfasında: oyuncular, kostümler ve sahnede etiketlenen her şey, PDF olarak",
     "exportScheduling": "Çekim Planı Dosyası (.sex)…",
     "exportSchedulingTip": "Her sahnenin uzunluğu, oyuncuları ve etiketlenen öğeleri; Movie Magic Scheduling veya Gorilla Scheduling’e aktarmak için",
+    "distributionList": "Dağıtım listesi…",
+    "distributionListTip": "Bu senaryonun hangi taslağı kime gönderildi, kimde eksik var",
     "exportSubmission": "Gönderim paketi…",
     "exportSubmissionTip": "Okuma kopyası olarak senaryo, tek sayfalık özet ve tanıtım mektubu, tek bir ZIP’te",
     "exportPitch": "Sunum Dosyası…",
@@ -524,8 +526,13 @@
     "storyBibleTip": "Eşyalar, mekânlar, kurallar ve evren bilgisi; birbirine ve karakterlere bağlı",
     "thesaurus": "Eş Anlamlılar Sözlüğü…"
   },
+  "palette": {
+    "nothing": "“{{query}}” ile eşleşen komut yok"
+  },
   "help": {
     "help": "Yardım",
+    "commandPalette": "Komut bul…",
+    "commandPaletteTip": "Menülerdeki herhangi bir komutu adıyla bulun ve klavyeden çalıştırın",
     "userManual": "Kullanım kılavuzu…",
     "website": "OpenDraft Web Sitesi",
     "getApps": "Masaüstü ve Mobil Uygulamaları Edinin",

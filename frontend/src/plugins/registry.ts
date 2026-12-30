@@ -262,6 +262,12 @@ export interface ReportTable {
    */
   repeatColumns?: number;
   /**
+   * How the PDF shares the page's width between the columns, one figure for
+   * each, for a table with several columns of prose. Without it a column's
+   * width follows its longest cell. Not used by a table that repeats columns.
+   */
+  columnShares?: number[];
+  /**
    * How number cells read in the preview and the PDF, where they are also set
    * to the right as figures (`Intl.NumberFormat` options). CSV always has the
    * plain number, for a spreadsheet to add up. Without it they read as they are.

@@ -317,7 +317,11 @@ in `live_script_ids`, are edited in a live session: the app opens them through
 `POST /api/projects/{project_id}/scripts/{script_id}/join`, which returns the
 provider's collaboration invite, and a direct save of one is refused with 409
 `script_is_live`. Something must keep that live session saved to the owner's
-file, as a host does in an ordinary session. Without a provider, or when it
+file, as a host does in an ordinary session. Save it with
+`script_service.update_script`: some fields of a script are only its owner's
+(`OWNER_ONLY_SCRIPT_FIELDS` in `app/services/owner_only_fields.py`), are left
+out of what the people it is shared with read, and are kept as stored unless
+the call says `owner_save=True`. Without a provider, or when it
 fails, nothing is shared, except that while `live_script_ids` is failing,
 direct saves wait with 503 `sharing_unavailable` instead of risking a live
 session being overwritten. With a provider registered, that applies to every
@@ -335,7 +339,7 @@ calls. A host with its own registration module forwards to it.
 
 | Extension | Rendered by | Props / notes |
 |---|---|---|
-| `menuItems` | `components/MenuBar.tsx` | `action(ctx)` gets `{ editor }`; `disabled`/`checked` may be functions of the same `ctx` |
+| `menuItems` | `components/MenuBar.tsx` | `action(ctx)` gets `{ editor }`; `disabled`/`checked` may be functions of the same `ctx`. Also listed in Help → Find a command, by label and menu path, so give an item a label that makes sense on its own |
 | panel `right-sidebar` | `components/PluginPanelTabs.tsx` | `{ editor }`; the panel and its tab strip sit side by side in a row of their own (also inside a workspace dock). Beside the page on wide screens, an overlay at ≤900px and full width at ≤480px (as the built-in side panels), under dialogs. Fill the height and scroll inside — see section 6. Open one by dispatching `new CustomEvent('plugin-panel:open', { detail: { panelId } })` on `document` (`PLUGIN_PANEL_OPEN_EVENT`), close with `'plugin-panel:close'` and the same `detail` |
 | panel `toolbar` | `components/Toolbar.tsx` | `{ editor }`; the writer places it via toolbar customisation (`components/layout/BarsTab.tsx`, ids `plugin:<panel id>`) — it is not added automatically |
 | panel `bottom-panel` | `components/PluginBottomPanels.tsx` | `{ editor }`; a tab strip above the status bar, the open panel above it at a height the writer drags or sets from the keyboard (remembered per device). Same open/close events as the sidebar. Nothing is drawn while no plugin has one |
@@ -343,13 +347,13 @@ calls. A host with its own registration module forwards to it.
 | panel `reader-gate` | `components/ReaderPage.tsx` | `{ token, status, detail, retry }`; on a reader copy's page when the server refuses it with 401 or 403 (a `reader_copy:check:open` gate), in place of core's message. `detail` is the server's; `retry(headers?)` loads the copy again, sending `headers` with this and every later request from the page. Requests also carry the site's cookies |
 | panel `reader-page` | `components/ReaderPage.tsx` | `{ token, copy }`; at the top of a reader copy's page |
 | panel `reader-copy-row` | `components/ReaderCopiesDialog.tsx` | `{ copy, refresh }`; under each copy in the writer's Reader Copies dialog. `refresh()` reloads the list |
-| panel `text-field` | `components/IdeaInbox.tsx` | `{ insertText, editor }`; beside a plain text box outside the script. `insertText(text)` adds text to the box; `editor` is the open script, or `null` on the project screens |
+| panel `text-field` | `components/IdeaInbox.tsx`, `components/RoomNotes.tsx` | `{ insertText, editor }`; beside a plain text box outside the script. `insertText(text)` adds text to the box; `editor` is the open script, or `null` on the project screens |
 | panel `audio-clip` | `components/VoiceNotes.tsx` | `{ readClip, insertText, editor }`; beside a recording that has no text yet, such as a scene's voice note. `readClip()` resolves to the recording as a `Blob`; `insertText(text)` puts the text with it, and still finds it if the writer has moved to another scene |
 | `routes` | `App.tsx` | an override can replace only `/projects`, `/project/:projectId` or `/settings` |
 | `editorExtensions` | `components/ScreenplayEditor.tsx` | take effect the next time a script is opened |
 | `importers` | `utils/importScreenplay.ts` | set `binary: true` for any archive/binary format |
 | `exporters` | `components/MenuBar.tsx` (File → Export → Add-ons); `components/PluginExportDialog.tsx` for slow ones | return `Uint8Array` or `string`; core handles the save dialog. An export that takes a while sets `longRunning` (or `usesTableRead`, or `prepare`): core then opens its export dialog with the label and `description`, gives `export()` a `signal` (Cancel) and `progress(fraction, label)`, and keeps the file if the save prompt is cancelled. `prepare()` runs when the dialog opens, before any work: return `unavailable` (why it can't run here), `note` (what the writer will get) and, when the format depends on the platform, `extension`/`filterName`. `usesTableRead` adds the voice notices and gives `export()` `ctx.recordTableRead({ split, sink })`, with progress shown for you. A core older than these fields ignores them and calls `export()` straight away, without `signal`, `progress` or `recordTableRead`, so check `ctx.recordTableRead` (or `ctx.signal`) before relying on it and throw a clear message if it is missing |
-| `reports` | `components/ReportsDialog.tsx`, beside `utils/scriptReports.ts` | CSV/PDF export comes for free; a wide table sets `repeatColumns` to the leading columns that identify a row, and its PDF is split into sections that repeat them instead of being squeezed onto one page; `rowImages` (a URL or `null` per row) puts a thumbnail before each row in the preview and the PDF; `numberFormat` (`Intl.NumberFormat` options) formats number cells and sets them to the right in the preview and the PDF, while CSV keeps the plain number; `portrait` turns the PDF's pages upright |
+| `reports` | `components/ReportsDialog.tsx`, beside `utils/scriptReports.ts` | CSV/PDF export comes for free; a wide table sets `repeatColumns` to the leading columns that identify a row, and its PDF is split into sections that repeat them instead of being squeezed onto one page; `columnShares` (one figure per column) sets how the PDF divides the page between columns of prose; `rowImages` (a URL or `null` per row) puts a thumbnail before each row in the preview and the PDF; `numberFormat` (`Intl.NumberFormat` options) formats number cells and sets them to the right in the preview and the PDF, while CSV keeps the plain number; `portrait` turns the PDF's pages upright |
 | `sceneActions` | `components/SceneDetailsPanel.tsx` | `run`, `available` and `preview` get a `PluginSceneActionContext` |
 | `grammarProviders` | the grammar extension in the editor | positions are ProseMirror positions offset by `baseOffset`; respect the `AbortSignal` |
 | add-on `settings` | `components/AddOnsSettingsSection.tsx` | `{ mode, registerSave }` — see the `PluginSettingsProps` doc comment |

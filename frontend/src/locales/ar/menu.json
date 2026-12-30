@@ -216,6 +216,8 @@
     "exportBreakdownSheetsTip": "كل مشهد في صفحة خاصة: الممثلون والأزياء وكل ما وُسم فيه، بصيغة PDF",
     "exportScheduling": "ملف جدولة التصوير (.sex)…",
     "exportSchedulingTip": "طول كل مشهد وممثلوه والعناصر الموسومة فيه، للاستيراد في Movie Magic Scheduling أو Gorilla Scheduling",
+    "distributionList": "قائمة التوزيع…",
+    "distributionListTip": "من أُرسلت إليه أي مسودة من هذا السيناريو، ومن تنقصه مسودة",
     "exportSubmission": "حزمة التقديم…",
     "exportSubmissionTip": "السيناريو كنسخة للقراءة وملخص من صفحة واحدة ورسالة تعريف في ملف ZIP واحد",
     "exportPitch": "وثيقة العرض…",
@@ -544,8 +546,13 @@
     "storyBibleTip": "الأغراض والأماكن والقواعد وخلفية العالم، مرتبطة ببعضها وبالشخصيات",
     "thesaurus": "قاموس المرادفات…"
   },
+  "palette": {
+    "nothing": "لا يوجد أمر يطابق “{{query}}”"
+  },
   "help": {
     "help": "مساعدة",
+    "commandPalette": "البحث عن أمر…",
+    "commandPaletteTip": "ابحث عن أي أمر في القوائم باسمه ونفّذه من لوحة المفاتيح",
     "userManual": "دليل المستخدم…",
     "website": "موقع OpenDraft",
     "getApps": "احصل على تطبيقات سطح المكتب والهاتف",

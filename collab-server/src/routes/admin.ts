@@ -792,7 +792,12 @@ router.post('/api/users/:id/trash/:entry/restore', async (req, res) => {
 });
 
 router.get('/api/history', (_req, res) => {
-  res.json({ intervalSec: 10, samples: liveStats.getHistory() });
+  res.json({
+    intervalSec: 10,
+    hours: config.adminHistoryHours,
+    samples: liveStats.getHistory(),
+    latest: liveStats.getLatestSample(),
+  });
 });
 
 // Sign a user out everywhere: every refresh token revoked. Their open access

@@ -201,6 +201,8 @@
     "exportBreakdownSheetsTip": "Cada cena em sua própria página: elenco, figurino e tudo o que foi marcado nela, em PDF",
     "exportScheduling": "Arquivo de cronograma (.sex)…",
     "exportSchedulingTip": "A duração, o elenco e os elementos marcados de cada cena, para importar no Movie Magic Scheduling ou no Gorilla Scheduling",
+    "distributionList": "Lista de distribuição…",
+    "distributionListTip": "Quem recebeu qual tratamento deste roteiro e para quem falta algum",
     "exportSubmission": "Pacote de envio…",
     "exportSubmissionTip": "O roteiro como cópia de leitura, um resumo de uma página e uma carta de apresentação, num ZIP",
     "exportPitch": "Documento de pitch…",
@@ -529,8 +531,13 @@
     "storyBibleTip": "Objetos, lugares, regras e lore, ligados entre si e aos personagens",
     "thesaurus": "Dicionário de sinônimos…"
   },
+  "palette": {
+    "nothing": "Nenhum comando corresponde a “{{query}}”"
+  },
   "help": {
     "help": "Ajuda",
+    "commandPalette": "Localizar um comando…",
+    "commandPaletteTip": "Encontre qualquer comando dos menus pelo nome e execute-o pelo teclado",
     "userManual": "Manual do usuário…",
     "website": "Site do OpenDraft",
     "getApps": "Baixar os apps para computador e celular",

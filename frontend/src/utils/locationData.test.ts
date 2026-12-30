@@ -1,11 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import type { LocationEntry } from '../services/api';
+import type { LocationEntry, LocationMap } from '../services/api';
 import {
   applyLocationUpdate,
   buildLocation,
   cleanLooks,
   discoverNewLocations,
   lookForScene,
+  addSequence,
   mapsShowing,
   newLocationId,
   newLookId,
@@ -13,6 +14,10 @@ import {
   parseHeadingLocation,
   parseLocationFromHeading,
   remapPins,
+  shiftEvent,
+  withEvent,
+  withPin,
+  withoutSequence,
   sanitizeLocations,
   sceneHeadingsOf,
 } from './locationData';
@@ -294,5 +299,63 @@ describe('a location\'s map', () => {
   it('follows its locations to new ids, without the ones that were left behind', () => {
     const ids = new Map([['loc-2', 'loc-9']]);
     expect(remapPins({ imageAssetId: 'a1', pins: [pin('loc-2'), pin('loc-3')] }, (id) => ids.get(id)).pins).toEqual([pin('loc-9')]);
+  });
+});
+
+describe('action sequences on a map', () => {
+  const event = (id: string, x = 0.5, y = 0.5) => ({ id, text: id, x, y });
+  const map = {
+    imageAssetId: 'a1', pins: [],
+    sequences: [{ id: 'seq-1', name: 'Fight', events: [event('a'), event('b'), event('c')] }, { id: 'seq-2', name: 'Escape', events: [event('d')] }],
+  };
+  const order = (m: LocationMap) => m.sequences!.map((s) => s.events.map((e) => e.id).join(''));
+
+  it('keeps only events with an id and a place, each once, and their scenes', () => {
+    const loc = buildLocation({
+      name: 'house',
+      map: {
+        imageAssetId: 'a1', pins: [],
+        sequences: [
+          { id: 'seq-1', name: ' Fight ', events: [{ ...event('a', -1, 2), sceneId: 's1' }, event('a'), { ...event('b'), sceneId: '' }, { id: 'c', text: 'x' }, null] },
+          { id: 'seq-1', name: 'Again', events: [] },
+          { id: 'seq-2' },
+        ],
+      } as unknown as LocationMap,
+    }, 'loc-1', NOW);
+    expect(loc.map!.sequences).toEqual([
+      { id: 'seq-1', name: 'Fight', events: [{ ...event('a', 0, 1), sceneId: 's1' }, event('b')] },
+      { id: 'seq-2', name: '', events: [] },
+    ]);
+  });
+
+  it('tells a map whose last sequence was removed from one that says nothing about them', () => {
+    const none = { imageAssetId: 'a1', pins: [], sequences: [] };
+    expect(applyLocationUpdate(location(), { map: none }, NOW).map).toEqual(none);
+    expect(applyLocationUpdate(location(), { map: { imageAssetId: 'a1', pins: [] } }, NOW).map).toEqual({ imageAssetId: 'a1', pins: [] });
+  });
+
+  it('survives changes to the pins and a move to new location ids', () => {
+    expect(withPin(map, 'loc-2', 0, 0).sequences).toEqual(map.sequences);
+    expect(remapPins(map, () => undefined).sequences).toEqual(map.sequences);
+  });
+
+  it('changes one event, taking its scene off when none is given', () => {
+    const tied = withEvent(map, 'seq-1', 'b', { sceneId: 's1', x: 3 });
+    expect(tied.sequences![0].events[1]).toEqual({ ...event('b', 1), sceneId: 's1' });
+    expect(withEvent(tied, 'seq-1', 'b', { sceneId: '' }).sequences![0].events[1]).toEqual(event('b', 1));
+    expect(withEvent(map, 'seq-2', 'b', { text: 'x' })).toEqual(map);
+  });
+
+  it('moves an event earlier or later, stopping at either end', () => {
+    expect(order(shiftEvent(map, 'seq-1', 'c', -1))).toEqual(['acb', 'd']);
+    expect(order(shiftEvent(map, 'seq-1', 'a', 1))).toEqual(['bac', 'd']);
+    expect(order(shiftEvent(map, 'seq-1', 'a', -1))).toEqual(['abc', 'd']);
+    expect(order(shiftEvent(map, 'seq-1', 'c', 1))).toEqual(['abc', 'd']);
+  });
+
+  it('adds and takes away whole sequences', () => {
+    const more = addSequence({ imageAssetId: 'a1', pins: [] }, 'seq-9', 'Chase');
+    expect(more.sequences).toEqual([{ id: 'seq-9', name: 'Chase', events: [] }]);
+    expect(withoutSequence(map, 'seq-1').sequences).toEqual([map.sequences[1]]);
   });
 });
