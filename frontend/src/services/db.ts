@@ -235,6 +235,8 @@ async function migrate(db: Database): Promise<void> {
       scene_letters INTEGER DEFAULT NULL,
       -- JSON object: the length check {minPages, maxPages, enabled} (NULL = none)
       length_target TEXT DEFAULT NULL,
+      -- JSON object: starting outline, page settings and the rest (utils/templateDetails; NULL = none)
+      details       TEXT DEFAULT NULL,
       created_at    TEXT NOT NULL,
       updated_at    TEXT NOT NULL
     );
@@ -484,6 +486,10 @@ async function migrateFromOldSchema(db: Database): Promise<void> {
   // ...and the length check (utils/lengthTarget), as JSON. NULL is none.
   if (!tplColNames.has('length_target')) {
     await db.execute(`ALTER TABLE formatting_templates ADD COLUMN length_target TEXT DEFAULT NULL`);
+  }
+  // ...and the starting outline, page settings and the rest (utils/templateDetails), as JSON.
+  if (!tplColNames.has('details')) {
+    await db.execute(`ALTER TABLE formatting_templates ADD COLUMN details TEXT DEFAULT NULL`);
   }
 }
 

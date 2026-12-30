@@ -5,14 +5,17 @@
  * canvas of notes and images from the project's assets, placed by dragging,
  * joined by lines. Drag the background (or two fingers) to move around, the
  * wheel or a pinch to zoom; double-click the background for a note.
+ * On a computer it can pop out into a window of its own (PanelPopout.tsx).
  */
-import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import MoveMenu from './MoveMenu';
 import { t as translate } from '../i18n';
 import { FaImage, FaImages, FaLink, FaPlus, FaProjectDiagram, FaStickyNote, FaTrash } from 'react-icons/fa';
 import { ModalOverlay } from './ModalOverlay';
 import AltTextField from './AltTextField';
+import { PanelPopoutButton } from './PanelPopout';
+import { PanelPlaceContext, VISUAL_BOARDS_PANEL } from './panelPlace';
 import { editableAltText, exportAlt, readAltText } from '../utils/altText';
 import { AssetImagePicker } from './ReferenceImages';
 import { announce, showToast } from './Toast';
@@ -39,13 +42,27 @@ const clampZoom = (z: number) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, z));
 
 const ARROW_DIRECTIONS: Partial<Record<string, BoardDirection>> = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' };
 
-const VisualBoardsDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
+interface Props {
+  onClose: () => void;
+  /** Drawn in a window of its own rather than as a dialog. */
+  windowed?: boolean;
+  /** Whether the dialog offers a window of its own. */
+  canPopOut?: boolean;
+}
+
+/** The board last shown, so it stays open as the boards move between the dialog and a window. */
+let lastBoardId: string | null = null;
+
+const VisualBoardsDialog: React.FC<Props> = ({ onClose, windowed = false, canPopOut = false }) => {
   const { t } = useTranslation(['story', 'common']);
   const boards = useEditorStore((s) => s.visualBoards);
   const setBoards = useEditorStore((s) => s.setVisualBoards);
   const projectId = useProjectStore((s) => s.currentProject?.id ?? '');
   const { assets, setAssets } = useAssetStore();
-  const [activeId, setActiveId] = useState<string | null>(boards[0]?.id ?? null);
+  const [activeId, setActiveId] = useState<string | null>(lastBoardId ?? boards[0]?.id ?? null);
+  // As the Story Timeline: in its window the button goes back to the dialog.
+  const place = useContext(PanelPlaceContext);
+  const popPlace = useMemo(() => (windowed ? place : { where: 'dock' as const }), [windowed, place]);
   const board = boards.find((b) => b.id === activeId) ?? boards[0] ?? null;
   const [selection, setSelection] = useState<Selection>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -82,6 +99,7 @@ const VisualBoardsDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   }, []);
 
   const boardId = board?.id;
+  useEffect(() => { lastBoardId = boardId ?? null; }, [boardId]);
   useLayoutEffect(() => {
     fit(useEditorStore.getState().visualBoards.find((b) => b.id === boardId) ?? null);
     setSelection(null);
@@ -341,12 +359,17 @@ const VisualBoardsDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const focusTarget = selection && 'item' in selection ? selection.item : items[0]?.id;
   const label = (i: BoardItem) => i.text || (i.type === 'image' ? exportAlt(readAltText(i)) || t('boards.image') : t('boards.emptyNote'));
 
-  return (
-    <>
-      <ModalOverlay className="dialog-overlay" onClick={onClose}>
-        <div className="dialog-box visual-boards" role="dialog" aria-modal="true" aria-labelledby="vb-title"
-          onClick={(e) => e.stopPropagation()} onKeyDown={(e) => { if (e.key === 'Escape' && !e.defaultPrevented) onClose(); }}>
-          <div className="dialog-header" id="vb-title">{t('boards.title')}</div>
+  const box = (
+        <div className="dialog-box visual-boards" role={windowed ? 'region' : 'dialog'} aria-modal={windowed ? undefined : true} aria-labelledby="vb-title"
+          onClick={(e) => e.stopPropagation()} onKeyDown={(e) => { if (e.key === 'Escape' && !e.defaultPrevented && !windowed) onClose(); }}>
+          <div className="dialog-header vb-header">
+            <span id="vb-title">{t('boards.title')}</span>
+            {(windowed || canPopOut) && (
+              <PanelPlaceContext.Provider value={popPlace}>
+                <PanelPopoutButton panel={VISUAL_BOARDS_PANEL} className="vb-popout" />
+              </PanelPlaceContext.Provider>
+            )}
+          </div>
           <div className="vb-body">
             <aside className="vb-list">
               <div className="vb-new" ref={newRef}>
@@ -538,7 +561,13 @@ const VisualBoardsDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
           <input ref={fileRef} type="file" accept="image/*" multiple hidden
             onChange={(e) => { void upload(e.target.files); e.target.value = ''; }} />
         </div>
-      </ModalOverlay>
+  );
+
+  return (
+    <>
+      {windowed
+        ? <div className="visual-boards-window">{box}</div>
+        : <ModalOverlay className="dialog-overlay" onClick={onClose}>{box}</ModalOverlay>}
       {pickerOpen && board && (
         <AssetImagePicker
           title={t('boards.pickImages', { name: board.name || t('boards.untitled') })}

@@ -40,17 +40,21 @@ import { episodesReport } from './episodesReport';
 import { hasEpisodeMarkers, isEpisodeFormat } from './episodeMarkers';
 import type { FormattingTemplate } from '../stores/formattingTypes';
 import { omittedScenesReport } from './sceneLists';
-import { characterArcsReport } from './characterArcs';
+import { characterArcsReport, wantAndNeedReport } from './characterArcs';
+import type { Plotline } from './plotlines';
+import { plotlineBalanceReport } from './plotlineBalanceReport';
 import { bechdelReport } from './bechdelReport';
 import { firstAppearancesReport, representationReport } from './representationReports';
 import { collectMusicalNumbers } from './musicalNumbers';
 import { MUSICAL_ID } from '../stores/templates/musicalTemplate';
 import { sceneStatusReport } from './sceneStatusReport';
 import { intimacyStuntReport } from './intimacyStuntReport';
+import { clearanceParts, clearanceReport } from './clearanceReport';
 import { contentNotesReport } from './contentNotesReport';
 import { departmentBreakdownReport, departmentsWithItems } from './departmentBreakdown';
 import type { SceneFieldSetup } from './sceneStatus';
 import { knowledgeReport, type KnowledgeGroup } from './storyKnowledge';
+import { questionsReport } from './storyQuestions';
 
 export { cueName };
 
@@ -79,12 +83,18 @@ export interface ReportInput {
   /** The open script's id in its project, and the project's other episodes, whose schedules can have its scenes. */
   scriptId?: string;
   otherEpisodes?: SeriesScript[];
+  /** The script's plotlines; which scenes carry each is on the scene headings. Absent reads as none. */
+  plotlines?: Plotline[];
   /** The script's scene statuses and fields; absent or null reads as the defaults. */
   sceneFieldSetup?: SceneFieldSetup | null;
   /** The Story Bible entries and the scripts they are read against. Absent reads as none. */
   knowledge?: KnowledgeGroup[];
   /** The script's title, to tell its scenes from other episodes' on the schedule. */
   title?: string;
+  /** The language the script is written in, when it is known (readingLanguage in utils/documentLanguage). */
+  language?: string | null;
+  /** The printed page each top-level node starts on, for the clearance list. */
+  pages?: string[];
   /** Which of the report's parts to build (BuiltInReport.parts); absent for all of it. */
   part?: string;
 }
@@ -460,7 +470,7 @@ const ABBREVIATION = /(?:^|[^\p{L}])(?:Mr|Mrs|Ms|Mx|Dr|St|Jr|Sr|Prof|Rev|Capt|Lt
 /** Text before a word that starts a sentence: nothing, or an end of sentence, then quotes and brackets. */
 const SENTENCE_START = /(?:^|[.!?…:;\n])["“”'‘’()[\]\s]*$/u;
 
-function startsSentence(before: string): boolean {
+export function startsSentence(before: string): boolean {
   return SENTENCE_START.test(before) && !ABBREVIATION.test(before);
 }
 
@@ -799,7 +809,7 @@ export function healthFindingMessage(finding: HealthFinding): string {
   // Past the target but inside what contests accept is the lighter warning.
   const level = length && length.looseMaxPages !== undefined ? lengthLevel(length, length.pages) : 'ok';
   const suffix = level === 'loose' ? 'Loose' : level === 'beyond' ? 'Beyond' : '';
-  return t(`tools:scriptHealth.${finding.check}${suffix}` as `tools:scriptHealth.${HealthFinding['check']}`, { reference: finding.reference, names: finding.names && formatList(finding.names), ...length });
+  return t(`tools:scriptHealth.${finding.check}${suffix}` as `tools:scriptHealth.${HealthFinding['check']}`, { reference: finding.reference, names: finding.names && formatList(finding.names), images: finding.images, ...length });
 }
 
 export function scriptHealthReport(findings: readonly HealthFinding[], dialogueChecks = true): ReportTable {
@@ -822,7 +832,10 @@ export const BUILT_IN_REPORTS: BuiltInReport[] = [
   { id: 'scenes', get label() { return t('messages:reports.scenes.label'); }, get description() { return t('messages:reports.scenes.description'); }, build: sceneReport },
   { id: 'characters', get label() { return t('messages:reports.characters.label'); }, get description() { return t('messages:reports.characters.description'); }, build: characterReport },
   { id: 'character-arcs', get label() { return t('messages:reports.characterArcs.label'); }, get description() { return t('messages:reports.characterArcs.description'); }, build: (input) => characterArcsReport(input) },
+  { id: 'plotlines', get label() { return t('messages:reports.plotlines.label'); }, get description() { return t('messages:reports.plotlines.description'); }, build: (input) => plotlineBalanceReport(input) },
+  { id: 'want-and-need', get label() { return t('story:characters.desire.title'); }, get description() { return t('messages:reports.wantAndNeed.description'); }, build: (input) => wantAndNeedReport(input) },
   { id: 'who-knows-what', get label() { return t('story:storyBible.report.label'); }, get description() { return t('story:storyBible.report.description'); }, build: (input) => knowledgeReport(input.knowledge ?? []) },
+  { id: 'story-questions', get label() { return t('story:storyBible.question.report.label'); }, get description() { return t('story:storyBible.question.report.description'); }, build: (input) => questionsReport(input.knowledge ?? []) },
   { id: 'locations', get label() { return t('messages:reports.locations.label'); }, get description() { return t('messages:reports.locations.description'); }, build: locationReport },
   { id: 'cast', get label() { return t('messages:reports.cast.label'); }, get description() { return t('messages:reports.cast.description'); }, build: castReport },
   { id: 'representation', get label() { return t('messages:reports.representation.label'); }, get description() { return t('messages:reports.representation.description'); }, build: (input) => representationReport(input) },
@@ -840,6 +853,7 @@ export const BUILT_IN_REPORTS: BuiltInReport[] = [
   { id: 'breakdown', get label() { return t('messages:reports.breakdown.label'); }, get description() { return t('messages:reports.breakdown.description'); }, build: tagBreakdownReport },
   { id: 'departments', get label() { return t('messages:reports.departments.label'); }, get description() { return t('messages:reports.departments.description'); }, build: (input) => departmentBreakdownReport(input), parts: (input) => departmentsWithItems(input) },
   { id: 'intimacy-stunts', get label() { return t('messages:reports.intimacyStunts.label'); }, get description() { return t('messages:reports.intimacyStunts.description'); }, build: (input) => intimacyStuntReport(input) },
+  { id: 'clearance', get label() { return t('messages:reports.clearance.label'); }, get description() { return t('messages:reports.clearance.description'); }, build: (input) => clearanceReport(input), parts: (input) => clearanceParts(input) },
   { id: 'scene-status', get label() { return t('messages:reports.sceneStatus.label'); }, get description() { return t('messages:reports.sceneStatus.description'); }, build: (input) => sceneStatusReport(input) },
   { id: 'omitted-scenes', get label() { return t('messages:reports.omitted.label'); }, get description() { return t('messages:reports.omitted.description'); }, build: omittedScenesReport },
   { id: 'story-days', get label() { return t('messages:reports.storyDays.label'); }, get description() { return t('messages:reports.storyDays.description'); }, build: (input) => storyDaysReport(input) },

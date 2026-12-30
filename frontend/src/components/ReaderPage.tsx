@@ -4,7 +4,8 @@
  * No account and no editor: the script as the writer froze it, or for a live
  * copy as they last saved it, laid out like a page, with a place to leave the
  * writer a note on any paragraph, on words selected in one, or on the whole
- * script. A copy the writer has stopped sharing, or one past its expiry, says
+ * script. It opens with the draft's stage and the writer's questions, if they
+ * gave any. A copy the writer has stopped sharing, or one past its expiry, says
  * so instead.
  *
  * Plugin slots: `reader-gate` stands in for the message when the server
@@ -17,7 +18,7 @@ import { useParams } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
 import { FaRegCommentDots } from 'react-icons/fa';
 import { ApiError } from '../services/api';
-import { errorCode, readerCopies, readerFailure, type ReaderCopy, type ReaderFailure } from '../services/readerCopies';
+import { errorCode, readerCopies, readerFailure, requestOf, type ReaderCopy, type ReaderFailure } from '../services/readerCopies';
 import { watchReaderSelection, type ReaderSelection } from '../utils/readerSelection';
 import { PluginSlot } from './PluginSlot';
 import { useSlotFilled } from './pluginSlotPanels';
@@ -134,6 +135,8 @@ const ReaderPage: React.FC = () => {
   }
   if (!copy) return <main className="reader-page reader-page--message"><p role="status">{t('readerPage.loading')}</p></main>;
 
+  const asked = requestOf(copy);
+
   const noteForm = (target: Target) => (
     <form className="reader-feedback" onSubmit={(e) => { e.preventDefault(); void send(target); }}>
       <textarea value={draft} maxLength={2000} autoFocus
@@ -161,6 +164,13 @@ const ReaderPage: React.FC = () => {
         <p className="reader-page-hint">{t('readerPage.hint')} {t('readerPage.hintSelect')}</p>
         {notice && <p className="reader-page-notice" role="status">{notice}</p>}
       </header>
+      {(asked.stage || asked.questions) && (
+        <section className="reader-request" aria-labelledby="reader-request-title">
+          <h2 id="reader-request-title">{t('readerPage.requestTitle')}</h2>
+          {asked.stage && <p>{t('readerPage.stage', { stage: t(`readerStages.${asked.stage}`) })}</p>}
+          {asked.questions && <p className="reader-request-questions" dir="auto">{asked.questions}</p>}
+        </section>
+      )}
       <article className="reader-script">
         {copy.blocks.map((block, index) => (
           <div key={index} className={`reader-block reader-${block.type}${open === index ? ' open' : ''}`}>
@@ -192,6 +202,8 @@ const ReaderPage: React.FC = () => {
         ))}
       </article>
       <section className="reader-whole-script">
+        {/* The questions again, where a reader who has finished answers them. */}
+        {open === 'script' && asked.questions && <p className="reader-request-questions" dir="auto">{asked.questions}</p>}
         {open === 'script' ? noteForm('script') : (
           <button type="button" onClick={() => openNote('script')}>{t('readerPage.wholeScript')}</button>
         )}

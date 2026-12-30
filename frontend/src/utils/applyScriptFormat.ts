@@ -10,7 +10,7 @@
 
 import type { Editor } from '@tiptap/react';
 import { findTemplate, useFormattingTemplateStore } from '../stores/formattingTemplateStore';
-import { INDUSTRY_STANDARD_ID, type FormattingTemplate } from '../stores/formattingTypes';
+import { INDUSTRY_STANDARD_ID, type FormattingTemplate, type StarterNode } from '../stores/formattingTypes';
 import { DEFAULT_PAGE_LAYOUT, useEditorStore, type PageLayout } from '../stores/editorStore';
 
 const DEFAULT_DOC = {
@@ -34,9 +34,7 @@ export function applyScriptFormat(editor: Editor | null, templateId: string): vo
   const previous = useFormattingTemplateStore.getState().getActiveTemplate();
   useFormattingTemplateStore.getState().setActiveTemplateId(idForStore);
   adoptTemplatePageLayout(tpl, previous);
-  // A new script in a format that letters its scenes starts lettered; the
-  // setting is the script's from here on, so a format change never renumbers it.
-  useEditorStore.getState().setSceneLetters(tpl?.sceneLetters === true);
+  adoptTemplateSceneNumbers(tpl);
 
   // Tiptap's setContent has a tightly-typed signature; the prior inline call site
   // in MenuBar uses the same shape, but extracted into a helper TS narrows it. Cast
@@ -53,6 +51,30 @@ export function applyScriptFormat(editor: Editor | null, templateId: string): vo
     }
   }
   editor.commands.setContent(DEFAULT_DOC as unknown as Parameters<Editor['commands']['setContent']>[0], true);
+}
+
+/**
+ * Put a format's starting outline into the empty script that is already open.
+ *
+ * The change is announced as an edit (the `true`): the Navigator's scene list,
+ * scene numbers and autosave all listen for one, and without it the Scenes
+ * panel went on saying "No scenes yet" beside a script full of headings.
+ */
+export function seedStarterDocument(editor: Editor, starter: StarterNode[]): void {
+  editor.chain().focus()
+    .setContent({ type: 'doc', content: starter as unknown as Record<string, unknown>[] }, true)
+    .run();
+}
+
+/**
+ * A new script in a format that letters its scenes starts lettered, and one
+ * whose format shows scene numbers starts with them showing. The settings are
+ * the script's from here on, so a format change never renumbers it.
+ */
+export function adoptTemplateSceneNumbers(tpl: Pick<FormattingTemplate, 'sceneLetters' | 'sceneNumbers'> | null | undefined): void {
+  const store = useEditorStore.getState();
+  store.setSceneLetters(tpl?.sceneLetters === true);
+  if (tpl?.sceneNumbers) store.setSceneNumbersVisible(true);
 }
 
 /**
