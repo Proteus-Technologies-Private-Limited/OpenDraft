@@ -1,5 +1,6 @@
 /**
- * File → Export → PDF with Watermark or Password…
+ * File → Export → PDF with Watermark or Password…, and the same for the budget
+ * (components/BudgetDialog).
  *
  * A script going out to readers carries a watermark — CONFIDENTIAL, or the
  * name of the person it was sent to, so a leaked copy says whose it was — and
@@ -12,10 +13,11 @@ import React, { useState } from 'react';
 import { ModalOverlay } from './ModalOverlay';
 import { useTranslation } from 'react-i18next';
 import { watermarkFor, type PdfSecurity, type PdfWatermark } from '../utils/pdfExporter';
+import type { PdfCopy } from '../utils/pdfCopies';
 
 export interface PdfSecurityRequest {
   /** One watermark per copy; a single entry for a single file. */
-  copies: Array<{ watermark: PdfWatermark | null; recipient: string | null }>;
+  copies: PdfCopy[];
   security: PdfSecurity | null;
 }
 

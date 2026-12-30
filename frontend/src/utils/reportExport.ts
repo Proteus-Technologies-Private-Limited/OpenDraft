@@ -1,5 +1,7 @@
 /** Saving a report table as CSV or PDF, for the Reports dialog, the shooting schedule and call sheets, and other PDFs beside them. */
 import type { ReportTable } from '../plugins/registry';
+import type { PdfCopy } from './pdfCopies';
+import type { PdfSecurity } from './pdfSecurity';
 import { reportToCsv, reportToPdf } from './scriptReports';
 import { sanitizeExportFilename } from './exportFilename';
 
@@ -15,8 +17,32 @@ export async function saveReport(table: ReportTable, kind: 'csv' | 'pdf', script
 
 /** Ask where to save the tables, one after another, as a PDF called `name`. False when the writer cancelled. */
 export async function saveTablesPdf(tables: ReportTable[], name: string, scriptTitle: string): Promise<boolean> {
+  return savePdf(await tablesPdf(tables, scriptTitle), name, scriptTitle);
+}
+
+async function tablesPdf(tables: ReportTable[], scriptTitle: string): Promise<Uint8Array> {
   const [{ writerLanguage }, { tagPdfsOn }] = await Promise.all([import('./documentLanguage'), import('../stores/accessibilityStore')]);
-  return savePdf(await reportToPdf(tables, scriptTitle, writerLanguage(null), tagPdfsOn()), name, scriptTitle);
+  return reportToPdf(tables, scriptTitle, writerLanguage(null), tagPdfsOn());
+}
+
+/**
+ * Ask where to save the table as a watermarked or locked PDF: one file, or one
+ * per recipient together in a .zip. False when the writer cancelled.
+ */
+export async function saveReportCopies(
+  table: ReportTable, { copies, security }: { copies: PdfCopy[]; security: PdfSecurity | null }, scriptTitle: string,
+): Promise<boolean> {
+  const { stampOriginalPdf } = await import('./pdfWatermark');
+  const pdf = await tablesPdf([table], scriptTitle);
+  const render = (watermark: PdfCopy['watermark']) => stampOriginalPdf(pdf, { watermark, security });
+  const name = sanitizeExportFilename(table.title);
+  if (copies.length === 1) {
+    const [{ watermark, recipient }] = copies;
+    return savePdf(await render(watermark), recipient ? `${name} - ${sanitizeExportFilename(recipient)}` : name, scriptTitle);
+  }
+  const [{ zipPdfCopies }, { saveFile }] = await Promise.all([import('./pdfCopies'), import('./fileOps')]);
+  const zip = await zipPdfCopies(copies, fileBase(scriptTitle, name), render);
+  return !!await saveFile(zip, `${fileBase(scriptTitle, `${name} - Watermarked`)}.zip`, [{ name: 'ZIP', extensions: ['zip'] }]);
 }
 
 /** Ask where to save a PDF called `name` and write it. False when the writer cancelled. */

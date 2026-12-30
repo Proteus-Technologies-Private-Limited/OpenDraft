@@ -673,6 +673,7 @@
       "gender": "Gender",
       "age": "Age",
       "birthDate": "Date of birth",
+      "castingLine": "Think of them as",
       "role": "Role",
       "backstory": "Backstory",
       "arc": "Character Arc",
@@ -691,6 +692,7 @@
       "description": "A weary detective in his 50s, haunted by a cold case...",
       "gender": "e.g. Male",
       "age": "e.g. 30s",
+      "castingLine": "e.g. Columbo with a law degree",
       "backstory": "Character history, motivations, secrets...",
       "arc": "How does this character change through the story...",
       "speechPatternShort": "Short sentences, formal tone...",
@@ -797,6 +799,7 @@
     "removeTraitConfirm": "Remove the {{field}} field, and what it says, from every character?",
     "pronunciationHint": "Table Read says the name this way wherever it appears.",
     "birthDateHint": "A year is enough. Scenes with a date then show how old they are.",
+    "castingLineHint": "Who to picture in the part. The Pitch Document prints it under the name.",
     "interview": {
       "help": "Add a set of questions, then answer them as the character would.",
       "add": "Add questions:",
@@ -822,6 +825,22 @@
         "others4": "What do you lie about, and to whom?",
         "others5": "What do people say about you when you leave the room?"
       }
+    },
+    "desire": {
+      "title": "Want and Need",
+      "help": "what they are after, what they are missing, and why they cannot have both",
+      "want": "Want",
+      "need": "Need",
+      "contradiction": "Contradiction",
+      "placeholder": {
+        "want": "What they are after, and would say out loud...",
+        "need": "What they are missing, often without knowing it...",
+        "contradiction": "Why getting one costs them the other..."
+      },
+      "testedIn": "Tested in scenes",
+      "untested": "No scene tests this yet. Mark one on the Scenes tab or in Character Arcs.",
+      "tests": "Tests",
+      "marksLabel": "What scene {{scene}} tests in {{character}}"
     }
   },
   "storyMap": {
@@ -1397,6 +1416,7 @@
   "characterArcs": {
     "title": "Character Arcs",
     "intro": "Note where each character stands in each scene: what they want, feel or know. Shaded cells are scenes the character speaks or is listed in.",
+    "testsIntro": "If a character’s profile has a want, a need or a contradiction, the buttons under each note mark the scenes that test it.",
     "characters": "Characters",
     "scene": "Scene",
     "cell": "{{character}} in scene {{scene}}",
@@ -1441,6 +1461,7 @@
       "event": "History & Events",
       "lore": "Lore",
       "secret": "Secrets",
+      "question": "Story Questions",
       "research": "Research",
       "other": "Other"
     },
@@ -1457,6 +1478,35 @@
       "tooSoon": "Speaks of it before learning it",
       "gone": "Scene not found",
       "notListed": "Not listed as knowing it"
+    },
+    "question": {
+      "lock": "Locked: this is the answer",
+      "locked": "Locked",
+      "scenes": "Scenes that show it",
+      "noScenes": "No scene shows this question yet.",
+      "addScene": "Add a scene…",
+      "part": "What {{place}} does",
+      "parts": {
+        "raised": "Raises it",
+        "clue": "Gives a clue",
+        "answered": "Answers it"
+      },
+      "status": {
+        "open": "No answer yet",
+        "working": "Working answer"
+      },
+      "checks": {
+        "answeredEarly": "Answered before it is raised",
+        "notLocked": "Answered in a scene, but the answer is not locked"
+      },
+      "report": {
+        "label": "Story Questions",
+        "description": "Every open question in the story, its working answer, whether that is locked, and the scenes that show it.",
+        "summary": "Questions: {{questions}} · Locked: {{locked}} · Not answered in a scene: {{unanswered}} · To check: {{toCheck}}",
+        "question": "Question",
+        "answer": "Answer",
+        "status": "Status"
+      }
     },
     "series": {
       "title": "Series Bible",
@@ -1502,7 +1552,8 @@
       "broken": "What happens if it is broken",
       "when": "When it happened",
       "cause": "What caused it",
-      "consequences": "What it changed"
+      "consequences": "What it changed",
+      "answer": "Working answer"
     }
   },
   "storyLinks": {

@@ -198,8 +198,8 @@
       "noJsonAction": "Le modèle n’a pas renvoyé d’action JSON. Essayez de reformuler ou utilisez un modèle plus grand.",
       "noActionReceived": "Aucune action reçue.",
       "stepLimit": "Limite d’étapes atteinte sans réponse finale.",
-      "unreachableDesktop": "Impossible de joindre {{base}}. L’application de bureau n’autorise que les connexions http simples vers localhost ou 127.0.0.1 ; un serveur de votre réseau local est donc bloqué par sa politique de sécurité. Exécutez le serveur sur cet ordinateur, ou utilisez OpenDraft dans le navigateur.",
-      "unreachable": "Impossible de joindre {{base}}. Vérifiez que le serveur est en cours d’exécution et que l’origine de l’application est autorisée (pour Ollama : OLLAMA_ORIGINS=* ; pour Unsloth Studio : le serveur doit écouter sur {{base}}).",
+      "unreachableApp": "Impossible de joindre {{base}}. Vérifiez que le serveur est en cours d’exécution et que l’adresse est correcte. ({{detail}})",
+      "unreachable": "Impossible de joindre {{base}}. Vérifiez que le serveur est en cours d’exécution et que l’origine de l’application est autorisée (pour Ollama : OLLAMA_ORIGINS=* ; pour LM Studio : activez Enable CORS dans les réglages du serveur ; pour Unsloth Studio : le serveur doit écouter sur {{base}}).",
       "model": "Erreur du modèle : {{message}}",
       "apiKeyRequired": "Le serveur exige une clé d’API. Copiez-la depuis Unsloth Studio (ou votre serveur) et collez-la dans le champ « Clé d’API » des réglages de l’assistant."
     },
@@ -214,7 +214,6 @@
       "openai": "Compatible OpenAI (Unsloth Studio, LM Studio, llama.cpp…)",
       "addressExamples": "Ollama : http://localhost:11434 · Unsloth Studio : http://localhost:8080/v1 · LM Studio : http://localhost:1234/v1",
       "serverAddress": "Adresse du serveur",
-      "desktopNote": "Dans l’application de bureau, le serveur doit s’exécuter sur cet ordinateur (localhost ou 127.0.0.1) ; un serveur de votre réseau local est bloqué par la politique de sécurité de l’application.",
       "model": "Modèle",
       "modelHint": "Pour des résultats fiables, utilisez un modèle « instruct » de 7B ou plus ; les petits modèles attribuent souvent mal une réplique ou oublient des actions.",
       "apiKey": "Clé d’API (uniquement si votre serveur en exige une)",

@@ -238,11 +238,20 @@ const clearly = (counts: number[], total: number): number => {
 
 /**
  * The language to declare for a script whose text is `text`, or null when it
- * is not clear: a wrong language reads worse than none. Most of its letters
- * must be in one of the app's writing systems; where several languages share
- * that system, its common words must clearly be one language's.
+ * is not clear or not one of the app's: a wrong language reads worse than none.
  */
 export function scriptLanguage(text: string): string | null {
+  const language = textLanguage(text);
+  return language && UNDECLARED.has(language) ? null : language;
+}
+
+/**
+ * The language `text` is written in, the app's neighbours (UNDECLARED)
+ * included, or null when it is not clear. Most of its letters must be in one
+ * of the app's writing systems; where several languages share that system,
+ * its common words must clearly be one language's.
+ */
+export function textLanguage(text: string): string | null {
   const letters = WRITING_SYSTEMS.map(() => 0);
   let total = 0;
   for (const ch of text) {
@@ -265,7 +274,7 @@ export function scriptLanguage(text: string): string | null {
   }
   const found = counts.reduce((a, b) => a + b, 0);
   const language = found >= 5 ? clearly(counts, 0) : -1;
-  return language < 0 || UNDECLARED.has(languages[language][0]) ? null : languages[language][0];
+  return language < 0 ? null : languages[language][0];
 }
 
 /**

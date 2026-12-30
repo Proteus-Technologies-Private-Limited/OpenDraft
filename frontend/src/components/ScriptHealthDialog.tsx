@@ -9,6 +9,7 @@ import { useEditorStore } from '../stores/editorStore';
 import { useFormattingTemplateStore } from '../stores/formattingTemplateStore';
 import { useLocationStore } from '../stores/locationStore';
 import { accessibilityHealthOptions, accessibilitySwitch } from '../utils/accessibilityInput';
+import { actionLinesHealthOptions, actionLinesSwitch } from '../utils/actionLinesInput';
 import { similarNamesHealthOptions, similarNamesSwitch } from '../utils/similarNamesInput';
 import { analyzeScriptHealth, healthOptionsForFormat, scriptLengthFor, type HealthFinding } from '../utils/scriptHealth';
 import { healthFindingMessage, reportToCsv, scriptHealthReport } from '../utils/scriptReports';
@@ -38,12 +39,15 @@ export default function ScriptHealthDialog({ editor, onClose }: { editor: Editor
   const locations = useLocationStore((state) => state.locations);
   const [accessibilityOn, setAccessibilityOn] = useState(accessibilitySwitch.isOn);
   const [similarNamesOn, setSimilarNamesOn] = useState(similarNamesSwitch.isOn);
+  const [actionLinesOn, setActionLinesOn] = useState(actionLinesSwitch.isOn);
   const options = useMemo(() => ({
     ...healthOptionsForFormat(template.rules, sceneNumbersVisible, notes, scriptLengthFor(template, pageCount)),
     ...(doc ? accessibilityHealthOptions(doc, accessibilityOn) : {}),
     ...similarNamesHealthOptions(similarNamesOn),
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- the project data is read through accessibilityHealthOptions and similarNamesHealthOptions; these name it as a dependency
-  }), [template, sceneNumbersVisible, notes, pageCount, doc, accessibilityOn, similarNamesOn, beats, boards, characters, profile, locations]);
+    ...(doc ? actionLinesHealthOptions(doc, template, actionLinesOn) : {}),
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- the project data is read through accessibilityHealthOptions, similarNamesHealthOptions and actionLinesHealthOptions; these name it as a dependency
+  }), [template, sceneNumbersVisible, notes, pageCount, doc, accessibilityOn, similarNamesOn, actionLinesOn, beats, boards, characters, profile, locations]);
+  const actionLinesSkipped = actionLinesOn && !options.actionLines;
   const { findings, error } = useMemo(() => {
     try {
       return { findings: doc ? analyzeScriptHealth(doc, options) : [], error: null };
@@ -130,6 +134,12 @@ export default function ScriptHealthDialog({ editor, onClose }: { editor: Editor
           onChange={(event) => { similarNamesSwitch.set(event.target.checked); setSimilarNamesOn(event.target.checked); }} />
         {t('scriptHealth.similarNamesCheck')}
       </label>
+      <label className="script-health-switch">
+        <input type="checkbox" checked={actionLinesOn} aria-describedby={actionLinesSkipped ? 'script-health-action-lines' : undefined}
+          onChange={(event) => { actionLinesSwitch.set(event.target.checked); setActionLinesOn(event.target.checked); }} />
+        {t('scriptHealth.actionLinesCheck')}
+      </label>
+      {actionLinesSkipped && <p id="script-health-action-lines">{t('scriptHealth.actionLinesSkipped')}</p>}
       {visibleFeedback && <p role={visibleFeedback.error ? 'alert' : 'status'}>{visibleFeedback.text}</p>}
       <ol className="script-health-findings">
         {findings.slice(0, PREVIEW_LIMIT).map((finding, index) => (

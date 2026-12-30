@@ -13,14 +13,18 @@ import { reportsFor, type ReportInput } from '../utils/scriptReports';
 import { useFormattingTemplateStore } from '../stores/formattingTemplateStore';
 import { analyzeScriptHealth, healthOptionsForFormat, scriptLengthFor } from '../utils/scriptHealth';
 import { accessibilityHealthOptions } from '../utils/accessibilityInput';
+import { actionLinesHealthOptions } from '../utils/actionLinesInput';
 import { similarNamesHealthOptions } from '../utils/similarNamesInput';
 import { docJSON } from '../hooks/useEditorTransactions';
 import { useOpenScripts, useOwnProject, useSeriesBible } from '../hooks/useSeriesBible';
 import { usePluginDataStore } from '../stores/pluginDataStore';
 import { STORY_BIBLE_KEY, readStoryBible } from '../utils/storyBible';
+import { readingLanguage } from '../utils/documentLanguage';
+import { printedPages } from '../utils/printedPages';
 import { activeTimingOptions } from '../utils/scriptTiming';
 import { readOtherEpisodes } from '../services/otherEpisodes';
 import ReportBrowser, { type ReportChoice } from './ReportBrowser';
+import { withoutSuggestionsJSON } from '../editor/suggestions';
 import WriterSplitDialog from './WriterSplitDialog';
 import { canEditScript } from '../utils/storyboardUpload';
 import { useWriterContributions } from '../hooks/useWriterContributions';
@@ -51,8 +55,11 @@ const ReportsDialog: React.FC<Props> = ({ editor, isCollabGuest = false, onClose
         const template = useFormattingTemplateStore.getState().getActiveTemplate();
         const healthOptions = r.id === 'script-health'
           ? healthOptionsForFormat(template.rules, s.sceneNumbersVisible, s.notes, scriptLengthFor(template, s.scriptPageCount)) : undefined;
+        // Its pages are the printed script's, so it reads the script as it prints.
+        const printed = r.id === 'clearance' && editorDoc ? withoutSuggestionsJSON(doc) : null;
         return {
-          doc,
+          doc: printed ?? doc,
+          ...(printed && editorDoc ? { pages: printedPages(editorDoc.type.schema.nodeFromJSON(printed), s.pageLayout), language: readingLanguage(printed) } : {}),
           characterProfiles: s.characterProfiles,
           tags: s.tags,
           tagCategories: s.tagCategories,
@@ -60,11 +67,12 @@ const ReportsDialog: React.FC<Props> = ({ editor, isCollabGuest = false, onClose
           notes: s.notes,
           generalNotes: s.generalNotes,
           healthFindings: healthOptions && editorDoc
-            ? analyzeScriptHealth(editorDoc, { ...healthOptions, ...accessibilityHealthOptions(editorDoc), ...similarNamesHealthOptions() }) : undefined,
+            ? analyzeScriptHealth(editorDoc, { ...healthOptions, ...accessibilityHealthOptions(editorDoc), ...similarNamesHealthOptions(), ...actionLinesHealthOptions(editorDoc, template) }) : undefined,
           healthDialogueChecks: healthOptions?.dialogueChecks,
           shootingSchedule: s.shootingSchedule,
           productionContacts: s.productionContacts,
           budget: s.budget,
+          plotlines: s.plotlines,
           sceneFieldSetup: s.sceneFieldSetup,
           knowledge: [
             { entries: bible?.entries ?? [], scripts: scripts.series },

@@ -16,11 +16,11 @@ import {
 import { csvDelimiter, csvText, findRates, mergeRates, rateTable, readRates, type RateItem } from '../utils/rateList';
 
 /** A number box that keeps what is being typed ("", "1.") while the budget holds the number it reads as. */
-export const NumberBox: React.FC<{ value: number; label: string; min?: number; onChange: (value: number) => void; className?: string }> =
-  ({ value, label, min, onChange, className }) => {
+export const NumberBox: React.FC<{ value: number; label: string; min?: number; onChange: (value: number) => void; className?: string; autoFocus?: boolean }> =
+  ({ value, label, min, onChange, className, autoFocus }) => {
     const [typed, setTyped] = useState<string | null>(null);
     return (
-      <input type="number" step="any" min={min} inputMode="decimal" className={className} aria-label={label} title={label}
+      <input type="number" step="any" min={min} inputMode="decimal" className={className} aria-label={label} title={label} autoFocus={autoFocus}
         value={typed ?? value}
         onChange={(e) => {
           setTyped(e.target.value);
