@@ -22,7 +22,7 @@ export function useVoiceList(): VoiceListState {
   const needsProvider = kind === 'ai' && !isAiProviderConfigured(settings);
   // Every setting that changes which voices are on offer.
   const key = kind === 'ai'
-    ? JSON.stringify([settings.aiProvider, settings.apiKeys, settings.openaiModel, settings.azureRegion, settings.compatibleBaseUrl, settings.compatibleVoices])
+    ? JSON.stringify([settings.aiProvider, settings.apiKeys, settings.openaiModel, settings.azureRegion, settings.compatibleBaseUrl, settings.compatibleVoices, settings.voicePresets])
     : 'system';
   const [result, setResult] = useState<{ key: string; voices: VoiceInfo[]; error: string | null; needsProvider: boolean } | null>(null);
 

@@ -2,11 +2,21 @@ import type { RecognitionCallbacks, RecognitionSession } from './recognition';
 import { localCaptureProblem } from '../capabilities';
 import { permissionErrorMessage } from './permissionError';
 import { t } from '../../../i18n';
+import type { DictationSettings } from '../settings';
+import type { SpeechModel } from './models';
+
+/** What to recognise, and with which model. */
+export type LocalSettings = Pick<DictationSettings, 'language' | 'model'>;
+
+/** Longest wait without a sign of life from the worker: a download that stands still, or one clip. */
+const STALLED_MS = 180_000;
 
 let cachedWorker: Worker | null = null;
+let cachedModel: SpeechModel | null = null;
 export function disposeLocalRecognition(): void {
   cachedWorker?.terminate();
   cachedWorker = null;
+  cachedModel = null;
 }
 
 /**
@@ -16,12 +26,14 @@ export function disposeLocalRecognition(): void {
  */
 export function transcribeClip(
   audio: Float32Array | null,
-  language: string,
+  { language, model }: LocalSettings,
   names: readonly string[],
   callbacks: RecognitionCallbacks,
 ): () => void {
   const id = crypto.randomUUID();
   let live = true;
+  if (cachedModel !== model) disposeLocalRecognition();
+  cachedModel = model;
   const worker = cachedWorker ??= new Worker(new URL('./whisperWorker.ts', import.meta.url), { type: 'module' });
   const finish = () => {
     live = false;
@@ -40,11 +52,18 @@ export function transcribeClip(
     callbacks.error(message);
     callbacks.end();
   };
-  const timeout = setTimeout(() => fail(t('addons:dictation.error.localTimeout')), 180_000);
+  let timeout: ReturnType<typeof setTimeout>;
+  const wait = () => {
+    clearTimeout(timeout);
+    timeout = setTimeout(() => fail(t('addons:dictation.error.localTimeout')), STALLED_MS);
+  };
+  wait();
   worker.onmessage = ({ data }) => {
     if (!live || data.id !== id) return;
-    if (data.kind === 'progress')
+    if (data.kind === 'progress') {
+      wait();
       callbacks.interim(t('addons:dictation.status.downloading', { percent: Math.round(data.progress) }));
+    }
     if (data.kind === 'result') {
       finish();
       if (audio) callbacks.result(data.text);
@@ -53,7 +72,7 @@ export function transcribeClip(
     if (data.kind === 'error') fail(data.message);
   };
   worker.onerror = () => fail(t('addons:dictation.error.workerFailed'));
-  worker.postMessage({ id, audio, language, names }, audio ? [audio.buffer as ArrayBuffer] : []);
+  worker.postMessage({ id, audio, language, model, names }, audio ? [audio.buffer as ArrayBuffer] : []);
   return cancel;
 }
 
@@ -79,7 +98,7 @@ export async function decodeSpeech(recording: Blob): Promise<Float32Array> {
 
 /** A bounded push-to-talk clip. Cancel also cancels a pending permission prompt. */
 export async function startLocalRecognition(
-  language: string,
+  settings: LocalSettings,
   callbacks: RecognitionCallbacks,
   signal: AbortSignal,
   names: readonly string[] = [],
@@ -143,7 +162,7 @@ export async function startLocalRecognition(
     try {
       const audio = await decodeSpeech(new Blob(chunks, { type: recorder.mimeType }));
       if (cancelled) return;
-      stopInference = transcribeClip(audio, language, names, {
+      stopInference = transcribeClip(audio, settings, names, {
         ...callbacks,
         end: () => { finish(); callbacks.end(); },
       });

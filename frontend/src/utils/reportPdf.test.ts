@@ -230,3 +230,17 @@ describe('notes under a report', () => {
     }
   });
 });
+
+describe('a column of running text', () => {
+  const note = 'A long note about where this quote came from and what it includes. '.repeat(6);
+  const table: ReportTable = {
+    title: 'Detail', columns: ['Account', 'Description', 'Line', 'How many', 'Quantity', 'Unit', 'Rate', 'Notes', 'Total'],
+    rows: [['2400', 'Camera and grip equipment', 'Camera package with two bodies', '1', '20', 'Days', 850, note, 17000]], textColumn: 7,
+  };
+
+  it('wraps in what the others leave, so their headings stay whole', async () => {
+    const words = async (t: ReportTable) => (await read(t)).flat().map((i) => i.str);
+    expect(await words(table)).toEqual(expect.arrayContaining(['Account', 'Quantity', 'Notes']));
+    expect(await words({ ...table, textColumn: undefined })).not.toContain('Quantity');
+  });
+});
