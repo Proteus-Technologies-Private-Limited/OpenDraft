@@ -779,7 +779,9 @@
       "payoff": "પેઑફ",
       "unpaid": "કોઈ પેઑફ નથી",
       "early": "પેઑફ સેટઅપ પહેલાં આવે છે",
-      "noSetup": "કોઈ સેટઅપ નથી"
+      "noSetup": "કોઈ સેટઅપ નથી",
+      "payoffNotKnown": "પેઑફ જાણમાં નથી",
+      "setupNotKnown": "સેટઅપ જાણમાં નથી ({{script}})"
     }
   },
   "projectRename": {

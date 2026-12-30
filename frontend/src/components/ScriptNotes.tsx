@@ -38,7 +38,7 @@ import {
 } from '../utils/noteThreads';
 import { useSettingsStore } from '../stores/settingsStore';
 import { CONTENT_MARKS, contentMarkLabel, readContentMarks, type ContentMark } from '../utils/contentNotes';
-import { isPaidOff, outsideSetupValue, storyLinkLabel, storyLinks, storyLinkUpdate, storyLinkValue } from '../utils/setupPayoff';
+import { isUnpaid, outsideSetupValue, storyLinkLabel, storyLinks, storyLinkUpdate, storyLinkValue } from '../utils/setupPayoff';
 import { useStorySeries } from '../hooks/useStorySeries';
 import { formatList } from '../i18n/format';
 import { takeCharacters } from '../utils/textSegmentation';
@@ -412,13 +412,20 @@ const ScriptNotes: React.FC<ScriptNotesProps> = ({ editor, isCollabGuest = false
   }, [updateGeneralNote, ensureEnabled, nudgePagination]);
 
   // The other scripts are read once a note here is a setup or payoff, or its menu is reached for.
-  const [seriesWanted, setSeriesWanted] = useState(false);
-  const series = useStorySeries(isCollabGuest, seriesWanted || notes.some((n) => n.storyRole));
+  // Only that note's menu lists every setup; a series can have a great many.
+  const [linkMenuOf, setLinkMenuOf] = useState<string | null>(null);
+  const series = useStorySeries(isCollabGuest, linkMenuOf !== null || notes.some((n) => n.storyRole));
   const links = useMemo(() => storyLinks(notes, series), [notes, series]);
   const setupsElsewhere = useMemo(() => (series?.scripts ?? []).filter((s) => s.id !== series?.openId).flatMap((s) => {
     const setups = (s.notes ?? []).filter((n) => n.storyRole === 'setup');
     return setups.length ? [{ id: s.id, title: s.title, setups }] : [];
   }), [series]);
+  /** The setups in other scripts a note's menu lists: until it is used, only the one the note names. */
+  const setupsFor = (note: Parameters<typeof storyLinkValue>[0]) => {
+    if (linkMenuOf === note.id) return setupsElsewhere;
+    const setup = links.setupElsewhere.get(note.id);
+    return setup ? [{ id: setup.scriptId, title: setup.title, setups: [setup.note] }] : [];
+  };
   const setupOption = (setup: Parameters<typeof storyLinkLabel>[0]) =>
     t('notes.storyLinkPaysOff', { setup: takeCharacters(storyLinkLabel(setup), 60) || t('notes.storyLinkUntitled') });
   const storyLinkChoice = (note: Parameters<typeof storyLinkValue>[0]) => {
@@ -430,7 +437,7 @@ const ScriptNotes: React.FC<ScriptNotesProps> = ({ editor, isCollabGuest = false
     if (note.storyRole === 'setup') {
       const scripts = links.payoffsElsewhere.get(note.id)?.map((p) => p.title);
       if (scripts) return t('notes.setupElsewhereBadge', { scripts: formatList([...new Set(scripts)]) });
-      return t(isPaidOff(links, note.id) || series === null ? 'notes.setupBadge' : 'notes.unpaidSetupBadge');
+      return t(isUnpaid(links, note.id, series) ? 'notes.unpaidSetupBadge' : 'notes.setupBadge');
     }
     const setup = links.setupElsewhere.get(note.id);
     if (setup !== undefined) {
@@ -440,7 +447,7 @@ const ScriptNotes: React.FC<ScriptNotesProps> = ({ editor, isCollabGuest = false
     return t(links.orphanPayoffs.some((n) => n.id === note.id) ? 'notes.payoffNoSetupBadge' : 'notes.payoffBadge');
   };
   const storyLinkOpen = (note: Parameters<typeof storyLinkValue>[0]) =>
-    (note.storyRole === 'setup' ? series !== null && !isPaidOff(links, note.id) : links.orphanPayoffs.some((n) => n.id === note.id));
+    (note.storyRole === 'setup' ? isUnpaid(links, note.id, series) : links.orphanPayoffs.some((n) => n.id === note.id));
   const handleStoryLinkChange = useCallback((id: string, value: string) => {
     updateNote(id, storyLinkUpdate(value, series?.scripts));
   }, [updateNote, series]);
@@ -1158,8 +1165,8 @@ const ScriptNotes: React.FC<ScriptNotesProps> = ({ editor, isCollabGuest = false
                     <Select
                       className={`note-print-select${note.storyRole ? ' active' : ''}`}
                       value={storyLinkChoice(note)}
-                      onFocus={() => setSeriesWanted(true)}
-                      onPointerDown={() => setSeriesWanted(true)}
+                      onFocus={() => setLinkMenuOf(note.id)}
+                      onPointerDown={() => setLinkMenuOf(note.id)}
                       onChange={(e) => { if (e.target.value !== storyLinkChoice(note)) handleStoryLinkChange(note.id, e.target.value); }}
                       title={t('notes.storyLinkTitle')}
                       aria-label={t('notes.storyLinkTitle')}
@@ -1167,7 +1174,7 @@ const ScriptNotes: React.FC<ScriptNotesProps> = ({ editor, isCollabGuest = false
                       <option value="">{t('notes.storyLinkNone')}</option>
                       <option value="setup">{t('notes.storyLinkSetup')}</option>
                       <option value="payoff">{t('notes.storyLinkPayoff')}</option>
-                      {links.setups.filter((setup) => setup.id !== note.id).map((setup) => (
+                      {links.setups.filter((setup) => setup.id !== note.id && (linkMenuOf === note.id || setup.id === note.setupId)).map((setup) => (
                         <option key={setup.id} value={`payoff:${setup.id}`}>
                           {setupOption(setup)}
                         </option>
@@ -1177,7 +1184,7 @@ const ScriptNotes: React.FC<ScriptNotesProps> = ({ editor, isCollabGuest = false
                           {t('notes.storyLinkElsewhere', { script: note.setupScript || t('notes.storyLinkUntitled') })}
                         </option>
                       )}
-                      {setupsElsewhere.map((script) => (
+                      {setupsFor(note).map((script) => (
                         <optgroup key={script.id} label={script.title}>
                           {script.setups.map((setup) => (
                             <option key={setup.id} value={outsideSetupValue(script.id, setup.id)}>{setupOption(setup)}</option>

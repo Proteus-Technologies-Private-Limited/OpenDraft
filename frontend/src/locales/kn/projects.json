@@ -779,7 +779,9 @@
       "payoff": "ಪೇಆಫ್",
       "unpaid": "ಪೇಆಫ್ ಇಲ್ಲ",
       "early": "ಪೇಆಫ್ ಸೆಟಪ್‌ಗಿಂತ ಮೊದಲು ಬರುತ್ತದೆ",
-      "noSetup": "ಸೆಟಪ್ ಇಲ್ಲ"
+      "noSetup": "ಸೆಟಪ್ ಇಲ್ಲ",
+      "payoffNotKnown": "ಪೇಆಫ್ ತಿಳಿದಿಲ್ಲ",
+      "setupNotKnown": "ಸೆಟಪ್ ತಿಳಿದಿಲ್ಲ ({{script}})"
     }
   },
   "projectRename": {

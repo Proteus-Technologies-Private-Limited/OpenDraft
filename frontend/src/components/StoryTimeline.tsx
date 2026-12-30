@@ -35,7 +35,6 @@ import {
   timelineStoryLinks,
   toggleScenePlotlineTransaction,
   type TimelineScene,
-  type TimelineSetup,
 } from '../utils/storyTimeline';
 import { storyLinkLabel } from '../utils/setupPayoff';
 import { useStorySeries } from '../hooks/useStorySeries';
@@ -82,7 +81,6 @@ const LINK_ARC_MAX = 22;
 
 interface StoryMarker { note: NoteInfo; kind: 'setup' | 'payoff'; linked: boolean; elsewhere?: string[] }
 
-const isPaid = (setup: TimelineSetup<NoteInfo>) => setup.payoffs.length > 0 || setup.elsewhere.length > 0;
 
 const StoryTimeline: React.FC<Props> = ({ editor, onClose, isCollabGuest = false, docked = false, windowed = false, canPopOut = false }) => {
   const { t } = useTranslation(['story', 'common']);
@@ -177,7 +175,7 @@ const StoryTimeline: React.FC<Props> = ({ editor, onClose, isCollabGuest = false
     const byScene = new Map<number, StoryMarker[]>();
     const add = (scene: number, marker: StoryMarker) => byScene.set(scene, [...(byScene.get(scene) ?? []), marker]);
     for (const setup of storyLinks.setups) {
-      add(setup.scene, { note: setup.note, kind: 'setup', linked: isPaid(setup), elsewhere: setup.elsewhere.map((e) => e.title) });
+      add(setup.scene, { note: setup.note, kind: 'setup', linked: !setup.unpaid, elsewhere: setup.elsewhere.map((e) => e.title) });
       for (const payoff of setup.payoffs) add(payoff.scene, { note: payoff.note, kind: 'payoff', linked: true });
     }
     for (const { note, scene, setup } of storyLinks.outsidePayoffs) {
@@ -186,7 +184,7 @@ const StoryTimeline: React.FC<Props> = ({ editor, onClose, isCollabGuest = false
     for (const payoff of storyLinks.orphanPayoffs) add(payoff.scene, { note: payoff.note, kind: 'payoff', linked: false });
     return byScene;
   }, [storyLinks]);
-  const unpaidSetups = storyLinks.setups.filter((setup) => !isPaid(setup)).length;
+  const unpaidSetups = storyLinks.setups.filter((setup) => setup.unpaid).length;
   // Arcs are drawn between the centres of the ruler's scene cells, measured
   // after layout because a cell's width comes from flex and its minimum.
   const rulerRef = useRef<HTMLDivElement>(null);

@@ -779,7 +779,9 @@
       "payoff": "Payoff",
       "unpaid": "No payoff",
       "early": "Payoff comes before the setup",
-      "noSetup": "No setup"
+      "noSetup": "No setup",
+      "payoffNotKnown": "Payoff not known",
+      "setupNotKnown": "Setup not known ({{script}})"
     }
   },
   "projectRename": {

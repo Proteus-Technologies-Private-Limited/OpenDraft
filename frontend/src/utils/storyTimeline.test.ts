@@ -82,5 +82,11 @@ describe('timelineStoryLinks', () => {
     expect(links.setups.map(s => s.elsewhere.map(e => e.title))).toEqual([['Three']]);
     expect(links.outsidePayoffs.map(p => [p.note.id, p.scene, p.setup?.title])).toEqual([['shot', 0, 'Pilot']]);
     expect(links.orphanPayoffs).toEqual([]);
+    const unpaid = (series?: Parameters<typeof timelineStoryLinks>[3]) =>
+      timelineStoryLinks(doc, timelineScenes(doc, DEFAULT_TIMING_OPTIONS), notes, series).setups.map(s => s.unpaid);
+    expect(links.setups[0].unpaid).toBe(false);
+    expect(unpaid()).toEqual([true]);
+    expect(unpaid(null)).toEqual([false]); // still being read
+    expect(unpaid({ openId: '2', incomplete: true, scripts: [{ id: '2', title: 'Two', notes: [] }, { id: '3', title: 'Three', notes: null }] })).toEqual([false]);
   });
 });

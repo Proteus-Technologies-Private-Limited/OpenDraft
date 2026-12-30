@@ -802,7 +802,9 @@
       "payoff": "Resolución",
       "unpaid": "Sin resolución",
       "early": "La resolución aparece antes del planteamiento",
-      "noSetup": "Sin planteamiento"
+      "noSetup": "Sin planteamiento",
+      "payoffNotKnown": "Resolución desconocida",
+      "setupNotKnown": "Planteamiento desconocido ({{script}})"
     }
   },
   "projectRename": {

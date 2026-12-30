@@ -49,6 +49,18 @@ describe('setups and payoffs across a series', () => {
     expect(table.rows.map((r) => r[6])).toEqual(['Payoff comes before the setup', 'Payoff comes before the setup']);
   });
 
+  it('says a link is not known when the episode it may end in could not be read', () => {
+    const shot = { ...payoff('shot', 'Bang', 'gun', '1'), setupScript: 'Pilot' };
+    const episodes = [episode('2', 'Two', [shot, payoff('stray', 'Huh'), setup('scar', 'A scar')])];
+    const unread = [{ id: '1', title: 'Pilot' }];
+    const table = SERIES_REPORTS.find((r) => r.id === 'setups-payoffs')!.build(episodes, undefined, undefined, unread);
+    expect(table.rows.map((r) => [r[0] || r[3], r[6]])).toEqual([
+      ['A scar', 'Payoff not known'], ['Bang', 'Setup not known (Pilot)'], ['Huh', 'No setup'],
+    ]);
+    expect(table.summary).toContain('No payoff: 0');
+    expect(seriesSetupsReport(episodes).rows.map((r) => r[6])).toEqual(['No payoff', 'No setup', 'No setup']);
+  });
+
   it('is one of the Series Reports', () => {
     expect(SERIES_REPORTS.find((r) => r.id === 'setups-payoffs')?.build([]).rows).toEqual([]);
   });

@@ -22,18 +22,24 @@ interface StorySeriesState {
 
 const keyOf = (projectId: string, openId: string) => JSON.stringify([projectId, openId]);
 const read = new Map<string, { savedAt: string; notes: StoryLinkNote[] }>();
+let turn = 0;
 let running: { key: string; done: Promise<void> } | null = null;
 
-async function readScripts(projectId: string, openId: string): Promise<StoryScript[]> {
+/** `stopped` says the writer has moved to another script, so the rest is not wanted. */
+async function readScripts(projectId: string, openId: string, stopped: () => boolean): Promise<StoryScript[]> {
   const found: StoryScript[] = [];
   for (const { id, title, updated_at: savedAt } of episodeScripts(await projectApi.listScripts(projectId))) {
+    if (stopped()) break;
     // The open script's notes are in the editor, newer than any saved ones.
     if (id === openId) { found.push({ id, title, notes: [] }); continue; }
     const key = keyOf(projectId, id);
     let known = read.get(key);
     if (!known || known.savedAt !== savedAt) {
       try {
-        known = { savedAt, notes: savedStoryNotes((await scriptApi.getScript(projectId, id)).content) };
+        const { content } = await scriptApi.getScript(projectId, id, { checkLive: false });
+        // It may be the script now open, and out of date once that is edited.
+        if (stopped()) break;
+        known = { savedAt, notes: savedStoryNotes(content) };
         read.set(key, known);
       } catch (err) {
         console.error('[setups and payoffs] could not read', title, err);
@@ -53,12 +59,17 @@ export const useStorySeriesStore = create<StorySeriesState>((set, get) => ({
   load: (projectId, openId) => {
     const key = keyOf(projectId, openId);
     if (running?.key === key) return running.done;
+    // The listed save time only moves once a save has uploaded, so what is known
+    // of the open script can't be trusted after it has been edited here.
+    read.delete(key);
     if (get().key !== key) set({ key, scripts: [], status: 'loading' });
-    const done = readScripts(projectId, openId).then(
-      (scripts) => { if (get().key === key) set({ scripts, status: 'ready' }); },
+    const mine = ++turn;
+    const stopped = () => turn !== mine;
+    const done = readScripts(projectId, openId, stopped).then(
+      (scripts) => { if (!stopped()) set({ scripts, status: 'ready' }); },
       (err) => {
         console.error('[setups and payoffs] could not list the project’s scripts', err);
-        if (get().key === key) set({ scripts: [], status: 'failed' });
+        if (!stopped()) set({ scripts: [], status: 'failed' });
       },
     ).finally(() => { if (running?.done === done) running = null; });
     running = { key, done };

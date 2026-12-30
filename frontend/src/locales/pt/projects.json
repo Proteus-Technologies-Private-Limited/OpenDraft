@@ -802,7 +802,9 @@
       "payoff": "Pagamento",
       "unpaid": "Sem pagamento",
       "early": "O pagamento vem antes da preparação",
-      "noSetup": "Sem preparação"
+      "noSetup": "Sem preparação",
+      "payoffNotKnown": "Pagamento desconhecido",
+      "setupNotKnown": "Preparação desconhecida ({{script}})"
     }
   },
   "projectRename": {

@@ -5,7 +5,7 @@
 import type { ReportTable } from '../plugins/registry';
 import { noteAnchors } from './noteAnchors';
 import { collectReportScript, sceneAtNode } from './scriptReports';
-import { episodeLabels, type Episode } from './seriesReports';
+import { episodeLabels, type Episode, type UnreadEpisode } from './seriesReports';
 import { findOutsideSetup, savedStoryNotes, storyLinkLabel, storyLinks, type StoryLinkNote, type StoryScript } from './setupPayoff';
 import { t } from '../i18n';
 
@@ -16,20 +16,25 @@ interface Placed {
   at: number | null;
 }
 
-export function seriesSetupsReport(episodes: Episode[]): ReportTable {
+/** `unread` episodes could not be read, so a link that may end in one is not known rather than missing. */
+export function seriesSetupsReport(episodes: Episode[], unread: readonly UnreadEpisode[] = []): ReportTable {
   const labels = episodeLabels(episodes.map((e) => e.title));
   const read = episodes.map((e) => ({
     notes: savedStoryNotes(e.doc as Record<string, unknown>),
     anchors: noteAnchors(e.doc),
     scenes: collectReportScript(e.doc, e.timing).scenes,
   }));
-  const scripts = episodes.map((e, i): StoryScript => ({ id: e.id ?? `#${i}`, title: e.title, notes: read[i].notes }));
+  const scripts = [
+    ...episodes.map((e, i): StoryScript => ({ id: e.id ?? `#${i}`, title: e.title, notes: read[i].notes })),
+    ...unread.map((e): StoryScript => ({ ...e, notes: null })),
+  ];
   const place = (note: StoryLinkNote, script: number): Placed => ({ note, script, at: read[script].anchors.get(note.id)?.nodeIndex ?? null });
   // A note whose text is gone goes after those that have a place.
   const inOrder = (a: Placed, b: Placed) => a.script - b.script || (a.at ?? Infinity) - (b.at ?? Infinity) || 0;
 
   const payoffsOf = new Map<StoryLinkNote, Placed[]>();
   const orphans: Placed[] = [];
+  const notKnown = new Set<StoryLinkNote>();
   read.forEach(({ notes }, script) => {
     const links = storyLinks(notes);
     for (const setup of links.setups) {
@@ -39,8 +44,10 @@ export function seriesSetupsReport(episodes: Episode[]): ReportTable {
     orphans.push(...links.orphanPayoffs.map((n) => place(n, script)));
     for (const payoff of notes.filter((n) => links.setupElsewhere.has(n.id))) {
       const found = findOutsideSetup(payoff, script, scripts, false);
-      if (typeof found === 'string') orphans.push(place(payoff, script));
-      else payoffsOf.set(found.note, [...(payoffsOf.get(found.note) ?? []), place(payoff, script)]);
+      if (typeof found === 'string') {
+        orphans.push(place(payoff, script));
+        if (found === 'unknown') notKnown.add(payoff);
+      } else payoffsOf.set(found.note, [...(payoffsOf.get(found.note) ?? []), place(payoff, script)]);
     }
   });
 
@@ -53,6 +60,8 @@ export function seriesSetupsReport(episodes: Episode[]): ReportTable {
   const rows = setups.flatMap((setup) => {
     const payoffs = (payoffsOf.get(setup.note) ?? []).sort(inOrder);
     if (!payoffs.length) {
+      // One of the unread episodes may pay it off.
+      if (unread.length) return [[...cells(setup), '', '', '', t('projects:seriesReports.setups.payoffNotKnown')]];
       unpaid++;
       return [[...cells(setup), '', '', '', t('projects:seriesReports.setups.unpaid')]];
     }
@@ -63,7 +72,10 @@ export function seriesSetupsReport(episodes: Episode[]): ReportTable {
       return [...cells(setup), ...cells(payoff), early ? t('projects:seriesReports.setups.early') : ''];
     });
   });
-  rows.push(...orphans.sort(inOrder).map((payoff) => ['', '', '', ...cells(payoff), t('projects:seriesReports.setups.noSetup')]));
+  const orphanStatus = (note: StoryLinkNote) => (notKnown.has(note)
+    ? t('projects:seriesReports.setups.setupNotKnown', { script: note.setupScript || t('collab:notes.storyLinkUntitled') })
+    : t('projects:seriesReports.setups.noSetup'));
+  rows.push(...orphans.sort(inOrder).map((payoff) => ['', '', '', ...cells(payoff), orphanStatus(payoff.note)]));
 
   const setupColumn = t('projects:seriesReports.setups.setup');
   const payoffColumn = t('projects:seriesReports.setups.payoff');

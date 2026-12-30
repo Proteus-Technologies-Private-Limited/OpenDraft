@@ -194,12 +194,15 @@ export function seriesEpisodeReport(episodes: Episode[]): ReportTable {
   };
 }
 
+/** An episode that could not be read, so a report can say what it doesn't know. */
+export type UnreadEpisode = Pick<ScriptMeta, 'id' | 'title'>;
+
 export interface SeriesReport {
   id: string;
   label: string;
   description: string;
-  /** `shared` is the Story Bible the project's scripts share. */
-  build: (episodes: Episode[], shared?: BibleEntry[], part?: string) => ReportTable;
+  /** `shared` is the Story Bible the project's scripts share; `unread` the episodes that could not be read. */
+  build: (episodes: Episode[], shared?: BibleEntry[], part?: string, unread?: UnreadEpisode[]) => ReportTable;
   /** The parts the report can be narrowed to, for these episodes. */
   parts?: (episodes: Episode[]) => ReportPart[];
 }
@@ -237,6 +240,6 @@ export const SERIES_REPORTS: SeriesReport[] = [
   { id: 'episode-budgets', get label() { return t('projects:seriesReports.budget.episodesLabel'); }, get description() { return t('projects:seriesReports.budget.episodesDescription'); }, build: episodeBudgetsReport },
   { id: 'departments', get label() { return t('messages:reports.departments.label'); }, get description() { return t('projects:seriesReports.departments.description'); }, build: (episodes, _shared, part) => seriesDepartmentReport(episodes, part), parts: (episodes) => seriesDepartments(episodes) },
   { id: 'who-knows-what', get label() { return t('story:storyBible.report.label'); }, get description() { return t('story:storyBible.report.description'); }, build: seriesKnowledgeReport },
-  { id: 'setups-payoffs', get label() { return t('projects:seriesReports.setups.label'); }, get description() { return t('projects:seriesReports.setups.description'); }, build: seriesSetupsReport },
+  { id: 'setups-payoffs', get label() { return t('projects:seriesReports.setups.label'); }, get description() { return t('projects:seriesReports.setups.description'); }, build: (episodes, _shared, _part, unread) => seriesSetupsReport(episodes, unread) },
   { id: 'story-questions', get label() { return t('story:storyBible.question.report.label'); }, get description() { return t('story:storyBible.question.report.description'); }, build: seriesQuestionsReport },
 ];

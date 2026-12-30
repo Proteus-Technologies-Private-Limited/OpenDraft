@@ -126,6 +126,14 @@ export function isPaidOff(links: StoryLinks<StoryLinkNote>, setupId: string): bo
   return !!links.payoffsOf.get(setupId)?.length || links.payoffsElsewhere.has(setupId);
 }
 
+/** Whether a setup is known to have no payoff: not while other scripts are being read, or could not be. */
+export function isUnpaid(links: StoryLinks<StoryLinkNote>, setupId: string, series: StorySeries | null | undefined): boolean {
+  return payoffsKnown(series) && !isPaidOff(links, setupId);
+}
+
+/** Whether every script that could hold a payoff has been read. */
+export const payoffsKnown = (series: StorySeries | null | undefined) => series !== null && !series?.incomplete;
+
 /** What a story-link note is about: the text it marks, else its own words. */
 export function storyLinkLabel(note: StoryLinkNote): string {
   return (note.anchorText?.trim() || note.content.trim()).replace(/\s+/gu, ' ');

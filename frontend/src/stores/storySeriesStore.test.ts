@@ -4,15 +4,19 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const server = vi.hoisted(() => ({
   scripts: [] as Array<{ id: string; title: string; format: string; sort_order: number; created_at: string; updated_at: string }>,
   notes: {} as Record<string, unknown[]>, broken: new Set<string>(), listFails: false, reads: [] as string[],
+  opened: [] as string[], hold: null as Promise<void> | null,
 }));
 vi.mock('../services/projectApi', () => ({ projectApi: { listScripts: async () => {
   if (server.listFails) throw new Error('offline');
   return structuredClone(server.scripts);
 } } }));
-vi.mock('../services/scriptApi', () => ({ scriptApi: { getScript: async (_p: string, id: string) => {
+vi.mock('../services/scriptApi', () => ({ scriptApi: { getScript: async (_p: string, id: string, options?: { checkLive?: boolean }) => {
   server.reads.push(id);
+  if (options?.checkLive !== false) server.opened.push(id);
+  const notes = server.notes[id];
+  await server.hold;
   if (server.broken.has(id)) throw new Error('damaged');
-  return { content: { _notes: server.notes[id] } };
+  return { content: { _notes: notes } };
 } } }));
 const { allRead, storySeriesOf, useStorySeriesStore } = await import('./storySeriesStore');
 
@@ -28,7 +32,7 @@ beforeEach(() => {
   project = `p${n++}`;
   Object.assign(server, {
     scripts: [meta('two', 2), meta('one', 1), meta('idea', 0, 'treatment')],
-    notes: { one: [setup], two: [] }, broken: new Set(), listFails: false, reads: [],
+    notes: { one: [setup], two: [] }, broken: new Set(), listFails: false, reads: [], opened: [], hold: null,
   });
 });
 
@@ -69,6 +73,38 @@ describe('reading a project’s setups and payoffs', () => {
     server.listFails = true;
     await load('two', project);
     expect(series('two', { id: project })).toMatchObject({ incomplete: true, scripts: [] });
+  });
+
+  it('reads a script again after it was open here, though its listed save time has not moved', async () => {
+    const shot = { id: 'shot', content: '', storyRole: 'payoff', setupId: 'gun', setupScriptId: 'one' };
+    await load('one', project);
+    await load('two', project);
+    server.notes.two = [shot]; // saved on this device, not uploaded yet
+    await load('one', project);
+    expect(series('one', { id: project })?.scripts[1].notes).toEqual([shot]);
+  });
+
+  it('only reads the other scripts, without opening them', async () => {
+    await load('two', project);
+    expect([server.reads, server.opened]).toEqual([['one'], []]);
+  });
+
+  it('stops the old reading when another script is opened, and keeps nothing it finds late', async () => {
+    server.scripts.push(meta('three', 3));
+    let release = () => {};
+    server.hold = new Promise((r) => { release = r; });
+    const old = load('one', project);
+    await vi.waitFor(() => expect(server.reads).toEqual(['two']));
+    server.hold = null;
+    await load('two', project);
+    server.notes.two = [setup]; // edited while open
+    await load('one', project);
+    release();
+    await old;
+    expect(series('one', { id: project })?.scripts.map((s) => s.notes)).toEqual([[], [setup], []]);
+    expect(server.reads).toEqual(['two', 'one', 'three', 'two']);
+    await load('three', project);
+    expect(series('three', { id: project })?.scripts[1].notes).toEqual([setup]);
   });
 
   it('has no series for a script that is not an episode', async () => {

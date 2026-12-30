@@ -871,7 +871,9 @@
       "payoff": "ثمرة",
       "unpaid": "بلا ثمرة",
       "early": "الثمرة تأتي قبل التمهيد",
-      "noSetup": "بلا تمهيد"
+      "noSetup": "بلا تمهيد",
+      "payoffNotKnown": "الثمرة غير معروفة",
+      "setupNotKnown": "التمهيد غير معروف ({{script}})"
     }
   },
   "projectRename": {

@@ -11,7 +11,7 @@ import type { Node as PmNode } from '@tiptap/pm/model';
 import { computeSceneTiming, type TimingOptions } from './scriptTiming';
 import { plotlineIdsOf } from './plotlines';
 import { noteAnchors } from './noteAnchors';
-import { storyLinks, type OutsideLink, type StoryLinkNote, type StorySeries } from './setupPayoff';
+import { payoffsKnown, storyLinks, type OutsideLink, type StoryLinkNote, type StorySeries } from './setupPayoff';
 
 export interface TimelineScene {
   /** Position of the scene heading in the document. */
@@ -128,6 +128,8 @@ export interface TimelineSetup<N extends StoryLinkNote> extends TimelineStoryNot
   payoffs: TimelineStoryNote<N>[];
   /** Its payoffs in the project's other scripts. */
   elsewhere: OutsideLink[];
+  /** Nothing pays it off, and no script that might was left unread. */
+  unpaid: boolean;
 }
 
 /**
@@ -160,7 +162,8 @@ export function timelineStoryLinks<N extends StoryLinkNote>(
     ...placed(setup),
     elsewhere: links.payoffsElsewhere.get(setup.id) ?? [],
     payoffs: (links.payoffsOf.get(setup.id) ?? []).map(placed).filter((payoff) => payoff.scene >= 0),
-  })).filter((setup) => setup.scene >= 0);
+  })).map((setup) => ({ ...setup, unpaid: payoffsKnown(series) && !setup.payoffs.length && !setup.elsewhere.length }))
+    .filter((setup) => setup.scene >= 0);
   return {
     setups,
     orphanPayoffs: links.orphanPayoffs.map(placed).filter((payoff) => payoff.scene >= 0),

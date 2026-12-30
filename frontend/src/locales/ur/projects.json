@@ -779,7 +779,9 @@
       "payoff": "پے آف",
       "unpaid": "کوئی پے آف نہیں",
       "early": "پے آف سیٹ اپ سے پہلے آتا ہے",
-      "noSetup": "کوئی سیٹ اپ نہیں"
+      "noSetup": "کوئی سیٹ اپ نہیں",
+      "payoffNotKnown": "پے آف معلوم نہیں",
+      "setupNotKnown": "سیٹ اپ معلوم نہیں ({{script}})"
     }
   },
   "projectRename": {

@@ -779,7 +779,9 @@
       "payoff": "برداشت",
       "unpaid": "بی‌برداشت",
       "early": "برداشت پیش از کاشت می‌آید",
-      "noSetup": "بی‌کاشت"
+      "noSetup": "بی‌کاشت",
+      "payoffNotKnown": "برداشت نامعلوم",
+      "setupNotKnown": "کاشت نامعلوم ({{script}})"
     }
   },
   "projectRename": {

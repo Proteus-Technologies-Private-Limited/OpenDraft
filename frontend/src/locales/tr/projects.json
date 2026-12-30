@@ -779,7 +779,9 @@
       "payoff": "Karşılık",
       "unpaid": "Karşılık yok",
       "early": "Karşılık hazırlıktan önce geliyor",
-      "noSetup": "Hazırlık yok"
+      "noSetup": "Hazırlık yok",
+      "payoffNotKnown": "Karşılık bilinmiyor",
+      "setupNotKnown": "Hazırlık bilinmiyor ({{script}})"
     }
   },
   "projectRename": {

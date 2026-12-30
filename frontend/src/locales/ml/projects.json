@@ -779,7 +779,9 @@
       "payoff": "പേഓഫ്",
       "unpaid": "പേഓഫ് ഇല്ല",
       "early": "പേഓഫ് സെറ്റപ്പിനു മുമ്പ് വരുന്നു",
-      "noSetup": "സെറ്റപ്പ് ഇല്ല"
+      "noSetup": "സെറ്റപ്പ് ഇല്ല",
+      "payoffNotKnown": "പേഓഫ് അറിയില്ല",
+      "setupNotKnown": "സെറ്റപ്പ് അറിയില്ല ({{script}})"
     }
   },
   "projectRename": {

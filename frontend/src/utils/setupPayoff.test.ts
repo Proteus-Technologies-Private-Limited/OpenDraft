@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  isPaidOff, outsideSetupValue, savedStoryNotes, storyLinkLabel, storyLinks, storyLinkUpdate, storyLinkValue,
+  isPaidOff, isUnpaid, outsideSetupValue, savedStoryNotes, storyLinkLabel, storyLinks, storyLinkUpdate, storyLinkValue,
   type StoryLinkNote, type StoryScript, type StorySeries,
 } from './setupPayoff';
 
@@ -45,6 +45,14 @@ describe('links between scripts of a project', () => {
     const earlier = storyLinks([setup('gun'), setup('key')], series('1', [script('1', []), script('2', [shot])]));
     expect(earlier.payoffsElsewhere.get('gun')).toMatchObject([{ scriptId: '2', early: false }]);
     expect([isPaidOff(earlier, 'gun'), isPaidOff(earlier, 'key')]).toEqual([true, false]);
+  });
+
+  it('calls a setup unpaid only once every script that could pay it off is read', () => {
+    const unpaid = (s?: StorySeries | null) => isUnpaid(storyLinks([setup('gun')], s), 'gun', s);
+    expect(unpaid()).toBe(true);
+    expect(unpaid(series('1', [script('1', []), script('2', [])]))).toBe(true);
+    expect(unpaid(series('1', [script('1', []), script('2', null)], true))).toBe(false);
+    expect(unpaid(null)).toBe(false);
   });
 
   it('notices a payoff in a script before its setup', () => {
