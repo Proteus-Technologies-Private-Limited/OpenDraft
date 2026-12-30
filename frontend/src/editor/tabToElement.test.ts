@@ -8,7 +8,8 @@ import type { JSONContent } from '@tiptap/react';
 import { testSchema, doc, block } from '../test/screenplaySchema';
 import { clearUntouchedPair } from './autoParentheses';
 import { showsInlineNumber } from './numberedHeadingEnter';
-import { retypeBlankLine } from './tabToElement';
+import { suggestTransaction } from './suggestions';
+import { retypeBlankLine, splitInto } from './tabToElement';
 import { COMIC_TEMPLATE, COMIC_PANEL } from '../stores/templates/comicTemplate';
 
 /** A state with the cursor at the end of the top-level block at `index`. */
@@ -20,9 +21,9 @@ function stateAt(json: JSONContent, index: number): EditorState {
 }
 
 /** Tab on a blank line; null when the line is left to the split. */
-function tab(state: EditorState, type: string, attrs?: Record<string, unknown>): EditorState | null {
+function tab(state: EditorState, type: string, attrs?: Record<string, unknown>, suggesting = false): EditorState | null {
   let out: Transaction | null = null;
-  if (!retypeBlankLine(state, (tr) => { out = tr; }, type, attrs)) {
+  if (!retypeBlankLine(state, (tr) => { out = tr; }, type, attrs, suggesting)) {
     expect(out).toBeNull();
     return null;
   }
@@ -66,11 +67,42 @@ describe('Tab on a blank line', () => {
     expect(tab(s, 'character')!.doc.child(1).attrs.startsNewPage).toBe(true);
   });
 
+  it('leaves a blank scene heading or section, whose plan no other element can hold', () => {
+    const attrs = { synopsis: 'They meet.' };
+    expect(tab(stateAt(doc({ type: 'sceneHeading', attrs }), 0), 'action')).toBeNull();
+    expect(tab(stateAt(doc({ type: 'section', attrs }), 0), 'action')).toBeNull();
+  });
+
+  it('leaves one custom element for another to the split while suggesting, which cannot carry the change', () => {
+    const cue = { type: 'customElement', attrs: { customTypeId: 'sfx', customLabel: 'SFX' } };
+    const next = { customTypeId: 'atmos', customLabel: 'ATMOS' };
+    const s = stateAt(doc(cue), 0);
+    expect(tab(s, 'customElement', next, true)).toBeNull();
+    expect(tab(s, 'customElement', next)!.doc.child(0).attrs).toMatchObject(next);
+    // A change of type is something a suggestion carries.
+    expect(lines(tab(s, 'action', {}, true)!)).toEqual(['action:']);
+  });
+
   it('leaves a line with text, or a selection, to the split', () => {
     const s = stateAt(doc(block('action', 'She waits.'), { type: 'action' }), 0);
     expect(tab(s, 'character')).toBeNull();
     const selected = s.apply(s.tr.setSelection(TextSelection.create(s.doc, 1, s.doc.content.size - 1)));
     expect(tab(selected, 'character')).toBeNull();
+  });
+});
+
+describe('Tab from one custom element to another while suggesting', () => {
+  const next = { customTypeId: 'atmos', customLabel: 'ATMOS' };
+
+  it.each([['blank', undefined], ['with text', [{ type: 'text', text: 'Door.' }]]])('starts the next element below a line %s', (_, content) => {
+    const s = stateAt(doc({ type: 'customElement', attrs: { customTypeId: 'sfx', customLabel: 'SFX' }, content }), 0);
+    let out = s;
+    expect(splitInto(s, (tr) => { out = s.apply(suggestTransaction(s, tr, { by: 'Ann', now: 1 })); }, 'customElement', next)).toBe(true);
+    expect(out.doc.childCount).toBe(2);
+    expect(out.doc.child(0).attrs.customTypeId).toBe('sfx');
+    expect(out.doc.child(1).attrs).toMatchObject(next);
+    expect(out.doc.child(1).attrs.suggestedSplit).toMatchObject({ by: 'Ann' });
+    expect(out.selection.$from.parent).toBe(out.doc.child(1));
   });
 });
 

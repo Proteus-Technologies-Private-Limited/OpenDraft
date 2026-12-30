@@ -2591,15 +2591,18 @@ const ScreenplayEditor: React.FC = () => {
             const isBuiltIn = ALL_ELEMENT_TYPES.includes(nextId as ElementType);
 
             // An empty heading that still reads "PANEL 3" stays, as on Enter.
-            const keepLine = showsInlineNumber(currentNode, activeTemplate.rules, useEditorStore.getState().elementNumbersVisible);
+            const options = {
+              keepLine: showsInlineNumber(currentNode, activeTemplate.rules, useEditorStore.getState().elementNumbersVisible),
+              suggesting: useSuggestModeStore.getState().suggesting,
+            };
 
-            if (isBuiltIn) return tabToElement(editor, nextId, {}, keepLine);
+            if (isBuiltIn) return tabToElement(editor, nextId, {}, options);
             const nextRule = activeTemplate.rules[nextId];
             if (nextRule) {
               return tabToElement(editor, 'customElement', {
                 customTypeId: nextId,
                 customLabel: nextRule.label,
-              }, keepLine);
+              }, options);
             }
             return false;
           },
