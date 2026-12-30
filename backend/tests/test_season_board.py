@@ -42,4 +42,4 @@ def test_the_board_is_stored_as_sent(stored):
 
 
 def test_people_a_project_is_shared_with_do_not_get_the_board():
-    assert shared_projects.without_private_lists({"logline": "x", "ideas": [], "season_board": BOARD}) == {"logline": "x"}
+    assert shared_projects.without_ideas({"logline": "x", "ideas": [], "season_board": BOARD}) == {"logline": "x"}

@@ -653,6 +653,17 @@
     "statusFor": "{{name}}ର ସ୍ଥିତି",
     "unnamed": "ନାମହୀନ",
     "saveFailed": "ଦାଖଲ ଲଗ୍ ସଞ୍ଚୟ ହୋଇପାରିଲା ନାହିଁ: {{message}}",
+    "agency": "ଏଜେନ୍ସି",
+    "management": "ମ୍ୟାନେଜମେଣ୍ଟ",
+    "buyer": "କ୍ରେତା",
+    "buyerPlaceholder": "ଷ୍ଟୁଡିଓ, ନେଟୱର୍କ କିମ୍ବା ନିର୍ମାତା",
+    "deal": "ଚୁକ୍ତି",
+    "deals": {
+      "none": "ଏପର୍ଯ୍ୟନ୍ତ ନାହିଁ",
+      "option": "ଅପ୍ସନ୍",
+      "purchase": "କ୍ରୟ"
+    },
+    "labelled": "{{label}}: {{value}}",
     "status": {
       "sent": "ପଠାଗଲା",
       "considering": "ବିଚାରାଧୀନ",

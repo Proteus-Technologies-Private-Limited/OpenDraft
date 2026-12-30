@@ -653,6 +653,17 @@
     "statusFor": "{{name}} की स्थिति",
     "unnamed": "बेनाम",
     "saveFailed": "सबमिशन लॉग सहेजा नहीं जा सका: {{message}}",
+    "agency": "एजेंसी",
+    "management": "मैनेजमेंट",
+    "buyer": "ख़रीदार",
+    "buyerPlaceholder": "स्टूडियो, नेटवर्क या निर्माता",
+    "deal": "सौदा",
+    "deals": {
+      "none": "अभी कोई नहीं",
+      "option": "ऑप्शन",
+      "purchase": "ख़रीद"
+    },
+    "labelled": "{{label}}: {{value}}",
     "status": {
       "sent": "भेजा गया",
       "considering": "विचाराधीन",

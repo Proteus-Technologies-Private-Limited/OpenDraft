@@ -49,7 +49,7 @@ export const useSeasonStore = create<SeasonState>((set, get) => ({
 
   load: (projectId) => {
     if (get().projectId !== projectId) set({ projectId, items: [], status: 'loading', error: null });
-    return inTurn(async () => {
+    const read = inTurn(async () => {
       try {
         const project = await projectApi.getProject(projectId);
         if (get().projectId !== projectId) return;
@@ -63,6 +63,8 @@ export const useSeasonStore = create<SeasonState>((set, get) => ({
         if (get().projectId === projectId && get().status !== 'ready') set({ status: 'failed', error: reason(err) });
       }
     });
+    // Changes left from before go now; failing again says so again.
+    return waitingFor(projectId).length ? read.then(() => get().save(projectId)) : read;
   },
 
   change: (projectId, edit) => {

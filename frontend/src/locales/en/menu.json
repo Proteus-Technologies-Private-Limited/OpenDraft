@@ -436,6 +436,8 @@
     "structureColorsTip": "Colored bands in the margin show each scene’s act and sequence",
     "storyLinks": "Story Links",
     "storyLinksTip": "Underline characters, places and Story Bible entries named in the script; rest the pointer on one to see what it is and where else it appears",
+    "characterNameColors": "Character Name Colors",
+    "characterNameColorsTip": "Give each character’s name a color of its own on the page; printed pages and exports don’t change",
     "collapseScenes": "Collapse Scenes",
     "toggleSceneFold": "Collapse or Expand This Scene",
     "collapseAllScenes": "Collapse All Scenes",

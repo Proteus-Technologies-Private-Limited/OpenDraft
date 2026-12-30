@@ -5,7 +5,7 @@ import { t as translate } from '../i18n';
 import type { ProjectInfo, ProjectProperties, SubmissionEntry } from '../services/api';
 import { api } from '../services/api';
 import { withoutOwnLists } from '../utils/ownProjectLists';
-import { SERIES_FIELDS, SERIES_PROPERTY } from '../utils/seriesPitch';
+import { changedSeriesPages, SERIES_FIELDS, SERIES_PROPERTY, withoutSeriesPitch } from '../utils/seriesPitch';
 import { showToast } from './Toast';
 import Select from './Select';
 import SubmissionStatusSelect from './SubmissionStatusSelect';
@@ -192,7 +192,10 @@ const ProjectPropertiesDialog: React.FC<Props> = ({ project, onClose, onSaved })
   const handleSave = async () => {
     setSaving(true);
     try {
-      const updated = await api.updateProject(project.id, { name, properties: withoutOwnLists(props) });
+      const updated = await api.updateProject(project.id, { name, properties: {
+        ...withoutSeriesPitch(withoutOwnLists(props)),
+        ...changedSeriesPages(project.properties, props),
+      } });
       onSaved(updated);
       onClose();
     } catch (err) {

@@ -653,6 +653,17 @@
     "statusFor": "{{name}} کی حالت",
     "unnamed": "بے نام",
     "saveFailed": "ارسال کا ریکارڈ محفوظ نہیں ہو سکا: {{message}}",
+    "agency": "ایجنسی",
+    "management": "مینجمنٹ",
+    "buyer": "خریدار",
+    "buyerPlaceholder": "اسٹوڈیو، نیٹ ورک یا پروڈیوسر",
+    "deal": "سودا",
+    "deals": {
+      "none": "ابھی کوئی نہیں",
+      "option": "آپشن",
+      "purchase": "خریداری"
+    },
+    "labelled": "{{label}}: {{value}}",
     "status": {
       "sent": "بھیجا گیا",
       "considering": "زیرِ غور",

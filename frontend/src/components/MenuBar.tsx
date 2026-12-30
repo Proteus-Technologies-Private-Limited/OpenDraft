@@ -20,7 +20,7 @@ import { createPortal } from 'react-dom';
 import { Editor } from '@tiptap/react';
 import type { JSONContent } from '@tiptap/core';
 import { useEditorStore, DEFAULT_PAGE_LAYOUT, printedPageNumber, resolveHeaderFooter, useEditorFields } from '../stores/editorStore';
-import { activeTemplateHints, computeBreaks, sceneStartPages } from '../editor/pagination';
+import { activeTemplateHints, computeBreaks } from '../editor/pagination';
 import type { DocumentOrigin } from '../stores/editorStore';
 import { useProjectStore } from '../stores/projectStore';
 import { useAssetStore } from '../stores/assetStore';
@@ -69,6 +69,7 @@ import {
 } from '../utils/linkedFileFormat';
 import { useLinkedFileStore, autoSaveAppliesToOpenDocument } from '../stores/linkedFileStore';
 import { exportPDF, renderPDF, type PDFExportOptions, type PdfPageSelection } from '../utils/pdfExporter';
+import { printedPages } from '../utils/printedPages';
 import { withLargePrint } from '../utils/largePrint';
 import { buildExportFootnotePlan } from '../utils/exportFootnotes';
 import { downloadDocx } from '../utils/docxExporter';
@@ -108,6 +109,7 @@ import { INDUSTRY_STANDARD_ID } from '../stores/formattingTypes';
 import { getCurrentElementRule, getLockedFormatting } from '../utils/effectiveFormatting';
 import { selectionStartsNewPage } from '../editor/extensions';
 import { exporterNeedsDialog, pluginRegistry, resolvePluginText } from '../plugins/registry';
+import { toggleWholeNavigator, useNavigatorShown } from '../utils/panelActions';
 import { useTableReadStore } from '../stores/tableReadStore';
 import { isAiProviderConfigured, useVoiceSettingsStore } from '../stores/voiceSettingsStore';
 import { activeEngineKind } from '../services/tts/engines';
@@ -322,7 +324,6 @@ import RevisionSettingsDialog from './RevisionSettingsDialog';
 import RevisionCoverSheetDialog from './RevisionCoverSheetDialog';
 import ShootingScheduleDialog from './ShootingScheduleDialog';
 import BudgetDialog from './BudgetDialog';
-import VisualBoardsDialog from './VisualBoardsDialog';
 import ReaderCopiesDialog from './ReaderCopiesDialog';
 import ReportsDialog from './ReportsDialog';
 import StoryExportDialog, { type StoryExportKind } from './StoryExportDialog';
@@ -357,7 +358,8 @@ import PdfExportDialog, { type PdfExportChoice } from './PdfExportDialog';
 import { sceneHeadings, sceneRangeDocument, sceneSelectionDocument } from '../utils/pdfSceneExport';
 import { withStructureBands } from '../utils/structureBands';
 import { speakingCharacters } from '../utils/pageSelection';
-import { sanitizeExportFilename, uniqueExportFilename } from '../utils/exportFilename';
+import { sanitizeExportFilename } from '../utils/exportFilename';
+import { zipPdfCopies } from '../utils/pdfCopies';
 import type { PluginExporter } from '../plugins/registry';
 import ScriptProfileDialog from './ScriptProfileDialog';
 import { DEFAULT_SCRIPT_PROFILE } from '../utils/scriptProfile';
@@ -534,9 +536,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const commandKeys = useMemo(() => resolvedShortcuts(shortcutOverrides), [shortcutOverrides]);
   const keyFor = (id: ShortcutCommandId): string | undefined => formatShortcut(commandKeys[id]) || undefined;
   const tableReadOpen = useTableReadStore((s) => s.open);
+  const navigatorShown = useNavigatorShown();
   const {
-    navigatorOpen,
-    toggleNavigator,
     indexCardsOpen,
     toggleIndexCards,
     beatBoardOpen,
@@ -576,6 +577,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
     setStructureBandsVisible,
     storyLinksVisible,
     setStoryLinksVisible,
+    characterNameColorsVisible,
+    setCharacterNameColorsVisible,
     revisionMode,
     setRevisionMode,
     revisionColor,
@@ -636,8 +639,6 @@ const MenuBar: React.FC<MenuBarProps> = ({
     setElementNumbersVisible,
     pageLabels,
   } = useEditorFields(
-    'navigatorOpen',
-    'toggleNavigator',
     'indexCardsOpen',
     'toggleIndexCards',
     'beatBoardOpen',
@@ -677,6 +678,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
     'setStructureBandsVisible',
     'storyLinksVisible',
     'setStoryLinksVisible',
+    'characterNameColorsVisible',
+    'setCharacterNameColorsVisible',
     'revisionMode',
     'setRevisionMode',
     'revisionColor',
@@ -1563,7 +1566,6 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [reportsOpen, setReportsOpen] = useState(false);
   const [scheduleOpen, setScheduleOpen] = useState(false);
   const [budgetOpen, setBudgetOpen] = useState(false);
-  const [boardsOpen, setBoardsOpen] = useState(false);
   const [readerCopiesOpen, setReaderCopiesOpen] = useState(false);
   const [draftsOpen, setDraftsOpen] = useState(false);
   const [storyExport, setStoryExport] = useState<StoryExportKind | null>(null);
@@ -2111,10 +2113,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
       ]);
       const doc = exportJSON(editor);
       const node = editor.schema.nodeFromJSON(doc);
-      const { breaks, pageLabels } = computeBreaks(node, s.pageLayout, activeTemplateHints());
-      // The numbers the script prints: locked labels, or counted from the starting page number.
-      const start = resolveHeaderFooter(s.pageLayout).startingPageNumber;
-      const pages = sceneStartPages(node, breaks).map((page) => pageLabels?.[page - 1] ?? printedPageNumber(page, start));
+      const pages = printedPages(node, s.pageLayout).filter((_, index) => node.child(index).type.name === 'sceneHeading');
       const file = schedulingExport({
         doc,
         characterProfiles: s.characterProfiles,
@@ -2832,18 +2831,12 @@ const MenuBar: React.FC<MenuBarProps> = ({
       if (warning) showToast(warning, 'error');
       return;
     }
-    const { default: JSZip } = await import('jszip');
-    const zip = new JSZip();
     let warning: string | undefined;
-    const used = new Set<string>();
-    for (const copy of copies) {
-      const rendered = await renderPDF(json, title, pageLayout, { ...base, watermark: copy.watermark, security });
+    const bytes = await zipPdfCopies(copies, title, async (watermark) => {
+      const rendered = await renderPDF(json, title, pageLayout, { ...base, watermark, security });
       warning = warning ?? rendered.warning;
-      // Two recipients with the same name must not overwrite each other.
-      const file = uniqueExportFilename(`${title} - ${copy.recipient ?? 'Copy'}`, used);
-      zip.file(`${file}.pdf`, rendered.bytes);
-    }
-    const bytes = await zip.generateAsync({ type: 'uint8array' });
+      return rendered.bytes;
+    });
     const { saveFile } = await import('../utils/fileOps');
     const saved = await saveFile(bytes, `${sanitizeExportFilename(`${title} - Watermarked`)}.zip`, [{ name: 'ZIP archive', extensions: ['zip'] }]);
     if (warning) showToast(warning, 'error');
@@ -4363,7 +4356,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
         {
           icon: <FaColumns />, label: t('menu:view.panels'),
           children: [
-            { icon: <FaCompass />, ...check(navigatorOpen, t('menu:view.navigator')), action: toggleNavigator },
+            { icon: <FaCompass />, ...check(navigatorShown, t('menu:view.navigator')), action: toggleWholeNavigator },
             { icon: <FaTh />, ...check(indexCardsOpen, t('menu:view.indexCards')), action: toggleIndexCards },
             { icon: <FaStream />, ...check(beatBoardOpen, t('menu:view.beatBoard')), action: toggleBeatBoard },
             { icon: <FaListUl />, ...check(outlineOpen, t('menu:view.outline')), action: toggleOutline },
@@ -4397,7 +4390,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
               if (s.statisticsOpen) s.setStatisticsOpen(false);
               s.setStoryTimelineOpen(true);
             } },
-            { icon: <FaImages />, label: t('menu:view.visualBoards'), title: t('menu:view.visualBoardsTip'), action: () => setBoardsOpen(true) },
+            { icon: <FaImages />, label: t('menu:view.visualBoards'), title: t('menu:view.visualBoardsTip'), action: () => useEditorStore.getState().setVisualBoardsOpen(true) },
             { icon: <FaStickyNote />, ...check(scriptNotesOpen, t('menu:view.notesPanel')), action: toggleScriptNotes },
             { icon: <FaUsers />, ...check(characterProfilesOpen, t('menu:view.characters')), action: toggleCharacterProfiles },
             { icon: <FaTags />, ...check(tagsPanelOpen, t('menu:view.tags')), action: toggleTagsPanel },
@@ -4415,6 +4408,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
             { icon: <FaHighlighter />, ...check(authorsVisible, t('menu:view.whoWroteWhat')), title: t('menu:view.whoWroteWhatTip'), action: () => setAuthorsVisible(!authorsVisible) },
             { icon: <FaHighlighter />, ...check(structureBandsVisible, t('menu:view.structureColors')), title: t('menu:view.structureColorsTip'), action: () => setStructureBandsVisible(!structureBandsVisible) },
             { icon: <FaHighlighter />, ...check(storyLinksVisible, t('menu:view.storyLinks')), title: t('menu:view.storyLinksTip'), action: () => setStoryLinksVisible(!storyLinksVisible) },
+            { icon: <FaHighlighter />, ...check(characterNameColorsVisible, t('menu:view.characterNameColors')), title: t('menu:view.characterNameColorsTip'), action: () => setCharacterNameColorsVisible(!characterNameColorsVisible) },
           ],
         },
         {
@@ -5653,9 +5647,25 @@ const MenuBar: React.FC<MenuBarProps> = ({
               {/* i18n-ignore-start: release notes stay English in phase 1 */}
               <div className="about-subsection-title">v2.22.0</div>
               <ul className="about-list">
+                <li><strong>Close One Panel, Keep the Rest</strong> &mdash; When the Navigator&rsquo;s panels are spread out, side by side or on both sides, the close button closes only the panel it is on. Turning <em>View &rarr; Panels &rarr; Navigator</em> off and on brings them all back.</li>
+                <li><strong>Visual Boards in Their Own Window</strong> &mdash; On a computer, the button at the top of <em>Visual Boards</em> opens them in a window you can put on another screen and leave open while you write.</li>
+                <li><strong>Panels Are Easier to Resize</strong> &mdash; The edge of Notes and the other side panels has a grip and is easier to take hold of, and it stays under the pointer when two panels are side by side. Panels keep the size you gave them the next time you open OpenDraft. A panel in its own window reopens at the size you left it instead of a little taller each time.</li>
+                <li><strong>See Which Scene You Are In</strong> &mdash; The Navigator highlights the scene the cursor is in, in the Scenes and Structure tabs, and scrolls to keep it in view as you move through the script.</li>
+                <li><strong>AI Assistant Connects to LM Studio</strong> &mdash; In the app, the AI Assistant no longer fails with <em>Failed to fetch</em> when LM Studio or Ollama has its default settings, and it can use a server on another computer on your network. If it cannot connect, <em>Test connection</em> says why.</li>
+                <li><strong>Check Your Action Lines</strong> &mdash; <em>Script Health</em> can point out action that slows a reader down: &ldquo;begins to&rdquo;, &ldquo;we see&rdquo;, a <em>(beat)</em> with nothing in it, and paragraphs that show many things at once. Tick <em>Check how action lines are written</em> in <em>Tools &rarr; Analytics &rarr; Script Health</em> to turn it on. It is for scripts in English and runs on your device.</li>
+                <li><strong>Clearance List</strong> &mdash; Before a script is shot, somebody has to check its names. The new <em>Clearance List</em> in <em>Tools &rarr; Analytics &rarr; Reports&hellip;</em> gathers what a clearance researcher looks at: the characters, the people, businesses, brands and phone numbers in the dialogue and the description, the locations and the music, each with its scenes, its pages and the line it comes from. It is a list of what to check, made on your device; it never says that a name is clear.</li>
+                <li><strong>Plotline Balance</strong> &mdash; In <em>Tools &rarr; Analytics &rarr; Reports&hellip;</em>, see how many scenes and pages each A, B and C story has, where it starts and ends, and the longest stretch it disappears for.</li>
+                <li><strong>Tell Readers What Notes You Want</strong> &mdash; A reader copy can open with how far along the draft is and your own questions, such as &ldquo;big picture only, please&rdquo;. Fill them in under <em>File &rarr; Versions &rarr; Share a Reader Copy&hellip;</em> before you make the link, or change them later with <em>Stage and questions&hellip;</em>.</li>
+                <li><strong>What a Character Wants and Needs</strong> &mdash; The Story tab of a character&rsquo;s profile has room for a <em>Want</em>, a <em>Need</em> and the <em>Contradiction</em> between them. Mark the scenes that test each one in <em>Tools &rarr; Character Arcs&hellip;</em>, in Scene Details or on the character&rsquo;s Scenes tab, and the profile and the new <em>Want and Need</em> report show which are never tested.</li>
+                <li><strong>Track Your Story&rsquo;s Questions</strong> &mdash; <em>Story Questions</em> are a new kind of entry in <em>Tools &rarr; Story Bible&hellip;</em>, for what the audience is left wondering. Give each one a working answer, lock the answer when it is settled, and list the scenes that raise it, give a clue or answer it, in one script or across a series. Reports and Series Reports have a new <em>Story Questions</em> report.</li>
+                <li><strong>Pitch a Whole Series</strong> &mdash; <em>File &rarr; Export &rarr; Submissions and Pitch &rarr; Pitch Document&hellip;</em> can now add pages for the world, the tone, season one and later seasons. Every script in the project shares them. <em>Think of them as</em> on a character&rsquo;s profile adds a line on who to picture in the part.</li>
                 <li><strong>Season Board</strong> &mdash; Plan a season before you write it. A project&rsquo;s new <em>Season</em> tab lays out its episodes against its storylines, with a box for what happens to each storyline in each episode, and shows whether an episode is at story, outline, script, prep, shooting or editing, or finished. Link each episode to its script when there is one, and export the board as PDF or CSV from <em>Series Reports</em>.</li>
                 <li><strong>Writers&rsquo; Guide</strong> &mdash; Give a writer new to the show what they need to know. <em>Writers&rsquo; Guide&hellip;</em> in a project&rsquo;s <em>Project</em> menu puts the premise, format, world, tone, episode formula, dos and don&rsquo;ts, the characters and their voices, the Series Bible and a story listing from the Season Board in one PDF or Word document.</li>
-                <li><strong>Pitch a Whole Series</strong> &mdash; <em>File &rarr; Export &rarr; Submissions and Pitch &rarr; Pitch Document&hellip;</em> can now add pages for the world, the tone, season one and later seasons. Every script in the project shares them. <em>Think of them as</em> on a character&rsquo;s profile adds a line on who to picture in the part.</li>
+                <li><strong>Reps, Buyers and Deals on Submissions</strong> &mdash; A project&rsquo;s <em>Submissions</em> tab can now record the agency and management company behind each submission, the buyer, and whether it led to an option or a purchase. Click the arrow at the end of a row to fill them in.</li>
+                <li><strong>Watermarked Budgets</strong> &mdash; <em>Tools &rarr; Analytics &rarr; Budget Top Sheet&hellip;</em> can now put a watermark on the PDF: CONFIDENTIAL, or the name of the person it is for, with one copy per recipient saved together in a <code>.zip</code>. It can also need a password to open.</li>
+                <li><strong>Budget Caps and Spending Limits</strong> &mdash; Cap what a line can cost, such as a kit rental at 50 a day but never more than 500. Give an account or the whole budget a spending limit, and it says how much is left or how far over you are. Both are in <em>Tools &rarr; Analytics &rarr; Budget Top Sheet&hellip;</em></li>
+                <li><strong>Template from a Sample Script</strong> &mdash; Writing a spec episode? In <em>Format &rarr; Formatting Template&hellip;</em>, choose <em>Template from a Sample Script&hellip;</em> and open a script of the show. OpenDraft reads its teaser, acts and tag, page breaks, scene numbering, header and footer into a template of your own, for you to check first. Your own templates also keep their starting outline and page settings after a restart now.</li>
+                <li><strong>Character Name Colors</strong> &mdash; <em>View &rarr; Highlights &rarr; Character Name Colors</em> gives each character&rsquo;s name its own color on the page, so you can see at a glance who is speaking. To choose a character&rsquo;s color yourself, pick it on their profile and turn <em>Highlight</em> on. Only the screen changes: printed pages and exports stay as they were.</li>
               </ul>
               <div className="about-subsection-title">v2.21.0</div>
               <ul className="about-list">
@@ -6429,7 +6439,6 @@ const MenuBar: React.FC<MenuBarProps> = ({
     {draftsOpen && editor && (
       <DraftsDialog editor={editor} live={isCollabActive === true} onClose={() => { setDraftsOpen(false); editor.commands.focus(); }} />
     )}
-    {boardsOpen && <VisualBoardsDialog onClose={() => setBoardsOpen(false)} />}
     {budgetOpen && editor && (
       <BudgetDialog editor={editor} onClose={() => setBudgetOpen(false)} />
     )}

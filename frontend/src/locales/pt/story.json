@@ -841,6 +841,22 @@
         "others4": "Sobre o que você mente, e para quem?",
         "others5": "O que dizem de você quando sai da sala?"
       }
+    },
+    "desire": {
+      "title": "Desejo e necessidade",
+      "help": "o que busca, o que lhe falta e por que não pode ter os dois",
+      "want": "Desejo",
+      "need": "Necessidade",
+      "contradiction": "Contradição",
+      "placeholder": {
+        "want": "O que busca e diria em voz alta...",
+        "need": "O que lhe falta, muitas vezes sem saber...",
+        "contradiction": "Por que conseguir um lhe custa o outro..."
+      },
+      "testedIn": "Posto à prova nas cenas",
+      "untested": "Nenhuma cena põe isto à prova ainda. Marque uma na aba “Cenas” ou em “Arcos dos personagens”.",
+      "tests": "Põe à prova",
+      "marksLabel": "O que a cena {{scene}} põe à prova em {{character}}"
     }
   },
   "storyMap": {
@@ -1399,6 +1415,7 @@
   "characterArcs": {
     "title": "Arcos dos personagens",
     "intro": "Anote onde cada personagem está em cada cena: o que quer, sente ou sabe. As células sombreadas são cenas em que o personagem fala ou aparece.",
+    "testsIntro": "Se a ficha de um personagem tem um desejo, uma necessidade ou uma contradição, os botões abaixo de cada nota marcam as cenas que os põem à prova.",
     "characters": "Personagens",
     "scene": "Cena",
     "cell": "{{character}} na cena {{scene}}",
@@ -1443,6 +1460,7 @@
       "event": "História e acontecimentos",
       "lore": "Lore",
       "secret": "Segredos",
+      "question": "Perguntas da história",
       "research": "Pesquisa",
       "other": "Outros"
     },
@@ -1459,6 +1477,35 @@
       "tooSoon": "Fala disto antes de descobrir",
       "gone": "Cena não encontrada",
       "notListed": "Não consta entre quem sabe"
+    },
+    "question": {
+      "lock": "Fixada: esta é a resposta",
+      "locked": "Fixada",
+      "scenes": "Cenas que a mostram",
+      "noScenes": "Nenhuma cena mostra esta pergunta ainda.",
+      "addScene": "Adicionar uma cena…",
+      "part": "O que {{place}} faz",
+      "parts": {
+        "raised": "Levanta a pergunta",
+        "clue": "Dá uma pista",
+        "answered": "Responde"
+      },
+      "status": {
+        "open": "Ainda sem resposta",
+        "working": "Resposta provisória"
+      },
+      "checks": {
+        "answeredEarly": "Respondida antes de ser levantada",
+        "notLocked": "Respondida em uma cena, mas a resposta não está fixada"
+      },
+      "report": {
+        "label": "Perguntas da história",
+        "description": "Cada pergunta em aberto da história, sua resposta provisória, se ela está fixada e as cenas que a mostram.",
+        "summary": "Perguntas: {{questions}} · Fixadas: {{locked}} · Sem resposta em uma cena: {{unanswered}} · A verificar: {{toCheck}}",
+        "question": "Pergunta",
+        "answer": "Resposta",
+        "status": "Situação"
+      }
     },
     "series": {
       "title": "Bíblia da série",
@@ -1504,7 +1551,8 @@
       "broken": "O que acontece se for quebrada",
       "when": "Quando aconteceu",
       "cause": "O que o causou",
-      "consequences": "O que mudou"
+      "consequences": "O que mudou",
+      "answer": "Resposta provisória"
     }
   },
   "storyLinks": {

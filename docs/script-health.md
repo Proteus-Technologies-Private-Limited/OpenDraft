@@ -61,6 +61,18 @@ The first version covers:
   dropped when all its pairs are already listed. Sound needs the Latin alphabet.
   The dialog's checkbox turns the check off on this device (`utils/similarNamesInput.ts`),
   for the Reports version too. `utils/nameLikeness.ts` is shared with dictation.
+- Action lines (`utils/actionLines.ts`), off until the writer ticks it
+  (`utils/actionLinesInput.ts`), for the Reports version too. English scripts
+  only, and not in formats whose `scriptTypeGroup` is Audio, Stage, Prose,
+  Comics or AV; the dialog says so when the box is ticked and the check cannot run.
+  It finds "begins/starts to" plus a verb (or its -ing form) unless the action is cut
+  short, "we see/hear", a beat or pause with nothing else in it (parenthetical,
+  brackets in dialogue, or a sentence of its own in the action), and paragraphs
+  of 40 words or more that turn to four or more subjects. Subjects are counted
+  sentence by sentence from the first words, so the number is approximate:
+  pronouns, a subject already named and a sentence that opens with its verb go
+  on with the same one. Text in quotation marks, struck suggestions and passages
+  in another language are skipped. Passive voice stays with Writing Suggestions.
 
 **Go to finding** closes the report and selects the current text location.
 An unresolved note whose mark is missing offers **Open notes**, filtered to that

@@ -9,7 +9,7 @@
  */
 import type { ProjectProperties } from '../services/api';
 import {
-  keepLinkedNotes, linkNote, putEntry, relatedEntries, setLinked, setLinkNote, unlinked, type BibleEntry,
+  keepLinkedNotes, linkNote, putEntry, relatedEntries, setLinked, setLinkNote, unlinked, type BibleEntry, type SceneRef,
 } from './storyBible';
 
 export interface BibleLists {
@@ -51,19 +51,20 @@ export function setLinkNoteAcross(lists: BibleLists, a: string, b: string, note:
   return { script: from(lists.script), series: from(lists.series) };
 }
 
-/** The script a move starts from: what its characters learn "in this script" is then said to be in. */
+/** The script a move starts from: what it places "in this script" is then said to be in. */
 export interface HomeScript {
   id?: string;
   title: string;
 }
 
-/** The entry as other scripts can read it: a scene somebody learns it in says which script it is in. */
+/** The entry as other scripts can read it: every scene it names says which script it is in. */
 export function forSeries(entry: BibleEntry, { id, title }: HomeScript): BibleEntry {
-  if (!entry.knownBy) return entry;
+  const inScript = <R extends SceneRef>(ref: R): R => (!ref.scriptId && !ref.script && (ref.sceneUid || ref.heading)
+    ? { ...ref, ...(id ? { scriptId: id } : {}), script: title } : ref);
   return {
     ...entry,
-    knownBy: entry.knownBy.map((k) => (!k.scriptId && !k.script && (k.sceneUid || k.heading)
-      ? { ...k, ...(id ? { scriptId: id } : {}), script: title } : k)),
+    ...(entry.knownBy ? { knownBy: entry.knownBy.map(inScript) } : {}),
+    ...(entry.questionScenes ? { questionScenes: entry.questionScenes.map(inScript) } : {}),
   };
 }
 

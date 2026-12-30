@@ -30,16 +30,19 @@ import { withChosenVoice } from '../services/tts/voiceAssign';
 import { useTableReadStore } from '../stores/tableReadStore';
 import Select from './Select';
 import { AssetImagePicker, ImageLightbox, ReferenceImageGallery } from './ReferenceImages';
-import { useEditorDoc } from '../hooks/useEditorTransactions';
-import { collectSceneBriefs, costumesIn, type SceneBrief } from '../utils/sceneDetails';
+import { useEditorDoc, useEditorSelector } from '../hooks/useEditorTransactions';
+import { useSuggestModeStore } from '../stores/suggestModeStore';
+import { DESIRE_KINDS, collectSceneBriefs, costumesIn, testsIn, withTest, type DesireKind, type SceneBrief } from '../utils/sceneDetails';
 import { ageOn, ageText, briefDates, cleanStoryDate } from '../utils/characterAges';
 import { newCostumeId, type CharacterCostume } from '../utils/characterCostumes';
 import { lookForScene, locationNamed } from '../utils/locationData';
-import { goToPosition, useNarrowPanel, jumpToPanel } from '../utils/storyPanels';
+import { goToPosition, useNarrowPanel, jumpToPanel, writeSceneDetails } from '../utils/storyPanels';
 import { MAX_TRAIT_FIELDS, cleanTraitName, traitNames, traitValue, withTrait, withoutTrait } from '../utils/characterTraits';
 import { INTERVIEW_SETS, addQuestions, missingQuestions } from '../utils/characterInterview';
 import { CompletenessRing, DraftText, ImageSlot, StoryPanelHeader, StoryPanelTabs, type CompletenessField } from './StoryPanelParts';
 import { PanelPopoutButton } from './PanelPopout';
+import DesireMarks from './DesireMarks';
+import { shownDesires } from '../utils/characterArcs';
 
 // Default colors for auto-assignment (VIBGYOR palette)
 const DEFAULT_HIGHLIGHT_COLORS = [
@@ -339,6 +342,8 @@ const CharacterProfiles: React.FC<CharacterProfilesProps> = ({ editor, projectId
   const { shouldRender, animationState } = useDelayedUnmount(characterProfilesOpen, 250);
   // Its lists are read off the document, so a selection that moves needs no render.
   const doc = useEditorDoc(editor, shouldRender);
+  const suggesting = useSuggestModeStore((s) => s.suggesting);
+  const canMark = useEditorSelector(shouldRender ? editor : null, (ed) => ed.isEditable, false, 'editability', Object.is) && !suggesting;
   const panelRef = useRef<HTMLDivElement>(null);
   useSwipeDismiss(panelRef, { direction: 'right', onDismiss: toggleCharacterProfiles, enabled: shouldRender && !isWide });
   const narrowPanel = useNarrowPanel(panelRef, shouldRender, 620);
@@ -396,6 +401,15 @@ const CharacterProfiles: React.FC<CharacterProfilesProps> = ({ editor, projectId
     goToPosition(editor, scene.pos + 1);
     jumpToPanel('scene-details', 'characters');
   }, [editor]);
+
+  const markTest = useCallback((scene: SceneBrief, name: string, kind: DesireKind, on: boolean) => {
+    try {
+      writeSceneDetails(editor, scene.pos, (d) => withTest(d, name, kind, on));
+    } catch (err) {
+      console.error('[character profiles] could not save the scene', err);
+      showToast(t('sceneDetails.saveFailed'), 'error');
+    }
+  }, [editor, t]);
 
   // Detect potential characters mentioned in action lines (ALL-CAPS words 2+ chars)
   // that are not yet in the character list — these may be non-speaking characters
@@ -948,6 +962,33 @@ const CharacterProfiles: React.FC<CharacterProfilesProps> = ({ editor, projectId
     );
   };
 
+  const renderDesire = (name: string, prof: CharacterProfile) => (
+    <div className="sp-field sp-desire">
+      <div className="sp-sec">{t('characters.desire.title')}<small>{t('characters.desire.help')}</small></div>
+      {DESIRE_KINDS.map((kind) => {
+        const id = `char-${kind}-${name}`;
+        const scenes = briefs.filter((s) => testsIn(s.details, name).includes(kind));
+        return (
+          <div key={kind} className="sp-field">
+            <label className="sp-label" htmlFor={id}>{t(`characters.desire.${kind}`)}</label>
+            <DraftText key={name} id={id} multiline value={prof[kind] ?? ''} placeholder={t(`characters.desire.placeholder.${kind}`)}
+              onCommit={(v) => upsertCharacterProfile(name, { [kind]: v.trim() || undefined })} />
+            {scenes.length > 0 ? (
+              <span className="sp-note sp-chips">
+                {t('characters.desire.testedIn')}
+                {scenes.map((s) => (
+                  <button key={s.pos} type="button" className="sp-link" title={s.heading || t('sceneDetails.untitled')} onClick={() => openScene(s)}>
+                    {s.number ?? s.index + 1}
+                  </button>
+                ))}
+              </span>
+            ) : prof[kind] && <span className="sp-note">{t('characters.desire.untested')}</span>}
+          </div>
+        );
+      })}
+    </div>
+  );
+
   const renderStoryTab = (name: string, prof: CharacterProfile) => (
     <>
       <div className="sp-field">
@@ -955,6 +996,7 @@ const CharacterProfiles: React.FC<CharacterProfilesProps> = ({ editor, projectId
         <MiniRichText value={prof.backstory} onChange={(html) => upsertCharacterProfile(name, { backstory: html })}
           placeholder={t('characters.placeholder.backstory')} minHeight={110} />
       </div>
+      {renderDesire(name, prof)}
       <div className="sp-field">
         <label className="sp-label">{t('characters.field.arc')}</label>
         <MiniRichText value={prof.arc || ''} onChange={(html) => upsertCharacterProfile(name, { arc: html })}
@@ -1068,6 +1110,12 @@ const CharacterProfiles: React.FC<CharacterProfilesProps> = ({ editor, projectId
       const age = ageOn(prof.birthDate, date);
       return age ? <span title={date}>{ageText(age)}</span> : <span className="sp-note">—</span>;
     };
+    // What each scene tests shows once there is something to test.
+    const showTests = shownDesires(prof, scenes.flatMap((s) => testsIn(s.details, name))).length > 0;
+    const testsCell = (r: typeof rows[number]) => (
+      <DesireMarks character={name} profile={prof} scene={r.s.number ?? r.s.index + 1} marked={testsIn(r.s.details, name)}
+        disabled={!canMark} onToggle={(kind, on) => markTest(r.s, name, kind, on)} />
+    );
     const costumesCell = (r: typeof rows[number]) => (r.worn.length ? (
       <span className="sp-chips">
         {r.worn.map((w, j) => (
@@ -1108,7 +1156,7 @@ const CharacterProfiles: React.FC<CharacterProfilesProps> = ({ editor, projectId
             <table className="sp-table">
               <thead>
                 <tr>
-                  <th>{t('characters.col.number')}</th><th>{t('characters.col.scene')}</th>{showAges && <th>{t('characters.field.age')}</th>}<th>{t('characters.col.location')}</th>
+                  <th>{t('characters.col.number')}</th><th>{t('characters.col.scene')}</th>{showAges && <th>{t('characters.field.age')}</th>}{showTests && <th>{t('characters.desire.tests')}</th>}<th>{t('characters.col.location')}</th>
                   <th>{t('characters.col.costumes')}</th><th>{t('characters.col.with')}</th><th>{t('characters.col.lines')}</th>
                 </tr>
               </thead>
@@ -1118,6 +1166,7 @@ const CharacterProfiles: React.FC<CharacterProfilesProps> = ({ editor, projectId
                     <td className="sp-note">{r.s.number ?? r.s.index + 1}</td>
                     <td><button type="button" className="sp-link" onClick={() => openScene(r.s)}>{r.s.heading || t('sceneDetails.untitled')}</button></td>
                     {showAges && <td style={{ whiteSpace: 'nowrap' }}>{ageCell(r)}</td>}
+                    {showTests && <td>{testsCell(r)}</td>}
                     <td>{locationCell(r)}</td>
                     <td>{costumesCell(r)}</td>
                     <td>{withCell(r)}</td>
@@ -1139,6 +1188,7 @@ const CharacterProfiles: React.FC<CharacterProfilesProps> = ({ editor, projectId
                 </div>
                 <dl className="sp-kv">
                   {showAges && <><dt>{t('characters.field.age')}</dt><dd>{ageCell(r)}</dd></>}
+                  {showTests && <><dt>{t('characters.desire.tests')}</dt><dd>{testsCell(r)}</dd></>}
                   <dt>{t('characters.costumes')}</dt><dd>{costumesCell(r)}</dd>
                   <dt>{t('characters.col.location')}</dt><dd>{locationCell(r)}</dd>
                   <dt>{t('characters.col.with')}</dt><dd>{withCell(r)}</dd>

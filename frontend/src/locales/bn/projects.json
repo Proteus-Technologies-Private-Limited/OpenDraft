@@ -653,6 +653,17 @@
     "statusFor": "{{name}}-এর অবস্থা",
     "unnamed": "নামহীন",
     "saveFailed": "জমার তালিকা সংরক্ষণ করা যায়নি: {{message}}",
+    "agency": "এজেন্সি",
+    "management": "ম্যানেজমেন্ট",
+    "buyer": "ক্রেতা",
+    "buyerPlaceholder": "স্টুডিও, নেটওয়ার্ক বা প্রযোজক",
+    "deal": "চুক্তি",
+    "deals": {
+      "none": "এখনও নেই",
+      "option": "অপশন",
+      "purchase": "ক্রয়"
+    },
+    "labelled": "{{label}}: {{value}}",
     "status": {
       "sent": "পাঠানো হয়েছে",
       "considering": "বিবেচনাধীন",

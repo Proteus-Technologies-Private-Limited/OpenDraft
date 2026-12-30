@@ -78,7 +78,7 @@ async def get_project(project_id: str, user: AuthUser = Depends(require_verified
     shared = await shared_projects.project_summary(user, project_id)
     if shared:
         data["shared"] = shared
-        data["properties"] = shared_projects.without_private_lists(data.get("properties"))
+        data["properties"] = shared_projects.without_ideas(data.get("properties"))
     return data
 
 
@@ -97,8 +97,8 @@ async def reorder_projects(body: ReorderRequest):
 async def update_project(project_id: str, body: ProjectUpdate):
     try:
         props = body.properties.model_dump() if body.properties else None
-        # Properties are written whole. A client that does not send the shared
-        # Story Bible, the Idea Inbox, the Season Board or the series pitch did not mean to empty it.
+        # Properties are written whole. A client that does not send one of these
+        # did not mean to empty it.
         if props is not None:
             kept = KEPT_PROPERTIES - body.properties.model_fields_set
             if kept:
