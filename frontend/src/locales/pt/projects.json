@@ -98,6 +98,7 @@
     "select": "— Selecionar —",
     "saveFailed": "Falha ao salvar",
     "saving": "Salvando...",
+    "seriesPitch": "Pitch da série",
     "registrationLegal": "Registro e jurídico",
     "submissionLog": "Registro de envios",
     "field": {
@@ -402,9 +403,11 @@
     "tab": {
       "scripts": "Roteiros",
       "ideas": "Ideias",
+      "room": "Notas da sala",
       "assets": "Recursos",
       "versions": "Versões",
-      "submissions": "Envios"
+      "submissions": "Envios",
+      "season": "Temporada"
     },
     "sort": {
       "title": "Título",
@@ -509,6 +512,8 @@
       "_beatColumns": "Coluna do quadro de beats",
       "_plotlines": "Trama",
       "_drafts": "Tratamento",
+      "_distributionPeople": "Pessoa da lista de distribuição",
+      "_distributionSends": "Envio da lista de distribuição",
       "_currentDraft": "Tratamento atual",
       "_revisionHistory": "Histórico de revisões",
       "_titlePage": "Página de rosto",
@@ -674,6 +679,17 @@
     "statusFor": "Status de {{name}}",
     "unnamed": "Sem nome",
     "saveFailed": "Não foi possível salvar o registro de envios: {{message}}",
+    "agency": "Agência",
+    "management": "Empresariamento",
+    "buyer": "Comprador",
+    "buyerPlaceholder": "Estúdio, canal ou produtora",
+    "deal": "Acordo",
+    "deals": {
+      "none": "Nenhum ainda",
+      "option": "Opção",
+      "purchase": "Compra"
+    },
+    "labelled": "{{label}}: {{value}}",
     "status": {
       "sent": "Enviado",
       "considering": "Em análise",
@@ -700,6 +716,47 @@
       "greetingBlank": "Olá,",
       "tabDue": "Para acompanhar: {{count}}"
     }
+  },
+  "season": {
+    "about": "Planeje uma temporada antes de existirem os roteiros: uma linha para cada episódio, uma coluna para cada trama e o que acontece onde se cruzam.",
+    "scriptsFirst": "Os roteiros que já estão neste projeto viram os primeiros episódios.",
+    "setUp": "Criar quadro",
+    "storyline": "Trama",
+    "storylineName": "Trama {{letter}}",
+    "nameOf": "Nome da trama {{number}}",
+    "colorOf": "Cor de {{name}}",
+    "usedIn": "Episódios: {{used}} de {{total}}",
+    "moveBack": "Mover {{name}} para trás",
+    "moveForward": "Mover {{name}} para a frente",
+    "episodeNumber": "Episódio {{number}}",
+    "titleOf": "Título de {{name}}",
+    "stageOf": "Etapa de {{name}}",
+    "scriptOf": "Roteiro de {{name}}",
+    "noScript": "Ainda sem roteiro",
+    "openScript": "Abrir o roteiro de {{name}}",
+    "addEpisode": "Adicionar episódio",
+    "addStoryline": "Adicionar trama",
+    "remove": "Excluir {{name}}",
+    "removed": "Excluído: {{name}}",
+    "export": "Exportar…",
+    "loadFailed": "Não foi possível ler o quadro da temporada: {{message}}",
+    "notSaved": "As últimas alterações ainda não foram salvas: {{message}}",
+    "serverTooOld": "Este servidor ainda não tem o quadro da temporada. Ele precisa de uma versão mais recente do OpenDraft.",
+    "stages": "Episódios em cada etapa",
+    "stage": {
+      "story": "História",
+      "outline": "Escaleta",
+      "script": "Roteiro",
+      "prep": "Pré-produção",
+      "shooting": "Filmagem",
+      "editing": "Montagem",
+      "finished": "Concluído"
+    },
+    "report": "Quadro da temporada",
+    "reportDescription": "A temporada como foi planejada: a etapa de cada episódio e o que acontece nele com cada trama.",
+    "reportSummary": "Episódios: {{episodes}} · Tramas: {{storylines}}",
+    "number": "N.º",
+    "stageColumn": "Etapa"
   },
   "seriesReports": {
     "open": "Relatórios da série…",
@@ -739,6 +796,18 @@
       "contingency": "Contingência",
       "counted": "Episódios com orçamento: {{budgets}} de {{total}}",
       "mixed": "Estes episódios estão orçados em moedas diferentes, por isso não são somados"
+    },
+    "setups": {
+      "label": "Preparações e pagamentos",
+      "description": "Todas as preparações da série, onde são pagas e quais nunca são.",
+      "summary": "Preparações: {{setups}} · Sem pagamento: {{unpaid}} · Pagas em outro episódio: {{across}}",
+      "setup": "Preparação",
+      "payoff": "Pagamento",
+      "unpaid": "Sem pagamento",
+      "early": "O pagamento vem antes da preparação",
+      "noSetup": "Sem preparação",
+      "payoffNotKnown": "Pagamento desconhecido",
+      "setupNotKnown": "Preparação desconhecida ({{script}})"
     }
   },
   "projectRename": {

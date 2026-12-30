@@ -85,7 +85,7 @@ import {
   type ToolbarBar,
   type ToolbarLabelMode,
 } from '../utils/toolbarLayout';
-import { togglePanel, usePanelOpen } from '../utils/panelActions';
+import { togglePanel, toggleWholeNavigator, useNavigatorShown, usePanelOpen } from '../utils/panelActions';
 import { panelIcon, usePanelLabel } from './toolbar/toolbarMeta';
 import ZoomControl from './toolbar/ZoomControl';
 import LayoutSwitcher from './toolbar/LayoutSwitcher';
@@ -280,8 +280,6 @@ const ControlBar: React.FC<ControlBarProps> = ({ editor, bar, items, hidden, edi
     focusMode,
     toolbarLayout,
     setLayoutDialog,
-    navigatorOpen,
-    toggleNavigator,
     appearance,
     setAppearance,
     sceneNumbersVisible,
@@ -304,14 +302,13 @@ const ControlBar: React.FC<ControlBarProps> = ({ editor, bar, items, hidden, edi
     'focusMode',
     'toolbarLayout',
     'setLayoutDialog',
-    'navigatorOpen',
-    'toggleNavigator',
     'appearance',
     'setAppearance',
     'sceneNumbersVisible',
     'setSceneNumbersVisible',
     'pageLayout',
   );
+  const navigatorShown = useNavigatorShown();
   const isTop = bar === 'top';
   const phone = usePhoneScreen();
   /** The label a control shows here: a phone's toolbar has room for icons only. */
@@ -1207,7 +1204,7 @@ const ControlBar: React.FC<ControlBarProps> = ({ editor, bar, items, hidden, edi
       case 'navigator':
         return <div className="toolbar-group" key="navigator">
           {plainButton('navigator', mode, <FaCompass />, t('layout.labels.navigator'), t('layout.labels.navigator'),
-            () => { toggleNavigator(); closeOverflow(inOverflow); }, { active: navigatorOpen })}
+            () => { toggleWholeNavigator(); closeOverflow(inOverflow); }, { active: navigatorShown })}
         </div>;
       default: break;
     }

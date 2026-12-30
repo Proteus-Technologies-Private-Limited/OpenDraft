@@ -21,19 +21,21 @@ import {
   SCENE_DETAILS_ATTR, SHOT_COSTUMES_ATTR,
   addPresentCharacter, addSceneCostume, collectSceneBriefs, costumesIn, moveSceneCostume,
   readSceneDetails, readShotCostumes, removePresentCharacter, removeSceneCostume, sceneAt,
-  setSceneCostumeWhen, shotCostumeFor, shotShowsCharacter, storyDayChoices, withStoryDate, withStoryDay,
+  setSceneCostumeWhen, shotCostumeFor, shotShowsCharacter, storyDayChoices, testsIn, withStoryDate, withStoryDay, withTest,
   type SceneBrief, type SceneDetails,
 } from '../utils/sceneDetails';
 import { ageLabel, ageOn, briefDates, cleanStoryDate } from '../utils/characterAges';
 import { lookForScene, locationNamed } from '../utils/locationData';
 import { newCostumeId, type CharacterCostume } from '../utils/characterCostumes';
 import { characterKey } from '../utils/nodeText';
-import { goToPosition, useNarrowPanel, writeSceneDetails, jumpToPanel } from '../utils/storyPanels';
+import { goToPosition, holdScene, useNarrowPanel, writeSceneDetails, jumpToPanel } from '../utils/storyPanels';
 import { characterRoleLabel } from './RelationshipMap';
 import { DraftText, StoryPanelHeader } from './StoryPanelParts';
+import DesireMarks from './DesireMarks';
 import SceneIdeas from './SceneIdeas';
 import VoiceNotes from './VoiceNotes';
 import SceneStatusFields from './SceneStatusFields';
+import ToneNotes from './ToneNotes';
 import { sceneFieldsInUse } from '../utils/sceneStatus';
 import Select from './Select';
 import { useImageSrc } from '../hooks/useImageSrc';
@@ -217,10 +219,10 @@ const SceneDetailsPanel: React.FC<Props> = ({ editor, projectId, isCollabGuest =
 
   const profileOf = useCallback((name: string) => profiles.find((p) => p.name === name), [profiles]);
 
-  /** Rewrite a scene heading's details; a failure is logged and shown. */
-  const writeDetails = useCallback((pos: number, change: (d: SceneDetails) => SceneDetails) => {
+  /** Rewrite a scene heading's details, by its position or its id; a failure is logged and shown. */
+  const writeDetails = useCallback((at: number | string, change: (d: SceneDetails) => SceneDetails) => {
     try {
-      writeSceneDetails(editor, pos, change);
+      writeSceneDetails(editor, at, change);
     } catch (err) {
       console.error('[scene details] could not save the scene', err);
       showToast(t('sceneDetails.saveFailed'), 'error');
@@ -430,6 +432,14 @@ const SceneDetailsPanel: React.FC<Props> = ({ editor, projectId, isCollabGuest =
               </button>
             )}
           </div>
+          <DesireMarks
+            character={member.name}
+            profile={prof}
+            scene={scene.number ?? scene.index + 1}
+            marked={testsIn(details, member.name)}
+            disabled={!editable || suggesting}
+            onToggle={(kind, on) => writeDetails(scene.pos, (d) => withTest(d, member.name, kind, on))}
+          />
           {worn.map((ref, i) => {
             const costume = owned.find((c) => c.id === ref.costumeId);
             const label = costume?.name ?? t('sceneDetails.costumeGone');
@@ -579,8 +589,11 @@ const SceneDetailsPanel: React.FC<Props> = ({ editor, projectId, isCollabGuest =
           canEdit={editable && !suggesting && !isCollabGuest} onChange={(change) => writeDetails(scene.pos, change)} />
       )}
 
-      <SceneStatusFields sceneKey={scene.index} details={details} onChange={(change) => writeDetails(scene.pos, change)}
+      <SceneStatusFields editor={editor} sceneKey={scene.index} details={details} onChange={(change) => writeDetails(scene.pos, change)}
         canEdit={editable && !suggesting} inUse={fieldsInUse} />
+
+      <ToneNotes sceneUid={scene.uid} details={details} onStart={() => holdScene(editor, scene.pos)} onChange={writeDetails}
+        canEdit={editable && !suggesting} />
 
       <div className="sp-field">
         <label className="sp-label" htmlFor={`sd-day-${scene.index}`}>{t('sceneDetails.storyDay')}</label>

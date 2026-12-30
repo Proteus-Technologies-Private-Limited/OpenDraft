@@ -114,6 +114,15 @@
     },
     "exportEpub": "Exportar como libro electrónico EPUB",
     "exportEpubFailed": "No se pudo exportar el EPUB",
+    "toScript": {
+      "title": "Convertir en guion",
+      "intro": "Crea un guion nuevo en este proyecto. Los actos y los encabezados de escena se conservan, y el texto de cada escena pasa a ser su sinopsis. El tratamiento no cambia.",
+      "headingsAreScenes": "Convertir en escenas los títulos que no empiezan por INT. o EXT.",
+      "preview": "Actos y escenas encontrados",
+      "empty": "No se encontraron escenas. Empieza una línea con INT. o EXT., o pon un título a cada escena.",
+      "create": "Crear guion",
+      "failed": "No se pudo crear el guion: {{message}}"
+    },
     "contents": "Contenido",
     "cloud": {
       "deleted": "Este tratamiento se eliminó de la nube. Tu copia sigue en este dispositivo.",
@@ -173,6 +182,8 @@
     "unpaidSetupLine": "Planteamiento sin resolución: {{label}}",
     "payoffLine": "Resolución: {{label}}",
     "orphanPayoffLine": "Resolución sin planteamiento: {{label}}",
+    "setupElsewhereLine": "Planteamiento que se resuelve en {{scripts}}: {{label}}",
+    "payoffElsewhereLine": "Resolución de algo planteado en {{scripts}}: {{label}}",
     "untitledNote": "Nota sin título",
     "order": "Orden",
     "scriptOrder": "Orden del guion",
@@ -415,7 +426,32 @@
       "removePin": "Quitar marcador",
       "replace": "Cambiar imagen",
       "remove": "Quitar mapa",
-      "confirmRemove": "¿Quitar el mapa de «{{name}}» y sus marcadores? La imagen se queda en el proyecto."
+      "confirmRemove": "¿Quitar el mapa de «{{name}}» y sus marcadores? La imagen se queda en el proyecto.",
+      "confirmRemoveAll": "¿Quitar el mapa de «{{name}}», sus marcadores y sus secuencias de acción? La imagen se queda en el proyecto."
+    },
+    "sequence": {
+      "view": "Mostrar en el mapa",
+      "locations": "Localizaciones",
+      "new": "Nueva secuencia de acción…",
+      "defaultName": "Secuencia {{n}}",
+      "unnamed": "Secuencia sin nombre",
+      "help": "Planifica una pelea, una persecución o una huida. Añade cada suceso donde ocurre, en orden, y elige su escena.",
+      "addEvent": "Añadir suceso",
+      "event": "Suceso {{n}}",
+      "eventPlaceholder": "¿Qué pasa aquí y a quién?",
+      "moving": "Haz clic donde ocurre el suceso {{n}} o arrástralo. También se mueve con las teclas de flecha.",
+      "scene": "Escena",
+      "noScene": "Ninguna escena",
+      "otherScene": "Una escena que no está en este guion",
+      "earlier": "Antes",
+      "later": "Después",
+      "move": "Mover suceso",
+      "removeEvent": "Quitar suceso",
+      "confirmRemoveEvent": "¿Quitar el suceso {{n}}?",
+      "name": "Nombre de la secuencia",
+      "delete": "Eliminar secuencia",
+      "confirmDelete": "¿Eliminar «{{name}}» y sus sucesos?",
+      "sceneLocked": "No se pudo vincular el suceso a esa escena porque este guion no se puede modificar ahora."
     }
   },
   "tags": {
@@ -686,6 +722,7 @@
       "gender": "Género",
       "age": "Edad",
       "birthDate": "Fecha de nacimiento",
+      "castingLine": "Imagínalo como",
       "role": "Papel",
       "backstory": "Antecedentes",
       "arc": "Arco del personaje",
@@ -704,6 +741,7 @@
       "description": "Un detective cansado de unos 50 años, obsesionado con un caso sin resolver...",
       "gender": "p. ej., Masculino",
       "age": "p. ej., 30 y tantos",
+      "castingLine": "p. ej., Colombo con título de abogado",
       "backstory": "Historia del personaje, motivaciones, secretos...",
       "arc": "Cómo cambia este personaje a lo largo de la historia...",
       "speechPatternShort": "Frases cortas, tono formal...",
@@ -813,6 +851,7 @@
     "removeTraitConfirm": "¿Quitar el campo {{field}}, y lo que dice, de todos los personajes?",
     "pronunciationHint": "La Lectura en voz alta dice el nombre así dondequiera que aparezca.",
     "birthDateHint": "Basta con el año. Las escenas con fecha muestran entonces su edad.",
+    "castingLineHint": "A quién imaginar en el papel. El Documento de pitch lo imprime bajo el nombre.",
     "interview": {
       "help": "Añade un grupo de preguntas y respóndelas como lo haría el personaje.",
       "add": "Añadir preguntas:",
@@ -838,6 +877,22 @@
         "others4": "¿Sobre qué mientes y a quién?",
         "others5": "¿Qué dicen de ti cuando sales de la habitación?"
       }
+    },
+    "desire": {
+      "title": "Deseo y necesidad",
+      "help": "qué persigue, qué le falta y por qué no puede tener ambas cosas",
+      "want": "Deseo",
+      "need": "Necesidad",
+      "contradiction": "Contradicción",
+      "placeholder": {
+        "want": "Lo que persigue y diría en voz alta...",
+        "need": "Lo que le falta, a menudo sin saberlo...",
+        "contradiction": "Por qué conseguir lo uno le cuesta lo otro..."
+      },
+      "testedIn": "A prueba en las escenas",
+      "untested": "Ninguna escena lo pone a prueba todavía. Marca una en la pestaña «Escenas» o en «Arcos de personajes».",
+      "tests": "Pone a prueba",
+      "marksLabel": "Qué pone a prueba la escena {{scene}} en {{character}}"
     }
   },
   "storyMap": {
@@ -882,6 +937,16 @@
     "goToScene": "Ir a esta escena en el guion",
     "synopsis": "Sinopsis",
     "synopsisPlaceholder": "¿Qué pasa en esta escena?",
+    "toneNotes": {
+      "title": "Reunión de tono",
+      "add": "Añadir notas para la reunión de tono",
+      "matters": "Lo que importa",
+      "mattersPlaceholder": "¿De qué trata realmente esta escena?",
+      "tone": "Tono",
+      "tonePlaceholder": "¿Qué debe hacer sentir? ¿En qué no debe convertirse?",
+      "keep": "Lo que no se puede perder",
+      "keepPlaceholder": "La frase, la mirada o el momento que debe sobrevivir al rodaje"
+    },
     "storyDay": "Día de la historia",
     "storyDayPlaceholder": "p. ej. DÍA 1, NOCHE 1",
     "storyDaySame": "Igual que antes: {{day}}",
@@ -1388,14 +1453,35 @@
       "firstDraft": "Primer borrador",
       "revised": "Revisada",
       "locked": "Cerrada",
-      "pov": "Punto de vista"
+      "pov": "Punto de vista",
+      "writer": "Guionista"
     },
     "restored": "Los estados y campos han vuelto a los valores predeterminados.",
     "undo": "Deshacer"
   },
+  "writerSplit": {
+    "title": "Repartir entre guionistas",
+    "open": "Repartir entre guionistas",
+    "intro": "Asigna cada escena a quien la va a escribir, de una en una o un acto entero a la vez.",
+    "writers": "Guionistas",
+    "newWriter": "Nombre de un guionista",
+    "addWriter": "Añadir guionista",
+    "nameOf": "Cambiar el nombre de {{name}}",
+    "progress": "Terminadas: {{finished}} de {{total}} · Páginas: {{pages}}",
+    "finishedFrom": "Una escena cuenta como terminada a partir de este estado",
+    "scenes": "Escenas",
+    "selectAll": "Seleccionar todas las escenas",
+    "selected": "Seleccionadas: {{number}}",
+    "giveTo": "Dar las escenas seleccionadas a",
+    "assign": "Asignar",
+    "noOne": "Sin asignar",
+    "changed": "Escenas cambiadas: {{number}}",
+    "failed": "No se pudieron guardar los guionistas."
+  },
   "characterArcs": {
     "title": "Arcos de personajes",
     "intro": "Anota dónde está cada personaje en cada escena: qué quiere, siente o sabe. Las celdas sombreadas son escenas en las que el personaje habla o figura.",
+    "testsIntro": "Si la ficha de un personaje tiene un deseo, una necesidad o una contradicción, los botones bajo cada nota marcan las escenas que los ponen a prueba.",
     "characters": "Personajes",
     "scene": "Escena",
     "cell": "{{character}} en la escena {{scene}}",
@@ -1440,6 +1526,7 @@
       "event": "Historia y sucesos",
       "lore": "Trasfondo",
       "secret": "Secretos",
+      "question": "Preguntas de la historia",
       "research": "Investigación",
       "other": "Otros"
     },
@@ -1456,6 +1543,35 @@
       "tooSoon": "Habla de ello antes de saberlo",
       "gone": "Escena no encontrada",
       "notListed": "No figura entre quienes lo saben"
+    },
+    "question": {
+      "lock": "Fijada: esta es la respuesta",
+      "locked": "Fijada",
+      "scenes": "Escenas que la muestran",
+      "noScenes": "Ninguna escena muestra esta pregunta todavía.",
+      "addScene": "Añadir una escena…",
+      "part": "Qué hace {{place}}",
+      "parts": {
+        "raised": "La plantea",
+        "clue": "Da una pista",
+        "answered": "La responde"
+      },
+      "status": {
+        "open": "Sin respuesta todavía",
+        "working": "Respuesta provisional"
+      },
+      "checks": {
+        "answeredEarly": "Se responde antes de plantearse",
+        "notLocked": "Se responde en una escena, pero la respuesta no está fijada"
+      },
+      "report": {
+        "label": "Preguntas de la historia",
+        "description": "Cada pregunta abierta de la historia, su respuesta provisional, si está fijada y las escenas que la muestran.",
+        "summary": "Preguntas: {{questions}} · Fijadas: {{locked}} · Sin responder en una escena: {{unanswered}} · Por revisar: {{toCheck}}",
+        "question": "Pregunta",
+        "answer": "Respuesta",
+        "status": "Estado"
+      }
     },
     "series": {
       "title": "Biblia de la serie",
@@ -1501,7 +1617,8 @@
       "broken": "Qué pasa si se rompe",
       "when": "Cuándo ocurrió",
       "cause": "Qué lo causó",
-      "consequences": "Qué cambió"
+      "consequences": "Qué cambió",
+      "answer": "Respuesta provisional"
     }
   },
   "storyLinks": {
@@ -1598,6 +1715,56 @@
     "pick": "Archivar una idea aquí…",
     "unfile": "Devolver a la bandeja",
     "idea": "Idea"
+  },
+  "room": {
+    "new": "Nueva sesión",
+    "show": "Mostrar",
+    "allEpisodes": "Todos los episodios",
+    "next": "Quién hace qué ahora",
+    "sessions": "Sesiones",
+    "empty": "Aún no hay sesiones. Empieza una cuando se reúna la sala: anota lo que se dijo, marca los episodios de los que se habló y termina con quién hace qué ahora.",
+    "left": "Pendiente: {{open}}",
+    "nobody": "Nadie todavía",
+    "dueOn": "para el {{date}}",
+    "wasDue": "era para el {{date}}",
+    "done": "Hecho",
+    "stepDone": "Hecho: {{step}}",
+    "markDone": "Hecho: {{step}}",
+    "date": "Fecha",
+    "title": "Título",
+    "titleHint": "De qué trató la sesión",
+    "present": "Quién estuvo",
+    "episodes": "Episodios",
+    "notes": "Notas",
+    "unsaved": "Aún sin guardar, pero conservado en este dispositivo: {{message}}",
+    "who": "Quién",
+    "what": "Qué",
+    "whatHint": "¿Qué viene ahora?",
+    "due": "Para cuándo",
+    "addStep": "Añadir tarea",
+    "removeStep": "Quitar tarea",
+    "stepEpisode": "Episodio de esta tarea",
+    "noEpisode": "Ningún episodio",
+    "delete": "Eliminar sesión",
+    "deleted": "Sesión eliminada",
+    "untitled": "Sesión sin título",
+    "loadFailed": "No se pudieron cargar las notas de la sala: {{message}}",
+    "saveFailed": "No se pudieron guardar las notas de la sala: {{message}}",
+    "serverTooOld": "Este servidor aún no puede guardar notas de la sala. Necesita una versión más reciente de OpenDraft.",
+    "report": {
+      "label": "Notas de la sala",
+      "description": "Lo que se dijo en cada sesión de la sala de guionistas y quién hace qué ahora. Elige una sesión para enviar sus notas a los demás.",
+      "summary": "Sesiones: {{sessions}}",
+      "session": "Sesión",
+      "section": "Apartado"
+    },
+    "steps": {
+      "label": "Tareas de la sala",
+      "description": "Todo lo que la sala de guionistas encargó a alguien, persona por persona, primero lo pendiente.",
+      "summary": "Pendientes: {{open}} · Hechas: {{done}}",
+      "status": "Estado",
+      "open": "Pendiente"
+    }
   },
   "voiceNotes": {
     "title": "Notas de voz",

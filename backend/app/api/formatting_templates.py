@@ -8,7 +8,22 @@ from app.services import formatting_template_service
 router = APIRouter()
 
 
-class TemplateCreate(BaseModel):
+class TemplateDetails(BaseModel):
+    """The parts of a format outside its rules: starting outline, page settings
+    and so on. See frontend utils/templateDetails.ts."""
+
+    pageLayout: dict | None = None
+    starterDocument: list[dict] | None = None
+    pageTimeSeconds: float | None = None
+    lineHeightMultiplier: dict | None = None
+    sceneNumbers: bool | None = None
+    titlePageFields: list[str] | None = None
+    titlePageLayout: str | None = None
+    scriptTypeGroup: str | None = None
+    scriptTypeTagline: str | None = None
+
+
+class TemplateCreate(TemplateDetails):
     id: str | None = None
     name: str = "Untitled Template"
     description: str = ""
@@ -28,7 +43,7 @@ class TemplateCreate(BaseModel):
     updatedAt: str | None = None
 
 
-class TemplateUpdate(BaseModel):
+class TemplateUpdate(TemplateDetails):
     name: str | None = None
     description: str | None = None
     mode: str | None = None

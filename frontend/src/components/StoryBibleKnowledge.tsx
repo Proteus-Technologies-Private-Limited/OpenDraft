@@ -11,6 +11,7 @@ import type { BibleEntry, Knowing } from '../utils/storyBible';
 import {
   firstSpokenOf, isTooSoon, learnedAt, learnedLabel, placeLabel, type KnowledgeScene, type KnowledgeScript,
 } from '../utils/storyKnowledge';
+import { sceneChoices, sceneRefOf } from '../utils/storyQuestions';
 
 interface Props {
   entry: BibleEntry;
@@ -33,18 +34,7 @@ const StoryBibleKnowledge: React.FC<Props> = ({ entry, scripts, shared, characte
 
   const pick = (character: string, value: string) => {
     if (value === 'kept') return;
-    let next: Knowing = { character };
-    if (value !== 'start') {
-      const [script, scene] = value.split(':').map((n) => (n ? Number(n) : null));
-      const target = scripts[script ?? 0];
-      const at = scene === null ? undefined : target.scenes?.[scene];
-      const uid = at ? sceneUid(at) : null;
-      next = {
-        character,
-        ...(shared ? { ...(target.id ? { scriptId: target.id } : {}), script: target.title } : {}),
-        ...(at ? { ...(uid ? { sceneUid: uid } : {}), number: at.number, heading: at.heading } : {}),
-      };
-    }
+    const next: Knowing = { character, ...(value === 'start' ? {} : sceneRefOf(value, scripts, shared, sceneUid)) };
     onChange(known.map((k) => (k.character === character ? next : k)));
   };
 
@@ -71,16 +61,7 @@ const StoryBibleKnowledge: React.FC<Props> = ({ entry, scripts, shared, characte
                 >
                   <option value="start">{t('storyBible.knows.start')}</option>
                   {kept && <option value="kept">{learnedLabel(k, scripts)}</option>}
-                  {scripts.map((script, s) => {
-                    const scenes = (script.scenes ?? []).map((_, i) => (
-                      <option key={`${s}:${i}`} value={`${s}:${i}`}>{placeLabel(scripts, s, i)}</option>
-                    ));
-                    if (!shared) return scenes;
-                    return [
-                      <option key={`${s}:`} value={`${s}:`}>{t('storyBible.knows.somewhere', { title: script.title })}</option>,
-                      ...scenes,
-                    ];
-                  })}
+                  {sceneChoices(scripts, shared).map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
                 </Select>
                 <button
                   type="button"

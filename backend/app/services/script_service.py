@@ -13,6 +13,7 @@ from filelock import FileLock
 
 from app.config import get_projects_dir, project_dir, resolve_project_id
 from app.services import trash_service
+from app.services.owner_only_fields import with_owner_fields, without_owner_fields
 
 logger = logging.getLogger(__name__)
 
@@ -194,6 +195,12 @@ def get_script(project_id: str, script_id: str) -> dict:
     return {"meta": meta, "content": content, "content_revision": _revision(content)}
 
 
+def for_reader(script: dict) -> dict:
+    """``get_script``'s answer as someone other than the script's owner may see it."""
+    content = without_owner_fields(script["content"])
+    return {**script, "content": content, "content_revision": _revision(content)}
+
+
 def _has_body_text(content: dict | None) -> bool:
     """True when a TipTap/ProseMirror doc has any non-whitespace text in its body.
 
@@ -225,8 +232,14 @@ def update_script(
     allow_empty_body: bool = False,
     expected_content_revision: str | None = None,
     before_write: Callable[[], None] | None = None,
+    owner_save: bool = False,
 ) -> dict:
-    """Update a script's title and/or content."""
+    """Update a script's title and/or content.
+
+    Only the owner's own save (``owner_save``) changes the fields that are the
+    owner's alone. Any other content, such as a live session's, arrives
+    without them, so the stored ones are kept.
+    """
     with _script_lock(project_id, script_id):
         scripts_path = _scripts_dir(project_id)
 
@@ -239,9 +252,11 @@ def update_script(
         meta = json.loads(meta_file.read_text(encoding="utf-8"))
         existing = None
         if expected_content_revision is not None or (
-            content is not None and not allow_empty_body and not _has_body_text(content)
+            content is not None and (not owner_save or (not allow_empty_body and not _has_body_text(content)))
         ):
             existing = json.loads(content_file.read_text(encoding="utf-8")) if content_file.exists() else {}
+        if content is not None and not owner_save:
+            content = with_owner_fields(content, existing)
         if expected_content_revision is not None:
             current_revision = _revision(existing)
             # Exact retries are read-only, including an unchanged first save.

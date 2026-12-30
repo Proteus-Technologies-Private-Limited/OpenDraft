@@ -95,6 +95,7 @@
     "select": "— انتخاب کنید —",
     "saveFailed": "ذخیره نشد",
     "saving": "در حال ذخیره...",
+    "seriesPitch": "معرفی سریال",
     "registrationLegal": "ثبت و حقوقی",
     "submissionLog": "گزارش ارسال‌ها",
     "field": {
@@ -390,9 +391,11 @@
     "tab": {
       "scripts": "فیلمنامه‌ها",
       "ideas": "ایده‌ها",
+      "room": "یادداشت‌های اتاق نویسندگان",
       "assets": "دارایی‌ها",
       "versions": "نسخه‌ها",
-      "submissions": "ارسال‌ها"
+      "submissions": "ارسال‌ها",
+      "season": "فصل"
     },
     "sort": {
       "title": "عنوان",
@@ -493,6 +496,8 @@
       "_beatColumns": "ستون تخته بیت‌ها",
       "_plotlines": "خط داستانی",
       "_drafts": "پیش‌نویس",
+      "_distributionPeople": "فرد در فهرست توزیع",
+      "_distributionSends": "ارسال در فهرست توزیع",
       "_currentDraft": "پیش‌نویس فعلی",
       "_revisionHistory": "تاریخچهٔ بازنگری",
       "_titlePage": "صفحهٔ عنوان",
@@ -651,6 +656,17 @@
     "statusFor": "وضعیت {{name}}",
     "unnamed": "بی‌نام",
     "saveFailed": "ذخیرهٔ فهرست ارسال‌ها ممکن نشد: {{message}}",
+    "agency": "آژانس",
+    "management": "مدیریت برنامه",
+    "buyer": "خریدار",
+    "buyerPlaceholder": "استودیو، شبکه یا تهیه‌کننده",
+    "deal": "قرارداد",
+    "deals": {
+      "none": "هنوز هیچ",
+      "option": "حق خرید",
+      "purchase": "خرید"
+    },
+    "labelled": "{{label}}: {{value}}",
     "status": {
       "sent": "ارسال شد",
       "considering": "در حال بررسی",
@@ -677,6 +693,47 @@
       "greetingBlank": "سلام،",
       "tabDue": "برای پیگیری: {{count}}"
     }
+  },
+  "season": {
+    "about": "فصل را پیش از نوشته شدن فیلمنامه‌هایش برنامه‌ریزی کنید: یک سطر برای هر قسمت، یک ستون برای هر خط داستانی، و آنچه در محل برخوردشان رخ می‌دهد.",
+    "scriptsFirst": "فیلمنامه‌هایی که در این پروژه هستند، نخستین قسمت‌ها می‌شوند.",
+    "setUp": "ساختن تخته",
+    "storyline": "خط داستانی",
+    "storylineName": "داستان {{letter}}",
+    "nameOf": "نام خط داستانی {{number}}",
+    "colorOf": "رنگ {{name}}",
+    "usedIn": "قسمت‌ها: {{used}} از {{total}}",
+    "moveBack": "بردن {{name}} به عقب",
+    "moveForward": "بردن {{name}} به جلو",
+    "episodeNumber": "قسمت {{number}}",
+    "titleOf": "عنوان {{name}}",
+    "stageOf": "مرحلهٔ {{name}}",
+    "scriptOf": "فیلمنامهٔ {{name}}",
+    "noScript": "هنوز فیلمنامه ندارد",
+    "openScript": "باز کردن فیلمنامهٔ {{name}}",
+    "addEpisode": "افزودن قسمت",
+    "addStoryline": "افزودن خط داستانی",
+    "remove": "حذف {{name}}",
+    "removed": "حذف شد: {{name}}",
+    "export": "برون‌بری…",
+    "loadFailed": "خواندن تختهٔ فصل ممکن نشد: {{message}}",
+    "notSaved": "آخرین تغییرها هنوز ذخیره نشده‌اند: {{message}}",
+    "serverTooOld": "این سرور هنوز تختهٔ فصل ندارد. به نسخهٔ تازه‌تری از OpenDraft نیاز دارد.",
+    "stages": "قسمت‌ها در هر مرحله",
+    "stage": {
+      "story": "داستان",
+      "outline": "طرح کلی",
+      "script": "فیلمنامه",
+      "prep": "پیش‌تولید",
+      "shooting": "فیلم‌برداری",
+      "editing": "تدوین",
+      "finished": "تمام‌شده"
+    },
+    "report": "تختهٔ فصل",
+    "reportDescription": "فصل آن‌گونه که برنامه‌ریزی شده است: مرحلهٔ هر قسمت و آنچه در آن برای هر خط داستانی رخ می‌دهد.",
+    "reportSummary": "قسمت‌ها: {{episodes}} · خط‌های داستانی: {{storylines}}",
+    "number": "شماره",
+    "stageColumn": "مرحله"
   },
   "seriesReports": {
     "open": "گزارش‌های سریال…",
@@ -716,6 +773,18 @@
       "contingency": "ذخیرهٔ احتیاطی",
       "counted": "قسمت‌های دارای بودجه: {{budgets}} از {{total}}",
       "mixed": "بودجهٔ این قسمت‌ها با ارزهای متفاوت است، پس با هم جمع نمی‌شوند"
+    },
+    "setups": {
+      "label": "کاشت‌ها و برداشت‌ها",
+      "description": "همهٔ کاشت‌های سریال، جای برداشتشان و آن‌هایی که هرگز برداشت نمی‌شوند.",
+      "summary": "کاشت‌ها: {{setups}} · بی‌برداشت: {{unpaid}} · برداشت در قسمت دیگر: {{across}}",
+      "setup": "کاشت",
+      "payoff": "برداشت",
+      "unpaid": "بی‌برداشت",
+      "early": "برداشت پیش از کاشت می‌آید",
+      "noSetup": "بی‌کاشت",
+      "payoffNotKnown": "برداشت نامعلوم",
+      "setupNotKnown": "کاشت نامعلوم ({{script}})"
     }
   },
   "projectRename": {

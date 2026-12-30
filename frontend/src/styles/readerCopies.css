@@ -21,6 +21,16 @@
 .reader-page-header h1 { margin: 0 0 4px; font-size: 22px; }
 .reader-page-header p { margin: 0; font-size: 13px; color: var(--reader-muted); }
 .reader-page-header .reader-page-hint { margin-top: 8px; }
+.reader-request {
+  max-width: 680px; margin: 0 auto 16px; padding: 12px 16px; box-sizing: border-box;
+  background: var(--reader-paper); border: 1px solid var(--reader-line);
+  border-inline-start: 4px solid var(--reader-accent); border-radius: 4px; font-size: 14px; line-height: 1.45;
+}
+.reader-request h2 { margin: 0 0 4px; font-size: 14px; }
+.reader-request p { margin: 0; }
+.reader-request p + p { margin-top: 6px; }
+.reader-request-questions { white-space: pre-line; overflow-wrap: anywhere; }
+.reader-whole-script > .reader-request-questions { margin: 0; font-size: 14px; line-height: 1.45; color: var(--reader-muted); }
 .reader-script {
   max-width: 680px; margin: 0 auto; padding: 48px clamp(16px, 7%, 72px);
   background: var(--reader-paper); border: 1px solid var(--reader-line); border-radius: 4px;
@@ -102,6 +112,14 @@
 .reader-copy-mode { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .reader-copy-mode legend { padding: 0; margin-bottom: 4px; font-weight: 600; }
 .reader-copy-expiry { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.reader-copy-request { display: flex; flex-direction: column; gap: 6px; }
+.reader-copy-request textarea {
+  font: inherit; font-size: 13px; padding: 6px 8px; border-radius: 4px; resize: vertical; box-sizing: border-box; width: 100%;
+  border: 1px solid var(--fd-border); background: var(--fd-input-bg); color: var(--fd-text);
+}
+.reader-copy-questions { margin: 4px 0 0; font-size: 13px; white-space: pre-line; overflow-wrap: anywhere; }
+.reader-copy-asking { margin-top: 8px; }
+.reader-copy-asking .reader-copy-actions { margin-top: 6px; }
 .reader-copy-credit { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; }
 .reader-copy-actions + .reader-copy-credit { margin-top: 6px; }
 .reader-copy-feedback { list-style: none; margin: 8px 0 0; padding: 0; }

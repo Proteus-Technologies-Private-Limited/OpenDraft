@@ -29,7 +29,9 @@ const details = {
 };
 const text = {
   writtenBy: (a: string) => `Written by ${a}`, story: 'The Story', logline: 'Logline', synopsis: 'Synopsis', glance: 'At a Glance',
-  genre: 'Genre', length: 'Length', comparables: 'Comparable titles', characters: 'Characters', writer: 'About the writer',
+  genre: 'Genre', length: 'Length', comparables: 'Comparable titles', characters: 'Characters',
+  castingLine: (who: string) => `Think of: ${who}`,
+  series: { world: 'The World', tone: 'The Tone', seasonOne: 'Season One', laterSeasons: 'Later Seasons' }, writer: 'About the writer',
   contact: 'Contact', representation: 'Representation', page: (n: number, t: number) => `${n} of ${t}`,
 };
 const pageText = async (bytes: Uint8Array) => (await extractPdfPages(bytes.slice().buffer as ArrayBuffer))
@@ -40,6 +42,7 @@ describe('pitch document', () => {
     const chars = pitchCharacters(script, [
       profile('ROSA', { role: 'Lead', description: '<p>An <b>astronomer</b>.</p>', images: ['img1'] }),
       profile('MAYA', { arc: '<p>Learns to look up.</p>' }),
+      profile('EXTRA', {}),
     ], (id) => `asset://${id}`);
     expect(chars.map((c) => c.name)).toEqual(['ROSA', 'SAM', 'MAYA']);
     expect(chars[0]).toMatchObject({ description: 'An astronomer.', imageUrl: 'asset://img1' });
@@ -100,6 +103,30 @@ describe('pitch document', () => {
     expect(pages[3]).toContain('Lead');
     expect(pages[4]).toContain('a@example.com');
     expect(pages[4]).toContain('5 of 5');
+  });
+
+  it('gives a series its world and tone before the characters, its seasons after them, and leaves out what is not written', async () => {
+    const characters = pitchCharacters(script, [profile('ROSA', { castingLine: ' Columbo with a telescope ' })], () => null);
+    const series = { world: 'A drowned city.', tone: '', seasonOne: 'The water rises.', laterSeasons: 'The water falls.' };
+    const content = { details, length: '', characters, series };
+    const pages = await pageText(await pitchDocumentPdf(content, text, async () => null));
+    const at = (words: string) => pages.findIndex((p) => p.includes(words));
+    expect(pages.join('\n')).not.toContain('The Tone');
+    expect(pages[at('The World')]).toContain('A drowned city.');
+    expect(pages[at('ROSA')]).toContain('Think of: Columbo with a telescope');
+    const order = ['The Story', 'The World', 'ROSA', 'Season One', 'Later Seasons', 'About the writer'].map(at);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+    expect(order[0]).toBe(1);
+    const alone = await pageText(await pitchDocumentPdf({ ...content, series: null }, text, async () => null));
+    expect(alone.join('\n')).not.toContain('Season One');
+  });
+
+  it('runs a long season on to further pages under its own heading', async () => {
+    const seasonOne = Array.from({ length: 60 }, (_, i) => `Episode ${i + 1} happens.`).join('\n');
+    const pages = await pageText(await pitchDocumentPdf({ details, length: '', characters: [], series: { world: '', tone: '', seasonOne, laterSeasons: '' } }, text, async () => null));
+    const season = pages.filter((p) => p.includes('Season One'));
+    expect(season.length).toBeGreaterThan(1);
+    expect(season.join('\n')).toContain('Episode 60 happens.');
   });
 
   it('has only a cover when there is nothing else to say', async () => {

@@ -10,7 +10,8 @@
  * currencies and rates a line can use are lists of their own
  * (components/BudgetLists). Two more views show the same
  * budget by week (utils/budgetCashFlow) and against another one
- * (utils/budgetCompare). Exports the view shown, or every line, as CSV or PDF.
+ * (utils/budgetCompare). Exports the view shown, or every line, as CSV or PDF;
+ * the PDF can carry a watermark, one copy per recipient (PdfSecurityDialog).
  */
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -28,7 +29,7 @@ import { layOutSchedule, type ScheduleScene } from '../utils/shootingSchedule';
 import { castOrder } from '../utils/callSheet';
 import { ownEpisodeDays } from '../utils/seriesBudget';
 import { readOtherEpisodes, type OtherEpisodes } from '../services/otherEpisodes';
-import { saveReport } from '../utils/reportExport';
+import { saveReport, saveReportCopies } from '../utils/reportExport';
 import { confirmAction } from '../utils/confirmAction';
 import { uuid } from '../utils/uuid';
 import { cashFlowTable } from '../utils/budgetCashFlow';
@@ -36,7 +37,7 @@ import { compareBudgets } from '../utils/budgetCompare';
 import { lineAtRate, type RateItem } from '../utils/rateList';
 import { useRateListStore } from '../stores/rateListStore';
 import {
-  ACCOUNT_FRINGE, accountName, addAccount, addScriptLines, BUDGET_CURRENCIES, BUDGET_PAID, BUDGET_UNITS, budgetDetail, budgetForScript,
+  ACCOUNT_FRINGE, accountName, addAccount, addScriptLines, amountOrNone, BUDGET_CURRENCIES, BUDGET_PAID, BUDGET_UNITS, budgetDetail, budgetForScript,
   budgetTotals, chargeLabel, convertBudget, exchangeText, followChoices, formatMoney, lineExchange, lineFringeIds, lineQuantity, linesToAdd,
   newBudgetLine, paidWhen, relabelBudget, sectionName, startingBudget, topSheet,
   type AccountTotal, type Budget, type BudgetAccount, type BudgetDays, type BudgetFollows, type BudgetIncentive, type BudgetLine,
@@ -44,6 +45,7 @@ import {
 } from '../utils/budget';
 import { BudgetCompare, type PickedBudget } from './BudgetCompare';
 import { CurrencyList, FringeList, IncentiveList, NumberBox, RateList, RatePicker } from './BudgetLists';
+import PdfSecurityDialog, { type PdfSecurityRequest } from './PdfSecurityDialog';
 import { ReportTableView } from './ReportTableView';
 import '../styles/budget.css';
 
@@ -53,7 +55,7 @@ type View = (typeof VIEWS)[number];
 const SCRIPT_KINDS: BudgetSourceKind[] = ['cast', 'location', 'tag'];
 
 const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ editor, onClose }) => {
-  const { t, i18n } = useTranslation(['tools', 'common', 'projects']);
+  const { t, i18n } = useTranslation(['tools', 'common', 'projects', 'menu']);
   const saved = useEditorStore((s) => s.budget);
   const setBudget = useEditorStore((s) => s.setBudget);
   const schedule = useEditorStore((s) => s.shootingSchedule);
@@ -65,9 +67,12 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
   /** Where a rate from the list is being chosen: a line, or a new one for the account. */
   const [picking, setPicking] = useState<{ accountId: string; lineId?: string } | null>(null);
+  /** The line whose cap is being typed, so that its box stays while it is empty. */
+  const [capping, setCapping] = useState<string | null>(null);
   const hasRates = useRateListStore((s) => s.rates.length > 0);
   const [everyLine, setEveryLine] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [securing, setSecuring] = useState(false);
   /** The project's other episodes; null while they are being read. */
   const [others, setOthers] = useState<OtherEpisodes | null>(null);
   const [reading, setReading] = useState({ done: 0, total: 0 });
@@ -173,10 +178,11 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
     if (await confirmAction(ask)) setBudget(budgetForScript(from.budget, script));
   };
 
+  const shownTable = () => table ?? (everyLine ? budgetDetail : topSheet)(budget, days);
   const exportAs = async (kind: 'csv' | 'pdf') => {
     setBusy(true);
     try {
-      const shown = table ?? (everyLine ? budgetDetail : topSheet)(budget, days);
+      const shown = shownTable();
       if (await saveReport(shown, kind, documentTitle)) showToast(t('reports.exported', { title: shown.title }), 'success');
     } catch (err) {
       console.error('[budget] export failed', err);
@@ -186,7 +192,17 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
     }
   };
 
-  const cannotExport = view !== 'budget' && !table?.rows.length;
+  /** A failure is shown in the dialog that asked. */
+  const exportCopies = async (request: PdfSecurityRequest): Promise<boolean> => {
+    const shown = shownTable();
+    if (!(await saveReportCopies(shown, request, documentTitle))) return false;
+    showToast(request.copies.length > 1
+      ? t('menu:toasts.watermarkedCopiesSaved', { count: request.copies.length })
+      : t('reports.exported', { title: shown.title }), 'success');
+    return true;
+  };
+
+  const cannotExport = !doc || !others || (view !== 'budget' && !table?.rows.length);
 
   /** A tick for each fringe or incentive a line can name; `named` when its heading has to be seen. */
   const ticks = (label: string, choices: ReadonlyArray<{ id: string; label: string }>, on: string[], onTick: (ids: string[]) => void, named = false) =>
@@ -219,7 +235,7 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
     );
   };
 
-  const lineRow = (account: BudgetAccount, line: BudgetLine, total: number, index: number) => {
+  const lineRow = (account: BudgetAccount, line: BudgetLine, total: number, uncapped: number, index: number) => {
     const change = (patch: Partial<BudgetLine>) => editLine(account.id, line.id, patch);
     const quantity = lineQuantity(line, days);
     const charged = lineFringeIds(line);
@@ -227,6 +243,7 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
       ...(account.fringe > 0 ? [{ id: ACCOUNT_FRINGE, label: t('budget.fringesAt', { percent: formatNumber(account.fringe) }) }] : []),
       ...budget.fringes.map((f) => ({ id: f.id, label: chargeLabel(f) })),
     ];
+    const showCap = !!line.cap || capping === line.id;
     const removeLabel = line.name.trim() ? t('castCrew.remove', { name: line.name.trim() }) : t('castCrew.removeRow', { number: index + 1 });
     return (
       <li key={line.id} className="budget-line">
@@ -252,13 +269,29 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
         <span aria-hidden="true">×</span>
         <NumberBox className="budget-rate" value={line.rate} label={t('budget.rate')} onChange={(rate) => change({ rate })} />
         <span className="budget-figure">{money(total)}</span>
+        {/* Pressing it must not take the focus from the box first: an empty box would close and open again. */}
+        <button type="button" className="budget-remove budget-cap" aria-pressed={showCap} aria-label={t('budget.capLine')} title={t('budget.capLine')}
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => {
+            setCapping(showCap ? null : line.id);
+            if (line.cap) change({ cap: undefined });
+          }}><span aria-hidden="true">≤</span></button>
         <button type="button" className="budget-remove" aria-label={removeLabel} title={removeLabel}
           onClick={() => editAccount(account.id, (a) => ({ ...a, lines: a.lines.filter((l) => l.id !== line.id) }))}><FaTimes /></button>
         {line.follows && quantity === 0 && <span className="budget-note">{t('budget.noDays')}</span>}
         {line.currency && lineExchange(budget, line) === 0 && (
           <span className="budget-note">{exchangeText(budget, { code: line.currency, rate: 0 })}</span>
         )}
+        {total < uncapped && <span className="budget-note">{t('budget.capped', { amount: money(uncapped) })}</span>}
         <div className="budget-line-more">
+          {showCap && (
+            <div className="budget-line-extras" onFocus={() => setCapping(line.id)} onBlur={() => setCapping(null)}>
+              <label>{t('budget.lineCap')}
+                <NumberBox className="budget-limit" value={line.cap ?? 0} min={0} label={t('budget.lineCap')} autoFocus={capping === line.id}
+                  onChange={(cap) => change({ cap: amountOrNone(cap) })} />
+              </label>
+            </div>
+          )}
           {ticks(t('budget.lineFringes'), fringeChoices, charged, (fringes) => change({ fringes }))}
           {ticks(t('budget.qualifiesFor'), budget.incentives.map((x) => ({ id: x.id, label: chargeLabel(x) })), line.incentives ?? [], (incentives) => change({ incentives }), true)}
           {budget.currencies.length > 0 && (
@@ -279,7 +312,7 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
     );
   };
 
-  const accountRow = ({ account, lines, fringes, total }: AccountTotal) => {
+  const accountRow = ({ account, lines, uncapped, fringes, total }: AccountTotal) => {
     const isOpen = open.has(account.id);
     const name = accountName(account);
     return (
@@ -288,7 +321,12 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
           {isOpen ? <FaChevronDown aria-hidden="true" /> : <FaChevronRight aria-hidden="true" />}
           <span className="budget-code">{account.code}</span>
           <span className="budget-account-name">{name}</span>
-          <span className={`budget-figure${account.lines.length === 0 ? ' budget-empty' : ''}`}>{money(total)}</span>
+          <span className={`budget-figure${account.lines.length === 0 ? ' budget-empty' : ''}`}>
+            {account.limit && total > account.limit && (
+              <span className="budget-over">{t('budget.accountOver', { amount: money(total - account.limit) })}</span>
+            )}
+            {money(total)}
+          </span>
         </button>
         {isOpen && (
           <div className="budget-account-body">
@@ -308,6 +346,10 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
                   {BUDGET_PAID.map((when) => <option key={when} value={when}>{t(`budget.paidWhen.${when}`)}</option>)}
                 </select>
               </label>
+              <label>{t('budget.limit')}
+                <NumberBox className="budget-limit" value={account.limit ?? 0} min={0} label={t('budget.limit')}
+                  onChange={(limit) => editAccount(account.id, (a) => ({ ...a, limit: amountOrNone(limit) }))} />
+              </label>
               {fringes !== 0 && <span className="budget-figure">{money(fringes)}</span>}
             </div>
             {account.lines.length > 0 && (
@@ -322,9 +364,9 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
                 <div className="budget-line budget-line-heads" aria-hidden="true">
                   <span>{t('budget.line')}</span><span>{t('budget.count')}</span><span />
                   <span>{t('budget.quantity')}</span><span>{t('budget.unitColumn')}</span><span />
-                  <span>{t('budget.rate')}</span><span className="budget-figure">{t('budget.total')}</span><span />
+                  <span>{t('budget.rate')}</span><span className="budget-figure">{t('budget.total')}</span><span /><span />
                 </div>
-                <ul className="budget-lines">{account.lines.map((l, i) => lineRow(account, l, lines[i], i))}</ul>
+                <ul className="budget-lines">{account.lines.map((l, i) => lineRow(account, l, lines[i], uncapped[i], i))}</ul>
               </>
             )}
             <div className="budget-actions">
@@ -351,6 +393,7 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
   );
 
   return (
+    <>
     <ModalOverlay className="dialog-overlay" onClick={onClose}>
       <div className="dialog-box budget-dialog" role="dialog" aria-modal="true" aria-labelledby="budget-title"
         onClick={(e) => e.stopPropagation()} onKeyDown={(e) => { if (e.key === 'Escape') onClose(); }}>
@@ -391,6 +434,10 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
             <label>{t('budget.contingencyPercent')}
               <NumberBox className="budget-count" value={budget.contingency} min={0} label={t('budget.contingencyPercent')}
                 onChange={(contingency) => edit({ contingency })} />
+            </label>
+            <label>{t('budget.limit')}
+              <NumberBox className="budget-limit" value={budget.limit ?? 0} min={0} label={t('budget.limit')}
+                onChange={(limit) => edit({ limit: amountOrNone(limit) })} />
             </label>
             {budgeted.length > 0 && (
               <label>{t('budget.startFrom')}
@@ -444,6 +491,9 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
           <div><dt>{t('budget.subtotal')}</dt><dd>{money(totals.subtotal)}</dd></div>
           <div><dt>{t('budget.contingencyAt', { percent: formatNumber(budget.contingency) })}</dt><dd>{money(totals.contingency)}</dd></div>
           <div className="budget-grand"><dt>{t('budget.grandTotal')}</dt><dd>{money(totals.total)}</dd></div>
+          {budget.limit && (totals.total > budget.limit
+            ? <div className="budget-over"><dt>{t('budget.limitOver', { limit: money(budget.limit) })}</dt><dd>{money(totals.total - budget.limit)}</dd></div>
+            : <div><dt>{t('budget.limitLeft', { limit: money(budget.limit) })}</dt><dd>{money(budget.limit - totals.total)}</dd></div>)}
           {totals.credit !== 0 && (
             <>
               <div><dt>{t('budget.incentives')}</dt><dd>{money(-totals.credit)}</dd></div>
@@ -452,8 +502,10 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
           )}
         </dl>
         <div className="dialog-footer">
-          <button type="button" className="dialog-btn" disabled={busy || !doc || !others || cannotExport} onClick={() => void exportAs('csv')}>{t('reports.exportCsv')}</button>
-          <button type="button" className="dialog-btn" disabled={busy || !doc || !others || cannotExport} onClick={() => void exportAs('pdf')}>{t('reports.exportPdf')}</button>
+          <button type="button" className="dialog-btn" disabled={busy || cannotExport} onClick={() => void exportAs('csv')}>{t('reports.exportCsv')}</button>
+          <button type="button" className="dialog-btn" disabled={busy || cannotExport} onClick={() => void exportAs('pdf')}>{t('reports.exportPdf')}</button>
+          <button type="button" className="dialog-btn" disabled={busy || cannotExport} title={t('menu:file.pdfWithWatermarkOrPasswordTip')}
+            onClick={() => setSecuring(true)}>{t('menu:file.pdfWithWatermarkOrPassword')}</button>
           {view === 'budget' && (
             <label className="budget-every-line">
               <input type="checkbox" checked={everyLine} onChange={(e) => setEveryLine(e.target.checked)} />{t('budget.everyLine')}
@@ -464,6 +516,9 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
         </div>
       </div>
     </ModalOverlay>
+    {/* Beside the budget, not inside it: closing this one must not close both. */}
+    {securing && <PdfSecurityDialog onExport={exportCopies} onClose={() => setSecuring(false)} />}
+    </>
   );
 };
 

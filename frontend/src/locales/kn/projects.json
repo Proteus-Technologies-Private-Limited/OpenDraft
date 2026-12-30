@@ -95,6 +95,7 @@
     "select": "— ಆಯ್ಕೆಮಾಡಿ —",
     "saveFailed": "ಉಳಿಸಲು ಆಗಲಿಲ್ಲ",
     "saving": "ಉಳಿಸಲಾಗುತ್ತಿದೆ...",
+    "seriesPitch": "ಸರಣಿ ಪಿಚ್",
     "registrationLegal": "ನೋಂದಣಿ ಮತ್ತು ಕಾನೂನು",
     "submissionLog": "ಸಲ್ಲಿಕೆ ಲಾಗ್",
     "field": {
@@ -390,9 +391,11 @@
     "tab": {
       "scripts": "ಸ್ಕ್ರಿಪ್ಟ್‌ಗಳು",
       "ideas": "ಐಡಿಯಾಗಳು",
+      "room": "ರೈಟರ್ಸ್ ರೂಮ್ ಟಿಪ್ಪಣಿಗಳು",
       "assets": "ಅಸೆಟ್‌ಗಳು",
       "versions": "ಆವೃತ್ತಿಗಳು",
-      "submissions": "ಸಲ್ಲಿಕೆಗಳು"
+      "submissions": "ಸಲ್ಲಿಕೆಗಳು",
+      "season": "ಸೀಸನ್"
     },
     "sort": {
       "title": "ಶೀರ್ಷಿಕೆ",
@@ -493,6 +496,8 @@
       "_beatColumns": "ಬೀಟ್ ಬೋರ್ಡ್ ಕಾಲಮ್",
       "_plotlines": "ಕಥಾಹಂದರ",
       "_drafts": "ಕರಡು",
+      "_distributionPeople": "ವಿತರಣಾ ಪಟ್ಟಿಯ ವ್ಯಕ್ತಿ",
+      "_distributionSends": "ವಿತರಣಾ ಪಟ್ಟಿಯ ದಾಖಲೆ",
       "_currentDraft": "ಪ್ರಸ್ತುತ ಕರಡು",
       "_revisionHistory": "ರಿವಿಷನ್ ಇತಿಹಾಸ",
       "_titlePage": "ಶೀರ್ಷಿಕೆ ಪುಟ",
@@ -651,6 +656,17 @@
     "statusFor": "{{name}} ಸ್ಥಿತಿ",
     "unnamed": "ಹೆಸರಿಲ್ಲದ",
     "saveFailed": "ಸಲ್ಲಿಕೆ ದಾಖಲೆಯನ್ನು ಉಳಿಸಲಾಗಲಿಲ್ಲ: {{message}}",
+    "agency": "ಏಜೆನ್ಸಿ",
+    "management": "ಮ್ಯಾನೇಜ್‌ಮೆಂಟ್",
+    "buyer": "ಖರೀದಿದಾರ",
+    "buyerPlaceholder": "ಸ್ಟುಡಿಯೋ, ನೆಟ್‌ವರ್ಕ್ ಅಥವಾ ನಿರ್ಮಾಪಕ",
+    "deal": "ಒಪ್ಪಂದ",
+    "deals": {
+      "none": "ಇನ್ನೂ ಇಲ್ಲ",
+      "option": "ಆಪ್ಷನ್",
+      "purchase": "ಖರೀದಿ"
+    },
+    "labelled": "{{label}}: {{value}}",
     "status": {
       "sent": "ಕಳುಹಿಸಲಾಗಿದೆ",
       "considering": "ಪರಿಶೀಲನೆಯಲ್ಲಿ",
@@ -677,6 +693,47 @@
       "greetingBlank": "ನಮಸ್ಕಾರ,",
       "tabDue": "ಫಾಲೋ-ಅಪ್ ಬಾಕಿ: {{count}}"
     }
+  },
+  "season": {
+    "about": "ಸ್ಕ್ರಿಪ್ಟ್‌ಗಳು ಸಿದ್ಧವಾಗುವ ಮೊದಲೇ ಸೀಸನ್ ಯೋಜಿಸಿ: ಪ್ರತಿ ಸಂಚಿಕೆಗೆ ಒಂದು ಸಾಲು, ಪ್ರತಿ ಕಥಾಹಂದರಕ್ಕೆ ಒಂದು ಕಾಲಮ್, ಅವು ಸೇರುವಲ್ಲಿ ಏನಾಗುತ್ತದೆ.",
+    "scriptsFirst": "ಈ ಪ್ರಾಜೆಕ್ಟ್‌ನಲ್ಲಿ ಈಗಾಗಲೇ ಇರುವ ಸ್ಕ್ರಿಪ್ಟ್‌ಗಳು ಮೊದಲ ಸಂಚಿಕೆಗಳಾಗುತ್ತವೆ.",
+    "setUp": "ಬೋರ್ಡ್ ರಚಿಸಿ",
+    "storyline": "ಕಥಾಹಂದರ",
+    "storylineName": "ಕಥೆ {{letter}}",
+    "nameOf": "ಕಥಾಹಂದರ {{number}} ಹೆಸರು",
+    "colorOf": "{{name}} ಬಣ್ಣ",
+    "usedIn": "ಸಂಚಿಕೆಗಳು: {{total}} ರಲ್ಲಿ {{used}}",
+    "moveBack": "{{name}} ಹಿಂದಕ್ಕೆ ಸರಿಸಿ",
+    "moveForward": "{{name}} ಮುಂದಕ್ಕೆ ಸರಿಸಿ",
+    "episodeNumber": "ಸಂಚಿಕೆ {{number}}",
+    "titleOf": "{{name}} ಶೀರ್ಷಿಕೆ",
+    "stageOf": "{{name}} ಹಂತ",
+    "scriptOf": "{{name}} ಸ್ಕ್ರಿಪ್ಟ್",
+    "noScript": "ಇನ್ನೂ ಸ್ಕ್ರಿಪ್ಟ್ ಇಲ್ಲ",
+    "openScript": "{{name}} ಸ್ಕ್ರಿಪ್ಟ್ ತೆರೆಯಿರಿ",
+    "addEpisode": "ಸಂಚಿಕೆ ಸೇರಿಸಿ",
+    "addStoryline": "ಕಥಾಹಂದರ ಸೇರಿಸಿ",
+    "remove": "{{name}} ಅಳಿಸಿ",
+    "removed": "ಅಳಿಸಲಾಗಿದೆ: {{name}}",
+    "export": "ರಫ್ತು ಮಾಡಿ…",
+    "loadFailed": "ಸೀಸನ್ ಬೋರ್ಡ್ ಓದಲಾಗಲಿಲ್ಲ: {{message}}",
+    "notSaved": "ಕೊನೆಯ ಬದಲಾವಣೆಗಳು ಇನ್ನೂ ಉಳಿದಿಲ್ಲ: {{message}}",
+    "serverTooOld": "ಈ ಸರ್ವರ್‌ನಲ್ಲಿ ಇನ್ನೂ ಸೀಸನ್ ಬೋರ್ಡ್ ಇಲ್ಲ. ಇದಕ್ಕೆ OpenDraft ನ ಹೊಸ ಆವೃತ್ತಿ ಬೇಕು.",
+    "stages": "ಪ್ರತಿ ಹಂತದಲ್ಲಿರುವ ಸಂಚಿಕೆಗಳು",
+    "stage": {
+      "story": "ಕಥೆ",
+      "outline": "ರೂಪರೇಖೆ",
+      "script": "ಸ್ಕ್ರಿಪ್ಟ್",
+      "prep": "ಸಿದ್ಧತೆ",
+      "shooting": "ಚಿತ್ರೀಕರಣ",
+      "editing": "ಸಂಕಲನ",
+      "finished": "ಪೂರ್ಣ"
+    },
+    "report": "ಸೀಸನ್ ಬೋರ್ಡ್",
+    "reportDescription": "ಯೋಜಿಸಿದಂತೆ ಸೀಸನ್: ಪ್ರತಿ ಸಂಚಿಕೆಯ ಹಂತ ಮತ್ತು ಅದರಲ್ಲಿ ಪ್ರತಿ ಕಥಾಹಂದರದಲ್ಲಿ ಏನಾಗುತ್ತದೆ.",
+    "reportSummary": "ಸಂಚಿಕೆಗಳು: {{episodes}} · ಕಥಾಹಂದರಗಳು: {{storylines}}",
+    "number": "ಸಂ.",
+    "stageColumn": "ಹಂತ"
   },
   "seriesReports": {
     "open": "ಸರಣಿ ವರದಿಗಳು…",
@@ -716,6 +773,18 @@
       "contingency": "ಆಕಸ್ಮಿಕ ನಿಧಿ",
       "counted": "ಬಜೆಟ್ ಇರುವ ಸಂಚಿಕೆಗಳು: {{total}} ರಲ್ಲಿ {{budgets}}",
       "mixed": "ಈ ಸಂಚಿಕೆಗಳ ಬಜೆಟ್‌ಗಳು ಬೇರೆ ಬೇರೆ ಕರೆನ್ಸಿಗಳಲ್ಲಿವೆ, ಆದ್ದರಿಂದ ಅವುಗಳನ್ನು ಕೂಡಿಸಿಲ್ಲ"
+    },
+    "setups": {
+      "label": "ಸೆಟಪ್ ಮತ್ತು ಪೇಆಫ್",
+      "description": "ಸರಣಿಯ ಪ್ರತಿ ಸೆಟಪ್, ಅದರ ಪೇಆಫ್ ಎಲ್ಲಿದೆ, ಮತ್ತು ಯಾವುದಕ್ಕೆ ಪೇಆಫ್ ಇಲ್ಲವೇ ಇಲ್ಲ.",
+      "summary": "ಸೆಟಪ್: {{setups}} · ಪೇಆಫ್ ಇಲ್ಲದವು: {{unpaid}} · ಪೇಆಫ್ ಬೇರೆ ಸಂಚಿಕೆಯಲ್ಲಿ: {{across}}",
+      "setup": "ಸೆಟಪ್",
+      "payoff": "ಪೇಆಫ್",
+      "unpaid": "ಪೇಆಫ್ ಇಲ್ಲ",
+      "early": "ಪೇಆಫ್ ಸೆಟಪ್‌ಗಿಂತ ಮೊದಲು ಬರುತ್ತದೆ",
+      "noSetup": "ಸೆಟಪ್ ಇಲ್ಲ",
+      "payoffNotKnown": "ಪೇಆಫ್ ತಿಳಿದಿಲ್ಲ",
+      "setupNotKnown": "ಸೆಟಪ್ ತಿಳಿದಿಲ್ಲ ({{script}})"
     }
   },
   "projectRename": {

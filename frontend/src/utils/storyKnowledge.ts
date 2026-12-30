@@ -12,7 +12,7 @@ import type { ReportTable } from '../plugins/registry';
 import { sceneUidOf } from './beatScenes';
 import { characterKey, jsonBlockText, singleLine } from './nodeText';
 import { isNonPrintingType } from './nonPrinting';
-import { nameMatcher, type BibleEntry, type Knowing } from './storyBible';
+import { nameMatcher, type BibleEntry, type Knowing, type SceneRef } from './storyBible';
 import { t } from '../i18n';
 
 export interface KnowledgeScene {
@@ -77,7 +77,7 @@ export function knowledgeScenes(doc: JSONContent): KnowledgeScene[] {
   return scenes;
 }
 
-/** Where someone learns an entry, found in the scripts at hand. */
+/** Where a record points, found in the scripts at hand: for who knows what, where someone learns an entry. */
 export type LearnedAt =
   | { at: 'start' }
   /** `scene` is null when it is somewhere in the script, or its scenes have not been read. */
@@ -90,7 +90,7 @@ export type LearnedAt =
  * another device or a ZIP and its scripts have new ids. A record naming none
  * is the script's own, which is then the only one given.
  */
-export function learnedAt(knowing: Knowing, scripts: readonly KnowledgeScript[]): LearnedAt {
+export function learnedAt(knowing: SceneRef | Knowing, scripts: readonly KnowledgeScript[]): LearnedAt {
   const inScene = !!(knowing.sceneUid || knowing.heading);
   if (!knowing.scriptId && !knowing.script) {
     if (!inScene) return { at: 'start' };
@@ -139,8 +139,8 @@ export function placeLabel(scripts: readonly KnowledgeScript[], script: number, 
   return [scripts.length > 1 || !line ? title : '', line].filter(Boolean).join(' · ');
 }
 
-/** Where a record says it is learned, as last seen when it cannot be found. */
-export function learnedLabel(knowing: Knowing, scripts: readonly KnowledgeScript[]): string {
+/** Where a record points, as last seen when it cannot be found. */
+export function learnedLabel(knowing: SceneRef | Knowing, scripts: readonly KnowledgeScript[]): string {
   const learned = learnedAt(knowing, scripts);
   if (learned.at === 'start') return t('story:storyBible.knows.start');
   const seen = [knowing.script, [knowing.number, knowing.heading].filter(Boolean).join(' ')].filter(Boolean).join(' · ');

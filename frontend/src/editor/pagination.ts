@@ -6,6 +6,7 @@ import type { Node as PmNode } from '@tiptap/pm/model';
 import type { PageLayout } from '../stores/editorStore';
 import { resolveMoresContds } from '../stores/editorStore';
 import { elementIdOf as getElementId, singleLine } from '../utils/nodeText';
+import { editsAtCaret } from './editAtCaret';
 // Line counting lives with the PDF exporter's word wrapper — the two must
 // agree exactly or the editor paginates differently from the exported file.
 import { SPLIT_PARAGRAPH_TYPES, paragraphFragments, originalTextOffset } from '../utils/paragraphPagination';
@@ -441,9 +442,10 @@ export function createPaginationPlugin(
             set: last.set.map(tr.mapping, newEditorState.doc),
           };
         }
-        // Only for real edits: a template or page-layout repagination must not
-        // yank the view around while the writer is looking somewhere else.
-        if (tr.docChanged && !mapped && breaksDiffer(oldState, result)) revealCaret = true;
+        // Only for edits at the caret: a template or page-layout repagination,
+        // or a version switched from its arrows, must not yank the view around
+        // while the writer is looking somewhere else.
+        if (tr.docChanged && !mapped && breaksDiffer(oldState, result) && editsAtCaret(tr)) revealCaret = true;
         onUpdate(result);
         return result;
       },
@@ -1361,10 +1363,15 @@ function computeBreaksUnlabelled(
  * are on the title page, which has no number, and report 1.
  */
 export function sceneStartPages(doc: PmNode, breaks: readonly BreakInfo[]): number[] {
+  return blockStartPages(doc, breaks).filter((_, index) => doc.child(index).type.name === 'sceneHeading');
+}
+
+/** The script page each top-level block starts on, as {@link sceneStartPages} reads it. */
+export function blockStartPages(doc: PmNode, breaks: readonly BreakInfo[]): number[] {
   const starts: number[] = [];
   let b = 0;
   let page = 1;
-  doc.forEach((node, _offset, index) => {
+  doc.forEach((_node, _offset, index) => {
     // Every break that opens a page at or before this block's top.
     while (b < breaks.length) {
       const brk = breaks[b];
@@ -1374,7 +1381,7 @@ export function sceneStartPages(doc: PmNode, breaks: readonly BreakInfo[]): numb
         b++;
       } else break;
     }
-    if (node.type.name === 'sceneHeading') starts.push(Math.max(1, page));
+    starts.push(Math.max(1, page));
   });
   return starts;
 }

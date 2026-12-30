@@ -30,11 +30,15 @@ menu command.
   tab). A window whose last panel moves away closes; closing a shared window
   puts all its panels back.
 - App shortcuts typed in a panel window (Save, Find, …) work as in the editor.
+  Find a command is the exception: it opens only from the editor window,
+  because its search box would open there without the keyboard.
   A field's own editing keys (copy, paste, undo, select all) stay with the field.
 - The first time, a panel's window opens right where the panel was in its
   dock, at the same size, so it lifts off the script in place. After that it
   reopens where it was left (size and place, per panel); one whose display has
-  gone opens beside the editor window instead.
+  gone opens beside the editor window instead. In a browser and the Windows app the
+  remembered size leaves out the window's frame, as `window.open` adds it again
+  (`windowFrame`, `reopenBounds`).
 - In the desktop app panel windows float above the script windows, like
   palettes, and hide while another app is in front (macOS: the floating window
   level, hidesOnDeactivate, and they can sit beside a full-screen script;

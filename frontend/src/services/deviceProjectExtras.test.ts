@@ -12,9 +12,10 @@ vi.mock('./api', () => ({
 vi.mock('./cloudApi', () => ({ cloudApi: {}, CloudUnreachable: class extends Error {} }));
 vi.mock('./deviceSyncStore', () => ({}));
 
-const { heldBy, mergeDetails, mergeLocationLists, projectDetails } = await import('./deviceProjectExtras');
+const { heldBy, mergeDetails, keepProjectPart, mergeLocationLists, projectDetails, syncProjectExtras } = await import('./deviceProjectExtras');
 const { ApiError } = await import('./api') as unknown as { ApiError: new (status: number) => Error };
 const { MAX_SYNC_ATTEMPTS, SyncAttempts } = await import('./syncAttempts');
+const { sanitizeLocations } = await import('../utils/locationData');
 const { CloudUnreachable } = await import('./cloudApi');
 
 /** A pass's failure counts, held in memory, on a clock the test moves. */
@@ -55,6 +56,27 @@ describe('project details', () => {
 
   it('keeps every idea on the first pass', () => {
     expect(ids(mergeDetails(null, { 'p.ideas': ideas('a') }, { 'p.ideas': ideas('b') }))).toEqual(['a', 'b']);
+    const room = mergeDetails(null, { 'p.room_notes': ideas('a') }, { 'p.room_notes': ideas('b') });
+    expect(room['p.room_notes']).toHaveLength(2);
+  });
+
+  it('keeps both sides of a room session changed on both', () => {
+    const step = (id: string, more = {}) => ({ id, text: id, who: '', due: '', script_id: '', done: false, ...more });
+    const session = (more = {}) => ({ id: 'r', date: '2027-01-04', title: '', present: 'Ana', script_ids: ['e1'], notes: 'Cold open', steps: [step('a'), step('b')], ...more });
+    const merge = (base: object | null, device: object[], cloud: object[]) =>
+      mergeDetails(base && { 'p.room_notes': [base] }, { 'p.room_notes': device }, { 'p.room_notes': cloud })['p.room_notes'];
+    const here = session({ title: 'Break ep 2', notes: 'Cold open\n\nFrom here', script_ids: ['e1', 'e2'], steps: [step('a', { done: true }), step('here')] });
+    const there = session({ present: 'Ana, Ben', notes: 'Cold open, from there', script_ids: [], steps: [step('a', { who: 'Ben' }), step('b'), step('there')] });
+    expect(merge(session(), [here], [there])).toEqual([session({
+      title: 'Break ep 2', present: 'Ana, Ben', script_ids: ['e2'], notes: 'Cold open, from there\n\nFrom here',
+      steps: [step('a', { done: true, who: 'Ben' }), step('here'), step('there')],
+    })]);
+    // The first pass has nothing to compare with, and keeps everything.
+    expect(merge(null, [here], [there])).toMatchObject([{ title: 'Break ep 2', script_ids: ['e1', 'e2'], notes: 'Cold open, from there\n\nCold open\n\nFrom here' }]);
+    // Deleted on one side while the other wrote in it.
+    expect(merge(session(), [], [there])).toEqual([there]);
+    expect(merge(session(), [here], [])).toEqual([here]);
+    expect(merge(session(), [], [session()])).toEqual([]);
   });
 
   it('leaves the ideas out for a server that keeps none, and sends them once it can', () => {
@@ -76,6 +98,52 @@ describe('the shared Story Bible', () => {
     const device = { name: 'Film', ...bible(['a', 'Ring']) };
     expect(heldBy({ name: 'Film' }, device)).toEqual({ name: 'Film' });
     expect(heldBy({ name: 'Film', 'p.story_bible': [] }, device)).toEqual(device);
+  });
+});
+
+describe('the series pitch', () => {
+  const device = { name: 'Show', 'p.series_world': 'A drowned city.', 'p.series_tone': 'Warm.', 'p.series_season_one': 'The tide is late.', 'p.series_later_seasons': 'The coast.' };
+  const empty = { name: 'Show', 'p.series_world': '', 'p.series_tone': '', 'p.series_season_one': '', 'p.series_later_seasons': '' };
+
+  it('survives a server too old to keep it, and goes up once that server is upgraded', () => {
+    const old = { name: 'Show' };
+    const agreed = mergeDetails(null, heldBy(old, device), old);
+    expect(agreed).toEqual(old);
+    expect(heldBy(empty, device)).toEqual(device);
+    expect(mergeDetails(agreed, heldBy(empty, device), empty)).toEqual(device);
+  });
+
+  it('still takes a page cleared in the cloud', () => {
+    expect(mergeDetails(device, device, { ...device, 'p.series_tone': '' })['p.series_tone']).toBe('');
+  });
+});
+
+describe('the Season Board', () => {
+  const board = (...cells: Array<[string, string]>) => ({ 'p.season_board': cells.map(([id, text]) => ({ id, kind: 'beat', text })) });
+
+  it('keeps cells filled in on both sides, even in one episode', () => {
+    expect(mergeDetails(board(['e1:a', 'old']), board(['e1:a', 'old'], ['e1:b', 'here']), board(['e1:a', 'cloud'])))
+      .toEqual(board(['e1:a', 'cloud'], ['e1:b', 'here']));
+    expect(mergeDetails(null, board(['e1:a', 'here']), board(['e2:a', 'cloud']))['p.season_board']).toHaveLength(2);
+  });
+
+  it('keeps an order changed in the cloud while a cell was filled in here', () => {
+    const list = (...ids: string[]) => ids.map((id) => ({ id, kind: 'episode', title: id }));
+    const cell = { id: 'one:a', kind: 'beat', text: 'Rain' };
+    const merged = (base: unknown[], device: unknown[], cloud: unknown[]) =>
+      (mergeDetails({ 'p.season_board': base }, { 'p.season_board': device }, { 'p.season_board': cloud })['p.season_board'] as { id: string }[]).map((i) => i.id);
+    const old = list('one', 'two', 'three');
+    expect(merged(old, [...old, cell], list('three', 'one', 'two'))).toEqual(['three', 'one:a', 'one', 'two']); // a cell's own place means nothing
+    // An episode added or deleted here keeps its place, or stays deleted.
+    expect(merged(old, list('one', 'new', 'two', 'three'), list('three', 'two', 'one'))).toEqual(['three', 'two', 'one', 'new']);
+    expect(merged(old, list('one', 'three'), list('three', 'two', 'one'))).toEqual(['three', 'one']);
+    // Reordered here, or on both sides: this device's order.
+    expect(merged(old, list('two', 'one', 'three'), [...old, cell])).toEqual(['two', 'one', 'three', 'one:a']);
+    expect(merged(old, list('two', 'one', 'three'), list('three', 'two', 'one'))).toEqual(['two', 'one', 'three']);
+  });
+
+  it('stays on the device while the server cannot keep it', () => {
+    expect(heldBy({ name: 'Film' }, { name: 'Film', ...board(['e1:a', 'x']) })).toEqual({ name: 'Film' });
   });
 });
 
@@ -365,3 +433,108 @@ describe('failures that keep happening', () => {
   });
 });
 
+
+describe('action sequences and a server or an app that does not know them', () => {
+  type Stored = import('./api').LocationEntry;
+  type Sequences = NonNullable<Stored['map']>['sequences'];
+  const fight: Sequences = [{ id: 'seq-1', name: 'Fight', events: [{ id: 'evt-1', text: 'Falls', x: 0.5, y: 0.5 }] }];
+  const house = (sequences?: Sequences, notes = '', pinX = 0): Stored => sanitizeLocations([{
+    id: 'loc-1', name: 'HOUSE', notes,
+    map: { imageAssetId: 'a1', pins: [{ locationId: 'loc-2', x: pinX, y: 0 }], ...(sequences ? { sequences } : {}) },
+  }])[0];
+  const strip = (l: Stored): Stored => (l.map ? { ...l, map: { imageAssetId: l.map.imageAssetId, pins: l.map.pins } } : l);
+
+  /** A device and a server, synced a pass at a time. */
+  async function sync(first: { device: Stored[]; cloud: Stored[] }) {
+    const state = { ...first, base: null as string | null, old: true, puts: 0 };
+    const answer = () => ({
+      // A server that knows sequences always says which there are.
+      locations: state.old ? state.cloud.map(strip) : state.cloud.map(l => (l.map ? { ...l, map: { ...l.map, sequences: l.map.sequences ?? [] } } : l)),
+      revision: `r${state.puts}`,
+    });
+    const { api } = await import('./api');
+    const { cloudApi } = await import('./cloudApi');
+    const project = { id: 'p', name: 'P', color: '', properties: {} };
+    Object.assign(api, { getProject: async () => project, updateProject: async () => project });
+    Object.assign(cloudApi, {
+      getProject: async () => project, updateProject: async () => project,
+      readLocationList: async () => answer(),
+      replaceLocationList: async (_id: string, list: Stored[]) => {
+        state.puts++;
+        const before = new Map(state.cloud.map(l => [l.id, l.map?.sequences]));
+        state.cloud = state.old ? list.map(strip)
+          : list.map(l => (l.map ? { ...l, map: { ...l.map, sequences: l.map.sequences ?? before.get(l.id) } } : l));
+        return answer();
+      },
+    });
+    Object.assign(await import('./deviceSyncStore'), {
+      readProjectSyncBases: async () => ({ locations_base: state.base }),
+      readDeviceLocationsRaw: async () => JSON.stringify(state.device),
+      writeDeviceLocations: async (_id: string, _raw: string, list: Stored[]) => { state.device = list; return true; },
+      rememberProjectSyncBases: async (_b: unknown, bases: { locations_base?: string }) => { state.base = bases.locations_base ?? state.base; },
+    });
+    const binding = { project_id: 'p' } as never;
+    const scope = { isCurrent: () => true } as never;
+    return {
+      state, binding, scope,
+      pass: async () => { await syncProjectExtras(binding, scope, 'remote', tracker().attempts); },
+      sequences: () => state.device[0].map?.sequences,
+    };
+  }
+
+  it('keeps them on the device through repeated syncs, without sending them over and over', async () => {
+    const { state, pass, sequences } = await sync({ device: [house(fight)], cloud: [] });
+    for (let n = 0; n < 3; n++) { await pass(); expect(sequences()).toEqual(fight); }
+    expect(state.puts).toBe(1);
+  });
+
+  it('still takes the pins and notes changed in the cloud', async () => {
+    const { state, pass, sequences } = await sync({ device: [house(fight)], cloud: [house()] });
+    await pass();
+    state.cloud = [house(undefined, 'from the web', 0.7)];
+    await pass();
+    expect(state.device[0]).toMatchObject({ notes: 'from the web', map: { pins: [{ x: 0.7 }] } });
+    expect(sequences()).toEqual(fight);
+  });
+
+  it('sends them up once the server can hold them', async () => {
+    const { state, pass, sequences } = await sync({ device: [house(fight)], cloud: [] });
+    await pass();
+    state.old = false;
+    await pass();
+    expect(state.cloud[0].map?.sequences).toEqual(fight);
+    expect(sequences()).toEqual(fight);
+  });
+
+  it('puts them back when an older version of the app wrote the list', async () => {
+    const { state, pass, sequences } = await sync({ device: [house(fight)], cloud: [] });
+    state.old = false;
+    await pass();
+    state.device = [house(undefined, 'edited in the older app')];
+    await pass();
+    expect(sequences()).toEqual(fight);
+    expect(state.cloud[0]).toMatchObject({ notes: 'edited in the older app', map: { sequences: fight } });
+  });
+
+  it('copies the removal of the last one, either way', async () => {
+    const { state, pass, sequences } = await sync({ device: [house(fight)], cloud: [] });
+    state.old = false;
+    await pass();
+    state.device = [house([])];
+    await pass();
+    expect(state.cloud[0].map?.sequences).toEqual([]);
+    state.device = [house(fight)];
+    await pass();
+    state.cloud = [house([])];
+    await pass();
+    expect(sequences()).toEqual([]);
+  });
+
+  it('keeps them when the writer settles a sync issue with the cloud copy', async () => {
+    const { state, binding, scope, pass, sequences } = await sync({ device: [house(fight, 'here')], cloud: [house(undefined, 'there')] });
+    await keepProjectPart(binding, scope, 'remote', 'locations', 'cloud');
+    expect(state.device[0].notes).toBe('there');
+    await pass();
+    expect(sequences()).toEqual(fight);
+  });
+});

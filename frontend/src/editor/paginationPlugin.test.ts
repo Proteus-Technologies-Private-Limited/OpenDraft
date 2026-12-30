@@ -1,9 +1,10 @@
 import { describe, it, expect, vi } from 'vitest';
-import { DecorationSet } from '@tiptap/pm/view';
-import { EditorState, TextSelection } from '@tiptap/pm/state';
+import { DecorationSet, type EditorView } from '@tiptap/pm/view';
+import { EditorState, TextSelection, type Transaction } from '@tiptap/pm/state';
 import { createPaginationPlugin, buildTemplateHints, type PaginationState, paginationPluginKey, TITLE_REGION_CLASS } from './pagination';
 import { DEFAULT_PAGE_LAYOUT } from '../stores/editorStore';
 import { buildFootnotePlan } from '../utils/footnotes';
+import { cycleAlternateTransaction } from './alternates';
 import { testSchema, block, doc, marked, pmDoc } from '../test/screenplaySchema';
 
 const hints = () => buildTemplateHints({ forceBreakBefore: ['newAct'] });
@@ -329,5 +330,69 @@ describe('pagination plugin — title-page region (#98)', () => {
 
     const plain = makeState(doc(block('sceneHeading', 'INT. ROOM - DAY'), block('action', 'Something happens.')));
     expect(titleRegionIndexes(plain.plugin, plain.state)).toEqual([]);
+  });
+});
+
+describe('pagination plugin — following the caret', () => {
+  const long = 'The rain keeps falling on the empty street while nobody moves. '.repeat(14).trim();
+  const lines = Array.from({ length: 80 }, (_, i) => block('action', `Line ${i}.`));
+
+  /** Whether `edit` scrolls to the caret, which is out of sight. */
+  function scrollsToCaret(caretIn: number, edit: (state: EditorState) => Transaction): boolean {
+    const content = [...lines];
+    content[20] = {
+      ...block('action', 'Short.'),
+      attrs: { alternates: [{ id: 'a', content: [{ type: 'text', text: long }] }] },
+    };
+    const { plugin, state: initial } = makeState(doc(...content));
+    let caret = 1;
+    for (let i = 0; i < caretIn; i++) caret += initial.doc.child(i).nodeSize;
+    const state = initial.apply(initial.tr.setSelection(TextSelection.create(initial.doc, caret)));
+
+    vi.stubGlobal('window', { innerHeight: 800 });
+    vi.stubGlobal('requestAnimationFrame', (run: () => void) => { run(); return 0; });
+    try {
+      const dispatch = vi.fn();
+      const view = {
+        state, dispatch, isDestroyed: false, dom: { parentElement: null },
+        coordsAtPos: () => ({ top: -5000, bottom: -4984 }),
+      };
+      const pluginView = plugin.spec.view!(view as unknown as EditorView);
+      view.state = state.apply(edit(state));
+      expect(breaksOf(view.state)).not.toEqual(breaksOf(state));
+      pluginView.update!(view as unknown as EditorView, state);
+      return dispatch.mock.calls.length > 0;
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  }
+
+  const switchVersion = (state: EditorState) => {
+    let pos = 1;
+    for (let i = 0; i < 20; i++) pos += state.doc.child(i).nodeSize;
+    return cycleAlternateTransaction(state, pos, 1)!;
+  };
+
+  it('stays put when a version is switched somewhere else', () => {
+    expect(scrollsToCaret(0, switchVersion)).toBe(false);
+    expect(scrollsToCaret(21, switchVersion)).toBe(false);
+    expect(scrollsToCaret(70, switchVersion)).toBe(false);
+  });
+
+  it('follows the caret when the line it is in changes, or an edit asks for it', () => {
+    expect(scrollsToCaret(20, switchVersion)).toBe(true);
+    expect(scrollsToCaret(0, (state) => switchVersion(state).scrollIntoView())).toBe(true);
+    expect(scrollsToCaret(0, (state) => state.tr.setNodeMarkup(0, testSchema.nodes.dialogue).insertText(long, 1))).toBe(true);
+  });
+
+  it('follows the caret when its element is set to start a new page, and not another', () => {
+    const startNewPage = (index: number) => (state: EditorState) => {
+      let pos = 0;
+      for (let i = 0; i < index; i++) pos += state.doc.child(i).nodeSize;
+      return state.tr.setNodeAttribute(pos, 'startsNewPage', true);
+    };
+    expect(scrollsToCaret(10, startNewPage(10))).toBe(true);
+    expect(scrollsToCaret(0, startNewPage(10))).toBe(false);
+    expect(scrollsToCaret(10, (state) => startNewPage(10)(state).setMeta('appendedTransaction', state.tr))).toBe(false);
   });
 });

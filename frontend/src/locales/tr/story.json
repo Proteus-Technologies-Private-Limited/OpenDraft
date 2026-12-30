@@ -114,6 +114,15 @@
     },
     "exportEpub": "EPUB e-kitap olarak dışa aktar",
     "exportEpubFailed": "EPUB dışa aktarılamadı",
+    "toScript": {
+      "title": "Senaryoya dönüştür",
+      "intro": "Bu projede yeni bir senaryo oluşturur. Perdeler ve sahne başlıkları aktarılır, her sahnenin altındaki metin o sahnenin sinopsisi olur. Tretmanınız olduğu gibi kalır.",
+      "headingsAreScenes": "INT. veya EXT. ile başlamayan başlıkları da sahne yap",
+      "preview": "Bulunan perdeler ve sahneler",
+      "empty": "Sahne bulunamadı. Bir satıra INT. veya EXT. ile başlayın ya da her sahneye bir başlık verin.",
+      "create": "Senaryo oluştur",
+      "failed": "Senaryo oluşturulamadı: {{message}}"
+    },
     "contents": "İçindekiler",
     "cloud": {
       "deleted": "Bu tretman buluttan silindi. Kopyanız hâlâ bu cihazda.",
@@ -170,6 +179,8 @@
     "unpaidSetupLine": "Karşılıksız hazırlık: {{label}}",
     "payoffLine": "Karşılık: {{label}}",
     "orphanPayoffLine": "Hazırlıksız karşılık: {{label}}",
+    "setupElsewhereLine": "Karşılığı başka senaryoda olan hazırlık ({{scripts}}): {{label}}",
+    "payoffElsewhereLine": "Hazırlığı başka senaryoda olan karşılık ({{scripts}}): {{label}}",
     "untitledNote": "Adsız not",
     "order": "Sıra",
     "scriptOrder": "Senaryo sırası",
@@ -408,7 +419,32 @@
       "removePin": "İşareti kaldır",
       "replace": "Resmi değiştir",
       "remove": "Haritayı kaldır",
-      "confirmRemove": "“{{name}}” haritası ve işaretleri kaldırılsın mı? Resim projede kalır."
+      "confirmRemove": "“{{name}}” haritası ve işaretleri kaldırılsın mı? Resim projede kalır.",
+      "confirmRemoveAll": "“{{name}}” haritası, işaretleri ve aksiyon sekansları kaldırılsın mı? Resim projede kalır."
+    },
+    "sequence": {
+      "view": "Haritada göster",
+      "locations": "Mekânlar",
+      "new": "Yeni aksiyon sekansı…",
+      "defaultName": "Sekans {{n}}",
+      "unnamed": "Adsız sekans",
+      "help": "Bir dövüşü, kovalamacayı ya da kaçışı planlayın. Her olayı geçtiği yere sırayla ekleyin ve sahnesini seçin.",
+      "addEvent": "Olay ekle",
+      "event": "Olay {{n}}",
+      "eventPlaceholder": "Burada ne oluyor, kime oluyor?",
+      "moving": "{{n}}. olayın geçtiği yere tıklayın ya da olayı sürükleyin. Ok tuşları da onu taşır.",
+      "scene": "Sahne",
+      "noScene": "Sahne yok",
+      "otherScene": "Bu senaryoda olmayan bir sahne",
+      "earlier": "Öne al",
+      "later": "Sonraya al",
+      "move": "Olayı taşı",
+      "removeEvent": "Olayı kaldır",
+      "confirmRemoveEvent": "{{n}}. olay kaldırılsın mı?",
+      "name": "Sekans adı",
+      "delete": "Sekansı sil",
+      "confirmDelete": "“{{name}}” ve olayları silinsin mi?",
+      "sceneLocked": "Olay o sahneye bağlanamadı, çünkü bu senaryo şu anda değiştirilemiyor."
     }
   },
   "tags": {
@@ -673,6 +709,7 @@
       "gender": "Cinsiyet",
       "age": "Yaş",
       "birthDate": "Doğum tarihi",
+      "castingLine": "Şöyle hayal edin",
       "role": "Rol",
       "backstory": "Geçmiş hikâye",
       "arc": "Karakter yayı",
@@ -691,6 +728,7 @@
       "description": "Çözülmemiş bir dosyanın peşini bırakamayan, 50'li yaşlarında yorgun bir dedektif...",
       "gender": "örn. Erkek",
       "age": "örn. 30'lu yaşlar",
+      "castingLine": "örn. hukuk diplomalı Komiser Kolombo",
       "backstory": "Karakterin geçmişi, motivasyonları, sırları...",
       "arc": "Bu karakter hikâye boyunca nasıl değişiyor...",
       "speechPatternShort": "Kısa cümleler, resmî ton...",
@@ -797,6 +835,7 @@
     "removeTraitConfirm": "{{field}} alanı ve içeriği tüm karakterlerden kaldırılsın mı?",
     "pronunciationHint": "Sesli Okuma adı geçtiği her yerde böyle söyler.",
     "birthDateHint": "Yıl yeterli. Tarihi olan sahneler o zaman yaşını gösterir.",
+    "castingLineHint": "Rolde kimin hayal edileceği. Sunum Dosyası bunu adın altına basar.",
     "interview": {
       "help": "Bir soru grubu ekleyin, sonra karakterin vereceği gibi yanıtlayın.",
       "add": "Soru ekle:",
@@ -822,6 +861,22 @@
         "others4": "Ne hakkında yalan söylersiniz, kime?",
         "others5": "Odadan çıktığınızda arkanızdan ne derler?"
       }
+    },
+    "desire": {
+      "title": "İstek ve ihtiyaç",
+      "help": "neyin peşinde olduğu, neyin eksik olduğu ve neden ikisine birden sahip olamayacağı",
+      "want": "İstek",
+      "need": "İhtiyaç",
+      "contradiction": "Çelişki",
+      "placeholder": {
+        "want": "Peşinde olduğu ve yüksek sesle söyleyeceği şey...",
+        "need": "Çoğu zaman farkında olmadan eksikliğini çektiği şey...",
+        "contradiction": "Birini elde etmenin neden ötekine mal olduğu..."
+      },
+      "testedIn": "Sınandığı sahneler",
+      "untested": "Henüz hiçbir sahne bunu sınamıyor. “Sahneler” sekmesinde ya da “Karakter yayları” penceresinde bir sahne işaretleyin.",
+      "tests": "Sınadığı",
+      "marksLabel": "{{scene}} numaralı sahnenin {{character}} karakterinde sınadığı"
     }
   },
   "storyMap": {
@@ -866,6 +921,16 @@
     "goToScene": "Senaryoda bu sahneye git",
     "synopsis": "Sinopsis",
     "synopsisPlaceholder": "Bu sahnede ne oluyor?",
+    "toneNotes": {
+      "title": "Ton toplantısı",
+      "add": "Ton toplantısı için not ekle",
+      "matters": "Önemli olan",
+      "mattersPlaceholder": "Bu sahne aslında neyi anlatıyor?",
+      "tone": "Ton",
+      "tonePlaceholder": "Nasıl hissettirmeli? Neye dönüşmemeli?",
+      "keep": "Kaybedilmemesi gereken",
+      "keepPlaceholder": "Çekimden sağ çıkması gereken replik, bakış veya an"
+    },
     "storyDay": "Hikâye günü",
     "storyDayPlaceholder": "ör. GÜN 1, GECE 1",
     "storyDaySame": "Öncekiyle aynı: {{day}}",
@@ -1370,14 +1435,35 @@
       "firstDraft": "İlk taslak",
       "revised": "Gözden geçirildi",
       "locked": "Kilitli",
-      "pov": "Bakış açısı"
+      "pov": "Bakış açısı",
+      "writer": "Yazar"
     },
     "restored": "Durumlar ve alanlar varsayılana döndü.",
     "undo": "Geri al"
   },
+  "writerSplit": {
+    "title": "Yazarlar Arasında Paylaştır",
+    "open": "Yazarlar arasında paylaştır",
+    "intro": "Her sahneyi onu yazacak yazara verin; tek tek ya da bütün bir perdeyi bir kerede.",
+    "writers": "Yazarlar",
+    "newWriter": "Bir yazarın adı",
+    "addWriter": "Yazar ekle",
+    "nameOf": "{{name}} adını değiştir",
+    "progress": "Biten: {{finished}} / {{total}} · Sayfa: {{pages}}",
+    "finishedFrom": "Bir sahne bu durumdan itibaren bitmiş sayılır",
+    "scenes": "Sahne",
+    "selectAll": "Tüm sahneleri seç",
+    "selected": "Seçilen: {{number}}",
+    "giveTo": "Seçili sahneleri şu yazara ver",
+    "assign": "Ata",
+    "noOne": "Atanmadı",
+    "changed": "Değiştirilen sahne: {{number}}",
+    "failed": "Yazarlar kaydedilemedi."
+  },
   "characterArcs": {
     "title": "Karakter yayları",
     "intro": "Her karakterin her sahnede nerede durduğunu not edin: ne istediğini, hissettiğini ya da bildiğini. Gölgeli hücreler, karakterin konuştuğu ya da listelendiği sahnelerdir.",
+    "testsIntro": "Bir karakterin profilinde istek, ihtiyaç ya da çelişki varsa, her notun altındaki düğmeler bunları sınayan sahneleri işaretler.",
     "characters": "Karakterler",
     "scene": "Sahne",
     "cell": "{{scene}}. sahnede {{character}}",
@@ -1422,6 +1508,7 @@
       "event": "Tarih ve Olaylar",
       "lore": "Evren bilgisi",
       "secret": "Sırlar",
+      "question": "Hikâye soruları",
       "research": "Araştırma",
       "other": "Diğer"
     },
@@ -1438,6 +1525,35 @@
       "tooSoon": "Öğrenmeden önce söz ediyor",
       "gone": "Sahne bulunamadı",
       "notListed": "Bilenler arasında yok"
+    },
+    "question": {
+      "lock": "Kilitli: cevap bu",
+      "locked": "Kilitli",
+      "scenes": "Soruyu gösteren sahneler",
+      "noScenes": "Henüz hiçbir sahne bu soruyu göstermiyor.",
+      "addScene": "Sahne ekle…",
+      "part": "{{place}} ne yapıyor",
+      "parts": {
+        "raised": "Soruyu ortaya atar",
+        "clue": "İpucu verir",
+        "answered": "Cevaplar"
+      },
+      "status": {
+        "open": "Henüz cevap yok",
+        "working": "Geçici cevap"
+      },
+      "checks": {
+        "answeredEarly": "Sorulmadan önce cevaplanıyor",
+        "notLocked": "Bir sahnede cevaplanıyor ama cevap kilitli değil"
+      },
+      "report": {
+        "label": "Hikâye soruları",
+        "description": "Hikâyedeki her açık soru, geçici cevabı, cevabın kilitli olup olmadığı ve soruyu gösteren sahneler.",
+        "summary": "Sorular: {{questions}} · Kilitli: {{locked}} · Sahnede cevaplanmamış: {{unanswered}} · Kontrol edilecek: {{toCheck}}",
+        "question": "Soru",
+        "answer": "Cevap",
+        "status": "Durum"
+      }
     },
     "series": {
       "title": "Dizi kılavuzu",
@@ -1483,7 +1599,8 @@
       "broken": "Çiğnenirse ne olur",
       "when": "Ne zaman oldu",
       "cause": "Nedeni ne",
-      "consequences": "Neyi değiştirdi"
+      "consequences": "Neyi değiştirdi",
+      "answer": "Geçici cevap"
     }
   },
   "storyLinks": {
@@ -1580,6 +1697,56 @@
     "pick": "Buraya bir fikir yerleştir…",
     "unfile": "Fikir kutusuna geri gönder",
     "idea": "Fikir"
+  },
+  "room": {
+    "new": "Yeni Oturum",
+    "show": "Göster",
+    "allEpisodes": "Tüm bölümler",
+    "next": "Sırada kim ne yapacak",
+    "sessions": "Oturumlar",
+    "empty": "Henüz oturum yok. Yazar odası toplandığında bir oturum başlatın: konuşulanları yazın, ilgili bölümleri işaretleyin ve sırada kimin ne yapacağıyla bitirin.",
+    "left": "Yapılacak: {{open}}",
+    "nobody": "Henüz kimse",
+    "dueOn": "son gün {{date}}",
+    "wasDue": "son günü {{date}} idi",
+    "done": "Tamamlandı",
+    "stepDone": "Tamamlandı: {{step}}",
+    "markDone": "Tamamlandı: {{step}}",
+    "date": "Tarih",
+    "title": "Başlık",
+    "titleHint": "Oturumun konusu",
+    "present": "Kimler vardı",
+    "episodes": "Bölümler",
+    "notes": "Notlar",
+    "unsaved": "Henüz kaydedilmedi, ama bu cihazda duruyor: {{message}}",
+    "who": "Kim",
+    "what": "Ne",
+    "whatHint": "Sırada ne var?",
+    "due": "Ne zamana kadar",
+    "addStep": "Görev Ekle",
+    "removeStep": "Görevi kaldır",
+    "stepEpisode": "Bu görevin bölümü",
+    "noEpisode": "Bölüm yok",
+    "delete": "Oturumu sil",
+    "deleted": "Oturum silindi",
+    "untitled": "Başlıksız oturum",
+    "loadFailed": "Yazar odası notları yüklenemedi: {{message}}",
+    "saveFailed": "Yazar odası notları kaydedilemedi: {{message}}",
+    "serverTooOld": "Bu sunucu henüz yazar odası notlarını saklayamıyor. Daha yeni bir OpenDraft sürümü gerekiyor.",
+    "report": {
+      "label": "Yazar Odası Notları",
+      "description": "Yazar odasının her oturumunda konuşulanlar ve sırada kimin ne yapacağı. Notlarını göndermek için bir oturum seçin.",
+      "summary": "Oturum: {{sessions}}",
+      "session": "Oturum",
+      "section": "Kısım"
+    },
+    "steps": {
+      "label": "Yazar Odası Görevleri",
+      "description": "Yazar odasının birine verdiği her iş, kişi kişi, önce açık olanlar.",
+      "summary": "Açık: {{open}} · Tamamlanan: {{done}}",
+      "status": "Durum",
+      "open": "Açık"
+    }
   },
   "voiceNotes": {
     "title": "Sesli Notlar",

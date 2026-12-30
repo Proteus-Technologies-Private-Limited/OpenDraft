@@ -9,6 +9,7 @@ import { useLanguage } from '../i18n/useLanguage';
 import { api } from '../services/api';
 import { useAssetStore } from '../stores/assetStore';
 import { showToast } from './Toast';
+import { hasTypedText } from '../utils/draftText';
 import { AssetImagePicker, ImageLightbox } from './ReferenceImages';
 import { PanelPopoutButton } from './PanelPopout';
 
@@ -105,6 +106,8 @@ interface DraftTextProps {
   'aria-describedby'?: string;
   /** The on-screen keyboard a single-line field asks for, such as numeric. */
   inputMode?: React.HTMLAttributes<HTMLInputElement>['inputMode'];
+  /** The id of a `<datalist>` of suggestions, for a single-line field. */
+  list?: string;
   /** Shown but not editable. */
   disabled?: boolean;
 }
@@ -133,7 +136,7 @@ export const DraftText: React.FC<DraftTextProps> = ({
   const commit = () => {
     setEditing(false);
     if (cancelled.current) { cancelled.current = false; return; }
-    if (draft !== value && onCommit(draft) === false) setDraft(value);
+    if (hasTypedText(draft, synced, value) && onCommit(draft) === false) setDraft(value);
   };
   const common = {
     id,
@@ -163,6 +166,7 @@ export const DraftText: React.FC<DraftTextProps> = ({
       {...common}
       type="text"
       inputMode={rest.inputMode}
+      list={rest.list}
       onChange={(e) => setDraft(e.target.value)}
       onKeyDown={(e) => {
         if (e.key === 'Enter') (e.target as HTMLInputElement).blur();

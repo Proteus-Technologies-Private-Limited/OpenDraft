@@ -173,6 +173,8 @@ it('gives way to commands, fixed shortcuts, the element menu and macros', () => 
   expect(shortcutTaken('')).toBe(false);
   expect(shortcutTaken('Mod-s')).toBe(true);
   expect(shortcutTaken('Mod-z')).toBe(true);
+  // The command palette's default gives way to it.
+  expect(shortcutTaken('Mod-k')).toBe(false);
   expect(shortcutTaken('Mod-Alt-p')).toBe(true);
   expect(shortcutTaken('Mod-Shift-a')).toBe(true);
   expect(shortcutTaken(useSettingsStore.getState().elementMenuShortcut)).toBe(true);
