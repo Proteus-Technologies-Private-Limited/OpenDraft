@@ -385,6 +385,7 @@
     "speechNone": "Düzyazıda “MAYA: Neredeydin?” gibi satırlar bulunamadı. Zaten bir karakter adının altında olan diyalog olduğu gibi kalır.",
     "proseTitle": "Düzyazının geri kalanı",
     "proseAction": "Senaryo sayfalarına dönüştürmek için Aksiyon olarak tut",
-    "proseNote": "Sahneleri yanında baştan yazmak için yazdırılmayan notlara dönüştür"
+    "proseNote": "Sahneleri yanında baştan yazmak için yazdırılmayan notlara dönüştür",
+    "failed": "Biçim {{name}} olarak değişti, ancak düzyazı senaryo sayfalarına dönüştürülemedi. Metniniz olduğu gibi duruyor."
   }
 }

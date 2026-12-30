@@ -207,12 +207,12 @@ const FormatChangeDialog: React.FC<FormatChangeDialogProps> = ({
       showToast(t('select.invalidDocumentApplied'), 'error');
       return;
     }
-    const message = reapply
+    const message = result.scriptmentFailed ? t('scriptment.failed', { name: toName }) : reapply
       ? (result.actsAdded ? t('change.reappliedWithActs', { name: toName }) : t('change.reapplied', { name: toName }))
       : result.actsAdded
         ? t('change.doneWithActs', { name: toName })
         : t('change.done', { name: toName });
-    showToast(message, 'success', {
+    showToast(message, result.scriptmentFailed ? 'error' : 'success', {
       label: t('change.undo'),
       run: () => {
         const outcome = result.undo();

@@ -385,6 +385,7 @@
     "speechNone": "No lines such as “MAYA: Where were you?” were found in the prose. Dialogue already under a character name stays as it is.",
     "proseTitle": "The rest of the prose",
     "proseAction": "Keep it as Action, to edit into script pages",
-    "proseNote": "Turn it into notes that do not print, to write the scenes fresh beside it"
+    "proseNote": "Turn it into notes that do not print, to write the scenes fresh beside it",
+    "failed": "Format changed to {{name}}, but the prose could not be turned into script pages. Your text is as it was."
   }
 }

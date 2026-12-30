@@ -387,6 +387,7 @@
     "speechNone": "Aucune ligne comme « MAYA : Où étais-tu ? » n’a été trouvée dans la prose. Le dialogue déjà placé sous un nom de personnage ne change pas.",
     "proseTitle": "Le reste de la prose",
     "proseAction": "La garder en Action, pour en faire des pages de scénario",
-    "proseNote": "La transformer en notes non imprimées, pour réécrire les scènes à côté"
+    "proseNote": "La transformer en notes non imprimées, pour réécrire les scènes à côté",
+    "failed": "Le format est maintenant {{name}}, mais la prose n’a pas pu être transformée en pages de scénario. Votre texte n’a pas changé."
   }
 }

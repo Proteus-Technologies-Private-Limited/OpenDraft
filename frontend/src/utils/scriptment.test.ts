@@ -4,7 +4,7 @@
  */
 import type { Editor, JSONContent } from '@tiptap/core';
 import { EditorState, type Transaction } from '@tiptap/pm/state';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BR, block, doc, pmDoc, testSchema } from '../test/screenplaySchema';
 import { SYSTEM_TEMPLATE_LIST, useFormattingTemplateStore } from '../stores/formattingTemplateStore';
 import { INDUSTRY_STANDARD_TEMPLATE } from '../stores/industryStandardTemplate';
@@ -12,6 +12,7 @@ import { MANUSCRIPT_TEMPLATE } from '../stores/templates/manuscriptTemplate';
 import { ONE_HOUR_DRAMA_TEMPLATE } from '../stores/templates/oneHourDramaTemplate';
 import { SCRIPTMENT_ID, SCRIPTMENT_TEMPLATE } from '../stores/templates/scriptmentTemplate';
 import { actOutline } from './actStructure';
+import { exportFDX } from './fdxExporter';
 import { applyFormatChange } from './formatChange';
 import { becomesScript, runOnSpeakers, scriptmentToScript, type ProseBecomes } from './scriptment';
 import { templateElementLabel, templateGroup, templateName } from './templateLabels';
@@ -92,6 +93,9 @@ describe('runOnSpeakers', () => {
   it('leaves out directions, times and ordinary sentences', () => {
     expect(names(
       block('action', 'SUPER: London, 1944'),
+      block('action', 'SUPERIMPOSED: Three days later'),
+      block('action', 'ON-SCREEN TEXT: I am outside.'),
+      block('action', 'OPENING CREDITS: over the storm.'),
       block('action', 'CUT TO: the kitchen.'),
       block('action', 'INSERT: the letter.'),
       block('action', 'ACT TWO: The storm.'),
@@ -189,8 +193,34 @@ describe('changing a scriptment to a script format', () => {
       'newAct:ACT ONE', 'sceneHeading:EXT. CLIFF - DAY', 'action:She runs.', 'endOfAct:END OF ACT ONE',
     ]);
     if (!result.ok) throw new Error('expected the change to apply');
+    expect(result.scriptmentFailed).toBe(false);
     expect(result.undo()).toBe('full');
     expect(editor.state.doc.eq(before)).toBe(true);
     expect(useFormattingTemplateStore.getState().activeTemplateId).toBe(SCRIPTMENT_ID);
+  });
+
+  it('says so when the prose could not be converted, and leaves the text alone', () => {
+    const editor = fakeEditor(SCRIPTMENT);
+    const before = editor.state.doc;
+    editor.view.dispatch = () => { throw new Error('refused'); };
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const result = applyFormatChange(editor, {
+      template: INDUSTRY_STANDARD_TEMPLATE, isDocumentTemplate: false, conflicts: null, acts: null,
+      scriptment: { prose: 'note', speakers: ['MARA'] },
+    });
+    log.mockRestore();
+    expect(result).toMatchObject({ ok: true, scriptmentFailed: true });
+    expect(editor.state.doc.eq(before)).toBe(true);
+  });
+
+  it('keeps prose turned into notes in a Final Draft file, on the line above them', () => {
+    const editor = fakeEditor(SCRIPTMENT);
+    applyFormatChange(editor, {
+      template: INDUSTRY_STANDARD_TEMPLATE, isDocumentTemplate: false, conflicts: null, acts: null,
+      scriptment: { prose: 'note', speakers: ['MARA'] },
+    });
+    const cliff = exportFDX(editor.state.doc.toJSON()).split('<Paragraph Type="Scene Heading"')[2];
+    expect(cliff).toMatch(/^[^>]*>\s*<ScriptNote>\s*<Paragraph><Text>She runs\.<\/Text><\/Paragraph>\s*<\/ScriptNote>\s*<Text[^>]*>EXT\. CLIFF - DAY/);
+    expect(cliff).not.toContain('Type="Action"');
   });
 });

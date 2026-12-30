@@ -387,6 +387,7 @@
     "speechNone": "No se han encontrado líneas como «MAYA: ¿Dónde estabas?» en la prosa. El diálogo que ya está bajo un nombre de personaje se queda como está.",
     "proseTitle": "El resto de la prosa",
     "proseAction": "Mantenerla como Acción, para convertirla en páginas de guion",
-    "proseNote": "Convertirla en notas que no se imprimen, para escribir las escenas de nuevo junto a ella"
+    "proseNote": "Convertirla en notas que no se imprimen, para escribir las escenas de nuevo junto a ella",
+    "failed": "El formato ha cambiado a {{name}}, pero la prosa no se ha podido convertir en páginas de guion. Tu texto está como estaba."
   }
 }

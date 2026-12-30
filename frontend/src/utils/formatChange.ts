@@ -40,7 +40,8 @@ export interface FormatChangeRequest {
 }
 
 export type FormatChangeResult =
-  | { ok: true; actsAdded: boolean; undo: () => UndoOutcome }
+  /** `scriptmentFailed`: the format changed, but the prose is as it was. */
+  | { ok: true; actsAdded: boolean; scriptmentFailed: boolean; undo: () => UndoOutcome }
   | { ok: false; reason: 'invalidDocumentTemplate' };
 
 /**
@@ -128,11 +129,13 @@ export function applyFormatChange(editor: Editor | null, request: FormatChangeRe
   }
 
   // Last: the act plan counts top-level lines, and this adds some.
+  let scriptmentFailed = false;
   if (live && request.scriptment) {
     try {
       scriptmentToScript(live, request.scriptment);
     } catch (err) {
       console.error('[formatChange] could not turn the scriptment into script elements', err);
+      scriptmentFailed = true;
     }
   }
 
@@ -155,7 +158,7 @@ export function applyFormatChange(editor: Editor | null, request: FormatChangeRe
     replaceDoc(live, docBefore);
     return 'full';
   };
-  return { ok: true, actsAdded, undo };
+  return { ok: true, actsAdded, scriptmentFailed, undo };
 }
 
 /**

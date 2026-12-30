@@ -194,3 +194,22 @@ describe('FDX title page — a play\'s genre', () => {
     expect(titlePageFieldsFromLines(['THE SHOW', 'Pilot', 'Written by', 'NAME']).tpGenre).toBe('');
   });
 });
+
+describe('notes that do not print', () => {
+  const bodyOf = (...content: Parameters<typeof doc>) => fdx(doc(...content)).split('<Content>').pop()!;
+
+  it('go on the line above, in order, and the first line takes any before it', () => {
+    const body = bodyOf(
+      block('note', 'Open on rain & wind.'), block('section', 'ACT ONE'), block('sceneHeading', 'INT. HOUSE - DAY'),
+      block('note', 'She waits.'), block('note', 'He is late.'), block('action', 'A knock.'),
+    );
+    expect([...body.matchAll(/<ScriptNote>\s*<Paragraph><Text>(.*?)<\/Text>/g)].map((m) => m[1]))
+      .toEqual(['Open on rain &amp; wind.', 'She waits.', 'He is late.']);
+    expect(body.indexOf('He is late.')).toBeLessThan(body.indexOf('INT. HOUSE - DAY'));
+    expect(body).not.toContain('ACT ONE');
+  });
+
+  it('are kept even when nothing else is in the script', () => {
+    expect(bodyOf(block('note', 'Only an idea.'))).toContain('<Text>Only an idea.</Text>');
+  });
+});
