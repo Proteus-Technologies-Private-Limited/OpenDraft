@@ -294,6 +294,10 @@ export interface ScriptMeta {
   pinned: boolean;
   sort_order: number;
   preview: string;
+  /** The formatting template it uses; null for the standard one, absent from a server too old to say. */
+  template_id?: string | null;
+  /** Whether the copy of that template the script carries is for a series (FormattingTemplate.forSeries). */
+  template_for_series?: boolean;
   /** Edited in a live session: open it with cloudApi.joinLiveScript. */
   live?: boolean;
 }

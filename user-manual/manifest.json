@@ -1,11 +1,11 @@
 {
-  "version": "3b2988b386a11271",
+  "version": "59a1dfc7daa6f0fd",
   "pages": [
     {
       "slug": "index.html",
       "title": "Home",
       "section": "Getting Started",
-      "hash": "b5d99a819bca5c1d"
+      "hash": "15e8851740bd068b"
     },
     {
       "slug": "getting-started.html",
@@ -29,7 +29,7 @@
       "slug": "formatting.html",
       "title": "Formatting",
       "section": "Writing",
-      "hash": "5fd3016cca606b32"
+      "hash": "2b83547716602d2f"
     },
     {
       "slug": "title-page.html",
@@ -137,7 +137,7 @@
       "slug": "projects.html",
       "title": "Managing Projects",
       "section": "Projects & Files",
-      "hash": "06340f8c32bcd997"
+      "hash": "f85e287cb3867a5e"
     },
     {
       "slug": "version-history.html",

@@ -18,6 +18,7 @@ import type { CoverageList, CoverageReport } from './scriptCoverage';
 import { plainText } from './scriptReports';
 import { computeCharacterDialogue } from './scriptStatistics';
 import { episodeName, readSeason, storylineName } from './seasonBoard';
+import { SERIES_PAGE_PROPERTY, type SeriesPages } from './seriesPitch';
 import { episodeLabels } from './seriesReports';
 import { entryFields, groupEntries, type BibleEntry } from './storyBible';
 
@@ -25,12 +26,12 @@ import { entryFields, groupEntries, type BibleEntry } from './storyBible';
 export const GUIDE_PROPERTY = {
   logline: 'logline',
   synopsis: 'synopsis',
-  format: 'series_format',
-  world: 'series_world',
-  tone: 'series_tone',
-  formula: 'series_formula',
-  dos: 'series_dos',
-  donts: 'series_donts',
+  format: SERIES_PAGE_PROPERTY.format,
+  world: SERIES_PAGE_PROPERTY.world,
+  tone: SERIES_PAGE_PROPERTY.tone,
+  formula: SERIES_PAGE_PROPERTY.formula,
+  dos: SERIES_PAGE_PROPERTY.dos,
+  donts: SERIES_PAGE_PROPERTY.donts,
 } as const satisfies Record<string, keyof ProjectProperties>;
 export type GuideField = keyof typeof GUIDE_PROPERTY;
 export const GUIDE_FIELDS = Object.keys(GUIDE_PROPERTY) as GuideField[];
@@ -40,12 +41,10 @@ export function guideTexts(properties: Partial<ProjectProperties> | null | undef
   return Object.fromEntries(GUIDE_FIELDS.map((key) => [key, properties?.[GUIDE_PROPERTY[key]] ?? ''])) as GuideTexts;
 }
 
-export const guideProperties = (texts: Partial<GuideTexts>): Partial<ProjectProperties> =>
-  Object.fromEntries(Object.entries(texts).map(([key, value]) => [GUIDE_PROPERTY[key as GuideField], value]));
-
-/** Whether a server kept what was sent: one that predates a page answers without it. */
-export const guideKept = (sent: Partial<GuideTexts>, stored: Partial<ProjectProperties> | undefined): boolean =>
-  Object.entries(guideProperties(sent)).every(([key, value]) => (stored?.[key as keyof ProjectProperties] ?? '') === value);
+/** What was written, by where it is saved: the pages about the series have a save of their own, the premise is Project Properties'. */
+export function guideSaves({ logline, synopsis, ...pages }: Partial<GuideTexts>): { premise: Partial<ProjectProperties>; pages: Partial<SeriesPages> } {
+  return { premise: { ...(logline !== undefined && { logline }), ...(synopsis !== undefined && { synopsis }) }, pages };
+}
 
 const PROFILE_TEXTS = ['description', 'arc', 'speechPattern', 'vocabulary', 'verbalTics', 'sampleDialogue'] as const;
 type ProfileText = typeof PROFILE_TEXTS[number];

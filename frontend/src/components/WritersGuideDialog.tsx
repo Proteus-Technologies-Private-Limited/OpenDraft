@@ -11,13 +11,14 @@ import { useSeriesBible } from '../hooks/useSeriesBible';
 import { formatDate } from '../i18n/format';
 import type { ProjectInfo, ScriptMeta, ScriptResponse } from '../services/api';
 import { wakeDeviceProjectSync } from '../services/deviceProjectSync';
-import { projectApi } from '../services/projectApi';
+import { projectApi, SeriesPitchUnsupportedError } from '../services/projectApi';
+import { saveWritersGuide } from '../services/writersGuideSave';
 import { tagPdfsOn } from '../stores/accessibilityStore';
 import { DEFAULT_PAGE_LAYOUT } from '../stores/editorStore';
 import { scriptLanguage } from '../utils/pdfDocumentInfo';
 import { readSeason, type SeasonItem } from '../utils/seasonBoard';
 import {
-  GUIDE_FIELDS, guideCharacters, guideKept, guideProperties, guideStories, guideTexts, guideWorld, startsInGuide, writersGuide,
+  GUIDE_FIELDS, guideCharacters, guideStories, guideTexts, guideWorld, startsInGuide, writersGuide,
   type GuideField, type GuideTexts,
 } from '../utils/writersGuide';
 import { ModalOverlay } from './ModalOverlay';
@@ -90,16 +91,16 @@ const WritersGuideDialog: React.FC<Props> = ({ project, scripts: opened, readScr
       const sent = { ...unsaved.current };
       if (!Object.keys(sent).length) return true;
       try {
-        const { properties } = await projectApi.getProject(project.id);
-        const stored = await projectApi.updateProject(project.id, { properties: { ...properties, ...guideProperties(sent) } });
-        if (!guideKept(sent, stored.properties)) throw new Error(t('guide.serverTooOld'));
-        for (const key of GUIDE_FIELDS) if (key in sent && unsaved.current[key] === sent[key]) delete unsaved.current[key];
-        wakeDeviceProjectSync(project.id);
-        onSaved(stored);
+        await saveWritersGuide(project.id, sent, (stored, fields) => {
+          for (const key of fields) if (unsaved.current[key] === sent[key]) delete unsaved.current[key];
+          wakeDeviceProjectSync(project.id);
+          onSaved(stored);
+        });
         return true;
       } catch (err) {
         console.error('[writers guide] could not keep the text', err);
-        showToast(t('guide.saveFailed', { message: message(err) }), 'error');
+        const why = err instanceof SeriesPitchUnsupportedError ? t('guide.serverTooOld') : message(err);
+        showToast(t('guide.saveFailed', { message: why }), 'error');
         return false;
       }
     });

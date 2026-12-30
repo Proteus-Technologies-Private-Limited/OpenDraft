@@ -8,7 +8,7 @@ import type { JSONContent } from '@tiptap/react';
 const testWindow = globalThis.window as unknown as Record<string, unknown> | undefined;
 if (testWindow && typeof testWindow.atob !== 'function') { testWindow.atob = atob; testWindow.btoa = btoa; }
 
-const { guideCharacters, guideKept, guideProperties, guideStories, guideTexts, guideWorld, startsInGuide, writersGuide } = await import('./writersGuide');
+const { guideCharacters, guideSaves, guideStories, guideTexts, guideWorld, startsInGuide, writersGuide } = await import('./writersGuide');
 const { coverageDocx, coveragePdf } = await import('./scriptCoverageExport');
 const { newBibleEntry } = await import('./storyBible');
 const { extractPdfPages } = await import('./pdfImport');
@@ -65,11 +65,8 @@ describe('writers’ guide', () => {
     expect(writersGuide(content).lists).toEqual([]);
   });
 
-  it('notices a server that dropped a page', () => {
-    const sent = { formula: 'A leap, a problem.', dos: '' };
-    expect(guideKept(sent, guideProperties(sent))).toBe(true);
-    expect(guideKept({ dos: '' }, {})).toBe(true);
-    expect(guideKept(sent, { series_tone: 'Warm.' })).toBe(false);
+  it('saves the premise with Project Properties and the rest as pages about the series', () => {
+    expect(guideSaves({ logline: '', world: 'A lab.', dos: '' })).toEqual({ premise: { logline: '' }, pages: { world: 'A lab.', dos: '' } });
   });
 
   it('prints as a PDF and opens in Word, with no empty line where a paragraph has no name', async () => {

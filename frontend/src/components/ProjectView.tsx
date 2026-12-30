@@ -55,6 +55,7 @@ import AssetManager from './AssetManager';
 import ProjectPropertiesDialog from './ProjectPropertiesDialog';
 import IdeaInbox from './IdeaInbox';
 import SeasonBoard from './SeasonBoard';
+import { ensureTemplatesLoaded, useFormattingTemplateStore, usesSeriesFormat } from '../stores/formattingTemplateStore';
 import { useSeasonStore } from '../stores/seasonStore';
 import { readSeason } from '../utils/seasonBoard';
 import SubmissionTracker from './SubmissionTracker';
@@ -870,6 +871,10 @@ const ProjectView: React.FC = () => {
   const hasSeason = React.useMemo(() => !sharedProject && readSeason(seasonItems).episodes.length > 0, [seasonItems, sharedProject]);
   const [seriesBibleOpen, setSeriesBibleOpen] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
+  // The Writers' Guide is for a series: a script in a series format, or a season planned before any script.
+  const templates = useFormattingTemplateStore((s) => s.templates);
+  useEffect(() => { void ensureTemplatesLoaded(); }, []);
+  const offersGuide = !sharedProject && (scripts.length ? scripts.some((s) => usesSeriesFormat(s, templates)) : hasSeason && !loading);
   const seriesEpisodes = React.useMemo(() => episodeScripts(scripts), [scripts]);
   const readEpisode = React.useCallback((scriptId: string) => client.getScript(projectId!, scriptId), [client, projectId]);
   // Rename a character or location in every script (ProjectRenameDialog). Treatments have no cues or headings.
@@ -1261,7 +1266,7 @@ const ProjectView: React.FC = () => {
       action: () => setSeriesBibleOpen(true),
       disabled: !project || loading,
     },
-    ...(!sharedProject ? [{
+    ...(offersGuide ? [{
       icon: <FaBookOpen />,
       label: translate('menu:file.writersGuide'),
       action: () => setGuideOpen(true),
