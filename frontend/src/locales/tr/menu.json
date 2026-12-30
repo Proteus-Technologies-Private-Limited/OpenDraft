@@ -261,7 +261,9 @@
     "narrationScript": "Sesli Kitap Seslendirme Metni…",
     "narrationScriptTip": "Taslağı jenerikler, telaffuz kılavuzu ve her bölümün süresiyle kayda hazırlar",
     "podcastExport": "Podcast Bölümleri ve Dökümü…",
-    "podcastExportTip": "Podcast barındırıcınız için bölümün kısımları, başlangıç zamanları ve konuşanların adlarıyla dökümü"
+    "podcastExportTip": "Podcast barındırıcınız için bölümün kısımları, başlangıç zamanları ve konuşanların adlarıyla dökümü",
+    "exportRights": "Haklar ve Kaynak Eser…",
+    "exportRightsTip": "Senaryonun neye dayandığı, kimin izin verdiği ve sattığınız haklar"
   },
   "edit": {
     "edit": "Düzen",

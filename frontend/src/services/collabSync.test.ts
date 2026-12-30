@@ -143,6 +143,20 @@ describe('collaborating on notes', () => {
     expect(useEditorStore.getState().distribution).toBeNull();
   });
 
+  it('never shares the rights record, and takes a guest\'s own away', () => {
+    const store = useEditorStore.getState();
+    store.setRights({ sales: [{ right: 'print', buyer: 'Verlag Eins' }] });
+    hostWith([]);
+    store.setRights({ sales: [{ right: 'print', buyer: 'Verlag Zwei' }] });
+    store.setGeneralNotes([general('new')]);
+    expect(useEditorStore.getState().rights?.sales[0].buyer).toBe('Verlag Zwei');
+    const sent = JSON.stringify([...mine.share.keys()].map((name) => mine.getMap(name).toJSON()));
+    expect(sent).toContain('new');
+    expect(sent).not.toContain('Verlag');
+    startCollabSync(mine, false);
+    expect(useEditorStore.getState().rights).toBeNull();
+  });
+
   it('forgets old deletions when a session starts', () => {
     const tombs = mine.getMap<string>('noteTombstones');
     tombs.set('old', new Date(Date.now() - NOTE_TOMBSTONE_TTL_MS - 1000).toISOString());

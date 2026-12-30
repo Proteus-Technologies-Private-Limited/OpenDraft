@@ -261,7 +261,9 @@
     "narrationScript": "Audiobook Narration Script…",
     "narrationScriptTip": "Set the manuscript out for recording, with credits, a pronunciation guide and the length of each chapter",
     "podcastExport": "Podcast Chapters and Transcript…",
-    "podcastExportTip": "The episode's chapters with their times, and a transcript with the speakers' names, for your podcast host"
+    "podcastExportTip": "The episode's chapters with their times, and a transcript with the speakers' names, for your podcast host",
+    "exportRights": "Rights and Source Material…",
+    "exportRightsTip": "What the script is based on, who gave permission, and the rights you have sold"
   },
   "edit": {
     "edit": "Edit",

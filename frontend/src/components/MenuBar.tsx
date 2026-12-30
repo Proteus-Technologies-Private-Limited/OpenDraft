@@ -155,7 +155,6 @@ import DocumentOpenElsewhereDialog from './DocumentOpenElsewhereDialog';
  */
 const HouseStyleDialog = lazy(() => import('./HouseStyleDialog'));
 const DistributionDialog = lazy(() => import('./DistributionDialog'));
-const DistributionUnavailable = lazy(() => import('./DistributionDialog').then((m) => ({ default: m.DistributionUnavailable })));
 
 const IN_PLACE_EDITABLE_EXTENSIONS = ['odraft', 'fdx', 'fountain', 'fadein', 'osf', 'txt'];
 
@@ -270,6 +269,7 @@ import {
   FaInfoCircle,
   FaBook,
   FaBarcode,
+  FaCopyright,
   FaRss,
   FaPodcast,
   FaBookOpen,
@@ -355,6 +355,8 @@ import SidesDialog, { type SidesIntent } from './SidesDialog';
 import PdfSecurityDialog, { type DistributionCopies, type PdfSecurityRequest } from './PdfSecurityDialog';
 import PublishBookDialog from './PublishBookDialog';
 import BookDetailsDialog from './BookDetailsDialog';
+import RightsDialog from './RightsDialog';
+import LiveUnavailable from './LiveUnavailable';
 import PrintCheckDialog from './PrintCheckDialog';
 import SerialChaptersDialog from './SerialChaptersDialog';
 import PodcastExportDialog from './PodcastExportDialog';
@@ -1618,6 +1620,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   /** File → Export → Book: the script it was opened on. */
   const [bookDoc, setBookDoc] = useState<JSONContent | null>(null);
   const [bookDetailsDoc, setBookDetailsDoc] = useState<JSONContent | null>(null);
+  const [rightsDoc, setRightsDoc] = useState<JSONContent | null>(null);
   const [printCheckOpen, setPrintCheckOpen] = useState(false);
   const [serialDoc, setSerialDoc] = useState<JSONContent | null>(null);
   const [kdpAiOpen, setKdpAiOpen] = useState(false);
@@ -2390,6 +2393,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     store.setBudget(null);
     store.setShootLog(null);
     store.setDistribution(null);
+    store.setRights(null);
     store.setProductionContacts([]);
     store.setHouseStyle(null);
     store.setSceneFieldSetup(null);
@@ -4014,6 +4018,12 @@ const MenuBar: React.FC<MenuBarProps> = ({
                   const pages = computeBreaks(editor.state.doc, useEditorStore.getState().pageLayout, activeTemplateHints()).pageCount;
                   setCoverage({ doc: exportJSON(editor), pages, canKeep: editor.isEditable && !suggesting });
                 },
+                disabled: !editor,
+              },
+              {
+                icon: <FaCopyright />, label: t('menu:file.exportRights'),
+                title: t('menu:file.exportRightsTip'),
+                action: () => { if (editor) setRightsDoc(exportJSON(editor)); },
                 disabled: !editor,
               },
             ],
@@ -5817,6 +5827,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 <li><strong>Voice Presets for Your Own Speech Server</strong> &mdash; Tune a voice on your own speech server and save it under a name, with its address, model, speed and any settings the server takes. Then give it to a character in the Table Read cast. Each preset can be on a different server, and Kokoro, ElevenLabs or another provider can read everyone else. They are in <em>Settings &rarr; Table Read Voices</em>, under <em>Voice presets</em>.</li>
                 <li><strong>Check Before You Upload</strong> &mdash; <em>Tools &rarr; Analytics &rarr; Check Before Upload&hellip;</em> compares a feature or a TV pilot with the rules The Black List publishes: page limits, Courier 12, margins, double-spaced dialogue for multi-camera, and the length of the tag. It lists what to fix and what to check yourself.</li>
                 <li><strong>Notes on Budget Lines</strong> &mdash; Click the note icon at the end of any line of the <em>Budget Top Sheet</em> to say whose quote it is, what the rate includes or what is still to be agreed. Notes stay out of what you export until you tick <em>Include the notes</em>, beside <em>Every line</em>.</li>
+                <li><strong>Rights and Source Material</strong> &mdash; Keep a record of what your script is based on and who gave permission, whether it is about real people, and the editions, translations and adaptations you have sold, with their territories and dates. <em>File &rarr; Export &rarr; Submissions and Pitch &rarr; Rights and Source Material&hellip;</em> points out an agreement that has ended or is about to, and saves the record as a PDF.</li>
               </ul>
               <div className="about-subsection-title">v2.21.0</div>
               <ul className="about-list">
@@ -6640,7 +6651,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     {distributionOpen && (
       <Suspense fallback={null}>
         {isCollabGuest
-          ? <DistributionUnavailable onClose={() => setDistributionOpen(false)} />
+          ? <LiveUnavailable title={t('tools:distribution.title')} reason={t('tools:distribution.live')} onClose={() => setDistributionOpen(false)} />
           : <DistributionDialog onMakeCopies={setDistributionCopies} onClose={() => setDistributionOpen(false)} />}
       </Suspense>
     )}
@@ -6678,6 +6689,13 @@ const MenuBar: React.FC<MenuBarProps> = ({
         doc={serialDoc}
         documentTitle={documentTitle}
         onClose={() => setSerialDoc(null)}
+      />
+    )}
+    {rightsDoc && (
+      <RightsDialog
+        doc={rightsDoc}
+        documentTitle={documentTitle}
+        onClose={() => setRightsDoc(null)}
       />
     )}
     {bookDetailsDoc && (

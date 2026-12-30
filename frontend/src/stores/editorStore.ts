@@ -20,6 +20,7 @@ import { normalizeBudget, type Budget } from '../utils/budget';
 import { normalizeShootLog, type ShootLog } from '../utils/shootLog';
 import { normalizeBoards, type VisualBoard } from '../utils/visualBoards';
 import { normalizeDistribution, type Distribution } from '../utils/distribution';
+import { storedRights, type RightsRecord } from '../utils/rightsRecord';
 import { normalizeContacts, type ProductionContact } from '../utils/productionContacts';
 import { applyAppearance, applyNativeTheme, readAppearance, saveAppearance, themeOf, type Appearance } from '../utils/appearance';
 import {
@@ -1138,6 +1139,9 @@ interface EditorState {
   /** Who was sent which draft (utils/distribution); null until the writer starts a list. */
   distribution: Distribution | null;
   setDistribution: (distribution: unknown) => void;
+  /** What the script is based on and which rights are sold (utils/rightsRecord); null while there is nothing in it. */
+  rights: RightsRecord | null;
+  setRights: (rights: unknown) => void;
   /** Cast and crew for call sheets (utils/productionContacts). */
   productionContacts: ProductionContact[];
   setProductionContacts: (contacts: unknown) => void;
@@ -1956,6 +1960,8 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
   setVisualBoards: (boards) => set({ visualBoards: normalizeBoards(boards) }),
   distribution: null,
   setDistribution: (distribution) => set({ distribution: normalizeDistribution(distribution) }),
+  rights: null,
+  setRights: (rights) => set({ rights: storedRights(rights) }),
   productionContacts: [],
   setProductionContacts: (contacts) => set({ productionContacts: normalizeContacts(contacts) }),
   sceneFieldSetup: null,
