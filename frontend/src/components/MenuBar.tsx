@@ -16,7 +16,7 @@ import React, { lazy, Suspense, useState, useRef, useEffect, useLayoutEffect, us
 import { ModalOverlay } from './ModalOverlay';
 import { useMenuKeyboard } from '../hooks/useMenuKeyboard';
 import { menuKeyShortcuts } from '../utils/menuKeyboard';
-import { createPortal } from 'react-dom';
+import { createPortal, flushSync } from 'react-dom';
 import { Editor } from '@tiptap/react';
 import type { JSONContent } from '@tiptap/core';
 import { useEditorStore, DEFAULT_PAGE_LAYOUT, printedPageNumber, resolveHeaderFooter, useEditorFields } from '../stores/editorStore';
@@ -32,6 +32,10 @@ import { avCellElementRules, scriptBodyElementRules } from '../utils/avCellEleme
 import { chooseAvFrameImage } from '../utils/avFrame';
 import { formatShortcut, shortcutFromEvent } from '../utils/shortcuts';
 import { commandForSpec, elementShortcutSpec, resolvedShortcuts, type ShortcutCommandId } from '../utils/keyboardShortcuts';
+import { collectCommands, type PaletteCommand } from '../utils/commandPalette';
+import { modalPortalContainer } from '../utils/modalAccessibility';
+import { isForwardedShortcut } from '../utils/panelPopoutDom';
+import CommandPalette from './CommandPalette';
 import { PRESET_THEMES } from '../utils/colorThemes';
 import { macroLabel } from '../utils/macros';
 import { insertMacro } from './macroActions';
@@ -76,7 +80,7 @@ import { downloadDocx } from '../utils/docxExporter';
 import { exportOdt } from '../utils/odtExporter';
 import { parseDocx } from '../utils/docxImporter';
 import { downloadOdraft } from '../utils/odraftFormat';
-import { withoutPrivateBudget } from '../utils/budget';
+import { exportedContent } from '../utils/exportPrivacy';
 import { packScratchAssets } from '../services/snapshotAssets';
 import { pasteAsFountain } from '../utils/pasteFountain';
 import { copySelection, cutSelection, pasteIntoEditor } from '../utils/clipboardCommands';
@@ -150,6 +154,8 @@ import DocumentOpenElsewhereDialog from './DocumentOpenElsewhereDialog';
  * could not honour.
  */
 const HouseStyleDialog = lazy(() => import('./HouseStyleDialog'));
+const DistributionDialog = lazy(() => import('./DistributionDialog'));
+const DistributionUnavailable = lazy(() => import('./DistributionDialog').then((m) => ({ default: m.DistributionUnavailable })));
 
 const IN_PLACE_EDITABLE_EXTENSIONS = ['odraft', 'fdx', 'fountain', 'fadein', 'osf', 'txt'];
 
@@ -230,6 +236,7 @@ import {
   FaUnderline,
   FaStrikethrough,
   FaSubscript,
+  FaTerminal,
   FaSuperscript,
   FaAlignLeft,
   FaAlignCenter,
@@ -343,7 +350,7 @@ import DubbingPackDialog from './DubbingPackDialog';
 import ScriptHealthDialog from './ScriptHealthDialog';
 import ShortenScriptDialog from './ShortenScriptDialog';
 import SidesDialog, { type SidesIntent } from './SidesDialog';
-import PdfSecurityDialog, { type PdfSecurityRequest } from './PdfSecurityDialog';
+import PdfSecurityDialog, { type DistributionCopies, type PdfSecurityRequest } from './PdfSecurityDialog';
 import PublishBookDialog from './PublishBookDialog';
 import BookDetailsDialog from './BookDetailsDialog';
 import PrintCheckDialog from './PrintCheckDialog';
@@ -357,6 +364,9 @@ import { confirmTargetName } from '../utils/deleteConfirm';
 import PdfExportDialog, { type PdfExportChoice } from './PdfExportDialog';
 import { sceneHeadings, sceneRangeDocument, sceneSelectionDocument } from '../utils/pdfSceneExport';
 import { withStructureBands } from '../utils/structureBands';
+import { buildFrontPages } from '../utils/frontPages';
+import { activeTimingOptions } from '../utils/scriptTiming';
+import { sceneUidOf } from '../utils/beatScenes';
 import { speakingCharacters } from '../utils/pageSelection';
 import { sanitizeExportFilename } from '../utils/exportFilename';
 import { zipPdfCopies } from '../utils/pdfCopies';
@@ -452,6 +462,8 @@ export interface MenuItem {
   icon?: React.ReactNode;
   /** Hover explanation, for items whose label does not say what they do. */
   title?: string;
+  /** Left out of the command palette: the item that opens it. */
+  hideInPalette?: boolean;
 }
 
 export interface MenuSection {
@@ -501,6 +513,9 @@ const MENU_SHORTCUT_COMMANDS = [
   'new-script', 'add-note', 'save', 'save-as', 'print', 'find', 'go-to-page', 'zoom-in', 'zoom-out',
 ] as const satisfies readonly ShortcutCommandId[];
 
+/** The palette comes last, so a command the writer moved to its default keys keeps them. */
+const PALETTE_SHORTCUT_COMMANDS = [...MENU_SHORTCUT_COMMANDS, 'command-palette'] as const;
+
 const MenuBar: React.FC<MenuBarProps> = ({
   editor,
   onCollaborate,
@@ -522,8 +537,11 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const spellcheckLanguages = useSpellcheckLanguages(editor);
   const navigate = useNavigate();
   const [activeMenu, setActiveMenu] = useState<string | null>(null);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  // Whether the script had the keyboard when the palette opened, and gets it back for the command.
+  const paletteFromScript = useRef(false);
   // Menu items read the selection and document as they render (#229).
-  useEditorTransactions(editor, activeMenu !== null);
+  useEditorTransactions(editor, activeMenu !== null || paletteOpen);
   const [openSubmenu, setOpenSubmenu] = useState<string | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   // Platform-aware modifier key symbol for shortcut labels
@@ -1591,6 +1609,9 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [dubbing, setDubbing] = useState<JSONContent | null>(null);
   const [scriptHealthOpen, setScriptHealthOpen] = useState(false);
   const [pdfSecurityOpen, setPdfSecurityOpen] = useState(false);
+  const [distributionOpen, setDistributionOpen] = useState(false);
+  /** The people on the distribution list that copies are being made for, and what is being sent. */
+  const [distributionCopies, setDistributionCopies] = useState<DistributionCopies | null>(null);
   /** File → Export → Book: the script it was opened on. */
   const [bookDoc, setBookDoc] = useState<JSONContent | null>(null);
   const [bookDetailsDoc, setBookDetailsDoc] = useState<JSONContent | null>(null);
@@ -2364,6 +2385,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
     store.setSavedSceneFilters([]);
     store.setShootingSchedule([]);
     store.setBudget(null);
+    store.setShootLog(null);
+    store.setDistribution(null);
     store.setProductionContacts([]);
     store.setHouseStyle(null);
     store.setSceneFieldSetup(null);
@@ -2818,18 +2841,21 @@ const MenuBar: React.FC<MenuBarProps> = ({
   /**
    * File → Export → PDF with Watermark or Password…: one file, or one per
    * recipient saved together as a .zip so the writer is asked where once.
+   * False when the writer cancelled the save.
    */
-  const handleExportSecured = useCallback(async ({ copies, security }: PdfSecurityRequest) => {
-    if (!editor) return;
+  const handleExportSecured = useCallback(async ({ copies, security, revisedPagesOnly }: PdfSecurityRequest): Promise<boolean> => {
+    if (!editor) return false;
     const json = exportJSON(editor);
-    const title = documentTitle || 'Untitled';
-    const base = pdfOptions(json);
+    const title = `${documentTitle || 'Untitled'}${revisedPagesOnly ? ' - Revised Pages' : ''}`;
+    const base = { ...pdfOptions(json), ...(revisedPagesOnly ? { revisedPagesOnly } : {}) };
+    const { saveFile } = await import('../utils/fileOps');
     if (copies.length === 1) {
       const [copy] = copies;
       const name = copy.recipient ? `${title} - ${copy.recipient}` : title;
-      const warning = await exportPDF(json, name, pageLayout, { ...base, watermark: copy.watermark, security });
+      const { bytes, filename, warning } = await renderPDF(json, name, pageLayout, { ...base, watermark: copy.watermark, security });
+      const saved = await saveFile(bytes, filename, [{ name: 'PDF', extensions: ['pdf'] }]);
       if (warning) showToast(warning, 'error');
-      return;
+      return !!saved;
     }
     let warning: string | undefined;
     const bytes = await zipPdfCopies(copies, title, async (watermark) => {
@@ -2837,10 +2863,10 @@ const MenuBar: React.FC<MenuBarProps> = ({
       warning = warning ?? rendered.warning;
       return rendered.bytes;
     });
-    const { saveFile } = await import('../utils/fileOps');
     const saved = await saveFile(bytes, `${sanitizeExportFilename(`${title} - Watermarked`)}.zip`, [{ name: 'ZIP archive', extensions: ['zip'] }]);
     if (warning) showToast(warning, 'error');
     else if (saved) showToast(t('menu:toasts.watermarkedCopiesSaved', { count: copies.length }), 'success');
+    return !!saved;
   }, [editor, documentTitle, pageLayout, pdfOptions]);
 
   /** File → Export → a format a plugin added. */
@@ -3008,16 +3034,14 @@ const MenuBar: React.FC<MenuBarProps> = ({
           ? `${documentTitle || 'Untitled'} - Selected Scenes`
           : `${documentTitle || 'Untitled'} - Scenes ${choice.fromIndex + 1}-${choice.toIndex + 1}`;
       const name = choice.firstPages ? `${scenesName || 'Untitled'} - First ${choice.firstPages} Pages` : scenesName;
-      // A font that would not load leaves the script it was for blank on the
-      // page — the writer has to hear that now, not from whoever they send it
-      // to. See RenderedPDF.warning.
-      const warning = await exportPDF(doc, name, ...withLargePrint(choice.largePrint, pageLayout, {
+      const [layout, options] = withLargePrint(choice.largePrint, pageLayout, {
         ...base,
         includeTitlePage: choice.includeTitlePage,
         sceneNumbersVisible: choice.sceneNumbers,
         pageNumbers: choice.pageNumbers,
         textColors: choice.textColors,
         structureBands: choice.structureBands,
+        linedSetups: choice.linedScript ? useEditorStore.getState().shootLog?.setups : null,
         highlightCharacters: choice.highlightCharacters,
         pageColors: choice.pageColors,
         contentCredentials: choice.contentCredentials,
@@ -3026,12 +3050,45 @@ const MenuBar: React.FC<MenuBarProps> = ({
         watermark: choice.watermark
           ? { text: choice.watermarkText.trim(), opacity: 0.15, style: 'diagonal' }
           : null,
-      }));
+      });
+      const store = useEditorStore.getState();
+      const frontPages = buildFrontPages(choice.frontPages, {
+        doc,
+        contacts: store.productionContacts,
+        characterProfiles: store.characterProfiles,
+        tags: store.tags,
+        timing: activeTimingOptions(pageLayout),
+        headingWords: useSettingsStore.getState().smartTypeLists,
+        revisionHistory: store.revisionHistory,
+        // Which pages carry revisions is known only once this file is laid out.
+        revisedPages: choice.frontPages.revisions ? (await renderPDF(doc, name, layout, options)).revisedPages ?? [] : [],
+        language: menuI18n.language,
+      });
+      // A font that would not load leaves the script it was for blank on the
+      // page — the writer has to hear that now, not from whoever they send it
+      // to. See RenderedPDF.warning.
+      const warning = await exportPDF(doc, name, layout, { ...options, frontPages });
       if (warning) showToast(warning, 'error');
     } catch (err) {
       console.error('PDF export failed:', err);
       showToast(t('menu:toasts.exportFailed', { message: err instanceof Error ? err.message : String(err) }), 'error');
     }
+  }, [editor, documentTitle, pageLayout, pdfOptions, menuI18n]);
+
+  /** Tools → Shooting Schedule → a day's log: the scenes shot that day, with their setups drawn on them. */
+  const handleExportLined = useCallback(async (sceneIds: string[]) => {
+    if (!editor) return;
+    const json = exportJSON(editor);
+    const headings = (json.content ?? []).filter((node) => node.type === 'sceneHeading');
+    const chosen = sceneIds.map((id) => headings.findIndex((node) => sceneUidOf(node.attrs) === id)).filter((i) => i >= 0);
+    const doc = sceneSelectionDocument(json, { scenes: chosen, oneScenePerPage: false });
+    const warning = await exportPDF(doc, `${documentTitle || 'Untitled'} - Lined Script`, pageLayout, {
+      ...pdfOptions(doc),
+      includeTitlePage: false,
+      pageLabels: null,
+      linedSetups: useEditorStore.getState().shootLog?.setups,
+    });
+    if (warning) showToast(warning, 'error');
   }, [editor, documentTitle, pageLayout, pdfOptions]);
 
   /**
@@ -3164,6 +3221,38 @@ const MenuBar: React.FC<MenuBarProps> = ({
     return () => window.removeEventListener('keydown', handler);
   }, [inEditor, editor, handleSave, handleSaveAs, handleNewScreenplay, handlePrint, isCollabGuest, setSearchOpen, setGoToPageOpen, setZoomLevel, setSpellModalOpen, setGrammarModalOpen]);
 
+  // ── Command palette (issue #634) ──
+  const openPalette = useCallback(() => {
+    paletteFromScript.current = !!editor?.isFocused;
+    setPaletteOpen(true);
+  }, [editor]);
+
+  // On the window, so everything nearer the script has had the key first: a
+  // macro, the element menu or an add-on using the same keys keeps them.
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.repeat) return;
+      const command = commandForSpec(shortcutFromEvent(e), PALETTE_SHORTCUT_COMMANDS, useSettingsStore.getState().shortcutOverrides);
+      if (command !== 'command-palette') return;
+      // From a panel's own window: the search box would open here, with the keyboard still there.
+      if (isForwardedShortcut(e)) return;
+      e.preventDefault();
+      if (paletteOpen) setPaletteOpen(false);
+      // Not over another dialog, which the command would run behind.
+      else if (modalPortalContainer() === document.body) openPalette();
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [paletteOpen, openPalette]);
+
+  const runPaletteCommand = ({ item }: PaletteCommand) => {
+    // Gone before the command runs, and the script focused again, so the
+    // command finds the selection as it would from the menu.
+    flushSync(() => setPaletteOpen(false));
+    if (paletteFromScript.current && editor && !editor.isDestroyed) editor.view.focus();
+    item.action?.();
+  };
+
   const handleExportDocx = useCallback(async () => {
     if (!editor) return;
     try {
@@ -3286,7 +3375,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
       // script it came from.
       const saved = buildSaveContent();
       if (!saved) return;
-      const content = withoutPrivateBudget(saved);
+      const content = exportedContent(saved);
       // A document with no project keeps its images in the scratch store, so
       // they have to be packed into the file explicitly. They used to travel
       // (as base64) simply by being inside the document; without this they
@@ -3879,6 +3968,12 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 icon: <FaCalendarAlt />, label: t('menu:file.exportScheduling'),
                 title: t('menu:file.exportSchedulingTip'),
                 action: () => { void handleExportScheduling(); },
+                disabled: !editor,
+              },
+              {
+                icon: <FaUsers />, label: t('menu:file.distributionList'),
+                title: t('menu:file.distributionListTip'),
+                action: () => setDistributionOpen(true),
                 disabled: !editor,
               },
             ],
@@ -4828,6 +4923,14 @@ const MenuBar: React.FC<MenuBarProps> = ({
     label: t('menu:help.help'),
     items: [
       {
+        icon: <FaTerminal />,
+        label: t('menu:help.commandPalette'),
+        shortcut: keyFor('command-palette'),
+        title: t('menu:help.commandPaletteTip'),
+        action: openPalette,
+        hideInPalette: true,
+      },
+      {
         icon: <FaBook />,
         label: t('menu:help.userManual'),
         action: () => setManualOpen(true),
@@ -5463,6 +5566,13 @@ const MenuBar: React.FC<MenuBarProps> = ({
       </div>,
       document.body,
     )}
+    {paletteOpen && (
+      <CommandPalette
+        commands={collectCommands([...menus, helpMenu])}
+        onRun={runPaletteCommand}
+        onClose={() => setPaletteOpen(false)}
+      />
+    )}
     {showHiddenModeIntro && createPortal(
       <ModalOverlay className="dialog-overlay" onClick={() => setShowHiddenModeIntro(false)}>
         <div className="hidden-mode-intro" onClick={(e) => e.stopPropagation()}>
@@ -5647,12 +5757,13 @@ const MenuBar: React.FC<MenuBarProps> = ({
               {/* i18n-ignore-start: release notes stay English in phase 1 */}
               <div className="about-subsection-title">v2.22.0</div>
               <ul className="about-list">
+                <li><strong>Setups That Pay Off in Another Episode</strong> &mdash; Plant something in one episode and pay it off in another. When a note is a payoff, its menu now also lists the setups in the project&rsquo;s other scripts. Script Health and the Story Timeline count the link from both sides, and <em>Setups and Payoffs</em> in <em>Series Reports</em> lists every setup in the series, where it pays off, and the ones that never do.</li>
                 <li><strong>Close One Panel, Keep the Rest</strong> &mdash; When the Navigator&rsquo;s panels are spread out, side by side or on both sides, the close button closes only the panel it is on. Turning <em>View &rarr; Panels &rarr; Navigator</em> off and on brings them all back.</li>
                 <li><strong>Visual Boards in Their Own Window</strong> &mdash; On a computer, the button at the top of <em>Visual Boards</em> opens them in a window you can put on another screen and leave open while you write.</li>
                 <li><strong>Panels Are Easier to Resize</strong> &mdash; The edge of Notes and the other side panels has a grip and is easier to take hold of, and it stays under the pointer when two panels are side by side. Panels keep the size you gave them the next time you open OpenDraft. A panel in its own window reopens at the size you left it instead of a little taller each time.</li>
                 <li><strong>See Which Scene You Are In</strong> &mdash; The Navigator highlights the scene the cursor is in, in the Scenes and Structure tabs, and scrolls to keep it in view as you move through the script.</li>
                 <li><strong>AI Assistant Connects to LM Studio</strong> &mdash; In the app, the AI Assistant no longer fails with <em>Failed to fetch</em> when LM Studio or Ollama has its default settings, and it can use a server on another computer on your network. If it cannot connect, <em>Test connection</em> says why.</li>
-                <li><strong>Check Your Action Lines</strong> &mdash; <em>Script Health</em> can point out action that slows a reader down: &ldquo;begins to&rdquo;, &ldquo;we see&rdquo;, a <em>(beat)</em> with nothing in it, and paragraphs that show many things at once. Tick <em>Check how action lines are written</em> in <em>Tools &rarr; Analytics &rarr; Script Health</em> to turn it on. It is for scripts in English and runs on your device.</li>
+                <li><strong>Check Your Action Lines</strong> &mdash; <em>Script Health</em> can point out action that slows a reader down: &ldquo;begins to&rdquo;, &ldquo;we see&rdquo;, a <em>(beat)</em> with nothing in it, paragraphs that show many things at once, and action in the past tense. Tick <em>Check how action lines are written</em> in <em>Tools &rarr; Analytics &rarr; Script Health</em> to turn it on. It is for scripts in English and runs on your device.</li>
                 <li><strong>Clearance List</strong> &mdash; Before a script is shot, somebody has to check its names. The new <em>Clearance List</em> in <em>Tools &rarr; Analytics &rarr; Reports&hellip;</em> gathers what a clearance researcher looks at: the characters, the people, businesses, brands and phone numbers in the dialogue and the description, the locations and the music, each with its scenes, its pages and the line it comes from. It is a list of what to check, made on your device; it never says that a name is clear.</li>
                 <li><strong>Plotline Balance</strong> &mdash; In <em>Tools &rarr; Analytics &rarr; Reports&hellip;</em>, see how many scenes and pages each A, B and C story has, where it starts and ends, and the longest stretch it disappears for.</li>
                 <li><strong>Tell Readers What Notes You Want</strong> &mdash; A reader copy can open with how far along the draft is and your own questions, such as &ldquo;big picture only, please&rdquo;. Fill them in under <em>File &rarr; Versions &rarr; Share a Reader Copy&hellip;</em> before you make the link, or change them later with <em>Stage and questions&hellip;</em>.</li>
@@ -5665,6 +5776,17 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 <li><strong>Budget Caps and Spending Limits</strong> &mdash; Cap what a line can cost, such as a kit rental at 50 a day but never more than 500. Give an account or the whole budget a spending limit, and it says how much is left or how far over you are. Both are in <em>Tools &rarr; Analytics &rarr; Budget Top Sheet&hellip;</em></li>
                 <li><strong>Template from a Sample Script</strong> &mdash; Writing a spec episode? In <em>Format &rarr; Formatting Template&hellip;</em>, choose <em>Template from a Sample Script&hellip;</em> and open a script of the show. OpenDraft reads its teaser, acts and tag, page breaks, scene numbering, header and footer into a template of your own, for you to check first. Your own templates also keep their starting outline and page settings after a restart now.</li>
                 <li><strong>Character Name Colors</strong> &mdash; <em>View &rarr; Highlights &rarr; Character Name Colors</em> gives each character&rsquo;s name its own color on the page, so you can see at a glance who is speaking. To choose a character&rsquo;s color yourself, pick it on their profile and turn <em>Highlight</em> on. Only the screen changes: printed pages and exports stay as they were.</li>
+                <li><strong>Alternates: Arrows That Are Easier to Click</strong> &mdash; The arrows for switching between versions of a line or a scene are larger, and the page no longer jumps to the cursor when you click them. The line stays where it is on screen, so you can keep clicking.</li>
+                <li><strong>Tab Leaves No Empty Line</strong> &mdash; Pressing <kbd>Tab</kbd> on an empty line now changes that line to the next element, instead of leaving it empty and starting another below (#633).</li>
+                <li><strong>Turn an Outline Into a Script</strong> &mdash; Outline in a treatment, then click the film button beside <em>Save</em>. The acts and scenes become a new script in the format you choose, with what you wrote under each scene as its synopsis, so it is there in the Navigator and on the index cards while you write. The treatment stays as it is.</li>
+                <li><strong>Find a command</strong> &mdash; Press <kbd>&#8984;K</kbd> (<kbd>Ctrl+K</kbd> on Windows and Linux) and type part of a name to run anything in the menus, from <em>Dual Dialogue</em> to <em>Export</em>, without reaching for the mouse. It works in <em>Focus Mode</em> too, and is also under <em>Help &rarr; Find a command&hellip;</em> (#634).</li>
+                <li><strong>Cast List and Set List Pages</strong> &mdash; Tick <em>Cast list</em>, <em>Set list</em> or <em>Revision history</em> in <em>File &rarr; Export &rarr; PDF</em> to add the front pages of a production draft: each part with its actor, the sets split into interiors and exteriors, and every revision with its date and pages. OpenDraft fills them in from the script and <em>Cast &amp; Crew</em>. They go before page 1, so the script&rsquo;s page numbers stay the same.</li>
+                <li><strong>Script Supervisor Tools</strong> &mdash; Log a shoot day as you shoot it. The new camera button on each day of <em>Tools &rarr; Analytics &rarr; Shooting Schedule&hellip;</em> keeps every setup and take, with circled takes, times, rolls and notes, and lines the scene with each setup: straight on camera, wavy off camera. Save the lined script and a daily report of scenes, pages and setups as PDF. The take log is also in <em>Reports</em>.</li>
+                <li><strong>Action Sequences on a Floor Plan</strong> &mdash; Work out a fight, a chase or an escape on the map of the place it happens in. In <em>View &rarr; Panels &rarr; Location Profiles</em>, open a location&rsquo;s <em>Map</em> tab and choose <em>New action sequence&hellip;</em> Each event is numbered in the order it happens and tied to its scene.</li>
+                <li><strong>Room Notes</strong> &mdash; Keep notes of each writers&rsquo; room session in the project&rsquo;s new <em>Room Notes</em> tab: the date, who was there, the episodes it was about, what was said, and who does what next. Whatever is still to do from any session is listed at the top, person by person. <em>Tools &rarr; Idea Inbox&hellip;</em> opens the notes over the script, and <em>Project &rarr; Series Reports&hellip;</em> exports one session&rsquo;s notes, or one person&rsquo;s next steps, to send round.</li>
+                <li><strong>Distribution List</strong> &mdash; Keep track of who was sent which draft, and who is missing one. <em>File &rarr; Export &rarr; Story and Production &rarr; Distribution List&hellip;</em> can also make a watermarked PDF for each person you choose. The list is left out of the files you export unless you say otherwise.</li>
+                <li><strong>Split a Script Between Writers</strong> &mdash; When several of you write one script, say who has which scenes. In Scene Details, choose <em>Split between writers</em>, add the writers, then tick scenes, or a whole act at once, and give them to one of them. A scene counts as finished once its status is <em>First Draft</em>, or the status you choose. <em>Split Between Writers</em> in <em>Tools &rarr; Analytics &rarr; Reports&hellip;</em> shows how far each writer is and what is still to finish.</li>
+                <li><strong>Notes for the Tone Meeting</strong> &mdash; In <em>Scene Details</em>, write what matters in a scene, its tone and what not to lose. The <em>Tone Meeting</em> report in <em>Tools &rarr; Analytics &rarr; Reports&hellip;</em> puts every scene&rsquo;s notes in one PDF to go through with the director.</li>
                 <li><strong>Scriptment: a Prose Outline With Dialogue</strong> &mdash; Tell the story in prose under scene headings and put in the dialogue you already have, on a line such as <em>MAYA: Where were you?</em> or under a character name. When you are ready for pages, choose a script format in <em>Format &rarr; Formatting Template&hellip;</em>: those lines become dialogue, and the prose becomes action or notes that do not print. Turn the format on in <em>Format &rarr; Script Format Preferences&hellip;</em>.</li>
               </ul>
               <div className="about-subsection-title">v2.21.0</div>
@@ -6432,7 +6554,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     {revisionSettingsOpen && (
       <RevisionSettingsDialog onClose={() => setRevisionSettingsOpen(false)} />
     )}
-    {scriptHealthOpen && <ScriptHealthDialog editor={editor} onClose={() => setScriptHealthOpen(false)} />}
+    {scriptHealthOpen && <ScriptHealthDialog editor={editor} isCollabGuest={isCollabGuest} onClose={() => setScriptHealthOpen(false)} />}
     {readerCopiesOpen && editor && (
       <ReaderCopiesDialog editor={editor} onClose={() => setReaderCopiesOpen(false)} />
     )}
@@ -6443,7 +6565,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
       <BudgetDialog editor={editor} onClose={() => setBudgetOpen(false)} />
     )}
     {scheduleOpen && editor && (
-      <ShootingScheduleDialog editor={editor} onClose={() => setScheduleOpen(false)} />
+      <ShootingScheduleDialog editor={editor} onExportLined={handleExportLined} onClose={() => setScheduleOpen(false)} />
     )}
     {storyExport && (
       <StoryExportDialog editor={editor} kind={storyExport} onClose={() => setStoryExport(null)} />
@@ -6479,8 +6601,20 @@ const MenuBar: React.FC<MenuBarProps> = ({
     {reportsOpen && (
       <ReportsDialog editor={editor} isCollabGuest={isCollabGuest} onClose={() => setReportsOpen(false)} />
     )}
-    {pdfSecurityOpen && (
-      <PdfSecurityDialog onExport={handleExportSecured} onClose={() => setPdfSecurityOpen(false)} />
+    {distributionOpen && (
+      <Suspense fallback={null}>
+        {isCollabGuest
+          ? <DistributionUnavailable onClose={() => setDistributionOpen(false)} />
+          : <DistributionDialog onMakeCopies={setDistributionCopies} onClose={() => setDistributionOpen(false)} />}
+      </Suspense>
+    )}
+    {(pdfSecurityOpen || distributionCopies) && (
+      <PdfSecurityDialog
+        onExport={handleExportSecured}
+        copiesFor={distributionCopies ?? undefined}
+        canRecord={!isCollabGuest}
+        onClose={() => { setPdfSecurityOpen(false); setDistributionCopies(null); }}
+      />
     )}
     {deleteScriptInfo && (
       <DeleteScriptDialog

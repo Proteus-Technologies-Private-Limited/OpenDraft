@@ -319,6 +319,8 @@
     "tools:tableRead.toggles.action",
     "tools:tableRead.toggles.transitions",
     "story:storyBible.question.report.question",
+    "story:room.date",
+    "story:room.notes",
     "templates:system.scriptment.name",
     "templates:system.scriptment.prose"
   ],
@@ -406,6 +408,8 @@
     "tools:budget.sectionTotal",
     "tools:budget.subtotal",
     "tools:budget.namedPercent",
+    "tools:shootLog.take",
+    "tools:shootLog.takes",
     "templates:system.scriptment.name"
   ],
   "tr": [

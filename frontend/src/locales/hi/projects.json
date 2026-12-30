@@ -391,6 +391,7 @@
     "tab": {
       "scripts": "स्क्रिप्ट",
       "ideas": "आइडिया",
+      "room": "राइटर्स रूम नोट्स",
       "assets": "एसेट",
       "versions": "वर्ज़न",
       "submissions": "सबमिशन",
@@ -495,6 +496,8 @@
       "_beatColumns": "बीट बोर्ड कॉलम",
       "_plotlines": "प्लॉटलाइन",
       "_drafts": "ड्राफ़्ट",
+      "_distributionPeople": "वितरण सूची का व्यक्ति",
+      "_distributionSends": "वितरण सूची की प्रविष्टि",
       "_currentDraft": "मौजूदा ड्राफ़्ट",
       "_revisionHistory": "रिविज़न इतिहास",
       "_titlePage": "टाइटल पेज",
@@ -770,6 +773,18 @@
       "contingency": "आकस्मिक राशि",
       "counted": "बजट वाले एपिसोड: {{total}} में से {{budgets}}",
       "mixed": "इन एपिसोड के बजट अलग-अलग मुद्राओं में हैं, इसलिए इन्हें जोड़ा नहीं गया है"
+    },
+    "setups": {
+      "label": "सेटअप और पेऑफ़",
+      "description": "सीरीज़ का हर सेटअप, उसका पेऑफ़ कहाँ है, और किनका कभी नहीं होता।",
+      "summary": "सेटअप: {{setups}} · बिना पेऑफ़: {{unpaid}} · पेऑफ़ दूसरे एपिसोड में: {{across}}",
+      "setup": "सेटअप",
+      "payoff": "पेऑफ़",
+      "unpaid": "कोई पेऑफ़ नहीं",
+      "early": "पेऑफ़ सेटअप से पहले आता है",
+      "noSetup": "कोई सेटअप नहीं",
+      "payoffNotKnown": "पेऑफ़ पता नहीं",
+      "setupNotKnown": "सेटअप पता नहीं ({{script}})"
     }
   },
   "projectRename": {

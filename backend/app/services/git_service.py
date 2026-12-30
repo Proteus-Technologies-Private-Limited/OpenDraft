@@ -172,8 +172,9 @@ def get_diff(
 ) -> str:
     """Return the unified diff between two commits.
 
-    ``redact`` maps a file at the top of the project to a function giving the
-    text to compare in its place, or None to leave the file out. Both versions
+    ``redact`` maps a file at the top of the project, or a folder there written
+    as ``name/`` for every file in it, to a function giving the text to compare
+    in a file's place, or None to leave the file out. Both versions
     go through it before they are compared, so what it removes shows neither
     as a change nor as the lines around one. Nothing is written to the repo.
     """
@@ -197,8 +198,17 @@ def _redacted_tree(repo: Repo, tree: Tree, redact: Mapping[str, Callable[[bytes]
     """A copy of ``tree`` in ``store`` with the named files rewritten or left out."""
     result = tree.copy()
     for name, rewrite in redact.items():
-        path = name.encode("utf-8")
+        path = name.rstrip("/").encode("utf-8")
         if path not in result:
+            continue
+        if name.endswith("/"):
+            mode, sha = result[path]
+            folder = repo[sha]
+            if not isinstance(folder, Tree):
+                del result[path]
+                continue
+            files = {item.path.decode("utf-8", "surrogateescape"): rewrite for item in folder.items()}
+            result[path] = (mode, _redacted_tree(repo, folder, files, store).id)
             continue
         mode, sha = result[path]
         text = rewrite(repo[sha].data)
