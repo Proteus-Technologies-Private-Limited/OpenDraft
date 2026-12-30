@@ -216,7 +216,9 @@ writer who shared it, so it stops showing once they can no longer read it). A
 copy may expire (`expires_at`); an expired copy answers 410, no longer counts
 toward the limits, and works again if the writer extends it — which takes a
 slot again, so it passes the same gate and limits as a new copy (402 past
-them). For a plugin:
+them). A copy also carries what the writer asks of readers: `stage` (`rough`,
+`first`, `revised`, `nearly_final`, or null) and `questions` (plain text, or
+empty). For a plugin:
 
 - `reader_copy_source.open_copy(token)` — a shared copy as a reader sees it,
   frozen or live. Raises `KeyError` (none, stopped, or its script unavailable),

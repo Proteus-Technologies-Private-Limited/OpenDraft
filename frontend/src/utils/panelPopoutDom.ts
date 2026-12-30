@@ -235,6 +235,23 @@ export function popupFeatures(bounds: WindowBounds): string {
   return `popup=yes,left=${bounds.left},top=${bounds.top},width=${bounds.width},height=${bounds.height}`;
 }
 
+type Outer = Pick<Window, 'screenX' | 'screenY' | 'outerWidth' | 'outerHeight'>;
+
+/** What the browser added around the page size `asked` for when it opened a
+ * window: title bar, borders and its own rounding. Null until it says. */
+export function windowFrame(win: Outer, asked: { width: number; height: number }): { width: number; height: number } | null {
+  if (!win.outerWidth || !win.outerHeight) return null;
+  return { width: Math.max(0, win.outerWidth - asked.width), height: Math.max(0, win.outerHeight - asked.height) };
+}
+
+/** Where a window is, with the size to ask for to open it like this again
+ * (popupFeatures): without its `frame`, which would otherwise be added once
+ * more at each opening. Not read from innerWidth, which counts zoomed pixels:
+ * at 125% zoom the window came back a fifth smaller each time. */
+export function reopenBounds(win: Outer, frame: { width: number; height: number }): WindowBounds {
+  return { left: win.screenX, top: win.screenY, width: win.outerWidth - frame.width, height: win.outerHeight - frame.height };
+}
+
 /** Watch an element's size with its own window's ResizeObserver. A panel
  * popped out into another window is observed from that window: WebKit
  * processes an observer per document, and one from the editor's window
