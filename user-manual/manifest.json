@@ -1,11 +1,11 @@
 {
-  "version": "19c74a2cbb3e6dfa",
+  "version": "1fff4e9cd3b0d22a",
   "pages": [
     {
       "slug": "index.html",
       "title": "Home",
       "section": "Getting Started",
-      "hash": "7fd873af3795ca37"
+      "hash": "b58d9c156b8a1b06"
     },
     {
       "slug": "getting-started.html",
@@ -29,7 +29,7 @@
       "slug": "formatting.html",
       "title": "Formatting",
       "section": "Writing",
-      "hash": "7c6ec365c905eff8"
+      "hash": "5fd3016cca606b32"
     },
     {
       "slug": "title-page.html",
@@ -53,13 +53,13 @@
       "slug": "ai-assistant.html",
       "title": "AI Assistant",
       "section": "Writing",
-      "hash": "710f4dfa1ed777cb"
+      "hash": "c4b8a2d29d0be7dc"
     },
     {
       "slug": "scene-navigator.html",
       "title": "Scene Navigator",
       "section": "Story Planning",
-      "hash": "c845653676a3934a"
+      "hash": "49e96539314636fa"
     },
     {
       "slug": "index-cards.html",
@@ -71,7 +71,7 @@
       "slug": "beat-board.html",
       "title": "Beat Board",
       "section": "Story Planning",
-      "hash": "164b1cd117a6443c"
+      "hash": "f39086505bd621f3"
     },
     {
       "slug": "outline.html",
@@ -83,13 +83,13 @@
       "slug": "characters.html",
       "title": "Character Profiles",
       "section": "Characters & Notes",
-      "hash": "7b6223f06922b2b2"
+      "hash": "fbdea14b262f39f8"
     },
     {
       "slug": "script-notes.html",
       "title": "Script Notes",
       "section": "Characters & Notes",
-      "hash": "f8ad48e301b7a96d"
+      "hash": "2ee0bf45895e41a8"
     },
     {
       "slug": "sidekick.html",
@@ -101,7 +101,7 @@
       "slug": "script-statistics.html",
       "title": "Script Statistics & Timing",
       "section": "Analysis",
-      "hash": "52d338555e03c804"
+      "hash": "f968087d5437a3e0"
     },
     {
       "slug": "table-read.html",
@@ -125,7 +125,7 @@
       "slug": "scene-details.html",
       "title": "Scene Details",
       "section": "Production",
-      "hash": "8c40784e8b8938bf"
+      "hash": "fdda7bbe5af9b5a9"
     },
     {
       "slug": "revision-mode.html",
@@ -137,7 +137,7 @@
       "slug": "projects.html",
       "title": "Managing Projects",
       "section": "Projects & Files",
-      "hash": "cd0279468e24e6a0"
+      "hash": "624534afff522bbd"
     },
     {
       "slug": "version-history.html",
@@ -155,7 +155,7 @@
       "slug": "import-export.html",
       "title": "Import & Export",
       "section": "Projects & Files",
-      "hash": "229eff019ba1db76"
+      "hash": "c46ba13d3d3ba461"
     },
     {
       "slug": "format-compatibility.html",
@@ -167,7 +167,7 @@
       "slug": "collaboration.html",
       "title": "Real-Time Collaboration",
       "section": "Collaboration",
-      "hash": "68b3fc86894b4d45"
+      "hash": "6e73cc2c22b2281a"
     },
     {
       "slug": "themes.html",

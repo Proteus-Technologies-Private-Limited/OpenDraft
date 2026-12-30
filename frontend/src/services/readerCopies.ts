@@ -23,7 +23,20 @@ export interface ReaderBlock { type: string; text: string }
 
 export type ReaderCopyMode = 'frozen' | 'live';
 
-export interface ReaderCopySummary {
+/** How far along a draft can be said to be (STAGES in reader_copy_service.py). */
+export const READER_STAGES = ['rough', 'first', 'revised', 'nearly_final'] as const;
+export type ReaderStage = typeof READER_STAGES[number];
+
+/** Longest questions the server keeps (MAX_QUESTIONS). */
+export const QUESTIONS_MAX = 1000;
+
+/** What the writer tells readers before they start: the draft's stage, and the notes they are after. */
+export interface ReaderRequest {
+  stage: ReaderStage | null;
+  questions: string;
+}
+
+export interface ReaderCopySummary extends Partial<ReaderRequest> {
   token: string;
   title: string;
   created_at: string;
@@ -59,7 +72,7 @@ export interface FeedbackTarget {
   quote?: { text: string; start: number };
 }
 
-export interface ReaderCopy {
+export interface ReaderCopy extends Partial<ReaderRequest> {
   title: string;
   created_at: string;
   mode: ReaderCopyMode;
@@ -74,6 +87,12 @@ export interface NewReaderCopy {
   expiresAt?: string | null;
   /** Whether the shared page renders the "Written in OpenDraft" link. */
   showCredit?: boolean;
+  request?: ReaderRequest;
+}
+
+/** A copy's request; an older server sends none, and a newer one may name a stage this app does not know. */
+export function requestOf(copy: { stage?: string | null; questions?: string }): ReaderRequest {
+  return { stage: READER_STAGES.find((stage) => stage === copy.stage) ?? null, questions: copy.questions ?? '' };
 }
 
 const CREDIT_PREF_KEY = 'opendraft:readerCopyShowCredit';
@@ -235,6 +254,8 @@ export const readerCopies = {
         ...(mode === 'frozen' ? { blocks: readerBlocks(doc) } : {}),
         ...(options.expiresAt ? { expires_at: options.expiresAt } : {}),
         ...(options.showCredit !== undefined ? { show_credit: options.showCredit } : {}),
+        ...(options.request?.stage ? { stage: options.request.stage } : {}),
+        ...(options.request?.questions.trim() ? { questions: options.request.questions.trim() } : {}),
       }),
     });
   },
@@ -247,6 +268,11 @@ export const readerCopies = {
   setCredit: (token: string, showCredit: boolean) =>
     call<ReaderCopySummary>(`/reader-copies/${encodeURIComponent(token)}`, {
       method: 'PATCH', body: JSON.stringify({ show_credit: showCredit }),
+    }),
+  /** Change what a shared copy asks of its readers. */
+  setRequest: (token: string, { stage, questions }: ReaderRequest) =>
+    call<ReaderCopySummary>(`/reader-copies/${encodeURIComponent(token)}`, {
+      method: 'PATCH', body: JSON.stringify({ stage, questions: questions.trim() }),
     }),
   list: () => call<ReaderCopySummary[]>('/reader-copies'),
   feedback: (token: string) =>

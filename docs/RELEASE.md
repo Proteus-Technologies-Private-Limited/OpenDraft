@@ -50,7 +50,7 @@ it on in Settings → Add-ons:
 |---|---|---|
 | **Sidekick** — to-dos, ideas and cut passages beside the script | [OD-Sidekick](https://github.com/Proteus-Technologies-Private-Limited/OD-Sidekick) | `src/register.ts` |
 | **Scribe** — text from photos, scans and handwriting, and transcripts of audio recordings | [OD-Scribe](https://github.com/Proteus-Technologies-Private-Limited/OD-Scribe) | `src/register.ts` |
-| **TalkingBook** — a Table Read saved as an audio file or a talking-book EPUB, under File → Export → Add-ons | [OD-TalkingBook](https://github.com/softwaregames1/OD-TalkingBook), built from [a fork](https://github.com/kandarpbaghar/OD-TalkingBook/tree/fix/safari-aac-config) until its [pull request 1](https://github.com/softwaregames1/OD-TalkingBook/pull/1) is merged | `src/register.ts` |
+| **TalkingBook** — a Table Read saved as an audio file or a talking-book EPUB, under File → Export → Add-ons | [OD-TalkingBook](https://github.com/softwaregames1/OD-TalkingBook) | `src/register.ts` |
 
 That covers the three dmgs, the Mac App Store, Windows, Linux, Android, iOS,
 the iOS launch check and the web app in the Docker image.

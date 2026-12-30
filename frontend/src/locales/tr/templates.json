@@ -347,5 +347,29 @@
     "problemUnnamed": "Her perdenin bir adı olmalı.",
     "problemOrder": "Her perde bir öncekinden daha sonraki bir sahnede başlamalı.",
     "noRoom": "Bölünebilecek her perdede yalnızca bir sahne kaldı, bu yüzden başka bir perdeyi başlatacak sahne yok."
+  },
+  "sample": {
+    "title": "Örnek Senaryodan Şablon",
+    "buttonTip": "Bir senaryonun düzenini, örneğin senaryo yazdığınız dizinin bir bölümünü okuyup kendi şablonunuza dönüştürür",
+    "found": "{{file}} dosyasından okundu. Sayfa: {{pages}}. Sahne: {{scenes}}.",
+    "foundEstimate": "{{file}} dosyasından okundu. Sayfa: yaklaşık {{pages}}. Sahne: {{scenes}}.",
+    "onlyLayout": "Yalnızca düzen kullanılır. Örneğin hiçbir sahnesi veya diyaloğu şablona girmez.",
+    "defaultName": "{{title}} şablonu",
+    "storedDescription": "Düzen {{file}} dosyasından okundu",
+    "own": "Örneğin kendi biçimi",
+    "actsHint": "Bu şablonla başlayan yeni bir senaryo, her birinde yer tutucu bir sahne bulunan bu perdelerle açılır. Bir perdeyi dışarıda bırakmak için işaretini kaldırın.",
+    "noActs": "Perde başlığı bulunamadı. Dizinin kullandığı perdeleri ekleyin veya burayı boş bırakın.",
+    "actName": "Perde başlığı",
+    "actEnd": "Kapanış satırı",
+    "actInclude": "{{name}} dahil edilsin",
+    "actScenes": "Sahne: {{scenes}}",
+    "breaks": "Yeni sayfa başlat",
+    "breakActs": "Her perdede",
+    "breakScenes": "Her sahnede",
+    "numberingNone": "Yok, çoğu spec senaryoda olduğu gibi",
+    "fieldsHint": "{page}, {title} ve {date} alanlarını OpenDraft doldurur. Yalnızca örneğe ait diğer sözcükleri değiştirin.",
+    "created": "Şablon oluşturuldu. “{{apply}}” onu bu senaryoda kullanır, “{{makeDefault}}” yeni senaryoları onunla başlatır.",
+    "nothing": "{{file}} dosyasında sahne veya perde bulunamadı, bu yüzden okunacak bir düzen yok.",
+    "failed": "{{file}} okunamadı. {{message}}"
   }
 }

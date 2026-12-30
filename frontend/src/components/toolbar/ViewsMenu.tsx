@@ -14,7 +14,7 @@ import React, { useEffect, useRef, useState, useCallback, useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FaCaretDown, FaColumns } from 'react-icons/fa';
 import { useEditorFields } from '../../stores/editorStore';
-import { currentMainView, setMainView, togglePanel, usePanelOpen, type MainView } from '../../utils/panelActions';
+import { currentMainView, setMainView, togglePanel, toggleWholeNavigator, useNavigatorShown, usePanelOpen, type MainView } from '../../utils/panelActions';
 import { NAVIGATOR_PANELS, isNavigatorPanel, layoutPanels } from '../../utils/workspaceLayout';
 import type { ToolbarLabelMode } from '../../utils/toolbarLayout';
 import { panelIcon, usePanelLabel, useWorkspaceLayoutChoices } from './toolbarMeta';
@@ -24,11 +24,14 @@ import { toolbarChoiceLine, useChoiceLineLifecycle, useChoiceLinePosition, moveC
 import { useWorkspaceDocksAvailable } from '../../hooks/useWorkspaceDocks';
 
 
-function PanelCheck({ panel, label, onDone, onToggle }: { panel: string; label: string; onDone: () => void; onToggle?: () => void }) {
-  const open = usePanelOpen(panel);
+function PanelCheck({ panel, label, onDone }: { panel: string; label: string; onDone: () => void }) {
+  return <Check panel={panel} label={label} checked={usePanelOpen(panel)} onChange={() => { togglePanel(panel); onDone(); }} />;
+}
+
+function Check({ panel, label, checked, onChange }: { panel: string; label: string; checked: boolean; onChange: () => void }) {
   return (
     <label className="toolbar-views-option">
-      <input type="checkbox" checked={open} onChange={() => { (onToggle ?? (() => togglePanel(panel)))(); onDone(); }} />
+      <input type="checkbox" checked={checked} onChange={onChange} />
       <span className="toolbar-views-icon">{panelIcon(panel)}</span>
       {label}
     </label>
@@ -45,11 +48,12 @@ const ViewsMenu: React.FC<Props> = ({ label, inOverflow = false, horizontalChoic
   const { t } = useTranslation(['toolbar', 'menu', 'story']);
   const {
     viewLayout, setViewLayout, indexCardsOpen, beatBoardOpen, outlineOpen,
-    workspaceLayout, workspacePreset, applyWorkspacePreset, setLayoutDialog, toggleNavigator,
+    workspaceLayout, workspacePreset, applyWorkspacePreset, setLayoutDialog,
   } = useEditorFields(
     'viewLayout', 'setViewLayout', 'indexCardsOpen', 'beatBoardOpen', 'outlineOpen',
-    'workspaceLayout', 'workspacePreset', 'applyWorkspacePreset', 'setLayoutDialog', 'toggleNavigator',
+    'workspaceLayout', 'workspacePreset', 'applyWorkspacePreset', 'setLayoutDialog',
   );
+  const navigatorShown = useNavigatorShown();
   const panelLabel = usePanelLabel();
   const layouts = useWorkspaceLayoutChoices();
   const docksAvailable = useWorkspaceDocksAvailable();
@@ -115,7 +119,7 @@ const ViewsMenu: React.FC<Props> = ({ label, inOverflow = false, horizontalChoic
       <div className="toolbar-views-sep" />
       <div className="toolbar-views-heading">{t('menu:view.panels')}</div>
       {navigatorPlaced && firstNavigatorPanel && (
-        <PanelCheck panel={firstNavigatorPanel} label={t('menu:view.navigator')} onDone={close} onToggle={toggleNavigator} />
+        <Check panel={firstNavigatorPanel} label={t('menu:view.navigator')} checked={navigatorShown} onChange={() => { toggleWholeNavigator(); close(); }} />
       )}
       {toolPanels.map((panel) => <PanelCheck key={panel} panel={panel} label={panelLabel(panel)} onDone={close} />)}
 

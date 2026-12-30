@@ -4,7 +4,8 @@
  * The world of the script beyond its characters, by category (props, places,
  * cultures, magic, history, or the writer's own): each entry has a
  * description, its category's details, links to other entries and to
- * characters, who knows it, and the scenes that name it (utils/storyBible).
+ * characters, who knows it, and the scenes that name it (utils/storyBible); a
+ * story question also has a working answer to lock and the scenes that show it.
  * An entry is kept with the script, so it is saved, exported and shared with
  * it, or with the project, for every script in it (utils/seriesBible).
  *
@@ -14,10 +15,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import type { Editor } from '@tiptap/react';
 import { useTranslation } from 'react-i18next';
-import { FaLayerGroup, FaPlus, FaTimes, FaTrashAlt } from 'react-icons/fa';
+import { FaLayerGroup, FaLock, FaPlus, FaTimes, FaTrashAlt } from 'react-icons/fa';
 import { ModalOverlay } from './ModalOverlay';
 import Select from './Select';
 import StoryBibleKnowledge from './StoryBibleKnowledge';
+import StoryBibleQuestion from './StoryBibleQuestion';
 import { showToast } from './Toast';
 import { useEditorStore } from '../stores/editorStore';
 import { usePluginDataStore } from '../stores/pluginDataStore';
@@ -209,6 +211,8 @@ const StoryBibleDialog: React.FC<Props> = ({ editor, isCollabGuest = false, seri
   const categories = ownCategories(entries);
   const related = selected ? relatedEntries(entries, selected.id) : [];
   const linkable = selected ? entries.filter((e) => e.id !== selected.id && !related.includes(e)) : [];
+  // A question's answer has its own place, with the lock.
+  const fields = selected ? entryFields(selected).filter((f) => selected.kind !== 'question' || f !== 'answer') : [];
   const freeCharacters = selected ? characters.filter((c) => !selected.characters.includes(c)) : [];
 
   const noteInput = (name: string, note: string, save: (note: string) => void) => (
@@ -271,6 +275,7 @@ const StoryBibleDialog: React.FC<Props> = ({ editor, isCollabGuest = false, seri
                       <span className="reports-list-label">
                         {e.name || untitled}
                         {!series && isShared(e.id) && <FaLayerGroup className="story-bible-shared" title={t('storyBible.series.shared')} aria-label={t('storyBible.series.shared')} />}
+                        {e.kind === 'question' && e.answerLocked && <FaLock className="story-bible-shared" title={t('storyBible.question.locked')} aria-label={t('storyBible.question.locked')} />}
                       </span>
                       {e.description && <span className="reports-list-desc">{e.description}</span>}
                     </li>
@@ -357,9 +362,21 @@ const StoryBibleDialog: React.FC<Props> = ({ editor, isCollabGuest = false, seri
                 onBlur={(e) => update({ description: e.target.value })}
               />
 
-              {entryFields(selected).length > 0 && (
+              {selected.kind === 'question' && (
+                <StoryBibleQuestion
+                  entry={selected}
+                  scripts={knowledgeScripts}
+                  shared={inSeries}
+                  editable={editable}
+                  sceneUid={sceneUid}
+                  onEdit={edit}
+                  onGoTo={editor ? goTo : undefined}
+                />
+              )}
+
+              {fields.length > 0 && (
                 <div className="story-bible-fields">
-                  {entryFields(selected).map((field) => (
+                  {fields.map((field) => (
                     <label key={field}>
                       <span>{t(`storyBible.fields.${field}`)}</span>
                       <textarea
@@ -429,27 +446,32 @@ const StoryBibleDialog: React.FC<Props> = ({ editor, isCollabGuest = false, seri
                 onChange={(knownBy) => update({ knownBy: knownBy.length ? knownBy : undefined })}
               />
 
-              <h3>{t('storyBible.appearsIn')}</h3>
-              {seriesMentions.map(({ title, scenes }, i) => (
-                <React.Fragment key={i}>
-                  <h4>{title}</h4>
-                  <ul className="story-bible-scenes">
-                    {scenes.map((m) => <li key={m.nodeIndex}><span className="character-arcs-num">{m.number}</span> {m.heading}</li>)}
-                  </ul>
-                </React.Fragment>
-              ))}
-              {seriesMentions.length > 0 ? null : mentions.length === 0 ? (
-                <p className="story-bible-none">{t('storyBible.notNamed')}</p>
-              ) : (
-                <ul className="story-bible-scenes">
-                  {mentions.map((m) => (
-                    <li key={m.nodeIndex}>
-                      <button type="button" onClick={() => goTo(m.nodeIndex)}>
-                        <span className="character-arcs-num">{m.number}</span> {m.heading}
-                      </button>
-                    </li>
+              {/* A question is seldom in the script word for word. */}
+              {(selected.kind !== 'question' || seriesMentions.length > 0 || mentions.length > 0) && (
+                <>
+                  <h3>{t('storyBible.appearsIn')}</h3>
+                  {seriesMentions.map(({ title, scenes }, i) => (
+                    <React.Fragment key={i}>
+                      <h4>{title}</h4>
+                      <ul className="story-bible-scenes">
+                        {scenes.map((m) => <li key={m.nodeIndex}><span className="character-arcs-num">{m.number}</span> {m.heading}</li>)}
+                      </ul>
+                    </React.Fragment>
                   ))}
-                </ul>
+                  {seriesMentions.length > 0 ? null : mentions.length === 0 ? (
+                    <p className="story-bible-none">{t('storyBible.notNamed')}</p>
+                  ) : (
+                    <ul className="story-bible-scenes">
+                      {mentions.map((m) => (
+                        <li key={m.nodeIndex}>
+                          <button type="button" onClick={() => goTo(m.nodeIndex)}>
+                            <span className="character-arcs-num">{m.number}</span> {m.heading}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </>
               )}
             </div>
           )}

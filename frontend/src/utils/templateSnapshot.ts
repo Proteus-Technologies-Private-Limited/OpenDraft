@@ -20,12 +20,14 @@ const finite = (value: unknown): value is number =>
 export function validTemplatePageLayout(value: unknown): boolean {
   if (!record(value)) return false;
   const numeric = ['pageWidth', 'pageHeight', 'topMargin', 'bottomMargin', 'headerMargin', 'footerMargin', 'leftMargin', 'rightMargin', 'headerStartPage', 'footerStartPage', 'startingPageNumber'];
-  const known = new Set([...numeric, 'headerContent', 'footerContent', 'moresContds', 'footnotes', 'osfSource']);
+  const known = new Set([...numeric, 'headerContent', 'footerContent', 'moresContds', 'footnotes', 'osfSource', 'pageBreaksBefore', 'fontSize']);
   for (const [key, field] of Object.entries(value)) {
     if (!known.has(key)) return false;
     if (numeric.includes(key) && (!finite(field) || field < 0)) return false;
     if (['pageWidth', 'pageHeight', 'headerStartPage', 'footerStartPage', 'startingPageNumber'].includes(key) && (!finite(field) || field <= 0)) return false;
     if (key.endsWith('StartPage') || key === 'startingPageNumber') if (!Number.isInteger(field)) return false;
+    if (key === 'pageBreaksBefore' && !(Array.isArray(field) && field.every(elementId))) return false;
+    if (key === 'fontSize' && field !== undefined && (!finite(field) || field <= 0)) return false;
     if (key === 'headerContent' || key === 'footerContent') {
       if (!record(field) || Object.entries(field).some(([k, v]) => !['left', 'center', 'right'].includes(k) || typeof v !== 'string')) return false;
     }
@@ -246,6 +248,7 @@ export function parseTemplateSnapshot(
     )
       return null;
     if (value.sceneLetters !== undefined && typeof value.sceneLetters !== 'boolean') return null;
+    if (value.sceneNumbers !== undefined && typeof value.sceneNumbers !== 'boolean') return null;
     if (
       value.pageTimeSeconds !== undefined &&
       (!finite(value.pageTimeSeconds) || value.pageTimeSeconds <= 0)
