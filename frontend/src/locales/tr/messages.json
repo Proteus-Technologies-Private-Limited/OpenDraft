@@ -345,6 +345,13 @@
         "status": "Durum"
       }
     },
+    "toneMeeting": {
+      "label": "Ton Toplantısı",
+      "description": "Yönetmenle üzerinden geçmek için her sahne; önemli olan, tonu ve kaybedilmemesi gerekenle birlikte",
+      "noted": "Notu olan: {{noted}}",
+      "onlyNoted": "Notu olan sahneler",
+      "empty": "Henüz hiçbir sahnede ton notu yok. Sahne ayrıntılarında Ton toplantısı için not ekle’yi seçin."
+    },
     "writerSplit": {
       "description": "Her yazarın hangi sahneleri aldığı ve ne kadarının bittiği",
       "progress": "Biten: {{finished}} / {{total}}",

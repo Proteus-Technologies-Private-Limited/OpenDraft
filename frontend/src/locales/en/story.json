@@ -921,6 +921,16 @@
     "goToScene": "Go to this scene in the script",
     "synopsis": "Synopsis",
     "synopsisPlaceholder": "What happens in this scene?",
+    "toneNotes": {
+      "title": "Tone meeting",
+      "add": "Add notes for the tone meeting",
+      "matters": "What matters",
+      "mattersPlaceholder": "What is this scene really about?",
+      "tone": "Tone",
+      "tonePlaceholder": "How should it feel? What should it not become?",
+      "keep": "What not to lose",
+      "keepPlaceholder": "The line, look or beat that has to survive the shoot"
+    },
     "storyDay": "Story day",
     "storyDayPlaceholder": "e.g. DAY 1, NIGHT 1",
     "storyDaySame": "Same as before: {{day}}",

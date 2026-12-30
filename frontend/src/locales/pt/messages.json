@@ -360,6 +360,13 @@
         "status": "Status"
       }
     },
+    "toneMeeting": {
+      "label": "Reunião de tom",
+      "description": "Cada cena com o que importa nela, seu tom e o que não perder, para repassar com a direção",
+      "noted": "Com notas: {{noted}}",
+      "onlyNoted": "Cenas com notas",
+      "empty": "Nenhuma cena tem notas de tom ainda. Em Detalhes da cena, escolha Adicionar notas para a reunião de tom."
+    },
     "writerSplit": {
       "description": "Quais cenas cada roteirista tem e quanto está concluído",
       "progress": "Concluídas: {{finished}} de {{total}}",

@@ -921,6 +921,16 @@
     "goToScene": "স্ক্রিপ্টে এই সিনে যান",
     "synopsis": "সারসংক্ষেপ",
     "synopsisPlaceholder": "এই সিনে কী ঘটে?",
+    "toneNotes": {
+      "title": "টোন মিটিং",
+      "add": "টোন মিটিংয়ের জন্য নোট যোগ করুন",
+      "matters": "কী গুরুত্বপূর্ণ",
+      "mattersPlaceholder": "এই সিনটি আসলে কী নিয়ে?",
+      "tone": "টোন",
+      "tonePlaceholder": "এর অনুভূতি কেমন হবে? এটি কী হয়ে যাওয়া উচিত নয়?",
+      "keep": "কী হারানো চলবে না",
+      "keepPlaceholder": "যে লাইন, চাহনি বা মুহূর্ত শুটিংয়ের পরেও থাকতে হবে"
+    },
     "storyDay": "গল্পের দিন",
     "storyDayPlaceholder": "যেমন দিন ১, রাত ১",
     "storyDaySame": "আগের মতো: {{day}}",

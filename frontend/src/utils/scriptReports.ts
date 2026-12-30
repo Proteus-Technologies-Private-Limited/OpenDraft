@@ -55,6 +55,7 @@ import { intimacyStuntReport } from './intimacyStuntReport';
 import { clearanceParts, clearanceReport } from './clearanceReport';
 import { contentNotesReport } from './contentNotesReport';
 import { departmentBreakdownReport, departmentsWithItems } from './departmentBreakdown';
+import { toneMeetingParts, toneMeetingReport } from './toneMeetingReport';
 import type { SceneFieldSetup } from './sceneStatus';
 import { knowledgeReport, type KnowledgeGroup } from './storyKnowledge';
 import { questionsReport } from './storyQuestions';
@@ -864,6 +865,7 @@ export const BUILT_IN_REPORTS: BuiltInReport[] = [
   { id: 'clearance', get label() { return t('messages:reports.clearance.label'); }, get description() { return t('messages:reports.clearance.description'); }, build: (input) => clearanceReport(input), parts: (input) => clearanceParts(input) },
   { id: 'scene-status', get label() { return t('messages:reports.sceneStatus.label'); }, get description() { return t('messages:reports.sceneStatus.description'); }, build: (input) => sceneStatusReport(input) },
   { id: 'writer-split', get label() { return t('story:writerSplit.title'); }, get description() { return t('messages:reports.writerSplit.description'); }, build: (input) => writerSplitReport(input), parts: (input) => writerSplitParts(input) },
+  { id: 'tone-meeting', get label() { return t('messages:reports.toneMeeting.label'); }, get description() { return t('messages:reports.toneMeeting.description'); }, build: (input) => toneMeetingReport(input), parts: (input) => toneMeetingParts(input) },
   { id: 'omitted-scenes', get label() { return t('messages:reports.omitted.label'); }, get description() { return t('messages:reports.omitted.description'); }, build: omittedScenesReport },
   { id: 'story-days', get label() { return t('messages:reports.storyDays.label'); }, get description() { return t('messages:reports.storyDays.description'); }, build: (input) => storyDaysReport(input) },
   { id: 'character-ages', get label() { return t('messages:reports.characterAges.label'); }, get description() { return t('messages:reports.characterAges.description'); }, build: (input) => characterAgesReport(input) },
@@ -1012,7 +1014,9 @@ export async function reportToPdf(
     // A table that repeats columns may be split, so its headers wrap between
     // words and its values are kept whole, with a point of slack against
     // rounding. Every other table keeps the widths it always had.
+    const shares = !repeat && table.columnShares?.length === table.columns.length ? table.columnShares : null;
     const natural = table.columns.map((col, c) => {
+      if (shares) return shares[c];
       const header = repeat ? Math.max(...col.split(/\s+/).map(measure)) : measure(col);
       const widest = Math.max(header, ...table.rows.slice(0, 200).map((r) => measure(pdfCellText(table, r[c]))));
       return Math.min(Math.max(widest + pad * 2 + (repeat ? 1 : 0), 36), textUsable * 0.4);

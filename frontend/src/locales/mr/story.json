@@ -921,6 +921,16 @@
     "goToScene": "स्क्रिप्टमध्ये या सीनवर जा",
     "synopsis": "सारांश",
     "synopsisPlaceholder": "या सीनमध्ये काय घडते?",
+    "toneNotes": {
+      "title": "टोन मीटिंग",
+      "add": "टोन मीटिंगसाठी टिपा जोडा",
+      "matters": "काय महत्त्वाचे आहे",
+      "mattersPlaceholder": "हा सीन खरे तर कशाबद्दल आहे?",
+      "tone": "टोन",
+      "tonePlaceholder": "तो कसा वाटला पाहिजे? तो काय होऊ नये?",
+      "keep": "काय गमावू नये",
+      "keepPlaceholder": "शूटिंगनंतरही टिकली पाहिजे अशी ओळ, नजर किंवा क्षण"
+    },
     "storyDay": "कथेचा दिवस",
     "storyDayPlaceholder": "उदा. दिवस 1, रात्र 1",
     "storyDaySame": "आधीसारखे: {{day}}",
