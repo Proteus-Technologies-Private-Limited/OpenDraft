@@ -54,7 +54,7 @@
     "openEditable": "Abra um roteiro editável para usar o ditado.",
     "title": "Ditado",
     "intro": "Fale uma frase curta, revise e depois insira no cursor do roteiro.",
-    "localNote": "No primeiro uso, são baixados 39 MiB de pesos do modelo q8, mais o tokenizador e recursos de execução. As gravações param após 30 segundos; o primeiro reconhecimento pode levar alguns minutos.",
+    "localNote": "No primeiro uso, são baixados {{size}} MiB de pesos do modelo q8, mais o tokenizador e recursos de execução. As gravações param após 30 segundos; o primeiro reconhecimento pode levar alguns minutos.",
     "androidNote": "Use a caixa de fala do sistema para concluir ou cancelar a gravação.",
     "names": {
       "matched": "Ajustado aos nomes do roteiro: {{names}}.",
@@ -84,6 +84,13 @@
       "noEngine": "Nenhum mecanismo de reconhecimento compatível está disponível nesta plataforma.",
       "noEngineBrowser": "Nenhum mecanismo de fala compatível está disponível neste navegador.",
       "saveFailed": "Não foi possível salvar as configurações de ditado: {{error}}"
+    },
+    "model": {
+      "label": "Modelo de fala",
+      "tiny": "Menor: {{size}} MiB, o mais rápido, mais erros",
+      "base": "Equilibrado: {{size}} MiB",
+      "small": "Mais preciso: {{size}} MiB, o mais lento",
+      "hint": "Um modelo maior erra menos, mas demora mais para escrever cada frase. Ele é baixado na próxima vez que você ditar e depois funciona offline."
     },
     "languages": {
       "en": "Inglês",

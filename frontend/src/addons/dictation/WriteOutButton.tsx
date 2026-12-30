@@ -53,7 +53,7 @@ export default function WriteOutButton({ readClip, insertText, editor }: Props) 
           let said = '';
           let failure = '';
           signal.addEventListener('abort', () => resolve(''), { once: true });
-          drop = transcribeClip(part, settings.language, names.hints, {
+          drop = transcribeClip(part, settings, names.hints, {
             result: (value) => { said = value.trim(); },
             interim: setStatus,
             error: (message) => { failure = message; },
