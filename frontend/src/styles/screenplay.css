@@ -1372,6 +1372,21 @@ body {
 .treatment-tool-sep {
   width: 1px; height: 20px; background: var(--fd-border); margin: 0 6px;
 }
+/* The acts and scenes Turn into Script found. */
+.treatment-script-parts {
+  list-style: none; margin: 0; padding: 6px 10px;
+  max-height: 260px; overflow-y: auto;
+  border: 1px solid var(--fd-border); border-radius: 4px;
+  font-size: 13px; color: var(--fd-text);
+}
+.treatment-script-parts li { padding: 3px 0; }
+.treatment-script-parts .is-act { font-weight: 600; }
+.treatment-script-parts .is-scene { padding-inline-start: 16px; }
+.treatment-script-parts .is-section { padding-inline-start: 8px; font-style: italic; color: var(--fd-text-muted); }
+.treatment-script-parts span, .treatment-script-parts small {
+  display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.treatment-script-parts small { font-size: 12px; font-weight: 400; color: var(--fd-text-muted); }
 .treatment-page-container {
   flex: 1; overflow-y: auto;
   padding: 40px 0;
@@ -4214,7 +4229,7 @@ button.story-bible-question-place:hover { background: var(--fd-menu-hover); }
 .pdf-export-field { display: flex; align-items: center; gap: 12px; font-size: 14px; }
 .pdf-export-field > span, .pdf-export-field > label { min-width: 8.5em; color: var(--fd-text-muted); }
 .pdf-export-field input {
-  flex: 1; height: 32px; padding: 0 8px;
+  flex: 1; min-width: 0; height: 32px; padding: 0 8px;
   background: var(--fd-input-bg); color: var(--fd-text);
   border: 1px solid var(--fd-border); border-radius: 3px; outline: none;
 }

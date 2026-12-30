@@ -5667,6 +5667,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 <li><strong>Character Name Colors</strong> &mdash; <em>View &rarr; Highlights &rarr; Character Name Colors</em> gives each character&rsquo;s name its own color on the page, so you can see at a glance who is speaking. To choose a character&rsquo;s color yourself, pick it on their profile and turn <em>Highlight</em> on. Only the screen changes: printed pages and exports stay as they were.</li>
                 <li><strong>Alternates: Arrows That Are Easier to Click</strong> &mdash; The arrows for switching between versions of a line or a scene are larger, and the page no longer jumps to the cursor when you click them. The line stays where it is on screen, so you can keep clicking.</li>
                 <li><strong>Tab Leaves No Empty Line</strong> &mdash; Pressing <kbd>Tab</kbd> on an empty line now changes that line to the next element, instead of leaving it empty and starting another below (#633).</li>
+                <li><strong>Turn an Outline Into a Script</strong> &mdash; Outline in a treatment, then click the film button beside <em>Save</em>. The acts and scenes become a new script in the format you choose, with what you wrote under each scene as its synopsis, so it is there in the Navigator and on the index cards while you write. The treatment stays as it is.</li>
               </ul>
               <div className="about-subsection-title">v2.21.0</div>
               <ul className="about-list">

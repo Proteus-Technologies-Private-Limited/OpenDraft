@@ -114,6 +114,15 @@
     },
     "exportEpub": "Exporter en livre numérique EPUB",
     "exportEpubFailed": "Impossible d’exporter l’EPUB",
+    "toScript": {
+      "title": "Transformer en scénario",
+      "intro": "Crée un nouveau scénario dans ce projet. Les actes et les intitulés de scène sont repris, et le texte de chaque scène devient son synopsis. Le traitement reste tel quel.",
+      "headingsAreScenes": "Faire des scènes avec les titres qui ne commencent pas par INT. ou EXT.",
+      "preview": "Actes et scènes trouvés",
+      "empty": "Aucune scène trouvée. Commencez une ligne par INT. ou EXT., ou donnez un titre à chaque scène.",
+      "create": "Créer le scénario",
+      "failed": "Impossible de créer le scénario : {{message}}"
+    },
     "contents": "Sommaire",
     "cloud": {
       "deleted": "Ce traitement a été supprimé du cloud. Votre copie est toujours sur cet appareil.",
