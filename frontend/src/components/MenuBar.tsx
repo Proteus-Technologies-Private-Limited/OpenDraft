@@ -346,6 +346,8 @@ import SubmissionPackageDialog from './SubmissionPackageDialog';
 import { pageEndBlocks } from '../utils/novelSubmission';
 import PitchDocumentDialog from './PitchDocumentDialog';
 import ScriptCoverageDialog from './ScriptCoverageDialog';
+import UploadCheckDialog from './UploadCheckDialog';
+import type { UploadScript } from '../utils/uploadCheck';
 import DubbingPackDialog from './DubbingPackDialog';
 import ScriptHealthDialog from './ScriptHealthDialog';
 import ShortenScriptDialog from './ShortenScriptDialog';
@@ -1606,6 +1608,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [submission, setSubmission] = useState<{ doc: JSONContent; pages: number; pageEnds: number[] } | null>(null);
   const [pitch, setPitch] = useState<{ doc: JSONContent; pages: number } | null>(null);
   const [coverage, setCoverage] = useState<{ doc: JSONContent; pages: number; canKeep: boolean } | null>(null);
+  const [uploadScript, setUploadScript] = useState<UploadScript | null>(null);
   const [dubbing, setDubbing] = useState<JSONContent | null>(null);
   const [scriptHealthOpen, setScriptHealthOpen] = useState(false);
   const [pdfSecurityOpen, setPdfSecurityOpen] = useState(false);
@@ -4694,6 +4697,27 @@ const MenuBar: React.FC<MenuBarProps> = ({
           icon: <FaStream />, label: t('menu:tools.analytics'),
           children: [
             { icon: <FaClipboardCheck />, label: t('tools:scriptHealth.title'), action: () => setScriptHealthOpen(true), disabled: !editor },
+            {
+              icon: <FaCheckDouble />, label: t('menu:tools.uploadCheck'),
+              title: t('menu:tools.uploadCheckTip'),
+              action: () => {
+                if (!editor) return;
+                // The script as the PDF will have it: without suggestions, and with its printed notes.
+                const store = useEditorStore.getState();
+                const json = exportJSON(editor);
+                setUploadScript({
+                  doc: editor.schema.nodeFromJSON(json),
+                  title: store.documentTitle,
+                  layout: store.pageLayout,
+                  hints: activeTemplateHints(),
+                  footnotes: buildExportFootnotePlan(json, store.pageLayout, store.notes, store.generalNotes),
+                  font: store.fontFamily,
+                  template: activeTemplate,
+                  titlePage: store.includeTitlePageInOutput,
+                });
+              },
+              disabled: !editor,
+            },
             { icon: <FaStream />, label: t('menu:tools.scriptStatistics'), action: () => {
               const s = useEditorStore.getState();
               s.setStatisticsScrollTo(null);
@@ -5791,6 +5815,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 <DesktopDownloadsOnly><li><strong>Pictures Show on Linux</strong> &mdash; Pictures in a script no longer show as a broken icon in the Linux app.</li></DesktopDownloadsOnly>
                 <li><strong>More Accurate Offline Dictation</strong> &mdash; Dictation that runs on your own device can now use a better speech model. In <em>Settings &rarr; Add-ons</em>, open <em>Dictation</em> and choose a <em>Speech model</em>: <em>Balanced</em> mishears far less than before, and <em>Most accurate</em> less still, but it is slower. Each one downloads once and then works offline.</li>
                 <li><strong>Voice Presets for Your Own Speech Server</strong> &mdash; Tune a voice on your own speech server and save it under a name, with its address, model, speed and any settings the server takes. Then give it to a character in the Table Read cast. Each preset can be on a different server, and Kokoro, ElevenLabs or another provider can read everyone else. They are in <em>Settings &rarr; Table Read Voices</em>, under <em>Voice presets</em>.</li>
+                <li><strong>Check Before You Upload</strong> &mdash; <em>Tools &rarr; Analytics &rarr; Check Before Upload&hellip;</em> compares a feature or a TV pilot with the rules The Black List publishes: page limits, Courier 12, margins, double-spaced dialogue for multi-camera, and the length of the tag. It lists what to fix and what to check yourself.</li>
               </ul>
               <div className="about-subsection-title">v2.21.0</div>
               <ul className="about-list">
@@ -6600,6 +6625,13 @@ const MenuBar: React.FC<MenuBarProps> = ({
     )}
     {pitch && <PitchDocumentDialog doc={pitch.doc} pages={pitch.pages} onClose={() => setPitch(null)} />}
     {coverage && <ScriptCoverageDialog {...coverage} onClose={() => setCoverage(null)} />}
+    {uploadScript && (
+      <UploadCheckDialog
+        script={uploadScript}
+        onExport={() => { setUploadScript(null); handleExportPDF(); }}
+        onClose={() => setUploadScript(null)}
+      />
+    )}
     {dubbing && <DubbingPackDialog doc={dubbing} onClose={() => setDubbing(null)} />}
     {reportsOpen && (
       <ReportsDialog editor={editor} isCollabGuest={isCollabGuest} onClose={() => setReportsOpen(false)} />

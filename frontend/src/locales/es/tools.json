@@ -1786,5 +1786,47 @@
     "left": "Por rodar",
     "scenes": "Escenas",
     "setups": "Planos"
+  },
+  "uploadCheck": {
+    "title": "Revisar antes de subir: {{site}}",
+    "intro": "Compara este guion con las normas que {{site}} publica para subir guiones. Nada sale de este dispositivo.",
+    "kind": "Se sube como",
+    "kinds": {
+      "feature": "Guion de largometraje",
+      "oneHour": "Piloto de una hora",
+      "halfHour": "Piloto de media hora, cámara única o animación",
+      "multiCam": "Piloto de media hora, multicámara"
+    },
+    "ready": "Nada de esto incumple las normas de {{site}}.",
+    "needsFixing": "Es posible que {{site}} no acepte este guion tal como está.",
+    "pages": "Páginas del guion: {{pages}}",
+    "yourself": "Comprueba esto por tu cuenta",
+    "questions": {
+      "pilot": "El piloto inicia una serie tuya. No se aceptan episodios de series existentes.",
+      "rights": "La historia es tuya, tienes permiso para adaptarla o es de dominio público.",
+      "pdf": "Subes un solo PDF que contiene únicamente el guion."
+    },
+    "limits": "Las normas pueden cambiar, así que consulta también el sitio. La guía no da medidas para los márgenes; aquí se usan las habituales.",
+    "guide": "Leer la guía ({{date}})",
+    "export": "Exportar PDF…",
+    "findings": {
+      "format": "Este guion usa otro tipo de formato. Estas normas son para guiones de largometraje y pilotos de TV.",
+      "pages": "Páginas del guion: {{total}}. {{site}} acepta de {{min}} a {{max}} para este tipo de guion.",
+      "titlePage": "Con la portada, el PDF tiene {{total}} páginas. La guía no dice si la portada cuenta.",
+      "font": "El guion está en {{font}}. Usa Courier.",
+      "fontRuns": "Hay texto en otra fuente: {{fonts}}. Usa Courier en todo el guion.",
+      "fontSize": "El guion está a {{size}} puntos. Usa 12 puntos.",
+      "fontOk": "El guion está en Courier de 12 puntos.",
+      "titleFont": "La portada usa otra fuente: {{fonts}}.",
+      "margins": "El margen superior mide {{top}} in y el inferior {{bottom}} in. Lo habitual es 1 in.",
+      "paper": "La página mide {{width}} × {{height}} in. Lo habitual es US Letter, 8.5 × 11 in, y otro tamaño cambia el número de páginas.",
+      "marginsOk": "El tamaño de página y los márgenes son los estándar.",
+      "dialogueSpacing": "El diálogo no está a doble espacio. En un guion multicámara debe estarlo.",
+      "dialogueSpacingOk": "El diálogo está a doble espacio.",
+      "lineSpacing": "Las líneas están más separadas de lo habitual, lo que añade páginas.",
+      "tag": "El tag ocupa unas {{length}} páginas. Déjalo en {{max}} o menos.",
+      "tagOk": "El tag no pasa de {{max}} páginas.",
+      "laterEpisode": "Parece un episodio posterior: “{{text}}”. {{site}} solo acepta pilotos."
+    }
   }
 }

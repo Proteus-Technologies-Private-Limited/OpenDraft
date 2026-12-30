@@ -527,7 +527,9 @@
     "characterArcsTip": "Où en est chaque personnage dans chaque scène, en grille",
     "storyBible": "Bible de l’histoire…",
     "storyBibleTip": "Accessoires, lieux, règles et univers, liés entre eux et aux personnages",
-    "thesaurus": "Dictionnaire des synonymes…"
+    "thesaurus": "Dictionnaire des synonymes…",
+    "uploadCheck": "Vérifier avant l’envoi…",
+    "uploadCheckTip": "Comparer le scénario aux limites de pages et aux règles de format de The Black List"
   },
   "palette": {
     "nothing": "Aucune commande ne correspond à « {{query}} »"

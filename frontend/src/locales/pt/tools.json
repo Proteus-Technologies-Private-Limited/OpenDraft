@@ -1786,5 +1786,47 @@
     "left": "Falta filmar",
     "scenes": "Cenas",
     "setups": "Planos"
+  },
+  "uploadCheck": {
+    "title": "Verificar antes de enviar: {{site}}",
+    "intro": "Compara este roteiro com as regras que {{site}} publica para envios. Nada sai deste dispositivo.",
+    "kind": "Enviar como",
+    "kinds": {
+      "feature": "Roteiro de longa-metragem",
+      "oneHour": "Piloto de uma hora",
+      "halfHour": "Piloto de meia hora, câmera única ou animação",
+      "multiCam": "Piloto de meia hora, multicâmera"
+    },
+    "ready": "Nada aqui viola as regras de {{site}}.",
+    "needsFixing": "{{site}} pode não aceitar este roteiro como está.",
+    "pages": "Páginas do roteiro: {{pages}}",
+    "yourself": "Confira você mesmo",
+    "questions": {
+      "pilot": "O piloto inicia uma série sua. Episódios de séries existentes não são aceitos.",
+      "rights": "A história é sua, você tem permissão para adaptá-la ou ela está em domínio público.",
+      "pdf": "Você está enviando um único PDF, só com o roteiro."
+    },
+    "limits": "As regras podem mudar, então consulte também o site. O guia não dá medidas para as margens; aqui são usadas as habituais.",
+    "guide": "Ler o guia ({{date}})",
+    "export": "Exportar PDF…",
+    "findings": {
+      "format": "Este roteiro usa outro tipo de formato. Estas regras são para longas-metragens e pilotos de TV.",
+      "pages": "Páginas do roteiro: {{total}}. {{site}} aceita de {{min}} a {{max}} para este tipo de roteiro.",
+      "titlePage": "Com a página de rosto, o PDF tem {{total}} páginas. O guia não diz se a página de rosto conta.",
+      "font": "O roteiro está em {{font}}. Use Courier.",
+      "fontRuns": "Há texto em outra fonte: {{fonts}}. Use Courier em todo o roteiro.",
+      "fontSize": "O roteiro está em tamanho {{size}}. Use tamanho 12.",
+      "fontOk": "O roteiro está em Courier tamanho 12.",
+      "titleFont": "A página de rosto usa outra fonte: {{fonts}}.",
+      "margins": "A margem superior tem {{top}} in e a inferior {{bottom}} in. O habitual é 1 in.",
+      "paper": "A página mede {{width}} × {{height}} in. O habitual é US Letter, 8.5 × 11 in, e outro tamanho muda o número de páginas.",
+      "marginsOk": "O tamanho da página e as margens são os padrão.",
+      "dialogueSpacing": "O diálogo não está em espaço duplo. Em um roteiro multicâmera, deve estar.",
+      "dialogueSpacingOk": "O diálogo está em espaço duplo.",
+      "lineSpacing": "As linhas estão mais espaçadas que o habitual, o que aumenta o número de páginas.",
+      "tag": "O tag tem cerca de {{length}} páginas. Mantenha-o em {{max}} ou menos.",
+      "tagOk": "O tag não passa de {{max}} páginas.",
+      "laterEpisode": "Parece um episódio posterior: “{{text}}”. {{site}} só aceita pilotos."
+    }
   }
 }

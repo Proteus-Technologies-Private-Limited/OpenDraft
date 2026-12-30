@@ -522,7 +522,9 @@
     "characterArcsTip": "Where each character stands in each scene, as a grid",
     "storyBible": "Story Bible…",
     "storyBibleTip": "Props, places, rules and lore, linked to each other and to the characters",
-    "thesaurus": "Thesaurus…"
+    "thesaurus": "Thesaurus…",
+    "uploadCheck": "Check Before Upload…",
+    "uploadCheckTip": "Compare the script with The Black List’s page limits and format rules"
   },
   "palette": {
     "nothing": "No command matches “{{query}}”"
