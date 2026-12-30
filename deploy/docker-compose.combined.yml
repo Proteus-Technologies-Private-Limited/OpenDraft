@@ -51,6 +51,8 @@ services:
       # Accounts allowed into the admin console at https://$COLLAB_HOST/admin
       # (comma-separated). Unset, /admin answers 404. See docs/ADMIN_CONSOLE.md.
       ADMIN_EMAILS: ${ADMIN_EMAILS:-}
+      # Hours the admin console's charts reach back.
+      ADMIN_HISTORY_HOURS: ${ADMIN_HISTORY_HOURS:-60}
       # Live connections one address, one user and the whole server may have
       # open at once (0 = no limit).
       WS_MAX_CONNECTIONS_PER_IP: ${WS_MAX_CONNECTIONS_PER_IP:-50}
