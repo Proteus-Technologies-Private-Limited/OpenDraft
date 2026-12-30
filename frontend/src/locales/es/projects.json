@@ -98,6 +98,7 @@
     "select": "— Seleccionar —",
     "saveFailed": "Error al guardar",
     "saving": "Guardando...",
+    "seriesPitch": "Pitch de la serie",
     "registrationLegal": "Registro y aspectos legales",
     "submissionLog": "Registro de envíos",
     "field": {
@@ -405,7 +406,8 @@
       "room": "Notas de la sala",
       "assets": "Recursos",
       "versions": "Versiones",
-      "submissions": "Envíos"
+      "submissions": "Envíos",
+      "season": "Temporada"
     },
     "sort": {
       "title": "Título",
@@ -675,6 +677,17 @@
     "statusFor": "Estado de {{name}}",
     "unnamed": "Sin nombre",
     "saveFailed": "No se pudo guardar el registro de envíos: {{message}}",
+    "agency": "Agencia",
+    "management": "Representación",
+    "buyer": "Comprador",
+    "buyerPlaceholder": "Estudio, cadena o productora",
+    "deal": "Acuerdo",
+    "deals": {
+      "none": "Ninguno todavía",
+      "option": "Opción",
+      "purchase": "Compra"
+    },
+    "labelled": "{{label}}: {{value}}",
     "status": {
       "sent": "Enviado",
       "considering": "En consideración",
@@ -701,6 +714,47 @@
       "greetingBlank": "Hola:",
       "tabDue": "Por hacer seguimiento: {{count}}"
     }
+  },
+  "season": {
+    "about": "Planifica una temporada antes de que existan sus guiones: una fila por episodio, una columna por línea argumental y lo que ocurre donde se cruzan.",
+    "scriptsFirst": "Los guiones que ya están en este proyecto pasan a ser los primeros episodios.",
+    "setUp": "Crear tablero",
+    "storyline": "Línea argumental",
+    "storylineName": "Historia {{letter}}",
+    "nameOf": "Nombre de la línea argumental {{number}}",
+    "colorOf": "Color de {{name}}",
+    "usedIn": "Episodios: {{used}} de {{total}}",
+    "moveBack": "Mover {{name}} hacia atrás",
+    "moveForward": "Mover {{name}} hacia delante",
+    "episodeNumber": "Episodio {{number}}",
+    "titleOf": "Título de {{name}}",
+    "stageOf": "Etapa de {{name}}",
+    "scriptOf": "Guion de {{name}}",
+    "noScript": "Aún sin guion",
+    "openScript": "Abrir el guion de {{name}}",
+    "addEpisode": "Añadir episodio",
+    "addStoryline": "Añadir línea argumental",
+    "remove": "Eliminar {{name}}",
+    "removed": "Eliminado: {{name}}",
+    "export": "Exportar…",
+    "loadFailed": "No se pudo leer el tablero de temporada: {{message}}",
+    "notSaved": "Los últimos cambios aún no se han guardado: {{message}}",
+    "serverTooOld": "Este servidor aún no tiene tablero de temporada. Necesita una versión más reciente de OpenDraft.",
+    "stages": "Episodios en cada etapa",
+    "stage": {
+      "story": "Historia",
+      "outline": "Esquema",
+      "script": "Guion",
+      "prep": "Preproducción",
+      "shooting": "Rodaje",
+      "editing": "Montaje",
+      "finished": "Terminado"
+    },
+    "report": "Tablero de temporada",
+    "reportDescription": "La temporada tal como está planificada: la etapa de cada episodio y lo que ocurre en él con cada línea argumental.",
+    "reportSummary": "Episodios: {{episodes}} · Líneas argumentales: {{storylines}}",
+    "number": "N.º",
+    "stageColumn": "Etapa"
   },
   "seriesReports": {
     "open": "Informes de la serie…",

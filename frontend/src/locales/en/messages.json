@@ -369,6 +369,42 @@
         "storyDate": "Date in the story"
       }
     },
+    "clearance": {
+      "label": "Clearance List",
+      "description": "Names, businesses, products, places and music to check before the script is shot, each with its scenes and pages",
+      "toCheck": "All of it is still to check",
+      "about": "This is a list of what to check, not a clearance. It is made on your device from how the script is written, so it can miss a name or list one that needs no checking. Read the script as well.",
+      "unnamedParts": "Left out as parts without a name: {{names}}",
+      "unnamedPlaces": "Left out as places without a name: {{names}}",
+      "noNames": "Names inside dialogue and description were not looked for, because this script’s language does not set them apart with a capital letter. Phone numbers, web addresses and words in quotation marks are listed.",
+      "sections": {
+        "characters": "Characters",
+        "dialogue": "In dialogue",
+        "description": "In description",
+        "locations": "Locations",
+        "music": "Music"
+      },
+      "columns": {
+        "section": "Section",
+        "kind": "Kind",
+        "line": "In the script"
+      },
+      "kinds": {
+        "brand": "Product or brand",
+        "business": "Business or organization",
+        "place": "Place",
+        "person": "Person",
+        "phone": "Phone number",
+        "address": "Address",
+        "web": "Web or email address",
+        "plate": "License plate",
+        "flight": "Flight",
+        "quoted": "Title or sign",
+        "song": "Song or piece",
+        "lyrics": "Lyrics",
+        "cue": "Music tag"
+      }
+    },
     "shotList": {
       "label": "Shot List",
       "description": "Every shot, scene by scene: its size, angle, movement, lens and setup time, the characters it shows, what they wear, what is tagged in it, and its storyboard frame",
@@ -473,6 +509,21 @@
         "singers": "Sung by"
       }
     },
+    "plotlines": {
+      "label": "Plotline Balance",
+      "description": "Pages and scenes for each A, B and C story, where each starts and ends, and its longest gap",
+      "summary": "Plotlines: {{plotlines}} · Scenes: {{scenes}} · Scenes in no plotline: {{without}}",
+      "empty": "This script has no plotlines yet. Add them in View → Panels → Story Timeline, then click the scenes each one is in.",
+      "note": "A scene in several plotlines counts for each of them, so the shares can add up to more than 100%. The times are how far into the script the plotline starts and ends.",
+      "columns": {
+        "share": "Share of Script",
+        "starts": "Starts",
+        "ends": "Ends",
+        "gap": "Longest Gap (Pages)",
+        "between": "Gap Between"
+      },
+      "place": "Scene {{number}} ({{time}})"
+    },
     "episodes": {
       "label": "Episodes",
       "description": "Every episode with its running time, its hooks and when they land, and whether it is free or paid",
@@ -492,6 +543,10 @@
       "label": "Character Arcs",
       "description": "Where each character stands in each scene, from Tools → Character Arcs",
       "summary": "Characters: {{characters}} · Scenes: {{scenes}}"
+    },
+    "wantAndNeed": {
+      "description": "What each character wants and needs, and the scenes that test it",
+      "summary": "Characters: {{characters}} · Not tested in any scene: {{untested}}"
     },
     "bechdel": {
       "label": "Bechdel Test",

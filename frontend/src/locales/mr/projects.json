@@ -95,6 +95,7 @@
     "select": "— निवडा —",
     "saveFailed": "सेव्ह करता आले नाही",
     "saving": "सेव्ह होत आहे...",
+    "seriesPitch": "मालिकेचा पिच",
     "registrationLegal": "नोंदणी आणि कायदेशीर",
     "submissionLog": "सादरीकरण नोंद",
     "field": {
@@ -393,7 +394,8 @@
       "room": "रायटर्स रूमच्या नोंदी",
       "assets": "मालमत्ता",
       "versions": "आवृत्त्या",
-      "submissions": "सबमिशन"
+      "submissions": "सबमिशन",
+      "season": "सीझन"
     },
     "sort": {
       "title": "शीर्षक",
@@ -652,6 +654,17 @@
     "statusFor": "{{name}} ची स्थिती",
     "unnamed": "नाव नसलेले",
     "saveFailed": "सबमिशन नोंद जतन करता आली नाही: {{message}}",
+    "agency": "एजन्सी",
+    "management": "व्यवस्थापन",
+    "buyer": "खरेदीदार",
+    "buyerPlaceholder": "स्टुडिओ, नेटवर्क किंवा निर्माता",
+    "deal": "करार",
+    "deals": {
+      "none": "अजून नाही",
+      "option": "ऑप्शन",
+      "purchase": "खरेदी"
+    },
+    "labelled": "{{label}}: {{value}}",
     "status": {
       "sent": "पाठवले",
       "considering": "विचाराधीन",
@@ -678,6 +691,47 @@
       "greetingBlank": "नमस्कार,",
       "tabDue": "पाठपुरावा बाकी: {{count}}"
     }
+  },
+  "season": {
+    "about": "स्क्रिप्ट तयार होण्याआधी सीझनची आखणी करा: प्रत्येक भागासाठी एक ओळ, प्रत्येक कथाधाग्यासाठी एक स्तंभ, आणि ते जिथे भेटतात तिथे काय घडते.",
+    "scriptsFirst": "या प्रोजेक्टमधील स्क्रिप्ट पहिले भाग होतात.",
+    "setUp": "बोर्ड तयार करा",
+    "storyline": "कथाधागा",
+    "storylineName": "कथा {{letter}}",
+    "nameOf": "कथाधागा {{number}} चे नाव",
+    "colorOf": "{{name}} चा रंग",
+    "usedIn": "भाग: {{total}} पैकी {{used}}",
+    "moveBack": "{{name}} मागे हलवा",
+    "moveForward": "{{name}} पुढे हलवा",
+    "episodeNumber": "भाग {{number}}",
+    "titleOf": "{{name}} चे शीर्षक",
+    "stageOf": "{{name}} चा टप्पा",
+    "scriptOf": "{{name}} ची स्क्रिप्ट",
+    "noScript": "अजून स्क्रिप्ट नाही",
+    "openScript": "{{name}} ची स्क्रिप्ट उघडा",
+    "addEpisode": "भाग जोडा",
+    "addStoryline": "कथाधागा जोडा",
+    "remove": "{{name}} हटवा",
+    "removed": "हटवले: {{name}}",
+    "export": "एक्सपोर्ट करा…",
+    "loadFailed": "सीझन बोर्ड वाचता आला नाही: {{message}}",
+    "notSaved": "शेवटचे बदल अजून सेव्ह झालेले नाहीत: {{message}}",
+    "serverTooOld": "या सर्व्हरवर अजून सीझन बोर्ड नाही. त्यासाठी OpenDraft ची नवी आवृत्ती हवी.",
+    "stages": "प्रत्येक टप्प्यातील भाग",
+    "stage": {
+      "story": "कथा",
+      "outline": "आराखडा",
+      "script": "स्क्रिप्ट",
+      "prep": "तयारी",
+      "shooting": "चित्रीकरण",
+      "editing": "संकलन",
+      "finished": "पूर्ण"
+    },
+    "report": "सीझन बोर्ड",
+    "reportDescription": "आखणीनुसार सीझन: प्रत्येक भागाचा टप्पा आणि त्यात प्रत्येक कथाधाग्यात काय घडते.",
+    "reportSummary": "भाग: {{episodes}} · कथाधागे: {{storylines}}",
+    "number": "क्र.",
+    "stageColumn": "टप्पा"
   },
   "seriesReports": {
     "open": "मालिका अहवाल…",

@@ -347,5 +347,29 @@
     "problemUnnamed": "Every act needs a name.",
     "problemOrder": "Each act must start on a later scene than the one before it.",
     "noRoom": "Every act that can be split is down to one scene, so there is no scene left to start another act on."
+  },
+  "sample": {
+    "title": "Template from a Sample Script",
+    "buttonTip": "Read the layout of a script, such as an episode of the show you are writing a spec for, into a template of your own",
+    "found": "Read from {{file}}. Pages: {{pages}}. Scenes: {{scenes}}.",
+    "foundEstimate": "Read from {{file}}. Pages: about {{pages}}. Scenes: {{scenes}}.",
+    "onlyLayout": "Only the layout is used. None of the sample’s scenes or dialogue goes into the template.",
+    "defaultName": "{{title}} template",
+    "storedDescription": "Layout read from {{file}}",
+    "own": "The sample’s own format",
+    "actsHint": "A new script in this template starts with these acts, with a placeholder scene in each. Untick an act to leave it out.",
+    "noActs": "No act headings were found. Add the acts the show uses, or leave this empty.",
+    "actName": "Act heading",
+    "actEnd": "Closing line",
+    "actInclude": "Include {{name}}",
+    "actScenes": "Scenes: {{scenes}}",
+    "breaks": "Start a new page",
+    "breakActs": "For each act",
+    "breakScenes": "For each scene",
+    "numberingNone": "None, as in most specs",
+    "fieldsHint": "OpenDraft fills in {page}, {title} and {date}. Change any other words that belong only to the sample.",
+    "created": "Template created. “{{apply}}” uses it in this script, and “{{makeDefault}}” starts new scripts with it.",
+    "nothing": "No scenes or acts were found in {{file}}, so there is no layout to read.",
+    "failed": "Could not read {{file}}. {{message}}"
   }
 }

@@ -19,12 +19,11 @@ from app.services.quota_service import check_create_script, gate_create_script, 
 router = APIRouter()
 logger = logging.getLogger(__name__)
 
-# Lists kept as they are stored when an update leaves them out.
-KEPT_LISTS = frozenset({
-    "story_bible",
-    "ideas",
-    "room_notes",
-})
+# Properties an older client does not know, kept when an update leaves them out.
+KEPT_PROPERTIES = {
+    "story_bible", "ideas", "season_board", "room_notes",
+    "series_world", "series_tone", "series_season_one", "series_later_seasons",
+}
 
 
 def _content_size(content) -> int:
@@ -98,12 +97,12 @@ async def update_project(project_id: str, body: ProjectUpdate):
     try:
         props = body.properties.model_dump() if body.properties else None
         # Properties are written whole. A client that does not send one of these
-        # lists did not mean to empty it.
+        # did not mean to empty it.
         if props is not None:
-            kept = KEPT_LISTS - body.properties.model_fields_set
+            kept = KEPT_PROPERTIES - body.properties.model_fields_set
             if kept:
                 stored = project_service.get_project(project_id).get("properties") or {}
-                props.update({key: stored.get(key) or [] for key in kept})
+                props.update({key: stored[key] for key in kept if stored.get(key)})
         old_name = project_name(project_id) if body.name is not None else None
         data = project_service.update_project(
             project_id, body.name, props,

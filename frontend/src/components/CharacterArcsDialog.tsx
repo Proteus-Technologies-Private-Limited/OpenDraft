@@ -3,7 +3,8 @@
  *
  * The script's scenes against its characters: in each cell, where that
  * character stands in that scene — their state or goal — kept with the
- * scene's details (utils/characterArcs). A cell is shaded where the character
+ * scene's details (utils/characterArcs). Under it, buttons mark what the scene
+ * tests: the character's want, need or contradiction. A cell is shaded where the character
  * speaks or is listed in the scene. The same notes are a report (Reports).
  */
 import React, { useEffect, useMemo, useState } from 'react';
@@ -14,10 +15,11 @@ import { useEditorStore } from '../stores/editorStore';
 import { useSuggestModeStore } from '../stores/suggestModeStore';
 import { characterArcGrid } from '../utils/characterArcs';
 import { activeTimingOptions } from '../utils/scriptTiming';
-import { withArc } from '../utils/sceneDetails';
+import { withArc, withTest, type SceneDetails } from '../utils/sceneDetails';
 import { characterKey, topLevelPos } from '../utils/nodeText';
 import { plainText } from '../utils/scriptReports';
 import { writeSceneDetails } from '../utils/storyPanels';
+import DesireMarks from './DesireMarks';
 import { showToast } from './Toast';
 
 interface Props {
@@ -55,14 +57,14 @@ const CharacterArcsDialog: React.FC<Props> = ({ editor, onClose }) => {
     ? columns.filter((c) => c !== name)
     : grid.characters.filter((c) => c === name || columns.includes(c)));
 
-  const save = (nodeIndex: number, character: string, note: string) => {
+  const save = (nodeIndex: number, change: (d: SceneDetails) => SceneDetails) => {
     if (!editor || editor.isDestroyed || !editor.isEditable || useSuggestModeStore.getState().suggesting) return;
     const pos = topLevelPos(editor.state.doc, nodeIndex);
     if (pos === null) return;
     try {
-      writeSceneDetails(editor, pos, (d) => withArc(d, character, note.trim()));
+      writeSceneDetails(editor, pos, change);
     } catch (err) {
-      console.error('[CharacterArcs] could not save the note', err);
+      console.error('[CharacterArcs] could not save the scene', err);
       showToast(t('characterArcs.saveFailed'), 'error');
     }
   };
@@ -78,7 +80,7 @@ const CharacterArcsDialog: React.FC<Props> = ({ editor, onClose }) => {
       >
         <div className="dialog-header" id="character-arcs-title">{t('characterArcs.title')}</div>
         <div className="dialog-body character-arcs-body">
-          <p className="character-arcs-intro">{t('characterArcs.intro')}</p>
+          <p className="character-arcs-intro">{t('characterArcs.intro')} {t('characterArcs.testsIntro')}</p>
           {readOnly && <p className="story-tool-note">{t('storyTools.readOnly')}</p>}
           {!readOnly && suggesting && <p className="story-tool-note">{t('storyTools.suggesting')}</p>}
           {grid.characters.length > 0 && (
@@ -125,7 +127,15 @@ const CharacterArcsDialog: React.FC<Props> = ({ editor, onClose }) => {
                             rows={2}
                             readOnly={!editable}
                             aria-label={t('characterArcs.cell', { character: name, scene: scene.number })}
-                            onBlur={(e) => save(scene.nodeIndex, name, e.target.value)}
+                            onBlur={(e) => { const note = e.target.value.trim(); save(scene.nodeIndex, (d) => withArc(d, name, note)); }}
+                          />
+                          <DesireMarks
+                            character={name}
+                            profile={profiles.find((p) => characterKey(p.name) === name)}
+                            scene={scene.number}
+                            marked={scene.tests[name] ?? []}
+                            disabled={!editable}
+                            onToggle={(kind, on) => save(scene.nodeIndex, (d) => withTest(d, name, kind, on))}
                           />
                         </td>
                       ))}
