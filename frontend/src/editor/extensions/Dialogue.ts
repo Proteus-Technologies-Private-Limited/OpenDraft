@@ -1,4 +1,5 @@
 import { Node, mergeAttributes } from '@tiptap/core';
+import { tabToElement } from '../tabToElement';
 
 export const Dialogue = Node.create({
   name: 'dialogue',
@@ -36,11 +37,7 @@ export const Dialogue = Node.create({
       Tab: ({ editor }) => {
         if (!editor.isActive('dialogue')) return false;
         // Tab from dialogue goes to parenthetical
-        return editor
-          .chain()
-          .splitBlock()
-          .setNode('parenthetical')
-          .run();
+        return tabToElement(editor, 'parenthetical');
       },
     };
   },

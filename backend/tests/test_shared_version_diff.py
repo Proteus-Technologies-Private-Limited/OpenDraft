@@ -1,4 +1,4 @@
-"""Someone a project is shared with sees what changed in it, but not the owner's Idea Inbox."""
+"""Someone a project is shared with sees what changed in it, but not the owner's Idea Inbox or room notes."""
 import json
 
 import pytest
@@ -14,7 +14,8 @@ from app.services.auth_service import AuthUser
 
 def write(path, logline, ideas, line):
     (path / "project.json").write_text(json.dumps(
-        {"id": "film", "name": "Film", "properties": {"logline": logline, "ideas": ideas}}, indent=2))
+        {"id": "film", "name": "Film", "properties": {"logline": logline, "ideas": ideas,
+                                                      "room_notes": [{"id": "r", "notes": ideas[0]["text"]}]}}, indent=2))
     (path / "scripts" / "s.json").write_text(json.dumps({"text": line}, indent=2))
 
 
@@ -58,7 +59,7 @@ def diff(client, project, a, b):
 def test_a_shared_projects_diff_leaves_the_ideas_out(client, film):
     _, first, second, _ = film
     text = diff(client, "~k", first, second)
-    assert "Secret" not in text and "ideas" not in text
+    assert "Secret" not in text and "ideas" not in text and "room_notes" not in text
     assert "New logline" in text and "After" in text
 
 

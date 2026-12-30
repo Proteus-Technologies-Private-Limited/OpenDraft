@@ -3,15 +3,18 @@
  * edits them, with the way to the dialog that sets up the lists.
  */
 import React, { useState } from 'react';
+import type { Editor } from '@tiptap/react';
 import { useTranslation } from 'react-i18next';
 import Select from './Select';
 import { DraftText } from './StoryPanelParts';
 import SceneFieldsDialog from './SceneFieldsDialog';
+import WriterSplitDialog from './WriterSplitDialog';
 import { useEditorStore } from '../stores/editorStore';
 import { sceneFieldValue, withSceneField, withSceneStatus, type SceneDetails } from '../utils/sceneDetails';
 import { activeSceneFieldSetup, sceneFieldName, sceneStatusName, statusById } from '../utils/sceneStatus';
 
 interface Props {
+  editor: Editor | null;
   /** Tells the fields of one scene from another's. */
   sceneKey: string | number;
   details: SceneDetails;
@@ -22,26 +25,20 @@ interface Props {
   inUse: boolean;
 }
 
-const SceneStatusFields: React.FC<Props> = ({ sceneKey, details, onChange, canEdit, inUse }) => {
+const SceneStatusFields: React.FC<Props> = ({ editor, sceneKey, details, onChange, canEdit, inUse }) => {
   const { t } = useTranslation(['story', 'common']);
   const setup = activeSceneFieldSetup(useEditorStore((s) => s.sceneFieldSetup));
   const characters = useEditorStore((s) => s.characters);
   const [editing, setEditing] = useState(false);
+  const [splitting, setSplitting] = useState(false);
   const status = statusById(setup, details.status);
 
   // A script that has never used statuses keeps the panel as it was, with only the way in.
-  if (!inUse) {
-    return canEdit ? (
-      <>
-        <div className="sp-field">
-          <button type="button" className="sp-link sp-note" onClick={() => setEditing(true)}>{t('sceneStatus.edit')}</button>
-        </div>
-        {editing && <SceneFieldsDialog onClose={() => setEditing(false)} />}
-      </>
-    ) : null;
-  }
-
-  return (
+  const fields = !inUse ? canEdit && (
+    <div className="sp-field">
+      <button type="button" className="sp-link sp-note" onClick={() => setEditing(true)}>{t('sceneStatus.edit')}</button>
+    </div>
+  ) : (
     <>
       <div className="sp-field">
         <div className="sp-label-row">
@@ -83,6 +80,20 @@ const SceneStatusFields: React.FC<Props> = ({ sceneKey, details, onChange, canEd
           </div>
         );
       })}
+    </>
+  );
+
+  // The dialogs keep one place whether or not fields are in use: adding the
+  // first writer or status changes that, and must not start the dialog over.
+  return (
+    <>
+      {fields}
+      {canEdit && editor && (
+        <div className="sp-field">
+          <button type="button" className="sp-link sp-note" onClick={() => setSplitting(true)}>{t('writerSplit.open')}</button>
+        </div>
+      )}
+      {splitting && canEdit && editor && <WriterSplitDialog editor={editor} onClose={() => setSplitting(false)} />}
       {editing && canEdit && <SceneFieldsDialog onClose={() => setEditing(false)} />}
     </>
   );

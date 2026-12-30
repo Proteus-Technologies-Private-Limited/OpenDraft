@@ -134,8 +134,13 @@ def _clean_looks(raw: Any) -> list[dict[str, Any]]:
     return looks
 
 
-def _clean_map(raw: Any) -> dict[str, Any] | None:
-    """A location's map with its pins, or None when it has no picture.
+def _clean_map(raw: Any, stored: Any = None) -> dict[str, Any] | None:
+    """A location's map with its pins and action sequences, or None when it has no picture.
+
+    An app that predates action sequences sends a map without them. That is not a
+    deletion, so the ones on the `stored` map are kept. The answer always says which
+    sequences there are, none included: a device takes a map without any as coming
+    from a server that cannot keep them (deviceProjectExtras.ts).
 
     The device storages apply the same rule (frontend/src/utils/locationData.ts, mapOf).
     """
@@ -156,22 +161,58 @@ def _clean_map(raw: Any) -> dict[str, Any] | None:
             continue
         seen.add(loc_id)
         pins.append({"locationId": loc_id, "x": min(1, max(0, x)), "y": min(1, max(0, y))})
-    return {"imageAssetId": image, "pins": pins}
+    sequences = raw.get("sequences")
+    if sequences is None and isinstance(stored, dict):
+        sequences = stored.get("sequences")
+    return {"imageAssetId": image, "pins": pins, "sequences": _clean_sequences(sequences)}
 
 
-def _set_map(loc: dict[str, Any], raw: Any) -> None:
+def _clean_sequences(raw: Any) -> list[dict[str, Any]]:
+    """A map's action sequences, keeping only well-formed ones and the events that have a place.
+
+    The device storages apply the same rule (frontend/src/utils/locationData.ts, cleanSequences).
+    """
+    sequences: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for item in raw if isinstance(raw, list) else []:
+        if not isinstance(item, dict):
+            continue
+        seq_id, name = item.get("id"), item.get("name")
+        if not isinstance(seq_id, str) or not seq_id or seq_id in seen:
+            continue
+        seen.add(seq_id)
+        events: list[dict[str, Any]] = []
+        for event in item["events"] if isinstance(item.get("events"), list) else []:
+            if not isinstance(event, dict):
+                continue
+            event_id, text, scene_id = event.get("id"), event.get("text"), event.get("sceneId")
+            x, y = event.get("x"), event.get("y")
+            if not isinstance(event_id, str) or not event_id or event_id in seen:
+                continue
+            if not all(isinstance(n, (int, float)) and math.isfinite(n) for n in (x, y)):
+                continue
+            seen.add(event_id)
+            kept: dict[str, Any] = {"id": event_id, "text": text if isinstance(text, str) else ""}
+            if isinstance(scene_id, str) and scene_id:
+                kept["sceneId"] = scene_id
+            events.append({**kept, "x": min(1, max(0, x)), "y": min(1, max(0, y))})
+        sequences.append({"id": seq_id, "name": name.strip() if isinstance(name, str) else "", "events": events})
+    return sequences
+
+
+def _set_map(loc: dict[str, Any], raw: Any, stored: Any = None) -> None:
     """Put a map on a location, or take it off when there is no picture."""
+    cleaned = _clean_map(raw, stored if stored is not None else loc.get("map"))
     loc.pop("map", None)
-    cleaned = _clean_map(raw)
     if cleaned:
         loc["map"] = cleaned
 
 
-def _with_defaults(loc: dict[str, Any]) -> dict[str, Any]:
+def _with_defaults(loc: dict[str, Any], stored_map: Any = None) -> dict[str, Any]:
     """A stored location with the fields added since it was written."""
     loc.setdefault("description", "")
     loc["looks"] = _clean_looks(loc.get("looks"))
-    _set_map(loc, loc.get("map"))
+    _set_map(loc, loc.get("map"), stored_map)
     return loc
 
 
@@ -214,7 +255,8 @@ def replace_location_list(
         if expected_revision is None and current:
             raise LocationRevisionConflict()
         data = _read(project_id)
-        data["locations"] = [_with_defaults(dict(loc)) for loc in locations]
+        maps = {loc["id"]: loc.get("map") for loc in current if loc.get("id")}
+        data["locations"] = [_with_defaults(dict(loc), maps.get(loc["id"])) for loc in locations]
         _write(project_id, data)
     return read_location_list(project_id)
 

@@ -37,6 +37,8 @@ import {
   type TimelineScene,
 } from '../utils/storyTimeline';
 import { storyLinkLabel } from '../utils/setupPayoff';
+import { useStorySeries } from '../hooks/useStorySeries';
+import { formatList } from '../i18n/format';
 import { activeTimingOptions, formatSceneDuration } from '../utils/scriptTiming';
 import { beatsByScene } from '../utils/beatScenes';
 import { causeLinks, causeLinkTransaction, causeScenes, storyOrder, storyPlaceChoices, storyPlaceTransaction, STORY_START } from '../utils/storyCauses';
@@ -46,6 +48,7 @@ import { PanelPlaceContext, STORY_TIMELINE_PANEL } from './panelPlace';
 interface Props {
   editor: Editor;
   onClose: () => void;
+  isCollabGuest?: boolean;
   docked?: boolean;
   /** Drawn in a panel window of its own, filling it. */
   windowed?: boolean;
@@ -76,9 +79,10 @@ const PX_PER_SECOND = 0.6;
 const LINK_DOT_Y = 27;
 const LINK_ARC_MAX = 22;
 
-interface StoryMarker { note: NoteInfo; kind: 'setup' | 'payoff'; linked: boolean }
+interface StoryMarker { note: NoteInfo; kind: 'setup' | 'payoff'; linked: boolean; elsewhere?: string[] }
 
-const StoryTimeline: React.FC<Props> = ({ editor, onClose, docked = false, windowed = false, canPopOut = false }) => {
+
+const StoryTimeline: React.FC<Props> = ({ editor, onClose, isCollabGuest = false, docked = false, windowed = false, canPopOut = false }) => {
   const { t } = useTranslation(['story', 'common']);
   const plotlines = useEditorStore((s) => s.plotlines);
   const beats = useEditorStore((s) => s.beats);
@@ -161,22 +165,26 @@ const StoryTimeline: React.FC<Props> = ({ editor, onClose, docked = false, windo
     const live = new Set(sceneUids.filter(Boolean));
     return beats.filter((b) => (b.sceneIds ?? []).some((id) => live.has(id))).length;
   }, [beats, sceneUids]);
+  const series = useStorySeries(isCollabGuest, notes.some((n) => n.storyRole));
   const storyLinks = useMemo(
-    () => timelineStoryLinks(editor.state.doc, scenes, notes),
+    () => timelineStoryLinks(editor.state.doc, scenes, notes, series),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [editor, docVersion, scenes, notes],
+    [editor, docVersion, scenes, notes, series],
   );
   const markersByScene = useMemo(() => {
     const byScene = new Map<number, StoryMarker[]>();
     const add = (scene: number, marker: StoryMarker) => byScene.set(scene, [...(byScene.get(scene) ?? []), marker]);
     for (const setup of storyLinks.setups) {
-      add(setup.scene, { note: setup.note, kind: 'setup', linked: setup.payoffs.length > 0 });
+      add(setup.scene, { note: setup.note, kind: 'setup', linked: !setup.unpaid, elsewhere: setup.elsewhere.map((e) => e.title) });
       for (const payoff of setup.payoffs) add(payoff.scene, { note: payoff.note, kind: 'payoff', linked: true });
+    }
+    for (const { note, scene, setup } of storyLinks.outsidePayoffs) {
+      add(scene, { note, kind: 'payoff', linked: true, elsewhere: [setup?.title ?? note.setupScript ?? ''] });
     }
     for (const payoff of storyLinks.orphanPayoffs) add(payoff.scene, { note: payoff.note, kind: 'payoff', linked: false });
     return byScene;
   }, [storyLinks]);
-  const unpaidSetups = storyLinks.setups.filter((setup) => !setup.payoffs.length).length;
+  const unpaidSetups = storyLinks.setups.filter((setup) => setup.unpaid).length;
   // Arcs are drawn between the centres of the ruler's scene cells, measured
   // after layout because a cell's width comes from flex and its minimum.
   const rulerRef = useRef<HTMLDivElement>(null);
@@ -263,6 +271,8 @@ const StoryTimeline: React.FC<Props> = ({ editor, onClose, docked = false, windo
 
   const markerLine = (m: StoryMarker) => {
     const label = storyLinkLabel(m.note) || t('timeline.untitledNote');
+    const scripts = formatList([...new Set(m.elsewhere)].filter(Boolean));
+    if (scripts) return t(m.kind === 'setup' ? 'timeline.setupElsewhereLine' : 'timeline.payoffElsewhereLine', { label, scripts });
     if (m.kind === 'setup') return t(m.linked ? 'timeline.setupLine' : 'timeline.unpaidSetupLine', { label });
     return t(m.linked ? 'timeline.payoffLine' : 'timeline.orphanPayoffLine', { label });
   };

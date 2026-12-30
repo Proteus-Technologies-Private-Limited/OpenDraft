@@ -121,6 +121,14 @@ describe('a saved script’s own settings', () => {
     expect(file.content.content[0].type).toBe('sceneHeading');
   });
 
+  it('leaves the distribution list out of an .odraft file unless the writer includes it', async () => {
+    const exported = async (includeInExports: boolean) => JSON.parse(String((await exportSavedScript(meta('s1', 'Pilot'), {
+      ...doc(scene('INT. A - DAY')), _distribution: { people: [{ id: 'a', name: 'Ana', email: '', group: '' }], sends: [], includeInExports },
+    }, 'odraft')).data)).content;
+    expect(await exported(false)).not.toHaveProperty('_distribution');
+    expect(await exported(true)).toHaveProperty('_distribution');
+  });
+
   it('leaves the budget out of an .odraft file only when the writer asked', async () => {
     const exported = async (_budget: Record<string, unknown>) => JSON.parse(String(
       (await exportSavedScript(meta('s1', 'Pilot'), { ...doc(scene('INT. A - DAY')), _budget }, 'odraft')).data)).content;

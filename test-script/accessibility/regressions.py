@@ -686,6 +686,34 @@ class Accessibility(unittest.TestCase):
         expect(dialog).to_have_count(0)
         self.assertTrue(self.page.evaluate("testEditor.state.doc.eq(beforeExport)"))
 
+    def test_recorded_watermarked_copies_say_what_export_still_needs(self):
+        # The writer keeps a distribution list, with no send on it yet.
+        self.page.evaluate("""() => testStore.getState().setDistribution({
+            people:[{id:'p1',name:'Synthetic Reader',email:'',group:''}],sends:[]})""")
+        self.open("File")
+        self.row(self.page.evaluate("testI18n.t('menu:file.export')")).focus()
+        self.press("ArrowRight")
+        self.row("PDF").focus()
+        self.press("ArrowRight")
+        self.row(self.page.evaluate("testI18n.t('menu:file.pdfWithWatermarkOrPassword')")).focus()
+        self.press("Enter")
+        dialog = self.page.locator(".pdf-security-dialog")
+        dialog.locator(".pdf-security-recipients").fill("Synthetic Reader")
+        record = dialog.get_by_role("checkbox", name="Record these copies", exact=False)
+        export = dialog.locator(".dialog-primary")
+        reason = dialog.locator("p[role=status]")
+        expect(record).to_be_checked()
+        expect(export).to_be_disabled()
+        expect(reason).to_contain_text("clear the checkbox")
+        self.audit()
+        record.uncheck()
+        expect(export).to_be_enabled()
+        expect(reason).to_have_count(0)
+        record.check()
+        dialog.get_by_role("textbox", name="Draft", exact=True).fill("Shooting Script")
+        expect(export).to_be_enabled()
+        expect(reason).to_have_count(0)
+
     def test_pdf_import_review_keyboard_selection_and_cancel_preserves_script(self):
         self.page.evaluate("""async () => {
             const {reviewPdfImport}=await import('/src/utils/pdfImportReview.ts');

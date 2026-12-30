@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { ELEMENT_SHORTCUT_TYPES } from './elementShortcuts';
 import {
-  SHORTCUT_COMMANDS, commandClashes, commandForSpec, elementShortcutSpec, normalizeShortcutOverrides,
+  SHORTCUT_COMMANDS, commandClashes, commandForSpec, elementShortcutSpec, heldShortcuts, normalizeShortcutOverrides,
   parseShortcutsFile, resolvedShortcuts, serializeShortcuts, shortcutForCommand, suggestedSwap,
 } from './keyboardShortcuts';
 import { formatShortcut, parseShortcut, shortcutFromEvent } from './shortcuts';
@@ -35,6 +35,17 @@ describe('keyboardShortcuts', () => {
     expect(commandForSpec(ctrlK, ids, given)).toBe('story-element');
     // Clearing or resetting it leaves nothing stored.
     expect(normalizeShortcutOverrides({ 'story-element': '' })).toEqual({});
+  });
+
+  it('the Command Palette gives its default keys up to a command moved there', () => {
+    const ctrlK = shortcutFromEvent(key('KeyK', { ctrl: true }), false);
+    const ids = ['save', 'command-palette'] as const;
+    expect(commandForSpec(ctrlK, ids, {})).toBe('command-palette');
+    expect(commandForSpec(ctrlK, ids, normalizeShortcutOverrides({ save: 'Mod-k' }))).toBe('save');
+    // Its default is not held against an add-on's key; one the writer chose is.
+    expect(heldShortcuts({})).not.toContain('Mod-k');
+    expect(heldShortcuts({ 'command-palette': 'Mod-j' })).toContain('Mod-j');
+    expect(heldShortcuts({})).toContain('Mod-s');
   });
 
   it('reads the Minus key out of Mod--', () => {

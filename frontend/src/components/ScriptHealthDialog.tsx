@@ -14,11 +14,13 @@ import { similarNamesHealthOptions, similarNamesSwitch } from '../utils/similarN
 import { analyzeScriptHealth, healthOptionsForFormat, scriptLengthFor, type HealthFinding } from '../utils/scriptHealth';
 import { healthFindingMessage, reportToCsv, scriptHealthReport } from '../utils/scriptReports';
 import { sanitizeExportFilename } from '../utils/exportFilename';
+import { useStorySeries } from '../hooks/useStorySeries';
+import { allRead, useStorySeriesStore } from '../stores/storySeriesStore';
 import { saveFile } from '../utils/fileOps';
 
 const PREVIEW_LIMIT = 300;
 
-export default function ScriptHealthDialog({ editor, onClose }: { editor: Editor | null; onClose(): void }) {
+export default function ScriptHealthDialog({ editor, isCollabGuest = false, onClose }: { editor: Editor | null; isCollabGuest?: boolean; onClose(): void }) {
   const { t } = useTranslation(['tools', 'common']);
   const dialog = useRef<HTMLDialogElement>(null);
   const restoreFocus = useRef(true);
@@ -39,14 +41,17 @@ export default function ScriptHealthDialog({ editor, onClose }: { editor: Editor
   const locations = useLocationStore((state) => state.locations);
   const [accessibilityOn, setAccessibilityOn] = useState(accessibilitySwitch.isOn);
   const [similarNamesOn, setSimilarNamesOn] = useState(similarNamesSwitch.isOn);
+  const series = useStorySeries(isCollabGuest, notes.some((note) => note.storyRole));
   const [actionLinesOn, setActionLinesOn] = useState(actionLinesSwitch.isOn);
   const options = useMemo(() => ({
+    series,
     ...healthOptionsForFormat(template.rules, sceneNumbersVisible, notes, scriptLengthFor(template, pageCount)),
     ...(doc ? accessibilityHealthOptions(doc, accessibilityOn) : {}),
     ...similarNamesHealthOptions(similarNamesOn),
     ...(doc ? actionLinesHealthOptions(doc, template, actionLinesOn) : {}),
   // eslint-disable-next-line react-hooks/exhaustive-deps -- the project data is read through accessibilityHealthOptions, similarNamesHealthOptions and actionLinesHealthOptions; these name it as a dependency
-  }), [template, sceneNumbersVisible, notes, pageCount, doc, accessibilityOn, similarNamesOn, actionLinesOn, beats, boards, characters, profile, locations]);
+  }), [series, template, sceneNumbersVisible, notes, pageCount, doc, accessibilityOn, similarNamesOn, actionLinesOn, beats, boards, characters, profile, locations]);
+  const unread = useStorySeriesStore((state) => !allRead(state));
   const actionLinesSkipped = actionLinesOn && !options.actionLines;
   const { findings, error } = useMemo(() => {
     try {
@@ -123,6 +128,8 @@ export default function ScriptHealthDialog({ editor, onClose }: { editor: Editor
       {!options.dialogueChecks && <p id="script-health-scope">{t('scriptHealth.dialogueSkipped')}</p>}
       {error ? <p role="alert">{t('reports.buildFailed', { message: error })}</p> : <p id="script-health-summary" role="status">{summary}</p>}
       {!error && !findings.length && <p>{doc ? t('scriptHealth.clean') : t('scriptHealth.changed')}</p>}
+      {series === null && <p role="status">{t('scriptHealth.readingScripts')}</p>}
+      {series && unread && <p>{t('scriptHealth.scriptsUnread')}</p>}
       <p>{t('scriptHealth.excerpts')}</p>
       <label className="script-health-switch">
         <input type="checkbox" checked={accessibilityOn}
