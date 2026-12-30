@@ -209,8 +209,6 @@
     "exportPitchTip": "El proyecto en unas pocas páginas apaisadas para enviar o presentar: logline, historia, personajes con sus fotos y el autor",
     "exportCoverage": "Informe de lectura…",
     "exportCoverageTip": "El informe de un lector sobre el guion: logline, sinopsis, comentarios, tabla de valoraciones y Rechazar, Considerar o Recomendar",
-    "uploadCheck": "Revisar antes de subir…",
-    "uploadCheckTip": "Compara el guion con los límites de páginas y las normas de formato de The Black List",
     "subtitlesSrt": "Subtítulos (.srt)",
     "subtitlesVtt": "Subtítulos (.vtt)",
     "subtitlesTip": "Cada línea hablada como subtítulo con tiempos: de la duración de las filas en un guion AV, de la estimación de duración en un guion",
@@ -529,7 +527,9 @@
     "characterArcsTip": "Dónde está cada personaje en cada escena, en una cuadrícula",
     "storyBible": "Biblia de la historia…",
     "storyBibleTip": "Objetos, lugares, reglas y trasfondo, enlazados entre sí y con los personajes",
-    "thesaurus": "Diccionario de sinónimos…"
+    "thesaurus": "Diccionario de sinónimos…",
+    "uploadCheck": "Revisar antes de subir…",
+    "uploadCheckTip": "Compara el guion con los límites de páginas y las normas de formato de The Black List"
   },
   "palette": {
     "nothing": "Ningún comando coincide con «{{query}}»"

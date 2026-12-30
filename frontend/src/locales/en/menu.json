@@ -204,8 +204,6 @@
     "exportPitchTip": "The project on a few landscape pages to send or present: logline, story, characters with their pictures, and the writer",
     "exportCoverage": "Script Coverage…",
     "exportCoverageTip": "A reader’s report on the script: logline, synopsis, comments, a ratings grid, and Pass, Consider or Recommend",
-    "uploadCheck": "Check Before Upload…",
-    "uploadCheckTip": "Compare the script with The Black List’s page limits and format rules",
     "subtitlesSrt": "Subtitles (.srt)",
     "subtitlesVtt": "Subtitles (.vtt)",
     "subtitlesTip": "Each spoken line as a timed caption: from the row durations in an AV script, from the runtime estimate in a screenplay",
@@ -524,7 +522,9 @@
     "characterArcsTip": "Where each character stands in each scene, as a grid",
     "storyBible": "Story Bible…",
     "storyBibleTip": "Props, places, rules and lore, linked to each other and to the characters",
-    "thesaurus": "Thesaurus…"
+    "thesaurus": "Thesaurus…",
+    "uploadCheck": "Check Before Upload…",
+    "uploadCheckTip": "Compare the script with The Black List’s page limits and format rules"
   },
   "palette": {
     "nothing": "No command matches “{{query}}”"

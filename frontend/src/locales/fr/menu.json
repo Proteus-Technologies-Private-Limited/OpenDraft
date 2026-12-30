@@ -209,8 +209,6 @@
     "exportPitchTip": "Le projet en quelques pages à l’italienne, à envoyer ou présenter : pitch, histoire, personnages avec leurs photos et l’auteur",
     "exportCoverage": "Fiche de lecture…",
     "exportCoverageTip": "L’avis d’un lecteur sur le scénario : pitch, synopsis, commentaires, grille d’évaluation, et Refuser, À considérer ou Recommander",
-    "uploadCheck": "Vérifier avant l’envoi…",
-    "uploadCheckTip": "Comparer le scénario aux limites de pages et aux règles de format de The Black List",
     "subtitlesSrt": "Sous-titres (.srt)",
     "subtitlesVtt": "Sous-titres (.vtt)",
     "subtitlesTip": "Chaque réplique en sous-titre minuté : d’après la durée des lignes dans un script AV, d’après l’estimation de durée dans un scénario",
@@ -529,7 +527,9 @@
     "characterArcsTip": "Où en est chaque personnage dans chaque scène, en grille",
     "storyBible": "Bible de l’histoire…",
     "storyBibleTip": "Accessoires, lieux, règles et univers, liés entre eux et aux personnages",
-    "thesaurus": "Dictionnaire des synonymes…"
+    "thesaurus": "Dictionnaire des synonymes…",
+    "uploadCheck": "Vérifier avant l’envoi…",
+    "uploadCheckTip": "Comparer le scénario aux limites de pages et aux règles de format de The Black List"
   },
   "palette": {
     "nothing": "Aucune commande ne correspond à « {{query}} »"

@@ -1,5 +1,5 @@
 /**
- * File → Export → Submissions and Pitch → Check Before Upload: the open script
+ * Tools → Analytics → Check Before Upload: the open script
  * against the rules a site or contest publishes, before it is uploaded.
  *
  * `checkUpload` is pure and works on the pages the editor and the PDF both use.

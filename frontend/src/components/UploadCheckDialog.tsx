@@ -1,5 +1,5 @@
 /**
- * File → Export → Submissions and Pitch → Check Before Upload: what a site
+ * Tools → Analytics → Check Before Upload: what a site
  * would turn the open script away for (utils/uploadCheck), and what only the
  * writer can answer.
  */

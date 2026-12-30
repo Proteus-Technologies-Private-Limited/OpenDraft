@@ -4016,27 +4016,6 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 },
                 disabled: !editor,
               },
-              {
-                icon: <FaCheckDouble />, label: t('menu:file.uploadCheck'),
-                title: t('menu:file.uploadCheckTip'),
-                action: () => {
-                  if (!editor) return;
-                  // The script as the PDF will have it: without suggestions, and with its printed notes.
-                  const store = useEditorStore.getState();
-                  const json = exportJSON(editor);
-                  setUploadScript({
-                    doc: editor.schema.nodeFromJSON(json),
-                    title: store.documentTitle,
-                    layout: store.pageLayout,
-                    hints: activeTemplateHints(),
-                    footnotes: buildExportFootnotePlan(json, store.pageLayout, store.notes, store.generalNotes),
-                    font: store.fontFamily,
-                    template: activeTemplate,
-                    titlePage: store.includeTitlePageInOutput,
-                  });
-                },
-                disabled: !editor,
-              },
             ],
           },
           {
@@ -4718,6 +4697,27 @@ const MenuBar: React.FC<MenuBarProps> = ({
           icon: <FaStream />, label: t('menu:tools.analytics'),
           children: [
             { icon: <FaClipboardCheck />, label: t('tools:scriptHealth.title'), action: () => setScriptHealthOpen(true), disabled: !editor },
+            {
+              icon: <FaCheckDouble />, label: t('menu:tools.uploadCheck'),
+              title: t('menu:tools.uploadCheckTip'),
+              action: () => {
+                if (!editor) return;
+                // The script as the PDF will have it: without suggestions, and with its printed notes.
+                const store = useEditorStore.getState();
+                const json = exportJSON(editor);
+                setUploadScript({
+                  doc: editor.schema.nodeFromJSON(json),
+                  title: store.documentTitle,
+                  layout: store.pageLayout,
+                  hints: activeTemplateHints(),
+                  footnotes: buildExportFootnotePlan(json, store.pageLayout, store.notes, store.generalNotes),
+                  font: store.fontFamily,
+                  template: activeTemplate,
+                  titlePage: store.includeTitlePageInOutput,
+                });
+              },
+              disabled: !editor,
+            },
             { icon: <FaStream />, label: t('menu:tools.scriptStatistics'), action: () => {
               const s = useEditorStore.getState();
               s.setStatisticsScrollTo(null);
@@ -5811,7 +5811,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 <li><strong>Distribution List</strong> &mdash; Keep track of who was sent which draft, and who is missing one. <em>File &rarr; Export &rarr; Story and Production &rarr; Distribution List&hellip;</em> can also make a watermarked PDF for each person you choose. The list is left out of the files you export unless you say otherwise.</li>
                 <li><strong>Split a Script Between Writers</strong> &mdash; When several of you write one script, say who has which scenes. In Scene Details, choose <em>Split between writers</em>, add the writers, then tick scenes, or a whole act at once, and give them to one of them. A scene counts as finished once its status is <em>First Draft</em>, or the status you choose. <em>Split Between Writers</em> in <em>Tools &rarr; Analytics &rarr; Reports&hellip;</em> shows how far each writer is and what is still to finish.</li>
                 <li><strong>Notes for the Tone Meeting</strong> &mdash; In <em>Scene Details</em>, write what matters in a scene, its tone and what not to lose. The <em>Tone Meeting</em> report in <em>Tools &rarr; Analytics &rarr; Reports&hellip;</em> puts every scene&rsquo;s notes in one PDF to go through with the director.</li>
-                <li><strong>Check Before You Upload</strong> &mdash; <em>File &rarr; Export &rarr; Submissions and Pitch &rarr; Check Before Upload&hellip;</em> compares a feature or a TV pilot with the rules The Black List publishes: page limits, Courier 12, margins, double-spaced dialogue for multi-camera, and the length of the tag. It lists what to fix and what to check yourself.</li>
+                <li><strong>Check Before You Upload</strong> &mdash; <em>Tools &rarr; Analytics &rarr; Check Before Upload&hellip;</em> compares a feature or a TV pilot with the rules The Black List publishes: page limits, Courier 12, margins, double-spaced dialogue for multi-camera, and the length of the tag. It lists what to fix and what to check yourself.</li>
               </ul>
               <div className="about-subsection-title">v2.21.0</div>
               <ul className="about-list">

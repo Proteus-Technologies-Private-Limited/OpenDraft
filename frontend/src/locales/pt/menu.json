@@ -209,8 +209,6 @@
     "exportPitchTip": "O projeto em poucas páginas na horizontal para enviar ou apresentar: logline, história, personagens com suas fotos e o autor",
     "exportCoverage": "Parecer de leitura…",
     "exportCoverageTip": "O parecer de um leitor sobre o roteiro: logline, sinopse, comentários, tabela de avaliações e Recusar, Considerar ou Recomendar",
-    "uploadCheck": "Verificar antes de enviar…",
-    "uploadCheckTip": "Compara o roteiro com os limites de páginas e as regras de formato de The Black List",
     "subtitlesSrt": "Legendas (.srt)",
     "subtitlesVtt": "Legendas (.vtt)",
     "subtitlesTip": "Cada fala como legenda com tempo: da duração das linhas num roteiro AV, da estimativa de duração num roteiro",
@@ -529,7 +527,9 @@
     "characterArcsTip": "Onde cada personagem está em cada cena, numa grade",
     "storyBible": "Bíblia da história…",
     "storyBibleTip": "Objetos, lugares, regras e lore, ligados entre si e aos personagens",
-    "thesaurus": "Dicionário de sinônimos…"
+    "thesaurus": "Dicionário de sinônimos…",
+    "uploadCheck": "Verificar antes de enviar…",
+    "uploadCheckTip": "Compara o roteiro com os limites de páginas e as regras de formato de The Black List"
   },
   "palette": {
     "nothing": "Nenhum comando corresponde a “{{query}}”"

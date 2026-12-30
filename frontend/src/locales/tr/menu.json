@@ -204,8 +204,6 @@
     "exportPitchTip": "Proje, göndermek ya da sunmak için birkaç yatay sayfada: logline, hikâye, fotoğraflarıyla karakterler ve yazar",
     "exportCoverage": "Senaryo Değerlendirme Raporu…",
     "exportCoverageTip": "Senaryo için okur raporu: logline, özet, yorumlar, puan tablosu ve Ret, Değerlendir ya da Tavsiye et kararı",
-    "uploadCheck": "Yüklemeden Önce Denetle…",
-    "uploadCheckTip": "Senaryoyu The Black List sayfa sınırları ve biçim kurallarıyla karşılaştırır",
     "subtitlesSrt": "Altyazı (.srt)",
     "subtitlesVtt": "Altyazı (.vtt)",
     "subtitlesTip": "Her konuşma satırı zamanlı altyazı olarak: AV metninde satır sürelerinden, senaryoda süre tahmininden",
@@ -524,7 +522,9 @@
     "characterArcsTip": "Her karakterin her sahnedeki durumu, tablo hâlinde",
     "storyBible": "Hikâye kılavuzu…",
     "storyBibleTip": "Eşyalar, mekânlar, kurallar ve evren bilgisi; birbirine ve karakterlere bağlı",
-    "thesaurus": "Eş Anlamlılar Sözlüğü…"
+    "thesaurus": "Eş Anlamlılar Sözlüğü…",
+    "uploadCheck": "Yüklemeden Önce Denetle…",
+    "uploadCheckTip": "Senaryoyu The Black List sayfa sınırları ve biçim kurallarıyla karşılaştırır"
   },
   "palette": {
     "nothing": "“{{query}}” ile eşleşen komut yok"
