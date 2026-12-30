@@ -668,6 +668,7 @@
     },
     "labelled": "{{label}}: {{value}}",
     "status": {
+      "planned": "Başvurulacak",
       "sent": "Gönderildi",
       "considering": "Değerlendiriliyor",
       "requested": "Senaryoyu istedi",
@@ -692,6 +693,23 @@
       "greeting": "Merhaba {{name}},",
       "greetingBlank": "Merhaba,",
       "tabDue": "Takip edilecek: {{count}}"
+    },
+    "contest": "Yarışma",
+    "addContest": "+ Yarışma ekle",
+    "deadlines": {
+      "title": "Yarışma son tarihleri",
+      "add": "+ Son tarih ekle",
+      "name": "Dönem",
+      "namePlaceholder": "örn. Erken",
+      "date": "Kapanış tarihi",
+      "fee": "Başvuru ücreti",
+      "remove": "Son tarihi kaldır",
+      "remind": "Her kapanıştan kaç gün önce hatırlatılsın",
+      "noReminder": "Hatırlatma yok",
+      "closes": "Kapanış: {{date}}",
+      "closed": "Kapandı: {{date}}",
+      "due": "Yakında kapanacak: {{count}}",
+      "planned": "Başvurulacak: {{count}}"
     }
   },
   "season": {

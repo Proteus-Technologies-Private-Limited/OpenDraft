@@ -10024,6 +10024,53 @@ body.selection-bands-active .page .ProseMirror::selection { background: transpar
 [data-theme="light"] .submission-row.submission-due td:first-child {
   border-inline-start-color: #b86e00;
 }
+.submission-add {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.submission-closing {
+  color: #d9922e;
+  font-weight: 600;
+}
+[data-theme="light"] .submission-closing {
+  color: #9a5a00;
+}
+.submission-deadlines h4 {
+  margin: 4px 0;
+  font-size: 12px;
+  color: var(--fd-text-muted);
+}
+.submission-deadline {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.submission-deadline .props-label {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.submission-deadline .props-input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 4px;
+}
+.submission-deadline-actions,
+.submission-remind {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.submission-remind {
+  font-size: 12px;
+  color: var(--fd-text-muted);
+}
+.submission-remind input {
+  width: 110px;
+}
 .submission-weeks {
   display: inline-flex;
   align-items: center;
@@ -10058,6 +10105,12 @@ body.selection-bands-active .page .ProseMirror::selection { background: transpar
   }
   .submission-status {
     min-width: 0;
+  }
+  .submission-deadline {
+    flex-wrap: wrap;
+  }
+  .submission-deadline .props-label:first-child {
+    flex-basis: 100%;
   }
 }
 

@@ -10,6 +10,14 @@ class SubmissionUpdate(BaseModel):
     kind: str = ""               # "followUp": chased up; "option", "purchase": the deal made. Status unchanged
 
 
+class SubmissionDeadline(BaseModel):
+    """One of a contest's closing dates, and what it costs to enter by then."""
+    id: str = ""
+    name: str = ""               # e.g. Early, Regular, Late
+    date: str = ""
+    fee: str = ""                # as typed, with its currency
+
+
 class SubmissionEntry(BaseModel):
     """A single submission log entry for tracking script submissions."""
     id: str = ""
@@ -23,6 +31,8 @@ class SubmissionEntry(BaseModel):
     buyer: str = ""              # e.g. the studio, network or producer
     deal: str = ""               # "option", "purchase", or "" for none
     history: list[SubmissionUpdate] = []
+    deadlines: list[SubmissionDeadline] = []
+    remind_days: int | None = 7  # days before each closing date; None for no reminder
 
 
 class IdeaEntry(BaseModel):
