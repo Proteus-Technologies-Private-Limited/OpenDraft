@@ -201,6 +201,8 @@
     "exportBreakdownSheetsTip": "Chaque scène sur sa propre page : distribution, costumes et tout ce qui y est étiqueté, en PDF",
     "exportScheduling": "Fichier de plan de travail (.sex)…",
     "exportSchedulingTip": "La longueur, la distribution et les éléments étiquetés de chaque scène, à importer dans Movie Magic Scheduling ou Gorilla Scheduling",
+    "distributionList": "Liste de diffusion…",
+    "distributionListTip": "Qui a reçu quelle version de ce scénario, et à qui il en manque une",
     "exportSubmission": "Dossier d’envoi…",
     "exportSubmissionTip": "Le scénario en copie de lecture, un résumé d’une page et une lettre de présentation, dans un ZIP",
     "exportPitch": "Dossier de présentation…",
@@ -440,6 +442,8 @@
     "structureColorsTip": "Des bandes de couleur dans la marge indiquent l’acte et la séquence de chaque scène",
     "storyLinks": "Liens de l’histoire",
     "storyLinksTip": "Souligne les personnages, les lieux et les fiches de la Bible de l’histoire nommés dans le scénario. Laissez le pointeur sur un nom pour voir ce que c’est et où il apparaît ailleurs",
+    "characterNameColors": "Couleurs des noms de personnages",
+    "characterNameColorsTip": "Donne à chaque nom de personnage sa propre couleur sur la page ; l’impression et les exports ne changent pas",
     "collapseScenes": "Replier les scènes",
     "toggleSceneFold": "Replier ou déplier cette scène",
     "collapseAllScenes": "Replier toutes les scènes",
@@ -525,8 +529,13 @@
     "storyBibleTip": "Accessoires, lieux, règles et univers, liés entre eux et aux personnages",
     "thesaurus": "Dictionnaire des synonymes…"
   },
+  "palette": {
+    "nothing": "Aucune commande ne correspond à « {{query}} »"
+  },
   "help": {
     "help": "Aide",
+    "commandPalette": "Rechercher une commande…",
+    "commandPaletteTip": "Trouver une commande des menus par son nom et la lancer au clavier",
     "userManual": "Manuel d’utilisation…",
     "website": "Site web d’OpenDraft",
     "getApps": "Obtenir les applications de bureau et mobiles",

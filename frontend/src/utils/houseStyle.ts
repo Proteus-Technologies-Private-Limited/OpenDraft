@@ -113,7 +113,7 @@ export function styleFromFile(text: string): HouseStyle | null {
 // ── Reading the script ──────────────────────────────────────────────────
 
 /** Stands for a character the check must not read: a struck suggestion, another language, a link. */
-const MASK = '\uFFFC';
+export const MASK = '\uFFFC';
 const SPOKEN = new Set(['dialogue', 'parenthetical', 'lyrics']);
 /** Labels and headings with conventions of their own ("INT. BAR - DAY"). */
 const NOT_PROSE = new Set([
@@ -121,6 +121,8 @@ const NOT_PROSE = new Set([
 ]);
 
 export interface StyleBlock {
+  /** The element: 'action', 'dialogue'. */
+  type: string;
   /** One character per document position, so `pos + index` is a position. */
   text: string;
   pos: number;
@@ -143,7 +145,7 @@ export function styleBlocks(doc: PmNode, skipDialogue = false): StyleBlock[] {
       text += unread ? MASK.repeat(child.text!.length) : child.text!;
     });
     text = text.replace(/(?:https?:\/\/|www\.)\S+|[^\s@]+@[^\s@]+\.[^\s@]+/gu, (m) => MASK.repeat(m.length));
-    if (text.trim()) blocks.push({ text, pos: pos + 1, scene });
+    if (text.trim()) blocks.push({ type, text, pos: pos + 1, scene });
     return false;
   });
   return blocks;
@@ -188,7 +190,7 @@ const CLOSERS = '["”’\')\\]]*';
 /** Text up to here is the end of a sentence, or nothing. */
 const SENTENCE_START = new RegExp(`(?:^|[.!?…\\n]${CLOSERS}\\s+)[\\s"“‘'(\\[]*$`, 'u');
 /** A period that shortens a word instead of ending a sentence. */
-const ABBREVIATION = /(?:^|[^\p{L}])(?:Mr|Mrs|Ms|Mx|Dr|Prof|St|Sr|Jr|Lt|Sgt|Capt|Col|Gen|Rev|Hon|Gov|Sen|Rep|Maj|Cpl|Pvt|Cmdr|Adm|Det|Insp|Supt|vs|etc|e\.g|i\.e|[Aa]pprox|[Ee]st|[Dd]ept|[Ff]ig|[Vv]ol|[Aa]ve|Blvd|Rd|Mt|Ft|[Aa]pt|Inc|Ltd|Co|Corp|[Cc]a|al|INT|EXT|(?!I)\p{L})\.$/u;
+export const ABBREVIATION = /(?:^|[^\p{L}])(?:Mr|Mrs|Ms|Mx|Dr|Prof|St|Sr|Jr|Lt|Sgt|Capt|Col|Gen|Rev|Hon|Gov|Sen|Rep|Maj|Cpl|Pvt|Cmdr|Adm|Det|Insp|Supt|vs|etc|e\.g|i\.e|[Aa]pprox|[Ee]st|[Dd]ept|[Ff]ig|[Vv]ol|[Aa]ve|Blvd|Rd|Mt|Ft|[Aa]pt|Inc|Ltd|Co|Corp|[Cc]a|al|INT|EXT|(?!I)\p{L})\.$/u;
 const atSentenceStart = (text: string, index: number) => {
   const before = text.slice(Math.max(0, index - 40), index);
   return SENTENCE_START.test(before) && !ABBREVIATION.test(before.trimEnd()) && (index <= 40 || /[.!?…\n]/u.test(before));

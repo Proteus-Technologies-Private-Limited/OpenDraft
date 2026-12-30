@@ -48,7 +48,11 @@ The first version covers:
   Sections, Fountain notes, title-page content and nested blocks.
 - Setups and payoffs (`utils/setupPayoff.ts`): a script note marked as a setup
   with no payoff, a payoff whose setup is missing or no longer a setup, and a
-  payoff anchored before its setup. These notes are story structure rather than
+  payoff anchored before its setup. A payoff can name a setup in another script
+  of the project (`stores/storySeriesStore.ts` reads them, once per save): it is
+  flagged only when that setup is known to be gone, or its script comes later in
+  the project's order. While those scripts are being read no setup is called
+  unpaid, and the dialog says when one could not be read. These notes are story structure rather than
   review tasks, so they are never reported as open notes and resolving one does
   not hide it from these checks.
 - Similar character names (`utils/similarNames.ts`), among characters with a cue:
@@ -63,16 +67,34 @@ The first version covers:
   for the Reports version too. `utils/nameLikeness.ts` is shared with dictation.
 - Network standards (`utils/networkLevel.ts`), once the writer picks a level in
   the dialog. The level is saved with the script (`networkLevel` in
-  `_scriptProfile`) and shared in collaboration. English scripts only, and not in
-  formats whose `scriptTypeGroup` is Audio, Stage, Prose, Comics or AV.
+  `_scriptProfile`) and shared in collaboration. English scripts only, and only in
+  formats whose `scriptTypeGroup` is TV; the choice is hidden elsewhere.
   Broadcast lists strong language, nudity and sex, and graphic violence; basic
   cable only the strongest language, with the script's total, and nudity or
   explicit sex; premium cable and streaming nothing. Language is read in dialogue,
-  lyrics, text messages and quoted words in the action; the rest in the action,
-  outside quotation marks. One finding per paragraph and kind. The word lists are
+  lyrics, text messages and quoted words in the action; the rest in the action
+  and shots, outside quotation marks. One finding per paragraph and kind. The word lists are
   a judgement, since networks publish none: the levels follow the Black List's
   episodic guide, the FCC's indecency rules (broadcast only, 6 a.m. to 10 p.m.)
   and press reports on basic cable. Slurs are not covered.
+- Action lines (`utils/actionLines.ts`), off until the writer ticks it
+  (`utils/actionLinesInput.ts`), for the Reports version too. English scripts
+  only, and not in formats whose `scriptTypeGroup` is Audio, Stage, Prose,
+  Comics or AV; the dialog says so when the box is ticked and the check cannot run.
+  It finds "begins/starts to" plus a verb (or its -ing form) unless the action is cut
+  short, "we see/hear", a beat or pause with nothing else in it (parenthetical,
+  brackets in dialogue, or a sentence of its own in the action), and paragraphs
+  of 40 words or more that turn to four or more subjects. Subjects are counted
+  sentence by sentence from the first words, so the number is approximate:
+  pronouns, a subject already named and a sentence that opens with its verb go
+  on with the same one. It also finds the past tense (`utils/pastTense.ts`), once
+  a sentence, from word lists and word order at the start of each clause. An
+  -ed form counts only after a pronoun or before an object, because it is as
+  often a description ("a man dressed in black"). What happened earlier ("the
+  man who shot her", "was once") is left alone, so some slips are missed.
+  A sentence that opens with a character's name (from the cues and the profiles)
+  is not read as opening with a verb: "Drew opens the door".
+  Text in quotation marks, struck suggestions and passages in another language are skipped. Passive voice stays with Writing Suggestions.
 
 **Go to finding** closes the report and selects the current text location.
 An unresolved note whose mark is missing offers **Open notes**, filtered to that

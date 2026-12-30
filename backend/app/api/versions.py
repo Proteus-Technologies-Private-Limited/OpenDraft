@@ -15,8 +15,9 @@ from app.schemas.version import (
     VersionCommitResponse,
     VersionInfo,
 )
-from app.services import activity_service, git_service
+from app.services import activity_service, git_service, shared_projects
 from app.services.activity_service import project_name
+from app.services.owner_only_fields import script_file_without_owner_fields, without_owner_fields
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -71,11 +72,20 @@ async def get_diff(
     from_hash: str = Query(..., description="Starting commit hash"),
     to_hash: str = Query(..., description="Ending commit hash"),
 ):
-    """Get the unified diff between two versions."""
+    """Get the unified diff between two versions.
+
+    A version holds the whole project file, so for a project someone else
+    shared, what stays the owner's own is taken out of it first."""
     path = _project_path(project_id)
+    redact = None
+    if shared_projects.is_shared_ref(project_id):
+        redact = {
+            "project.json": shared_projects.project_file_without_ideas,
+            "scripts/": script_file_without_owner_fields,
+        }
 
     try:
-        diff_text = git_service.get_diff(path, from_hash, to_hash)
+        diff_text = git_service.get_diff(path, from_hash, to_hash, redact)
     except Exception as exc:
         raise HTTPException(status_code=400, detail=str(exc))
 
@@ -101,9 +111,12 @@ async def get_script_at_version(project_id: str, commit_hash: str, script_id: st
 
     import json
 
+    content = json.loads(content_str)
+    if shared_projects.is_shared_ref(project_id):
+        content = without_owner_fields(content)
     return {
         "meta": json.loads(meta_str),
-        "content": json.loads(content_str),
+        "content": content,
     }
 
 

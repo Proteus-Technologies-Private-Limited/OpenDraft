@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MIN_PANEL_WINDOW, cascade, onSomeDisplay, parseBounds, placePanelWindow, popupFeatures, shouldForwardShortcut } from './panelPopoutDom';
+import { MIN_PANEL_WINDOW, cascade, forwardShortcut, isForwardedShortcut, onSomeDisplay, parseBounds, placePanelWindow, popupFeatures, reopenBounds, shouldForwardShortcut, windowFrame } from './panelPopoutDom';
 
 const key = (key: string, mods: Partial<{ meta: boolean; ctrl: boolean; alt: boolean }> = {}, tagName?: string, editable = false) => ({
   key, metaKey: !!mods.meta, ctrlKey: !!mods.ctrl, altKey: !!mods.alt,
@@ -13,6 +13,17 @@ describe('shortcuts typed in a panel window', () => {
     expect(shouldForwardShortcut(key('F5'))).toBe(true);
     // Undo outside a field undoes in the script.
     expect(shouldForwardShortcut(key('z', { meta: true }, 'BUTTON'))).toBe(true);
+  });
+
+  it('marks the key it passes on, so the editor window can tell it was typed elsewhere', () => {
+    const seen: Event[] = [];
+    class Key extends Event {}
+    const editorDocument = { defaultView: { KeyboardEvent: Key }, dispatchEvent: (e: Event) => seen.push(e) } as unknown as Document;
+    const typed = { ...key('k', { ctrl: true }), code: 'KeyK', defaultPrevented: false, preventDefault: () => {} } as unknown as KeyboardEvent;
+    forwardShortcut(typed, editorDocument);
+    expect(seen).toHaveLength(1);
+    expect(isForwardedShortcut(seen[0])).toBe(true);
+    expect(isForwardedShortcut(typed)).toBe(false);
   });
 
   it('leaves plain typing and a field’s own editing keys to the panel', () => {
@@ -97,5 +108,25 @@ describe('remembered panel window bounds', () => {
 
   it('asks for a popup window, not a tab', () => {
     expect(popupFeatures({ left: 1, top: 2, width: 3, height: 4 })).toBe('popup=yes,left=1,top=2,width=3,height=4');
+  });
+
+  it('reopens a window at the size it was left, without adding its frame again', () => {
+    // Asked for 420 x 700; the browser gave one pixel less and a 35px title bar.
+    const asked = { width: 420, height: 700 };
+    const win = { screenX: 50, screenY: 60, outerWidth: 420, outerHeight: 734 };
+    const frame = windowFrame(win, asked)!;
+    expect(reopenBounds(win, frame)).toEqual({ left: 50, top: 60, ...asked });
+    // Made 100 wider and 50 shorter.
+    expect(reopenBounds({ ...win, outerWidth: 520, outerHeight: 684 }, frame)).toEqual({ left: 50, top: 60, width: 520, height: 650 });
+  });
+
+  it('does not shrink a window when the browser is zoomed', () => {
+    const asked = { width: 400, height: 600 };
+    const zoomed = { screenX: 0, screenY: 0, innerWidth: 320, innerHeight: 479, outerWidth: 400, outerHeight: 634 };
+    expect(reopenBounds(zoomed, windowFrame(zoomed, asked)!)).toMatchObject(asked);
+  });
+
+  it('knows no frame until the window has a size', () => {
+    expect(windowFrame({ screenX: 0, screenY: 0, outerWidth: 0, outerHeight: 0 }, { width: 400, height: 600 })).toBeNull();
   });
 });

@@ -1,27 +1,48 @@
 /**
- * File → Export → PDF with Watermark or Password…
+ * File → Export → PDF with Watermark or Password…, and the same for the budget
+ * (components/BudgetDialog).
  *
  * A script going out to readers carries a watermark — CONFIDENTIAL, or the
  * name of the person it was sent to, so a leaked copy says whose it was — and
  * can be locked with a password and against printing or copying.
  *
  * Given a list of recipients it writes one copy per name, each watermarked
- * with that name, and saves them together as a .zip.
+ * with that name, and saves them together as a .zip. Once saved, the copies
+ * can be recorded in the Distribution List (utils/distribution).
  */
 import React, { useState } from 'react';
 import { ModalOverlay } from './ModalOverlay';
 import { useTranslation } from 'react-i18next';
+import SendFields from './SendFields';
+import { showToast } from './Toast';
+import { formatList, formatNumber } from '../i18n/format';
+import { useEditorStore } from '../stores/editorStore';
+import { emptyDistribution, recordSend, recordSendByName, type SendDetails } from '../utils/distribution';
 import { watermarkFor, type PdfSecurity, type PdfWatermark } from '../utils/pdfExporter';
+import { canRecord as isComplete, currentSendDetails } from '../utils/sendDetails';
+import type { PdfCopy } from '../utils/pdfCopies';
 
 export interface PdfSecurityRequest {
   /** One watermark per copy; a single entry for a single file. */
-  copies: Array<{ watermark: PdfWatermark | null; recipient: string | null }>;
+  copies: PdfCopy[];
   security: PdfSecurity | null;
+  /** Only the pages the revision changed. */
+  revisedPagesOnly?: boolean;
+}
+
+/** People on the Distribution List to make copies for, and what the send is. */
+export interface DistributionCopies {
+  people: Array<{ id: string; name: string }>;
+  details: SendDetails;
 }
 
 interface Props {
-  /** Render and save; resolves once saved, rejects with the reason. */
-  onExport: (request: PdfSecurityRequest) => Promise<void>;
+  /** Render and save; resolves to whether it was saved, rejects with the reason. */
+  onExport: (request: PdfSecurityRequest) => Promise<boolean>;
+  /** Make these copies, and record them once saved. Without it the writer types the names. */
+  copiesFor?: DistributionCopies;
+  /** Whether copies for typed names can be recorded: not in someone else's script. */
+  canRecord?: boolean;
   onClose: () => void;
 }
 
@@ -51,7 +72,7 @@ function loadPrefs(): Prefs {
   }
 }
 
-const PdfSecurityDialog: React.FC<Props> = ({ onExport, onClose }) => {
+const PdfSecurityDialog: React.FC<Props> = ({ onExport, copiesFor, canRecord = false, onClose }) => {
   const { t } = useTranslation(['tools', 'common']);
   const initial = loadPrefs();
   const [text, setText] = useState(initial.text);
@@ -64,7 +85,12 @@ const PdfSecurityDialog: React.FC<Props> = ({ onExport, onClose }) => {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const names = recipients.split(/\r?\n/).map((n) => n.trim()).filter(Boolean);
+  // On from the start once the writer keeps a list.
+  const [recording, setRecording] = useState(() => useEditorStore.getState().distribution !== null);
+  const [details, setDetails] = useState(currentSendDetails);
+
+  const names = copiesFor ? copiesFor.people.map((p) => p.name) : recipients.split(/\r?\n/).map((n) => n.trim()).filter(Boolean);
+  const records = !copiesFor && canRecord && recording && names.length > 0;
   const nothingToDo = !text.trim() && names.length === 0 && !password && allowPrinting && allowCopying;
 
   const run = async () => {
@@ -84,7 +110,15 @@ const PdfSecurityDialog: React.FC<Props> = ({ onExport, onClose }) => {
       ? { userPassword: password || undefined, allowPrinting, allowCopying }
       : null;
     try {
-      await onExport({ copies, security });
+      const saved = await onExport({ copies, security, revisedPagesOnly: copiesFor?.details.kind === 'pages' });
+      if (saved && (copiesFor || records)) {
+        const { distribution, setDistribution } = useEditorStore.getState();
+        const list = distribution ?? emptyDistribution();
+        setDistribution(copiesFor
+          ? recordSend(list, copiesFor.details, copiesFor.people.map((p) => p.id))
+          : recordSendByName(list, details, names));
+        showToast(t('distribution.recorded', { number: formatNumber(names.length) }), 'success');
+      }
       onClose();
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
@@ -124,17 +158,35 @@ const PdfSecurityDialog: React.FC<Props> = ({ onExport, onClose }) => {
           </label>
 
           <div className="revision-settings-subhead">{t('pdfSecurity.perRecipient')}</div>
-          <p className="revision-settings-help">
-            {t('pdfSecurity.recipientsHelp')}
-          </p>
-          <textarea
-            className="pdf-security-recipients"
-            rows={4}
-            value={recipients}
-            onChange={(e) => setRecipients(e.target.value)}
-            aria-label={t('pdfSecurity.recipientsLabel')}
-            placeholder={t('pdfSecurity.recipientsPlaceholder')}
-          />
+          {copiesFor ? (
+            <p className="revision-settings-help">{t('distribution.copiesFor', { names: formatList(names) })}</p>
+          ) : (
+            <>
+              <p className="revision-settings-help">
+                {t('pdfSecurity.recipientsHelp')}
+              </p>
+              <textarea
+                className="pdf-security-recipients"
+                rows={4}
+                value={recipients}
+                onChange={(e) => setRecipients(e.target.value)}
+                aria-label={t('pdfSecurity.recipientsLabel')}
+                placeholder={t('pdfSecurity.recipientsPlaceholder')}
+              />
+              {canRecord && names.length > 0 && (
+                <>
+                  <label className="revision-settings-check">
+                    <input type="checkbox" checked={recording} onChange={(e) => setRecording(e.target.checked)} />
+                    <span>{t('distribution.recordCopies')}</span>
+                  </label>
+                  {recording && <SendFields scriptOnly value={details} onChange={(patch) => setDetails((d) => ({ ...d, ...patch }))} />}
+                  {records && !isComplete(details) && (
+                    <p className="revision-settings-help" role="status">{t('distribution.needsDraft')} {t('distribution.withoutRecording')}</p>
+                  )}
+                </>
+              )}
+            </>
+          )}
 
           <div className="revision-settings-subhead">{t('pdfSecurity.protection')}</div>
           <label className="pdf-security-field">
@@ -162,7 +214,7 @@ const PdfSecurityDialog: React.FC<Props> = ({ onExport, onClose }) => {
         </div>
         <div className="dialog-actions">
           <button onClick={onClose}>{t('common:cancel')}</button>
-          <button className="dialog-primary" onClick={() => { void run(); }} disabled={busy || nothingToDo}>
+          <button className="dialog-primary" onClick={() => { void run(); }} disabled={busy || nothingToDo || (records && !isComplete(details))}>
             {busy ? t('pdfSecurity.exporting') : names.length > 1 ? t('pdfSecurity.exportMany', { count: names.length }) : t('pdfSecurity.exportOne')}
           </button>
         </div>

@@ -15,7 +15,8 @@
  *   differs in this scene;
  * - the day of the story it happens on ("DAY 2", "NIGHT 1"), for continuity,
  *   and the date, for how old everyone is;
- * - voice notes recorded about it.
+ * - voice notes recorded about it;
+ * - what the writer tells the director about it at the tone meeting.
  *
  * Costumes belong to the character profile and looks to the location record;
  * a scene names them by id, so renaming a costume or replacing its image
@@ -35,6 +36,14 @@ import { readVoiceNotes, type VoiceNote } from './voiceNotes';
 
 export const SCENE_DETAILS_ATTR = 'sceneDetails';
 export const SHOT_COSTUMES_ATTR = 'shotCostumes';
+
+/** The notes a scene can carry into the tone meeting, in the order they are read. */
+export const TONE_NOTE_KINDS = ['matters', 'tone', 'keep'] as const;
+export type ToneNoteKind = typeof TONE_NOTE_KINDS[number];
+
+/** The parts of a character a scene can put to the test, as their profile names them. */
+export const DESIRE_KINDS = ['want', 'need', 'contradiction'] as const;
+export type DesireKind = typeof DESIRE_KINDS[number];
 
 /** One costume a character wears in a scene. */
 export interface SceneCostumeRef {
@@ -67,6 +76,8 @@ export interface SceneDetails {
   fields?: Record<string, string>;
   /** Where each character stands in this scene — their state or goal (Character Arcs), by character key. */
   arcs?: Record<string, string>;
+  /** What the scene tests in each character — their want, need or contradiction — by character key. */
+  tests?: Record<string, DesireKind[]>;
   /** How long the writer means the scene to run, in pages (Outline). Absent when none is set. */
   pageTarget?: number;
   /** Ids of the scenes this scene leads to — its effects (Story Timeline, utils/storyCauses). Absent for none. */
@@ -79,6 +90,8 @@ export interface SceneDetails {
   storyAfter?: string;
   /** Recordings about the scene (utils/voiceNotes), in the order they were made. Absent for none. */
   voiceNotes?: VoiceNote[];
+  /** For the director: what matters in the scene, its tone and what not to lose. Absent when none is written. */
+  toneNotes?: Partial<Record<ToneNoteKind, string>>;
 }
 
 export const EMPTY_SCENE_DETAILS: SceneDetails = Object.freeze({
@@ -92,7 +105,7 @@ function text(value: unknown): string {
   return typeof value === 'string' ? value : '';
 }
 
-const KNOWN_KEYS = new Set(['costumes', 'present', 'lookId', 'setting', 'storyDay', 'storyDate', 'status', 'fields', 'arcs', 'pageTarget', 'leadsTo', 'storyAfter', 'voiceNotes']);
+const KNOWN_KEYS = new Set(['costumes', 'present', 'lookId', 'setting', 'storyDay', 'storyDate', 'status', 'fields', 'arcs', 'tests', 'pageTarget', 'leadsTo', 'storyAfter', 'voiceNotes', 'toneNotes']);
 /** Never kept: names that mean an object's prototype to code that copies keys one by one. */
 const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
@@ -147,6 +160,7 @@ export function readSceneDetails(raw: unknown): SceneDetails {
       if (key && !UNSAFE_KEYS.has(key) && typeof note === 'string' && note.trim()) arcs[key] = note;
     }
   }
+  const tests = readTests(r.tests);
   const status = text(r.status);
   const fields = readFieldValues(r.fields);
   const pageTarget = cleanPageTarget(r.pageTarget);
@@ -155,6 +169,7 @@ export function readSceneDetails(raw: unknown): SceneDetails {
     : [];
   const storyAfter = text(r.storyAfter);
   const voiceNotes = readVoiceNotes(r.voiceNotes);
+  const toneNotes = readToneNotes(r.toneNotes);
   const details: SceneDetails = {
     ...unknownKeys(r), costumes, present, lookId, setting,
     ...(storyDay ? { storyDay } : {}),
@@ -163,9 +178,11 @@ export function readSceneDetails(raw: unknown): SceneDetails {
     ...(fields ? { fields } : {}),
     ...(pageTarget ? { pageTarget } : {}),
     ...(Object.keys(arcs).length ? { arcs } : {}),
+    ...(tests ? { tests } : {}),
     ...(leadsTo.length ? { leadsTo } : {}),
     ...(storyAfter ? { storyAfter } : {}),
     ...(voiceNotes.length ? { voiceNotes } : {}),
+    ...(toneNotes ? { toneNotes } : {}),
   };
   return isEmptySceneDetails(details) ? EMPTY_SCENE_DETAILS : details;
 }
@@ -175,7 +192,8 @@ export function isEmptySceneDetails(d: SceneDetails): boolean {
   return !Object.keys(d.costumes).length && !d.present.length && !d.lookId && !d.setting && !d.storyDay && !d.storyDate && !d.pageTarget
     && !d.status && !Object.keys(d.fields ?? {}).length
     && !Object.keys(d.arcs ?? {}).length
-    && !d.leadsTo?.length && !d.storyAfter && !d.voiceNotes?.length
+    && !Object.keys(d.tests ?? {}).length
+    && !d.leadsTo?.length && !d.storyAfter && !d.voiceNotes?.length && !Object.keys(d.toneNotes ?? {}).length
     && !Object.keys(unknownKeys(d as unknown as Record<string, unknown>)).length;
 }
 
@@ -237,6 +255,30 @@ export function withVoiceNotes(d: SceneDetails, change: (notes: VoiceNote[]) => 
   return next;
 }
 
+// ── Tone notes ──────────────────────────────────────────────────────────────
+
+/** The tone notes as kept: known kinds only, blank ones dropped; null when none is left. */
+function readToneNotes(raw: unknown): Partial<Record<ToneNoteKind, string>> | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const out: Partial<Record<ToneNoteKind, string>> = {};
+  for (const kind of TONE_NOTE_KINDS) {
+    const note = text((raw as Record<string, unknown>)[kind]).trim();
+    if (note) out[kind] = note;
+  }
+  return Object.keys(out).length ? out : null;
+}
+
+/** The scene with one of its tone notes set; a blank note clears it. */
+export function withToneNote(d: SceneDetails, kind: ToneNoteKind, note: string): SceneDetails {
+  const value = note.trim();
+  if (value === (d.toneNotes?.[kind] ?? '')) return d;
+  const toneNotes = readToneNotes({ ...d.toneNotes, [kind]: value });
+  const next: SceneDetails = { ...d };
+  if (toneNotes) next.toneNotes = toneNotes;
+  else delete next.toneNotes;
+  return next;
+}
+
 // ── Character arcs ──────────────────────────────────────────────────────────
 
 /** A character's arc note in the scene, or empty. */
@@ -254,6 +296,40 @@ export function withArc(d: SceneDetails, character: string, note: string): Scene
   else delete arcs[key];
   const next: SceneDetails = { ...d, arcs };
   if (!Object.keys(arcs).length) delete next.arcs;
+  return next;
+}
+
+// ── What a scene tests ──────────────────────────────────────────────────────
+
+/** What each character is tested on, each kind once and in the same order; null when nothing is. */
+function readTests(raw: unknown): Record<string, DesireKind[]> | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const out: Record<string, DesireKind[]> = {};
+  for (const [name, list] of Object.entries(raw as Record<string, unknown>)) {
+    const key = characterKey(name);
+    if (!key || UNSAFE_KEYS.has(key) || !Array.isArray(list)) continue;
+    const kinds = DESIRE_KINDS.filter((k) => list.includes(k) || out[key]?.includes(k));
+    if (kinds.length) out[key] = kinds;
+  }
+  return Object.keys(out).length ? out : null;
+}
+
+/** What the scene tests in a character. */
+export function testsIn(d: SceneDetails, character: string): readonly DesireKind[] {
+  return d.tests?.[characterKey(character)] ?? [];
+}
+
+/** The scene with one of a character's tests marked, or the mark taken off. */
+export function withTest(d: SceneDetails, character: string, kind: DesireKind, on: boolean): SceneDetails {
+  const key = characterKey(character);
+  const before = testsIn(d, key);
+  if (!key || UNSAFE_KEYS.has(key) || before.includes(kind) === on) return d;
+  const kinds = DESIRE_KINDS.filter((k) => (k === kind ? on : before.includes(k)));
+  const tests = { ...d.tests };
+  if (kinds.length) tests[key] = kinds;
+  else delete tests[key];
+  const next: SceneDetails = { ...d, tests };
+  if (!Object.keys(tests).length) delete next.tests;
   return next;
 }
 
@@ -407,7 +483,7 @@ const NO_FIELDS: ReadonlySet<string> = new Set();
 
 /**
  * The details after a character is renamed. The new name keeps the old one's arc note
- * (after its own) and costumes after any it already had; a rename onto a character who speaks in
+ * (after its own), what the scene tests in them, and costumes after any it already had; a rename onto a character who speaks in
  * the scene drops the old name from those present without speaking.
  */
 export function renameCharacterInDetails(
@@ -424,7 +500,8 @@ export function renameCharacterInDetails(
   const moved = d.costumes[a];
   const wasPresent = d.present.includes(a);
   const arc = d.arcs?.[a];
-  if (!moved && !wasPresent && !arc) return fields === d.fields ? d : { ...d, fields };
+  const tested = testsIn(d, a);
+  if (!moved && !wasPresent && !arc && !tested.length) return fields === d.fields ? d : { ...d, fields };
   let next: SceneDetails = { ...d, ...(fields ? { fields } : {}), costumes: { ...d.costumes }, present: d.present.filter((x) => x !== a) };
   if (arc) {
     const arcs = { ...d.arcs };
@@ -432,6 +509,7 @@ export function renameCharacterInDetails(
     arcs[b] = arcs[b] ? `${arcs[b]}\n${arc}` : arc;
     next.arcs = arcs;
   }
+  for (const kind of tested) next = withTest(withTest(next, b, kind, true), a, kind, false);
   delete next.costumes[a];
   if (moved) {
     const have = next.costumes[b] ?? [];

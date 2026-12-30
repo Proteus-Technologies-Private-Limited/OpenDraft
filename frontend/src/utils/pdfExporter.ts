@@ -81,6 +81,10 @@ import { besideSpeechIds, columnCharsPerLine, continuesBesideName, templateColum
 import {
   ACT_BAND_X_IN, BAND_WIDTH_IN, SEQUENCE_BAND_X_IN, hasStructureBands, structureBands, type StructureBand,
 } from './structureBands';
+import type { FrontPage } from './frontPages';
+import { drawFrontPages } from './frontPagesPdf';
+import { drawLinedScript } from './linedScriptPdf';
+import { tramlines, type Setup, type Tramline } from './shootLog';
 
 // --- Constants matching pagination.ts ---
 
@@ -812,6 +816,14 @@ export interface PDFExportOptions {
    * (utils/structureBands). Absent or false draws none.
    */
   structureBands?: boolean;
+  /**
+   * The cast, sets and revision history (utils/frontPages), between the title
+   * page and page 1. Like the title page they carry no number and are not
+   * counted. Absent or empty draws none.
+   */
+  frontPages?: readonly FrontPage[] | null;
+  /** The setups to line the script with (utils/linedScriptPdf). Absent or empty draws none. */
+  linedSetups?: readonly Setup[] | null;
 }
 
 export interface PdfPageSelection {
@@ -850,7 +862,7 @@ export interface RenderedPDF {
    * script it was for blank on the page — the shape issue #128 was reported
    * in, a PDF that had simply lost its dialogue, and it must never be silent
    * again, on any platform — and a title page too long for its sheet, whose
-   * overflowing lines and images are left out.
+   * overflowing lines and images are left out — and setups lined on a guess.
    */
   warning?: string;
   /**
@@ -889,6 +901,12 @@ function fallbackWarning(fallbacks: UnicodeFallbacks): string | undefined {
   }
 
   return parts.length > 0 ? parts.join(' ') : undefined;
+}
+
+/** The setups whose lines on the PDF are a guess, by slate, for the writer to check. */
+function setupsWarning(lines: readonly Tramline[]): string | undefined {
+  const slates = lines.filter((line) => line.check).map((line) => line.slate || '?');
+  return slates.length > 0 ? t('tools:shootLog.checkSetups', { slates: slates.join(', ') }) : undefined;
 }
 
 /**
@@ -1229,6 +1247,14 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
   for (const it of titleItems) {
     if (it.kind === 'text') drawn.push({ text: it.text || '', bold: it.field === 'title', sans: isSansFamily(it.font || documentFont) });
   }
+  for (const page of options?.frontPages ?? []) {
+    // The title and heading are drawn in capitals, which can need other letters.
+    drawn.push({ text: page.title.toUpperCase(), bold: true }, { text: docTitle.toUpperCase(), bold: true });
+    for (const column of page.columns) {
+      if (column.heading) drawn.push({ text: column.heading, bold: true });
+      for (const row of column.rows) drawn.push({ text: row.text, bold: row.bold }, { text: row.value ?? '' });
+    }
+  }
   if (plan) {
     // Every string this export will draw has to be declared here or a face
     // that cannot encode it is never embedded — the dagger and the section
@@ -1246,6 +1272,9 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
     drawn.push({ text: revisionMarkFor(revisionMarkX.settings, null), bold: true });
     for (const c of REVISION_COLORS) drawn.push({ text: revisionMarkFor(revisionMarkX.settings, c.name), bold: true });
   }
+  // From the script as written: a number at the start of a line is not among the words a setup keeps.
+  const setupLines = options?.linedSetups?.length ? tramlines(unnumbered, options.linedSetups) : [];
+  for (const line of setupLines) drawn.push({ text: line.slate, bold: true });
   const watermark = options?.watermark?.text?.trim() ? options.watermark : null;
   if (watermark) drawn.push({ text: watermark.text.trim(), bold: watermark.style !== 'footer' });
   drawn.push(
@@ -1292,7 +1321,7 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
    * kept when a page selection needs it — to know which sheets hold the
    * selected elements, and what on them to cross out.
    */
-  const placements: Placement[] | null = options?.pageSelection || options?.structureBands ? [] : null;
+  const placements: Placement[] | null = options?.pageSelection || options?.structureBands || setupLines.length ? [] : null;
   /** The sheet each top-level block starts on, for locked page labels, and the one it ends on, for bookmarks. */
   const firstSheet = new Map<number, number>();
   const lastSheet = new Map<number, number>();
@@ -1409,6 +1438,28 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
     // that way so the PDF agrees with the page count in the editor.
     pdf.addPage(...pageFormat);
     pageNumber = 2;
+    currentY = topMarginPt;
+  }
+
+  let frontSheets = 0;
+  if (options?.frontPages?.length) {
+    const pieces = (text: string, bold: boolean) => drawnPieces(
+      visualRuns([{ text, bold, italic: false, underline: false }]).map((run) => run.text).join(''), undefined, fonts);
+    pdf.setFontSize(FONT_PT);
+    frontSheets = drawFrontPages(options.frontPages, docTitle, {
+      left: layout.leftMargin * PTS_PER_INCH,
+      right: pageWidthPt - layout.rightMargin * PTS_PER_INCH,
+      top: topMarginPt,
+      bottom: usableBottomPt,
+      lineHeight: LINE_HEIGHT_PT,
+    }, {
+      measure: (text, bold) => measurePieces(pdf, pieces(text, bold), bold, false),
+      draw: (text, x, y, bold) => { drawPieces(pdf, pieces(text, bold), x, y, bold, false); },
+      tag,
+      newSheet: () => { pdf.addPage(...pageFormat); },
+    });
+    pdf.addPage(...pageFormat);
+    pageNumber += frontSheets;
     currentY = topMarginPt;
   }
 
@@ -2282,7 +2333,8 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
   // exporter treat it — but this loop used the physical sheet index for both,
   // so a script with a title page printed "2." on its own first page and
   // reported one page more than the editor did.
-  const titleSheets = hasTitlePage ? 1 : 0;
+  // The front pages stand with it.
+  const titleSheets = (hasTitlePage ? 1 : 0) + frontSheets;
   const totalSheets = pageNumber;
   const scriptPages = Math.max(1, totalSheets - titleSheets);
   // Printed numbers, not sheet indices: the starting-number offset shifts every
@@ -2379,6 +2431,18 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
     }
   }
 
+  if (setupLines.length && placements) {
+    const edges = { left: layout.leftMargin * PTS_PER_INCH, right: pageWidthPt - layout.rightMargin * PTS_PER_INCH };
+    for (let sheet = titleSheets + 1; sheet <= totalSheets; sheet++) {
+      if (keep && !keep.has(sheet)) continue;
+      pdf.setPage(sheet);
+      drawLinedScript(pdf, setupLines, placements, sheet, edges, (text, x, y) => {
+        pdf.setFontSize(FONT_PT);
+        drawPlain(pdf, text, x - measurePlain(pdf, text, fonts, { bold: true }) / 2, y, fonts, { bold: true });
+      });
+    }
+  }
+
   if (watermark) {
     for (let sheet = 1; sheet <= totalSheets; sheet++) {
       if (keep && !keep.has(sheet)) continue;
@@ -2412,7 +2476,7 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
   addBookmarks(pdf, placeBookmarks(scriptBookmarks(content, firstSheet, lastSheet, !!options?.sceneNumbersVisible, struck), keep,
     (selection?.twoUp ? 2 : 1) * (sheet ? sheet.columns * sheet.rows : 1)));
   // The file is named as it is saved ("… - Sides"), and credits the writer only when it prints their title page.
-  const titlePagePrinted = titleSheets > 0 && (!keep || keep.has(1));
+  const titlePagePrinted = hasTitlePage && (!keep || keep.has(1));
   setDocumentInfo(pdf, {
     title,
     author: titlePagePrinted ? titlePageAuthor(content) : '',
@@ -2423,7 +2487,7 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
   return {
     bytes: new Uint8Array(pdf.output('arraybuffer')),
     filename,
-    warning: [fallbackWarning(fonts.fallbacks), titlePageWarning].filter(Boolean).join(' ') || undefined,
+    warning: [fallbackWarning(fonts.fallbacks), titlePageWarning, setupsWarning(setupLines)].filter(Boolean).join(' ') || undefined,
     revisedPages,
   };
 }

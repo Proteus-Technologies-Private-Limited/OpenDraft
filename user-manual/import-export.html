@@ -383,11 +383,21 @@
       <li id="pdf-page-colors"><strong>Page colors</strong> &mdash; <em>White paper</em> by default. <em>Dark Pages</em> or <em>Midnight</em> gives the PDF the page and text colors of that <a href="themes.html#dark-pages">theme</a>, for a script read on a tablet, a pitch shown on a screen, or a reader who prefers dark pages. Black text turns light and white turns dark; colored text and highlights stay readable on the dark page. Choose white paper for anything that will be printed.</li>
       <li><strong>Watermark</strong> &mdash; prints faint diagonal text across every page. The text starts as <code>CONFIDENTIAL</code> and can be changed. For a password or a separate copy for each recipient, use <a href="#export-pdf-secure">PDF with a Watermark or Password</a> instead.</li>
       <li id="large-print"><strong>Large print (18 pt)</strong> &mdash; a copy for a reader with low vision, following RNIB&rsquo;s clear print guidance: 18 point type in a plain sans-serif face, black on white. The paper, margins and indents stay as they are, so the lines wrap sooner and the script runs to more pages; the pages are numbered afresh, and locked page numbers are not used. Highlighted lines still print.</li>
+      <li><strong>Front pages</strong> &mdash; a cast list, a set list and a revision history before page 1. See <a href="#front-pages">Front Pages</a>.</li>
       <li><strong>Only the first pages</strong> &mdash; saves just the opening pages, for an excerpt such as the first 90 to 100 pages the Black List asks for. Enter the number of pages; it starts at 100. The title page goes with them when it is ticked, and the file name says what it holds, for example <em>My Script - First 100 Pages</em>. It works for screenplays and manuscripts alike.</li>
       <li><strong>Add Content Credentials (C2PA)</strong> &mdash; signs the file, so that a checker shows changes made without signing it again. See <a href="#content-credentials">Content Credentials</a>.</li>
     </ul>
     <p>These choices apply only to this export. They don&rsquo;t change the script&rsquo;s own settings, and the dialog starts fresh each time. A partial export numbers its pages from 1, and its file name says what it holds, for example <em>My Script - Scenes 3-7</em> or <em>My Script - Selected Scenes</em>. The opening matter before the first scene heading is included only when scene 1 is. An act break just before a scene goes with that scene. To keep the full script&rsquo;s page and scene numbers on a few pages, for an actor&rsquo;s sides, use <a href="#export-sides">Sides &amp; Selected Pages</a>.</p>
     <p>Locked page numbers such as 12A appear only when you export the whole script without <strong>One scene per page</strong>. File &gt; Print and the other PDF exports don&rsquo;t use this dialog.</p>
+
+    <h3 id="front-pages">Front Pages</h3>
+    <p>A production draft usually opens with lists for the cast and crew. Tick the ones you want under <strong>Front pages</strong> in the <strong>Export PDF</strong> dialog. They go between the title page and page 1, each on a sheet of its own, and are not numbered, so the script keeps its page numbers.</p>
+    <ul>
+      <li><strong>Cast list</strong> &mdash; the speaking parts in the order they are first heard, then the characters who are in a scene without a line. The actor beside each one comes from <a href="script-statistics.html#cast-crew">Cast &amp; Crew</a>, in the Shooting Schedule. A part with no actor yet has its name only.</li>
+      <li><strong>Set list</strong> &mdash; the places in the scene headings, once each, under <em>Interiors</em> and <em>Exteriors</em>. An INT./EXT. set is in both. Rooms are listed under their set: <code>INT. MAPLE HOUSE - KITCHEN - NIGHT</code> puts KITCHEN under MAPLE HOUSE. Places without INT. or EXT. go under <em>Other sets</em>, and omitted scenes are left out.</li>
+      <li><strong>Revision history</strong> &mdash; every revision color, oldest first, with the day it was started and the pages that carry it. The option is there once the script has a revision.</li>
+    </ul>
+    <p>The lists cover what is in the file, so exporting some of the scenes lists only the cast and sets of those scenes. <strong>Only the first pages</strong> is different: the front pages are added to the number of pages you ask for, and the lists still cover the whole script, the pages in the revision history included.</p>
 
     <h3 id="content-credentials">Content Credentials</h3>
     <p><strong>Content Credentials</strong> are an open standard, C2PA, for saying inside a file where it came from. Tick <strong>Add Content Credentials (C2PA)</strong> when you export a PDF, or when you <a href="formatting.html#publish-book">publish a manuscript as an EPUB</a>, and the file is signed. A tool that reads C2PA in PDF or EPUB files then shows changes made to it without signing it again, and says:</p>
@@ -429,7 +439,7 @@
     <p>Go to <strong>File &gt; Export &gt; PDF &gt; PDF with Watermark or Password&hellip;</strong> before sending a script out.</p>
     <ul>
       <li><strong>Watermark</strong> &mdash; text across the middle of every page, or a small line at the foot, at the strength you choose. <code>CONFIDENTIAL</code> by default.</li>
-      <li><strong>One copy per recipient</strong> &mdash; type one name per line and each copy is watermarked with its reader&rsquo;s name, so a leaked copy says whose it was. Put <code>{recipient}</code> in the watermark text to place the name yourself (&ldquo;Copy for {recipient}&rdquo;). The copies are saved together in a <code>.zip</code>.</li>
+      <li><strong>One copy per recipient</strong> &mdash; type one name per line and each copy is watermarked with its reader&rsquo;s name, so a leaked copy says whose it was. Put <code>{recipient}</code> in the watermark text to place the name yourself (&ldquo;Copy for {recipient}&rdquo;). The copies are saved together in a <code>.zip</code>. Leave <strong>Record these copies in the Distribution List</strong> ticked to note who got one in the <a href="#distribution-list">Distribution List</a>.</li>
       <li><strong>Password to open</strong>, and whether a reader may <strong>print</strong> or <strong>copy text</strong>.</li>
     </ul>
     <div class="callout callout-warning">
@@ -438,6 +448,18 @@
         <p>PDF passwords and restrictions use the PDF standard&rsquo;s basic encryption. They stop casual copying, but determined software can remove them. The watermark is what identifies a copy.</p>
       </div>
     </div>
+
+    <h3 id="distribution-list">Distribution List</h3>
+    <p><strong>File &gt; Export &gt; Story and Production &gt; Distribution List&hellip;</strong> keeps track of who was sent which draft, and who is missing one. OpenDraft does not send email: make the copies here, send them yourself, then record it.</p>
+    <ul>
+      <li><strong>Add the people</strong> &mdash; under <strong>Add people</strong>, type or paste one person per line: name, email, group. Rows copied from a spreadsheet work too. You can also add everyone in Cast &amp; Crew, or copy the people from another script in the project, such as the last episode.</li>
+      <li><strong>Choose who gets it</strong> &mdash; tick people one by one, or filter by group and tick everyone shown.</li>
+      <li><strong>Make the copies</strong> &mdash; <strong>Make Watermarked PDFs&hellip;</strong> saves a PDF for each person you ticked, with their name as the <a href="#export-pdf-secure">watermark</a>, and records the copies as sent once the files are saved. If the same PDF goes to everyone, press <strong>Copy Email Addresses</strong>, paste them into Bcc in your own email, and then press <strong>Record as Sent</strong>.</li>
+      <li><strong>Say what was sent</strong> &mdash; the date, the draft, its revision color, and whether it was the complete script or only the revised pages.</li>
+    </ul>
+    <p>Each person shows the latest draft they received and any they did not. Someone who gets a complete script is up to date again, even if they missed revised pages before it. Under <strong>Latest draft received</strong>, choose who to show: only the people missing a draft, for example.</p>
+    <p><strong>Sent so far</strong> lists every send, and a send recorded by mistake can be removed there. Taking someone off the list keeps the record of what they were sent. <a href="script-statistics.html#reports">Reports</a> has the same information as <em>Script Distribution</em> and <em>Distribution Log</em>, to save as CSV or PDF.</p>
+    <p>The list is saved in the script, but only you can see it. People you share the project with don&rsquo;t get it with the script, in its earlier versions or in what changed between them, and your list stays as it is when they edit the script. Going back to an older version of the script brings back the list as it was then. The people in a <a href="collaboration.html">live session</a> don&rsquo;t get it either, so it isn&rsquo;t available while a script is edited in one. A script you have shared from your cloud account opens in a live session for you too, so you can&rsquo;t use the list there either. It is also left out of exported <code>.odraft</code> files and project ZIPs, unless you tick <strong>Include the list in exported OpenDraft files and project ZIPs</strong>. Backups keep it.</p>
 
     <h3 id="export-sides">Sides &amp; Selected Pages</h3>
     <p>Go to <strong>File &gt; Export &gt; PDF &gt; Sides &amp; Selected Pages&hellip;</strong> to export only some of the script&rsquo;s pages. Every page keeps the page number and scene numbers it has in the full script, so the pages match everyone else&rsquo;s copy.</p>
@@ -545,11 +567,16 @@
     <ul>
       <li>a <strong>cover</strong> with the title, genre, writer and logline;</li>
       <li><strong>The Story</strong>: the logline and the synopsis;</li>
+      <li>for a series, <strong>The World</strong> and <strong>The Tone</strong>;</li>
       <li><strong>At a Glance</strong>: the genre, the length in pages with the estimated runtime, and comparable titles;</li>
-      <li><strong>Characters</strong>, four to a page, each with the first picture from their profile, their role and age, and their description (or their arc when there is no description);</li>
+      <li><strong>Characters</strong>, four to a page, each with the first picture from their profile, their role and age, who to picture in the part, and their description (or their arc when there is no description);</li>
+      <li>for a series, <strong>Season One</strong> and <strong>Later Seasons</strong>;</li>
       <li><strong>About the writer</strong>, with your contact details and your representation.</li>
     </ul>
     <p>A page with nothing to say is left out. The details are the same ones the <a href="#export-submission">Submission Package</a> uses, kept on the project when you tick <strong>Save these details to the project</strong>. Choose the characters to show in the dialog: the leads come first, then whoever speaks most.</p>
+    <p>Tick <strong>Pitch it as a series</strong> to write the series pages: the world, the tone, what happens in season one and where later seasons can go. It starts ticked for a TV format, for a project whose type is TV Pilot, TV Episode or Web Series, and once any of these pages is written. The text is kept on the project, so every episode shares it, and you can also write it in <strong>Project Properties</strong>, under <strong>Series Pitch</strong>. Untick it to pitch this script on its own; what you wrote stays on the project.</p>
+    <p>Closing the dialog keeps what you wrote on the project too, while <strong>Save these details to the project</strong> is ticked. If it can&rsquo;t be kept, you are asked before it closes.</p>
+    <p>To say who to picture in a part, fill in <strong>Think of them as</strong> on the character&rsquo;s <a href="characters.html#profiles">profile</a>. The pitch prints it under the name.</p>
 
     <h3 id="export-coverage">Script Coverage</h3>
     <p><strong>Export &gt; Submissions and Pitch &gt; Script Coverage&hellip;</strong> is a reader&rsquo;s report on the script, as studios, agencies and contests write it. Use it to report on someone else&rsquo;s script, or to look at your own the way a reader will. The form has:</p>

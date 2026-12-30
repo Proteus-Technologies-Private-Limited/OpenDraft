@@ -1,0 +1,58 @@
+/* Who was sent which draft (components/DistributionDialog.tsx, SendFields.tsx). */
+.dialog-box.distribution-dialog { width: min(920px, calc(100vw - 24px)); max-width: none; }
+.distribution-dialog .dialog-body { max-height: min(72vh, 760px); overflow-y: auto; font-size: 13px; color: var(--fd-text); }
+.distribution-dialog .dialog-footer { flex-wrap: wrap; }
+.distribution-dialog h3 { font-size: 14px; margin: 16px 0 6px; }
+.distribution-dialog summary { cursor: pointer; padding: 5px 0; overflow-wrap: anywhere; }
+.distribution-hint { display: block; font-size: 13px; color: var(--fd-text-muted); margin: 0 0 8px; }
+.distribution-hint:empty { display: none; }
+.distribution-dialog input:not([type='checkbox']), .distribution-dialog select, .distribution-dialog textarea,
+.distribution-fields input, .distribution-fields select {
+  font: inherit; font-size: 13px; box-sizing: border-box; min-width: 0; min-height: 30px; padding: 4px 6px; border-radius: 4px;
+  border: 1px solid var(--fd-border); background: var(--fd-input-bg); color: var(--fd-text);
+}
+.distribution-dialog textarea { width: 100%; resize: vertical; }
+.distribution-dialog select { max-width: 100%; }
+.distribution-filters, .distribution-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
+.distribution-filters input { flex: 1 1 160px; }
+.distribution-buttons button {
+  font: inherit; font-size: 13px; min-height: 30px; padding: 4px 12px; border-radius: 4px; cursor: pointer;
+  border: 1px solid var(--fd-border); background: var(--fd-input-bg); color: var(--fd-text);
+}
+.distribution-buttons button:disabled { opacity: .5; cursor: default; }
+.distribution-fields { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 12px; margin: 8px 0; }
+.distribution-fields label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--fd-text-muted); }
+.distribution-field-wide { flex: 1 1 160px; }
+.distribution-people { max-height: 340px; overflow: auto; border: 1px solid var(--fd-border); border-radius: 6px; padding: 4px 8px; }
+.distribution-people table { width: 100%; border-collapse: collapse; }
+.distribution-people th { font-size: 11px; font-weight: 600; text-align: start; color: var(--fd-text-muted); padding: 4px; }
+.distribution-people td { padding: 2px 4px; }
+.distribution-people td input:not([type='checkbox']) { width: 100%; }
+.distribution-people :is(th, td):is(:first-child, :last-child) { width: 26px; padding-inline: 0; }
+.distribution-people :is(th, td):nth-child(5) { width: 32%; }
+.distribution-status { display: block; font-size: 12px; overflow-wrap: anywhere; }
+.distribution-behind { display: block; }
+.distribution-selected { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: 8px 0; }
+.distribution-send { border: 1px solid var(--fd-border); border-radius: 6px; padding: 0 12px 4px; }
+.distribution-send h3 { margin-top: 10px; }
+.distribution-remove {
+  width: 24px; height: 24px; border: none; border-radius: 4px; background: none; color: var(--fd-text-muted); cursor: pointer; vertical-align: middle;
+}
+.distribution-remove:hover { background: var(--fd-menu-hover); color: var(--fd-text); }
+.distribution-link { font: inherit; min-height: 24px; padding: 0; border: none; background: none; color: var(--fd-text); text-decoration: underline; cursor: pointer; }
+.distribution-names { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 6px 0; padding: 0; }
+.distribution-names .distribution-link { margin-inline-start: 6px; }
+.distribution-private { margin-top: 16px; padding-top: 10px; border-top: 1px solid var(--fd-border); }
+.distribution-private label { display: flex; align-items: center; gap: 6px; }
+@media (max-width: 640px) {
+  .distribution-people { max-height: none; }
+  .distribution-people table, .distribution-people tbody { display: block; }
+  .distribution-people thead tr { display: block; }
+  .distribution-people thead th:not(:first-child) { display: none; }
+  .distribution-people tbody tr {
+    display: grid; grid-template-columns: 26px minmax(0, 1fr) 26px; align-items: center; padding: 6px 0; border-top: 1px solid var(--fd-border);
+  }
+  .distribution-people tbody td { width: auto !important; grid-column: 2; }
+  .distribution-people tbody td:first-child { grid-column: 1; grid-row: 1; }
+  .distribution-people tbody td:last-child { grid-column: 3; grid-row: 1; }
+}

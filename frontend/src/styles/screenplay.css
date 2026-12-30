@@ -1004,10 +1004,39 @@ body {
   position: relative;
   z-index: 10;
 }
+/* A wider strip to take hold of than the line itself, reaching over what
+   follows it rather than over the scrollbar in front of it. */
+.panel-resize-handle::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline: 0 -6px;
+}
+/* The grip, so the edge can be seen to move. */
+.panel-resize-handle::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 4px;
+  height: 36px;
+  border-radius: 2px;
+  background: var(--fd-text-muted);
+  opacity: 0.6;
+  pointer-events: none;
+}
 .panel-resize-handle:hover,
-.panel-resize-handle:active {
+.panel-resize-handle:active,
+.panel-resize-handle:focus-visible {
   background: var(--fd-accent);
-  opacity: 0.5;
+}
+.panel-resize-handle:hover::after,
+.panel-resize-handle:active::after,
+.panel-resize-handle:focus-visible::after {
+  opacity: 0;
+}
+@media (pointer: coarse) {
+  .panel-resize-handle::before { inset-inline: -6px -12px; }
 }
 
 /* ============ VERSION COMPARE + SCRIPT DIFF VIEW ============ */
@@ -1343,6 +1372,21 @@ body {
 .treatment-tool-sep {
   width: 1px; height: 20px; background: var(--fd-border); margin: 0 6px;
 }
+/* The acts and scenes Turn into Script found. */
+.treatment-script-parts {
+  list-style: none; margin: 0; padding: 6px 10px;
+  max-height: 260px; overflow-y: auto;
+  border: 1px solid var(--fd-border); border-radius: 4px;
+  font-size: 13px; color: var(--fd-text);
+}
+.treatment-script-parts li { padding: 3px 0; }
+.treatment-script-parts .is-act { font-weight: 600; }
+.treatment-script-parts .is-scene { padding-inline-start: 16px; }
+.treatment-script-parts .is-section { padding-inline-start: 8px; font-style: italic; color: var(--fd-text-muted); }
+.treatment-script-parts span, .treatment-script-parts small {
+  display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.treatment-script-parts small { font-size: 12px; font-weight: 400; color: var(--fd-text-muted); }
 .treatment-page-container {
   flex: 1; overflow-y: auto;
   padding: 40px 0;
@@ -1466,6 +1510,13 @@ body {
 .navigator-scene:hover { background: var(--fd-overlay-subtle); border-left-color: var(--fd-accent); }
 .navigator-scene:active { background: rgba(74, 158, 255, 0.12); }
 .navigator-scene.expanded { background: var(--fd-overlay-subtle); border-left-color: var(--fd-accent); }
+/* The scene the cursor is in: outlined too, as an open or pointed-at scene
+   already has the accent edge. */
+.navigator-scene.current, .structure-scene.current {
+  background: var(--fd-accent-bg, rgba(59, 130, 246, 0.15));
+  box-shadow: inset 0 0 0 1px var(--fd-accent);
+}
+.navigator-scene.current { border-left-color: var(--fd-accent); }
 .scene-info { flex: 1; min-width: 0; }
 .scene-heading-row { display: flex; align-items: center; gap: 8px; }
 .scene-heading-text { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; font-size: 13px; font-family: inherit; color: var(--fd-text); line-height: 1.3; font-weight: 600; }
@@ -1560,6 +1611,36 @@ body {
 .scene-fields-field { display: flex; flex-direction: column; gap: 4px; }
 .scene-fields-options { width: 100%; resize: vertical; font-family: inherit; }
 .scene-fields-dialog > .dialog-body > .sp-btn { align-self: flex-start; }
+
+/* Split Between Writers (WriterSplitDialog) */
+.dialog-box.writer-split-dialog { width: min(720px, 94vw); max-width: 94vw; }
+.writer-split-share { display: flex; align-items: center; gap: 8px; }
+.writer-split-share .writer-split-name { flex: 1 1 140px; min-width: 0; }
+.writer-split-share progress { flex: 0 1 120px; min-width: 40px; height: 8px; accent-color: var(--fd-accent); }
+.writer-split-progress { flex: 0 1 auto; font-size: 12px; color: var(--fd-text-muted); }
+.writer-split-from { flex-wrap: wrap; font-size: 12px; color: var(--fd-text); }
+.writer-split-from .sp-select { width: auto; }
+/* Stays in reach while a long scene list scrolls; -20px is the body's padding. */
+.writer-split-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; position: sticky; top: -20px; z-index: 1; padding: 8px 0; background: var(--fd-dropdown-bg); flex-shrink: 0; }
+.writer-split-bar .sp-select { width: auto; max-width: 180px; }
+.writer-split-all { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; margin-inline-end: auto; }
+.writer-split-count { font-size: 12px; color: var(--fd-text-muted); }
+.writer-split-list { border: 1px solid var(--fd-border); border-radius: 6px; overflow: hidden; flex-shrink: 0; }
+.writer-split-list ul { list-style: none; margin: 0; padding: 0; }
+.writer-split-act { padding: 6px 10px; background: var(--fd-menu-hover); }
+.writer-split-scene { display: flex; align-items: center; gap: 8px; padding: 5px 10px; font-size: 13px; cursor: pointer; border-top: 1px solid var(--fd-border); }
+.writer-split-number { min-width: 24px; color: var(--fd-text-muted); font-variant-numeric: tabular-nums; }
+.writer-split-heading { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.writer-split-length { color: var(--fd-text-muted); font-size: 12px; white-space: nowrap; }
+.writer-split-writer { width: 110px; flex-shrink: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.writer-split-writer.none { font-weight: 400; color: var(--fd-text-muted); }
+.reports-control { align-self: flex-start; margin-bottom: 8px; }
+@media (max-width: 600px) {
+  .writer-split-share { flex-wrap: wrap; }
+  .writer-split-scene { flex-wrap: wrap; min-height: 44px; }
+  .writer-split-heading { flex: 1 1 60%; white-space: normal; }
+  .writer-split-writer { width: auto; margin-inline-start: auto; }
+}
 .scene-number-badge {
   display: inline-flex; align-items: center; justify-content: center;
   width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;
@@ -2013,7 +2094,7 @@ body {
   cursor: pointer;
   transition: background 0.1s;
 }
-.structure-scene:hover { background: var(--fd-overlay-subtle); }
+.structure-scene:not(.current):hover { background: var(--fd-overlay-subtle); }
 .structure-scene-num {
   font-size: 10px;
   color: var(--fd-text-muted);
@@ -2505,32 +2586,52 @@ body {
   margin-right: calc(-0.55in - 0.05in);
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 2px;
+  justify-content: space-between;
   font-family: system-ui, -apple-system, sans-serif;
   font-size: 10px;
   font-weight: normal;
   font-style: normal;
   text-transform: none;
-  line-height: 16px;
+  line-height: 22px;
+  /* Taller than a line, but it takes up the height of one: centred on it. */
+  margin-top: -4px;
+  margin-bottom: -4px;
   color: var(--fd-accent);
   border: 1px solid var(--fd-accent);
-  border-radius: 8px;
+  border-radius: 12px;
   background: var(--fd-page-bg, white);
   user-select: none;
   white-space: nowrap;
 }
 .alternate-chip-step {
+  position: relative;
+  flex: 1;
   border: none;
+  border-radius: 11px;
   background: none;
-  padding: 0 2px;
+  padding: 0;
   color: inherit;
   font: inherit;
-  font-size: 12px;
+  font-size: 18px;
   cursor: pointer;
 }
-.alternate-chip-step:hover { color: var(--fd-text); }
-.alternate-chip-label { min-width: 22px; text-align: center; }
+/* The part that can be clicked reaches past the chip, as far as the text on
+   one side and the revision asterisks on the other. */
+.alternate-chip-step::before {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
+.alternate-chip-step:first-child::before { left: -5px; }
+.alternate-chip-step:last-child::before { right: -5px; }
+.alternate-chip-step:hover {
+  color: var(--fd-page-bg, white);
+  background: var(--fd-accent);
+}
+.alternate-chip-label { text-align: center; }
+@media (pointer: coarse) {
+  .alternate-chip-step::before { inset: -10px 0; }
+}
 
 /* ── Revision marks (Tools → Production → Revision Mode) ──
    One asterisk in the right margin beside every line holding revised text,
@@ -2688,6 +2789,12 @@ body {
   margin-top: calc(12pt * var(--script-scale, 1));
   padding-left: calc((3.50in - var(--pl, 1.50in)) * var(--indent-scale, 1));
   padding-right: calc((var(--pw, 8.26in) - 7.50in - var(--pr, 0.76in)) * var(--indent-scale, 1));
+}
+
+/* View → Highlights → Character Name Colors. Screen only, so printing the page
+   keeps its ink; .page and both classes outrank a format's own cue colour. */
+@media screen {
+  .page .screenplay-element.character.character-name-color { color: var(--character-name-color); }
 }
 
 /* Parenthetical: FDX LeftIndent=3.00, RightIndent=5.50 */
@@ -3787,6 +3894,7 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
   display: block; width: 100%; min-width: 180px; box-sizing: border-box; border: 0; background: transparent;
   color: var(--fd-text); font: inherit; padding: 6px 8px; resize: vertical;
 }
+.character-arcs-table .desire-marks { padding: 0 8px 6px; }
 .character-arcs-table textarea:focus { outline: 2px solid var(--fd-accent); outline-offset: -2px; background: var(--fd-input-bg); }
 /* On a phone the frozen scene column would take two thirds of the grid and leave
    each character's cell only partly visible beside it: narrow both. */
@@ -3840,6 +3948,13 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
 .story-bible-knows li > .od-select { flex: 1 1 140px; min-width: 0; }
 .story-bible-knows-remove { border: 0; background: none; color: var(--fd-text-muted); cursor: pointer; padding: 6px; line-height: 1; }
 .story-bible-knows-warning { flex-basis: 100%; font-size: 12px; font-weight: 600; color: var(--fd-text); }
+.story-bible-lock { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--fd-text); }
+.story-bible-question-scenes li { flex-wrap: nowrap; }
+.story-bible-question-scenes li > .od-select { flex: 0 0 130px; }
+.story-bible-question-place { flex: 1; min-width: 0; padding: 4px 6px; border: 0; border-radius: 4px; background: none; text-align: left; font: inherit; font-size: 12px; color: var(--fd-text); overflow-wrap: anywhere; }
+button.story-bible-question-place { cursor: pointer; }
+button.story-bible-question-place:hover { background: var(--fd-menu-hover); }
+.story-bible-question-check { margin: 0; }
 .story-bible-entry h4 { margin: 4px 0 0; font-size: 13px; font-weight: 600; color: var(--fd-text); }
 .story-bible-scenes li:not(:has(button)) { padding: 4px 6px; font-size: 12px; text-transform: uppercase; color: var(--fd-text); }
 .story-bible-none { margin: 0; font-size: 13px; color: var(--fd-text-muted); }
@@ -3935,6 +4050,7 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
 .submission-package { display: flex; flex-direction: column; gap: 8px; }
 .submission-check { display: flex; align-items: flex-start; gap: 6px; font-size: 13px; color: var(--fd-text); margin-top: 8px; }
 .submission-package .submission-check { margin-top: 0; }
+.pitch-series { margin-top: 10px; }
 .submission-check.disabled { opacity: .5; }
 .submission-sub { display: flex; flex-direction: column; gap: 6px; padding-left: 22px; }
 .submission-note { margin: 8px 0 0; font-size: 12px; color: var(--fd-text); font-weight: 600; }
@@ -4140,10 +4256,11 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
   font-size: 14px; color: var(--fd-text); cursor: pointer;
 }
 .pdf-export-check input { width: 15px; height: 15px; accent-color: var(--fd-accent); }
+.pdf-export-front { display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: var(--fd-text-muted); }
 .pdf-export-field { display: flex; align-items: center; gap: 12px; font-size: 14px; }
 .pdf-export-field > span, .pdf-export-field > label { min-width: 8.5em; color: var(--fd-text-muted); }
 .pdf-export-field input {
-  flex: 1; height: 32px; padding: 0 8px;
+  flex: 1; min-width: 0; height: 32px; padding: 0 8px;
   background: var(--fd-input-bg); color: var(--fd-text);
   border: 1px solid var(--fd-border); border-radius: 3px; outline: none;
 }
@@ -9846,6 +9963,16 @@ body.selection-bands-active .page .ProseMirror::selection { background: transpar
 }
 .submission-name {
   font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.submission-parties {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--fd-text-muted);
+  overflow-wrap: anywhere;
 }
 .submission-status {
   min-width: 160px;
@@ -9971,12 +10098,99 @@ body.selection-bands-active .page .ProseMirror::selection { background: transpar
 .idea-file label { flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--fd-text-muted); }
 .idea-file .sp-select { width: 100%; }
 .idea-file-actions { display: flex; gap: 8px; }
+/* Writers' room notes: the project's Room Notes tab, and beside the ideas over a script */
+.room-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.room-bar .sp-select { flex: 0 1 240px; min-width: 0; }
+.room-person h4 { margin: 12px 0 2px; font-size: 12px; font-weight: 600; color: var(--fd-text-muted); }
+.room-todo { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding: 5px 0; }
+.room-todo label { flex: 1 1 260px; min-width: 0; display: flex; align-items: baseline; gap: 8px; overflow-wrap: anywhere; }
+.room-todo .idea-place { flex: 0 1 auto; display: flex; flex-wrap: wrap; gap: 2px 12px; }
+.room-late { color: var(--fd-error-text); }
+.room-session { width: 100%; display: flex; align-items: baseline; gap: 8px; padding: 4px 0; background: none; border: 0; color: var(--fd-text); font: inherit; font-size: 14px; text-align: start; cursor: pointer; }
+.room-session-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.room-form { padding: 4px 0 12px; }
+.idea-file .room-day { flex: 0 1 160px; }
+.room-episodes { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 0 0; padding: 0; border: 0; min-width: 0; }
+.room-episodes legend, .room-label { display: block; margin: 12px 0 4px; padding: 0; font-size: 12px; font-weight: 400; color: var(--fd-text-muted); }
+.room-episodes legend { margin-top: 0; }
+.room-episodes label { display: flex; align-items: center; gap: 6px; }
+.room-notes .room-text { width: 100%; field-sizing: content; min-height: 140px; max-height: 60vh; font-size: 14px; }
+.room-step { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 5px 0; }
+.room-step .room-what { flex: 1 1 220px; min-width: 0; }
+.room-step .room-who { flex: 0 1 120px; min-width: 0; }
+.room-notes .room-date { flex: 0 0 auto; width: 140px; }
+:root:not([data-theme="light"]) .room-notes .room-date { color-scheme: dark; }
+.room-step .room-step-episode { flex: 0 1 150px; min-width: 0; }
+.room-step-done .room-what { text-decoration: line-through; color: var(--fd-text-muted); }
+.room-delete { margin-top: 14px; }
 .dictate-button { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; color: var(--fd-text-muted); }
 .dictate-button .sp-btn { display: inline-flex; align-items: center; gap: 6px; }
 .dictate-button [role="alert"], .idea-inbox [role="alert"] { color: var(--error-color, #b00020); }
 @media (pointer: coarse) {
   .idea-inbox .sp-btn, .idea-inbox .sp-icon-btn { min-height: 44px; min-width: 44px; }
-  .idea-inbox textarea, .idea-inbox .idea-new .sp-textarea { font-size: 16px; }
+  .idea-inbox textarea, .idea-inbox .idea-new .sp-textarea, .room-notes .sp-input, .room-notes .room-text { font-size: 16px; }
+  .room-session, .room-notes .sp-input, .room-todo label, .room-episodes label, .room-notes .sp-link-btn { min-height: 44px; }
+  .room-todo label, .room-session { align-items: center; }
+}
+
+/* ============ SEASON BOARD ============ */
+.project-view-body.project-view-body-wide { max-width: none; }
+.season-board { color: var(--fd-text); font-size: 13px; }
+.season-set-up { max-width: 560px; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+.season-set-up p { flex: 1 1 100%; margin: 0; line-height: 1.5; }
+.season-set-up label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--fd-text-muted); }
+.season-set-up .sp-input { width: 90px; }
+.season-error { margin: 0 0 12px; color: var(--od-danger-text, #e05a4a); overflow-wrap: anywhere; }
+.season-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+.season-stages { flex: 1 1 360px; display: flex; flex-wrap: wrap; gap: 4px 14px; list-style: none; margin: 0; padding: 0; font-size: 12px; color: var(--fd-text-muted); }
+.season-stages li { display: inline-flex; align-items: center; gap: 5px; }
+.season-stages strong { color: var(--fd-text); }
+.season-stages li::before, .season-dot { content: ''; width: 9px; height: 9px; flex: none; border-radius: 50%; background: var(--stage); }
+.season-board [data-stage="story"] { --stage: #9aa0a6; }
+.season-board [data-stage="outline"] { --stage: #c9a227; }
+.season-board [data-stage="script"] { --stage: #e89b4f; }
+.season-board [data-stage="prep"] { --stage: #b58ee0; }
+.season-board [data-stage="shooting"] { --stage: #e06060; }
+.season-board [data-stage="editing"] { --stage: #4a9eff; }
+.season-board [data-stage="finished"] { --stage: #6abf69; }
+.season-scroll { overflow: auto; max-height: calc(100vh - 230px); min-height: 320px; border: 1px solid var(--fd-border); border-radius: 6px; }
+.season-grid { border-collapse: separate; border-spacing: 0; width: 100%; table-layout: fixed; }
+.season-grid th, .season-grid td { width: 210px; padding: 6px; vertical-align: top; text-align: start; font-weight: 400; border-bottom: 1px solid var(--fd-border); border-inline-end: 1px solid var(--fd-border); }
+.season-grid .season-episode { min-width: 300px; width: 300px; position: sticky; inset-inline-start: 0; z-index: 1; background: var(--fd-navigator-bg); }
+.season-grid thead th { position: sticky; top: 0; z-index: 2; background: var(--fd-navigator-bg); border-top: 4px solid transparent; }
+.season-grid thead .season-episode { z-index: 3; padding: 10px; font-weight: 600; }
+.season-grid tr.dragging { position: relative; z-index: 4; opacity: .7; }
+.season-row { display: flex; align-items: center; gap: 4px; }
+.season-row .sp-input { flex: 1; min-width: 0; font-weight: 600; }
+.season-row .sp-select { flex: 1; min-width: 0; }
+.season-row input[type="color"] { width: 22px; height: 22px; flex: none; padding: 0; border: none; background: none; cursor: pointer; }
+.season-used { margin-top: 2px; font-size: 12px; color: var(--fd-text-muted); }
+.season-used span { flex: 1; min-width: 0; }
+.season-choices { margin-top: 6px; padding-inline-start: 28px; }
+.season-choices .season-dot { margin-inline-end: 2px; }
+.season-number { min-width: 18px; text-align: end; font-variant-numeric: tabular-nums; color: var(--fd-text-muted); }
+.season-grid td.filled { box-shadow: inset 0 3px 0 var(--storyline); }
+.season-grid .sp-textarea { width: 100%; min-height: 60px; field-sizing: content; max-height: 40vh; }
+.season-grid td:not(.filled) .sp-textarea:not(:hover):not(:focus) { background: transparent; border: 1px dashed var(--fd-text-muted); opacity: .35; }
+@supports (field-sizing: content) { .season-grid .sp-textarea { resize: none; } }
+@media (max-width: 768px) {
+  /* One episode under another, its storylines named beside what happens in them. */
+  .season-scroll { max-height: none; border: none; overflow: visible; }
+  .season-grid, .season-grid thead, .season-grid tbody, .season-grid tr, .season-grid th, .season-grid td { display: block; width: auto; min-width: 0; }
+  .season-grid .season-episode { width: auto; min-width: 0; position: static; }
+  .season-grid thead th { position: static; border-inline-end: none; }
+  .season-grid thead .season-episode { display: none; }
+  .season-grid thead th + th { margin-bottom: 6px; }
+  .season-grid tbody tr { margin-top: 16px; border: 1px solid var(--fd-border); border-radius: 6px; overflow: hidden; }
+  .season-grid tbody th, .season-grid td { border-inline-end: none; }
+  .season-grid td::before { content: attr(data-storyline); display: block; margin: 2px 0 4px; font-size: 12px; color: var(--fd-text-muted); }
+  .season-grid td .sp-textarea { min-height: 40px; }
+}
+@media (pointer: coarse) {
+  .season-board .sp-btn, .season-board .sp-icon-btn, .season-board .sp-select, .season-board .sp-input { min-height: 44px; }
+  .season-board .sp-icon-btn { min-width: 44px; }
+  .season-row input[type="color"] { width: 32px; height: 44px; }
+  .season-board .sp-input, .season-board .sp-textarea { font-size: 16px; }
 }
 
 /* ============ ASSET MANAGER ============ */
@@ -14486,6 +14700,28 @@ del.suggestion-delete {
   margin-top: 16px;
 }
 
+/* Template from a sample script */
+.sample-template-dialog {
+  width: 640px;
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+}
+.sample-template-body { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+.sample-template-row { display: flex; flex-wrap: wrap; gap: 14px; }
+.sample-template-row > * { flex: 1 1 220px; min-width: 0; }
+.sample-template-field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--fd-text); }
+.sample-template-group { margin: 0; padding: 0; border: 0; min-width: 0; font-size: 13px; color: var(--fd-text); }
+.sample-template-group legend { padding: 0; margin-bottom: 4px; }
+.sample-template-act { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.sample-template-act .dialog-input { flex: 1 1 0; min-width: 0; }
+.sample-template-act input[type="checkbox"] { flex: none; }
+.sample-template-scenes { flex: 0 0 72px; font-size: 12px; color: var(--fd-text-dim); }
+.sample-template-check { display: flex; align-items: center; gap: 8px; min-height: 26px; }
+.sample-template-band { display: flex; gap: 8px; }
+.sample-template-band .dialog-input { flex: 1 1 0; min-width: 0; }
+.sample-template-body .template-select-hint { margin: 0 0 6px; }
+
 /* ============ SCRIPT FORMAT PREFERENCES & PICKER DIALOGS ============ */
 .fmt-dialog {
   background: var(--fd-dropdown-bg, #1e1e1e);
@@ -15437,10 +15673,15 @@ del.suggestion-delete {
   .page.phone-view.show-element-numbers [data-element-number]::before {
     display: none;
   }
-  /* No margin to sit in: the chip takes a little of the line's own width. */
+  /* No margin to sit in: the text wraps around the chip instead, for the two
+     lines it and the space under it take up. The arrows reach no further than
+     that, so they never cover the words. */
   .page.phone-view .alternate-chip {
-    margin-right: 0;
-    margin-left: 4px;
+    margin: 0 0 8px 8px;
+    width: 84px;
+  }
+  .page.phone-view .alternate-chip-step::before {
+    inset: 0 0 -8px;
   }
   /* Small enough for the 18px beside the text, so it is seen without moving the line. */
   .page.phone-view .episode-marker {
@@ -15859,9 +16100,8 @@ html.phone .menu-bar.chrome-comfortable .menu-item { min-height: 46px; }
 }
 .page.phone-view .alternate-chip.scene-alternate-chip {
   float: right;
-  width: auto;
-  margin-right: 0;
-  margin-left: 4px;
+  width: 112px;
+  margin: 0 0 8px 8px;
   top: 0;
 }
 /* ============ PDF IMPORT PREVIEW (components/PdfImportPreview.tsx) ============
@@ -17284,6 +17524,7 @@ html.foldable.wide .fold-panel-content .plugin-panel-tabs__content { flex: 1; wi
 }
 [data-theme="light"] .sp-input, [data-theme="light"] .sp-textarea, [data-theme="light"] .sp-select { background: #fff; border-color: #c4c4c4; }
 .sp-textarea { resize: vertical; line-height: 1.4; display: block; }
+.sp-tone-note { field-sizing: content; min-height: 52px; max-height: 40vh; }
 .sp-select-dashed { border-style: dashed; color: var(--fd-text-muted); }
 .sp-sec {
   display: flex; align-items: baseline; gap: 8px; font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
@@ -17315,6 +17556,19 @@ html.foldable.wide .fold-panel-content .plugin-panel-tabs__content { flex: 1; wi
 .sp-banner { display: flex; align-items: center; gap: 8px; border: 1px solid var(--fd-border); border-radius: 5px; padding: 6px 10px; font-size: 12px; color: var(--fd-text-muted); background: var(--fd-overlay-subtle); }
 .sp-chips { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
 .sp-story-days { margin-top: 5px; }
+/* A character's want, need and contradiction, and what a scene tests of them (components/DesireMarks). */
+.sp-desire { display: flex; flex-direction: column; gap: 10px; }
+.sp-desire > .sp-sec { flex-wrap: wrap; }
+.sp-desire > .sp-sec small { margin-inline-start: 0; }
+.desire-marks { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.desire-mark {
+  padding: 1px 8px; min-height: 24px; border-radius: 999px; border: 1px solid var(--fd-text-muted); background: transparent;
+  color: var(--fd-text-muted); font: inherit; font-size: 11px; cursor: pointer;
+}
+.desire-mark.on { background: var(--fd-accent-fill); border-color: var(--fd-accent-fill-edge); color: var(--fd-on-accent); }
+.desire-mark:disabled { cursor: default; }
+.desire-mark:disabled:not(.on) { opacity: .5; }
+@media (pointer: coarse) { .desire-mark { min-height: 44px; padding: 1px 12px; } }
 /* An interview grows with its answers; the panel scrolls, not a box inside it. */
 .sp-interview .mini-rt-editor { max-height: none; }
 .sp-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; background: var(--fd-overlay-light); border: 1px solid var(--fd-border); border-radius: 4px; padding: 2px 7px; color: var(--fd-text); }
@@ -17463,6 +17717,24 @@ input.sp-costume-when { border: 0; border-inline-start: 1px solid var(--fd-borde
   position: absolute; top: 100%; left: 50%; transform: translateX(-50%); padding: 1px 5px; border-radius: 3px;
   background: rgba(0, 0, 0, .8); color: #fff; font-size: 11px; line-height: 1.35; white-space: nowrap; pointer-events: none;
 }
+/* An action sequence: numbered events, joined in the order they happen. */
+.loc-map-event .loc-map-dot { background: #6a1b9a; }
+.loc-map-event .loc-map-name { max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
+.loc-map-path { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.loc-map-path polyline { fill: none; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke: #fff; stroke-width: 5px; }
+.loc-map-path polyline + polyline { stroke: #6a1b9a; stroke-width: 2.5px; stroke-dasharray: 7 4; }
+.loc-map-place {
+  position: absolute; transform: translate(-50%, -50%); padding: 1px 5px; border-radius: 3px; pointer-events: none;
+  background: rgba(255, 255, 255, .85); color: #333; font-size: 10px; line-height: 1.35; white-space: nowrap;
+}
+.loc-map-events { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.loc-map-events > li { display: flex; align-items: baseline; gap: 8px; }
+.loc-map-events > li > div { min-width: 0; overflow-wrap: anywhere; }
+.loc-map-event-num {
+  flex: none; min-width: 20px; padding: 0 4px; box-sizing: border-box; border-radius: 10px; background: #6a1b9a; color: #fff;
+  font-size: 11px; font-weight: 700; line-height: 20px; text-align: center;
+}
+.loc-map-events > li.current .loc-map-event-num { background: #b23c00; }
 /* On a small map the names would cover each other and the pins: one at a time. */
 @container (max-width: 480px) {
   .loc-map-pin:not(.selected, :hover, :focus-visible) .loc-map-name { display: none; }
