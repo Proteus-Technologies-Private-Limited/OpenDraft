@@ -147,7 +147,7 @@ export default function ScriptHealthDialog({ editor, isCollabGuest = false, onCl
           <label htmlFor="script-health-network">{t('scriptHealth.networkLevel')}</label>
           <Select id="script-health-network" value={networkLevel ?? ''} disabled={!editor?.isEditable}
             aria-describedby={networkLevel ? 'script-health-network-note' : undefined}
-            onChange={(event) => useEditorStore.getState().setScriptProfile({ networkLevel: (event.target.value || undefined) as NetworkLevel | undefined })}>
+            onChange={(event) => useEditorStore.getState().updateScriptProfile({ networkLevel: (event.target.value || undefined) as NetworkLevel | undefined })}>
             <option value="">{t('scriptHealth.networkNone')}</option>
             {NETWORK_LEVELS.map((level) => <option key={level} value={level}>{networkLabels[level]}</option>)}
           </Select>

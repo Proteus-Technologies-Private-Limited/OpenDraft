@@ -39,15 +39,16 @@ const STRONG = [
   'assholes?', 'tits', 'titt(?:y|ies)',
 ];
 
-/** "The naked eye" and "nude heels" show nobody. */
-const NOBODY = '(?![ -]+(?:eyes?|truth|ambition|flames?|bulbs?|lights?|branch(?:es)?|trees?|steel|blades?|aggression|fear|greed|lipstick|heels|pumps|tights|stockings|nail))';
+/** "The naked eye", "nude heels" and "a topless Jeep" show nobody. */
+const NOBODY = '(?![ -]+(?:eyes?|truth|ambition|flames?|bulbs?|lights?|branch(?:es)?|trees?|steel|blades?|aggression|fear|greed|lipstick|heels|pumps|tights|stockings|nail|jeeps?|cars?|convertibles?|roadsters?|trucks?|vans?|buggy))';
 const PARTLY = /(?:^|[^\p{L}])(?:half|semi)[ -]$/iu;
 const NUDITY = [
   `(?:naked|nude|topless)${NOBODY}`, '(?:full(?:-| )frontal )?nudity', 'full(?:-| )frontal', '(?:bare|exposed|naked) (?:breasts?|buttocks|genitals)',
   'penis(?:es)?', 'vaginas?', 'genitals?', 'genitalia', 'nipples',
   'masturbat(?:es?|ed|ing|ion)', 'orgasms?', 'oral sex', 'blow ?jobs?', 'ejaculat(?:es?|ed|ing|ion)', 'thrusts? into (?:her|him|them)',
 ];
-const SEX = ['(?:have|has|had|having) (?:\\p{L}+ )?sex', '(?:make|makes|made|making) love', 'fuck(?:s|ed|ing)?'];
+/** "Has a sex life" is no scene. */
+const SEX = ['(?:have|has|had|having) (?:\\p{L}+ )?sex(?![ -]+(?:lives|life|appeal|drive|ed|education|symbol|change|shop|scandal|tapes?|toys?|therap\\p{L}+|addict\\p{L}*|offenders?))', '(?:make|makes|made|making) love', 'fuck(?:s|ed|ing)?'];
 
 const VIOLENCE = [
   'decapitat(?:es?|ed|ing|ion)', 'behead(?:s|ed|ing)?', 'disembowel(?:s|l?ed|l?ing)?', 'eviscerat(?:es?|ed|ing|ion)',
@@ -55,7 +56,7 @@ const VIOLENCE = [
   'severed (?:heads?|arms?|hands?|legs?|foot|feet|fingers?|limbs?|ears?|tongues?)',
   '(?:slits?|slitting|slashes) (?:his|her|their|the \\p{L}+[’\']s) throats?', 'throats? (?:is |are )?(?:slit|slashed)',
   '(?:blood|brains?|guts|gore) (?:spurts?|sprays?|gushes|splatters?|spatters?|spills?|spurting|spraying|gushing|splattering|erupts?|explodes?)',
-  '(?:heads?|skulls?) (?:explodes?|bursts?|caves? in|splits? open|cracks? open)', 'gouges? out',
+  '(?:heads?|skulls?) (?:explodes?(?! with)|bursts?(?! (?:out|through|into|in|up|from|above|past|onto|free|with))|caves? in|splits? open|cracks? open)', 'gouges? out',
 ];
 
 type Rules = { spoken: [NetworkCheck, RegExp]; shown: [NetworkCheck, RegExp][] };
@@ -77,7 +78,7 @@ export function networkFindings(doc: PmNode, level: NetworkLevel): NetworkFindin
   if (!rules) return [];
   const findings: NetworkFinding[] = [];
   let total = 0;
-  for (const { text, pos } of styleBlocks(doc)) {
+  for (const { type, text, pos } of styleBlocks(doc, false, ['shot'])) {
     const add = (check: NetworkCheck, found: { at: number; word: string }[]) => {
       if (!found.length) return;
       const reference = [...new Set(found.map(({ word }) => word.replace(/\s+/gu, ' ').toLowerCase()))].join(', ');
@@ -90,10 +91,8 @@ export function networkFindings(doc: PmNode, level: NetworkLevel): NetworkFindin
         .map(({ at, word }) => ({ at: from + at, word }));
 
     const [language, strong] = rules.spoken;
-    const node = doc.nodeAt(pos - 1);
-    const type = node?.type.name;
     if (type === 'parenthetical') continue;
-    const spoken = type === 'dialogue' || type === 'lyrics' || isTextMessage(node);
+    const spoken = type === 'dialogue' || type === 'lyrics' || isTextMessage(doc.nodeAt(pos - 1));
     const heard = spoken ? matches(strong) : [...text.matchAll(QUOTED)].flatMap((quote) => matches(strong, quote[0], quote.index));
     total += heard.length;
     add(language, heard);
@@ -110,9 +109,8 @@ function excerptFrom(text: string, at: number): string {
   return `…${read.slice(start >= 0 && start < at ? start + 1 : at)}`;
 }
 
-/** Formats that are not made for television. */
-const NOT_FOR_TV = new Set(['Audio', 'Stage', 'Prose', 'Comics', 'AV']);
-export const networkLevelApplies = (template: Pick<FormattingTemplate, 'scriptTypeGroup'>) => !NOT_FOR_TV.has(template.scriptTypeGroup ?? '');
+/** Network standards are for television; a feature has none. */
+export const networkLevelApplies = (template: Pick<FormattingTemplate, 'scriptTypeGroup'>) => template.scriptTypeGroup === 'TV';
 
 /** The network part of Script Health's options: none until the writer picks a level, or where the check does not apply. */
 export function networkHealthOptions(

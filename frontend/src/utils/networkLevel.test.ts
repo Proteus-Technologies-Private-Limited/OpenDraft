@@ -55,9 +55,15 @@ describe('what is shown', () => {
 
   it.each([
     'Too far for the naked eye.', 'A naked bulb swings.', 'She wears nude heels.', 'He is half-naked.', 'A half naked man runs.',
-    'Ana shoots him. He bleeds.', 'The severed cable sparks.', 'A poster: "NAKED TRUTHS, NAKED PEOPLE".',
+    'Ana shoots him. He bleeds.', 'The severed cable sparks.',
+    'His head bursts out of the water.', 'A topless Jeep pulls up.', 'He has a sex life.', 'Her head explodes with pain.', 'A poster: "NAKED TRUTHS, NAKED PEOPLE".',
   ])('leaves %j alone', (text) => {
     expect(found('broadcast', action(text))).toEqual([]);
+  });
+
+  it('is looked for in shots, which say what is seen', () => {
+    expect(found('broadcast', block('shot', 'CLOSE ON A SEVERED HAND'))).toEqual([['broadcastViolence', 'severed hand']]);
+    expect(found('broadcast', action('His head bursts. They have rough sex.'))).toEqual([['broadcastNudity', 'have rough sex'], ['broadcastViolence', 'head bursts']]);
   });
 
   it('is not looked for in dialogue', () => {
@@ -83,25 +89,25 @@ describe('in Script Health', () => {
     expect(healthFindingMessage(finding)).toMatch(/“fuck”.*2/u);
   });
 
-  it('runs only once a level is chosen, in English scripts for the screen', () => {
+  it('runs only once a level is chosen, in English scripts in a TV format', () => {
     const doc = document(line('Hello there.'));
-    expect(networkHealthOptions(doc, {})).toEqual({});
-    useEditorStore.getState().setScriptProfile({ networkLevel: 'broadcast' });
-    expect(networkHealthOptions(doc, {})).toEqual({ networkLevel: 'broadcast' });
+    expect(networkHealthOptions(doc, { scriptTypeGroup: 'TV' })).toEqual({});
+    useEditorStore.getState().updateScriptProfile({ networkLevel: 'broadcast' });
     expect(networkHealthOptions(doc, { scriptTypeGroup: 'TV' })).toEqual({ networkLevel: 'broadcast' });
-    expect(networkHealthOptions(doc, { scriptTypeGroup: 'Stage' })).toEqual({});
-    useEditorStore.getState().setScriptProfile({ language: 'fr' });
     expect(networkHealthOptions(doc, {})).toEqual({});
+    expect(networkHealthOptions(doc, { scriptTypeGroup: 'Stage' })).toEqual({});
+    useEditorStore.getState().updateScriptProfile({ language: 'fr' });
+    expect(networkHealthOptions(doc, { scriptTypeGroup: 'TV' })).toEqual({});
   });
 
   it('saves the level with the script, keeps it when the pacing changes, and can clear it', () => {
     expect(normalizeScriptProfile({ networkLevel: 'premium' }).networkLevel).toBe('premium');
     expect(normalizeScriptProfile({ networkLevel: 'moon' })).not.toHaveProperty('networkLevel');
-    const { setScriptProfile } = useEditorStore.getState();
-    setScriptProfile({ networkLevel: 'basicCable' });
-    setScriptProfile({ pacing: 'brisk' });
+    const { updateScriptProfile } = useEditorStore.getState();
+    updateScriptProfile({ networkLevel: 'basicCable' });
+    updateScriptProfile({ pacing: 'brisk' });
     expect(useEditorStore.getState().scriptProfile.networkLevel).toBe('basicCable');
-    setScriptProfile({ networkLevel: undefined });
+    updateScriptProfile({ networkLevel: undefined });
     expect(useEditorStore.getState().scriptProfile).not.toHaveProperty('networkLevel');
   });
 });

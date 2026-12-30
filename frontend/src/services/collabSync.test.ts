@@ -167,6 +167,14 @@ describe('collaborating on notes', () => {
     expect(useEditorStore.getState().beats[0].sceneIds).toEqual(['scene-a', 'scene-b']);
   });
 
+  it('clears the network level and the language when a co-writer clears them', () => {
+    useEditorStore.getState().setScriptProfile({ pacing: 'brisk', genres: ['Drama'], language: 'fr', networkLevel: 'broadcast' });
+    hostWith([]);
+    peer.getMap<string>('metadata').set('scriptProfile', JSON.stringify({ pacing: 'brisk', genres: ['Drama'] }));
+    exchange();
+    expect(useEditorStore.getState().scriptProfile).toEqual({ pacing: 'brisk', genres: ['Drama'] });
+  });
+
   it('sends nothing back when it has nothing to add', () => {
     hostWith([general('n1')]);
     let updates = 0;
