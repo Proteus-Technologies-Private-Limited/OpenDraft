@@ -64,14 +64,14 @@ import { getElementNumberingRules } from '../utils/elementNumbers';
 import { registerAvCellPicker, isInAvCell, AV_BASE_CELL_ELEMENT_IDS } from '../editor/extensions/AvBlock';
 import { avCellElementRules } from '../utils/avCellElements';
 import { isBlankBlock, previousSiblingBlock, blankLineTypeFor } from '../editor/blankLine';
-import { enterFromNumberedHeading } from '../editor/numberedHeadingEnter';
+import { enterFromNumberedHeading, showsInlineNumber } from '../editor/numberedHeadingEnter';
 import Strike from '@tiptap/extension-strike';
 import Subscript from '@tiptap/extension-subscript';
 import Superscript from '@tiptap/extension-superscript';
 import { PastedHighlight } from '../editor/extensions/PastedHighlight';
 import { SmartPunctuation } from '../editor/extensions/SmartPunctuation';
 import { AutoParentheses } from '../editor/extensions/AutoParentheses';
-import { PARENTHETICAL, wrapEmptyParenthetical } from '../editor/autoParentheses';
+import { tabToElement } from '../editor/tabToElement';
 import { useFormattingTemplateStore, subscribeActiveTemplate } from '../stores/formattingTemplateStore';
 import { generateTemplateCss, generatePlaceholderLocaleCss, generateLineSpacingCss, generateFirstLineIndentCss, generateSpeechBesideCss, injectTemplateCss } from '../utils/templateCss';
 import { docHasAnyText } from '../utils/docText';
@@ -2590,21 +2590,19 @@ const ScreenplayEditor: React.FC = () => {
             // Check if next type is a built-in or custom element
             const isBuiltIn = ALL_ELEMENT_TYPES.includes(nextId as ElementType);
 
-            if (isBuiltIn) {
-              // A new, empty direction line starts as "()" with the cursor
-              // between (#438; editor/autoParentheses).
-              return editor.chain().splitBlock().setNode(nextId)
-                .command(({ tr }) => { if (nextId === PARENTHETICAL) wrapEmptyParenthetical(tr); return true; })
-                .run();
-            } else {
-              // Custom element
-              const nextRule = activeTemplate.rules[nextId];
-              if (nextRule) {
-                return editor.chain().splitBlock().setNode('customElement', {
-                  customTypeId: nextId,
-                  customLabel: nextRule.label,
-                }).run();
-              }
+            // An empty heading that still reads "PANEL 3" stays, as on Enter.
+            const options = {
+              keepLine: showsInlineNumber(currentNode, activeTemplate.rules, useEditorStore.getState().elementNumbersVisible),
+              suggesting: useSuggestModeStore.getState().suggesting,
+            };
+
+            if (isBuiltIn) return tabToElement(editor, nextId, {}, options);
+            const nextRule = activeTemplate.rules[nextId];
+            if (nextRule) {
+              return tabToElement(editor, 'customElement', {
+                customTypeId: nextId,
+                customLabel: nextRule.label,
+              }, options);
             }
             return false;
           },
