@@ -217,6 +217,18 @@
     </table>
     <p>Use <strong>Test voice</strong> to check the setup before a read. API keys are kept only in your browser or on your device, and are sent only to the provider you chose.</p>
 
+    <h3 id="voice-presets">Voice presets: your own server, one voice per character</h3>
+    <p>If you run your own text-to-speech server, you can tune a voice there and save it as a <strong>voice preset</strong>: a name, the server&rsquo;s address, the model, the voice, and the settings it is read with. Presets are listed beside the voices of the provider you chose, so Kokoro can read most of the cast while one character is read by a voice on your own server, and two characters can be on two different servers.</p>
+    <ol>
+      <li>Open <strong>Tools &gt; System Settings &gt; Writing Tools &gt; Table Read Voices</strong> and choose an AI provider. This is who reads the characters without a preset.</li>
+      <li>Under <strong>Voice presets</strong>, click <strong>Add a voice preset&hellip;</strong> <strong>Start from</strong> fills in the usual address of Kokoro-FastAPI, VoiceStudio or Chatterbox TTS API. Any other server that offers OpenAI&rsquo;s speech API works too.</li>
+      <li>Give the preset a name, and type the voice or click <strong>List voices</strong> to choose from the server&rsquo;s own.</li>
+      <li><strong>Server speed</strong> and <strong>Extra settings</strong> are optional. Extra settings are sent with every line, written as JSON: for example <code>{ "exaggeration": 0.7, "temperature": 0.6 }</code> for Chatterbox, or <code>{ "lang_code": "b" }</code> for Kokoro-FastAPI. A server that cannot make MP3 can be asked for another format with <code>{ "response_format": "wav" }</code>.</li>
+      <li>Click <strong>Test voice</strong>, then <strong>Save</strong>.</li>
+      <li>In the Table Read options, pick the preset for a character in the <strong>Cast</strong> list. A preset is never given to anyone automatically.</li>
+    </ol>
+    <p>Presets, with their addresses and keys, stay on your device. The script only remembers which preset a character uses, by the name you first gave it. To hear the same voice on another computer, add a preset with that name there; until then an automatic voice reads the character.</p>
+
     <div class="callout callout-warning">
       <span class="callout-icon">&#9888;&#65039;</span>
       <div class="callout-content">

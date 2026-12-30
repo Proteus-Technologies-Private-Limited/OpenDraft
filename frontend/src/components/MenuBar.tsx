@@ -5789,6 +5789,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 <li><strong>Notes for the Tone Meeting</strong> &mdash; In <em>Scene Details</em>, write what matters in a scene, its tone and what not to lose. The <em>Tone Meeting</em> report in <em>Tools &rarr; Analytics &rarr; Reports&hellip;</em> puts every scene&rsquo;s notes in one PDF to go through with the director.</li>
                 <DesktopDownloadsOnly><li><strong>Pictures Show on Linux</strong> &mdash; Pictures in a script no longer show as a broken icon in the Linux app.</li></DesktopDownloadsOnly>
                 <li><strong>More Accurate Offline Dictation</strong> &mdash; Dictation that runs on your own device can now use a better speech model. In <em>Settings &rarr; Add-ons</em>, open <em>Dictation</em> and choose a <em>Speech model</em>: <em>Balanced</em> mishears far less than before, and <em>Most accurate</em> less still, but it is slower. Each one downloads once and then works offline.</li>
+                <li><strong>Voice Presets for Your Own Speech Server</strong> &mdash; Tune a voice on your own speech server and save it under a name, with its address, model, speed and any settings the server takes. Then give it to a character in the Table Read cast. Each preset can be on a different server, and Kokoro, ElevenLabs or another provider can read everyone else. They are in <em>Settings &rarr; Table Read Voices</em>, under <em>Voice presets</em>.</li>
               </ul>
               <div className="about-subsection-title">v2.21.0</div>
               <ul className="about-list">

@@ -1,11 +1,11 @@
 {
-  "version": "0c590947ea641e2b",
+  "version": "e94608060cdf0c9f",
   "pages": [
     {
       "slug": "index.html",
       "title": "Home",
       "section": "Getting Started",
-      "hash": "4b43bdbec97c1c64"
+      "hash": "1bcc2440fbb8947e"
     },
     {
       "slug": "getting-started.html",
@@ -107,7 +107,7 @@
       "slug": "table-read.html",
       "title": "Table Read",
       "section": "Analysis",
-      "hash": "5ee0a1548645ecb9"
+      "hash": "e984dd0b081d9f9f"
     },
     {
       "slug": "tags.html",
