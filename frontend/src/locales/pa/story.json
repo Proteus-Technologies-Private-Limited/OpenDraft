@@ -179,6 +179,8 @@
     "unpaidSetupLine": "ਬਿਨਾਂ ਪੇਆਫ਼ ਸੈੱਟਅੱਪ: {{label}}",
     "payoffLine": "ਪੇਆਫ਼: {{label}}",
     "orphanPayoffLine": "ਬਿਨਾਂ ਸੈੱਟਅੱਪ ਪੇਆਫ਼: {{label}}",
+    "setupElsewhereLine": "ਸੈੱਟਅੱਪ, ਜਿਸ ਦਾ ਪੇਆਫ਼ {{scripts}} ਵਿੱਚ ਹੈ: {{label}}",
+    "payoffElsewhereLine": "ਪੇਆਫ਼, ਜਿਸ ਦਾ ਸੈੱਟਅੱਪ {{scripts}} ਵਿੱਚ ਹੈ: {{label}}",
     "untitledNote": "ਬਿਨਾਂ ਸਿਰਲੇਖ ਨੋਟ",
     "order": "ਕ੍ਰਮ",
     "scriptOrder": "ਸਕ੍ਰਿਪਟ ਦਾ ਕ੍ਰਮ",

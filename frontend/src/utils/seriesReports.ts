@@ -20,6 +20,7 @@ import { questionsReport } from './storyQuestions';
 import { t } from '../i18n';
 import { seriesDepartmentReport, seriesDepartments } from './departmentBreakdown';
 import { nextStepsParts, nextStepsReport, roomNotesParts, roomNotesReport, type RoomSession } from './roomNotes';
+import { seriesSetupsReport } from './seriesSetupsReport';
 import { episodeBudgetsReport, seriesBudgetReport } from './seriesBudget';
 
 export interface Episode {
@@ -194,12 +195,15 @@ export function seriesEpisodeReport(episodes: Episode[]): ReportTable {
   };
 }
 
+/** An episode that could not be read, so a report can say what it doesn't know. */
+export type UnreadEpisode = Pick<ScriptMeta, 'id' | 'title'>;
+
 export interface SeriesReport {
   id: string;
   label: string;
   description: string;
-  /** `shared` is the Story Bible the project's scripts share, `room` its writers' room notes. */
-  build: (episodes: Episode[], shared?: BibleEntry[], part?: string, room?: RoomSession[]) => ReportTable;
+  /** `shared` is the Story Bible the project's scripts share, `unread` the episodes that could not be read, `room` its writers' room notes. */
+  build: (episodes: Episode[], shared?: BibleEntry[], part?: string, unread?: UnreadEpisode[], room?: RoomSession[]) => ReportTable;
   /** The parts the report can be narrowed to, for these episodes. */
   parts?: (episodes: Episode[], room?: RoomSession[]) => ReportPart[];
   /** Made from what only the project's owner sees, so not offered in a project someone else shares. */
@@ -245,7 +249,8 @@ export const SERIES_REPORTS: SeriesReport[] = [
   { id: 'episode-budgets', get label() { return t('projects:seriesReports.budget.episodesLabel'); }, get description() { return t('projects:seriesReports.budget.episodesDescription'); }, build: episodeBudgetsReport },
   { id: 'departments', get label() { return t('messages:reports.departments.label'); }, get description() { return t('projects:seriesReports.departments.description'); }, build: (episodes, _shared, part) => seriesDepartmentReport(episodes, part), parts: (episodes) => seriesDepartments(episodes) },
   { id: 'who-knows-what', get label() { return t('story:storyBible.report.label'); }, get description() { return t('story:storyBible.report.description'); }, build: seriesKnowledgeReport },
+  { id: 'setups-payoffs', get label() { return t('projects:seriesReports.setups.label'); }, get description() { return t('projects:seriesReports.setups.description'); }, build: (episodes, _shared, _part, unread) => seriesSetupsReport(episodes, unread) },
   { id: 'story-questions', get label() { return t('story:storyBible.question.report.label'); }, get description() { return t('story:storyBible.question.report.description'); }, build: seriesQuestionsReport },
-  { id: 'next-steps', get label() { return t('story:room.steps.label'); }, get description() { return t('story:room.steps.description'); }, build: (episodes, _shared, part, room = []) => nextStepsReport(room, episodeNames(episodes), part), parts: (_episodes, room = []) => nextStepsParts(room), ownerOnly: true },
-  { id: 'room-notes', get label() { return t('story:room.report.label'); }, get description() { return t('story:room.report.description'); }, build: (episodes, _shared, part, room = []) => roomNotesReport(room, episodeNames(episodes), part), parts: (episodes, room = []) => roomNotesParts(room, episodeNames(episodes)), ownerOnly: true },
+  { id: 'next-steps', get label() { return t('story:room.steps.label'); }, get description() { return t('story:room.steps.description'); }, build: (episodes, _shared, part, _unread, room = []) => nextStepsReport(room, episodeNames(episodes), part), parts: (_episodes, room = []) => nextStepsParts(room), ownerOnly: true },
+  { id: 'room-notes', get label() { return t('story:room.report.label'); }, get description() { return t('story:room.report.description'); }, build: (episodes, _shared, part, _unread, room = []) => roomNotesReport(room, episodeNames(episodes), part), parts: (episodes, room = []) => roomNotesParts(room, episodeNames(episodes)), ownerOnly: true },
 ];

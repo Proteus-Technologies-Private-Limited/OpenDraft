@@ -796,6 +796,18 @@
       "contingency": "Imprevistos",
       "counted": "Episodios con presupuesto: {{budgets}} de {{total}}",
       "mixed": "Estos episodios están presupuestados en monedas distintas, así que no se suman"
+    },
+    "setups": {
+      "label": "Planteamientos y resoluciones",
+      "description": "Todos los planteamientos de la serie, dónde se resuelven y cuáles no se resuelven nunca.",
+      "summary": "Planteamientos: {{setups}} · Sin resolver: {{unpaid}} · Resueltos en otro episodio: {{across}}",
+      "setup": "Planteamiento",
+      "payoff": "Resolución",
+      "unpaid": "Sin resolución",
+      "early": "La resolución aparece antes del planteamiento",
+      "noSetup": "Sin planteamiento",
+      "payoffNotKnown": "Resolución desconocida",
+      "setupNotKnown": "Planteamiento desconocido ({{script}})"
     }
   },
   "projectRename": {

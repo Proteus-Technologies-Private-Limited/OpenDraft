@@ -191,6 +191,8 @@
     "unpaidSetupLine": "تمهيد بلا ثمرة: {{label}}",
     "payoffLine": "ثمرة: {{label}}",
     "orphanPayoffLine": "ثمرة بلا تمهيد: {{label}}",
+    "setupElsewhereLine": "تمهيد ثمرته في {{scripts}}: {{label}}",
+    "payoffElsewhereLine": "ثمرة تمهيدها في {{scripts}}: {{label}}",
     "untitledNote": "ملاحظة بلا عنوان",
     "order": "الترتيب",
     "scriptOrder": "ترتيب السيناريو",

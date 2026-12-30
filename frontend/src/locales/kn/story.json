@@ -179,6 +179,8 @@
     "unpaidSetupLine": "ಪೇಆಫ್ ಇಲ್ಲದ ಸೆಟಪ್: {{label}}",
     "payoffLine": "ಪೇಆಫ್: {{label}}",
     "orphanPayoffLine": "ಸೆಟಪ್ ಇಲ್ಲದ ಪೇಆಫ್: {{label}}",
+    "setupElsewhereLine": "ಸೆಟಪ್, ಪೇಆಫ್ ಬೇರೆ ಸ್ಕ್ರಿಪ್ಟ್‌ನಲ್ಲಿ ({{scripts}}): {{label}}",
+    "payoffElsewhereLine": "ಪೇಆಫ್, ಸೆಟಪ್ ಬೇರೆ ಸ್ಕ್ರಿಪ್ಟ್‌ನಲ್ಲಿ ({{scripts}}): {{label}}",
     "untitledNote": "ಶೀರ್ಷಿಕೆಯಿಲ್ಲದ ಟಿಪ್ಪಣಿ",
     "order": "ಕ್ರಮ",
     "scriptOrder": "ಸ್ಕ್ರಿಪ್ಟ್ ಕ್ರಮ",

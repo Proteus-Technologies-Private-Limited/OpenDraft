@@ -179,6 +179,8 @@
     "unpaidSetupLine": "পেঅফ ছাড়া সেটআপ: {{label}}",
     "payoffLine": "পেঅফ: {{label}}",
     "orphanPayoffLine": "সেটআপ ছাড়া পেঅফ: {{label}}",
+    "setupElsewhereLine": "সেটআপ, পেঅফ অন্য স্ক্রিপ্টে ({{scripts}}): {{label}}",
+    "payoffElsewhereLine": "পেঅফ, সেটআপ অন্য স্ক্রিপ্টে ({{scripts}}): {{label}}",
     "untitledNote": "শিরোনামহীন নোট",
     "order": "ক্রম",
     "scriptOrder": "স্ক্রিপ্টের ক্রম",

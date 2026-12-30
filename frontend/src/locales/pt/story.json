@@ -182,6 +182,8 @@
     "unpaidSetupLine": "Preparação sem pagamento: {{label}}",
     "payoffLine": "Pagamento: {{label}}",
     "orphanPayoffLine": "Pagamento sem preparação: {{label}}",
+    "setupElsewhereLine": "Preparação paga em {{scripts}}: {{label}}",
+    "payoffElsewhereLine": "Pagamento preparado em {{scripts}}: {{label}}",
     "untitledNote": "Nota sem título",
     "order": "Ordem",
     "scriptOrder": "Ordem do roteiro",

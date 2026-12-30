@@ -796,6 +796,18 @@
       "contingency": "Contingência",
       "counted": "Episódios com orçamento: {{budgets}} de {{total}}",
       "mixed": "Estes episódios estão orçados em moedas diferentes, por isso não são somados"
+    },
+    "setups": {
+      "label": "Preparações e pagamentos",
+      "description": "Todas as preparações da série, onde são pagas e quais nunca são.",
+      "summary": "Preparações: {{setups}} · Sem pagamento: {{unpaid}} · Pagas em outro episódio: {{across}}",
+      "setup": "Preparação",
+      "payoff": "Pagamento",
+      "unpaid": "Sem pagamento",
+      "early": "O pagamento vem antes da preparação",
+      "noSetup": "Sem preparação",
+      "payoffNotKnown": "Pagamento desconhecido",
+      "setupNotKnown": "Preparação desconhecida ({{script}})"
     }
   },
   "projectRename": {

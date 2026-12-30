@@ -35,6 +35,8 @@
     "unpaidSetup": "Bu hazırlığın hiç karşılığı yok.",
     "payoffWithoutSetup": "Bu karşılığın hazırlığı yok.",
     "payoffBeforeSetup": "Bu karşılık, hazırlığından önce geliyor: “{{reference}}”.",
+    "readingScripts": "Projedeki diğer senaryoların hazırlıkları ve karşılıkları okunuyor…",
+    "scriptsUnread": "Projedeki diğer senaryolardan bazıları okunamadı; buradaki bir hazırlığın karşılığı onlardan birinde olabilir.",
     "pictureNoAlt": "Bu resmin alternatif metni yok. Resmin menüsünü açıp Alternatif Metin'i seçin.",
     "storyboardNoAlt": "Bu sahnenin storyboard karesi {{reference}} için alternatif metin yok.",
     "beatPictureNoAlt": "“{{reference}}” vuruşundaki resmin alternatif metni yok.",

@@ -179,6 +179,8 @@
     "unpaidSetupLine": "పేఆఫ్ లేని సెటప్: {{label}}",
     "payoffLine": "పేఆఫ్: {{label}}",
     "orphanPayoffLine": "సెటప్ లేని పేఆఫ్: {{label}}",
+    "setupElsewhereLine": "సెటప్, పేఆఫ్ మరో స్క్రిప్ట్‌లో ({{scripts}}): {{label}}",
+    "payoffElsewhereLine": "పేఆఫ్, సెటప్ మరో స్క్రిప్ట్‌లో ({{scripts}}): {{label}}",
     "untitledNote": "శీర్షిక లేని గమనిక",
     "order": "క్రమం",
     "scriptOrder": "స్క్రిప్ట్ క్రమం",

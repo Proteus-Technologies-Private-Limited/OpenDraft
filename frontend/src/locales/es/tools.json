@@ -35,6 +35,8 @@
     "unpaidSetup": "Este planteamiento nunca se resuelve.",
     "payoffWithoutSetup": "Esta resolución no tiene planteamiento.",
     "payoffBeforeSetup": "Esta resolución aparece antes de su planteamiento, «{{reference}}».",
+    "readingScripts": "Leyendo los planteamientos y resoluciones de los demás guiones del proyecto…",
+    "scriptsUnread": "No se pudieron leer algunos de los demás guiones del proyecto, así que un planteamiento de esta lista puede resolverse en uno de ellos.",
     "pictureNoAlt": "Esta imagen no tiene texto alternativo. Abre el menú de la imagen y elige Texto alternativo.",
     "storyboardNoAlt": "El cuadro {{reference}} del storyboard de esta escena no tiene texto alternativo.",
     "beatPictureNoAlt": "La imagen del beat «{{reference}}» no tiene texto alternativo.",

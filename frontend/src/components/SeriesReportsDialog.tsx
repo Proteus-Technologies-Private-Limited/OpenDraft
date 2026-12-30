@@ -6,7 +6,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ScriptMeta, ScriptResponse } from '../services/api';
-import { SERIES_REPORTS, type Episode } from '../utils/seriesReports';
+import { SERIES_REPORTS, type Episode, type UnreadEpisode } from '../utils/seriesReports';
 import { seasonReport, type SeasonItem } from '../utils/seasonBoard';
 import { savedTimingOptions } from '../utils/scriptTiming';
 import { useSeriesBible } from '../hooks/useSeriesBible';
@@ -34,14 +34,14 @@ const SeriesReportsDialog: React.FC<Props> = ({ project, projectName, scripts: o
   const [scripts] = useState(opened);
   const [episodes, setEpisodes] = useState<Episode[] | null>(null);
   const [done, setDone] = useState(0);
-  const [unread, setUnread] = useState<string[]>([]);
+  const [unread, setUnread] = useState<UnreadEpisode[]>([]);
 
   // Read once, one script at a time, as the batch export does.
   useEffect(() => {
     let cancelled = false;
     void (async () => {
       const read: Episode[] = [];
-      const failed: string[] = [];
+      const failed: UnreadEpisode[] = [];
       for (const [i, meta] of scripts.entries()) {
         try {
           const { content } = await readScript(meta.id);
@@ -49,7 +49,7 @@ const SeriesReportsDialog: React.FC<Props> = ({ project, projectName, scripts: o
           read.push({ id: meta.id, title: meta.title, doc: saved, timing: savedTimingOptions(saved) });
         } catch (err) {
           console.error('[series reports] could not read', meta.title, err);
-          failed.push(meta.title);
+          failed.push({ id: meta.id, title: meta.title });
         }
         if (cancelled) return;
         setDone(i + 1);
@@ -71,14 +71,14 @@ const SeriesReportsDialog: React.FC<Props> = ({ project, projectName, scripts: o
     key: r.id,
     label: r.label,
     description: r.description,
-    build: (part?: string) => r.build(episodes ?? [], bible?.entries, part, room),
+    build: (part?: string) => r.build(episodes ?? [], bible?.entries, part, unread, room),
     parts: r.parts ? () => r.parts!(episodes ?? [], room) : undefined,
   })), ...(season ? [{
     key: 'season',
     label: t('season.report'),
     description: t('season.reportDescription'),
     build: () => seasonReport(season, titles),
-  }] : [])], [scripts, episodes, bible, room, own, season, titles, t]);
+  }] : [])], [scripts, episodes, unread, bible, room, own, season, titles, t]);
 
   return (
     <ReportBrowser
@@ -88,7 +88,7 @@ const SeriesReportsDialog: React.FC<Props> = ({ project, projectName, scripts: o
       sourceTitle={projectName}
       pending={episodes ? undefined : t('seriesReports.loading', { done, total: scripts.length })}
       notice={[
-        unread.length ? t('seriesReports.leftOut', { titles: unread.join(', ') }) : '',
+        unread.length ? t('seriesReports.leftOut', { titles: unread.map((s) => s.title).join(', ') }) : '',
         roomError ? t('story:room.loadFailed', { message: roomError }) : '',
       ].filter(Boolean).join(' ') || undefined}
       onClose={onClose}

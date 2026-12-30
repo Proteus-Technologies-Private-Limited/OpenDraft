@@ -179,6 +179,8 @@
     "unpaidSetupLine": "ପେଅଫ ବିନା ସେଟଅପ: {{label}}",
     "payoffLine": "ପେଅଫ: {{label}}",
     "orphanPayoffLine": "ସେଟଅପ ବିନା ପେଅଫ: {{label}}",
+    "setupElsewhereLine": "ସେଟଅପ, ପେଅଫ ଅନ୍ୟ ସ୍କ୍ରିପ୍ଟରେ ({{scripts}}): {{label}}",
+    "payoffElsewhereLine": "ପେଅଫ, ସେଟଅପ ଅନ୍ୟ ସ୍କ୍ରିପ୍ଟରେ ({{scripts}}): {{label}}",
     "untitledNote": "ଶୀର୍ଷକହୀନ ଟିପ୍ପଣୀ",
     "order": "କ୍ରମ",
     "scriptOrder": "ସ୍କ୍ରିପ୍ଟର କ୍ରମ",

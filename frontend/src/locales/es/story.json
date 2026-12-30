@@ -182,6 +182,8 @@
     "unpaidSetupLine": "Planteamiento sin resolución: {{label}}",
     "payoffLine": "Resolución: {{label}}",
     "orphanPayoffLine": "Resolución sin planteamiento: {{label}}",
+    "setupElsewhereLine": "Planteamiento que se resuelve en {{scripts}}: {{label}}",
+    "payoffElsewhereLine": "Resolución de algo planteado en {{scripts}}: {{label}}",
     "untitledNote": "Nota sin título",
     "order": "Orden",
     "scriptOrder": "Orden del guion",

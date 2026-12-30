@@ -179,6 +179,8 @@
     "unpaidSetupLine": "पेऑफशिवाय सेटअप: {{label}}",
     "payoffLine": "पेऑफ: {{label}}",
     "orphanPayoffLine": "सेटअपशिवाय पेऑफ: {{label}}",
+    "setupElsewhereLine": "सेटअप, ज्याचा पेऑफ {{scripts}} मध्ये आहे: {{label}}",
+    "payoffElsewhereLine": "पेऑफ, ज्याचा सेटअप {{scripts}} मध्ये आहे: {{label}}",
     "untitledNote": "शीर्षक नसलेली टीप",
     "order": "क्रम",
     "scriptOrder": "स्क्रिप्टचा क्रम",

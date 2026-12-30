@@ -179,6 +179,8 @@
     "unpaidSetupLine": "Setup, no payoff: {{label}}",
     "payoffLine": "Payoff: {{label}}",
     "orphanPayoffLine": "Payoff, no setup: {{label}}",
+    "setupElsewhereLine": "Setup, pays off in {{scripts}}: {{label}}",
+    "payoffElsewhereLine": "Payoff, set up in {{scripts}}: {{label}}",
     "untitledNote": "Untitled note",
     "order": "Order",
     "scriptOrder": "Script order",

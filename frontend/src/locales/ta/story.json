@@ -179,6 +179,8 @@
     "unpaidSetupLine": "பேஆஃப் இல்லாத செட்அப்: {{label}}",
     "payoffLine": "பேஆஃப்: {{label}}",
     "orphanPayoffLine": "செட்அப் இல்லாத பேஆஃப்: {{label}}",
+    "setupElsewhereLine": "செட்அப், பேஆஃப் வேறு ஸ்கிரிப்டில் ({{scripts}}): {{label}}",
+    "payoffElsewhereLine": "பேஆஃப், செட்அப் வேறு ஸ்கிரிப்டில் ({{scripts}}): {{label}}",
     "untitledNote": "தலைப்பில்லாத குறிப்பு",
     "order": "வரிசை",
     "scriptOrder": "திரைக்கதை வரிசை",

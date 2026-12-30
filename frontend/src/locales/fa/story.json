@@ -179,6 +179,8 @@
     "unpaidSetupLine": "کاشت بی‌برداشت: {{label}}",
     "payoffLine": "برداشت: {{label}}",
     "orphanPayoffLine": "برداشت بی‌کاشت: {{label}}",
+    "setupElsewhereLine": "کاشت با برداشت در {{scripts}}: {{label}}",
+    "payoffElsewhereLine": "برداشت با کاشت در {{scripts}}: {{label}}",
     "untitledNote": "یادداشت بی‌عنوان",
     "order": "ترتیب",
     "scriptOrder": "ترتیب فیلمنامه",
