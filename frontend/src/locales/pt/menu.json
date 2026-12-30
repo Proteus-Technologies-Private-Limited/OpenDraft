@@ -248,6 +248,7 @@
     "trackChangesSinceCheckIn": "Controlar alterações desde o último check-in",
     "seriesReports": "Relatórios da série…",
     "seriesBible": "Bíblia da série…",
+    "writersGuide": "Guia para roteiristas…",
     "renameAcrossScripts": "Renomear em todos os roteiros…",
     "projectFromZip": "Projeto de ZIP…",
     "scriptFromLink": "Roteiro de um link…",
@@ -268,7 +269,9 @@
     "narrationScript": "Roteiro de narração do audiolivro…",
     "narrationScriptTip": "Preparar o manuscrito para gravação, com créditos, guia de pronúncia e a duração de cada capítulo",
     "podcastExport": "Capítulos e transcrição do podcast…",
-    "podcastExportTip": "Os capítulos do episódio com os respetivos tempos e uma transcrição com os nomes de quem fala, para o serviço de podcast"
+    "podcastExportTip": "Os capítulos do episódio com os respetivos tempos e uma transcrição com os nomes de quem fala, para o serviço de podcast",
+    "exportRights": "Direitos e obra original…",
+    "exportRightsTip": "Em que o roteiro se baseia, quem deu permissão e os direitos que você vendeu"
   },
   "edit": {
     "edit": "Editar",
@@ -529,7 +532,9 @@
     "characterArcsTip": "Onde cada personagem está em cada cena, numa grade",
     "storyBible": "Bíblia da história…",
     "storyBibleTip": "Objetos, lugares, regras e lore, ligados entre si e aos personagens",
-    "thesaurus": "Dicionário de sinônimos…"
+    "thesaurus": "Dicionário de sinônimos…",
+    "uploadCheck": "Verificar antes de enviar…",
+    "uploadCheckTip": "Compara o roteiro com os limites de páginas e as regras de formato de The Black List"
   },
   "palette": {
     "nothing": "Nenhum comando corresponde a “{{query}}”"

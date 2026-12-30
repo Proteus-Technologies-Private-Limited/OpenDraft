@@ -248,6 +248,7 @@
     "trackChangesSinceCheckIn": "Suivre les modifications depuis le dernier archivage",
     "seriesReports": "Rapports de la série…",
     "seriesBible": "Bible de la série…",
+    "writersGuide": "Guide des scénaristes…",
     "renameAcrossScripts": "Renommer dans tous les scripts…",
     "projectFromZip": "Projet depuis un ZIP…",
     "scriptFromLink": "Scénario depuis un lien…",
@@ -268,7 +269,9 @@
     "narrationScript": "Script de narration du livre audio…",
     "narrationScriptTip": "Mettre le manuscrit en forme pour l'enregistrement, avec génériques, guide de prononciation et durée de chaque chapitre",
     "podcastExport": "Chapitres et transcription du podcast…",
-    "podcastExportTip": "Les chapitres de l’épisode avec leurs minutages et une transcription avec le nom des intervenants, pour votre hébergeur de podcast"
+    "podcastExportTip": "Les chapitres de l’épisode avec leurs minutages et une transcription avec le nom des intervenants, pour votre hébergeur de podcast",
+    "exportRights": "Droits et œuvre d'origine…",
+    "exportRightsTip": "Ce dont le script est tiré, qui a donné son accord et les droits que vous avez vendus"
   },
   "edit": {
     "edit": "Édition",
@@ -529,7 +532,9 @@
     "characterArcsTip": "Où en est chaque personnage dans chaque scène, en grille",
     "storyBible": "Bible de l’histoire…",
     "storyBibleTip": "Accessoires, lieux, règles et univers, liés entre eux et aux personnages",
-    "thesaurus": "Dictionnaire des synonymes…"
+    "thesaurus": "Dictionnaire des synonymes…",
+    "uploadCheck": "Vérifier avant l’envoi…",
+    "uploadCheckTip": "Comparer le scénario aux limites de pages et aux règles de format de The Black List"
   },
   "palette": {
     "nothing": "Aucune commande ne correspond à « {{query}} »"

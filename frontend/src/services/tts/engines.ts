@@ -114,7 +114,7 @@ let aiCache: { signature: string; engine: AiEngine } | null = null;
 
 function aiSignature(s: VoiceSettingsState): string {
   return JSON.stringify([s.aiProvider, s.apiKeys[s.aiProvider as keyof typeof s.apiKeys] || '',
-    s.openaiModel, s.elevenlabsModel, s.geminiModel, s.azureRegion, s.compatibleBaseUrl, s.compatibleModel, s.compatibleVoices]);
+    s.openaiModel, s.elevenlabsModel, s.geminiModel, s.azureRegion, s.compatibleBaseUrl, s.compatibleModel, s.compatibleVoices, s.voicePresets]);
 }
 
 /** The configured AI engine, rebuilt only when its settings change. */

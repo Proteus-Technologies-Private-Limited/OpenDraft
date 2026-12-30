@@ -41,6 +41,7 @@ export const MULTICAM_SITCOM_TEMPLATE: FormattingTemplate = {
   createdAt: '',
   updatedAt: '',
   scriptTypeGroup: 'TV',
+  forSeries: true,
   scriptTypeTagline: 'Live-audience sitcom (Big Bang Theory, Mom)',
   pageTimeSeconds: 30,
   // 45 to 55 pages (2026); the Black List accepts 35 to 65, the lighter warning.

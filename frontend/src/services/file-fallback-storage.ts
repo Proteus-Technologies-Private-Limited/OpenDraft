@@ -42,6 +42,7 @@ import type {
   LinkPreview,
   DemoInfo,
 } from './api';
+import { scriptFormatMeta } from '../utils/savedFormat';
 import { normalizeFormat } from '../utils/scriptFormat';
 import { browserLocationStore, createLocationApi, forgetBrowserLocations } from './localLocations';
 
@@ -398,7 +399,7 @@ export async function createFileFallbackStorage() {
       const meta: ScriptMeta = {
         id, title: scriptData.title, author: '', format: normalizeFormat(scriptData.format),
         created_at: ts, updated_at: ts, page_count: 0,
-        size_bytes: sizeBytes, color: '', pinned: false, sort_order: 0, preview: '',
+        size_bytes: sizeBytes, color: '', pinned: false, sort_order: 0, preview: '', ...scriptFormatMeta(content),
       };
       idx.scripts[id] = { meta, project_id: projectId };
       if (idx.projects[projectId]) idx.projects[projectId].updated_at = ts;
@@ -428,6 +429,7 @@ export async function createFileFallbackStorage() {
         // in-memory metadata (size_bytes, updated_at) before the file is good.
         const sizeBytes = await writeScriptContent(scriptId, prepareReviewSave(updates.content));
         s.meta.size_bytes = sizeBytes;
+        Object.assign(s.meta, scriptFormatMeta(updates.content));
         content = prepareReviewSave(updates.content);
       }
       if (updates.title !== undefined) s.meta.title = updates.title;

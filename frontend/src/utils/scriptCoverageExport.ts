@@ -229,8 +229,8 @@ export async function coveragePdf(report: CoverageReport, options: CoveragePdfOp
   for (const { heading: title, list } of lists) {
     if (title) heading(title, listSize);
     for (const c of list) {
-      room(listSize * 1.4 * (c.about ? 2 : 1));
-      block('P', c.name, MARGIN, usable, 'bold', listSize);
+      room(listSize * 1.4 * (c.name && c.about ? 2 : 1));
+      if (c.name) block('P', c.name, MARGIN, usable, 'bold', listSize);
       for (const para of paragraphs(c.about)) block('P', para, MARGIN, usable, 'normal', listSize);
       y += Math.floor(listSize / 2);
     }
@@ -329,7 +329,7 @@ export async function coverageDocx(report: CoverageReport, options: CoverageFile
     children.push(...(title ? [heading(title, false, listSize)] : []), ...list.flatMap((c) => {
       const about = paragraphs(c.about);
       return [
-        body(c.name, { bold: true, size: listSize, keepNext: !!about.length, after: about.length ? 0 : 100 }),
+        ...(c.name ? [body(c.name, { bold: true, size: listSize, keepNext: !!about.length, after: about.length ? 0 : 100 })] : []),
         ...about.map((para, i) => body(para, { size: listSize, after: i < about.length - 1 ? 0 : 100 })),
       ];
     }));

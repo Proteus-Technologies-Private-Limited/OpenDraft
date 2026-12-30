@@ -25,6 +25,7 @@ import type {
   LinkPreview,
   DemoInfo,
 } from './api';
+import { scriptFormatMeta } from '../utils/savedFormat';
 import { normalizeFormat } from '../utils/scriptFormat';
 import { browserLocationStore, createLocationApi, forgetBrowserLocations } from './localLocations';
 
@@ -165,7 +166,7 @@ export function createFallbackStorage() {
       const data = loadData();
       return Object.values(data.scripts)
         .filter((s) => s.project_id === projectId)
-        .map((s) => s.meta)
+        .map((s) => ({ ...s.meta, ...scriptFormatMeta(s.content) }))
         .sort((a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime());
     },
 

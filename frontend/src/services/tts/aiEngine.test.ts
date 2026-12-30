@@ -5,7 +5,7 @@ vi.mock('@tauri-apps/api/core', () => ({ invoke: (...args: unknown[]) => invoke(
 // Kokoro pulls in a worker; nothing here reaches it.
 vi.mock('./kokoroClient', () => ({ kokoroGenerate: vi.fn(), kokoroVoices: vi.fn() }));
 
-import { AiEngine, parseServerVoices, unframeSpeechServerResponse } from './aiEngine';
+import { AiEngine, listServerVoices, parseServerVoices, unframeSpeechServerResponse } from './aiEngine';
 
 /** What tts_speech_server_request answers: status, Content-Type length, Content-Type, body. */
 function framed(status: number, contentType: string, body: Uint8Array | string): ArrayBuffer {
@@ -207,5 +207,62 @@ describe('a speech server of the writer\'s own', () => {
     const pending = engine.synthesise('Hello.', 'openai-compatible:alloy', undefined, ctrl.signal);
     ctrl.abort();
     await expect(pending).rejects.toMatchObject({ name: 'AbortError' });
+  });
+});
+
+describe('voice presets', () => {
+  const grandpa = {
+    id: 'grandpa', name: 'Grandpa', baseUrl: 'http://127.0.0.1:4123/v1/', key: 'k', model: 'chatterbox',
+    voice: 'old-man', speed: 0.9, extra: { exaggeration: 0.7, response_format: 'wav', input: 'not this' },
+  };
+  const engineWith = (over = {}) => new AiEngine({ ...compatible, ...over, voicePresets: [grandpa] });
+
+  function answering(status: number, body: BodyInit | null, type = 'audio/wav') {
+    const fetched = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(async () => new Response(body, { status, headers: { 'Content-Type': type } }));
+    vi.stubGlobal('fetch', fetched);
+    return fetched;
+  }
+
+  it('are offered beside the voices of another provider', async () => {
+    stubWindow(false);
+    const voices = await engineWith({ aiProvider: 'openai' }).listVoices();
+    expect(voices[0].id).toBe('openai:alloy');
+    expect(voices.at(-1)).toMatchObject({ id: 'preset:grandpa', name: 'Grandpa', detail: '127.0.0.1:4123', preset: true });
+  });
+
+  it('read from their own server, with their own settings, whatever the provider is', async () => {
+    stubWindow(false);
+    const fetched = answering(200, new Uint8Array([1, 2]));
+    await engineWith({ aiProvider: 'openai' }).render('Hello.', { voiceId: 'preset:grandpa', style: 'softly', direction: 'whispering' }).catch(() => undefined);
+    const [url, init] = fetched.mock.calls[0];
+    expect(url).toBe('http://127.0.0.1:4123/v1/audio/speech');
+    expect(init?.headers).toMatchObject({ Authorization: 'Bearer k' });
+    expect(JSON.parse(String(init?.body))).toEqual({
+      exaggeration: 0.7, response_format: 'wav', model: 'chatterbox', voice: 'old-man', input: 'Hello.', speed: 0.9,
+    });
+  });
+
+  it('go through the app rather than its web view', async () => {
+    stubWindow(true);
+    invoke.mockResolvedValue(framed(200, 'audio/wav', new Uint8Array([1])));
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(new Uint8Array([1]))));
+    await engineWith({ aiProvider: 'kokoro' }).render('Hello.', { voiceId: 'preset:grandpa' });
+    expect(invoke).toHaveBeenCalledWith('tts_speech_server_request', expect.objectContaining({ url: 'http://127.0.0.1:4123/v1/audio/speech' }));
+  });
+
+  it('name the preset when its server fails', async () => {
+    stubWindow(false);
+    answering(500, '{"detail":"out of memory"}', 'application/json');
+    await expect(engineWith().render('Hello.', { voiceId: 'preset:grandpa' })).rejects.toThrow(/Grandpa.*500.*out of memory/);
+  });
+
+  it('list a server\'s voices, and say when it refuses the key', async () => {
+    stubWindow(false);
+    answering(200, '{"voices":["a"]}', 'application/json');
+    expect(await listServerVoices(grandpa)).toEqual([{ id: 'a', name: 'a' }]);
+    answering(404, '{}', 'application/json');
+    expect(await listServerVoices(grandpa)).toEqual([]);
+    answering(401, '{}', 'application/json');
+    await expect(listServerVoices(grandpa)).rejects.toThrow(/API key/);
   });
 });

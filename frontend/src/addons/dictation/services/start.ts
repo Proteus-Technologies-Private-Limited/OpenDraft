@@ -34,7 +34,7 @@ export function claimDictation(signal: AbortSignal, handsFree = false): () => vo
  * is over once `callbacks.end` runs or `signal` aborts.
  */
 export async function startRecognition(
-  { engine, language }: DictationSettings,
+  settings: DictationSettings,
   callbacks: RecognitionCallbacks,
   signal: AbortSignal,
   { continuous = false, names = [] }: {
@@ -44,13 +44,14 @@ export async function startRecognition(
     names?: readonly string[];
   } = {},
 ): Promise<RecognitionSession> {
+  const { engine, language } = settings;
   if (!availableEngines().includes(engine)) throw new Error(t('addons:dictation.error.engineUnavailable'));
   const release = claimDictation(signal);
   const own: RecognitionCallbacks = { ...callbacks, end: () => { release(); callbacks.end(); } };
   try {
     if (engine === 'device') return await startNativeRecognition(language, own, signal, names);
     if (engine === 'browser') return startBrowserRecognition(language, own, { continuous });
-    return await startLocalRecognition(language, own, signal, names);
+    return await startLocalRecognition(settings, own, signal, names);
   } catch (error) {
     release();
     throw error;
