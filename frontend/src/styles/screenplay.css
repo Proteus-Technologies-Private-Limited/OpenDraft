@@ -15600,14 +15600,15 @@ del.suggestion-delete {
   .page.phone-view.show-element-numbers [data-element-number]::before {
     display: none;
   }
-  /* No margin to sit in: the chip takes a little of the line's own width. */
+  /* No margin to sit in: the text wraps around the chip instead, for the two
+     lines it and the space under it take up. The arrows reach no further than
+     that, so they never cover the words. */
   .page.phone-view .alternate-chip {
-    margin-right: 0;
-    /* Level with the top of its line: a long name can reach over it. */
-    margin-top: 0;
-    margin-bottom: -8px;
-    margin-left: 8px;
-    width: 72px;
+    margin: 0 0 8px 8px;
+    width: 84px;
+  }
+  .page.phone-view .alternate-chip-step::before {
+    inset: 0 0 -8px;
   }
   /* Small enough for the 18px beside the text, so it is seen without moving the line. */
   .page.phone-view .episode-marker {
@@ -16026,9 +16027,8 @@ html.phone .menu-bar.chrome-comfortable .menu-item { min-height: 46px; }
 }
 .page.phone-view .alternate-chip.scene-alternate-chip {
   float: right;
-  width: auto;
-  margin-right: 0;
-  margin-left: 4px;
+  width: 112px;
+  margin: 0 0 8px 8px;
   top: 0;
 }
 /* ============ PDF IMPORT PREVIEW (components/PdfImportPreview.tsx) ============

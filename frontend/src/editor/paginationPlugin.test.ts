@@ -384,4 +384,15 @@ describe('pagination plugin — following the caret', () => {
     expect(scrollsToCaret(0, (state) => switchVersion(state).scrollIntoView())).toBe(true);
     expect(scrollsToCaret(0, (state) => state.tr.setNodeMarkup(0, testSchema.nodes.dialogue).insertText(long, 1))).toBe(true);
   });
+
+  it('follows the caret when its element is set to start a new page, and not another', () => {
+    const startNewPage = (index: number) => (state: EditorState) => {
+      let pos = 0;
+      for (let i = 0; i < index; i++) pos += state.doc.child(i).nodeSize;
+      return state.tr.setNodeAttribute(pos, 'startsNewPage', true);
+    };
+    expect(scrollsToCaret(10, startNewPage(10))).toBe(true);
+    expect(scrollsToCaret(0, startNewPage(10))).toBe(false);
+    expect(scrollsToCaret(10, (state) => startNewPage(10)(state).setMeta('appendedTransaction', state.tr))).toBe(false);
+  });
 });
