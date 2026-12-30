@@ -527,8 +527,13 @@
     "storyBibleTip": "Accessoires, lieux, règles et univers, liés entre eux et aux personnages",
     "thesaurus": "Dictionnaire des synonymes…"
   },
+  "palette": {
+    "nothing": "Aucune commande ne correspond à « {{query}} »"
+  },
   "help": {
     "help": "Aide",
+    "commandPalette": "Rechercher une commande…",
+    "commandPaletteTip": "Trouver une commande des menus par son nom et la lancer au clavier",
     "userManual": "Manuel d’utilisation…",
     "website": "Site web d’OpenDraft",
     "getApps": "Obtenir les applications de bureau et mobiles",

@@ -18,7 +18,7 @@ export type ShortcutCommandId =
   | 'new-script' | 'save' | 'save-as' | 'print'
   | 'find' | 'go-to-page' | 'add-note' | 'paste-fountain' | 'story-element'
   | 'dual-dialogue' | `element-${ElementShortcutType}`
-  | 'focus-mode' | 'zoom-in' | 'zoom-out';
+  | 'command-palette' | 'focus-mode' | 'zoom-in' | 'zoom-out';
 
 export interface ShortcutCommand {
   id: ShortcutCommandId;
@@ -45,6 +45,9 @@ export const SHORTCUT_COMMANDS: ShortcutCommand[] = [
   ...ELEMENT_SHORTCUT_TYPES.map((element, i): ShortcutCommand => ({
     id: `element-${element}`, group: 'format', defaultSpec: `Mod-${i + 1}`, element,
   })),
+  // Has a default although it came late, because it is how the keyboard finds everything else.
+  // It gives way to a macro, remapped command or add-on already on these keys (MenuBar, heldShortcuts).
+  { id: 'command-palette', group: 'view', defaultSpec: 'Mod-k', labelKey: 'menu:help.commandPalette' },
   { id: 'focus-mode', group: 'view', defaultSpec: 'Mod-Shift-f', labelKey: 'menu:view.enterFocusMode' },
   { id: 'zoom-in', group: 'view', defaultSpec: 'Mod-=', labelKey: 'menu:view.zoomIn' },
   { id: 'zoom-out', group: 'view', defaultSpec: 'Mod--', labelKey: 'menu:view.zoomOut' },
@@ -108,6 +111,13 @@ export function resolvedShortcuts(
   const out = {} as Record<ShortcutCommandId, string>;
   for (const c of SHORTCUT_COMMANDS) out[c.id] = shortcutForCommand(c.id, overrides);
   return out;
+}
+
+/** The keys commands keep for themselves: all but the palette's default, which gives way. */
+export function heldShortcuts(overrides: Partial<Record<ShortcutCommandId, string>>): string[] {
+  return SHORTCUT_COMMANDS
+    .filter((c) => c.id !== 'command-palette' || overrides[c.id] !== undefined)
+    .map((c) => shortcutForCommand(c.id, overrides));
 }
 
 export type ShortcutClash =

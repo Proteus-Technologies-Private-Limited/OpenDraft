@@ -335,7 +335,7 @@ calls. A host with its own registration module forwards to it.
 
 | Extension | Rendered by | Props / notes |
 |---|---|---|
-| `menuItems` | `components/MenuBar.tsx` | `action(ctx)` gets `{ editor }`; `disabled`/`checked` may be functions of the same `ctx` |
+| `menuItems` | `components/MenuBar.tsx` | `action(ctx)` gets `{ editor }`; `disabled`/`checked` may be functions of the same `ctx`. Also listed in Help → Find a command, by label and menu path, so give an item a label that makes sense on its own |
 | panel `right-sidebar` | `components/PluginPanelTabs.tsx` | `{ editor }`; the panel and its tab strip sit side by side in a row of their own (also inside a workspace dock). Beside the page on wide screens, an overlay at ≤900px and full width at ≤480px (as the built-in side panels), under dialogs. Fill the height and scroll inside — see section 6. Open one by dispatching `new CustomEvent('plugin-panel:open', { detail: { panelId } })` on `document` (`PLUGIN_PANEL_OPEN_EVENT`), close with `'plugin-panel:close'` and the same `detail` |
 | panel `toolbar` | `components/Toolbar.tsx` | `{ editor }`; the writer places it via toolbar customisation (`components/layout/BarsTab.tsx`, ids `plugin:<panel id>`) — it is not added automatically |
 | panel `bottom-panel` | `components/PluginBottomPanels.tsx` | `{ editor }`; a tab strip above the status bar, the open panel above it at a height the writer drags or sets from the keyboard (remembered per device). Same open/close events as the sidebar. Nothing is drawn while no plugin has one |

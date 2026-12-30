@@ -4,7 +4,7 @@ import { t } from '../../i18n';
 import { WHERE_AM_I_SHORTCUT } from '../../hooks/useCaretAnnouncements';
 import { useSettingsStore } from '../../stores/settingsStore';
 import { getOS, isTauri } from '../../services/platform';
-import { RESERVED_SHORTCUTS, canonicalSpec, resolvedShortcuts } from '../../utils/keyboardShortcuts';
+import { RESERVED_SHORTCUTS, canonicalSpec, heldShortcuts } from '../../utils/keyboardShortcuts';
 import { dictationTransaction, insertDictation } from './editor/dictation';
 import { moves } from './editor/place';
 import { scriptNames } from './names';
@@ -31,7 +31,7 @@ export function shortcutTaken(spec: string): boolean {
   const { shortcutOverrides, elementMenuShortcut, macros } = useSettingsStore.getState();
   return [
     ...RESERVED_SHORTCUTS.map((r) => r.spec),
-    ...Object.values(resolvedShortcuts(shortcutOverrides)),
+    ...heldShortcuts(shortcutOverrides),
     ...EDITOR_KEYS,
     elementMenuShortcut,
     ...macros.map((m) => m.shortcut),

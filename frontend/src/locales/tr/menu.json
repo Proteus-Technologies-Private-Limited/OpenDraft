@@ -522,8 +522,13 @@
     "storyBibleTip": "Eşyalar, mekânlar, kurallar ve evren bilgisi; birbirine ve karakterlere bağlı",
     "thesaurus": "Eş Anlamlılar Sözlüğü…"
   },
+  "palette": {
+    "nothing": "“{{query}}” ile eşleşen komut yok"
+  },
   "help": {
     "help": "Yardım",
+    "commandPalette": "Komut bul…",
+    "commandPaletteTip": "Menülerdeki herhangi bir komutu adıyla bulun ve klavyeden çalıştırın",
     "userManual": "Kullanım kılavuzu…",
     "website": "OpenDraft Web Sitesi",
     "getApps": "Masaüstü ve Mobil Uygulamaları Edinin",

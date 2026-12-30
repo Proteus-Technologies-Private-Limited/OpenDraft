@@ -522,8 +522,13 @@
     "storyBibleTip": "Props, places, rules and lore, linked to each other and to the characters",
     "thesaurus": "Thesaurus…"
   },
+  "palette": {
+    "nothing": "No command matches “{{query}}”"
+  },
   "help": {
     "help": "Help",
+    "commandPalette": "Find a command…",
+    "commandPaletteTip": "Find any menu command by name and run it from the keyboard",
     "userManual": "User Manual…",
     "website": "OpenDraft Website",
     "getApps": "Get the Desktop and Mobile Apps",

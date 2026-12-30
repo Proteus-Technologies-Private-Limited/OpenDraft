@@ -142,6 +142,13 @@ export function shouldForwardShortcut(event: ShortcutLike): boolean {
   return true;
 }
 
+const forwarded = new WeakSet<Event>();
+
+/** Whether a key was typed in a panel window, which still has the keyboard. */
+export function isForwardedShortcut(event: Event): boolean {
+  return forwarded.has(event);
+}
+
 /** Re-dispatch a shortcut on the editor's document, so the listeners there
  * (on document or window) handle it as if it had been typed in the editor. */
 export function forwardShortcut(event: KeyboardEvent, editorDocument: Document): void {
@@ -153,6 +160,7 @@ export function forwardShortcut(event: KeyboardEvent, editorDocument: Document):
     metaKey: event.metaKey, ctrlKey: event.ctrlKey, altKey: event.altKey, shiftKey: event.shiftKey,
     bubbles: true, cancelable: true,
   });
+  forwarded.add(copy);
   editorDocument.dispatchEvent(copy);
   if (copy.defaultPrevented) event.preventDefault();
 }
