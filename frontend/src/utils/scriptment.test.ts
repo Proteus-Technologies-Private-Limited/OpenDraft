@@ -6,6 +6,7 @@ import type { Editor, JSONContent } from '@tiptap/core';
 import { EditorState, type Transaction } from '@tiptap/pm/state';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BR, block, doc, pmDoc, testSchema } from '../test/screenplaySchema';
+import { useEditorStore } from '../stores/editorStore';
 import { SYSTEM_TEMPLATE_LIST, useFormattingTemplateStore } from '../stores/formattingTemplateStore';
 import { INDUSTRY_STANDARD_TEMPLATE } from '../stores/industryStandardTemplate';
 import { MANUSCRIPT_TEMPLATE } from '../stores/templates/manuscriptTemplate';
@@ -213,14 +214,25 @@ describe('changing a scriptment to a script format', () => {
     expect(editor.state.doc.eq(before)).toBe(true);
   });
 
-  it('keeps prose turned into notes in a Final Draft file, on the line above them', () => {
-    const editor = fakeEditor(SCRIPTMENT);
-    applyFormatChange(editor, {
-      template: INDUSTRY_STANDARD_TEMPLATE, isDocumentTemplate: false, conflicts: null, acts: null,
-      scriptment: { prose: 'note', speakers: ['MARA'] },
-    });
-    const cliff = exportFDX(editor.state.doc.toJSON()).split('<Paragraph Type="Scene Heading"')[2];
+  it('puts prose turned into notes in a Final Draft file when asked, and Undo takes the choice back', () => {
+    const toNotes = (notesInFdx: boolean) => {
+      const editor = fakeEditor(SCRIPTMENT);
+      const result = applyFormatChange(editor, {
+        template: INDUSTRY_STANDARD_TEMPLATE, isDocumentTemplate: false, conflicts: null, acts: null,
+        scriptment: { prose: 'note', speakers: ['MARA'] }, notesInFdx,
+      });
+      if (!result.ok) throw new Error('expected the change to apply');
+      const { pageLayout } = useEditorStore.getState();
+      return { result, pageLayout, fdx: exportFDX(editor.state.doc.toJSON(), 'T', undefined, undefined, undefined, undefined, undefined, pageLayout) };
+    };
+    expect(toNotes(false).fdx).not.toContain('She runs.');
+
+    const { result, fdx } = toNotes(true);
+    const cliff = fdx.split('<Paragraph Type="Scene Heading"')[2];
     expect(cliff).toMatch(/^[^>]*>\s*<ScriptNote>\s*<Paragraph><Text>She runs\.<\/Text><\/Paragraph>\s*<\/ScriptNote>\s*<Text[^>]*>EXT\. CLIFF - DAY/);
     expect(cliff).not.toContain('Type="Action"');
+    expect(result.undo()).toBe('full');
+    // Off is kept as nothing at all, which an older version sharing the script can read.
+    expect(useEditorStore.getState().pageLayout.footnotes).not.toHaveProperty('nonPrintingInFdx');
   });
 });

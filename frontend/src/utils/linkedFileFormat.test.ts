@@ -109,6 +109,12 @@ describe('writing and reading back', () => {
     expect(text).toContain('INT. HOUSE - DAY');
   });
 
+  it('writes notes that do not print only when the script says so', () => {
+    const script = { ...SCREENPLAY, content: [...SCREENPLAY.content, { type: 'note', content: [{ type: 'text', text: 'Private thought.' }] }] };
+    expect(serializeContentForFormat('fdx', script, 'Rain')).not.toContain('Private thought.');
+    expect(serializeContentForFormat('fdx', { ...script, _pageLayout: { footnotes: { nonPrintingInFdx: true } } }, 'Rain')).toContain('Private thought.');
+  });
+
   it('writes Final Draft in the saved script\'s own format, not the open one\'s', () => {
     const before = useFormattingTemplateStore.getState().activeTemplateId;
     useFormattingTemplateStore.getState().setActiveTemplateId(STAGE_PLAY_ID);

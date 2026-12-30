@@ -22,7 +22,7 @@ import TemplateConflictSections from './TemplateConflictSections';
 import ActStructureEditor from './ActStructureEditor';
 import { showToast } from './Toast';
 import type { FormattingTemplate } from '../stores/formattingTypes';
-import { useEditorStore } from '../stores/editorStore';
+import { resolveFootnotes, useEditorStore } from '../stores/editorStore';
 import { useSuggestModeStore } from '../stores/suggestModeStore';
 import { templateName } from '../utils/templateLabels';
 import { diffTemplates } from '../utils/templateDiff';
@@ -183,6 +183,7 @@ const FormatChangeDialog: React.FC<FormatChangeDialogProps> = ({
   const speakers = useMemo(() => (scriptment ? runOnSpeakers(editor.state.doc) : []), [scriptment, editor]);
   const [leftOut, setLeftOut] = useState<ReadonlySet<string>>(new Set());
   const [prose, setProse] = useState<ProseBecomes>('action');
+  const [notesInFdx, setNotesInFdx] = useState(() => !!resolveFootnotes(useEditorStore.getState().pageLayout).nonPrintingInFdx);
   const spoken = speakers.map((s) => s.name).filter((name) => !leftOut.has(name));
   const rewrites = scriptment && (spoken.length > 0 || prose === 'note');
   const planProblem = actsOffered && addActs ? validateActPlan(plan) : null;
@@ -202,6 +203,7 @@ const FormatChangeDialog: React.FC<FormatChangeDialogProps> = ({
       conflicts: conflicts.hasConflicts && fixConflicts ? conflicts : null,
       acts: actsOffered && addActs && outline ? { plan, outline } : null,
       scriptment: rewrites ? { prose, speakers: spoken } : null,
+      notesInFdx: rewrites && prose === 'note' ? notesInFdx : undefined,
     });
     if (!result.ok) {
       showToast(t('select.invalidDocumentApplied'), 'error');
@@ -279,7 +281,8 @@ const FormatChangeDialog: React.FC<FormatChangeDialogProps> = ({
         )}
 
         {scriptment && (
-          <ScriptmentSection speakers={speakers} leftOut={leftOut} onLeftOut={setLeftOut} prose={prose} onProse={setProse} />
+          <ScriptmentSection speakers={speakers} leftOut={leftOut} onLeftOut={setLeftOut} prose={prose} onProse={setProse}
+            notesInFdx={notesInFdx} onNotesInFdx={setNotesInFdx} />
         )}
 
         {actsOffered && outline && (

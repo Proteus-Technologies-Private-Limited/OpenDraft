@@ -1135,12 +1135,13 @@ const ProjectView: React.FC = () => {
           });
         } else {
           const kind = format as SavedExportFormat;
-          const { data, warning } = await exportSavedScript(resp.meta, saved, kind);
+          const { data, warning, notice } = await exportSavedScript(resp.meta, saved, kind);
           const [name] = uniqueFileNames([resp.meta.title], SAVED_EXPORT_EXTENSIONS[kind]);
           const { saveFile } = await import('../utils/fileOps');
           const savedFile = await saveFile(data, name, [{ name: format.toUpperCase(), extensions: [SAVED_EXPORT_EXTENSIONS[kind]] }]);
           if (warning) showToast(warning, 'error');
           if (!savedFile) return;
+          if (notice) showToast(notice, 'info');
         }
         showToast(translate('projects:view.exportedAs', { format: format.toUpperCase() }), 'success');
       } catch (err) {

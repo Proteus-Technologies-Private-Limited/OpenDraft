@@ -21,7 +21,7 @@ import { readRevisionState } from './revisionState';
 import { buildExportFootnotePlan } from './exportFootnotes';
 import { normalizePluginData } from './pluginData';
 import { renderPDF } from './pdfExporter';
-import { exportFDX } from './fdxExporter';
+import { exportFDX, notesLeftOutOfFdx } from './fdxExporter';
 import { serializeOdraft } from './odraftFormat';
 import { exportedContent } from './exportPrivacy';
 import { sanitizeExportFilename } from './exportFilename';
@@ -42,6 +42,8 @@ export interface SavedScriptFile {
   data: Uint8Array | string;
   /** What the exporter could not carry, to show the writer. */
   warning?: string;
+  /** What the writer chose to leave out, which is not a problem but worth saying. */
+  notice?: string;
 }
 
 /** A saved value that may be stored as JSON text or as the object itself. */
@@ -99,7 +101,7 @@ export async function exportSavedScript(
         template,
       },
     );
-    return { data };
+    return { data, notice: notesLeftOutOfFdx(doc, layout) ?? undefined };
   }
 
   const { bytes, warning } = await renderPDF(doc, title, layout, {

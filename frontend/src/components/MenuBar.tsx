@@ -65,7 +65,7 @@ import type { Editor as TiptapEditor } from '@tiptap/react';
  */
 // The title page's word count is brought up to date first: in a shared session it is not rewritten as people type.
 const exportJSON = (editor: TiptapEditor) => withoutSuggestionsJSON(titlePageWordCountJSON(editor.state));
-import { downloadFDX } from '../utils/fdxExporter';
+import { downloadFDX, notesLeftOutOfFdx } from '../utils/fdxExporter';
 import { downloadFountain } from '../utils/fountainExporter';
 import { exportFadeIn } from '../utils/osfExporter';
 import {
@@ -818,6 +818,16 @@ const MenuBar: React.FC<MenuBarProps> = ({
     [editor, buildSaveContent],
   );
 
+  /** Files this window has already said it leaves Note lines out of: a save is too frequent to say it each time. */
+  const toldNotesLeftOut = useRef(new Set<string>());
+  const tellNotesLeftOut = useCallback((path: string, content: Record<string, unknown> | null | undefined) => {
+    if (!content || toldNotesLeftOut.current.has(path)) return;
+    const leftOut = notesLeftOutOfFdx(content, useEditorStore.getState().pageLayout);
+    if (!leftOut) return;
+    toldNotesLeftOut.current.add(path);
+    showToast(leftOut, 'info');
+  }, []);
+
   /**
    * Write the open document back over the file it was opened from.
    *
@@ -854,6 +864,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
       const savedPayload = buildSaveContent();
       if (savedPayload) onDocumentSaved?.(JSON.stringify(savedPayload));
       clearRecoverySnapshot();
+      if (!auto && origin.format === 'fdx') tellNotesLeftOut(origin.bookmark, savedPayload);
       return true;
     } catch (err) {
       if (err instanceof ExternalSaveCancelled) { setSaveStatus('unsaved'); return false; }
@@ -868,7 +879,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
       }
       return false;
     }
-  }, [editor, serializeForOrigin, buildSaveContent, onDocumentSaved, captureWritingSave]);
+  }, [editor, serializeForOrigin, buildSaveContent, onDocumentSaved, captureWritingSave, tellNotesLeftOut]);
 
   // ── Save current editor content to backend ──
   const {
@@ -920,6 +931,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
         showToast(externalScreenplay(fileStatus.path)
           ? t('menu:toasts.savedNotToFileReview', { name, error: fileStatus.error })
           : t('menu:toasts.savedNotToFileRetry', { name, error: fileStatus.error }), 'error');
+      } else if (fileStatus?.state === 'synced' && extensionOfPath(fileStatus.path) === 'fdx') {
+        tellNotesLeftOut(fileStatus.path, content);
       }
       // The user's real copy now holds this text, so there is nothing left to
       // recover. Cleared here too, not only by the snapshot hook, so the copy is
@@ -946,7 +959,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
       reportSaveError(err, 'manual-save');
     }
     return saved;
-  }, [editor, currentProject, currentScriptId, buildSaveContent, setSaveAsOpen, saveInPlace, onDocumentSaved, captureWritingSave]);
+  }, [editor, currentProject, currentScriptId, buildSaveContent, setSaveAsOpen, saveInPlace, onDocumentSaved, captureWritingSave, tellNotesLeftOut]);
 
   /**
    * Leave the editor for another screen of the app.
@@ -2642,11 +2655,14 @@ const MenuBar: React.FC<MenuBarProps> = ({
     if (!editor) return;
     try {
       const s = useEditorStore.getState();
-      await downloadFDX(exportJSON(editor), documentTitle, s.characterProfiles, s.tagCategories, s.tags, s.beats, s.beatColumns, s.pageLayout,
+      const json = exportJSON(editor);
+      const saved = await downloadFDX(json, documentTitle, s.characterProfiles, s.tagCategories, s.tags, s.beats, s.beatColumns, s.pageLayout,
         { family: s.fontFamily, size: s.fontSize },
-        buildExportFootnotePlan(exportJSON(editor), s.pageLayout, s.notes, s.generalNotes),
+        buildExportFootnotePlan(json, s.pageLayout, s.notes, s.generalNotes),
         { mode: s.revisionMode, color: s.revisionColor, settings: s.revisionSettings },
           { sceneNumbersVisible: s.sceneNumbersVisible, elementNumbersVisible: s.elementNumbersVisible, pluginData: usePluginDataStore.getState().data });
+      const leftOut = saved ? notesLeftOutOfFdx(json, s.pageLayout) : null;
+      if (leftOut) showToast(leftOut, 'info');
     } catch (err) {
       console.error('FDX export failed:', err);
       showToast(t('menu:toasts.exportFailed', { message: err instanceof Error ? err.message : String(err) }), 'error');
