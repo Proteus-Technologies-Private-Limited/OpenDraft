@@ -13,7 +13,7 @@ import { takeCharacters } from './textSegmentation';
 import { readContentMarks } from './contentNotes';
 import { storyLinkLabel, storyLinks, type StoryLinkNote } from './setupPayoff';
 import { accessibilityFindings, type AccessibilityCheck, type AccessibilityInput } from './accessibilityHealth';
-import { actionLineFindings, type ActionLineCheck } from './actionLines';
+import { actionLineFindings, type ActionLineCheck, type ActionLinesInput } from './actionLines';
 import { similarNames, type SimilarNamesCheck, type SimilarNamesInput } from './similarNames';
 
 export type HealthCheck = 'emptyScript' | 'emptyScene' | 'duplicateScene' | 'duplicateElement'
@@ -60,8 +60,8 @@ export interface HealthOptions {
   accessibility?: AccessibilityInput;
   /** The characters' profiles, for the similar names check; absent = that check is off. */
   similarNames?: SimilarNamesInput;
-  /** Whether to check how the action is written. English screen formats only; the caller decides. */
-  actionLines?: boolean;
+  /** For the check of how the action is written; absent = that check is off. English screen formats only; the caller decides. */
+  actionLines?: ActionLinesInput;
 }
 
 export function healthOptionsForFormat(
@@ -238,7 +238,7 @@ export function analyzeScriptHealth(doc: PmNode, options: HealthOptions): Health
     }
   }
   if (options.actionLines) {
-    for (const { excerpt: sentence, ...finding } of actionLineFindings(doc)) {
+    for (const { excerpt: sentence, ...finding } of actionLineFindings(doc, options.actionLines)) {
       findings.push({ ...finding, scene: scenes.get(indexAt(finding.position)) ?? null, excerpt: excerpt(sentence) });
     }
   }

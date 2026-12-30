@@ -32,6 +32,7 @@ const NO_ENDING = list('put cut hit set shut let read spread burst quit hurt bea
 const DESCRIBES = list('named called titled entitled nicknamed dubbed labelled labeled marked considered deemed dressed painted colored coloured dyed '
   + 'handed offered asked denied awarded');
 const OBJECT = list('the a an his her its their him them it himself herself itself themselves another');
+const PARTICLE = list('up down out off back away forward home past toward towards for');
 const EED = list('agreed disagreed freed kneed decreed guaranteed refereed');
 const NOT_ED = list('red bed wed shed sled sacred naked wicked hundred');
 
@@ -48,7 +49,7 @@ const LEADS_IN = list('and but then so now as when while suddenly finally again 
 const EARLIER = list('who whom whose which that where when what why how because since after before if whether than until though although unless once');
 /** Words that open a sentence with a capital and are not what it is about. */
 const NOT_A_NAME = new Set([...EARLIER, ...PREPOSITION, ...ARTICLE, ...LEADS_IN,
-  ...list('whatever whoever wherever every no not or for during like all had did was were')]);
+  ...list('newly recently freshly lately previously whatever whoever wherever every no not or for during like all had did was were')]);
 /** A caption gives its own words, not the scene's. */
 const CAPTION = /^\s*(?:super(?:imposed?)?|titles?|chyron|caption|subtitles?|text|card|legend|insert)\b[^.!?]{0,20}:/iu;
 
@@ -59,10 +60,15 @@ const ALL_CAPITALS = /^[\p{Lu}'’-]{2,}$/u;
 /** How far from its article a subject's verb is looked for: "The old man in the hat walked". */
 const LONGEST_SUBJECT = 7;
 
+const NO_NAMES: ReadonlySet<string> = new Set();
+
 interface Token { word: string; lower: string; at: number }
 
-/** The first past tense verb that tells what happens in `sentence`, or null. */
-export function pastTenseVerb(sentence: string): { word: string; at: number } | null {
+/**
+ * The first past tense verb that tells what happens in `sentence`, or null.
+ * `names`: the words of the characters' names, in lower case, so that DREW is not read as a verb.
+ */
+export function pastTenseVerb(sentence: string, names: ReadonlySet<string> = NO_NAMES): { word: string; at: number } | null {
   if (CAPTION.test(sentence)) return null;
   // "ANA (30s) walked": an aside in brackets doesn't part the two. Nor does a title's period.
   const text = sentence
@@ -75,7 +81,7 @@ export function pastTenseVerb(sentence: string): { word: string; at: number } | 
     if (start === 0 || CLAUSE_BREAK.test(tokens[start - 1].lower)) {
       let subject = start;
       while (LEADS_IN.has(tokens[subject]?.lower)) subject++;
-      const verb = verbOf(tokens, subject, start === 0);
+      const verb = verbOf(tokens, subject, start === 0, names);
       if (verb) return { word: verb.word, at: verb.at };
       if (subject > start) { start = subject - 1; continue; }
     }
@@ -85,7 +91,7 @@ export function pastTenseVerb(sentence: string): { word: string; at: number } | 
 }
 
 /** The past tense verb of the clause that starts at `from`, if that is what it has. */
-function verbOf(tokens: Token[], from: number, opens: boolean): Token | null {
+function verbOf(tokens: Token[], from: number, opens: boolean, names: ReadonlySet<string>): Token | null {
   const first = tokens[from];
   if (!first) return null;
   const past = (at: number, sure: boolean) => {
@@ -112,7 +118,9 @@ function verbOf(tokens: Token[], from: number, opens: boolean): Token | null {
     for (let at = from + 2; at < tokens.length && at <= from + LONGEST_SUBJECT; at++) {
       const before = tokens[at - 1];
       if (!endsSubject(tokens, from, at - 1)) return null;
-      const verb = PREPOSITION.has(before.lower) || ARTICLE.has(before.lower) ? null : past(at, false);
+      // "The newly arrived guests": what the adverb belongs to describes them.
+      const describes = ADVERB.test(before.lower) && ARTICLE.has(tokens[at - 2].lower);
+      const verb = describes || PREPOSITION.has(before.lower) || ARTICLE.has(before.lower) ? null : past(at, false);
       if (verb) return verb;
       if (tokens[at].word === ',') return afterAside(tokens, at);
     }
@@ -129,11 +137,17 @@ function verbOf(tokens: Token[], from: number, opens: boolean): Token | null {
 
   // No subject: "Grabbed the gun.", "Ana turns and ran."
   if (/^(?:was|were|had|did|thought|said)$/u.test(first.lower)) return null;
-  if (opens) return CAPITAL.test(first.word) && isPast(tokens, from, false, true) ? first : null;
+  if (opens) {
+    return CAPITAL.test(first.word) && !names.has(first.lower) && goesWithVerb(tokens[from + 1]) && isPast(tokens, from, false, true) ? first : null;
+  }
   // "Is lifted and held a moment" is one present tense verb; "relieved the shark is dead" describes.
   if (tokens.slice(0, from).some((token) => HELPER.has(token.lower) || SHORT_HELPER.test(token.lower))) return null;
   return (PAST.has(first.lower) || /^(?:and|but|then)$/u.test(tokens[from - 1].lower)) && isPast(tokens, from, false) ? first : null;
 }
+
+/** What can follow a verb that opens a sentence. "Drew opens" and "Drew, 30s" are someone who has no line yet. */
+const goesWithVerb = (next: Token | undefined) =>
+  !next || /^[.!?…]$/u.test(next.word) || OBJECT.has(next.word) || PREPOSITION.has(next.word) || PARTICLE.has(next.word);
 
 /** "ANA, tired, walked": the verb after what stands between two commas. */
 function afterAside(tokens: Token[], comma: number): Token | null {

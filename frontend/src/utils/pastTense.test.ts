@@ -17,7 +17,7 @@ describe('a past tense verb', () => {
   it.each([
     ['As she turned, the lights go out.', 'turned'], ['When the door opened a crack, she runs.', 'opened'], ['At the window, Bo waited.', 'waited'],
     ['Ana opens the door and ran out.', 'ran'], ['Ana takes the gun, then dropped it.', 'dropped'], ['Ana runs, but the car was gone.', 'was'],
-    ['Grabbed the gun.', 'Grabbed'], ['Ran for the door.', 'Ran'],
+    ['Grabbed the gun.', 'Grabbed'], ['Ran for the door.', 'Ran'], ['Drew his gun.', 'Drew'], ['Ran.', 'Ran'],
   ])('is found in a later clause, or with no subject: %j', (sentence, found) => {
     expect(verb(sentence)).toBe(found);
   });
@@ -36,6 +36,9 @@ describe('what is not the past tense', () => {
     'A man dressed in black walks in.', 'Ana, covered in blood, sits.', 'The locked door shakes.', 'A door marked EXIT opens.', 'Dressed in white.',
     'A man named the Duke enters.', 'The walls painted a dull green.', 'The note left on the table is gone.', 'A red rose lies on the bed.',
     'A rusty saw hangs there.', 'A long shot of the city.', 'Ana, exhausted, his gun in her hand.', 'Left alone, she cries.', 'Rose enters.',
+    'The newly arrived guests wait.', 'Newly arrived guests wait.', 'A recently emerged moth dries its wings.',
+    // A name that is also a verb, of someone with no line and no profile.
+    'Drew opens the door.', 'DREW (30s) opens the door.', 'Drew, 30s, waits.', 'Drew and Ana sit.', 'As Drew opens the door, Ana runs.', 'Drew slowly turns.',
     // Part of a present tense verb.
     'Ana has finished the book.', 'Ana’s got a gun.', 'They’ve taken the car.', 'The tunnel has reached its end.', 'He is lifted up and held a moment.',
     'It just turned red.', 'His first thought is the gun.',

@@ -70,6 +70,22 @@ describe('the past tense', () => {
   });
 });
 
+describe('a character whose name is also a verb', () => {
+  const pastIn = (doc: ReturnType<typeof document>, characters: { name: string }[] = []) =>
+    actionLineFindings(doc, { characters }).filter(({ check }) => check === 'pastTense').map(({ reference }) => reference);
+
+  it('is known by the cues', () => {
+    const doc = document(block('action', 'Drew up the ladder. Drew walked off.'), block('character', 'DREW (V.O.)'), block('dialogue', 'Hi.'));
+    expect(pastIn(doc)).toEqual(['walked']);
+  });
+
+  it('is known by the profiles', () => {
+    const doc = document(block('action', 'Rose the baker waits.'));
+    expect(pastIn(doc)).toEqual(['Rose']);
+    expect(pastIn(doc, [{ name: 'Rose Hart' }])).toEqual([]);
+  });
+});
+
 describe('many images in one paragraph', () => {
   const crowded = 'A torch lights the cave. Six soldiers wade through the black water with their shields raised. Bats burst from the ceiling. '
     + 'The old king watches from a throne of bones. Behind the throne, a child holds a lamp. Rain runs down the far wall.';
@@ -109,7 +125,7 @@ describe('in Script Health', () => {
   });
 
   it('gives the finding its scene and a message that names the words', () => {
-    const [finding, ...rest] = analyzeScriptHealth(script, { ...options, actionLines: true });
+    const [finding, ...rest] = analyzeScriptHealth(script, { ...options, actionLines: { characters: [] } });
     expect(rest).toEqual([]);
     expect(finding).toMatchObject({ check: 'beginsTo', scene: 'INT. BAR - NIGHT', sceneNumber: '1', excerpt: 'Ana begins to run.' });
     expect(healthFindingMessage(finding)).toContain('“begins to run”');
@@ -119,13 +135,13 @@ describe('in Script Health', () => {
   it('is off until the writer turns it on, and remembers', () => {
     expect(actionLinesHealthOptions(script, {})).toEqual({});
     actionLinesSwitch.set(true);
-    expect(actionLinesHealthOptions(script, {})).toEqual({ actionLines: true });
+    expect(actionLinesHealthOptions(script, {})).toEqual({ actionLines: { characters: [] } });
     actionLinesSwitch.set(false);
     expect(actionLinesSwitch.isOn()).toBe(false);
   });
 
   it('runs only on English scripts for the screen', () => {
-    expect(actionLinesHealthOptions(script, { scriptTypeGroup: 'TV' }, true)).toEqual({ actionLines: true });
+    expect(actionLinesHealthOptions(script, { scriptTypeGroup: 'TV' }, true)).toEqual({ actionLines: { characters: [] } });
     for (const scriptTypeGroup of ['Audio', 'Stage', 'Prose', 'Comics', 'AV']) {
       expect(actionLinesHealthOptions(script, { scriptTypeGroup }, true)).toEqual({});
     }

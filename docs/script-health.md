@@ -76,6 +76,8 @@ The first version covers:
   -ed form counts only after a pronoun or before an object, because it is as
   often a description ("a man dressed in black"). What happened earlier ("the
   man who shot her", "was once") is left alone, so some slips are missed.
+  A sentence that opens with a character's name (from the cues and the profiles)
+  is not read as opening with a verb: "Drew opens the door".
   Text in quotation marks, struck suggestions and passages in another language are skipped. Passive voice stays with Writing Suggestions.
 
 **Go to finding** closes the report and selects the current text location.

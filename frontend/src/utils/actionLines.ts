@@ -13,6 +13,7 @@
 import type { Node as PmNode } from '@tiptap/pm/model';
 import { ABBREVIATION, MASK, styleBlocks } from './houseStyle';
 import { pastTenseVerb } from './pastTense';
+import { cueName } from './scriptStatistics';
 
 export type ActionLineCheck = 'beginsTo' | 'weSee' | 'bareBeat' | 'manyImages' | 'pastTense';
 
@@ -31,8 +32,14 @@ export interface ActionLineFinding {
 export const MANY_IMAGES = 4;
 const DENSE_WORDS = 40;
 
-export function actionLineFindings(doc: PmNode): ActionLineFinding[] {
+export interface ActionLinesInput {
+  /** The characters' profiles: with the cues, the names that are not to be read as verbs. */
+  characters: readonly { name: string }[];
+}
+
+export function actionLineFindings(doc: PmNode, input: ActionLinesInput = { characters: [] }): ActionLineFinding[] {
   const findings: ActionLineFinding[] = [];
+  const names = nameWords(doc, input);
   for (const { type, text, pos } of styleBlocks(doc)) {
     const add = (check: ActionLineCheck, at: number, found: string) =>
       findings.push({ check, position: pos + at, reference: found.replace(/\s+/gu, ' '), excerpt: shown(sentenceAt(text, at)) });
@@ -51,7 +58,7 @@ export function actionLineFindings(doc: PmNode): ActionLineFinding[] {
       for (const { at, text: sentence } of sentences(read)) {
         const m = BEAT_ALONE.exec(sentence);
         if (m) add('bareBeat', at, m[0].trim());
-        const verb = pastTenseVerb(sentence);
+        const verb = pastTenseVerb(sentence, names);
         // "Started to rain" is already listed, and has the one fix.
         if (verb && !findings.some((f) => f.position === pos + at + verb.at)) add('pastTense', at + verb.at, verb.word);
       }
@@ -62,6 +69,16 @@ export function actionLineFindings(doc: PmNode): ActionLineFinding[] {
     }
   }
   return findings;
+}
+
+/** Every word of the names in the cues and the profiles, in lower case. */
+function nameWords(doc: PmNode, input: ActionLinesInput): Set<string> {
+  const names = input.characters.map(({ name }) => name);
+  doc.descendants((node) => {
+    if (node.type.name === 'character') names.push(cueName(node.textContent));
+    return !node.isTextblock;
+  });
+  return new Set(names.flatMap((name) => wordsOf(name.toLowerCase())));
 }
 
 // ── Phrases ─────────────────────────────────────────────────────────────
