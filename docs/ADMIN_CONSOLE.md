@@ -8,7 +8,7 @@ Admins are ordinary, email-verified OpenDraft accounts; sign in with the normal 
 Unset = `/admin` returns 404. If an admin account has new-device 2FA enabled, sign in to OpenDraft once from that browser first.
 
 ## What it shows
-- **CPU / RAM**: whole machine and the server process, plus event-loop lag (stalls here make every client hang). 1-hour sparklines, sampled every 10 s.
+- **CPU / RAM**: whole machine and the server process, plus event-loop lag (stalls here make every client hang). Sparklines of the last 60 hours, sampled every 10 s; set `ADMIN_HISTORY_HOURS` (a whole number, 60 by default) to change how far back they go. They hold at most 360 points, so each point covers longer as the history grows: about 11 minutes at 60 hours. A point shows the highest memory, event-loop lag and connection count in its stretch, and the average CPU and request rate.
 - **Resource usage**: stacked used-vs-free bars for RAM, CPU and disk, split by OpenDraft component (collab server, Python backend, Vite dev server, PostgreSQL when `DB_TYPE=postgresql`), found by scanning the process table on the same host. A component on another host shows "not found".
 - **Database**: size of whichever database is configured, plus per-table size and row count. SQLite: file + WAL, with free space on its disk. PostgreSQL: `pg_database_size` and `pg_total_relation_size` (free space on the DB server's disk is not visible). `audit_log` is pruned daily to `AUDIT_RETENTION_DAYS` (365 by default); nothing prunes `refresh_tokens`, so watch it.
 - **Pages**: the Overview tiles drill down. *Registered users* opens `#/users` (search, sort, paging, verified / Google / 2FA, sessions, sign out). *Collaboration sessions* opens `#/collab` (live sessions per script with participants and roles, open invites by role, every live connection). Invite tokens are never sent to the page.
@@ -89,6 +89,6 @@ Tested on macOS (dev) and Linux in the production Docker image (`node:20-slim`, 
 - **Windows**: untested. Expected to fall back to `os.freemem()` for RAM and to report component detection as unavailable (there is no `ps`).
 
 ## Caveats
-- Stats are in memory and reset on restart; durable counts come from `audit_log`.
+- Stats, the sparklines included, are in memory and reset on restart; durable counts come from `audit_log`.
 - Components only show when they run on the same host or in the same container; on Cloud Run each service is its own container, so the backend appears as "not found" there; "RAM used" is total minus memory the OS can reclaim (`MemAvailable` on Linux, `vm_stat` on macOS), so cache does not count as used.
 - Multiple server instances each show only their own connections and metrics.

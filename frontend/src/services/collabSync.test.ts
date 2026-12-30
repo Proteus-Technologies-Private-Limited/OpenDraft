@@ -132,6 +132,17 @@ describe('collaborating on notes', () => {
     expect(ids(storeNotes())).toEqual(['shared']);
   });
 
+  it('never shares the distribution list, and takes a guest\'s own away', () => {
+    const list = { people: [{ id: 'a', name: 'Ana', email: 'ana@example.com', group: '' }], sends: [] };
+    const store = useEditorStore.getState();
+    store.setDistribution(list);
+    hostWith([]);
+    store.setDistribution({ ...list, people: [...list.people, { ...list.people[0], id: 'b', name: 'Ben' }] });
+    expect(JSON.stringify(mine.getMap('metadata').toJSON())).not.toContain('ana@example.com');
+    startCollabSync(mine, false);
+    expect(useEditorStore.getState().distribution).toBeNull();
+  });
+
   it('forgets old deletions when a session starts', () => {
     const tombs = mine.getMap<string>('noteTombstones');
     tombs.set('old', new Date(Date.now() - NOTE_TOMBSTONE_TTL_MS - 1000).toISOString());

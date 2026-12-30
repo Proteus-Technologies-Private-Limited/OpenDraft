@@ -1,4 +1,5 @@
 import { Node, mergeAttributes } from '@tiptap/core';
+import { tabToElement } from '../tabToElement';
 import { sceneUidPastePlugin } from '../../utils/beatScenes';
 import { safeSequenceColor } from '../../utils/formatAnnotations';
 import { SCENE_DETAILS_ATTR, readSceneDetails, sceneDetailsAttr } from '../../utils/sceneDetails';
@@ -126,11 +127,7 @@ export const SceneHeading = Node.create({
       Tab: ({ editor }) => {
         if (!editor.isActive('sceneHeading')) return false;
         // Tab from scene heading goes to action
-        return editor
-          .chain()
-          .splitBlock()
-          .setNode('action')
-          .run();
+        return tabToElement(editor, 'action');
       },
     };
   },

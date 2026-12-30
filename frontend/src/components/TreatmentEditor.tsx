@@ -28,9 +28,10 @@ import { useGoBackTo } from '../hooks/useGoBack';
 import { showToast } from './Toast';
 import {
   FaBold, FaItalic, FaUnderline, FaListUl, FaListOl,
-  FaQuoteLeft, FaArrowLeft, FaSave, FaBook,
+  FaQuoteLeft, FaArrowLeft, FaSave, FaBook, FaFilm,
 } from 'react-icons/fa';
 import Select from './Select';
+import TreatmentToScriptDialog from './TreatmentToScriptDialog';
 
 const CLOUD_STATUS_KEYS = {
   synced: 'toolbar:status.save.cloudSynced',
@@ -243,6 +244,9 @@ const TreatmentEditor: React.FC = () => {
     }
   };
 
+  // What the dialog reads: the treatment as it was when the dialog was opened.
+  const [toScript, setToScript] = useState<JSONContent | null>(null);
+
   const isActive = (type: string, opts?: Record<string, unknown>) =>
     editor ? editor.isActive(type, opts) : false;
 
@@ -271,6 +275,16 @@ const TreatmentEditor: React.FC = () => {
             : saveStatus === 'saved' && t('treatment.saved'))}
           {saveStatus === 'error' && t('treatment.saveFailed')}
         </div>
+        <button
+          type="button"
+          className="treatment-tool-btn"
+          onClick={() => editor && setToScript(editor.getJSON())}
+          disabled={!ready}
+          title={t('treatment.toScript.title')}
+          aria-label={t('treatment.toScript.title')}
+        >
+          <FaFilm />
+        </button>
         <button
           type="button"
           className="treatment-tool-btn"
@@ -310,6 +324,16 @@ const TreatmentEditor: React.FC = () => {
           onSettled={handleSettled}
           onKept={(id) => navigate(`/project/${projectId}/treatment/${id}`,
             { replace: true, state: { from: `/project/${projectId}` } })}
+        />
+      )}
+
+      {toScript && projectId && (
+        <TreatmentToScriptDialog
+          projectId={projectId}
+          doc={toScript}
+          title={title.trim() || t('common:untitled')}
+          onCreated={(id) => navigate(`/project/${projectId}/edit/${id}`, { state: { from: `/project/${projectId}` } })}
+          onClose={() => setToScript(null)}
         />
       )}
 

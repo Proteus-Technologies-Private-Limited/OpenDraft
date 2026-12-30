@@ -1,0 +1,73 @@
+/* A shoot day's script supervisor log (components/ShootLogDialog.tsx). */
+.dialog-box.shoot-log { width: min(1080px, calc(100vw - 24px)); max-width: none; }
+.shoot-log .dialog-body { max-height: min(76vh, 820px); overflow-y: auto; }
+.shoot-log .dialog-footer { flex-wrap: wrap; gap: 8px; }
+.shoot-log-fields { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 10px; margin-bottom: 10px; }
+.shoot-log-fields label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--fd-text-muted); min-width: 0; }
+.shoot-log-fields .shoot-log-wide { flex: 1 1 220px; }
+.shoot-log-fields .shoot-log-slate { flex: 0 1 80px; }
+.shoot-log input:not([type='checkbox']), .shoot-log select, .shoot-log textarea {
+  font: inherit; font-size: 13px; padding: 4px 6px; border-radius: 4px; box-sizing: border-box; min-width: 0; max-width: 100%;
+  border: 1px solid var(--fd-border); background: var(--fd-input-bg); color: var(--fd-text);
+}
+.shoot-log-wide input, .shoot-log-wide select, .shoot-log-wide textarea, .shoot-log-slate input { width: 100%; }
+.shoot-log-eighths { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.shoot-log-eighths input { width: 64px; }
+.shoot-log-columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; border-top: 1px solid var(--fd-border); padding-top: 10px; }
+.shoot-log-tabs, .shoot-log-roll { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.shoot-log-tab {
+  font: inherit; font-size: 13px; font-weight: 600; min-width: 40px; padding: 4px 8px; border-radius: 4px; cursor: pointer;
+  border: 1px solid var(--fd-border); border-bottom: 3px solid var(--lane); background: none; color: var(--fd-text);
+}
+.shoot-log-tab[aria-pressed='true'] { background: var(--fd-menu-hover); border-color: var(--lane); }
+.shoot-log-takes { overflow-x: auto; margin-bottom: 10px; }
+.shoot-log-takes table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.shoot-log-takes thead th { text-align: start; font-weight: 600; color: var(--fd-text-muted); padding: 0 4px 4px; }
+.shoot-log-takes td, .shoot-log-takes tbody th { padding: 2px 4px 2px 0; }
+.shoot-log-takes td input { width: 100%; min-width: 64px; }
+.shoot-log-takes td:nth-last-child(2) input { min-width: 110px; }
+.shoot-log-number { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; border-radius: 12px; border: 2px solid transparent; }
+.is-circled .shoot-log-number { border-color: var(--fd-accent); }
+.shoot-log-remove {
+  display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px;
+  border: none; border-radius: 4px; background: none; color: var(--fd-text-muted); cursor: pointer;
+}
+.shoot-log-remove:hover { background: var(--fd-menu-hover); color: var(--fd-text); }
+.dialog-btn.shoot-log-cut { background: #b91c1c; border-color: #b91c1c; color: #fff; font-variant-numeric: tabular-nums; }
+.shoot-log-coverage { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.shoot-log-edge {
+  font: inherit; text-align: start; padding: 6px 8px; border-radius: 4px; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  border: 1px solid var(--fd-border); background: var(--fd-input-bg); color: var(--fd-text);
+}
+.shoot-log-edge span { color: var(--fd-text-muted); margin-inline-end: 6px; }
+.shoot-log-edge[aria-pressed='true'] { outline: 2px solid var(--fd-accent); }
+.shoot-log-check { margin: 0; padding: 4px 8px; font-size: 12px; border-inline-start: 4px solid #d9822b; background: rgba(217, 130, 43, 0.16); }
+.shoot-log-coverage fieldset { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 4px 8px 6px; border: 1px solid var(--fd-border); border-radius: 4px; }
+.shoot-log-coverage legend { font-size: 12px; color: var(--fd-text-muted); padding: 0 4px; }
+.shoot-log-coverage fieldset label { display: inline-flex; align-items: center; gap: 6px; }
+
+/* The scene, lined. Each setup is a column, straight on camera and wavy off it. On paper in every theme, as the lines' colours are picked for the PDF. */
+.shoot-log-lines { list-style: none; margin: 0; padding: 0; max-height: 440px; overflow-y: auto; border: 1px solid var(--fd-border); border-radius: 4px; background: #fff; color: #111; }
+.shoot-log-line { display: flex; align-items: stretch; font-family: 'Courier Prime', 'Courier New', monospace; font-size: 12px; }
+.shoot-log-lane { position: relative; flex: 0 0 26px; }
+.shoot-log-lane b { position: absolute; top: 0; inset-inline-start: 0; width: 100%; text-align: center; font: 700 10px/14px sans-serif; color: var(--lane); background: #fff; z-index: 1; }
+.shoot-log-lane::before { content: ''; position: absolute; top: 0; bottom: 0; left: 50%; margin-left: -1px; width: 2px; }
+.shoot-log-lane.is-on::before { background: var(--lane); }
+.shoot-log-lane.is-off::before {
+  width: 8px; margin-left: -4px; background: var(--lane);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='12'%3E%3Cpath d='M4 0C8 2 8 4 4 6S0 10 4 12' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E") repeat-y;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='12'%3E%3Cpath d='M4 0C8 2 8 4 4 6S0 10 4 12' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E") repeat-y;
+}
+.shoot-log-lane.is-selected, .shoot-log-lane.is-selected b { background: #e8edf5; }
+.shoot-log-lane.is-end::after { content: ''; position: absolute; bottom: 0; left: 50%; width: 10px; margin-left: -5px; height: 2px; background: var(--lane); }
+.shoot-log-text { flex: 1; min-width: 0; padding: 4px 8px; text-align: start; font: inherit; color: inherit; background: none; border: none; overflow-wrap: anywhere; }
+button.shoot-log-text { cursor: pointer; }
+button.shoot-log-text:hover { background: #e8edf5; }
+.shoot-log-line-sceneHeading .shoot-log-text { font-weight: 700; }
+.shoot-log-line-character .shoot-log-text { padding-inline-start: 30%; padding-bottom: 0; }
+.shoot-log-line-parenthetical .shoot-log-text { padding-inline-start: 22%; padding-block: 0; }
+.shoot-log-line-dialogue .shoot-log-text { padding-inline: 14%; padding-top: 0; }
+@media (max-width: 900px) {
+  .shoot-log-columns { grid-template-columns: minmax(0, 1fr); }
+  .shoot-log-lines { max-height: none; }
+}

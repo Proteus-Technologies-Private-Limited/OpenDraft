@@ -267,3 +267,63 @@ describe('plugin data', () => {
     expect(applyMerge(result, { [conflict.id]: 'device' })._pluginData).toEqual({ a: { n: 2 }, b: { n: 2 } });
   });
 });
+
+describe('the distribution list', () => {
+  const person = (id: string, over = {}) => ({ id, name: id, email: `${id}@example.com`, group: '', ...over });
+  const sent = (id: string, to: string[], over = {}) => ({ id, date: '2026-12-14', draft: 'Shooting Script', color: '', kind: 'script', note: '', to, ...over });
+  const withList = (people: object[], sends: object[], over = {}) => doc(base.content as JSONContent[], { _distribution: { people, sends, ...over } });
+  type List = { people: Array<{ id: string }>; sends: Array<{ id: string; to: string[] }>; includeInExports?: boolean };
+  const listOf = (content: ScriptContent | null) => content!._distribution as List;
+  const start = withList([person('ana'), person('ben')], [sent('s1', ['ana'])]);
+
+  it('keeps the people and sends added on both devices', () => {
+    const list = listOf(autoMerge(start,
+      withList([person('ana'), person('ben'), person('cy')], [sent('s1', ['ana']), sent('s2', ['cy'])]),
+      withList([person('ana'), person('ben'), person('di')], [sent('s1', ['ana']), sent('s3', ['di'])])));
+    expect(list.people.map((p) => p.id).sort()).toEqual(['ana', 'ben', 'cy', 'di']);
+    expect(list.sends.map((s) => s.id).sort()).toEqual(['s1', 's2', 's3']);
+  });
+
+  it('joins the recipients added to one send, and drops the one taken out', () => {
+    const list = listOf(autoMerge(withList([person('ana'), person('ben'), person('cy')], [sent('s1', ['ana'])]),
+      withList([person('ana'), person('ben'), person('cy')], [sent('s1', ['ana', 'ben'])]),
+      withList([person('ana'), person('ben'), person('cy')], [sent('s1', ['cy'], { note: 'printed' })])));
+    expect(list.sends).toEqual([sent('s1', ['ben', 'cy'], { note: 'printed' })]);
+  });
+
+  it('takes different details of one person from each side', () => {
+    const list = listOf(autoMerge(start,
+      withList([person('ana', { group: 'Cast' }), person('ben')], [sent('s1', ['ana'])]),
+      withList([person('ana', { email: 'new@example.com' }), person('ben')], [sent('s1', ['ana'])])));
+    expect(list.people[0]).toEqual(person('ana', { group: 'Cast', email: 'new@example.com' }));
+  });
+
+  it('asks about a detail both sides changed, and uses the answer', () => {
+    const result = mergeScripts(start,
+      withList([person('ana', { email: 'a@example.com' }), person('ben')], [sent('s1', ['ana'])]),
+      withList([person('ana', { email: 'b@example.com' }), person('ben')], [sent('s1', ['ana'])]));
+    expect(result.conflicts).toMatchObject([{ key: '_distributionPeople', itemId: 'ana', label: 'ana' }]);
+    const list = listOf(applyMerge(result, { [result.conflicts[0].id]: 'cloud' }));
+    expect(list.people).toEqual([person('ana', { email: 'b@example.com' }), person('ben')]);
+  });
+
+  it('keeps the record of someone removed on one device and sent a draft on the other', () => {
+    const device = withList([person('ana')], [sent('s1', ['ana'])]);
+    const cloud = withList([person('ana'), person('ben')], [sent('s1', ['ana']), sent('s2', ['ben'])]);
+    for (const merged of [autoMerge(start, device, cloud), autoMerge(start, cloud, device)]) {
+      expect(listOf(merged).people).toContainEqual(person('ben', { removed: true }));
+      expect(listOf(merged).sends).toContainEqual(sent('s2', ['ben']));
+    }
+  });
+
+  it('merges lists started separately, and keeps them out of exports unless both include them', () => {
+    const merged = applyMerge(mergeScripts(null,
+      withList([person('ana')], [sent('s1', ['ana'])], { includeInExports: true }), withList([person('ben')], [])), {});
+    expect(listOf(merged).people.map((p) => p.id)).toEqual(['ana', 'ben']);
+    expect(listOf(merged).includeInExports).toBeUndefined();
+  });
+
+  it('drops a list emptied on one side', () => {
+    expect(autoMerge(withList([person('ana')], []), base, withList([person('ana')], []))).not.toHaveProperty('_distribution');
+  });
+});

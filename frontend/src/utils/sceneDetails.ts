@@ -15,7 +15,8 @@
  *   differs in this scene;
  * - the day of the story it happens on ("DAY 2", "NIGHT 1"), for continuity,
  *   and the date, for how old everyone is;
- * - voice notes recorded about it.
+ * - voice notes recorded about it;
+ * - what the writer tells the director about it at the tone meeting.
  *
  * Costumes belong to the character profile and looks to the location record;
  * a scene names them by id, so renaming a costume or replacing its image
@@ -35,6 +36,10 @@ import { readVoiceNotes, type VoiceNote } from './voiceNotes';
 
 export const SCENE_DETAILS_ATTR = 'sceneDetails';
 export const SHOT_COSTUMES_ATTR = 'shotCostumes';
+
+/** The notes a scene can carry into the tone meeting, in the order they are read. */
+export const TONE_NOTE_KINDS = ['matters', 'tone', 'keep'] as const;
+export type ToneNoteKind = typeof TONE_NOTE_KINDS[number];
 
 /** The parts of a character a scene can put to the test, as their profile names them. */
 export const DESIRE_KINDS = ['want', 'need', 'contradiction'] as const;
@@ -85,6 +90,8 @@ export interface SceneDetails {
   storyAfter?: string;
   /** Recordings about the scene (utils/voiceNotes), in the order they were made. Absent for none. */
   voiceNotes?: VoiceNote[];
+  /** For the director: what matters in the scene, its tone and what not to lose. Absent when none is written. */
+  toneNotes?: Partial<Record<ToneNoteKind, string>>;
 }
 
 export const EMPTY_SCENE_DETAILS: SceneDetails = Object.freeze({
@@ -98,7 +105,7 @@ function text(value: unknown): string {
   return typeof value === 'string' ? value : '';
 }
 
-const KNOWN_KEYS = new Set(['costumes', 'present', 'lookId', 'setting', 'storyDay', 'storyDate', 'status', 'fields', 'arcs', 'tests', 'pageTarget', 'leadsTo', 'storyAfter', 'voiceNotes']);
+const KNOWN_KEYS = new Set(['costumes', 'present', 'lookId', 'setting', 'storyDay', 'storyDate', 'status', 'fields', 'arcs', 'tests', 'pageTarget', 'leadsTo', 'storyAfter', 'voiceNotes', 'toneNotes']);
 /** Never kept: names that mean an object's prototype to code that copies keys one by one. */
 const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
@@ -162,6 +169,7 @@ export function readSceneDetails(raw: unknown): SceneDetails {
     : [];
   const storyAfter = text(r.storyAfter);
   const voiceNotes = readVoiceNotes(r.voiceNotes);
+  const toneNotes = readToneNotes(r.toneNotes);
   const details: SceneDetails = {
     ...unknownKeys(r), costumes, present, lookId, setting,
     ...(storyDay ? { storyDay } : {}),
@@ -174,6 +182,7 @@ export function readSceneDetails(raw: unknown): SceneDetails {
     ...(leadsTo.length ? { leadsTo } : {}),
     ...(storyAfter ? { storyAfter } : {}),
     ...(voiceNotes.length ? { voiceNotes } : {}),
+    ...(toneNotes ? { toneNotes } : {}),
   };
   return isEmptySceneDetails(details) ? EMPTY_SCENE_DETAILS : details;
 }
@@ -184,7 +193,7 @@ export function isEmptySceneDetails(d: SceneDetails): boolean {
     && !d.status && !Object.keys(d.fields ?? {}).length
     && !Object.keys(d.arcs ?? {}).length
     && !Object.keys(d.tests ?? {}).length
-    && !d.leadsTo?.length && !d.storyAfter && !d.voiceNotes?.length
+    && !d.leadsTo?.length && !d.storyAfter && !d.voiceNotes?.length && !Object.keys(d.toneNotes ?? {}).length
     && !Object.keys(unknownKeys(d as unknown as Record<string, unknown>)).length;
 }
 
@@ -243,6 +252,30 @@ export function withVoiceNotes(d: SceneDetails, change: (notes: VoiceNote[]) => 
   const voiceNotes = change(d.voiceNotes ?? []);
   const next: SceneDetails = { ...d, voiceNotes };
   if (!voiceNotes.length) delete next.voiceNotes;
+  return next;
+}
+
+// ── Tone notes ──────────────────────────────────────────────────────────────
+
+/** The tone notes as kept: known kinds only, blank ones dropped; null when none is left. */
+function readToneNotes(raw: unknown): Partial<Record<ToneNoteKind, string>> | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const out: Partial<Record<ToneNoteKind, string>> = {};
+  for (const kind of TONE_NOTE_KINDS) {
+    const note = text((raw as Record<string, unknown>)[kind]).trim();
+    if (note) out[kind] = note;
+  }
+  return Object.keys(out).length ? out : null;
+}
+
+/** The scene with one of its tone notes set; a blank note clears it. */
+export function withToneNote(d: SceneDetails, kind: ToneNoteKind, note: string): SceneDetails {
+  const value = note.trim();
+  if (value === (d.toneNotes?.[kind] ?? '')) return d;
+  const toneNotes = readToneNotes({ ...d.toneNotes, [kind]: value });
+  const next: SceneDetails = { ...d };
+  if (toneNotes) next.toneNotes = toneNotes;
+  else delete next.toneNotes;
   return next;
 }
 

@@ -1,11 +1,11 @@
 {
-  "version": "f438217426929668",
+  "version": "eaffe87175b0ac8a",
   "pages": [
     {
       "slug": "index.html",
       "title": "Home",
       "section": "Getting Started",
-      "hash": "c9db5714cf24f6c9"
+      "hash": "f4d1a3fb6db21eca"
     },
     {
       "slug": "getting-started.html",
@@ -23,13 +23,13 @@
       "slug": "writing-screenplay.html",
       "title": "Writing Your Screenplay",
       "section": "Writing",
-      "hash": "dc8a01855e5b0cbd"
+      "hash": "2bb3a5815d517385"
     },
     {
       "slug": "formatting.html",
       "title": "Formatting",
       "section": "Writing",
-      "hash": "5fd3016cca606b32"
+      "hash": "5968a2fa827784c4"
     },
     {
       "slug": "title-page.html",
@@ -71,7 +71,7 @@
       "slug": "beat-board.html",
       "title": "Beat Board",
       "section": "Story Planning",
-      "hash": "f39086505bd621f3"
+      "hash": "9cad94986c039a96"
     },
     {
       "slug": "outline.html",
@@ -89,7 +89,7 @@
       "slug": "script-notes.html",
       "title": "Script Notes",
       "section": "Characters & Notes",
-      "hash": "2ee0bf45895e41a8"
+      "hash": "5a0c915e7a67d1e7"
     },
     {
       "slug": "sidekick.html",
@@ -101,7 +101,7 @@
       "slug": "script-statistics.html",
       "title": "Script Statistics & Timing",
       "section": "Analysis",
-      "hash": "144447759c653df7"
+      "hash": "1681da4a88f9cc96"
     },
     {
       "slug": "table-read.html",
@@ -119,13 +119,13 @@
       "slug": "locations.html",
       "title": "Location Profiles",
       "section": "Production",
-      "hash": "bf8fcaec972ea10f"
+      "hash": "8559eede310c9dfe"
     },
     {
       "slug": "scene-details.html",
       "title": "Scene Details",
       "section": "Production",
-      "hash": "fdda7bbe5af9b5a9"
+      "hash": "730527984516d311"
     },
     {
       "slug": "revision-mode.html",
@@ -137,7 +137,7 @@
       "slug": "projects.html",
       "title": "Managing Projects",
       "section": "Projects & Files",
-      "hash": "624534afff522bbd"
+      "hash": "69056cf62cbfa650"
     },
     {
       "slug": "version-history.html",
@@ -155,7 +155,7 @@
       "slug": "import-export.html",
       "title": "Import & Export",
       "section": "Projects & Files",
-      "hash": "b840c3389a442b4a"
+      "hash": "1d1947e3d2f60b8d"
     },
     {
       "slug": "format-compatibility.html",
@@ -185,7 +185,7 @@
       "slug": "keyboard-shortcuts.html",
       "title": "Keyboard Shortcuts",
       "section": "Customization",
-      "hash": "42682a3753768060"
+      "hash": "2bb71a857053834e"
     },
     {
       "slug": "accessibility.html",

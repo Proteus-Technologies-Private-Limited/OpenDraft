@@ -1,4 +1,5 @@
 import { Node, mergeAttributes } from '@tiptap/core';
+import { tabToElement } from '../tabToElement';
 
 export const Action = Node.create({
   name: 'action',
@@ -26,11 +27,7 @@ export const Action = Node.create({
       Tab: ({ editor }) => {
         if (!editor.isActive('action')) return false;
         // Tab from action goes to character
-        return editor
-          .chain()
-          .splitBlock()
-          .setNode('character')
-          .run();
+        return tabToElement(editor, 'character');
       },
     };
   },
