@@ -18,6 +18,7 @@ import { primeAudioPlayback } from '../services/tts/aiEngine';
 import { resetEngine } from '../services/tts/player';
 import { showToast } from './Toast';
 import Select from './Select';
+import VoicePresets from './VoicePresets';
 
 // i18n-ignore: the sentence the voice speaks in a test; it is audio content, not interface text
 const SAMPLE = 'This is how the script will sound in a table read.';
@@ -90,7 +91,7 @@ const VoiceProviderSettings: React.FC<{ autoFocus?: boolean }> = ({ autoFocus })
       const voices = await engine.listVoices();
       const ac = new AbortController();
       await engine.speak(SAMPLE, { voiceId: voices[0]?.id ?? null, rate: 1, pitch: 1, signal: ac.signal });
-      setTestResult({ ok: true, message: t('voice.testOk', { count: voices.length }) });
+      setTestResult({ ok: true, message: t('voice.testOk', { count: voices.filter((v) => !v.preset).length }) });
     } catch (err) {
       console.warn('[tableRead] provider test failed:', err);
       setTestResult({ ok: false, message: err instanceof Error ? err.message : String(err) });
@@ -293,6 +294,11 @@ const VoiceProviderSettings: React.FC<{ autoFocus?: boolean }> = ({ autoFocus })
                 </span>
               )}
             </div>
+          )}
+
+          {configured && <VoicePresets sample={SAMPLE} onChanged={() => { setTestResult(null); resetEngine(); }} />}
+          {configured && s.voicePresets.length > 0 && s.aiProvider !== 'openai-compatible' && (
+            <ConfidentialityWarning provider={t('voice.yourSpeechServer')} />
           )}
         </>
       )}

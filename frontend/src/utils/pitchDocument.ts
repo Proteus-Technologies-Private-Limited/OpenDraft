@@ -62,7 +62,8 @@ export interface PitchText {
 export type PitchPictureLoader = (url: string) => Promise<LoadedPicture>;
 
 const ROLE_ORDER = ['lead', 'supporting', 'featured'];
-const roleRank = (role: string) => {
+/** Leads first, and parts without a role last. */
+export const roleRank = (role: string) => {
   const i = ROLE_ORDER.indexOf(role.trim().toLowerCase());
   return i < 0 ? ROLE_ORDER.length : i;
 };
