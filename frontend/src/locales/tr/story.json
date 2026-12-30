@@ -417,7 +417,32 @@
       "removePin": "İşareti kaldır",
       "replace": "Resmi değiştir",
       "remove": "Haritayı kaldır",
-      "confirmRemove": "“{{name}}” haritası ve işaretleri kaldırılsın mı? Resim projede kalır."
+      "confirmRemove": "“{{name}}” haritası ve işaretleri kaldırılsın mı? Resim projede kalır.",
+      "confirmRemoveAll": "“{{name}}” haritası, işaretleri ve aksiyon sekansları kaldırılsın mı? Resim projede kalır."
+    },
+    "sequence": {
+      "view": "Haritada göster",
+      "locations": "Mekânlar",
+      "new": "Yeni aksiyon sekansı…",
+      "defaultName": "Sekans {{n}}",
+      "unnamed": "Adsız sekans",
+      "help": "Bir dövüşü, kovalamacayı ya da kaçışı planlayın. Her olayı geçtiği yere sırayla ekleyin ve sahnesini seçin.",
+      "addEvent": "Olay ekle",
+      "event": "Olay {{n}}",
+      "eventPlaceholder": "Burada ne oluyor, kime oluyor?",
+      "moving": "{{n}}. olayın geçtiği yere tıklayın ya da olayı sürükleyin. Ok tuşları da onu taşır.",
+      "scene": "Sahne",
+      "noScene": "Sahne yok",
+      "otherScene": "Bu senaryoda olmayan bir sahne",
+      "earlier": "Öne al",
+      "later": "Sonraya al",
+      "move": "Olayı taşı",
+      "removeEvent": "Olayı kaldır",
+      "confirmRemoveEvent": "{{n}}. olay kaldırılsın mı?",
+      "name": "Sekans adı",
+      "delete": "Sekansı sil",
+      "confirmDelete": "“{{name}}” ve olayları silinsin mi?",
+      "sceneLocked": "Olay o sahneye bağlanamadı, çünkü bu senaryo şu anda değiştirilemiyor."
     }
   },
   "tags": {

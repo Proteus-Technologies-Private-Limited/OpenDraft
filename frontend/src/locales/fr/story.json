@@ -424,7 +424,32 @@
       "removePin": "Retirer le repère",
       "replace": "Remplacer l’image",
       "remove": "Retirer le plan",
-      "confirmRemove": "Retirer le plan de « {{name}} » et ses repères ? L’image reste dans le projet."
+      "confirmRemove": "Retirer le plan de « {{name}} » et ses repères ? L’image reste dans le projet.",
+      "confirmRemoveAll": "Retirer le plan de « {{name}} », ses repères et ses séquences d’action ? L’image reste dans le projet."
+    },
+    "sequence": {
+      "view": "Afficher sur le plan",
+      "locations": "Décors",
+      "new": "Nouvelle séquence d’action…",
+      "defaultName": "Séquence {{n}}",
+      "unnamed": "Séquence sans nom",
+      "help": "Préparez un combat, une poursuite ou une fuite. Ajoutez chaque événement là où il se produit, dans l’ordre, et choisissez sa scène.",
+      "addEvent": "Ajouter un événement",
+      "event": "Événement {{n}}",
+      "eventPlaceholder": "Que se passe-t-il ici, et à qui ?",
+      "moving": "Cliquez à l’endroit où se produit l’événement {{n}}, ou faites-le glisser. Les touches fléchées le déplacent aussi.",
+      "scene": "Scène",
+      "noScene": "Aucune scène",
+      "otherScene": "Une scène absente de ce scénario",
+      "earlier": "Plus tôt",
+      "later": "Plus tard",
+      "move": "Déplacer l’événement",
+      "removeEvent": "Retirer l’événement",
+      "confirmRemoveEvent": "Retirer l’événement {{n}} ?",
+      "name": "Nom de la séquence",
+      "delete": "Supprimer la séquence",
+      "confirmDelete": "Supprimer « {{name}} » et ses événements ?",
+      "sceneLocked": "L’événement n’a pas pu être lié à cette scène, car ce scénario ne peut pas être modifié pour le moment."
     }
   },
   "tags": {

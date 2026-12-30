@@ -17657,6 +17657,24 @@ input.sp-costume-when { border: 0; border-inline-start: 1px solid var(--fd-borde
   position: absolute; top: 100%; left: 50%; transform: translateX(-50%); padding: 1px 5px; border-radius: 3px;
   background: rgba(0, 0, 0, .8); color: #fff; font-size: 11px; line-height: 1.35; white-space: nowrap; pointer-events: none;
 }
+/* An action sequence: numbered events, joined in the order they happen. */
+.loc-map-event .loc-map-dot { background: #6a1b9a; }
+.loc-map-event .loc-map-name { max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
+.loc-map-path { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.loc-map-path polyline { fill: none; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke: #fff; stroke-width: 5px; }
+.loc-map-path polyline + polyline { stroke: #6a1b9a; stroke-width: 2.5px; stroke-dasharray: 7 4; }
+.loc-map-place {
+  position: absolute; transform: translate(-50%, -50%); padding: 1px 5px; border-radius: 3px; pointer-events: none;
+  background: rgba(255, 255, 255, .85); color: #333; font-size: 10px; line-height: 1.35; white-space: nowrap;
+}
+.loc-map-events { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.loc-map-events > li { display: flex; align-items: baseline; gap: 8px; }
+.loc-map-events > li > div { min-width: 0; overflow-wrap: anywhere; }
+.loc-map-event-num {
+  flex: none; min-width: 20px; padding: 0 4px; box-sizing: border-box; border-radius: 10px; background: #6a1b9a; color: #fff;
+  font-size: 11px; font-weight: 700; line-height: 20px; text-align: center;
+}
+.loc-map-events > li.current .loc-map-event-num { background: #b23c00; }
 /* On a small map the names would cover each other and the pins: one at a time. */
 @container (max-width: 480px) {
   .loc-map-pin:not(.selected, :hover, :focus-visible) .loc-map-name { display: none; }

@@ -366,6 +366,30 @@ export interface LocationMap {
   /** The project asset that shows the area. '' in an update takes the map off. */
   imageAssetId: string;
   pins: LocationPin[];
+  /**
+   * Action sequences played out on the picture. Empty once there are none left;
+   * absent on a map from an app or server that does not know them.
+   */
+  sequences?: MapSequence[];
+}
+
+/** One run of events across a map: a fight, a chase, an escape. */
+export interface MapSequence {
+  id: string;
+  name: string;
+  /** In the order they happen; an event's number is its place here. */
+  events: MapEvent[];
+}
+
+/** Something that happens at one spot of a map, placed as a pin is. */
+export interface MapEvent {
+  id: string;
+  /** What happens. */
+  text: string;
+  /** The stable id of the scene it happens in (utils/beatScenes). Absent = none chosen. */
+  sceneId?: string;
+  x: number;
+  y: number;
 }
 
 /** Where a location is on a map, as fractions of the picture from its top left corner. */
