@@ -3442,10 +3442,8 @@ pub fn run() {
         .register_uri_scheme_protocol("asset", |_app, request| {
             let uri = request.uri();
             let raw_path = uri.path();
-            // Decode percent-encoded path and strip leading slash
-            let decoded = percent_decode_str(raw_path).decode_utf8_lossy();
-            let file_path_str = decoded.trim_start_matches('/');
-            let file_path = std::path::Path::new(file_path_str);
+            let file_path = asset_file_path(raw_path);
+            let file_path = file_path.as_path();
 
             // Build a Response without unwrapping — a panic here aborts the
             // whole process because [profile.release] panic = "abort".
@@ -3462,7 +3460,7 @@ pub fn run() {
             match std::fs::read(file_path) {
                 Ok(data) => build_response(200, guess_mime(file_path), data),
                 Err(e) => {
-                    eprintln!("[asset] Failed to read {}: {}", file_path_str, e);
+                    eprintln!("[asset] Failed to read {}: {}", file_path.display(), e);
                     build_response(404, "text/plain", Vec::new())
                 }
             }
@@ -3914,6 +3912,42 @@ mod webkit_env_tests {
         let vars = webkit_env_for_drivers(&drivers(&["i915", "nouveau"]));
         assert!(vars.contains(&("WEBKIT_DISABLE_COMPOSITING_MODE", "1")));
         assert!(vars.contains(&("WEBKIT_DISABLE_DMABUF_RENDERER", "1")));
+    }
+}
+
+/// The file an `asset://` URL names. convertFileSrc() puts the whole encoded
+/// path after the host's slash, so `/home/a.png` arrives as `/%2Fhome%2Fa.png`
+/// and `C:\a.png` as `/C%3A%5Ca.png`. Outside Windows the root slash has to go
+/// back on: without it the path is relative, and only opens while the working
+/// directory happens to be `/`.
+fn asset_file_path(url_path: &str) -> std::path::PathBuf {
+    let decoded = percent_decode_str(url_path).decode_utf8_lossy();
+    let path = decoded.trim_start_matches('/');
+    if cfg!(windows) {
+        path.into()
+    } else {
+        format!("/{path}").into()
+    }
+}
+
+#[cfg(test)]
+mod asset_file_path_tests {
+    use super::asset_file_path;
+    use std::path::Path;
+
+    #[cfg(not(windows))]
+    #[test]
+    fn stays_absolute() {
+        let path = asset_file_path("/%2Fhome%2Fana%2FMy%20Scripts%2Fa.png");
+        assert_eq!(path, Path::new("/home/ana/My Scripts/a.png"));
+        assert_eq!(asset_file_path("/home/ana/a.png"), Path::new("/home/ana/a.png"));
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn keeps_the_drive_or_share() {
+        assert_eq!(asset_file_path("/C%3A%5CUsers%5Cana%5Ca.png"), Path::new(r"C:\Users\ana\a.png"));
+        assert_eq!(asset_file_path("/%5C%5Cserver%5Cshare%5Ca.png"), Path::new(r"\\server\share\a.png"));
     }
 }
 

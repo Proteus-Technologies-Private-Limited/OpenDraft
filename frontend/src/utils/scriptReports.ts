@@ -819,7 +819,7 @@ export function healthFindingMessage(finding: HealthFinding): string {
   // Past the target but inside what contests accept is the lighter warning.
   const level = length && length.looseMaxPages !== undefined ? lengthLevel(length, length.pages) : 'ok';
   const suffix = level === 'loose' ? 'Loose' : level === 'beyond' ? 'Beyond' : '';
-  return t(`tools:scriptHealth.${finding.check}${suffix}` as `tools:scriptHealth.${HealthFinding['check']}`, { reference: finding.reference, names: finding.names && formatList(finding.names), images: finding.images, ...length });
+  return t(`tools:scriptHealth.${finding.check}${suffix}` as `tools:scriptHealth.${HealthFinding['check']}`, { reference: finding.reference, total: finding.total, names: finding.names && formatList(finding.names), images: finding.images, ...length });
 }
 
 export function scriptHealthReport(findings: readonly HealthFinding[], dialogueChecks = true): ReportTable {
@@ -1027,6 +1027,12 @@ export async function reportToPdf(
     });
     const sum = (cols: number[]) => cols.reduce((n, c) => n + natural[c], 0);
     const all = table.columns.map((_, c) => c);
+    if (table.textColumn !== undefined && !repeat && !shares && natural[table.textColumn] !== undefined) {
+      // The others keep their width and a tenth more, for headers are bold; it never takes less than a fifth of the page.
+      const text = table.textColumn;
+      const left = textUsable / 1.1 - sum(all.filter((c) => c !== text));
+      natural[text] = Math.min(natural[text], Math.max(left, textUsable / 5));
+    }
     const lead = all.slice(0, repeat);
     const split = lead.length > 0 && sum(all) > textUsable;
     if (split) {

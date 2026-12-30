@@ -36,23 +36,6 @@ interface Props {
   onClose: () => void;
 }
 
-/** In a live session there is no list to show: it is not shared, so the script's owner has none there either. */
-export const DistributionUnavailable: React.FC<{ onClose: () => void }> = ({ onClose }) => {
-  const { t } = useTranslation(['tools', 'common']);
-  return (
-    <ModalOverlay className="dialog-overlay" onClick={onClose}>
-      <div className="dialog-box" role="dialog" aria-modal="true" aria-labelledby="distribution-title" aria-describedby="distribution-live"
-        onClick={(e) => e.stopPropagation()} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } }}>
-        <div className="dialog-header" id="distribution-title">{t('distribution.title')}</div>
-        <div className="dialog-body"><p id="distribution-live">{t('distribution.live')}</p></div>
-        <div className="dialog-actions">
-          <button type="button" className="dialog-primary" onClick={onClose}>{t('common:close')}</button>
-        </div>
-      </div>
-    </ModalOverlay>
-  );
-};
-
 /** Change the list as it is at that moment, so two edits in one tick do not undo each other. */
 const change = (edit: (d: Distribution) => Distribution) => {
   const store = useEditorStore.getState();

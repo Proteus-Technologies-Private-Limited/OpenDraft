@@ -129,13 +129,14 @@ export interface StyleBlock {
   scene: string | null;
 }
 
-export function styleBlocks(doc: PmNode, skipDialogue = false): StyleBlock[] {
+/** `alsoRead` names elements left out otherwise (NOT_PROSE), such as shots. */
+export function styleBlocks(doc: PmNode, skipDialogue = false, alsoRead: readonly string[] = []): StyleBlock[] {
   const blocks: StyleBlock[] = [];
   let scene: string | null = null;
   doc.descendants((node, pos) => {
     const type = node.type.name;
     if (type === 'sceneHeading') scene = node.textContent.replace(/\s+/gu, ' ').trim() || null;
-    if (NOT_PROSE.has(type) || isNonPrintingType(type) || isTitlePageRuleId(type)) return false;
+    if ((NOT_PROSE.has(type) && !alsoRead.includes(type)) || isNonPrintingType(type) || isTitlePageRuleId(type)) return false;
     if (!node.isTextblock) return true;
     if ((skipDialogue && SPOKEN.has(type)) || foreign(node.attrs[LANG_ATTR])) return false;
     let text = '';
