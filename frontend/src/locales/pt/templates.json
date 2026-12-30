@@ -349,5 +349,29 @@
     "problemUnnamed": "Cada ato precisa de um nome.",
     "problemOrder": "Cada ato tem de começar numa cena posterior à do anterior.",
     "noRoom": "Cada ato que pode ser dividido já tem só uma cena, por isso não sobra nenhuma cena para começar outro ato."
+  },
+  "sample": {
+    "title": "Modelo a partir de um roteiro de exemplo",
+    "buttonTip": "Lê a estrutura de um roteiro, como um episódio da série para a qual você está escrevendo, e cria um modelo seu",
+    "found": "Lido de {{file}}. Páginas: {{pages}}. Cenas: {{scenes}}.",
+    "foundEstimate": "Lido de {{file}}. Páginas: cerca de {{pages}}. Cenas: {{scenes}}.",
+    "onlyLayout": "Só a estrutura é usada. Nenhuma cena ou diálogo do exemplo entra no modelo.",
+    "defaultName": "Modelo de {{title}}",
+    "storedDescription": "Estrutura lida de {{file}}",
+    "own": "O formato do próprio exemplo",
+    "actsHint": "Um roteiro novo com este modelo começa com estes atos, cada um com uma cena provisória. Desmarque um ato para deixá-lo de fora.",
+    "noActs": "Nenhum título de ato foi encontrado. Adicione os atos que a série usa ou deixe vazio.",
+    "actName": "Título do ato",
+    "actEnd": "Linha de encerramento",
+    "actInclude": "Incluir {{name}}",
+    "actScenes": "Cenas: {{scenes}}",
+    "breaks": "Começar uma nova página",
+    "breakActs": "A cada ato",
+    "breakScenes": "A cada cena",
+    "numberingNone": "Nenhum, como na maioria dos roteiros spec",
+    "fieldsHint": "O OpenDraft preenche {page}, {title} e {date}. Altere as outras palavras que pertencem só ao exemplo.",
+    "created": "Modelo criado. “{{apply}}” usa o modelo neste roteiro e “{{makeDefault}}” começa os novos roteiros com ele.",
+    "nothing": "Nenhuma cena ou ato foi encontrado em {{file}}, então não há estrutura para ler.",
+    "failed": "Não foi possível ler {{file}}. {{message}}"
   }
 }

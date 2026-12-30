@@ -16,7 +16,7 @@
  * normalized reply, and turns a model's JSON into tool calls.
  */
 import type { ToolDefinition } from './commands/types';
-import { isTauri } from '../../services/platform';
+import { isTauri, platformFetch } from '../../services/platform';
 import { t } from '../../i18n';
 
 export type AiProviderKind = 'ollama' | 'openai';
@@ -65,25 +65,33 @@ function endpoint(settings: AiSettings): string {
     : `${base}/chat/completions`;
 }
 
-export function isLocalHost(raw: string): boolean {
-  try {
-    const host = new URL(raw).hostname;
-    return host === 'localhost' || host === '127.0.0.1' || host === '::1' || host === '[::1]';
-  } catch {
-    return true;
-  }
+/** A model may have to be loaded, and a long answer written, before anything comes back. */
+const ANSWER_TIMEOUT_SECS = 600;
+const MODEL_LIST_TIMEOUT_SECS = 30;
+
+/** The request never got an answer; the message already says what to check. */
+class UnreachableError extends Error {}
+
+export function describeUnreachable(settings: AiSettings, err: unknown): string {
+  const base = normalizeBaseUrl(settings.baseUrl);
+  if (!isTauri()) return t('addons:assistant.error.unreachable', { base });
+  const detail = err instanceof Error ? err.message : String(err);
+  return t('addons:assistant.error.unreachableApp', { base, detail });
 }
 
-export function describeNetworkError(settings: AiSettings, err: unknown): string {
-  const base = normalizeBaseUrl(settings.baseUrl);
-  const message = err instanceof Error ? err.message : String(err);
-  if (/failed to fetch|networkerror|load failed/i.test(message)) {
-    if (isTauri() && !isLocalHost(base)) {
-      return t('addons:assistant.error.unreachableDesktop', { base });
-    }
-    return t('addons:assistant.error.unreachable', { base });
+/**
+ * One request to the writer's server. In the apps it is made by the app rather
+ * than its web view: LM Studio and Ollama turn away a web page on another
+ * origin until their CORS setting is changed, and the content security policy
+ * keeps the web view from plain-http servers elsewhere on the network.
+ */
+async function request(settings: AiSettings, url: string, init: RequestInit, timeoutSecs: number): Promise<Response> {
+  try {
+    return await platformFetch(url, { ...init, timeoutSecs });
+  } catch (err) {
+    console.error('[assistant] could not reach the AI server:', err);
+    throw new UnreachableError(describeUnreachable(settings, err));
   }
-  return t('addons:assistant.error.model', { message });
 }
 
 async function readError(response: Response): Promise<string> {
@@ -151,20 +159,20 @@ async function callOllama(
     options: { temperature: 0.3, num_predict: 1200 },
   };
   if (tools.length > 0) body.tools = tools;
-  let response = await fetch(endpoint(settings), {
+  let response = await request(settings, endpoint(settings), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
-  });
+  }, ANSWER_TIMEOUT_SECS);
   // A model without tool support answers 400/404 to `tools`; retry without
   // them, and the system prompt's JSON fallback takes over.
   if (!response.ok && tools.length > 0 && (response.status === 400 || response.status === 404)) {
     delete body.tools;
-    response = await fetch(endpoint(settings), {
+    response = await request(settings, endpoint(settings), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
-    });
+    }, ANSWER_TIMEOUT_SECS);
   }
   if (!response.ok) throw await httpError(response);
   const data = asRecord(await response.json());
@@ -201,21 +209,21 @@ async function callOpenAICompatible(
     body.tools = tools;
     body.tool_choice = 'auto';
   }
-  let response = await fetch(endpoint(settings), {
+  let response = await request(settings, endpoint(settings), {
     method: 'POST',
     headers,
     body: JSON.stringify(body),
-  });
+  }, ANSWER_TIMEOUT_SECS);
   // Unsloth Studio and some other local servers reject native tools; retry
   // without them, and the system prompt's JSON fallback takes over.
   if (!response.ok && tools.length > 0 && (response.status === 400 || response.status === 404)) {
     delete body.tools;
     delete body.tool_choice;
-    response = await fetch(endpoint(settings), {
+    response = await request(settings, endpoint(settings), {
       method: 'POST',
       headers,
       body: JSON.stringify(body),
-    });
+    }, ANSWER_TIMEOUT_SECS);
   }
   if (!response.ok) throw await httpError(response);
   const data = asRecord(await response.json());
@@ -246,8 +254,8 @@ export async function callModel(
       ? await callOllama(settings, messages, tools)
       : await callOpenAICompatible(settings, messages, tools);
   } catch (err) {
-    if (err instanceof Error && /^HTTP /.test(err.message)) throw err;
-    throw new Error(describeNetworkError(settings, err));
+    if (err instanceof UnreachableError || (err instanceof Error && /^HTTP /.test(err.message))) throw err;
+    throw new Error(t('addons:assistant.error.model', { message: err instanceof Error ? err.message : String(err) }));
   }
 }
 
@@ -258,7 +266,7 @@ export async function listModels(settings: AiSettings): Promise<string[]> {
   const url = settings.provider === 'ollama' ? `${base}/api/tags` : `${base}/models`;
   const headers: Record<string, string> = {};
   if (settings.apiKey.trim()) headers.Authorization = `Bearer ${settings.apiKey.trim()}`;
-  const response = await fetch(url, { headers });
+  const response = await request(settings, url, { headers }, MODEL_LIST_TIMEOUT_SECS);
   if (!response.ok) throw await httpError(response);
   const data = asRecord(await response.json());
   if (settings.provider === 'ollama') {

@@ -465,13 +465,17 @@ function mergeRecords(
 ): Rec[] {
   const byId = (list: Rec[] | undefined) => new Map((list ?? []).map(item => [item.id, item]));
   const b = byId(base), d = byId(device), c = byId(cloud);
-  // Device order first; records only the cloud has go in after the record that
-  // precedes them there, so a new note lands near where it was written.
-  const order: string[] = [...d.keys()];
-  const cloudOrder = [...c.keys()];
-  cloudOrder.forEach((id, index) => {
-    if (d.has(id)) return;
-    const previous = cloudOrder.slice(0, index).reverse().find(other => order.includes(other));
+  // Device order first, unless only the cloud put the records in another order.
+  // Records only the other side has go in after the record that precedes them
+  // there, so a new note lands near where it was written.
+  const inAll = (list: Map<string, Rec>) => [...list.keys()].filter(id => b.has(id) && d.has(id) && c.has(id));
+  const cloudFirst = !twoWay && same(inAll(d), inAll(b)) && !same(inAll(c), inAll(b));
+  const [first, second] = cloudFirst ? [c, d] : [d, c];
+  const order: string[] = [...first.keys()];
+  const secondOrder = [...second.keys()];
+  secondOrder.forEach((id, index) => {
+    if (first.has(id)) return;
+    const previous = secondOrder.slice(0, index).reverse().find(other => order.includes(other));
     order.splice(previous === undefined ? order.length : order.indexOf(previous) + 1, 0, id);
   });
   const merged: Rec[] = [];

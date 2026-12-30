@@ -5,7 +5,9 @@ import { dragCarriesFiles } from '../utils/fileDropGuard';
 import { isNotFoundError } from '../utils/notFound';
 import { usePluginDataStore } from '../stores/pluginDataStore';
 import React, { useEffect, useLayoutEffect, useCallback, useRef, useState, useMemo, useSyncExternalStore } from 'react';
-import { panelResize } from '../utils/panelResize';
+import {
+  MIN_BOTTOM_HEIGHT, clampBottomHeight, panelColumns, panelDrag, panelResize, readPanelSizes, writePanelSizes, type PanelSide,
+} from '../utils/panelResize';
 import { ModalOverlay } from './ModalOverlay';
 import { useTranslation, Trans } from 'react-i18next';
 import { t as tg } from '../i18n';
@@ -129,6 +131,8 @@ import { foldLayout, FOLD_NAV_WIDTH } from '../utils/foldLayout';
 import VoiceProviderDialog from './VoiceProviderDialog';
 import { TableReadHighlight } from '../editor/extensions/TableReadHighlight';
 import { StoryLinks as StoryLinksExtension } from '../editor/extensions/StoryLinks';
+import { CharacterNameColors } from '../editor/extensions/CharacterNameColors';
+import { useCharacterNameColors } from '../hooks/useCharacterNameColors';
 import { useTableReadStore } from '../stores/tableReadStore';
 import ScriptNotes from './ScriptNotes';
 import CharacterProfiles from './CharacterProfiles';
@@ -298,7 +302,8 @@ import { fontStack } from '../utils/fonts';
 import { plotlineIdsOf } from '../utils/plotlines';
 import { sceneStatusFields } from '../utils/sceneDetails';
 import StoryTimeline from './StoryTimeline';
-import { STORY_TIMELINE_PANEL } from './panelPlace';
+import { STORY_TIMELINE_PANEL, VISUAL_BOARDS_PANEL } from './panelPlace';
+import VisualBoardsDialog from './VisualBoardsDialog';
 import { titlePageRuleId, AV_BLOCK_RULE_ID } from '../stores/formattingTypes';
 import { titlePageStyleField } from '../utils/customTitlePage';
 import ShareDialog from './ShareDialog';
@@ -636,6 +641,8 @@ const ScreenplayEditor: React.FC = () => {
   const statisticsMain = !isHistoryMode && !outlineOpen && statisticsOpen;
   const tableReadOpen = useTableReadStore((s) => s.open);
   const storyTimelineOpen = useEditorStore((s) => s.storyTimelineOpen);
+  const visualBoardsOpen = useEditorStore((s) => s.visualBoardsOpen);
+  const navigatorClosed = useEditorStore((s) => s.navigatorClosed);
   const parallelOutlineOpen = useEditorStore((s) => s.parallelOutlineOpen);
   const toggleParallelOutline = useEditorStore((s) => s.toggleParallelOutline);
   const structureBandsVisible = useEditorStore((s) => s.structureBandsVisible);
@@ -684,61 +691,54 @@ const ScreenplayEditor: React.FC = () => {
   }, []);
 
   // ── Panel resize state ──
-  const [navWidth, setNavWidth] = useState(240);
-  const [rightPanelWidth, setRightPanelWidth] = useState(300);
-  /** Height of the bottom dock when it holds more than Table Read. */
-  const [bottomDockHeight, setBottomDockHeight] = useState(260);
-  const handleBottomResizePointerDown = useCallback((e: React.PointerEvent) => {
-    e.preventDefault();
-    const startY = e.clientY;
-    const startHeight = bottomDockHeight;
-    const move = (ev: PointerEvent) => {
-      setBottomDockHeight(Math.max(120, Math.min(Math.round(window.innerHeight * 0.7), startHeight - (ev.clientY - startY))));
-    };
+  const [initialPanelSizes] = useState(() => readPanelSizes());
+  const [navWidth, setNavWidth] = useState(initialPanelSizes.left);
+  const [rightPanelWidth, setRightPanelWidth] = useState(initialPanelSizes.right);
+  /** Height of the bottom dock when it holds more than Table Read: as the
+   * writer set it, and as this window has room for. */
+  const [bottomDockSetting, setBottomDockHeight] = useState(initialPanelSizes.bottom);
+  const bottomDockHeight = clampBottomHeight(bottomDockSetting, window.innerHeight);
+  useEffect(() => {
+    writePanelSizes({ left: navWidth, right: rightPanelWidth, bottom: bottomDockSetting });
+  }, [navWidth, rightPanelWidth, bottomDockSetting]);
+
+  /** Follow the pointer until it is let go, or the system takes it away. */
+  const trackResize = useCallback((cursor: string, move: (event: PointerEvent) => void) => {
     const up = () => {
       document.removeEventListener('pointermove', move);
       document.removeEventListener('pointerup', up);
+      document.removeEventListener('pointercancel', up);
       document.body.style.cursor = '';
       document.body.style.userSelect = '';
     };
     document.addEventListener('pointermove', move);
     document.addEventListener('pointerup', up);
-    document.body.style.cursor = 'row-resize';
+    document.addEventListener('pointercancel', up);
+    document.body.style.cursor = cursor;
     document.body.style.userSelect = 'none';
-  }, [bottomDockHeight]);
+  }, []);
 
-  const resizingRef = useRef<'left' | 'right' | null>(null);
-  const resizeStartXRef = useRef(0);
-  const resizeStartWidthRef = useRef(0);
-
-  const handleResizePointerDown = useCallback((side: 'left' | 'right', e: React.PointerEvent) => {
+  const handleBottomResizePointerDown = useCallback((e: React.PointerEvent) => {
     e.preventDefault();
-    resizingRef.current = side;
-    resizeStartXRef.current = e.clientX;
-    resizeStartWidthRef.current = side === 'left' ? navWidth : rightPanelWidth;
+    const startY = e.clientY;
+    trackResize('row-resize', (ev) => {
+      setBottomDockHeight(clampBottomHeight(bottomDockHeight - (ev.clientY - startY), window.innerHeight));
+    });
+  }, [bottomDockHeight, trackResize]);
 
-    const handlePointerMove = (ev: PointerEvent) => {
-      const delta = ev.clientX - resizeStartXRef.current;
-      if (resizingRef.current === 'left') {
-        setNavWidth(Math.max(160, Math.min(500, resizeStartWidthRef.current + delta)));
-      } else {
-        setRightPanelWidth(Math.max(200, Math.min(600, resizeStartWidthRef.current - delta)));
-      }
-    };
-
-    const handlePointerUp = () => {
-      resizingRef.current = null;
-      document.removeEventListener('pointermove', handlePointerMove);
-      document.removeEventListener('pointerup', handlePointerUp);
-      document.body.style.cursor = '';
-      document.body.style.userSelect = '';
-    };
-
-    document.addEventListener('pointermove', handlePointerMove);
-    document.addEventListener('pointerup', handlePointerUp);
-    document.body.style.cursor = 'col-resize';
-    document.body.style.userSelect = 'none';
-  }, [navWidth, rightPanelWidth]);
+  const handleResizePointerDown = useCallback((side: PanelSide, e: React.PointerEvent) => {
+    e.preventDefault();
+    const startX = e.clientX;
+    const startWidth = side === 'left' ? navWidth : rightPanelWidth;
+    const setWidth = side === 'left' ? setNavWidth : setRightPanelWidth;
+    const handle = e.currentTarget;
+    const rtl = getComputedStyle(handle).direction === 'rtl';
+    // Between the handle and the window's edge on its side: the panels.
+    const edge = handle.getBoundingClientRect();
+    const space = (side === 'left') !== rtl ? edge.left : window.innerWidth - edge.right;
+    const columns = panelColumns(space, startWidth);
+    trackResize('col-resize', (ev) => setWidth(panelDrag(startWidth, ev.clientX - startX, side, rtl, columns)));
+  }, [navWidth, rightPanelWidth, trackResize]);
 
   const suggestionsPanelOpen = useSuggestModeStore((s) => s.panelOpen);
   const rightPanelVisible = scriptNotesOpen || characterProfilesOpen || tagsPanelOpen || locationDatabaseOpen || sceneDetailsOpen || dialogueTunerOpen || suggestionsPanelOpen;
@@ -760,6 +760,7 @@ const ScreenplayEditor: React.FC = () => {
   // is not mounted until it is.
   const addOnPanels = useSyncExternalStore(subscribeAddOnPanels, addOnPanelCount, addOnPanelCount);
   const dockLayout = !isHistoryMode && !foldDock && !compactViewport;
+  useEffect(() => { useEditorStore.getState().setPanelDocksShown(dockLayout); }, [dockLayout]);
   const workspaceLayout = useEditorStore((s) => s.workspaceLayout);
   // The saved drag width must not override the fixed foldable column width,
   // including the min-width and the floating menu's positioning hint.
@@ -865,7 +866,7 @@ const ScreenplayEditor: React.FC = () => {
   // Ref for document-switch handler (defined after setupCollab to avoid circular dependency)
   const handleDocumentSwitchRef = useRef<(projectId: string, scriptId: string, token: string, title?: string) => void>(() => {});
 
-  const setupCollab = useCallback(async (docName: string, inviteToken: string, _userName: string, isHost = false, overrideWsUrl?: string, role: CollabRole = 'editor') => {
+  const setupCollab = useCallback(async (docName: string, inviteToken: string, _userName: string, isHost = false, overrideWsUrl?: string, role: CollabRole = 'editor', betweenRooms?: () => void) => {
     // Skip if already setting up the same document (prevents React StrictMode
     // double-invoke from destroying a provider that's still connecting)
     if (collabDocNameRef.current === docName && providerRef.current) {
@@ -880,6 +881,9 @@ const ScreenplayEditor: React.FC = () => {
       return false;
     }
     destroyCollab();
+    // The old room no longer hears this window and the new one has not been
+    // seeded: the only moment the notes and beats on hand can be swapped.
+    betweenRooms?.();
     useSuggestModeStore.getState().setFormatSuggesting(formatSuggesting);
     collabDocNameRef.current = docName;
     collabExitingRef.current = false;
@@ -1816,7 +1820,39 @@ const ScreenplayEditor: React.FC = () => {
       return;
     }
 
-    // 2. Create a shared invite token for the new document so guests can follow
+    // 2. Save the script being left: loading the next one's notes and beats
+    //    replaces what is on hand. With auto-save off the writer was already
+    //    asked on the way here, and "Discard" has to mean discard.
+    const saveLeaving = async () => {
+      if (!currentProject || !currentScriptId || !autoSaveAppliesToOpenDocument(useSettingsStore.getState(), false)) return;
+      const content = buildSaveContentRef.current();
+      // As in auto-save: a body that is suddenly empty is not the writer's.
+      if (!content || (!docHasAnyText(content) && lastSavedNonEmptyRef.current)) return;
+      const json = JSON.stringify(content);
+      if (json === lastSavedJsonRef.current) return;
+      await scriptApi.saveScript(currentProject.id, currentScriptId, { content });
+      lastSavedJsonRef.current = json;
+    };
+    try {
+      await saveLeaving();
+    } catch (err) {
+      console.error('[Collab] Could not save the document being left:', err);
+      showToast(tg('editor:toast.switchDocFailed'), 'error');
+      return;
+    }
+
+    // Reopening the script that is already open: read back what was just saved.
+    if (newProjectId === currentProject?.id && newScriptId === currentScriptId) {
+      try {
+        scriptResp = await scriptApi.getScript(newProjectId, newScriptId);
+      } catch (err) {
+        console.error('[Collab] Could not load the document to switch to:', err);
+        showToast(tg('editor:toast.switchDocFailed'), 'error');
+        return;
+      }
+    }
+
+    // 3. Create a shared invite token for the new document so guests can follow
     let sharedToken: string;
     let sharedNonce: string;
     const sessionHours = collabHoursLeft(collabSessionExpiresAtRef.current);
@@ -1829,7 +1865,7 @@ const ScreenplayEditor: React.FC = () => {
       return;
     }
 
-    // 3. Broadcast document-switch to all guests via awareness
+    // 4. Broadcast document-switch to all guests via awareness
     // (Old invites are NOT revoked here — a guest still on the old document
     //  would lose it mid-sentence. Ending the session revokes them all; see
     //  collabSessionDocsRef.)
@@ -1839,8 +1875,14 @@ const ScreenplayEditor: React.FC = () => {
       documentSwitch: { projectId: newProjectId, scriptId: newScriptId, token: sharedToken, title: scriptResp.meta.title },
     });
     await new Promise((r) => setTimeout(r, 400));
+    // Whatever was typed while the guests were being told.
+    await saveLeaving().catch((err) => console.warn('[Collab] Could not save the last changes to the document being left:', err));
 
-    // 4. Reconnect host to the new document
+    // 5. Reconnect host to the new document. Auto-save waits meanwhile: for a
+    //    moment the notes and beats on hand are the new script's while the open
+    //    script is still the old one.
+    scriptSwitchingRef.current = true;
+    let leaving: Record<string, unknown> | undefined;
     try {
       collabInitialContent.current = collabSeedFrom(scriptResp.content);
 
@@ -1854,7 +1896,12 @@ const ScreenplayEditor: React.FC = () => {
       }
 
       const docName = `${newProjectId}/${newScriptId}${sharedNonce ? `/${sharedNonce}` : ''}`;
-      if (!await setupCollab(docName, hostToken, collabUserName, true)) return;
+      const loadNewScript = () => {
+        leaving = buildSaveContentRef.current();
+        // A script saved without any notes or beats still has to clear these.
+        hydrateEditorStoresFromContent({ _notes: [], ...(scriptResp.content as Record<string, unknown> | null) });
+      };
+      if (!await setupCollab(docName, hostToken, collabUserName, true, undefined, 'editor', loadNewScript)) return;
       // Pending dictionary installs belong to the script we just left.
       spellChecker.beginDocument();
       collabSessionDocsRef.current.push({ projectId: newProjectId, scriptId: newScriptId, docName });
@@ -1866,8 +1913,19 @@ const ScreenplayEditor: React.FC = () => {
     } catch (err) {
       console.error('[Collab] Could not switch the collab document:', err);
       showToast(tg('editor:toast.switchDocFailed'), 'error');
+      // Disconnected by then: the session is gone, the script that was open is not.
+      if (leaving) {
+        destroyCollab();
+        hydrateEditorStoresFromContent(leaving);
+        rejectedCollabDocRef.current = collabSeedFrom(leaving);
+        setCollabMode(false);
+        setIsCollabHost(false);
+        setEditorKey((k) => k + 1);
+      }
+    } finally {
+      scriptSwitchingRef.current = false;
     }
-  }, [collabColor, collabUserName, cowriteHost, connectCowrite, currentProject, currentScriptId, setupCollab, setCurrentProject, setCurrentScriptId, setDocumentTitle]);
+  }, [collabColor, collabUserName, cowriteHost, connectCowrite, currentProject, currentScriptId, destroyCollab, setupCollab, setCurrentProject, setCurrentScriptId, setDocumentTitle]);
 
   // Join a collab session via pasted link/token (works from app without browser)
   const handleJoinCollab = useCallback(async (session: import('../services/api').CollabSession, token: string, collabServerUrl?: string) => {
@@ -2693,6 +2751,7 @@ const ScreenplayEditor: React.FC = () => {
       SpellCheck,
       Grammar,
       StoryLinksExtension,
+      CharacterNameColors,
       ...pluginRegistry.getEditorExtensions(),
     ],
     // In collab mode, pass fetched content so TipTap seeds the Yjs doc on first connect.
@@ -2842,6 +2901,8 @@ const ScreenplayEditor: React.FC = () => {
   const setFocusMode = useEditorStore((s) => s.setFocusMode);
   const focusActive = focusMode && !isHistoryMode;
   const scribbleDocked = !isHistoryMode && !focusActive && padPosture && padCanDock;
+
+  useCharacterNameColors(editor);
 
   // The dimming lives in the editor, which cannot see the store change.
   useEffect(() => {
@@ -3540,10 +3601,16 @@ const ScreenplayEditor: React.FC = () => {
   const openScriptFile = useLinkedFileStore((s) => s.openScriptFile);
   const poppedOut = usePanelPopoutStore((s) => s.placed);
   // Closing the Story Timeline's own window closes the timeline, rather than
-  // bringing it back as a dialog over the script.
+  // bringing it back as a dialog over the script. Visual Boards the same.
   useEffect(() => onPanelWindowClosed((panels) => {
     if (panels.includes(STORY_TIMELINE_PANEL)) useEditorStore.getState().setStoryTimelineOpen(false);
+    if (panels.includes(VISUAL_BOARDS_PANEL)) useEditorStore.getState().setVisualBoardsOpen(false);
   }), []);
+  // Nor do they open by themselves over the next script.
+  useEffect(() => () => {
+    useEditorStore.getState().setStoryTimelineOpen(false);
+    useEditorStore.getState().setVisualBoardsOpen(false);
+  }, []);
   const scriptIsLinked = Boolean(openScriptFile && openScriptFile.scriptId === currentScriptId);
   const autoSaveIntervalSeconds = useSettingsStore((s) => s.autoSaveIntervalSeconds);
   const lastSavedJsonRef = useRef<string>('');
@@ -6385,14 +6452,15 @@ const ScreenplayEditor: React.FC = () => {
   const navStyle = useMemo(() => ({ width: effectiveNavWidth, minWidth: effectiveNavWidth }), [effectiveNavWidth]);
   // ── Workspace docks (Layout › Panels) ──
   // Each panel's open switch and how it draws in a dock. The Navigator's five
-  // panels share navigatorOpen and draw through renderDockNavigator.
+  // panels share navigatorOpen (each can be closed on its own) and draw through renderDockNavigator.
   const panelWidthStyle = (w: number | undefined): React.CSSProperties =>
     (w === undefined ? { width: '100%', minWidth: 0 } : { width: w, minWidth: w });
   const openFlags = {
-    navigatorOpen, scriptNotesOpen, characterProfilesOpen, tagsPanelOpen, locationDatabaseOpen, sceneDetailsOpen,
+    navigatorOpen, navigatorClosed, panelDocksShown: dockLayout, scriptNotesOpen, characterProfilesOpen, tagsPanelOpen, locationDatabaseOpen, sceneDetailsOpen,
     dialogueTunerOpen, suggestions: suggestionsPanelOpen, tableRead: tableReadOpen && !statisticsOpen && (!beatBoardOpen || companionDocked),
   };
   const closeStoryTimeline = () => useEditorStore.getState().setStoryTimelineOpen(false);
+  const closeVisualBoards = () => useEditorStore.getState().setVisualBoardsOpen(false);
   const dockPanels: Record<string, DockPanelDef> = {};
   if (dockLayout) {
     for (const panel of BUILT_IN_PANELS) dockPanels[panel] = { open: panelOpenIn(panel, openFlags), render: () => null };
@@ -6410,11 +6478,15 @@ const ScreenplayEditor: React.FC = () => {
         onActiveChange={setFoldPlugin} onResizePointerDown={(e) => handleResizePointerDown('right', e)} />,
     };
     dockPanels['table-read'].render = () => (editor ? <TableReadPanel editor={editor} /> : null);
-    // Not a dock panel: a dialog that can pop out into a window of its own.
-    // It is in no layout, so it is only ever drawn in a dock as nothing.
+    // Not dock panels: dialogs that can pop out into a window of their own.
+    // They are in no layout, so they are only ever drawn in a dock as nothing.
     dockPanels[STORY_TIMELINE_PANEL] = {
       open: storyTimelineOpen && !!editor,
       render: () => (editor ? <StoryTimeline editor={editor} isCollabGuest={isCollabGuest} windowed onClose={closeStoryTimeline} /> : null),
+    };
+    dockPanels[VISUAL_BOARDS_PANEL] = {
+      open: visualBoardsOpen,
+      render: () => <VisualBoardsDialog windowed onClose={closeVisualBoards} />,
     };
   }
   const renderDockNavigator = ({ tabs, activeTab, onTabChange, bare, width }: NavigatorRender) => (
@@ -6490,6 +6562,9 @@ const ScreenplayEditor: React.FC = () => {
   return (
     <div className={`app-container${isHistoryMode ? ' history-mode' : ''}${focusActive ? ` focus-mode${focusTypewriter ? ' focus-typewriter' : ''}${focusDim !== 'off' ? ' focus-dim' : ''}${focusPlainActive ? ' focus-plain' : ''}` : ''}`}>
       {panelWindows}
+      {visualBoardsOpen && !isHistoryMode && !(dockLayout && poppedOut[VISUAL_BOARDS_PANEL]) && (
+        <VisualBoardsDialog canPopOut={dockLayout} onClose={closeVisualBoards} />
+      )}
       {isHistoryMode && (
         <div className="history-banner">
           <span className="history-banner-icon">&#128337;</span>
@@ -6676,7 +6751,7 @@ const ScreenplayEditor: React.FC = () => {
             <WorkspaceDock dock="start" layout={renderLayout} panels={dockedPanels} renderNavigator={renderDockNavigator} width={navWidth} />
             {startDockVisible && (
               <div className="panel-resize-handle" role="separator" aria-orientation="vertical" tabIndex={0}
-                aria-label={tg('menu:pluginPanels.resize')} aria-valuenow={navWidth} aria-valuemin={160} aria-valuemax={500}
+                aria-label={tg('menu:pluginPanels.resize')} aria-valuenow={Math.round(navWidth)} aria-valuemin={160} aria-valuemax={500}
                 onKeyDown={event => {
                   const next = panelResize(navWidth, event.key, 'left', getComputedStyle(event.currentTarget).direction === 'rtl');
                   if (next !== null) { event.preventDefault(); setNavWidth(Math.max(160, Math.min(500, next))); }
@@ -6689,7 +6764,7 @@ const ScreenplayEditor: React.FC = () => {
             {!isHistoryMode && <SceneNavigator editor={editor} scrollContainer={editorMainEl} style={navStyle} />}
             {!isHistoryMode && navigatorOpen && (
               <div className="panel-resize-handle" role="separator" aria-orientation="vertical" tabIndex={0}
-                aria-label={tg('menu:pluginPanels.resize')} aria-valuenow={navWidth} aria-valuemin={160} aria-valuemax={500}
+                aria-label={tg('menu:pluginPanels.resize')} aria-valuenow={Math.round(navWidth)} aria-valuemin={160} aria-valuemax={500}
                 onKeyDown={event => {
                   const next = panelResize(navWidth, event.key, 'left', getComputedStyle(event.currentTarget).direction === 'rtl');
                   if (next !== null) { event.preventDefault(); setNavWidth(next); }
@@ -6960,12 +7035,12 @@ const ScreenplayEditor: React.FC = () => {
           <div className="fold-panel-home" ref={tableReadHome} />
           {dockLayout && bottomDockVisible && (
             <div className="panel-resize-handle panel-resize-handle-row" role="separator" aria-orientation="horizontal" tabIndex={0}
-              aria-label={tg('menu:pluginPanels.resize')} aria-valuenow={bottomDockHeight} aria-valuemin={120}
+              aria-label={tg('menu:pluginPanels.resize')} aria-valuenow={bottomDockHeight} aria-valuemin={MIN_BOTTOM_HEIGHT}
               onKeyDown={event => {
                 const step = event.key === 'ArrowUp' ? 20 : event.key === 'ArrowDown' ? -20 : 0;
                 if (!step) return;
                 event.preventDefault();
-                setBottomDockHeight((h) => Math.max(120, Math.min(Math.round(window.innerHeight * 0.7), h + step)));
+                setBottomDockHeight((h) => clampBottomHeight(clampBottomHeight(h, window.innerHeight) + step, window.innerHeight));
               }}
               onPointerDown={handleBottomResizePointerDown} style={{ touchAction: 'none' }} />
           )}
@@ -6975,7 +7050,7 @@ const ScreenplayEditor: React.FC = () => {
           <>
             {endDockVisible && (
               <div className="panel-resize-handle" role="separator" aria-orientation="vertical" tabIndex={0}
-                aria-label={tg('menu:pluginPanels.resize')} aria-valuenow={rightPanelWidth} aria-valuemin={200} aria-valuemax={600}
+                aria-label={tg('menu:pluginPanels.resize')} aria-valuenow={Math.round(rightPanelWidth)} aria-valuemin={200} aria-valuemax={600}
                 onKeyDown={event => {
                   const next = panelResize(rightPanelWidth, event.key, 'right', getComputedStyle(event.currentTarget).direction === 'rtl');
                   if (next !== null) { event.preventDefault(); setRightPanelWidth(Math.max(200, Math.min(600, next))); }
@@ -6996,7 +7071,7 @@ const ScreenplayEditor: React.FC = () => {
           <>
           {!isHistoryMode && rightPanelVisible && (
             <div className="panel-resize-handle" role="separator" aria-orientation="vertical" tabIndex={0}
-              aria-label={tg('menu:pluginPanels.resize')} aria-valuenow={rightPanelWidth} aria-valuemin={200} aria-valuemax={600}
+              aria-label={tg('menu:pluginPanels.resize')} aria-valuenow={Math.round(rightPanelWidth)} aria-valuemin={200} aria-valuemax={600}
               onKeyDown={event => {
                 const next = panelResize(rightPanelWidth, event.key, 'right', getComputedStyle(event.currentTarget).direction === 'rtl');
                 if (next !== null) { event.preventDefault(); setRightPanelWidth(Math.max(200, Math.min(600, next))); }

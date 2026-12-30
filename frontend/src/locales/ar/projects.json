@@ -107,6 +107,7 @@
     "select": "— اختر —",
     "saveFailed": "فشل الحفظ",
     "saving": "جارٍ الحفظ...",
+    "seriesPitch": "عرض المسلسل",
     "registrationLegal": "التسجيل والشؤون القانونية",
     "submissionLog": "سجل التقديمات",
     "field": {
@@ -440,7 +441,8 @@
       "ideas": "الأفكار",
       "assets": "الأصول",
       "versions": "الإصدارات",
-      "submissions": "الإرسالات"
+      "submissions": "الإرسالات",
+      "season": "الموسم"
     },
     "sort": {
       "title": "العنوان",
@@ -743,6 +745,17 @@
     "statusFor": "حالة {{name}}",
     "unnamed": "بلا اسم",
     "saveFailed": "تعذّر حفظ سجلّ الإرسالات: {{message}}",
+    "agency": "الوكالة",
+    "management": "إدارة الأعمال",
+    "buyer": "المشتري",
+    "buyerPlaceholder": "استوديو أو شبكة أو منتج",
+    "deal": "الصفقة",
+    "deals": {
+      "none": "لا شيء بعد",
+      "option": "خيار شراء",
+      "purchase": "شراء"
+    },
+    "labelled": "{{label}}: {{value}}",
     "status": {
       "sent": "أُرسل",
       "considering": "قيد الدراسة",
@@ -769,6 +782,47 @@
       "greetingBlank": "مرحبًا،",
       "tabDue": "للمتابعة: {{count}}"
     }
+  },
+  "season": {
+    "about": "خطّط لموسم قبل أن تُكتب سيناريوهاته: صف لكل حلقة، وعمود لكل خط درامي، وما يحدث حيث يلتقيان.",
+    "scriptsFirst": "تصبح السيناريوهات الموجودة في هذا المشروع أولى الحلقات.",
+    "setUp": "إنشاء اللوحة",
+    "storyline": "خط درامي",
+    "storylineName": "الخط {{letter}}",
+    "nameOf": "اسم الخط الدرامي {{number}}",
+    "colorOf": "لون {{name}}",
+    "usedIn": "الحلقات: {{used}} من {{total}}",
+    "moveBack": "نقل {{name}} إلى الخلف",
+    "moveForward": "نقل {{name}} إلى الأمام",
+    "episodeNumber": "الحلقة {{number}}",
+    "titleOf": "عنوان {{name}}",
+    "stageOf": "مرحلة {{name}}",
+    "scriptOf": "سيناريو {{name}}",
+    "noScript": "لا سيناريو بعد",
+    "openScript": "فتح سيناريو {{name}}",
+    "addEpisode": "إضافة حلقة",
+    "addStoryline": "إضافة خط درامي",
+    "remove": "حذف {{name}}",
+    "removed": "تم الحذف: {{name}}",
+    "export": "تصدير…",
+    "loadFailed": "تعذّرت قراءة لوحة الموسم: {{message}}",
+    "notSaved": "لم تُحفظ آخر التغييرات بعد: {{message}}",
+    "serverTooOld": "لا تتوفر لوحة الموسم على هذا الخادم بعد. يحتاج إلى إصدار أحدث من OpenDraft.",
+    "stages": "الحلقات في كل مرحلة",
+    "stage": {
+      "story": "القصة",
+      "outline": "المخطط",
+      "script": "السيناريو",
+      "prep": "التحضير",
+      "shooting": "التصوير",
+      "editing": "المونتاج",
+      "finished": "مكتملة"
+    },
+    "report": "لوحة الموسم",
+    "reportDescription": "الموسم كما خُطّط له: مرحلة كل حلقة وما يحدث فيها لكل خط درامي.",
+    "reportSummary": "الحلقات: {{episodes}} · الخطوط الدرامية: {{storylines}}",
+    "number": "الرقم",
+    "stageColumn": "المرحلة"
   },
   "seriesReports": {
     "open": "تقارير المسلسل…",
