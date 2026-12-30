@@ -1597,6 +1597,7 @@
     "cut": "Cut",
     "addTake": "Add take",
     "removeTake": "Remove take {{number}}",
+    "takeRemoved": "Deleted: {{slate}}, take {{number}}",
     "take": "Take",
     "takes": "Takes",
     "ratingLabel": "Rating",

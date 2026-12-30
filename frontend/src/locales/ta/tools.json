@@ -1597,6 +1597,7 @@
     "cut": "கட்",
     "addTake": "டேக் சேர்",
     "removeTake": "டேக் {{number}} ஐ நீக்கு",
+    "takeRemoved": "நீக்கப்பட்டது: {{slate}}, டேக் {{number}}",
     "take": "டேக்",
     "takes": "டேக்குகள்",
     "ratingLabel": "மதிப்பீடு",

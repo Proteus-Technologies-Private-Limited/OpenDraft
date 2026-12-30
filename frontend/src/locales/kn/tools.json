@@ -1597,6 +1597,7 @@
     "cut": "ಕಟ್",
     "addTake": "ಟೇಕ್ ಸೇರಿಸಿ",
     "removeTake": "ಟೇಕ್ {{number}} ತೆಗೆದುಹಾಕಿ",
+    "takeRemoved": "ಅಳಿಸಲಾಗಿದೆ: {{slate}}, ಟೇಕ್ {{number}}",
     "take": "ಟೇಕ್",
     "takes": "ಟೇಕ್‌ಗಳು",
     "ratingLabel": "ರೇಟಿಂಗ್",

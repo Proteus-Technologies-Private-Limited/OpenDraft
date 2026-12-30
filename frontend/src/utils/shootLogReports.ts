@@ -84,20 +84,34 @@ function sceneIndex(days: readonly ScheduledDay[], scenes: readonly ScheduleScen
   return all;
 }
 
-function progressOf(log: ShootLog, dayIds: readonly string[], scenes: ReadonlyMap<string, ScheduleScene>, knownOnly = false): Progress {
-  const out: Progress = { scenes: 0, eighths: 0, seconds: 0, setups: log.setups.filter((s) => dayIds.includes(s.dayId)).length };
-  const done = new Set<string>();
+/**
+ * What the days got, taken together. A scene adds no more than its own length,
+ * however much was logged for it over the days; one cut or omitted since has no
+ * length to go by, and adds what was logged.
+ */
+function progressOf(log: ShootLog, dayIds: readonly string[], scenes: ReadonlyMap<string, ScheduleScene>): Progress {
+  const shot = new Map<string, { eighths: number; done: boolean }>();
   for (const id of dayIds) {
-    for (const [sceneId, shot] of Object.entries(log.days[id]?.scenes ?? {})) {
-      const scene = scenes.get(sceneId);
-      if (knownOnly && !scene) continue;
-      if (shot.done) done.add(sceneId);
-      out.eighths += shot.eighths;
-      out.seconds += shot.eighths * (scene?.seconds !== undefined && scene.eighths ? scene.seconds / scene.eighths : SECONDS_PER_EIGHTH);
+    for (const [sceneId, { eighths, done }] of Object.entries(log.days[id]?.scenes ?? {})) {
+      const before = shot.get(sceneId);
+      shot.set(sceneId, { eighths: (before?.eighths ?? 0) + eighths, done: done || !!before?.done });
     }
   }
-  return { ...out, scenes: done.size };
+  const out: Progress = { scenes: 0, eighths: 0, seconds: 0, setups: log.setups.filter((s) => dayIds.includes(s.dayId)).length };
+  for (const [sceneId, { eighths, done }] of shot) {
+    const scene = scenes.get(sceneId);
+    const length = scene && !scene.omitted ? Math.min(eighths, scene.eighths) : eighths;
+    if (done) out.scenes += 1;
+    out.eighths += length;
+    out.seconds += length * (scene?.seconds !== undefined && scene.eighths ? scene.seconds / scene.eighths : SECONDS_PER_EIGHTH);
+  }
+  return out;
 }
+
+const difference = (a: Progress, b: Progress): Progress => {
+  const less = (key: keyof Progress) => Math.max(0, a[key] - b[key]);
+  return { scenes: less('scenes'), eighths: less('eighths'), seconds: less('seconds'), setups: less('setups') };
+};
 
 /** The script's total, and what was shot before a day, on it, and in all; days go by date, as on the calendar. */
 export function shootProgress(
@@ -107,23 +121,23 @@ export function shootProgress(
   const order = calendarDays(days).flat().map((d) => d.day.id);
   const at = order.indexOf(dayId);
   const known = sceneIndex(days, scenes);
-  const all = [...known.values()];
+  const wanted = new Map([...known].filter(([, scene]) => !scene.omitted));
+  const all = [...wanted.values()];
   const total: Progress = {
     scenes: all.length,
     eighths: all.reduce((n, s) => n + s.eighths, 0),
     seconds: all.reduce((n, s) => n + (s.seconds ?? s.eighths * SECONDS_PER_EIGHTH), 0),
     setups: logged.setups.length,
   };
+  const before = progressOf(logged, order.slice(0, at), known);
   const toDate = progressOf(logged, order.slice(0, at + 1), known);
-  // A scene shot and then cut counts as shot, but not towards what the script still needs.
-  const useful = progressOf(logged, order.slice(0, at + 1), known, true);
-  const less = (key: keyof Progress) => Math.max(0, total[key] - useful[key]);
-  return {
-    total, toDate,
-    before: progressOf(logged, order.slice(0, at), known),
-    today: progressOf(logged, [dayId], known),
-    left: { scenes: less('scenes'), eighths: less('eighths'), seconds: less('seconds'), setups: 0 },
-  };
+  // A scene shot and then cut or omitted counts as shot, but not towards what the script still needs.
+  const useful = progressOf({
+    ...logged,
+    days: Object.fromEntries(Object.entries(logged.days).map(([id, day]) =>
+      [id, { ...day, scenes: Object.fromEntries(Object.entries(day.scenes).filter(([sceneId]) => wanted.has(sceneId))) }])),
+  }, order.slice(0, at + 1), known);
+  return { total, before, today: difference(toDate, before), toDate, left: { ...difference(total, useful), setups: 0 } };
 }
 
 /** What a scene has left to shoot, in eighths, leaving out what one day got of it. */

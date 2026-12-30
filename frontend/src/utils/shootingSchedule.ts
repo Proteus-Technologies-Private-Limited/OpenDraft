@@ -67,6 +67,8 @@ export interface EpisodeScene {
   check?: true;
   /** The scene was not in the script when it was last read. */
   gone?: true;
+  /** The scene is omitted in its script. */
+  omitted?: true;
 }
 
 const BANNER = 'banner:';
@@ -105,6 +107,7 @@ function readEpisodeScene(raw: unknown): EpisodeScene | null {
     ...(s.repeated === true ? { repeated: true as const } : {}),
     ...(s.check === true ? { check: true as const } : {}),
     ...(s.gone === true ? { gone: true as const } : {}),
+    ...(s.omitted === true ? { omitted: true as const } : {}),
   };
 }
 
@@ -244,6 +247,8 @@ export interface ScheduleScene {
   scriptId?: string;
   /** Another episode's scene that may no longer read so there, for someone to check (EpisodeScene.check). */
   check?: true;
+  /** Omitted: it keeps its number, but there is nothing in it to shoot. */
+  omitted?: true;
 }
 
 /** A scene's number, with its episode when it is from another script. */
@@ -291,6 +296,7 @@ const episodeStrip = (s: EpisodeScene): ScheduleScene => ({
   uid: null, number: s.number, heading: s.heading, location: s.location, timeOfDay: s.timeOfDay,
   prefix: s.prefix, eighths: s.eighths, cast: s.cast, episode: s.episode, scriptId: s.scriptId,
   ...(s.check ? { check: true as const } : {}),
+  ...(s.omitted ? { omitted: true as const } : {}),
 });
 
 /**

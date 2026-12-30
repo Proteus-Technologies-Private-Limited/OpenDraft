@@ -20,6 +20,7 @@ export const episodeSceneOf = (episode: ReadEpisode, scene: ScheduleScene): Epis
   scriptId: episode.scriptId, episode: episode.title, uid: scene.uid, number: scene.number, heading: scene.heading,
   prefix: scene.prefix, location: scene.location, timeOfDay: scene.timeOfDay, eighths: scene.eighths, cast: scene.cast,
   ...(countOf(scene.heading, episode.scenes) > 1 ? { repeated: true as const } : {}),
+  ...(scene.omitted ? { omitted: true as const } : {}),
 });
 
 /**

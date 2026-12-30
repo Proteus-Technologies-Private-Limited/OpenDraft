@@ -1597,6 +1597,7 @@
     "cut": "કટ",
     "addTake": "ટેક ઉમેરો",
     "removeTake": "ટેક {{number}} દૂર કરો",
+    "takeRemoved": "કાઢી નાખ્યું: {{slate}}, ટેક {{number}}",
     "take": "ટેક",
     "takes": "બધા ટેક",
     "ratingLabel": "રેટિંગ",

@@ -1597,6 +1597,7 @@
     "cut": "Kes",
     "addTake": "Çekim ekle",
     "removeTake": "{{number}}. çekimi kaldır",
+    "takeRemoved": "Silindi: {{slate}}, {{number}}. çekim",
     "take": "Çekim",
     "takes": "Çekimler",
     "ratingLabel": "Değerlendirme",

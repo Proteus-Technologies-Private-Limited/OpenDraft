@@ -1597,6 +1597,7 @@
     "cut": "କଟ୍",
     "addTake": "ଟେକ୍ ଯୋଡ଼ନ୍ତୁ",
     "removeTake": "ଟେକ୍ {{number}} ହଟାନ୍ତୁ",
+    "takeRemoved": "ବିଲୋପ ହେଲା: {{slate}}, ଟେକ୍ {{number}}",
     "take": "ଟେକ୍",
     "takes": "ସବୁ ଟେକ୍",
     "ratingLabel": "ମୂଲ୍ୟାଙ୍କନ",

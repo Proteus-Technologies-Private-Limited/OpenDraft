@@ -1597,6 +1597,7 @@
     "cut": "കട്ട്",
     "addTake": "ടേക്ക് ചേർക്കുക",
     "removeTake": "ടേക്ക് {{number}} നീക്കുക",
+    "takeRemoved": "ഇല്ലാതാക്കി: {{slate}}, ടേക്ക് {{number}}",
     "take": "ടേക്ക്",
     "takes": "ടേക്കുകൾ",
     "ratingLabel": "വിലയിരുത്തൽ",

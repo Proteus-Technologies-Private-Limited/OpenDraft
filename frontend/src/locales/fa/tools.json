@@ -1597,6 +1597,7 @@
     "cut": "کات",
     "addTake": "افزودن برداشت",
     "removeTake": "حذف برداشت {{number}}",
+    "takeRemoved": "حذف شد: {{slate}}، برداشت {{number}}",
     "take": "برداشت",
     "takes": "برداشت‌ها",
     "ratingLabel": "ارزیابی",

@@ -10,6 +10,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { JSONContent } from '@tiptap/react';
 import { DEFAULT_PAGE_LAYOUT } from '../stores/editorStore';
+import { INDUSTRY_STANDARD_TEMPLATE } from '../stores/industryStandardTemplate';
 import type { Setup } from './shootLog';
 
 /** jsPDF binds atob/btoa off `window` at module load — see exportFonts.integration.test.ts. */
@@ -48,6 +49,19 @@ describe('the lined script PDF', () => {
     const cut = { index: 1, text: 'Anna is gone.', before: '', after: '' };
     expect((await lined([setup('12'), setup('12A', { from: cut }), setup('12B', { to: cut })])).warning).toContain('12A, 12B');
     expect((await lined([setup('12'), setup('12A')])).warning).toBeUndefined();
+  });
+
+  it('has nothing to check in a format that prints a number at the start of a line', async () => {
+    // Screenplay with its action lines numbered, as a comic numbers its panels.
+    const template = {
+      ...INDUSTRY_STANDARD_TEMPLATE,
+      rules: { ...INDUSTRY_STANDARD_TEMPLATE.rules, action: { ...INDUSTRY_STANDARD_TEMPLATE.rules.action, numbering: { enabled: true, resetOn: [], prefix: 'PANEL ', placement: 'inline' as const } } },
+    };
+    const own = { index: 1, text: 'Anna pours coffee.', before: 'INT. KITCHEN - DAY', after: 'You are late.' };
+    const numbered = { template, elementNumbersVisible: true };
+    const { renderPDF } = await import('./pdfExporter');
+    const saved = await renderPDF(doc, 'Test', DEFAULT_PAGE_LAYOUT, { ...numbered, linedSetups: [setup('12', { from: own })] });
+    expect(saved.warning).toBeUndefined();
   });
 
   it('embeds a font for a slate the built-in ones cannot write', async () => {

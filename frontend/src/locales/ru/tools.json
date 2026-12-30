@@ -1681,6 +1681,7 @@
     "cut": "Стоп",
     "addTake": "Добавить дубль",
     "removeTake": "Удалить дубль {{number}}",
+    "takeRemoved": "Удалено: {{slate}}, дубль {{number}}",
     "take": "Дубль",
     "takes": "Дубли",
     "ratingLabel": "Оценка",

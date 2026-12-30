@@ -1597,6 +1597,7 @@
     "cut": "کٹ",
     "addTake": "ٹیک شامل کریں",
     "removeTake": "ٹیک {{number}} ہٹائیں",
+    "takeRemoved": "حذف ہوا: {{slate}}، ٹیک {{number}}",
     "take": "ٹیک",
     "takes": "تمام ٹیک",
     "ratingLabel": "درجہ",

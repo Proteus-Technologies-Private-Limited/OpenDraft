@@ -1639,6 +1639,7 @@
     "cut": "Couper",
     "addTake": "Ajouter une prise",
     "removeTake": "Retirer la prise {{number}}",
+    "takeRemoved": "Supprimé : {{slate}}, prise {{number}}",
     "take": "Prise",
     "takes": "Prises",
     "ratingLabel": "Évaluation",

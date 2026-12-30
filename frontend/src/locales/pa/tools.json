@@ -1597,6 +1597,7 @@
     "cut": "ਕੱਟ",
     "addTake": "ਟੇਕ ਜੋੜੋ",
     "removeTake": "ਟੇਕ {{number}} ਹਟਾਓ",
+    "takeRemoved": "ਮਿਟਾਇਆ ਗਿਆ: {{slate}}, ਟੇਕ {{number}}",
     "take": "ਟੇਕ",
     "takes": "ਸਾਰੇ ਟੇਕ",
     "ratingLabel": "ਰੇਟਿੰਗ",

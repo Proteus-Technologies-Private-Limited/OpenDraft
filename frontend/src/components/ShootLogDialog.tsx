@@ -43,7 +43,7 @@ interface Props {
 }
 
 const ShootLogDialog: React.FC<Props> = ({ days, dayId, doc, scenes, sceneIdFor, reportInput, onExportLined, onClose }) => {
-  const { t } = useTranslation(['tools', 'common', 'messages']);
+  const { t } = useTranslation(['tools', 'common', 'messages', 'menu']);
   const saved = useEditorStore((s) => s.shootLog);
   const documentTitle = useEditorStore((s) => s.documentTitle);
   const log = saved ?? EMPTY_LOG;
@@ -103,6 +103,15 @@ const ShootLogDialog: React.FC<Props> = ({ days, dayId, doc, scenes, sceneIdFor,
     setSetupId(null);
   };
 
+  const removeTake = (id: string, take: Take) => {
+    const place = setup.takes.indexOf(take);
+    editSetup(id, (s) => ({ ...s, takes: s.takes.filter((x) => x.id !== take.id) }));
+    showToast(t('shootLog.takeRemoved', { number: take.number, slate: setup.slate }), 'info', {
+      label: t('menu:edit.undo'),
+      run: () => editSetup(id, (s) => (s.takes.some((x) => x.id === take.id) ? s : { ...s, takes: [...s.takes.slice(0, place), take, ...s.takes.slice(place)] })),
+    });
+  };
+
   const cut = () => {
     if (!rolling) return;
     const seconds = Math.max(1, Math.round((Date.now() - rolling.at) / 1000));
@@ -118,6 +127,8 @@ const ShootLogDialog: React.FC<Props> = ({ days, dayId, doc, scenes, sceneIdFor,
 
   const shot = current ? dayLog.scenes[current.id] : undefined;
   const left = current ? eighthsLeft(saved, current.id, current.scene.eighths, dayId) : 0;
+  /** No day can get more of a scene than there is of it; one cut or omitted since has no length to go by. */
+  const longest = current && !current.scene.omitted ? current.scene.eighths || undefined : undefined;
   const setShot = (value: DayLog['scenes'][string] | null) => {
     const next = { ...dayLog.scenes };
     if (value) next[current!.id] = value; else delete next[current!.id];
@@ -186,7 +197,7 @@ const ShootLogDialog: React.FC<Props> = ({ days, dayId, doc, scenes, sceneIdFor,
                 {!current && <option value="">—</option>}
                 {choices.map(({ id, scene }) => <option key={id} value={id}>{sceneLabel(scene)} · {scene.heading}</option>)}
                 <optgroup label={t('shootLog.anotherScene')}>
-                  {scenes.map((scene, i) => (choices.some((c) => c.id === scene.uid || c.scene === scene) ? null
+                  {scenes.map((scene, i) => (scene.omitted || choices.some((c) => c.id === scene.uid || c.scene === scene) ? null
                     : <option key={i} value={`#${i}`}>{scene.number} · {scene.heading}</option>))}
                 </optgroup>
               </select>
@@ -206,8 +217,8 @@ const ShootLogDialog: React.FC<Props> = ({ days, dayId, doc, scenes, sceneIdFor,
               <label>
                 <span>{t('shootLog.eighths')}</span>
                 <span className="shoot-log-eighths">
-                  <input type="number" min={0} step={1} value={shot.eighths}
-                    onChange={(e) => setShot({ ...shot, eighths: Math.max(0, Math.round(Number(e.target.value) || 0)) })} />
+                  <input type="number" min={0} max={longest} step={1} value={shot.eighths}
+                    onChange={(e) => setShot({ ...shot, eighths: Math.min(longest ?? Infinity, Math.max(0, Math.round(Number(e.target.value) || 0))) })} />
                   {formatEighths(shot.eighths)} / {formatEighths(current!.scene.eighths)}
                 </span>
               </label>
@@ -251,7 +262,7 @@ const ShootLogDialog: React.FC<Props> = ({ days, dayId, doc, scenes, sceneIdFor,
                         title={t('shootLog.removeSetup', { slate: setup.slate })} onClick={() => void removeSetup(setup)}><FaTimes /></button>
                     </div>
                     {setup.takes.length > 0 && <TakeTable takes={setup.takes} onEdit={editTake}
-                      onRemove={(id) => editSetup(setup.id, (s) => ({ ...s, takes: s.takes.filter((take) => take.id !== id) }))} />}
+                      onRemove={(take) => removeTake(setup.id, take)} />}
                     <div className="shoot-log-roll">
                       {cutButton || (
                         <button type="button" className="dialog-btn dialog-btn-primary" onClick={() => setRolling({ setupId: setup.id, at: Date.now() })}>{t('shootLog.roll')}</button>
@@ -334,7 +345,7 @@ const LinedScene: React.FC<{ lines: SceneLine[]; setups: Setup[]; selected?: str
   );
 };
 
-const TakeTable: React.FC<{ takes: Take[]; onEdit: (id: string, edit: Partial<Take>) => void; onRemove: (id: string) => void }> = ({ takes, onEdit, onRemove }) => {
+const TakeTable: React.FC<{ takes: Take[]; onEdit: (id: string, edit: Partial<Take>) => void; onRemove: (take: Take) => void }> = ({ takes, onEdit, onRemove }) => {
   const { t } = useTranslation(['tools']);
   return (
     <div className="shoot-log-takes">
@@ -363,7 +374,7 @@ const TakeTable: React.FC<{ takes: Take[]; onEdit: (id: string, edit: Partial<Ta
               ))}
               <td>
                 <button type="button" className="shoot-log-remove" aria-label={t('shootLog.removeTake', { number: take.number })}
-                  title={t('shootLog.removeTake', { number: take.number })} onClick={() => onRemove(take.id)}><FaTimes /></button>
+                  title={t('shootLog.removeTake', { number: take.number })} onClick={() => onRemove(take)}><FaTimes /></button>
               </td>
             </tr>
           ))}

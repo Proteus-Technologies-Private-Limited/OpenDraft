@@ -1256,7 +1256,8 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
     drawn.push({ text: revisionMarkFor(revisionMarkX.settings, null), bold: true });
     for (const c of REVISION_COLORS) drawn.push({ text: revisionMarkFor(revisionMarkX.settings, c.name), bold: true });
   }
-  const setupLines = options?.linedSetups?.length ? tramlines(doc, options.linedSetups) : [];
+  // From the script as written: a number at the start of a line is not among the words a setup keeps.
+  const setupLines = options?.linedSetups?.length ? tramlines(unnumbered, options.linedSetups) : [];
   for (const line of setupLines) drawn.push({ text: line.slate, bold: true });
   const watermark = options?.watermark?.text?.trim() ? options.watermark : null;
   if (watermark) drawn.push({ text: watermark.text.trim(), bold: watermark.style !== 'footer' });

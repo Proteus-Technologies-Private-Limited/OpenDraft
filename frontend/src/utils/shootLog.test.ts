@@ -5,7 +5,8 @@ import { DEFAULT_TIMING_OPTIONS } from './scriptTiming';
 import { SAVE_METADATA_KEYS } from './saveContent';
 import { resetStoresForImport } from './importScreenplay';
 import { scheduleScenes, reportsFor, type ReportInput } from './scriptReports';
-import { layOutSchedule, type ShootDay } from './shootingSchedule';
+import { episodeSceneOf } from './scheduleEpisodes';
+import { layOutSchedule, normalizeSchedule, type ShootDay } from './shootingSchedule';
 import { dailyReport, eighthsLeft, loggedScenes, shootProgress, takeLogParts, takeLogReport } from './shootLogReports';
 import { laneX, lineRuns } from './linedScriptPdf';
 import {
@@ -260,6 +261,31 @@ describe('reports', () => {
     const p = shootProgress(cut, laid, 'd2', scenes);
     expect(p.toDate).toMatchObject({ scenes: 1, eighths: 8 });
     expect(p.left).toMatchObject({ scenes: 2, eighths: p.total.eighths, seconds: p.total.seconds });
+  });
+
+  it('has nothing left once every scene but the omitted ones is shot', () => {
+    const omitted = { ...doc, content: [...doc.content!, block('sceneHeading', 'OMITTED', { sceneUid: 'o', sceneNumber: '14', omitted: true })] };
+    const all = scheduleScenes({ ...input(null), doc: omitted });
+    const everything = (ids: string[]) => ({ setups: [], days: { d1: { scenes: Object.fromEntries(ids.map((id) => [id, { eighths: all.find((s) => s.uid === id)!.eighths, done: true }])) } } });
+    const progress = (ids: string[]) => shootProgress(everything(ids), layOutSchedule(days, all).days, 'd1', all);
+    expect(progress(['k', 'y']).total.scenes).toBe(2);
+    expect(progress(['k', 'y']).left).toMatchObject({ scenes: 0, eighths: 0, seconds: 0 });
+    // Shot, then omitted: it was shot, and the rest is still to do.
+    expect(progress(['k', 'o'])).toMatchObject({ toDate: { scenes: 2 }, left: { scenes: 1 } });
+  });
+
+  it('leaves out an omitted scene of another episode', () => {
+    const strip = episodeSceneOf({ scriptId: 'e2', title: 'Two', scenes: [] }, { ...scenes[0], omitted: true });
+    const withEpisode = normalizeSchedule([{ ...days[0], sceneIds: ['k', 'episode:1'], episodeScenes: { 'episode:1': strip } }, days[1]]);
+    expect(shootProgress(null, layOutSchedule(withEpisode, scenes).days, 'd1', scenes).total.scenes).toBe(2);
+  });
+
+  it('counts no more of a scene than its length', () => {
+    const long = scenes.map((s) => ({ ...s, eighths: 4, seconds: 40 }));
+    const over: ShootLog = { setups: [], days: { d1: { scenes: { k: { eighths: 3, done: false } } }, d2: { scenes: { k: { eighths: 3, done: true } } } } };
+    const p = shootProgress(over, layOutSchedule(days, long).days, 'd2', long);
+    expect([p.before.eighths, p.today.eighths, p.toDate.eighths, p.left.eighths]).toEqual([3, 1, 4, 4]);
+    expect([p.toDate.seconds, p.left.seconds]).toEqual([40, 40]);
   });
 
   it('knows what a scene has left', () => {

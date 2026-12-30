@@ -1639,6 +1639,7 @@
     "cut": "Cortar",
     "addTake": "Añadir toma",
     "removeTake": "Quitar la toma {{number}}",
+    "takeRemoved": "Eliminado: {{slate}}, toma {{number}}",
     "take": "Toma",
     "takes": "Tomas",
     "ratingLabel": "Valoración",

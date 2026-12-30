@@ -547,6 +547,7 @@ export function scheduleScenes(input: ReportInput): ScheduleScene[] {
     uid: scene.uid, number: scene.number, heading: scene.heading, location: scene.location,
     timeOfDay: scene.timeOfDay, prefix: scene.prefix, eighths: scene.eighths, seconds: scene.seconds,
     cast: [...scene.speakers, ...(quiet.get(scene.index) ?? []).sort()],
+    ...(input.doc.content?.[scene.nodeIndex]?.attrs?.omitted === true ? { omitted: true as const } : {}),
   }));
 }
 

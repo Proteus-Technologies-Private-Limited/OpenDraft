@@ -1765,6 +1765,7 @@
     "cut": "قطع",
     "addTake": "إضافة إعادة",
     "removeTake": "إزالة الإعادة {{number}}",
+    "takeRemoved": "تم الحذف: {{slate}}، الإعادة {{number}}",
     "take": "الإعادة",
     "takes": "الإعادات",
     "ratingLabel": "التقييم",
