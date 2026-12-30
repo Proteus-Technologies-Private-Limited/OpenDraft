@@ -155,7 +155,6 @@ import DocumentOpenElsewhereDialog from './DocumentOpenElsewhereDialog';
  */
 const HouseStyleDialog = lazy(() => import('./HouseStyleDialog'));
 const DistributionDialog = lazy(() => import('./DistributionDialog'));
-const DistributionUnavailable = lazy(() => import('./DistributionDialog').then((m) => ({ default: m.DistributionUnavailable })));
 
 const IN_PLACE_EDITABLE_EXTENSIONS = ['odraft', 'fdx', 'fountain', 'fadein', 'osf', 'txt'];
 
@@ -270,6 +269,7 @@ import {
   FaInfoCircle,
   FaBook,
   FaBarcode,
+  FaCopyright,
   FaRss,
   FaPodcast,
   FaBookOpen,
@@ -346,6 +346,8 @@ import SubmissionPackageDialog from './SubmissionPackageDialog';
 import { pageEndBlocks } from '../utils/novelSubmission';
 import PitchDocumentDialog from './PitchDocumentDialog';
 import ScriptCoverageDialog from './ScriptCoverageDialog';
+import UploadCheckDialog from './UploadCheckDialog';
+import type { UploadScript } from '../utils/uploadCheck';
 import DubbingPackDialog from './DubbingPackDialog';
 import ScriptHealthDialog from './ScriptHealthDialog';
 import ShortenScriptDialog from './ShortenScriptDialog';
@@ -353,6 +355,8 @@ import SidesDialog, { type SidesIntent } from './SidesDialog';
 import PdfSecurityDialog, { type DistributionCopies, type PdfSecurityRequest } from './PdfSecurityDialog';
 import PublishBookDialog from './PublishBookDialog';
 import BookDetailsDialog from './BookDetailsDialog';
+import RightsDialog from './RightsDialog';
+import LiveUnavailable from './LiveUnavailable';
 import PrintCheckDialog from './PrintCheckDialog';
 import SerialChaptersDialog from './SerialChaptersDialog';
 import PodcastExportDialog from './PodcastExportDialog';
@@ -1608,6 +1612,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [submission, setSubmission] = useState<{ doc: JSONContent; pages: number; pageEnds: number[] } | null>(null);
   const [pitch, setPitch] = useState<{ doc: JSONContent; pages: number } | null>(null);
   const [coverage, setCoverage] = useState<{ doc: JSONContent; pages: number; canKeep: boolean } | null>(null);
+  const [uploadScript, setUploadScript] = useState<UploadScript | null>(null);
   const [dubbing, setDubbing] = useState<JSONContent | null>(null);
   const [scriptHealthOpen, setScriptHealthOpen] = useState(false);
   const [pdfSecurityOpen, setPdfSecurityOpen] = useState(false);
@@ -1617,6 +1622,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   /** File → Export → Book: the script it was opened on. */
   const [bookDoc, setBookDoc] = useState<JSONContent | null>(null);
   const [bookDetailsDoc, setBookDetailsDoc] = useState<JSONContent | null>(null);
+  const [rightsDoc, setRightsDoc] = useState<JSONContent | null>(null);
   const [printCheckOpen, setPrintCheckOpen] = useState(false);
   const [serialDoc, setSerialDoc] = useState<JSONContent | null>(null);
   const [kdpAiOpen, setKdpAiOpen] = useState(false);
@@ -2390,6 +2396,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     store.setBudget(null);
     store.setShootLog(null);
     store.setDistribution(null);
+    store.setRights(null);
     store.setProductionContacts([]);
     store.setHouseStyle(null);
     store.setSceneFieldSetup(null);
@@ -4026,6 +4033,12 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 },
                 disabled: !editor,
               },
+              {
+                icon: <FaCopyright />, label: t('menu:file.exportRights'),
+                title: t('menu:file.exportRightsTip'),
+                action: () => { if (editor) setRightsDoc(exportJSON(editor)); },
+                disabled: !editor,
+              },
             ],
           },
           {
@@ -4707,6 +4720,27 @@ const MenuBar: React.FC<MenuBarProps> = ({
           icon: <FaStream />, label: t('menu:tools.analytics'),
           children: [
             { icon: <FaClipboardCheck />, label: t('tools:scriptHealth.title'), action: () => setScriptHealthOpen(true), disabled: !editor },
+            {
+              icon: <FaCheckDouble />, label: t('menu:tools.uploadCheck'),
+              title: t('menu:tools.uploadCheckTip'),
+              action: () => {
+                if (!editor) return;
+                // The script as the PDF will have it: without suggestions, and with its printed notes.
+                const store = useEditorStore.getState();
+                const json = exportJSON(editor);
+                setUploadScript({
+                  doc: editor.schema.nodeFromJSON(json),
+                  title: store.documentTitle,
+                  layout: store.pageLayout,
+                  hints: activeTemplateHints(),
+                  footnotes: buildExportFootnotePlan(json, store.pageLayout, store.notes, store.generalNotes),
+                  font: store.fontFamily,
+                  template: activeTemplate,
+                  titlePage: store.includeTitlePageInOutput,
+                });
+              },
+              disabled: !editor,
+            },
             { icon: <FaStream />, label: t('menu:tools.scriptStatistics'), action: () => {
               const s = useEditorStore.getState();
               s.setStatisticsScrollTo(null);
@@ -5770,6 +5804,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
               {/* i18n-ignore-start: release notes stay English in phase 1 */}
               <div className="about-subsection-title">v2.22.0</div>
               <ul className="about-list">
+                <li><strong>Network Standards</strong> &mdash; Say where your TV script is meant to air, on <em>Broadcast</em>, <em>Basic cable</em> or <em>Premium cable and streaming</em>, and <em>Script Health</em> points out the language, nudity and graphic violence that such a network usually cuts. Choose it under <em>Network standards</em> in <em>Tools &rarr; Analytics &rarr; Script Health</em>. It is for scripts in English and runs on your device.</li>
                 <li><strong>Setups That Pay Off in Another Episode</strong> &mdash; Plant something in one episode and pay it off in another. When a note is a payoff, its menu now also lists the setups in the project&rsquo;s other scripts. Script Health and the Story Timeline count the link from both sides, and <em>Setups and Payoffs</em> in <em>Series Reports</em> lists every setup in the series, where it pays off, and the ones that never do.</li>
                 <li><strong>Close One Panel, Keep the Rest</strong> &mdash; When the Navigator&rsquo;s panels are spread out, side by side or on both sides, the close button closes only the panel it is on. Turning <em>View &rarr; Panels &rarr; Navigator</em> off and on brings them all back.</li>
                 <li><strong>Visual Boards in Their Own Window</strong> &mdash; On a computer, the button at the top of <em>Visual Boards</em> opens them in a window you can put on another screen and leave open while you write.</li>
@@ -5784,6 +5819,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 <li><strong>Track Your Story&rsquo;s Questions</strong> &mdash; <em>Story Questions</em> are a new kind of entry in <em>Tools &rarr; Story Bible&hellip;</em>, for what the audience is left wondering. Give each one a working answer, lock the answer when it is settled, and list the scenes that raise it, give a clue or answer it, in one script or across a series. Reports and Series Reports have a new <em>Story Questions</em> report.</li>
                 <li><strong>Pitch a Whole Series</strong> &mdash; <em>File &rarr; Export &rarr; Submissions and Pitch &rarr; Pitch Document&hellip;</em> can now add pages for the world, the tone, season one and later seasons. Every script in the project shares them. <em>Think of them as</em> on a character&rsquo;s profile adds a line on who to picture in the part.</li>
                 <li><strong>Season Board</strong> &mdash; Plan a season before you write it. A project&rsquo;s new <em>Season</em> tab lays out its episodes against its storylines, with a box for what happens to each storyline in each episode, and shows whether an episode is at story, outline, script, prep, shooting or editing, or finished. Link each episode to its script when there is one, and export the board as PDF or CSV from <em>Series Reports</em>.</li>
+                <li><strong>Writers&rsquo; Guide</strong> &mdash; Give a writer new to the show what they need to know. <em>Writers&rsquo; Guide&hellip;</em> in the <em>Project</em> menu of a project with a TV script puts the premise, format, world, tone, episode formula, dos and don&rsquo;ts, the characters and their voices, the Series Bible and a story listing from the Season Board in one PDF or Word document.</li>
                 <li><strong>Reps, Buyers and Deals on Submissions</strong> &mdash; A project&rsquo;s <em>Submissions</em> tab can now record the agency and management company behind each submission, the buyer, and whether it led to an option or a purchase. Click the arrow at the end of a row to fill them in.</li>
                 <li><strong>Watermarked Budgets</strong> &mdash; <em>Tools &rarr; Analytics &rarr; Budget Top Sheet&hellip;</em> can now put a watermark on the PDF: CONFIDENTIAL, or the name of the person it is for, with one copy per recipient saved together in a <code>.zip</code>. It can also need a password to open.</li>
                 <li><strong>Budget Caps and Spending Limits</strong> &mdash; Cap what a line can cost, such as a kit rental at 50 a day but never more than 500. Give an account or the whole budget a spending limit, and it says how much is left or how far over you are. Both are in <em>Tools &rarr; Analytics &rarr; Budget Top Sheet&hellip;</em></li>
@@ -5801,6 +5837,12 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 <li><strong>Distribution List</strong> &mdash; Keep track of who was sent which draft, and who is missing one. <em>File &rarr; Export &rarr; Story and Production &rarr; Distribution List&hellip;</em> can also make a watermarked PDF for each person you choose. The list is left out of the files you export unless you say otherwise.</li>
                 <li><strong>Split a Script Between Writers</strong> &mdash; When several of you write one script, say who has which scenes. In Scene Details, choose <em>Split between writers</em>, add the writers, then tick scenes, or a whole act at once, and give them to one of them. A scene counts as finished once its status is <em>First Draft</em>, or the status you choose. <em>Split Between Writers</em> in <em>Tools &rarr; Analytics &rarr; Reports&hellip;</em> shows how far each writer is and what is still to finish.</li>
                 <li><strong>Notes for the Tone Meeting</strong> &mdash; In <em>Scene Details</em>, write what matters in a scene, its tone and what not to lose. The <em>Tone Meeting</em> report in <em>Tools &rarr; Analytics &rarr; Reports&hellip;</em> puts every scene&rsquo;s notes in one PDF to go through with the director.</li>
+                <DesktopDownloadsOnly><li><strong>Pictures Show on Linux</strong> &mdash; Pictures in a script no longer show as a broken icon in the Linux app.</li></DesktopDownloadsOnly>
+                <li><strong>More Accurate Offline Dictation</strong> &mdash; Dictation that runs on your own device can now use a better speech model. In <em>Settings &rarr; Add-ons</em>, open <em>Dictation</em> and choose a <em>Speech model</em>: <em>Balanced</em> mishears far less than before, and <em>Most accurate</em> less still, but it is slower. Each one downloads once and then works offline.</li>
+                <li><strong>Voice Presets for Your Own Speech Server</strong> &mdash; Tune a voice on your own speech server and save it under a name, with its address, model, speed and any settings the server takes. Then give it to a character in the Table Read cast. Each preset can be on a different server, and Kokoro, ElevenLabs or another provider can read everyone else. They are in <em>Settings &rarr; Table Read Voices</em>, under <em>Voice presets</em>.</li>
+                <li><strong>Check Before You Upload</strong> &mdash; <em>Tools &rarr; Analytics &rarr; Check Before Upload&hellip;</em> compares a feature or a TV pilot with the rules The Black List publishes: page limits, Courier 12, margins, double-spaced dialogue for multi-camera, and the length of the tag. It lists what to fix and what to check yourself.</li>
+                <li><strong>Notes on Budget Lines</strong> &mdash; Click the note icon at the end of any line of the <em>Budget Top Sheet</em> to say whose quote it is, what the rate includes or what is still to be agreed. Notes stay out of what you export until you tick <em>Include the notes</em>, beside <em>Every line</em>.</li>
+                <li><strong>Rights and Source Material</strong> &mdash; Keep a record of what your script is based on and who gave permission, whether it is about real people, and the editions, translations and adaptations you have sold, with their territories and dates. <em>File &rarr; Export &rarr; Submissions and Pitch &rarr; Rights and Source Material&hellip;</em> points out an agreement that has ended or is about to, and saves the record as a PDF.</li>
               </ul>
               <div className="about-subsection-title">v2.21.0</div>
               <ul className="about-list">
@@ -6610,6 +6652,13 @@ const MenuBar: React.FC<MenuBarProps> = ({
     )}
     {pitch && <PitchDocumentDialog doc={pitch.doc} pages={pitch.pages} onClose={() => setPitch(null)} />}
     {coverage && <ScriptCoverageDialog {...coverage} onClose={() => setCoverage(null)} />}
+    {uploadScript && (
+      <UploadCheckDialog
+        script={uploadScript}
+        onExport={() => { setUploadScript(null); handleExportPDF(); }}
+        onClose={() => setUploadScript(null)}
+      />
+    )}
     {dubbing && <DubbingPackDialog doc={dubbing} onClose={() => setDubbing(null)} />}
     {reportsOpen && (
       <ReportsDialog editor={editor} isCollabGuest={isCollabGuest} onClose={() => setReportsOpen(false)} />
@@ -6617,7 +6666,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     {distributionOpen && (
       <Suspense fallback={null}>
         {isCollabGuest
-          ? <DistributionUnavailable onClose={() => setDistributionOpen(false)} />
+          ? <LiveUnavailable title={t('tools:distribution.title')} reason={t('tools:distribution.live')} onClose={() => setDistributionOpen(false)} />
           : <DistributionDialog onMakeCopies={setDistributionCopies} onClose={() => setDistributionOpen(false)} />}
       </Suspense>
     )}
@@ -6655,6 +6704,13 @@ const MenuBar: React.FC<MenuBarProps> = ({
         doc={serialDoc}
         documentTitle={documentTitle}
         onClose={() => setSerialDoc(null)}
+      />
+    )}
+    {rightsDoc && (
+      <RightsDialog
+        doc={rightsDoc}
+        documentTitle={documentTitle}
+        onClose={() => setRightsDoc(null)}
       />
     )}
     {bookDetailsDoc && (

@@ -153,7 +153,29 @@
     "voicesPlaceholder": "Leave empty to ask the server",
     "voicesHint": "Comma-separated voice names, if the server cannot list its own.",
     "testing": "Testing…",
-    "test": "Test voice"
+    "test": "Test voice",
+    "presets": {
+      "title": "Voice presets",
+      "hint": "A voice on your own speech server, saved with its settings under a name. Pick it for a character in the Table Read cast, whichever provider reads the rest. Presets can be on different servers.",
+      "add": "Add a voice preset…",
+      "startFrom": "Start from",
+      "otherServer": "Another server",
+      "namePlaceholder": "e.g. Grandpa, tired",
+      "list": "List voices",
+      "speed": "Server speed",
+      "extra": "Extra settings",
+      "extraHint": "Optional. Anything else your server accepts, written as JSON and sent with every line.",
+      "testOk": "Working.",
+      "noList": "This server does not list its voices. Type the voice’s name instead.",
+      "needName": "Give the preset a name.",
+      "needAddress": "Enter the server address, starting with http:// or https://.",
+      "needVoice": "Enter a voice.",
+      "needSpeed": "Enter a speed from {{min}} to {{max}}.",
+      "needExtra": "Extra settings must be JSON in curly brackets, such as { \"temperature\": 0.8 }.",
+      "editNamed": "Edit {{name}}",
+      "removeNamed": "Remove {{name}}",
+      "confirmRemove": "Remove the voice preset “{{name}}”? Characters who use it get an automatic voice."
+    }
   },
   "addOns": {
     "toastOn": "{{name}} is on",

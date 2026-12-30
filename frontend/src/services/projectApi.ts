@@ -18,8 +18,8 @@ import { forgetDeviceSyncStatus } from './deviceProjectSync';
 import { readStoryBible, type BibleEntry } from '../utils/storyBible';
 import { readRoomNotes, type RoomSession } from '../utils/roomNotes';
 import type { SeasonItem } from '../utils/seasonBoard';
-import { withoutOwnLists } from '../utils/ownProjectLists';
-import { seriesPitchProperties, withoutSeriesPitch, type SeriesPitch } from '../utils/seriesPitch';
+import { withoutOwnSaves } from '../utils/ownProjectLists';
+import { seriesPitchProperties, type SeriesPages } from '../utils/seriesPitch';
 
 /** The project is kept on a server that predates the shared Story Bible and dropped it. */
 export class StoryBibleUnsupportedError extends Error {}
@@ -35,10 +35,6 @@ export class SeriesPitchUnsupportedError extends Error {}
 
 /** The project is kept on a server that predates the Season Board and dropped it. */
 export class SeasonUnsupportedError extends Error {}
-
-/** Properties without what has a save of its own below. */
-const withoutOwnSaves = (properties: Partial<ProjectProperties>): Partial<ProjectProperties> =>
-  withoutSeriesPitch(withoutOwnLists(properties));
 
 function pick(projectId: string) {
   return useProjectStore.getState().isCloudProject(projectId) ? cloudApi : api;
@@ -102,8 +98,8 @@ export const projectApi = {
     return readRoomNotes(saved.properties.room_notes);
   },
 
-  /** Save the pages of the series pitch given, leaving the others as they are stored, and return the project. */
-  changeSeriesPitch: async (id: string, pages: Partial<SeriesPitch>): Promise<ProjectInfo> => {
+  /** Save the pages about the series given, leaving the others as they are stored, and return the project. */
+  changeSeriesPitch: async (id: string, pages: Partial<SeriesPages>): Promise<ProjectInfo> => {
     const client = pick(id);
     const { properties } = await client.getProject(id);
     const changed = seriesPitchProperties(pages);

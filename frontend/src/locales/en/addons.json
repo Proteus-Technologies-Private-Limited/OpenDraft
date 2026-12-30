@@ -54,7 +54,7 @@
     "openEditable": "Open an editable screenplay to use dictation.",
     "title": "Dictation",
     "intro": "Speak a short phrase, review it, then insert it at the script cursor.",
-    "localNote": "First use downloads 39 MiB of q8 model weights, plus tokenizer and runtime assets. Recordings stop after 30 seconds; first recognition may take a few minutes.",
+    "localNote": "First use downloads {{size}} MiB of q8 model weights, plus tokenizer and runtime assets. Recordings stop after 30 seconds; first recognition may take a few minutes.",
     "androidNote": "Use the system speech dialog to finish or cancel recording.",
     "names": {
       "matched": "Matched to names in the script: {{names}}.",
@@ -84,6 +84,13 @@
       "noEngine": "No supported recognition engine is available on this platform.",
       "noEngineBrowser": "No supported speech engine is available in this browser.",
       "saveFailed": "Could not save dictation settings: {{error}}"
+    },
+    "model": {
+      "label": "Speech model",
+      "tiny": "Smallest: {{size}} MiB, fastest, most mistakes",
+      "base": "Balanced: {{size}} MiB",
+      "small": "Most accurate: {{size}} MiB, slowest",
+      "hint": "A larger model mishears less, but takes longer to write each phrase. It downloads the next time you dictate, and works offline after that."
     },
     "languages": {
       "en": "English",

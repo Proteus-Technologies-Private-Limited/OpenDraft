@@ -131,6 +131,9 @@ const TemplateEditorDialog: React.FC<TemplateEditorDialogProps> = ({
     () => ({ ...(initial.firstLineIndent ?? {}) }),
   );
 
+  /** Whether scripts in this format are episodes of a series. */
+  const [forSeries, setForSeries] = useState(initial.forSeries === true);
+
   /** The length check (utils/lengthTarget): off unless switched on; the format's range is the starting value. */
   const [lengthOn, setLengthOn] = useState(() => lengthCheckOn(initial.lengthTarget));
   const [lengthMin, setLengthMin] = useState(() => String((initial.lengthTarget ?? DEFAULT_LENGTH_RANGE).minPages));
@@ -206,6 +209,7 @@ const TemplateEditorDialog: React.FC<TemplateEditorDialogProps> = ({
           .filter(([id]) => rules[id])
           .map(([id, inches]) => [id, Math.min(inches, maxFirstLineIndent(rules[id]))])),
       ),
+      forSeries: forSeries || undefined,
       // A range the writer left unreadable falls back to the one the format had.
       lengthTarget: lengthRange
         ? { ...lengthRange, ...(lengthOn ? { enabled: true } : {}) }
@@ -296,6 +300,13 @@ const TemplateEditorDialog: React.FC<TemplateEditorDialogProps> = ({
               />
             </div>
             <span className="template-editor-hint">{t('editor.lineSpacingHint')}</span>
+          </div>
+          <div className="template-editor-field">
+            <label className="template-length-toggle">
+              <input type="checkbox" checked={forSeries} onChange={(e) => setForSeries(e.target.checked)} />
+              {t('editor.forSeries')}
+            </label>
+            <span className="template-editor-hint">{t('editor.forSeriesHint')}</span>
           </div>
           <div className="template-editor-field template-editor-length">
             <label className="template-length-toggle">

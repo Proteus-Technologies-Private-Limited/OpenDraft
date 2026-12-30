@@ -869,5 +869,36 @@
     "imported": "Yeni proje olarak içe aktarıldı",
     "notRestored": "Buraya getirilemeyenler",
     "open": "Projeyi Aç"
+  },
+  "guide": {
+    "title": "Yazar Rehberi",
+    "intro": "Diziye yeni katılan bir yazarın bilmesi gerekenler, PDF veya Word belgesi olarak. Burada yazdıklarınız projeyle birlikte saklanır. Boş bölümler atlanır.",
+    "show": "Dizi",
+    "labelled": "{{label}}: {{text}}",
+    "field": {
+      "format": "Biçim",
+      "formula": "Bölüm Formülü",
+      "dos": "Yapılacaklar",
+      "donts": "Yapılmayacaklar"
+    },
+    "hint": {
+      "format": "Bir bölümün süresi, perdeleri, nasıl açıldığı ve kimin gözünden izlediğimiz",
+      "formula": "Her bölümde sırayla ne olur: açılış, sorun, dönüş, son",
+      "dos": "Her bölümün yapması gerekenler, her satıra bir tane",
+      "donts": "Dizinin asla yapmadıkları, her satıra bir tane"
+    },
+    "stories": "Hikâye Listesi",
+    "includeStories": "Tüm bölümleri ekle",
+    "fromBoard": "Sezon panosundan: her bölüm, aşaması ve her hikâye çizgisinde olanlar.",
+    "noBoard": "Projedeki senaryoları adlarıyla listeler. Her birinde ne olduğunu yazmak için sezonu Sezon sekmesinde planlayın.",
+    "noCharacters": "Henüz profili olan karakter yok. Bir senaryo açıkken Karakterler bölümünde doldurun.",
+    "charactersHint": "Açıklamalar, gelişim çizgileri ve sesler karakter profillerinden gelir.",
+    "world": "Dizi kılavuzundan",
+    "noWorld": "Dizi kılavuzu boş.",
+    "worldFailed": "Dizi kılavuzu okunamadı, bu yüzden rehberde ondan bir şey yok.",
+    "secretsHint": "Sırlar ve araştırmalar siz işaretleyene kadar dışarıda kalır.",
+    "saveFailed": "Metniniz projeyle birlikte saklanamadı: {{message}}",
+    "serverTooOld": "Bu sunucu henüz rehberin tamamını saklayamıyor. Daha yeni bir OpenDraft sürümü gerekiyor.",
+    "failed": "Yazar rehberi oluşturulamadı: {{message}}"
   }
 }
