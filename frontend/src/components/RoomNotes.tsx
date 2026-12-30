@@ -16,7 +16,7 @@ import { dayLabel, dayOf, isAbout, newSession, openSteps, roomPeople, sessionNam
 import { uuid } from '../utils/uuid';
 import { PluginSlot } from './PluginSlot';
 import Select from './Select';
-import { DraftText } from './StoryPanelParts';
+import { DayInput, DraftText } from './StoryPanelParts';
 import { showToast } from './Toast';
 
 interface Props {
@@ -313,23 +313,6 @@ const Tick: React.FC<{ checked: boolean; label?: string; onTick: (on: boolean) =
       onChange={(e) => {
         setSaving(e.target.checked);
         void onTick(e.target.checked).finally(() => setSaving(null));
-      }} />
-  );
-};
-
-/** A day that is saved once it is whole: typing a year passes through the years 2, 20 and 202. */
-const DayInput: React.FC<{ value: string; label?: string; onCommit: (day: string) => void }> = ({ value, label, onCommit }) => {
-  const [typed, setTyped] = useState<string | null>(null);
-  const commit = (day: string) => { if (day !== value) onCommit(day); };
-  return (
-    <input type="date" className="sp-input room-date" value={typed ?? value} aria-label={label}
-      onChange={(e) => {
-        setTyped(e.target.value);
-        if (e.target.value >= '1900') commit(e.target.value);
-      }}
-      onBlur={() => {
-        if (typed !== null) commit(typed);
-        setTyped(null);
       }} />
   );
 };

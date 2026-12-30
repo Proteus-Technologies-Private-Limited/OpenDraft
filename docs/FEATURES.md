@@ -95,6 +95,7 @@ A complete list of features in OpenDraft.
 - **Invite Codes** -- Write together with no account on either side: give each person a code for Co-Edit or Read Only (up to 5 in use at a time, unless the server sets another number), and the script is end-to-end encrypted, so the server passes it on without being able to read it. The server has to have invite codes switched on
 - **Suggest Mode** -- Edits proposed rather than made: typed words underlined, deleted words struck through, new lines, joins and type changes marked, each signed by its author, to accept or reject one at a time or all at once. For a collaborator invited to suggest, or for yourself (Tools → Suggest Changes)
 - **Self-hosted** -- Run your own collaboration server for full privacy
+- **Writing Group** -- Keep a writing group's rota beside your reader copies: whose pages are due for each meeting, a page cap, and who still owes notes; members who leave notes on your reader copy are ticked off
 
 ## Import & Export
 
