@@ -221,6 +221,8 @@
     "selectElement": "Selecione um elemento na lista para editar sua formatação.",
     "lineSpacing": "Espaçamento entre linhas",
     "lineSpacingHint": "Abre as linhas de todos os elementos. Um elemento que o formato já espaça, como o diálogo em espaço duplo, abre na mesma proporção. A contagem de páginas é do roteiro aberto.",
+    "forSeries": "Este formato é para uma série",
+    "forSeriesHint": "Os roteiros neste formato são episódios de uma série. O menu do projeto deles inclui o “Guia para roteiristas”.",
     "lengthCheck": "Verificar a extensão do roteiro",
     "lengthCheckHint": "A Verificação do roteiro avisa quando um roteiro neste formato tem menos ou mais páginas do que este intervalo.",
     "lengthMin": "Páginas mínimas",

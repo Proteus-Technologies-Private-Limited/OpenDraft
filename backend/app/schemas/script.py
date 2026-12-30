@@ -36,6 +36,10 @@ class ScriptMeta(BaseModel):
     pinned: bool = False
     sort_order: int = 0
     preview: str = ""
+    # The formatting template the script uses, and whether the copy of it the
+    # script carries is for a series (frontend utils/savedFormat.ts).
+    template_id: str | None = None
+    template_for_series: bool = False
     # True when the script is edited in a live session; open it through
     # POST /api/projects/{project_id}/scripts/{script_id}/join.
     live: bool = False

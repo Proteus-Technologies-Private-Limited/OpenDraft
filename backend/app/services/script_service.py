@@ -5,6 +5,7 @@ import os
 import stat
 import tempfile
 import uuid
+from functools import lru_cache
 from collections.abc import Callable
 from datetime import datetime, timezone
 from pathlib import Path
@@ -103,6 +104,34 @@ def ensure_device_script(
         return _create_script(scripts_path, script_id, title, content, format)
 
 
+def _format_meta(content: dict | None) -> dict:
+    """The format a script names, for lists that do not open it. Mirrors
+    ``scriptFormatMeta`` in frontend utils/savedFormat.ts."""
+    content = content if isinstance(content, dict) else {}
+    snapshot = content.get("_templateSnapshot")
+    if isinstance(snapshot, str):
+        try:
+            snapshot = json.loads(snapshot)
+        except ValueError:
+            snapshot = None
+    if not isinstance(snapshot, dict):
+        snapshot = {}
+    template_id = content.get("_templateId")
+    if "_templateId" not in content:
+        template_id = snapshot.get("id")
+    return {
+        "template_id": template_id if isinstance(template_id, str) and template_id else None,
+        "template_for_series": snapshot.get("forSeries") is True,
+    }
+
+
+@lru_cache(maxsize=4096)
+def _read_format_meta(content_file: Path, modified: int) -> dict:
+    """``_format_meta`` of a script last saved before its metadata had it. Read
+    once per saved file: listing never writes to the version-controlled project."""
+    return _format_meta(json.loads(content_file.read_text(encoding="utf-8")))
+
+
 def _create_script(
     scripts_path: Path, script_id: str, title: str, content: dict | None, format: str,
 ) -> dict:
@@ -115,6 +144,7 @@ def _create_script(
         "format": format,
         "created_at": now,
         "updated_at": now,
+        **_format_meta(content),
     }
 
     script_content = content if content is not None else {}
@@ -158,6 +188,11 @@ def list_scripts(project_id: str, include_preview: bool = False) -> list[dict]:
         script_id = data.get("id", "")
         content_file = scripts_path / f"{script_id}.json"
         data["size_bytes"] = content_file.stat().st_size if content_file.exists() else 0
+        if "template_id" not in data and content_file.exists():
+            try:
+                data.update(_read_format_meta(content_file, content_file.stat().st_mtime_ns))
+            except (OSError, ValueError) as exc:
+                logger.warning("Failed to read the format of script %s in project %s: %s", script_id, project_id, exc)
         data.setdefault("page_count", 0)
         data.setdefault("color", "")
         data.setdefault("pinned", False)
@@ -290,6 +325,7 @@ def update_script(
         meta["updated_at"] = datetime.now(timezone.utc).isoformat()
 
         if content is not None:
+            meta.update(_format_meta(content))
             _write_json(content_file, content)
         _write_json(meta_file, meta)
 
@@ -347,6 +383,7 @@ def duplicate_script(project_id: str, script_id: str) -> dict:
     }
 
     content = original.get("content", {})
+    meta.update(_format_meta(content))
 
     (scripts_path / f"{new_id}.meta.json").write_text(
         json.dumps(meta, indent=2), encoding="utf-8"

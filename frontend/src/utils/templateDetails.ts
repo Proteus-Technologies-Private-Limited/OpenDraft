@@ -11,7 +11,7 @@ import { createDefaultRule, type FormattingTemplate } from '../stores/formatting
 import { parseTemplateSnapshot } from './templateSnapshot';
 
 export const TEMPLATE_DETAIL_KEYS = [
-  'pageLayout', 'starterDocument', 'pageTimeSeconds', 'lineHeightMultiplier', 'sceneNumbers',
+  'pageLayout', 'starterDocument', 'pageTimeSeconds', 'lineHeightMultiplier', 'sceneNumbers', 'forSeries',
   'titlePageFields', 'titlePageLayout', 'scriptTypeGroup', 'scriptTypeTagline',
 ] as const satisfies readonly (keyof FormattingTemplate)[];
 

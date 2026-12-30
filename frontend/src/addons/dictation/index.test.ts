@@ -13,7 +13,7 @@ it('withholds contributions until enabled and cancels on disable, optionally for
   expect(registry.getPanels('right-sidebar')).toEqual([]);
   expect(registry.getPanels('status-bar')).toEqual([]);
   expect(registry.getPanels('text-field')).toEqual([]);
-  saveSettings({ engine: 'browser', language: 'fr', commands: true, fillers: false, pushToTalk: 'Alt-d', pause: 'long' });
+  saveSettings({ engine: 'browser', model: 'base', language: 'fr', commands: true, fillers: false, pushToTalk: 'Alt-d', pause: 'long' });
   await registry.enableAddOn('dictation');
   expect(registry.getMenuItems('Tools').map(item => item.label)).toEqual(['Dictation…']);
   expect(registry.getPanels('right-sidebar')).toHaveLength(1);

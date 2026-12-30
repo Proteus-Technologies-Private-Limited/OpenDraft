@@ -3,7 +3,7 @@ import {
   addItem, changeItem, episodeName, episodesWith, moveItem, newEpisode, newSeason, newStoryline, readSeason, removeItem, restoreItem,
   seasonReport, setBeat, setUpSeason, withSeasonScriptIds, type SeasonItem,
 } from './seasonBoard';
-import { withoutOwnLists } from './ownProjectLists';
+import { withoutOwnSaves } from './ownProjectLists';
 
 const scripts = [{ id: 's1', title: 'Pilot' }];
 const board: SeasonItem[] = [
@@ -94,5 +94,5 @@ it('reports a row for each episode and a column for each storyline', () => {
 });
 
 it('is left out when other project properties are saved', () => {
-  expect(withoutOwnLists({ logline: 'x', season_board: board, ideas: [], story_bible: [] })).toEqual({ logline: 'x' });
+  expect(withoutOwnSaves({ logline: 'x', season_board: board, ideas: [], story_bible: [] })).toEqual({ logline: 'x' });
 });

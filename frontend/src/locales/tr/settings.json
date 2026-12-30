@@ -153,7 +153,29 @@
     "voicesPlaceholder": "Sunucuya sormak için boş bırakın",
     "voicesHint": "Sunucu kendi seslerini listeleyemiyorsa virgülle ayrılmış ses adları.",
     "testing": "Sınanıyor…",
-    "test": "Sesi sına"
+    "test": "Sesi sına",
+    "presets": {
+      "title": "Kayıtlı sesler",
+      "hint": "Kendi konuşma sunucunuzdaki bir ses, ayarlarıyla birlikte bir adla kaydedilir. Geri kalanını hangi sağlayıcı okursa okusun, onu okuma kadrosunda bir karakter için seçin. Her biri farklı bir sunucuda olabilir.",
+      "add": "Kayıtlı ses ekle…",
+      "startFrom": "Başlangıç",
+      "otherServer": "Başka bir sunucu",
+      "namePlaceholder": "örn. Dede, yorgun",
+      "list": "Sesleri listele",
+      "speed": "Sunucu hızı",
+      "extra": "Ek ayarlar",
+      "extraHint": "İsteğe bağlı. Sunucunuzun kabul ettiği diğer her şey; JSON olarak yazılır ve her satırla gönderilir.",
+      "testOk": "Çalışıyor.",
+      "noList": "Bu sunucu seslerini listelemiyor. Bunun yerine sesin adını yazın.",
+      "needName": "Kayıtlı sese bir ad verin.",
+      "needAddress": "http:// veya https:// ile başlayan sunucu adresini girin.",
+      "needVoice": "Bir ses girin.",
+      "needSpeed": "{{min}} ile {{max}} arasında bir hız girin.",
+      "needExtra": "Ek ayarlar süslü parantez içinde JSON olmalıdır, örneğin { \"temperature\": 0.8 }.",
+      "editNamed": "Düzenle: {{name}}",
+      "removeNamed": "Kaldır: {{name}}",
+      "confirmRemove": "“{{name}}” kayıtlı sesi kaldırılsın mı? Onu kullanan karakterlere otomatik bir ses verilir."
+    }
   },
   "addOns": {
     "toastOn": "{{name}} açık",

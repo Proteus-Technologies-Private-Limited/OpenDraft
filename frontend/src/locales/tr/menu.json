@@ -241,6 +241,7 @@
     "trackChangesSinceCheckIn": "Son sürüm kaydından beri değişiklikleri izle",
     "seriesReports": "Dizi Raporları…",
     "seriesBible": "Dizi kılavuzu…",
+    "writersGuide": "Yazar Rehberi…",
     "renameAcrossScripts": "Tüm Senaryolarda Yeniden Adlandır…",
     "projectFromZip": "ZIP'ten proje…",
     "scriptFromLink": "Bağlantıdan senaryo…",
@@ -261,7 +262,9 @@
     "narrationScript": "Sesli Kitap Seslendirme Metni…",
     "narrationScriptTip": "Taslağı jenerikler, telaffuz kılavuzu ve her bölümün süresiyle kayda hazırlar",
     "podcastExport": "Podcast Bölümleri ve Dökümü…",
-    "podcastExportTip": "Podcast barındırıcınız için bölümün kısımları, başlangıç zamanları ve konuşanların adlarıyla dökümü"
+    "podcastExportTip": "Podcast barındırıcınız için bölümün kısımları, başlangıç zamanları ve konuşanların adlarıyla dökümü",
+    "exportRights": "Haklar ve Kaynak Eser…",
+    "exportRightsTip": "Senaryonun neye dayandığı, kimin izin verdiği ve sattığınız haklar"
   },
   "edit": {
     "edit": "Düzen",
@@ -524,7 +527,9 @@
     "scriptStudyTip": "Bitmiş bir senaryoyu sahne sahne parçalarına ayırıp nasıl işlediğini görün; isterseniz metni kilitleyin",
     "storyBible": "Hikâye kılavuzu…",
     "storyBibleTip": "Eşyalar, mekânlar, kurallar ve evren bilgisi; birbirine ve karakterlere bağlı",
-    "thesaurus": "Eş Anlamlılar Sözlüğü…"
+    "thesaurus": "Eş Anlamlılar Sözlüğü…",
+    "uploadCheck": "Yüklemeden Önce Denetle…",
+    "uploadCheckTip": "Senaryoyu The Black List sayfa sınırları ve biçim kurallarıyla karşılaştırır"
   },
   "palette": {
     "nothing": "“{{query}}” ile eşleşen komut yok"
