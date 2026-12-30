@@ -1734,7 +1734,7 @@
   },
   "rights": {
     "title": "Haklar ve Kaynak Eser",
-    "intro": "Senaryonun neye dayandığı ve hangi hakları sattığınız. Senaryonun içinde saklanır, bu yüzden senaryo dosyasını gönderdiğiniz herkes okuyabilir. Senaryonun PDF'inde hiçbir zaman yer almaz.",
+    "intro": "Senaryonun neye dayandığı ve hangi hakları sattığınız. Senaryonun PDF'inde hiçbir zaman yer almaz.",
     "sources": "Kaynak eser",
     "sourcesHint": "Senaryo bir kitaba, oyuna, filme, makaleye veya daha önce yazılmış başka bir şeye dayanıyorsa, siz yazmış olsanız bile buraya ekleyin.",
     "titlePage": "Başlık sayfasında yazan: {{text}}",
@@ -1810,6 +1810,8 @@
       "endsSoon": "Yakında bitiyor: {{date}}."
     },
     "pdfNote": "Yazarın tuttuğu kayıttır. Bir hakkın verildiğini veya bir eserin kamu malı olduğunu kanıtlamaz.",
-    "saveFailed": "Hak kaydı senaryoya kaydedilemedi: {{message}}"
+    "private": "Bu kaydı yalnızca siz görürsünüz; projeyi paylaştığınız kişilere gitmez. Canlı ortak çalışmaya katılmaz; şunu işaretlemedikçe dışa aktarılan dosyalara da eklenmez:",
+    "include": "Bu kaydı dışa aktarılan OpenDraft dosyalarına ve proje ZIP’lerine ekle",
+    "live": "Bir senaryo canlı oturumda düzenlenirken hak kaydı kullanılamaz. Kayıtta sözleşme koşulları bulunabileceğinden oturumdaki herkese gönderilmez."
   }
 }

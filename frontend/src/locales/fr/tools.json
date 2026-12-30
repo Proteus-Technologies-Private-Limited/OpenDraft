@@ -1776,7 +1776,7 @@
   },
   "rights": {
     "title": "Droits et œuvre d'origine",
-    "intro": "Ce dont le script est tiré et les droits que vous avez vendus. Ces informations sont conservées dans le script : toute personne à qui vous envoyez le fichier du script peut les lire. Elles ne figurent jamais dans un PDF du script.",
+    "intro": "Ce dont le script est tiré et les droits que vous avez vendus. Ce registre ne figure jamais dans un PDF du script.",
     "sources": "Œuvre d'origine",
     "sourcesHint": "Si le script est tiré d'un livre, d'une pièce, d'un film, d'un article ou de tout autre texte existant, ajoutez-le ici, même si vous en êtes l'auteur.",
     "titlePage": "La page de titre indique : {{text}}",
@@ -1852,6 +1852,8 @@
       "endsSoon": "Cela prend fin le {{date}}."
     },
     "pdfNote": "Relevé tenu par l'auteur. Il ne prouve pas qu'un droit a été accordé ni qu'une œuvre est dans le domaine public.",
-    "saveFailed": "Impossible d'enregistrer le relevé des droits dans le script : {{message}}"
+    "private": "Vous seul pouvez voir ce registre : les personnes avec qui vous partagez le projet ne le reçoivent pas. Il est exclu de la collaboration en direct, ainsi que des fichiers exportés sauf si vous cochez ceci :",
+    "include": "Inclure ce registre dans les fichiers OpenDraft et les ZIP de projet exportés",
+    "live": "Le registre des droits n’est pas disponible tant qu’un scénario est modifié dans une session en direct. Il peut contenir des conditions de contrat : il n’est donc pas envoyé à tous les participants."
   }
 }

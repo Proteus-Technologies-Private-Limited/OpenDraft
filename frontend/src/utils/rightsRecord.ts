@@ -3,18 +3,18 @@
  * whether real people are in it, and which rights the writer has sold, where
  * and until when.
  *
- * It belongs to one script, so it is kept in the script's document data, as
- * the writer typed it. Nothing here decides a legal question: `sourceWarnings`
+ * It belongs to one script and is kept with it, as the writer typed it, but
+ * only the script's owner sees it, because it can hold contract terms: the
+ * server leaves it out for anyone else (owner_only_fields.py), a live session
+ * never gets it (services/collabSync), and exported files only when the writer
+ * says so (exportPrivacy). Nothing here decides a legal question: `sourceWarnings`
  * and `saleWarnings` only point at what the writer should look into.
  */
 import type { JSONContent } from '@tiptap/core';
-import { pluginRegistry, type ReportTable } from '../plugins/registry';
+import type { ReportTable } from '../plugins/registry';
 import { t } from '../i18n';
 import { formatDate } from '../i18n/format';
 import { singleLine } from './nodeText';
-
-/** The script's document-data key for its rights record, namespaced like core's other keys. */
-export const RIGHTS_KEY = 'opendraft.rights';
 
 export const WORK_KINDS = ['book', 'story', 'play', 'screen', 'article', 'comic', 'game', 'audio', 'other'] as const;
 export type WorkKind = typeof WORK_KINDS[number];
@@ -47,6 +47,8 @@ export interface RightsRecord {
   /** Who they are, and what they agreed to. */
   peopleNote: string;
   sales: RightsSale[];
+  /** Whether exported OpenDraft files and project ZIPs hold the record too. */
+  includeInExports: boolean;
 }
 
 const record = (value: unknown): Record<string, unknown> =>
@@ -78,10 +80,9 @@ export function normalizeRights(raw: unknown): RightsRecord {
     realPeople: saved.realPeople === 'yes' || saved.realPeople === 'no' ? saved.realPeople : '',
     peopleNote: textOf(saved.peopleNote),
     sales: records(saved.sales).map(readSale),
+    includeInExports: saved.includeInExports === true,
   };
 }
-
-export const readRights = (): RightsRecord => normalizeRights(pluginRegistry.getDocumentData(RIGHTS_KEY));
 
 const filled = (entry: SourceWork | RightsSale) => Object.values(entry).some((v) => (typeof v === 'string' ? v.trim() !== '' : v));
 
@@ -92,6 +93,12 @@ export const withoutBlanks = (rights: RightsRecord): RightsRecord =>
 export function isEmptyRights(rights: RightsRecord): boolean {
   const { sources, sales, realPeople, peopleNote } = withoutBlanks(rights);
   return !sources.length && !sales.length && !realPeople && !peopleNote.trim();
+}
+
+/** The record as a script keeps it: null when nothing was filled in. */
+export function storedRights(raw: unknown): RightsRecord | null {
+  const rights = withoutBlanks(normalizeRights(raw));
+  return isEmptyRights(rights) ? null : rights;
 }
 
 /** Whether the work is used under an agreement with someone, which has a rights holder and dates. */
@@ -116,8 +123,8 @@ function periodWarning(entry: { from: string; until: string }, now: Date): strin
 
 /** The year a work came out, when what was typed holds exactly one. */
 function publicationYear(typed: string): number | null {
-  const years = typed.match(/(?<!\d)\d{4}(?!\d)/g);
-  return years?.length === 1 ? Number(years[0]) : null;
+  const years = (typed.match(/\d+/g) ?? []).filter((run) => run.length === 4);
+  return years.length === 1 ? Number(years[0]) : null;
 }
 
 /** What to look into about a work the script is based on. */
@@ -171,12 +178,13 @@ export function rightsTables(rights: RightsRecord): ReportTable[] {
       ])]),
     });
   }
-  if (realPeople || peopleNote.trim()) {
+  // The note is only shown, and so only goes out, when the script is about real people.
+  if (realPeople) {
     tables.push({
       title: t('tools:rights.people'),
       portrait: true,
       columns: [t('tools:rights.realPeople'), t('tools:rights.peopleNote')],
-      rows: [[t(`tools:rights.answers.${realPeople || 'none'}`), realPeople === 'no' ? '' : peopleNote.trim()]],
+      rows: [[t(`tools:rights.answers.${realPeople}`), realPeople === 'yes' ? peopleNote.trim() : '']],
     });
   }
   if (sales.length) {

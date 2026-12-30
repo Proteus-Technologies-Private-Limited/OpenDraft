@@ -1776,7 +1776,7 @@
   },
   "rights": {
     "title": "Direitos e obra original",
-    "intro": "Em que o roteiro se baseia e quais direitos você vendeu. Fica guardado no roteiro, então qualquer pessoa a quem você enviar o arquivo do roteiro pode ler. Nunca faz parte de um PDF do roteiro.",
+    "intro": "Em que o roteiro se baseia e quais direitos você vendeu. Nunca faz parte de um PDF do roteiro.",
     "sources": "Obra original",
     "sourcesHint": "Se o roteiro se baseia em um livro, uma peça, um filme, um artigo ou qualquer outra coisa já escrita, adicione aqui, mesmo que você seja o autor.",
     "titlePage": "A página de título diz: {{text}}",
@@ -1852,6 +1852,8 @@
       "endsSoon": "Termina em {{date}}."
     },
     "pdfNote": "Registro mantido por quem escreve. Não prova que um direito foi concedido nem que uma obra está em domínio público.",
-    "saveFailed": "Não foi possível salvar o registro de direitos no roteiro: {{message}}"
+    "private": "Só você vê este registro: as pessoas com quem você compartilha o projeto não o recebem. Ele fica fora da colaboração ao vivo e dos arquivos exportados, a menos que você marque isto:",
+    "include": "Incluir este registro nos arquivos do OpenDraft e nos ZIPs de projeto exportados",
+    "live": "O registro de direitos não está disponível enquanto um roteiro é editado em uma sessão ao vivo. Ele pode conter termos de contrato, por isso não é enviado a todos na sessão."
   }
 }

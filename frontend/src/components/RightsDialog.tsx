@@ -2,21 +2,22 @@
  * File → Export → Submissions and Pitch → Rights and Source Material…
  *
  * What the script is based on and who allowed it, whether real people are in
- * it, and which rights are sold (utils/rightsRecord). Like Book Details, it
- * keeps whatever was typed however it is closed; a PDF of it can be saved for
+ * it, and which rights are sold (utils/rightsRecord). Only the script's owner
+ * sees it, so it isn't available in a live session. Like Book Details, it keeps whatever was typed however it is closed; a PDF of it can be saved for
  * an agent, a producer or the writer's own files.
  */
-import React, { useId, useMemo, useState } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { JSONContent } from '@tiptap/core';
 import { useTranslation } from 'react-i18next';
 import { ModalOverlay } from './ModalOverlay';
 import Select from './Select';
 import { showToast } from './Toast';
-import { pluginRegistry } from '../plugins/registry';
+import { useEditorStore } from '../stores/editorStore';
+import { useProjectStore } from '../stores/projectStore';
 import { saveTablesPdf } from '../utils/reportExport';
 import {
-  RIGHTS_KEY, SOLD_RIGHTS, SOURCE_STATUSES, WORK_KINDS, hasAgreement, isEmptyRights, newSale, newSource, readRights, rightsTables, saleWarnings,
-  sourceWarnings, titlePageSource, withoutBlanks,
+  SOLD_RIGHTS, SOURCE_STATUSES, WORK_KINDS, hasAgreement, newSale, newSource, normalizeRights, rightsTables, saleWarnings, sourceWarnings,
+  storedRights, titlePageSource,
   type RealPeople, type RightsRecord, type RightsSale, type SoldRight, type SourceStatus, type SourceWork, type WorkKind,
 } from '../utils/rightsRecord';
 
@@ -58,52 +59,59 @@ const Warnings: React.FC<{ warnings: string[] }> = ({ warnings }) => (
 );
 
 const RightsDialog: React.FC<Props> = ({ doc, documentTitle, onClose }) => {
-  const { t } = useTranslation(['tools', 'common']);
+  const { t } = useTranslation(['tools', 'common', 'menu', 'projects']);
   const id = useId();
-  const [rights, setRights] = useState<RightsRecord>(readRights);
+  const [rights, setRights] = useState<RightsRecord>(() => normalizeRights(useEditorStore.getState().rights));
   const [busy, setBusy] = useState(false);
-  const [saveError, setSaveError] = useState('');
+  const tables = useMemo(() => rightsTables(rights), [rights]);
+  const open = useRef(true);
+  useEffect(() => {
+    open.current = true;
+    return () => { open.current = false; };
+  }, []);
   const credited = useMemo(() => titlePageSource(doc), [doc]);
 
-  const set = (change: Partial<RightsRecord>) => {
-    setSaveError('');
-    setRights((r) => ({ ...r, ...change }));
-  };
+  const set = (change: Partial<RightsRecord>) => setRights((r) => ({ ...r, ...change }));
   const setSource = (index: number, change: Partial<SourceWork>) =>
     set({ sources: rights.sources.map((s, i) => (i === index ? { ...s, ...change } : s)) });
   const setSale = (index: number, change: Partial<RightsSale>) =>
     set({ sales: rights.sales.map((s, i) => (i === index ? { ...s, ...change } : s)) });
 
-  /** Keep the record in the script, which is only touched when it changed. */
-  const keep = () => {
-    const kept = withoutBlanks(rights);
-    if (JSON.stringify(kept) !== JSON.stringify(readRights())) pluginRegistry.setDocumentData(RIGHTS_KEY, kept);
+  /** Take an entry out, with a way to put it back where it was, also once the dialog is closed. */
+  const remove = (key: 'sources' | 'sales', index: number, name: string) => {
+    const scriptId = useProjectStore.getState().currentScriptId;
+    const entry = rights[key][index];
+    const without = (r: RightsRecord): RightsRecord => ({ ...r, [key]: r[key].filter((x) => x !== entry) });
+    const putBack = (r: RightsRecord): RightsRecord => ({ ...r, [key]: [...r[key].slice(0, index), entry, ...r[key].slice(index)] });
+    setRights(without);
+    showToast(t('projects:season.removed', { name }), 'info', {
+      label: t('menu:edit.undo'),
+      run: () => {
+        if (open.current) setRights(putBack);
+        else if (useProjectStore.getState().currentScriptId === scriptId) {
+          const store = useEditorStore.getState();
+          store.setRights(putBack(store.rights ?? normalizeRights(null)));
+        }
+      },
+    });
   };
-  const keepFailed = (err: unknown) => {
-    console.error('[rights] not kept:', err);
-    setSaveError(t('rights.saveFailed', { message: err instanceof Error ? err.message : String(err) }));
+
+  /** Keep the record with the script, which is only touched when it changed. */
+  const keep = () => {
+    const store = useEditorStore.getState();
+    if (JSON.stringify(storedRights(rights)) !== JSON.stringify(store.rights)) store.setRights(rights);
   };
   const close = () => {
     if (busy) return;
-    try {
-      keep();
-    } catch (err) {
-      keepFailed(err);
-      return;
-    }
+    keep();
     onClose();
   };
 
   const exportPdf = async () => {
-    try {
-      keep();
-    } catch (err) {
-      keepFailed(err);
-      return;
-    }
+    keep();
     setBusy(true);
     try {
-      if (await saveTablesPdf(rightsTables(rights), t('rights.title'), documentTitle)) {
+      if (await saveTablesPdf(tables, t('rights.title'), documentTitle)) {
         showToast(t('reports.exported', { title: t('rights.title') }), 'success');
       }
     } catch (err) {
@@ -156,7 +164,7 @@ const RightsDialog: React.FC<Props> = ({ doc, documentTitle, onClose }) => {
               <Warnings warnings={sourceWarnings(s)} />
               <NoteField label={t('rights.note')} placeholder={t('rights.sourceNotePlaceholder')} value={s.note} onChange={(note) => setSource(i, { note })} />
               <div className="book-details-links">
-                <button type="button" aria-label={t('rights.removeWork', { number: i + 1 })} onClick={() => set({ sources: rights.sources.filter((_, n) => n !== i) })}>
+                <button type="button" aria-label={t('rights.removeWork', { number: i + 1 })} onClick={() => remove('sources', i, s.title.trim() || t('rights.workNumber', { number: i + 1 }))}>
                   {t('common:remove')}
                 </button>
               </div>
@@ -196,7 +204,7 @@ const RightsDialog: React.FC<Props> = ({ doc, documentTitle, onClose }) => {
               <Warnings warnings={saleWarnings(s)} />
               <NoteField label={t('rights.note')} value={s.note} onChange={(note) => setSale(i, { note })} />
               <div className="book-details-links">
-                <button type="button" aria-label={t('rights.removeSale', { number: i + 1 })} onClick={() => set({ sales: rights.sales.filter((_, n) => n !== i) })}>
+                <button type="button" aria-label={t('rights.removeSale', { number: i + 1 })} onClick={() => remove('sales', i, t('rights.saleNumber', { number: i + 1 }))}>
                   {t('common:remove')}
                 </button>
               </div>
@@ -205,10 +213,15 @@ const RightsDialog: React.FC<Props> = ({ doc, documentTitle, onClose }) => {
           <div className="book-details-links">
             <button type="button" onClick={() => set({ sales: [...rights.sales, newSale()] })}>{t('rights.addSale')}</button>
           </div>
+
+          <p className="pdf-export-hint rights-private">{t('rights.private')}</p>
+          <label className="pdf-export-check">
+            <input type="checkbox" checked={rights.includeInExports} onChange={(e) => set({ includeInExports: e.target.checked })} />
+            <span>{t('rights.include')}</span>
+          </label>
         </div>
-        {saveError && <p className="dialog-error book-details-error" role="alert">{saveError}</p>}
         <div className="dialog-actions book-details-actions">
-          <button onClick={() => { void exportPdf(); }} disabled={busy || isEmptyRights(rights)}>{t('reports.exportPdf')}</button>
+          <button onClick={() => { void exportPdf(); }} disabled={busy || !tables.length}>{t('reports.exportPdf')}</button>
           <button className="dialog-primary" onClick={close} disabled={busy}>{t('common:done')}</button>
         </div>
       </div>

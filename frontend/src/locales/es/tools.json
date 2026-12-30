@@ -1776,7 +1776,7 @@
   },
   "rights": {
     "title": "Derechos y obra original",
-    "intro": "En qué se basa el guion y qué derechos has vendido. Se guarda en el guion, así que puede leerlo cualquiera a quien envíes el archivo del guion. Nunca forma parte de un PDF del guion.",
+    "intro": "En qué se basa el guion y qué derechos has vendido. Nunca forma parte de un PDF del guion.",
     "sources": "Obra original",
     "sourcesHint": "Si el guion se basa en un libro, una obra de teatro, una película, un artículo o cualquier otra cosa ya escrita, añádela aquí, aunque la hayas escrito tú.",
     "titlePage": "La portada dice: {{text}}",
@@ -1852,6 +1852,8 @@
       "endsSoon": "Termina el {{date}}."
     },
     "pdfNote": "Registro llevado por quien escribe. No prueba que se haya concedido un derecho ni que una obra sea de dominio público.",
-    "saveFailed": "No se pudo guardar el registro de derechos en el guion: {{message}}"
+    "private": "Solo tú ves este registro: las personas con quienes compartes el proyecto no lo reciben. No se incluye en la colaboración en vivo, ni en los archivos exportados salvo que marques esto:",
+    "include": "Incluir este registro en los archivos de OpenDraft y los ZIP de proyecto exportados",
+    "live": "El registro de derechos no está disponible mientras un guion se edita en una sesión en vivo. Puede contener condiciones de contratos, así que no se envía a todos los participantes de la sesión."
   }
 }

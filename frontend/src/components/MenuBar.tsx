@@ -155,7 +155,6 @@ import DocumentOpenElsewhereDialog from './DocumentOpenElsewhereDialog';
  */
 const HouseStyleDialog = lazy(() => import('./HouseStyleDialog'));
 const DistributionDialog = lazy(() => import('./DistributionDialog'));
-const DistributionUnavailable = lazy(() => import('./DistributionDialog').then((m) => ({ default: m.DistributionUnavailable })));
 
 const IN_PLACE_EDITABLE_EXTENSIONS = ['odraft', 'fdx', 'fountain', 'fadein', 'osf', 'txt'];
 
@@ -355,6 +354,7 @@ import PdfSecurityDialog, { type DistributionCopies, type PdfSecurityRequest } f
 import PublishBookDialog from './PublishBookDialog';
 import BookDetailsDialog from './BookDetailsDialog';
 import RightsDialog from './RightsDialog';
+import LiveUnavailable from './LiveUnavailable';
 import PrintCheckDialog from './PrintCheckDialog';
 import SerialChaptersDialog from './SerialChaptersDialog';
 import PodcastExportDialog from './PodcastExportDialog';
@@ -2390,6 +2390,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     store.setBudget(null);
     store.setShootLog(null);
     store.setDistribution(null);
+    store.setRights(null);
     store.setProductionContacts([]);
     store.setHouseStyle(null);
     store.setSceneFieldSetup(null);
@@ -4020,7 +4021,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 icon: <FaCopyright />, label: t('menu:file.exportRights'),
                 title: t('menu:file.exportRightsTip'),
                 action: () => { if (editor) setRightsDoc(exportJSON(editor)); },
-                disabled: !editor || isCollabGuest,
+                disabled: !editor,
               },
             ],
           },
@@ -6613,7 +6614,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     {distributionOpen && (
       <Suspense fallback={null}>
         {isCollabGuest
-          ? <DistributionUnavailable onClose={() => setDistributionOpen(false)} />
+          ? <LiveUnavailable title={t('tools:distribution.title')} reason={t('tools:distribution.live')} onClose={() => setDistributionOpen(false)} />
           : <DistributionDialog onMakeCopies={setDistributionCopies} onClose={() => setDistributionOpen(false)} />}
       </Suspense>
     )}
