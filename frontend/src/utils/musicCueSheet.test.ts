@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import type { JSONContent } from '@tiptap/react';
 import {
   EMPTY_SHEET, cueWarnings, cuesFrom, formatClock, hasMusicCues, musicCueSheetReport, musicCueSheetTables, newCue, newHolder, newWriter, normalizeMusicCueSheet,
-  notOnSheet, parseClock, withKnownDetails, type MusicCue,
+  notOnSheet, parseClock, withKnownDetails, withNameDone, type MusicCue,
 } from './musicCueSheet';
 import { musicInScript } from './clearanceReport';
 import { reportToCsv, reportToPdf, reportsFor } from './scriptReports';
@@ -27,11 +27,11 @@ const full = (more: Partial<MusicCue> = {}) => newCue({
 
 describe('times', () => {
   it.each([
-    ['1:23', 83], ['83', 83], ['1:02:03', 3723], ['01:02:03:12', 3723], ['1:02:03;12', 3723], ['1:23.5', 84], ['1:23,4', 83], ['0:59.5', 60], ['75:10', 4510], ['0', 0],
+    ['1:23', 83], ['83', 83], ['1:02:03', 3723], ['01:02:03:12', 3723], ['1:02:03;12', 3723], ['1:23.5', 84], ['1:23,4', 83], ['0:03.45', 3], ['0:59.5', 60], ['75:10', 4510], ['0', 0],
   ])('reads %s', (typed, seconds) => expect(parseClock(typed)).toBe(seconds));
   it('tells nothing typed from something that is not a time', () => {
     expect(parseClock('  ')).toBeUndefined();
-    for (const typed of ['soon', '1:75', '1:70:00', '1:2:3:4:5', '120:10:12', '-1']) expect(parseClock(typed)).toBeNull();
+    for (const typed of ['soon', '3.45', '3,45', '1:75', '1:70:00', '1:2:3:4:5', '120:10:12', '-1']) expect(parseClock(typed)).toBeNull();
   });
   it('writes them', () => {
     expect([formatClock(83), formatClock(3723), formatClock(5, true), formatClock(59.6)]).toEqual(['1:23', '1:02:03', '0:00:05', '1:00']);
@@ -67,6 +67,10 @@ describe('what to look at', () => {
     expect(cueWarnings(full({ writers: [writer('A', 50)], publishers: [publisher('P', 40)] }))).toEqual([expect.stringContaining('90%')]);
     expect(cueWarnings(full({ writers: [writer('A', 50), writer('B')] }))).toEqual([]);
   });
+  it('takes 200% only as 100% on each side', () => {
+    expect(cueWarnings(full({ writers: [writer('A', 100), writer('B', 50)], publishers: [publisher('P', 50)] }))).toEqual([expect.stringContaining('200%')]);
+    expect(cueWarnings(full({ writers: [writer('A', 60), writer('B', 40)], publishers: [publisher('P', 100)] }))).toEqual([]);
+  });
   it('checks an ISRC and the running order', () => {
     expect(cueWarnings(full({ isrc: 'gb-abc-26-00001' }))).toEqual([]);
     expect(cueWarnings(full({ isrc: 'GB-26-1' }))).toHaveLength(1);
@@ -78,6 +82,17 @@ it('fills in a writer already on the sheet', () => {
   const sheet = { ...EMPTY_SHEET, cues: [full({ writers: [{ ...writer('Hale, Mira'), ipi: '123' }] })] };
   expect(withKnownDetails({ ...newWriter(), name: 'Hale, Mira' }, sheet)).toMatchObject({ society: 'PRS', ipi: '123' });
   expect(withKnownDetails({ ...newWriter(), name: 'Hale, Mira', society: 'BMI' }, sheet)).toMatchObject({ society: 'BMI', ipi: '' });
+});
+
+it('looks a name up when it is finished, so a longer one never gets another company’s number', () => {
+  const known = { ...publisher('Sony Music Publishing'), society: 'PRS', ipi: '123' };
+  const typed = (name: string) => {
+    const mine = publisher(name);
+    const sheet = { ...EMPTY_SHEET, cues: [full({ publishers: [known] }), full({ publishers: [mine] })] };
+    return withNameDone(sheet, mine.id).cues[1].publishers[0];
+  };
+  expect(typed('Sony Music Publishing (UK)')).toMatchObject({ society: '', ipi: '' });
+  expect(typed('Sony Music Publishing')).toMatchObject({ society: 'PRS', ipi: '123' });
 });
 
 describe('music in the script', () => {

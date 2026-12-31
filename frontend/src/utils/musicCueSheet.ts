@@ -139,12 +139,14 @@ export function normalizeMusicCueSheet(value: unknown): MusicCueSheet | null {
 /**
  * Seconds from "1:23", "1:02:03" or a timecode with frames, "01:02:03:12",
  * whose frames are dropped. Half a second and more counts as a whole one, as
- * the societies ask. Undefined for nothing typed, null when it is not a time.
+ * the societies ask. A number alone is seconds, but "3.45" is not a time: it
+ * is as likely to be meant as 3:45. Undefined for nothing typed, null when it
+ * is not a time.
  */
 export function parseClock(text: string): number | null | undefined {
   const typed = text.trim();
   if (!typed) return undefined;
-  if (/^\d{1,5}(?:[.,]\d+)?$/.test(typed)) return Math.round(Number(typed.replace(',', '.')));
+  if (/^\d{1,5}$/.test(typed)) return Number(typed);
   const m = /^(?:(\d{1,2}):)?(\d{1,3}):([0-5]?\d)([.,]\d+|[:;]\d{2})?$/.exec(typed);
   // Three numbers are hours, minutes and seconds, so frames need all four.
   const frames = /^[:;]/.test(m?.[4] ?? '');
@@ -188,9 +190,12 @@ export function cueWarnings(cue: MusicCue, above?: MusicCue): string[] {
   if (missing.length) out.push(t('tools:musicCues.missing', { fields: formatList(missing) }));
   const holders = [...named(cue.writers), ...named(cue.publishers)];
   if (holders.length && holders.every((h) => h.share !== undefined)) {
-    const total = holders.reduce((sum, h) => sum + h.share!, 0);
+    const sum = (side: RightsHolder[]) => named(side).reduce((all, h) => all + h.share!, 0);
+    const [writers, publishers] = [sum(cue.writers), sum(cue.publishers)];
+    const total = writers + publishers;
     // Some societies count writers and publishers as one whole, others as two. Thirds never quite add up.
-    if (![100, 200].some((whole) => Math.abs(total - whole) < 0.1)) {
+    const whole = (share: number) => Math.abs(share - 100) < 0.1;
+    if (!whole(total) && !(whole(writers) && whole(publishers))) {
       out.push(t('tools:musicCues.shares', { total: formatNumber(total, { maximumFractionDigits: 2 }) }));
     }
   }
@@ -219,6 +224,15 @@ export function withKnownDetails<T extends RightsHolder>(holder: T, sheet: Music
   const known = sheet.cues.flatMap((cue) => [...cue.writers, ...cue.publishers])
     .find((h) => h.id !== holder.id && h.name === holder.name && (h.society || h.ipi));
   return known ? { ...holder, society: known.society, ipi: known.ipi } : holder;
+}
+
+/**
+ * The sheet once a name on it has been typed to its end. Not sooner: on the way
+ * to a longer name it can be another company's, whose number would then be paid.
+ */
+export function withNameDone(sheet: MusicCueSheet, holderId: string): MusicCueSheet {
+  const done = <T extends RightsHolder>(list: T[]) => list.map((h) => (h.id === holderId ? withKnownDetails(h, sheet) : h));
+  return { ...sheet, cues: sheet.cues.map((cue) => ({ ...cue, writers: done(cue.writers), publishers: done(cue.publishers) })) };
 }
 
 // ── The sheet ───────────────────────────────────────────────────────────────

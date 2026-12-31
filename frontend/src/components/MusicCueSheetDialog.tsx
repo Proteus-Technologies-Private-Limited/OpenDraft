@@ -4,7 +4,7 @@
  * long (utils/musicCueSheet). Music the script names is offered, never added
  * unasked. The sheet is saved from here as a PDF or a CSV.
  */
-import React, { useId, useMemo, useState } from 'react';
+import React, { useId, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { JSONContent } from '@tiptap/react';
 import { FaArrowDown, FaArrowUp, FaExclamationTriangle, FaTimes } from 'react-icons/fa';
@@ -15,10 +15,11 @@ import { useEditorStore } from '../stores/editorStore';
 import { activeTimingOptions } from '../utils/scriptTiming';
 import { musicInScript } from '../utils/clearanceReport';
 import { readingLanguage } from '../utils/documentLanguage';
+import { whileSameScript } from '../utils/sameScript';
 import { saveReport, saveTablesPdf } from '../utils/reportExport';
 import {
   EMPTY_SHEET, MUSIC_ORIGINS, MUSIC_USES, PRODUCTION_FIELDS, PUBLISHING, WRITER_ROLES, cueWarnings, cuesFrom, formatClock, musicCueSheetReport, musicCueSheetTables,
-  newCue, newHolder, newWriter, notOnSheet, originLabel, parseClock, totalMusic, musicUseLabel, withKnownDetails,
+  newCue, newHolder, newWriter, notOnSheet, originLabel, parseClock, totalMusic, musicUseLabel, withNameDone,
   type MusicCue, type MusicCueSheet, type MusicOrigin, type MusicUse, type MusicWriter, type Publishing, type RightsHolder, type WriterRole,
 } from '../utils/musicCueSheet';
 import '../styles/musicCueSheet.css';
@@ -51,12 +52,15 @@ const Choice: React.FC<{ label: string; value: string; none: string; options: Re
     </label>
   );
 
-/** A time, read when the writer is done typing it; what is not a time is put back as it was. */
+/** A time, read when the writer is done typing it; what is not a time is put back as it was, with a message. */
 const TimeField: React.FC<{ label: string; seconds?: number; hours?: boolean; onChange: (seconds: number | undefined) => void }> = ({ label, seconds, hours = false, onChange }) => {
+  const { t } = useTranslation('messages');
   const [text, setText] = useState<string | null>(null);
   const commit = () => {
-    const typed = text === null ? null : parseClock(text);
-    if (typed !== null) onChange(typed);
+    if (text === null) return;
+    const typed = parseClock(text);
+    if (typed === null) showToast(`${label}: ${t('av.durationInvalid')}`, 'info');
+    else onChange(typed);
     setText(null);
   };
   return (
@@ -115,7 +119,7 @@ const MusicCueSheetDialog: React.FC<Props> = ({ doc, onClose }) => {
     setCueId((cues[at + 1] ?? cues[at - 1])?.id ?? null);
     showToast(t('projects:season.removed', { name: cueName(removed, at) }), 'info', {
       label: t('menu:edit.undo'),
-      run: () => change((now) => (now.cues.some((c) => c.id === removed.id) ? now : { ...now, cues: [...now.cues.slice(0, at), removed, ...now.cues.slice(at)] })),
+      run: whileSameScript(() => change((now) => (now.cues.some((c) => c.id === removed.id) ? now : { ...now, cues: [...now.cues.slice(0, at), removed, ...now.cues.slice(at)] }))),
     });
   };
 
@@ -141,10 +145,12 @@ const MusicCueSheetDialog: React.FC<Props> = ({ doc, onClose }) => {
   };
 
   const setHolder = <T extends RightsHolder>(list: T[], holder: T, edit: Partial<T>) =>
-    list.map((h) => (h.id !== holder.id ? h : 'name' in edit ? withKnownDetails({ ...h, ...edit }, sheet) : { ...h, ...edit }));
+    list.map((h) => (h.id !== holder.id ? h : { ...h, ...edit }));
+  const nameBefore = useRef('');
   const holderRow = (holder: RightsHolder, placeholder: string, edit: (values: Partial<RightsHolder>) => void, remove: () => void, role?: React.ReactNode) => (
     <div className="music-cues-holder" key={holder.id}>
-      <Field className="music-cues-wide" label={t('common:name')} list={`${id}-names`} placeholder={placeholder} value={holder.name} onChange={(name) => edit({ name })} />
+      <Field className="music-cues-wide" label={t('common:name')} list={`${id}-names`} placeholder={placeholder} value={holder.name} onChange={(name) => edit({ name })}
+        onFocus={() => { nameBefore.current = holder.name; }} onBlur={() => { if (holder.name !== nameBefore.current) change((now) => withNameDone(now, holder.id)); }} />
       {role}
       <Field className="music-cues-short" label={t('musicCues.society')} list={`${id}-societies`} value={holder.society} onChange={(society) => edit({ society })} />
       <Field className="music-cues-share" label={t('musicCues.share')} type="number" min={0} max={100} step="any" value={holder.share === undefined ? '' : String(holder.share)}

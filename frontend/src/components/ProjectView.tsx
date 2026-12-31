@@ -5,6 +5,7 @@ import { usePluginDataStore } from '../stores/pluginDataStore';
 import { ModalOverlay } from './ModalOverlay';
 import type { JSONContent } from '@tiptap/react';
 import { withoutSuggestionsJSON } from '../editor/suggestions';
+import { spellChecker } from '../editor/spellchecker';
 import { DEFAULT_SCRIPT_PROFILE } from '../utils/scriptProfile';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
@@ -918,6 +919,7 @@ const ProjectView: React.FC = () => {
     projStore.setCurrentProject(project);
     projStore.setCurrentScriptId(null);
     projStore.setScripts([]);
+    spellChecker.beginDocument();
     const edStore = useEditorStore.getState();
     edStore.setDocumentTitle('Untitled Screenplay' /* i18n-ignore: stored as the document title */);
     edStore.setBeats([]);
