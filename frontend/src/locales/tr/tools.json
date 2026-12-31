@@ -1922,11 +1922,13 @@
     "live": "Bir senaryo canlı oturumda düzenlenirken hak kaydı kullanılamaz. Kayıtta sözleşme koşulları bulunabileceğinden oturumdaki herkese gönderilmez."
   },
   "uploadCheck": {
-    "title": "Yüklemeden Önce Denetle: {{site}}",
+    "title": "Yüklemeden Önce Denetle",
     "intro": "Bu senaryoyu {{site}} sitesinin yayımladığı yükleme kurallarıyla karşılaştırır. Hiçbir şey bu cihazdan çıkmaz.",
+    "site": "Site veya yarışma",
     "kind": "Yükleme türü",
     "kinds": {
       "feature": "Uzun metraj senaryosu",
+      "short": "Kısa film senaryosu",
       "oneHour": "Bir saatlik pilot",
       "halfHour": "Yarım saatlik pilot, tek kamera veya animasyon",
       "multiCam": "Yarım saatlik pilot, çok kamera"
@@ -1938,11 +1940,21 @@
     "questions": {
       "pilot": "Pilot, size ait bir diziyi başlatıyor. Var olan dizilerin bölümleri kabul edilmez.",
       "rights": "Hikâye size ait, uyarlama izniniz var veya eser kamu malı.",
-      "pdf": "Yalnızca senaryoyu içeren tek bir PDF yüklüyorsunuz."
+      "pdf": "Yalnızca senaryoyu içeren tek bir PDF yüklüyorsunuz.",
+      "original": "Senaryo sizin özgün eseriniz, başkasının eserinden uyarlanmadı.",
+      "english": "Senaryo İngilizce.",
+      "anonymous": "Adınız ve iletişim bilgileriniz senaryonun hiçbir yerinde geçmiyor.",
+      "titleOnly": "Kapak sayfasında yalnızca başlık var.",
+      "ai": "Hikâyenin, karakterlerin, diyalogların veya betimlemelerin hiçbirini yapay zekâ yazmadı.",
+      "noAi": "Yazarken hiçbir aşamada üretken yapay zekâ kullanmadınız.",
+      "unlocked": "PDF parola korumalı değil.",
+      "under5Mb": "PDF 5 MB’tan küçük."
     },
     "limits": "Kurallar değişebilir, siteye de bakın. Kılavuz kenar boşluğu ölçüsü vermiyor; burada alışılmış ölçüler kullanılır.",
     "guide": "Kılavuzu oku ({{date}})",
+    "rules": "Kuralları oku ({{edition}})",
     "export": "PDF Olarak Dışa Aktar…",
+    "blindCopy": "Bunları çıkarmak için PDF Olarak Dışa Aktar penceresinde “{{option}}” seçeneğini işaretleyin.",
     "findings": {
       "format": "Bu senaryo başka türde bir biçimde. Bu kurallar uzun metraj senaryoları ve dizi pilotları içindir.",
       "pages": "Senaryo sayfa sayısı: {{total}}. {{site}} bu tür senaryo için {{min}} ile {{max}} sayfa arasını kabul eder.",
@@ -1960,7 +1972,16 @@
       "lineSpacing": "Satır aralığı alışılmıştan geniş, bu da sayfa sayısını artırıyor.",
       "tag": "Tag yaklaşık {{length}} sayfa. En fazla {{max}} sayfa olsun.",
       "tagOk": "Tag en fazla {{max}} sayfa.",
-      "laterEpisode": "Bu, sonraki bölümlerden birine benziyor: “{{text}}”. {{site}} yalnızca pilot kabul eder."
+      "laterEpisode": "Bu, sonraki bölümlerden birine benziyor: “{{text}}”. {{site}} yalnızca pilot kabul eder.",
+      "featureOnly": "{{site}} yalnızca uzun metraj senaryolarını kabul eder; bu senaryo başka türde bir biçimde.",
+      "pagesAbout": "Senaryo sayfa sayısı: {{total}}. {{site}} bu tür senaryo için yaklaşık {{min}} ile {{max}} sayfa arasını ister.",
+      "pagesUnder": "Senaryo sayfa sayısı: {{total}}. {{site}} kısa film için {{limit}} sayfadan azını ister.",
+      "tooLong": "Senaryo sayfa sayısı: {{total}}. {{site}}, sayfa sayısı {{max}} üzerinde olan senaryoları geri çevirir.",
+      "readTo": "Okurlar şu sayfadan sonra bırakabilir: {{page}}.",
+      "writerTitlePage": "Kapak sayfasında yazarın adı veya iletişim bilgileri var. {{site}} senaryoları isimsiz değerlendirir.",
+      "writerHeader": "Üst veya alt bilgide yazarın adı var. {{site}} senaryoları isimsiz değerlendirir.",
+      "writerScript": "Yazarın adı veya iletişim bilgileri senaryonun içinde geçiyor. {{site}} senaryoları isimsiz değerlendirir.",
+      "pageNumbers": "{{site}} sayfa numaralarını sağ üstte ister. Üst bilgide o yerde numara yok."
     }
   },
   "playCheck": {

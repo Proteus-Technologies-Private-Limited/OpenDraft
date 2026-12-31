@@ -1964,11 +1964,13 @@
     "live": "El registro de derechos no está disponible mientras un guion se edita en una sesión en vivo. Puede contener condiciones de contratos, así que no se envía a todos los participantes de la sesión."
   },
   "uploadCheck": {
-    "title": "Revisar antes de subir: {{site}}",
+    "title": "Revisar antes de subir",
     "intro": "Compara este guion con las normas que {{site}} publica para subir guiones. Nada sale de este dispositivo.",
+    "site": "Sitio o concurso",
     "kind": "Se sube como",
     "kinds": {
       "feature": "Guion de largometraje",
+      "short": "Guion de cortometraje",
       "oneHour": "Piloto de una hora",
       "halfHour": "Piloto de media hora, cámara única o animación",
       "multiCam": "Piloto de media hora, multicámara"
@@ -1980,11 +1982,21 @@
     "questions": {
       "pilot": "El piloto inicia una serie tuya. No se aceptan episodios de series existentes.",
       "rights": "La historia es tuya, tienes permiso para adaptarla o es de dominio público.",
-      "pdf": "Subes un solo PDF que contiene únicamente el guion."
+      "pdf": "Subes un solo PDF que contiene únicamente el guion.",
+      "original": "El guion es una obra original tuya, no adaptada de la de otra persona.",
+      "english": "El guion está en inglés.",
+      "anonymous": "Tu nombre y tus datos de contacto no aparecen en ninguna parte del guion.",
+      "titleOnly": "La portada solo contiene el título.",
+      "ai": "Ninguna IA ha escrito la historia, los personajes, los diálogos ni las descripciones.",
+      "noAi": "No has usado IA generativa en ningún momento de la escritura.",
+      "unlocked": "El PDF no tiene contraseña.",
+      "under5Mb": "El PDF ocupa menos de 5 MB."
     },
     "limits": "Las normas pueden cambiar, así que consulta también el sitio. La guía no da medidas para los márgenes; aquí se usan las habituales.",
     "guide": "Leer la guía ({{date}})",
+    "rules": "Leer las bases ({{edition}})",
     "export": "Exportar PDF…",
+    "blindCopy": "En Exportar PDF, marca «{{option}}» para quitarlos.",
     "findings": {
       "format": "Este guion usa otro tipo de formato. Estas normas son para guiones de largometraje y pilotos de TV.",
       "pages": "Páginas del guion: {{total}}. {{site}} acepta de {{min}} a {{max}} para este tipo de guion.",
@@ -2002,7 +2014,16 @@
       "lineSpacing": "Las líneas están más separadas de lo habitual, lo que añade páginas.",
       "tag": "El tag ocupa unas {{length}} páginas. Déjalo en {{max}} o menos.",
       "tagOk": "El tag no pasa de {{max}} páginas.",
-      "laterEpisode": "Parece un episodio posterior: “{{text}}”. {{site}} solo acepta pilotos."
+      "laterEpisode": "Parece un episodio posterior: “{{text}}”. {{site}} solo acepta pilotos.",
+      "featureOnly": "{{site}} solo acepta guiones de largometraje, y este guion usa otro tipo de formato.",
+      "pagesAbout": "Páginas del guion: {{total}}. {{site}} pide aproximadamente de {{min}} a {{max}} para este tipo de guion.",
+      "pagesUnder": "Páginas del guion: {{total}}. {{site}} pide menos de {{limit}} para un cortometraje.",
+      "tooLong": "Páginas del guion: {{total}}. {{site}} rechaza los guiones de más de {{max}} páginas.",
+      "readTo": "Los lectores pueden dejar de leer después de la página {{page}}.",
+      "writerTitlePage": "La portada nombra al autor o da sus datos de contacto. {{site}} juzga los guiones sin nombres.",
+      "writerHeader": "El encabezado o el pie de página nombra al autor. {{site}} juzga los guiones sin nombres.",
+      "writerScript": "El nombre o los datos de contacto del autor están en el propio guion. {{site}} juzga los guiones sin nombres.",
+      "pageNumbers": "{{site}} pide los números de página arriba a la derecha. El encabezado no tiene ninguno ahí."
     }
   },
   "playCheck": {
