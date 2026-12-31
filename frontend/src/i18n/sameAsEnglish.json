@@ -331,6 +331,8 @@
     "common:altText.short",
     "dialogs:dubbing.dropFrame",
     "dialogs:pitch.fileSuffix",
+    "dialogs:pitchScript.slide",
+    "dialogs:pitchScript.slideCue",
     "dialogs:submission.field.logline",
     "dialogs:submission.summary.logline",
     "editor:scribble.backspace",

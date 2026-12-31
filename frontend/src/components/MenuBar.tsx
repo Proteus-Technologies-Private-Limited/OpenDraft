@@ -277,7 +277,7 @@ import {
   FaDownload,
   FaStar,
   FaStethoscope,
-  FaClipboardCheck,
+  FaClipboardCheck, FaMicrophone,
   FaCloudDownloadAlt,
   FaSearchPlus,
   FaSearchMinus,
@@ -345,6 +345,7 @@ import { useThesaurusStore } from '../stores/thesaurusStore';
 import SubmissionPackageDialog from './SubmissionPackageDialog';
 import { pageEndBlocks } from '../utils/novelSubmission';
 import PitchDocumentDialog from './PitchDocumentDialog';
+import PitchScriptDialog from './PitchScriptDialog';
 import ScriptCoverageDialog from './ScriptCoverageDialog';
 import UploadCheckDialog from './UploadCheckDialog';
 import type { UploadScript } from '../utils/uploadCheck';
@@ -1608,7 +1609,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [shortenOpen, setShortenOpen] = useState(false);
   const [houseStyleOpen, setHouseStyleOpen] = useState(false);
   const [submission, setSubmission] = useState<{ doc: JSONContent; pages: number; pageEnds: number[] } | null>(null);
-  const [pitch, setPitch] = useState<{ doc: JSONContent; pages: number } | null>(null);
+  const [pitch, setPitch] = useState<{ doc: JSONContent; pages: number; canKeep: boolean } | null>(null);
+  const [pitchScript, setPitchScript] = useState<{ doc: JSONContent; pages: number; canKeep: boolean } | null>(null);
   const [coverage, setCoverage] = useState<{ doc: JSONContent; pages: number; canKeep: boolean } | null>(null);
   const [uploadScript, setUploadScript] = useState<UploadScript | null>(null);
   const [dubbing, setDubbing] = useState<JSONContent | null>(null);
@@ -4006,7 +4008,17 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 action: () => {
                   if (!editor) return;
                   const pages = computeBreaks(editor.state.doc, useEditorStore.getState().pageLayout, activeTemplateHints()).pageCount;
-                  setPitch({ doc: exportJSON(editor), pages });
+                  setPitch({ doc: exportJSON(editor), pages, canKeep: editor.isEditable && !suggesting });
+                },
+                disabled: !editor,
+              },
+              {
+                icon: <FaMicrophone />, label: t('menu:file.exportPitchScript'),
+                title: t('menu:file.exportPitchScriptTip'),
+                action: () => {
+                  if (!editor) return;
+                  const pages = computeBreaks(editor.state.doc, useEditorStore.getState().pageLayout, activeTemplateHints()).pageCount;
+                  setPitchScript({ doc: exportJSON(editor), pages, canKeep: editor.isEditable && !suggesting });
                 },
                 disabled: !editor,
               },
@@ -5805,6 +5817,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 <li><strong>What a Character Wants and Needs</strong> &mdash; The Story tab of a character&rsquo;s profile has room for a <em>Want</em>, a <em>Need</em> and the <em>Contradiction</em> between them. Mark the scenes that test each one in <em>Tools &rarr; Character Arcs&hellip;</em>, in Scene Details or on the character&rsquo;s Scenes tab, and the profile and the new <em>Want and Need</em> report show which are never tested.</li>
                 <li><strong>Track Your Story&rsquo;s Questions</strong> &mdash; <em>Story Questions</em> are a new kind of entry in <em>Tools &rarr; Story Bible&hellip;</em>, for what the audience is left wondering. Give each one a working answer, lock the answer when it is settled, and list the scenes that raise it, give a clue or answer it, in one script or across a series. Reports and Series Reports have a new <em>Story Questions</em> report.</li>
                 <li><strong>Pitch a Whole Series</strong> &mdash; <em>File &rarr; Export &rarr; Submissions and Pitch &rarr; Pitch Document&hellip;</em> can now add pages for the world, the tone, season one and later seasons. Every script in the project shares them. <em>Think of them as</em> on a character&rsquo;s profile adds a line on who to picture in the part.</li>
+                <li><strong>A Pitch to Read Aloud</strong> &mdash; <em>File &rarr; Export &rarr; Submissions and Pitch &rarr; Pitch to Read Aloud&hellip;</em> sets out what to say over the pitch&rsquo;s slides, starting from the pitch&rsquo;s own text: who says what, when the slide changes and how long it takes. Two or more people can share it. Save it in large type as PDF or Word.</li>
                 <li><strong>Season Board</strong> &mdash; Plan a season before you write it. A project&rsquo;s new <em>Season</em> tab lays out its episodes against its storylines, with a box for what happens to each storyline in each episode, and shows whether an episode is at story, outline, script, prep, shooting or editing, or finished. Link each episode to its script when there is one, and export the board as PDF or CSV from <em>Series Reports</em>.</li>
                 <li><strong>Writers&rsquo; Guide</strong> &mdash; Give a writer new to the show what they need to know. <em>Writers&rsquo; Guide&hellip;</em> in the <em>Project</em> menu of a project with a TV script puts the premise, format, world, tone, episode formula, dos and don&rsquo;ts, the characters and their voices, the Series Bible and a story listing from the Season Board in one PDF or Word document.</li>
                 <li><strong>Reps, Buyers and Deals on Submissions</strong> &mdash; A project&rsquo;s <em>Submissions</em> tab can now record the agency and management company behind each submission, the buyer, and whether it led to an option or a purchase. Click the arrow at the end of a row to fill them in.</li>
@@ -6636,7 +6649,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
     {submission && (
       <SubmissionPackageDialog {...submission} onClose={() => setSubmission(null)} />
     )}
-    {pitch && <PitchDocumentDialog doc={pitch.doc} pages={pitch.pages} onClose={() => setPitch(null)} />}
+    {pitch && <PitchDocumentDialog doc={pitch.doc} pages={pitch.pages} canKeep={pitch.canKeep} onClose={() => setPitch(null)} />}
+    {pitchScript && <PitchScriptDialog {...pitchScript} onClose={() => setPitchScript(null)} />}
     {coverage && <ScriptCoverageDialog {...coverage} onClose={() => setCoverage(null)} />}
     {uploadScript && (
       <UploadCheckDialog
