@@ -222,7 +222,7 @@ import {
   FaBookmark,
   FaKeyboard,
   FaBullseye,
-  FaInbox, FaUserTag,
+  FaGraduationCap, FaInbox, FaPenFancy, FaUserTag,
   FaImages,
   FaFilter,
   FaCompressAlt,
@@ -335,6 +335,7 @@ import ReaderCopiesDialog from './ReaderCopiesDialog';
 import ReportsDialog from './ReportsDialog';
 import StoryExportDialog, { type StoryExportKind } from './StoryExportDialog';
 import IdeaInboxDialog from './IdeaInboxDialog';
+import RewritePracticeDialog from './RewritePracticeDialog';
 import NameIdeasDialog from './NameIdeasDialog';
 import CharacterArcsDialog from './CharacterArcsDialog';
 import StoryBibleDialog from './StoryBibleDialog';
@@ -1609,6 +1610,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [draftsOpen, setDraftsOpen] = useState(false);
   const [storyExport, setStoryExport] = useState<StoryExportKind | null>(null);
   const [ideaInboxOpen, setIdeaInboxOpen] = useState(false);
+  const [practiceOpen, setPracticeOpen] = useState(false);
   const [nameIdeasOpen, setNameIdeasOpen] = useState(false);
   const [arcsOpen, setArcsOpen] = useState(false);
   const [bibleOpen, setBibleOpen] = useState(false);
@@ -4741,6 +4743,15 @@ const MenuBar: React.FC<MenuBarProps> = ({
         },
         { icon: <FaUserTag />, label: t('menu:tools.nameIdeas'), action: () => setNameIdeasOpen(true), disabled: !editor },
         { icon: <FaChartLine />, label: t('menu:tools.characterArcs'), title: t('menu:tools.characterArcsTip'), action: () => setArcsOpen(true), disabled: !editor },
+        {
+          icon: <FaGraduationCap />, label: t('menu:tools.studyPractice'),
+          children: [
+            {
+              icon: <FaPenFancy />, label: t('menu:tools.rewritePractice'), title: t('menu:tools.rewritePracticeTip'), action: () => setPracticeOpen(true),
+              disabled: !editor?.isEditable || suggesting,
+            },
+          ],
+        },
         { icon: <FaBook />, label: t('menu:tools.storyBible'), title: t('menu:tools.storyBibleTip'), action: () => setBibleOpen(true), disabled: !editor },
         { icon: <FaImages />, label: t('menu:tools.storyboard'), title: t('menu:tools.storyboardTip'), action: () => setStoryboardOpen(true), disabled: !editor },
         { icon: <FaFilter />, label: t('menu:tools.removeElements'), title: t('menu:tools.removeElementsTip'), action: () => setRemoveElementsOpen(true), disabled: !editor },
@@ -5884,6 +5895,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 <li><strong>Page Limits for Self-Tape Sides</strong> &mdash; When you make sides for a self-taped audition, <em>Sides &amp; Selected Pages</em> can now tell you if they run over SAG-AFTRA&rsquo;s page limit. Choose the first self-tape, a low budget one or a later one under <em>Self-tape page limit</em>.</li>
                 <li><strong>Check a Play Against a Call for Plays</strong> &mdash; With a play open, <em>Tools &rarr; Analytics &rarr; Check Before Upload&hellip;</em> compares it with what a theatre or contest asks for. Type in the limits its call gives for running time, pages, actors and the length of the synopsis, and say whether it wants a character page or a script without your name.</li>
                 <li><strong>Scriptment: a Prose Outline With Dialogue</strong> &mdash; Tell the story in prose under scene headings and put in the dialogue you already have, on a line such as <em>MAYA: Where were you?</em> or under a character name. When you are ready for pages, choose a script format in <em>Format &rarr; Formatting Template&hellip;</em>: those lines become dialogue, and the prose becomes action or notes that do not print. Turn the format on in <em>Format &rarr; Script Format Preferences&hellip;</em>.</li>
+                <li><strong>Rewrite Practice</strong> &mdash; Learn how a scene works by rebuilding it. <em>Tools &rarr; Study &amp; Practice &rarr; Rewrite Practice&hellip;</em> shows you a scene while you note a short hint for each thing that happens, hides it while you rewrite it from the hints, then compares the two. Shuffle the hints to practice structure. You work on a copy, so the scene in your script never changes.</li>
               </ul>
               <div className="about-subsection-title">v2.21.0</div>
               <ul className="about-list">
@@ -6558,6 +6570,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
         </div>
       </ModalOverlay>
     )}
+    {/* The first dialog in the page, so any other, such as Save As, opens in front of it. */}
+    {practiceOpen && editor && <RewritePracticeDialog editor={editor} onClose={() => setPracticeOpen(false)} />}
     {removeFormattingOpen && editor && <RemoveFormattingDialog editor={editor} onClose={() => setRemoveFormattingOpen(false)} />}
     {textLanguageOpen && editor && <TextLanguageDialog editor={editor} onClose={() => setTextLanguageOpen(false)} />}
     {manualOpen && <UserManualDialog onClose={() => setManualOpen(false)} />}

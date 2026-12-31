@@ -1,11 +1,11 @@
 {
-  "version": "993b146a75664f89",
+  "version": "771e6f76ee13f9c9",
   "pages": [
     {
       "slug": "index.html",
       "title": "Home",
       "section": "Getting Started",
-      "hash": "9fa8d21de4b76cbd"
+      "hash": "10fef977e2260eea"
     },
     {
       "slug": "getting-started.html",
@@ -23,7 +23,7 @@
       "slug": "writing-screenplay.html",
       "title": "Writing Your Screenplay",
       "section": "Writing",
-      "hash": "f4fdfd4edf42459a"
+      "hash": "6ddea113ffc9b3b1"
     },
     {
       "slug": "formatting.html",

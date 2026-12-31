@@ -767,7 +767,7 @@ function seedPluginData() {
 function setPluginDataFromYjs(next: PluginDocumentData) {
   fromYjs = true;
   try {
-    usePluginDataStore.getState().setAll(next);
+    usePluginDataStore.getState().syncAll(next);
   } finally {
     fromYjs = false;
   }
