@@ -58,6 +58,7 @@ import { intimacyStuntReport } from './intimacyStuntReport';
 import { firstPagesReport } from './firstPagesReport';
 import { clearanceParts, clearanceReport } from './clearanceReport';
 import { costlyScenesParts, costlyScenesReport, type UntaggedItem } from './costlyScenesReport';
+import { environmentParts, environmentReport, isFilmed } from './environmentReport';
 import { actorSceneParts, actorSceneReport } from './actorSceneReport';
 import type { PageSpans } from './printedPages';
 import { contentNotesReport } from './contentNotesReport';
@@ -108,11 +109,11 @@ export interface ReportInput {
   title?: string;
   /** The language the script is written in, when it is known (readingLanguage in utils/documentLanguage). */
   language?: string | null;
-  /** The printed page each top-level node starts on, for the clearance list, the costly scenes, the first ten pages and the prompt book. */
+  /** The printed page each top-level node starts on, for the clearance list, the costly scenes, the environmental impact, the first ten pages and the prompt book. */
   pages?: string[];
   /** The two characters whose voices are compared; absent for the two with the most to say. */
   voicePair?: readonly string[];
-  /** What the description has that is not tagged yet, for the costly scenes. Absent reads as not looked for. */
+  /** What the description has that is not tagged yet, for the costly scenes and the environmental impact. Absent reads as not looked for. */
   untagged?: UntaggedItem[];
   /** The same pages counted from 1, whatever number is printed on them. */
   pageOrder?: number[];
@@ -896,6 +897,8 @@ export const BUILT_IN_REPORTS: BuiltInReport[] = [
   { id: 'departments', get label() { return t('messages:reports.departments.label'); }, get description() { return t('messages:reports.departments.description'); }, build: (input) => departmentBreakdownReport(input), parts: (input) => departmentsWithItems(input) },
   { id: 'intimacy-stunts', get label() { return t('messages:reports.intimacyStunts.label'); }, get description() { return t('messages:reports.intimacyStunts.description'); }, build: (input) => intimacyStuntReport(input) },
   { id: 'costly-scenes', get label() { return t('messages:reports.costlyScenes.label'); }, get description() { return t('messages:reports.costlyScenes.description'); }, build: (input) => costlyScenesReport(input), parts: (input) => costlyScenesParts(input), printedPages: true },
+  { id: 'environment', get label() { return t('messages:reports.environment.label'); }, get description() { return t('messages:reports.environment.description'); }, build: (input) => environmentReport(input), parts: (input) => environmentParts(input), printedPages: true,
+    appliesTo: (_doc, template) => isFilmed(template) },
   { id: 'clearance', get label() { return t('messages:reports.clearance.label'); }, get description() { return t('messages:reports.clearance.description'); }, build: (input) => clearanceReport(input), parts: (input) => clearanceParts(input), printedPages: true },
   { id: 'scene-status', get label() { return t('messages:reports.sceneStatus.label'); }, get description() { return t('messages:reports.sceneStatus.description'); }, build: (input) => sceneStatusReport(input) },
   { id: 'writer-split', get label() { return t('story:writerSplit.title'); }, get description() { return t('messages:reports.writerSplit.description'); }, build: (input) => writerSplitReport(input), parts: (input) => writerSplitParts(input) },

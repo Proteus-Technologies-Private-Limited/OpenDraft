@@ -54,7 +54,7 @@ export interface TagSuggestionInput {
 }
 
 /** Elements that describe what is seen and done. */
-const DESCRIPTION = new Set(['action', 'general', 'shot', 'parenthetical', 'avPara', 'avDirection', 'avShot', 'avGraphic', 'customElement']);
+export const DESCRIPTION = new Set(['action', 'general', 'shot', 'parenthetical', 'avPara', 'avDirection', 'avShot', 'avGraphic', 'customElement']);
 
 /** Stands in for a character that must not be read, keeping one character per document position. */
 const GAP = '\uFFFC';
@@ -264,7 +264,7 @@ function findInBlock(text: string, tagged: boolean[], lexicons: { own: Lexicon; 
 }
 
 /** Speakers, and each word of their names, so ROSE and Bishop are people and not things. */
-function speakerNames(doc: PMNode): Set<string> {
+export function speakerNames(doc: PMNode): Set<string> {
   const names = new Set<string>();
   doc.descendants((node) => {
     if (node.type.name !== 'character') return;
