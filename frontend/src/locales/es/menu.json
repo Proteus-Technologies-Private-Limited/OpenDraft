@@ -528,11 +528,11 @@
     "houseStyleTip": "Comprobar el guion con tus propias normas de estilo y tu lista de palabras",
     "characterArcs": "Arcos de personajes…",
     "characterArcsTip": "Dónde está cada personaje en cada escena, en una cuadrícula",
+    "playCheckTip": "Compara la obra con los límites de la convocatoria de un teatro o un concurso",
     "storyBible": "Biblia de la historia…",
     "storyBibleTip": "Objetos, lugares, reglas y trasfondo, enlazados entre sí y con los personajes",
     "thesaurus": "Diccionario de sinónimos…",
     "uploadCheck": "Revisar antes de subir…",
-    "uploadCheckPlayTip": "Compara la obra con los límites de la convocatoria de un teatro o un concurso",
     "uploadCheckTip": "Compara el guion con los límites de páginas y las normas de formato de The Black List"
   },
   "palette": {

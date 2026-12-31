@@ -528,11 +528,11 @@
     "houseStyleTip": "Verificar o roteiro com as suas escolhas de estilo e a sua lista de palavras",
     "characterArcs": "Arcos dos personagens…",
     "characterArcsTip": "Onde cada personagem está em cada cena, numa grade",
+    "playCheckTip": "Compara a peça com os limites da chamada de um teatro ou concurso",
     "storyBible": "Bíblia da história…",
     "storyBibleTip": "Objetos, lugares, regras e lore, ligados entre si e aos personagens",
     "thesaurus": "Dicionário de sinônimos…",
     "uploadCheck": "Verificar antes de enviar…",
-    "uploadCheckPlayTip": "Compara a peça com os limites da chamada de um teatro ou concurso",
     "uploadCheckTip": "Compara o roteiro com os limites de páginas e as regras de formato de The Black List"
   },
   "palette": {

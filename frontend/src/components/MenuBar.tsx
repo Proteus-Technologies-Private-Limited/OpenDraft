@@ -4712,7 +4712,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
             { icon: <FaClipboardCheck />, label: t('tools:scriptHealth.title'), action: () => setScriptHealthOpen(true), disabled: !editor },
             {
               icon: <FaCheckDouble />, label: t('menu:tools.uploadCheck'),
-              title: t(activeTemplate.scriptTypeGroup === 'Stage' ? 'menu:tools.uploadCheckPlayTip' : 'menu:tools.uploadCheckTip'),
+              title: t(activeTemplate.scriptTypeGroup === 'Stage' ? 'menu:tools.playCheckTip' : 'menu:tools.uploadCheckTip'),
               action: () => {
                 if (!editor) return;
                 // The script as the PDF will have it: without suggestions, and with its printed notes.
