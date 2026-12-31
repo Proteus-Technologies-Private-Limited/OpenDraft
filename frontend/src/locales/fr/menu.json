@@ -260,6 +260,8 @@
     "serialChaptersTip": "Copier ce manuscrit chapitre par chapitre vers un site qui publie en feuilleton",
     "exportDubbing": "Liste des dialogues et dossier de doublage…",
     "exportDubbingTip": "Chaque réplique avec ses timecodes, un glossaire des noms et un script à enregistrer, pour le sous-titrage et le doublage",
+    "exportPostScript": "Script de postproduction…",
+    "exportPostScriptTip": "L’épisode terminé dans un tableau Word pour un diffuseur : temps, intervenants, texte à l’écran, dialogues et sons",
     "bookDetails": "Fiche du livre (ONIX, JSON-LD)…",
     "bookDetailsTip": "Modifier l'ISBN, la série, les sujets et la description du livre, et les exporter pour les librairies et les sites web",
     "kdpAi": "Questions de KDP sur l’IA…",

@@ -19,6 +19,7 @@ import { cleanLanguageTag, languageName } from './languageNames';
 import { BREAK_TYPE, jsonBlockLines, jsonBlockText } from './nodeText';
 import { cueName } from './scriptStatistics';
 import { elementTimeline, type TimingOptions } from './scriptTiming';
+import { characterNames, soundLine, soundSpeeches } from './subtitles';
 
 export interface DialogueEvent {
   /** Seconds from the start of the script; null when the line cannot be timed. */
@@ -35,8 +36,20 @@ export interface DialogueEvent {
   text: string;
   /** What a translator needs to know: the cue's extension, the direction, a song, another voice over it. */
   notes: string[];
+  /** The part of `notes` about how the line is heard, not how it is played: "V.O.", "Sung", another voice over it. */
+  heard: string[];
   /** The language the line is marked as, when it has one of its own. */
   language: string | null;
+  /** Set on what only a post-production script lists: a sound, or a scene heading or act break. */
+  kind?: 'sound' | 'heading';
+}
+
+/** What to list beside the lines and the text on screen. */
+export interface DialogueListOptions {
+  /** The sounds the captions for deaf and hard-of-hearing viewers show, as "[PHONE RINGS]". */
+  sounds?: boolean;
+  /** Scene headings and act breaks. */
+  headings?: boolean;
 }
 
 const SPOKEN = new Set(['dialogue', 'lyrics', 'avPara']);
@@ -69,8 +82,15 @@ function lineLanguage(node: JSONContent): string | null {
   return tags.size === 1 ? [...tags][0] : null;
 }
 
-/** The speeches in a run of blocks. */
-function speechEvents(blocks: TimedBlock[], scene: string): DialogueEvent[] {
+export const HEADING = new Set(['sceneHeading', 'newAct', 'endOfAct']);
+
+/** An event with nobody speaking. */
+const silentEvent = (text: string, scene: string, start: number | null, end: number | null): DialogueEvent => ({
+  start, end, scene, speaker: '', onScreenText: false, offScreen: false, text, notes: [], heard: [], language: null,
+});
+
+/** The speeches in a run of blocks; with `sounds`, an AV cell's sound directions too. */
+function speechEvents(blocks: TimedBlock[], scene: string, sounds = false): DialogueEvent[] {
   const events: DialogueEvent[] = [];
   let speaker = '';
   let extensions: string[] = [];
@@ -97,20 +117,26 @@ function speechEvents(blocks: TimedBlock[], scene: string): DialogueEvent[] {
       open = null;
       continue;
     }
-    if (!SPOKEN.has(type)) continue;
     const text = oneLine(raw);
-    if (!text) continue;
+    if (type === 'avDirection' && sounds && text) {
+      events.push({ ...silentEvent(soundLine(text), scene, start, end), kind: 'sound' });
+      open = null;
+      continue;
+    }
+    if (!SPOKEN.has(type) || !text) continue;
     const language = lineLanguage(node);
     if (open && openType === type && open.language === language) {
       open.text += ` ${text}`;
       open.end = end;
       continue;
     }
+    const heard = [...extensions, type === 'lyrics' ? t('dialogs:dubbing.sung') : ''].filter(Boolean);
     open = {
       start: from ?? start, end, scene, speaker, onScreenText: false,
       offScreen: extensions.some((e) => UNSEEN.test(e)),
       text,
       notes: [...extensions, direction, type === 'lyrics' ? t('dialogs:dubbing.sung') : ''].filter(Boolean),
+      heard,
       language,
     };
     openType = type;
@@ -149,11 +175,12 @@ export function screenText(line: string): string {
 }
 
 function screenEvent(text: string, scene: string, start: number | null, end: number | null, language: string | null): DialogueEvent {
-  return { start, end, scene, speaker: '', onScreenText: true, offScreen: false, text, notes: [], language };
+  return { ...silentEvent(text, scene, start, end), onScreenText: true, language };
 }
 
-function screenplayEvents(doc: JSONContent, opts?: TimingOptions): DialogueEvent[] {
+function screenplayEvents(doc: JSONContent, opts: TimingOptions | undefined, { sounds, headings }: DialogueListOptions): DialogueEvent[] {
   const content = doc.content ?? [];
+  const names = sounds ? characterNames(content) : new Set<string>();
   const events: DialogueEvent[] = [];
   let scene = '';
   let scenes = 0;
@@ -170,11 +197,19 @@ function screenplayEvents(doc: JSONContent, opts?: TimingOptions): DialogueEvent
       scenes++;
       const number = node.attrs?.sceneNumber;
       scene = number != null && String(number).trim() ? String(number) : String(scenes);
+    }
+    if (HEADING.has(type)) {
+      const text = headings ? oneLine(jsonBlockText(node)) : '';
+      if (text) events.push({ ...silentEvent(text, scene, start, end), kind: 'heading' });
     } else if (type === 'dualDialogue') {
       events.push(...dualEvents(node, scene, start, timing.seconds));
     } else if (!NOT_ON_SCREEN.has(type)) {
       for (const text of jsonBlockLines(node).map(screenText).filter(Boolean)) {
         events.push(screenEvent(text, scene, start, end, lineLanguage(node)));
+      }
+      if (sounds) {
+        events.push(...soundSpeeches(node, start, timing.seconds, names).map((s): DialogueEvent => (
+          { ...silentEvent(s.text, scene, s.start, s.start + s.seconds), kind: 'sound' })));
       }
     }
   }
@@ -188,11 +223,13 @@ function dualEvents(node: JSONContent, scene: string, start: number, seconds: nu
   const speakers = columns.map((events) => events[0]?.speaker ?? '');
   return columns.flatMap((events, i) => {
     const others = speakers.filter((name, j) => j !== i && name).join(', ');
-    return others ? events.map((e) => ({ ...e, notes: [...e.notes, t('dialogs:dubbing.overlap', { name: others })] })) : events;
+    if (!others) return events;
+    const overlap = t('dialogs:dubbing.overlap', { name: others });
+    return events.map((e) => ({ ...e, notes: [...e.notes, overlap], heard: [...e.heard, overlap] }));
   });
 }
 
-function avEvents(doc: JSONContent): DialogueEvent[] {
+function avEvents(doc: JSONContent, sounds?: boolean): DialogueEvent[] {
   const bodies = extractAvBodies(doc);
   const blocks: JSONContent[] = [];
   const walk = (node: JSONContent) => {
@@ -217,14 +254,14 @@ function avEvents(doc: JSONContent): DialogueEvent[] {
       });
       const spoken = shareTime(paras('audio'), row.startSeconds, row.durationSeconds)
         .map((block) => (timed ? block : { ...block, start: null, end: null }));
-      return [...onScreen, ...speechEvents(spoken, scene)];
+      return [...onScreen, ...speechEvents(spoken, scene, sounds)];
     });
   });
 }
 
-/** Every line spoken and every text on screen, in script order. */
-export function dialogueEvents(doc: JSONContent, opts?: TimingOptions): DialogueEvent[] {
-  return extractAvBodies(doc).length > 0 ? avEvents(doc) : screenplayEvents(doc, opts);
+/** Every line spoken and every text on screen, in script order; sounds and headings too when they are asked for. */
+export function dialogueEvents(doc: JSONContent, opts?: TimingOptions, list: DialogueListOptions = {}): DialogueEvent[] {
+  return extractAvBodies(doc).length > 0 ? avEvents(doc, list.sounds) : screenplayEvents(doc, opts, list);
 }
 
 /** An event's notes as one cell, with the language it is in when that is not the script's. */

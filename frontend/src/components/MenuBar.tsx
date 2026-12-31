@@ -355,6 +355,7 @@ import UploadCheckDialog from './UploadCheckDialog';
 import PlayCheckDialog from './PlayCheckDialog';
 import type { UploadScript } from '../utils/uploadCheck';
 import DubbingPackDialog from './DubbingPackDialog';
+import PostProductionDialog from './PostProductionDialog';
 import ScriptHealthDialog from './ScriptHealthDialog';
 import ShortenScriptDialog from './ShortenScriptDialog';
 import SidesDialog, { type SidesIntent } from './SidesDialog';
@@ -1639,6 +1640,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   /** A play is checked against a theatre's call; any other script against the sites' rules. */
   const BeforeUploadDialog = uploadScript?.template.scriptTypeGroup === 'Stage' ? PlayCheckDialog : UploadCheckDialog;
   const [dubbing, setDubbing] = useState<JSONContent | null>(null);
+  const [postScript, setPostScript] = useState<JSONContent | null>(null);
   const [scriptHealthOpen, setScriptHealthOpen] = useState(false);
   const [promptBookOpen, setPromptBookOpen] = useState(false);
   const hasPromptBook = useEditorStore((s) => s.promptBook !== null);
@@ -4141,6 +4143,12 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 action: () => { if (editor) setDubbing(exportJSON(editor)); },
                 disabled: !editor,
               },
+              {
+                icon: <FaFileWord />, label: t('menu:file.exportPostScript'),
+                title: t('menu:file.exportPostScriptTip'),
+                action: () => { if (editor) setPostScript(exportJSON(editor)); },
+                disabled: !editor,
+              },
             ],
           },
           // AV formats are offered only for documents that have an AV body —
@@ -5933,6 +5941,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 <li><strong>Writing Group</strong> &mdash; In a writing group? The new <em>Writing Group</em> tab in <em>File &rarr; Versions &rarr; Share a Reader Copy&hellip;</em> plans the meetings, and shows whose pages are due, who is over the page cap and who still owes notes. Members who leave notes on your reader copy are ticked off for you.</li>
                 <li><strong>Prompt Book</strong> &mdash; Run the show from your script. In a stage play or musical, <em>Tools &rarr; Analytics &rarr; Prompt Book&hellip;</em> puts numbered light, sound and scenery cues on the words they are called on, with their standbys and the actors&rsquo; moves. They follow the words when the script is revised. Print a cue sheet for the whole show, or a prompt copy with everything in the margin.</li>
                 <li><strong>Import From StudioBinder</strong> &mdash; Open a script exported from StudioBinder as a <code>.sbx</code> file, with its elements, scene numbers and dual dialogue. Choose it in <em>File &rarr; Import &rarr; Script File</em>.</li>
+                <li><strong>Post-Production Script</strong> &mdash; Broadcasters ask for one with a finished episode. <em>File &rarr; Export &rarr; Subtitles, Captions and Dubbing &rarr; Post-Production Script&hellip;</em> puts every line in a Word grid with its time and speaker, the sounds in brackets and the text on screen, with the production ID on every page. Type the finished running time, and where scenes really start, and the times are fitted to them.</li>
               </ul>
               <div className="about-subsection-title">v2.21.0</div>
               <ul className="about-list">
@@ -6763,6 +6772,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
       />
     )}
     {dubbing && <DubbingPackDialog doc={dubbing} onClose={() => setDubbing(null)} />}
+    {postScript && <PostProductionDialog doc={postScript} onClose={() => setPostScript(null)} />}
     {reportsOpen && (
       <ReportsDialog editor={editor} isCollabGuest={isCollabGuest} onClose={() => setReportsOpen(false)} />
     )}
