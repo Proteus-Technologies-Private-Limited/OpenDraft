@@ -154,7 +154,7 @@ A complete list of features in OpenDraft.
 
 ## Production Output
 
-- **Sides** -- Export the scenes an actor needs on their original pages, with the rest of each page crossed out, and their lines highlighted
+- **Sides** -- Export the scenes an actor needs on their original pages, with the rest of each page crossed out, and their lines highlighted. For a self-taped audition, a warning when the chosen scenes run over SAG-AFTRA's page limit
 - **Selected Pages** -- Every page where a character speaks, every page at a location, or every page holding a tagged item, exported or printed (File → Print Selected Pages)
 - **Two Pages per Sheet** -- Sides and selected pages side by side on landscape paper, each page keeping its own numbers
 - **Watermarked PDF** -- A watermark on every page, with one copy per recipient carrying their name
