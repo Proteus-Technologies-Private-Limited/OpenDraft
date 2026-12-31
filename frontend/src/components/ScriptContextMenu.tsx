@@ -51,6 +51,8 @@ import { TextSelection } from '@tiptap/pm/state';
 import { isAvCellPos } from '../editor/extensions/AvBlock';
 import { pickerColors, revisionSequenceFor } from '../editor/revisionColors';
 import { bookmarkTargetAt } from '../utils/bookmarks';
+import { branchLineAt } from '../utils/branches';
+import { useBranchesStore } from '../stores/branchesStore';
 import { hookTargetAt, isEpisodeFormat, listEpisodeMarkers, paywallTargetAt, toggleHook, togglePaywall } from '../utils/episodeMarkers';
 import { editBookmarkAtSelection, removeBookmark } from './bookmarkActions';
 import { speakerAt } from '../utils/dialogueTuner';
@@ -317,6 +319,7 @@ const ScriptContextMenu: React.FC<ScriptContextMenuProps> = ({
   const showEpisodeMarkers = editor.isEditable && !useSuggestModeStore.getState().suggesting
     && (isEpisodeFormat(activeTemplate) || listEpisodeMarkers(editor.state.doc).length > 0);
   const hookTarget = showEpisodeMarkers ? hookTargetAt(editor.state.doc, safeSelFrom) : null;
+  const branchLine = editor.isEditable ? branchLineAt(editor.state.doc, safeSelFrom) : null;
   const paywallTarget = showEpisodeMarkers ? paywallTargetAt(editor.state.doc, safeSelFrom) : null;
 
   // Detect if cursor is on an existing script note
@@ -1100,6 +1103,11 @@ const ScriptContextMenu: React.FC<ScriptContextMenuProps> = ({
       {hookTarget && (
         <div className="ctx-item" onClick={() => { editor.view.dispatch(toggleHook(editor.state.tr, hookTarget)); onClose(); }}>
           <span>{hookTarget.marked ? t('story:episodeMarkers.removeHook') : t('story:episodeMarkers.markHook')}</span>
+        </div>
+      )}
+      {branchLine !== null && (
+        <div className="ctx-item" onClick={() => { useBranchesStore.getState().edit(branchLine); onClose(); }}>
+          <span>{t('menu:edit.choiceSettings')}</span>
         </div>
       )}
       {paywallTarget && (

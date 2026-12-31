@@ -16,7 +16,10 @@
     "castList": "Distribution",
     "section": "Section (séquencier)",
     "note": "Note (non imprimée)",
-    "titlePage": "Page de titre"
+    "titlePage": "Page de titre",
+    "choice": "Choix",
+    "goTo": "Aller à",
+    "ending": "Fin"
   },
   "elementDescriptions": {
     "general": "Texte pleine largeur sans mise en forme de scénario ; les retraits que vous saisissez sont conservés. Pour tout ce qui ne rentre dans aucun autre élément : documents à l’écran, entrées d’archives, notes.",
@@ -32,7 +35,10 @@
     "sceneHeading": "Où et quand se déroule une scène : INT./EXT., lieu, moment de la journée.",
     "section": "Un titre de séquencier, issu du # Section de Fountain. Structure uniquement : il apparaît dans le navigateur mais jamais sur la page imprimée. Utilisez Nouvel acte pour une coupure d’acte que le lecteur doit voir.",
     "note": "Un aparté pour vous-même, conservé dans le fichier mais absent de la page imprimée.",
-    "avBlock": "Un corps audio/vidéo en deux colonnes : image à gauche, son à droite, une ligne par plan. Utilisé pour les publicités, la vidéo d’entreprise et le documentaire."
+    "avBlock": "Un corps audio/vidéo en deux colonnes : image à gauche, son à droite, une ligne par plan. Utilisé pour les publicités, la vidéo d’entreprise et le documentaire.",
+    "choice": "Ce que le joueur peut choisir, relié à la scène où cela mène",
+    "goTo": "Envoie l’histoire vers une autre scène sans rien demander",
+    "ending": "L’une des façons dont l’histoire peut finir, avec son nom"
   },
   "spellCheck": {
     "noSuggestions": "Aucune suggestion",
@@ -201,6 +207,14 @@
     "formatConflict": "Cette sélection a déjà une suggestion de mise en forme de quelqu’un d’autre. Examinez-la avant de modifier le même style.",
     "formatting": "Cette mise en forme ne peut pas encore être suggérée. Le gras, l’italique, le souligné, le barré, l’indice et l’exposant sont pris en charge."
   },
+  "wordsLock": {
+    "locked": "Le texte de ce scénario est verrouillé pour l’étude.",
+    "unlock": "Déverrouiller",
+    "byHost": "L’hôte a verrouillé le texte.",
+    "lockedBy": "{{name}} a verrouillé le texte.",
+    "unlocked": "L’hôte a déverrouillé le texte.",
+    "hostOnly": "Dans une session en direct, seul l’hôte peut verrouiller ou déverrouiller le texte."
+  },
   "toast": {
     "changedOutsideOpened": "{{name}} a été modifié en dehors d’OpenDraft – cette version a été ouverte.",
     "keptLibraryWithOther": "La version d’OpenDraft a été conservée et enregistrée dans {{name}}. L’autre version a été conservée sous {{other}}.",
@@ -290,7 +304,9 @@
     "panelDescription": "Ce que l’artiste dessine dans cette case...",
     "castEntry": "NOM, âge. Description.",
     "setting": "Décor : le lieu de la scène",
-    "atRise": "Au lever du rideau : qui est en scène, et ce qu’il fait"
+    "atRise": "Au lever du rideau : qui est en scène, et ce qu’il fait",
+    "choice": "Ce que le joueur peut choisir...",
+    "goTo": "Aller à..."
   },
   "collab": {
     "joining": "Connexion à la session de collaboration…",

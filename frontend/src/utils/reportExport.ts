@@ -3,7 +3,7 @@ import type { ReportTable } from '../plugins/registry';
 import type { PdfCopy } from './pdfCopies';
 import type { PdfSecurity } from './pdfSecurity';
 import { reportToCsv, reportToPdf } from './scriptReports';
-import { sanitizeExportFilename } from './exportFilename';
+import { sanitizeExportFilename, uniqueExportFilename } from './exportFilename';
 
 // i18n-ignore: the file name is written to disk, so it stays as it always was
 const fileBase = (scriptTitle: string, name: string) => `${sanitizeExportFilename(scriptTitle || 'Untitled')} - ${name}`;
@@ -43,6 +43,16 @@ export async function saveReportCopies(
   const [{ zipPdfCopies }, { saveFile }] = await Promise.all([import('./pdfCopies'), import('./fileOps')]);
   const zip = await zipPdfCopies(copies, fileBase(scriptTitle, name), render);
   return !!await saveFile(zip, `${fileBase(scriptTitle, `${name} - Watermarked`)}.zip`, [{ name: 'ZIP', extensions: ['zip'] }]);
+}
+
+/** Ask where to save a .zip called `name` with a PDF for each of these people. False when the writer cancelled. */
+export async function saveTablesZip(files: { person: string; table: ReportTable }[], name: string, scriptTitle: string): Promise<boolean> {
+  const [{ default: JSZip }, { saveFile }] = await Promise.all([import('jszip'), import('./fileOps')]);
+  const zip = new JSZip();
+  const used = new Set<string>();
+  // Two people with the same name must not overwrite each other.
+  for (const { person, table } of files) zip.file(`${uniqueExportFilename(`${fileBase(scriptTitle, name)} - ${person}`, used)}.pdf`, await tablesPdf([table], scriptTitle));
+  return !!await saveFile(await zip.generateAsync({ type: 'uint8array' }), `${fileBase(scriptTitle, name)}.zip`, [{ name: 'ZIP', extensions: ['zip'] }]);
 }
 
 /** Ask where to save a PDF called `name` and write it. False when the writer cancelled. */

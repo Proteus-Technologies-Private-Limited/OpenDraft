@@ -10,6 +10,7 @@ import {
   applyLoadedScriptToStores,
   loadScriptFromFile,
   loadScriptFromText,
+  printedDoc,
   sampleToLoadedScript,
 } from './toolTypes';
 
@@ -44,6 +45,20 @@ describe('standalone tool script loading', () => {
       createdAt: '2026-01-01',
     }]);
     useFormattingTemplateStore.getState().setActiveTemplateId(STAGE_PLAY_ID);
+  });
+
+  it('prints where a choice leads, and keeps the link for the editor', () => {
+    const doc = {
+      type: 'doc',
+      content: [
+        { type: 'sceneHeading', attrs: { sceneUid: 'b', sceneNumber: '4' }, content: [{ type: 'text', text: 'Int. Barn' }] },
+        { type: 'customElement', attrs: { customTypeId: 'choice', branch: { to: 'b' } }, content: [{ type: 'text', text: 'Hide' }] },
+      ],
+    };
+    const words = (numbers: boolean) => printedDoc({ doc, template: null, sceneNumbersVisible: numbers }).content![1].content!.map((n) => n.text).join('');
+    expect(words(false)).toBe('Hide -> INT. BARN');
+    expect(words(true)).toBe('Hide -> 4. INT. BARN');
+    expect(doc.content[1].attrs.branch).toEqual({ to: 'b' });
   });
 
   it('does not reset or mutate editor stores when loading an .odraft file in a tool', async () => {

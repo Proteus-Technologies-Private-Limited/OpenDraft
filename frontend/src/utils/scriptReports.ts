@@ -29,9 +29,12 @@ import { budgetDetail, HIDDEN_AMOUNT, startingBudget, topSheet, type Budget } fr
 import { cashFlowTable } from './budgetCashFlow';
 import type { ShootLog } from './shootLog';
 import { takeLogParts, takeLogReport } from './shootLogReports';
+import { hasMusicCues, musicCueSheetReport, type MusicCueSheet } from './musicCueSheet';
 import { isStageFormat, type PromptBook } from './promptBook';
 import { blockingReport, cueSheetParts, cueSheetReport } from './promptBookReports';
 import type { Distribution } from './distribution';
+import type { LineNotes } from './lineNotes';
+import { lineNotesParts, lineNotesReport } from './lineNotesReport';
 import { distributionLogReport, distributionReport } from './distributionReport';
 import { ownEpisodeDays, type SeriesScript } from './seriesBudget';
 import { formatNumber } from '../i18n/format';
@@ -42,6 +45,8 @@ import { elementReport, textReport } from './elementReports';
 import { repeatedPhrasesReport, wordUsageReport } from './wordUsage';
 import { episodesReport } from './episodesReport';
 import { hasEpisodeMarkers, isEpisodeFormat } from './episodeMarkers';
+import { branchesReport } from './branchesReport';
+import { hasBranches, isInteractiveFormat } from './branches';
 import type { FormattingTemplate } from '../stores/formattingTypes';
 import { omittedScenesReport } from './sceneLists';
 import { characterArcsReport, wantAndNeedReport } from './characterArcs';
@@ -58,6 +63,7 @@ import { intimacyStuntReport } from './intimacyStuntReport';
 import { firstPagesReport } from './firstPagesReport';
 import { clearanceParts, clearanceReport } from './clearanceReport';
 import { costlyScenesParts, costlyScenesReport, type UntaggedItem } from './costlyScenesReport';
+import { environmentParts, environmentReport, isFilmed } from './environmentReport';
 import { actorSceneParts, actorSceneReport } from './actorSceneReport';
 import type { PageSpans } from './printedPages';
 import { contentNotesReport } from './contentNotesReport';
@@ -91,10 +97,14 @@ export interface ReportInput {
   budget?: Budget | null;
   /** The setups and takes logged on set; absent or null reads as none. */
   shootLog?: ShootLog | null;
+  /** The music in the finished programme; absent or null reads as none. */
+  musicCueSheet?: MusicCueSheet | null;
   /** The stage manager's cues and blocking; absent or null reads as none. */
   promptBook?: PromptBook | null;
   /** Who was sent which draft; absent or null reads as nobody. */
   distribution?: Distribution | null;
+  /** What actors got wrong in rehearsal; absent or null reads as none. */
+  lineNotes?: LineNotes | null;
   /** The open script's id in its project, and the project's other episodes, whose schedules can have its scenes. */
   scriptId?: string;
   otherEpisodes?: SeriesScript[];
@@ -108,11 +118,11 @@ export interface ReportInput {
   title?: string;
   /** The language the script is written in, when it is known (readingLanguage in utils/documentLanguage). */
   language?: string | null;
-  /** The printed page each top-level node starts on, for the clearance list, the costly scenes, the first ten pages and the prompt book. */
+  /** The printed page each top-level node starts on, for the clearance list, the costly scenes, the environmental impact, the first ten pages, the prompt book and line notes. */
   pages?: string[];
   /** The two characters whose voices are compared; absent for the two with the most to say. */
   voicePair?: readonly string[];
-  /** What the description has that is not tagged yet, for the costly scenes. Absent reads as not looked for. */
+  /** What the description has that is not tagged yet, for the costly scenes and the environmental impact. Absent reads as not looked for. */
   untagged?: UntaggedItem[];
   /** The same pages counted from 1, whatever number is printed on them. */
   pageOrder?: number[];
@@ -880,6 +890,7 @@ export const BUILT_IN_REPORTS: BuiltInReport[] = [
   { id: 'day-out-of-days', get label() { return t('messages:reports.dayOutOfDays.label'); }, get description() { return t('messages:reports.dayOutOfDays.description'); }, build: dayOutOfDaysReport },
   { id: 'schedule-conflicts', get label() { return t('messages:reports.conflicts.label'); }, get description() { return t('messages:reports.conflicts.description'); }, build: conflictsReport },
   { id: 'take-log', get label() { return t('tools:shootLog.takeLog'); }, get description() { return t('tools:shootLog.takeLogDescription'); }, build: (input) => takeLogReport(input), parts: (input) => takeLogParts(input) },
+  { id: 'line-notes', get label() { return t('tools:lineNotes.title'); }, get description() { return t('tools:lineNotes.reportDescription'); }, build: (input) => lineNotesReport(input), parts: (input) => lineNotesParts(input), printedPages: true },
   { id: 'cue-sheet', get label() { return t('tools:promptBook.cueSheet'); }, get description() { return t('tools:promptBook.cueSheetDescription'); }, build: (input) => cueSheetReport(input), parts: (input) => cueSheetParts(input), printedPages: true,
     appliesTo: (_doc, template) => isStageFormat(template) },
   { id: 'blocking', get label() { return t('tools:promptBook.blocking'); }, get description() { return t('tools:promptBook.blockingDescription'); }, build: (input) => blockingReport(input), printedPages: true,
@@ -895,7 +906,12 @@ export const BUILT_IN_REPORTS: BuiltInReport[] = [
   { id: 'breakdown', get label() { return t('messages:reports.breakdown.label'); }, get description() { return t('messages:reports.breakdown.description'); }, build: tagBreakdownReport },
   { id: 'departments', get label() { return t('messages:reports.departments.label'); }, get description() { return t('messages:reports.departments.description'); }, build: (input) => departmentBreakdownReport(input), parts: (input) => departmentsWithItems(input) },
   { id: 'intimacy-stunts', get label() { return t('messages:reports.intimacyStunts.label'); }, get description() { return t('messages:reports.intimacyStunts.description'); }, build: (input) => intimacyStuntReport(input) },
+  { id: 'clearance', get label() { return t('messages:reports.clearance.label'); }, get description() { return t('messages:reports.clearance.description'); }, build: (input) => clearanceReport(input), parts: (input) => clearanceParts(input) },
+  { id: 'music-cue-sheet', get label() { return t('tools:musicCues.sheet'); }, get description() { return t('tools:musicCues.about'); }, build: (input) => musicCueSheetReport(input.musicCueSheet ?? null),
+    appliesTo: (_doc, template) => hasMusicCues(template) },
   { id: 'costly-scenes', get label() { return t('messages:reports.costlyScenes.label'); }, get description() { return t('messages:reports.costlyScenes.description'); }, build: (input) => costlyScenesReport(input), parts: (input) => costlyScenesParts(input), printedPages: true },
+  { id: 'environment', get label() { return t('messages:reports.environment.label'); }, get description() { return t('messages:reports.environment.description'); }, build: (input) => environmentReport(input), parts: (input) => environmentParts(input), printedPages: true,
+    appliesTo: (_doc, template) => isFilmed(template) },
   { id: 'clearance', get label() { return t('messages:reports.clearance.label'); }, get description() { return t('messages:reports.clearance.description'); }, build: (input) => clearanceReport(input), parts: (input) => clearanceParts(input), printedPages: true },
   { id: 'scene-status', get label() { return t('messages:reports.sceneStatus.label'); }, get description() { return t('messages:reports.sceneStatus.description'); }, build: (input) => sceneStatusReport(input) },
   { id: 'writer-split', get label() { return t('story:writerSplit.title'); }, get description() { return t('messages:reports.writerSplit.description'); }, build: (input) => writerSplitReport(input), parts: (input) => writerSplitParts(input) },
@@ -911,6 +927,8 @@ export const BUILT_IN_REPORTS: BuiltInReport[] = [
     appliesTo: (doc, template) => template.id === MUSICAL_ID || collectMusicalNumbers(doc).length > 0 },
   { id: 'episodes', get label() { return t('messages:reports.episodes.label'); }, get description() { return t('messages:reports.episodes.description'); }, build: (input) => episodesReport(input),
     appliesTo: (doc, template) => isEpisodeFormat(template) || hasEpisodeMarkers(doc) },
+  { id: 'branches', get label() { return t('story:branches.report.label'); }, get description() { return t('story:branches.report.description'); }, build: (input) => branchesReport(input),
+    appliesTo: (doc, template) => isInteractiveFormat(template) || hasBranches(doc) },
   { id: 'elements', get label() { return t('messages:reports.elements.label'); }, get description() { return t('messages:reports.elements.description'); }, build: elementReport },
   { id: 'text', get label() { return t('messages:reports.text.label'); }, get description() { return t('messages:reports.text.description'); }, build: textReport },
   { id: 'notes', get label() { return t('messages:reports.notes.label'); }, get description() { return t('messages:reports.notes.description'); }, build: (input) => buildNotesReport(input, false) },

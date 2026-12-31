@@ -518,7 +518,8 @@
       "_currentDraft": "Version de travail actuelle",
       "_revisionHistory": "Historique des révisions",
       "_titlePage": "Page de titre",
-      "setting": "Réglage du scénario"
+      "setting": "Réglage du scénario",
+      "_lineNotes": "Note de texte"
     }
   },
   "syncIssues": {

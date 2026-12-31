@@ -153,6 +153,15 @@ export function bandWithoutWriter(text: string, writer: Writer): string {
 }
 
 /**
+ * Whether taking the writer out of a band changed its words. Taking a band
+ * apart can also drop a separator with nothing beside it, which names nobody.
+ */
+export function bandNamesWriter(text: string, without: string): boolean {
+  const words = (band: string) => band.replace(/[^\p{L}\p{N}]+/gu, '');
+  return words(text) !== words(without);
+}
+
+/**
  * A script's title without the writer's credit: "Harbour - Jane Doe" and
  * "Harbour by Jane Doe" give "Harbour". A name inside the title stays, since
  * without it the title would be another one: namesWriter says if one is left.

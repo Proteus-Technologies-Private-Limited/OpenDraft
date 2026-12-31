@@ -29,14 +29,20 @@ export function distributionCopies(base: unknown, device: unknown, cloud: unknow
   c = keepRecipients(c, d, b);
   const people = settleRecords(b?.people, d.people, c.people);
   const sends = settleRecords(b?.sends, d.sends, c.sends);
-  const [dIn, cIn, bIn] = [d, c, b].map((list) => !!list?.includeInExports);
   return {
     base: b && { people: people.base, sends: sends.base },
     device: { people: people.device, sends: sends.device },
     cloud: { people: people.cloud, sends: sends.cloud },
-    // The list goes into exported files only when that is certain.
-    includeInExports: dIn === cIn ? dIn : !twoWay && (dIn === bIn ? cIn : dIn),
+    includeInExports: settleIncluded(b, d, c),
   };
+}
+
+type Included = { includeInExports?: boolean };
+
+/** Whether exported files carry an owner-only record after a merge: only when that is certain. */
+export function settleIncluded(base: Included | null, device: Included, cloud: Included): boolean {
+  const [b, d, c] = [base, device, cloud].map((copy) => !!copy?.includeInExports);
+  return d === c ? d : !!base && (d === b ? c : d);
 }
 
 function keepRecipients(list: Distribution, other: Distribution, base: Distribution | null): Distribution {
@@ -47,8 +53,10 @@ function keepRecipients(list: Distribution, other: Distribution, base: Distribut
   return back.length ? { ...list, people: [...list.people, ...back.map((p) => ({ ...p, removed: true }))] } : list;
 }
 
+type Settle = (was: { value: unknown } | undefined, mine: unknown, theirs: unknown) => { value: unknown } | null;
+
 /** Give every copy of a record the value of each detail that only one side changed. */
-function settleRecords<T extends { id: string }>(base: T[] | undefined, device: T[], cloud: T[]) {
+export function settleRecords<T extends { id: string }>(base: T[] | undefined, device: T[], cloud: T[], settle: Settle = settleValue) {
   const b = new Map((base ?? []).map((r) => [r.id, { ...r }]));
   const d = new Map(device.map((r) => [r.id, { ...r }]));
   const c = new Map(cloud.map((r) => [r.id, { ...r }]));
@@ -58,7 +66,7 @@ function settleRecords<T extends { id: string }>(base: T[] | undefined, device: 
     const was = b.get(id);
     const copies = was ? [was, mine, theirs] : [mine, theirs];
     for (const field of new Set([...Object.keys(mine), ...Object.keys(theirs)]) as Set<keyof T>) {
-      const settled = settleValue(was && { value: was[field] }, mine[field], theirs[field]);
+      const settled = settle(was && { value: was[field] }, mine[field], theirs[field]);
       if (!settled) continue;
       for (const copy of copies) {
         if (settled.value === undefined) delete copy[field];
@@ -70,7 +78,7 @@ function settleRecords<T extends { id: string }>(base: T[] | undefined, device: 
 }
 
 /** The value both sides can agree on, or null when the writer has to choose. */
-function settleValue(was: { value: unknown } | undefined, mine: unknown, theirs: unknown): { value: unknown } | null {
+export function settleValue(was: { value: unknown } | undefined, mine: unknown, theirs: unknown): { value: unknown } | null {
   if (Array.isArray(mine) && Array.isArray(theirs)) {
     const before = new Set(Array.isArray(was?.value) ? was.value : []);
     const both = [...new Set([...mine, ...theirs])];

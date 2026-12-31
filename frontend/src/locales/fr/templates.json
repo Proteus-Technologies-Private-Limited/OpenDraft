@@ -85,6 +85,11 @@
       "tagline": "Micro-série, épisodes de 1 à 3 minutes",
       "episode": "Épisode"
     },
+    "interactive": {
+      "name": "Scénario interactif",
+      "description": "Scénarios à embranchements pour le jeu, le film interactif et l’audio : éléments de scénario avec des choix reliés aux scènes où ils mènent, une carte des embranchements et des fins.",
+      "tagline": "Jeux et films interactifs, avec des choix reliés"
+    },
     "scriptment": {
       "name": "Scriptment",
       "description": "Mi-traitement, mi-scénario : l’histoire en prose sous des en-têtes de scène, avec du dialogue là où vous l’avez déjà. Changez de format quand vous êtes prêt à écrire les pages.",
@@ -99,6 +104,7 @@
     "comics": "BD",
     "av": "AV",
     "prose": "Prose",
+    "interactive": "Interactif",
     "outline": "Plan"
   },
   "picker": {

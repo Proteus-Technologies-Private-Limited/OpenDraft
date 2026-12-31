@@ -21,7 +21,7 @@ const read = (code: string, ns: string): Json => JSON.parse(readFileSync(join(LO
 /** Words that are names, not language: they may stay as they are in a translation. */
 const KEEP = new Set([
   'opendraft', 'final', 'draft', 'fountain', 'fdx', 'pdf', 'docx', 'html', 'csv', 'txt', 'rtf', 'json', 'xml', 'yaml', 'markdown',
-  'celtx', 'highland', 'writerduet', 'scrivener', 'google', 'apple', 'icloud', 'onedrive', 'dropbox', 'github', 'ios', 'android',
+  'celtx', 'studiobinder', 'highland', 'writerduet', 'scrivener', 'google', 'apple', 'icloud', 'onedrive', 'dropbox', 'github', 'ios', 'android',
   'windows', 'macos', 'linux', 'ipad', 'iphone', 'openai', 'anthropic', 'claude', 'ollama', 'kokoro', 'harper', 'whisper',
   'wikipedia', 'imdb', 'hunspell', 'unicode', 'utf', 'mac', 'web', 'api', 'url', 'wifi', 'qr', 'pro', 'sides',
   'courier', 'prime', 'arial', 'times', 'roman', 'helvetica', 'calibri', 'verdana', 'georgia',

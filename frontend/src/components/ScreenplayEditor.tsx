@@ -54,13 +54,16 @@ import {
   FormatOverride, CustomElement, DualDialogue, DualDialogueColumn,
   TitlePage,
   AvBlock, AvRow, AvCell, AvPara, AvShot, AvDirection, AvGraphic, AvImage, AvKeymap, AvCueDecorations,
-  StartsNewPage, Bookmark, EpisodeMarkers, Alternates, Suggestions,
+  StartsNewPage, Bookmark, EpisodeMarkers, Branches, Alternates, Suggestions,
 } from '../editor/extensions';
+import { hasWordsLock, sayWordsLocked, useWordsLockStore, wordsLocked } from '../utils/wordsLock';
+import { StudyLock } from '../editor/extensions/StudyLock';
 import { ElementNumbers, ELEMENT_NUMBERS_REFRESH } from '../editor/extensions/ElementNumbers';
 import { FocusMode, FOCUS_MODE_REFRESH } from '../editor/extensions/FocusMode';
 import { SceneFolding } from '../editor/extensions/SceneFolding';
 import { onBrowserFullscreenExit, setAppFullscreen } from '../services/fullscreen';
 import { getElementNumberingRules } from '../utils/elementNumbers';
+import { activeTargetStyle } from '../utils/branchTargetStyle';
 import { registerAvCellPicker, isInAvCell, AV_BASE_CELL_ELEMENT_IDS } from '../editor/extensions/AvBlock';
 import { avCellElementRules } from '../utils/avCellElements';
 import { isBlankBlock, previousSiblingBlock, blankLineTypeFor } from '../editor/blankLine';
@@ -297,6 +300,8 @@ import {
   binaryImportExtensions,
 } from '../utils/importScreenplay';
 import { stashSessionDoc, takeSessionDoc, clearSessionDoc } from '../utils/sessionDoc';
+import ProjectFindDialog from './ProjectFindDialog';
+import { useProjectFindStore, type FindLanding } from '../stores/projectFindStore';
 import SaveAsDialog from './SaveAsDialog';
 import TitlePageEditor from './TitlePageEditor';
 import MoresContdsDialog from './MoresContdsDialog';
@@ -2343,7 +2348,10 @@ const ScreenplayEditor: React.FC = () => {
             // shifts down one line rather than breaking to the next page.
             if (currentType === 'titlePage') {
               const atStartTp = $from.parentOffset === 0;
+              const unsplitTp = editor.state.doc;
               editor.chain().splitBlock().run();
+              // Refused, as while the words are locked: the line below is still the one it was.
+              if (editor.state.doc === unsplitTp) return true;
               const s2 = editor.state;
               const np = s2.selection.$from;
               if (np.depth > 0) {
@@ -2433,7 +2441,10 @@ const ScreenplayEditor: React.FC = () => {
               : currentType;
             const elementRule = activeTemplate.rules[effectiveType];
             const nextType = elementRule?.nextOnEnter || DEFAULT_NEXT_TYPE[currentType] || currentType;
+            const unsplit = editor.state.doc;
             editor.chain().splitBlock().run();
+            // Refused, as while the words are locked: there is no second block to fix up.
+            if (editor.state.doc === unsplit) return true;
 
             // After split, cursor is in the new (second) block.
             const { tr, schema, selection } = editor.state;
@@ -2705,6 +2716,7 @@ const ScreenplayEditor: React.FC = () => {
       StartsNewPage,
       Bookmark,
       EpisodeMarkers,
+      Branches.configure({ getStyle: activeTargetStyle }),
       SceneFolding.configure({ onFoldedChange: setScenesFolded, onFoldsChange: () => scheduleMeasureOverlaysRef.current() }),
       FocusMode.configure({
         getConfig: () => {
@@ -2725,6 +2737,7 @@ const ScreenplayEditor: React.FC = () => {
         allowFormatting: () => useSuggestModeStore.getState().formatSuggesting,
         dropHousekeeping: () => useSuggestModeStore.getState().locked,
       }),
+      StudyLock.configure({ isLocked: wordsLocked, onBlocked: sayWordsLocked }),
       LockedPages,
       FootnoteMarkerExtension,
       PaginationExtension,
@@ -3260,6 +3273,7 @@ const ScreenplayEditor: React.FC = () => {
     const contdMarker = contdText.trim() || "(CONT'D)";
 
     const updateContd = () => {
+      if (wordsLocked()) return;
       const { doc } = editor.state;
 
       // Collect every top-level block. `nodeSize` travels with each one so the
@@ -3299,9 +3313,14 @@ const ScreenplayEditor: React.FC = () => {
     };
 
     editor.on('update', debouncedUpdate);
+    // What was held back while the words were locked.
+    const unsubscribeLock = usePluginDataStore.subscribe((now, before) => {
+      if (hasWordsLock(before.data) && !hasWordsLock(now.data)) debouncedUpdate();
+    });
     setTimeout(updateContd, 500);
     return () => {
       editor.off('update', debouncedUpdate);
+      unsubscribeLock();
       if (timeout) clearTimeout(timeout);
     };
   }, [editor, characterContd, contdText]);
@@ -3649,11 +3668,14 @@ const ScreenplayEditor: React.FC = () => {
     store.setPlotlines([]);
     store.setSavedSceneFilters([]);
     store.setShootingSchedule([]);
+    store.setScheduleBaseline(null);
     store.setBudget(null);
     store.setShootLog(null);
+    store.setMusicCueSheet(null);
     store.setPromptBook(null);
     store.setDistribution(null);
     store.setRights(null);
+    store.setLineNotes(null);
     store.setSelfCheck([]);
     store.setVisualBoards([]);
     store.setProductionContacts([]);
@@ -3731,6 +3753,11 @@ const ScreenplayEditor: React.FC = () => {
   // guard the auto-save would overwrite the old script with empty metadata.
   const scriptSwitchingRef = useRef(false);
   const isCollabGuest = collabMode && !isCollabHost;
+  // Only the host locks and unlocks the words in a live session (utils/wordsLock).
+  useEffect(() => {
+    useWordsLockStore.setState({ guest: isCollabGuest });
+    return () => useWordsLockStore.setState({ guest: false });
+  }, [isCollabGuest]);
   const captureWritingSave = useWritingReview(editor, !isCollabGuest && !isHistoryMode);
 
   // Subscribed (not getState) so a rename is reflected in the next snapshot's
@@ -4238,13 +4265,16 @@ const ScreenplayEditor: React.FC = () => {
         state.beatColumns === prev.beatColumns &&
         state.plotlines === prev.plotlines &&
         state.shootingSchedule === prev.shootingSchedule &&
+        state.scheduleBaseline === prev.scheduleBaseline &&
         state.budget === prev.budget &&
         state.shootLog === prev.shootLog &&
+        state.musicCueSheet === prev.musicCueSheet &&
         state.promptBook === prev.promptBook &&
         state.visualBoards === prev.visualBoards &&
         state.productionContacts === prev.productionContacts &&
         state.distribution === prev.distribution &&
         state.rights === prev.rights &&
+        state.lineNotes === prev.lineNotes &&
         state.selfCheck === prev.selfCheck &&
         state.sceneFieldSetup === prev.sceneFieldSetup &&
         state.savedSceneFilters === prev.savedSceneFilters &&
@@ -4771,11 +4801,14 @@ const ScreenplayEditor: React.FC = () => {
           store.setPlotlines([]);
           store.setSavedSceneFilters([]);
           store.setShootingSchedule([]);
+          store.setScheduleBaseline(null);
           store.setBudget(null);
           store.setShootLog(null);
+          store.setMusicCueSheet(null);
           store.setPromptBook(null);
           store.setDistribution(null);
           store.setRights(null);
+          store.setLineNotes(null);
           store.setSelfCheck([]);
           store.setVisualBoards([]);
           store.setProductionContacts([]);
@@ -4820,11 +4853,14 @@ const ScreenplayEditor: React.FC = () => {
             store.setBeatColumns(beatColsArr as import('../stores/editorStore').BeatColumn[]);
             store.setPlotlines(parseAttr(c._plotlines) as import('../utils/plotlines').Plotline[]);
             store.setShootingSchedule(parseAttr(c._shootingSchedule));
+            store.setScheduleBaseline(c._scheduleBaseline);
             store.setBudget(c._budget);
             store.setShootLog(c._shootLog);
+            store.setMusicCueSheet(c._musicCueSheet);
             store.setPromptBook(c._promptBook);
             store.setDistribution(c._distribution);
             store.setRights(c._rights);
+            store.setLineNotes(c._lineNotes);
             store.setSelfCheck(c._selfCheck);
             store.setVisualBoards(parseAttr(c._visualBoards));
             store.setProductionContacts(parseAttr(c._productionContacts));
@@ -4911,6 +4947,7 @@ const ScreenplayEditor: React.FC = () => {
         useEditorStore.getState().setSaveStatus('idle');
         lastSavedJsonRef.current = '';
         requestAnimationFrame(() => updateScenes());
+        if (!isHistoryMode) useProjectFindStore.getState().scriptLoaded(urlScriptId);
         // What was just opened is what is saved. Take that as the baseline once
         // the editor has settled (plugins may still adjust the document this
         // frame), so opening, reloading or restoring a script with no edits
@@ -4936,6 +4973,7 @@ const ScreenplayEditor: React.FC = () => {
         if (!isHistoryMode) useBackupStatusStore.getState().noteDocumentOpened();
       } catch (err) {
         console.error('Failed to load script:', err);
+        if (urlScriptId) useProjectFindStore.getState().dropLanding(urlScriptId);
         const errMsg = err instanceof Error ? err.message : String(err);
         // From the error's status or its library's "not found", never a "404"
         // somewhere in the message — see utils/notFound.
@@ -5474,11 +5512,14 @@ const ScreenplayEditor: React.FC = () => {
         store.setPlotlines([]);
         store.setSavedSceneFilters([]);
         store.setShootingSchedule([]);
+        store.setScheduleBaseline(null);
         store.setBudget(null);
         store.setShootLog(null);
+        store.setMusicCueSheet(null);
         store.setPromptBook(null);
         store.setDistribution(null);
         store.setRights(null);
+        store.setLineNotes(null);
         store.setSelfCheck([]);
         store.setVisualBoards([]);
         store.setProductionContacts([]);
@@ -5526,11 +5567,14 @@ const ScreenplayEditor: React.FC = () => {
           store.setBeatColumns(beatCols2 as import('../stores/editorStore').BeatColumn[]);
           store.setPlotlines(parseAttr2(c._plotlines) as import('../utils/plotlines').Plotline[]);
           store.setShootingSchedule(parseAttr2(c._shootingSchedule));
+          store.setScheduleBaseline(c._scheduleBaseline);
           store.setBudget(c._budget);
           store.setShootLog(c._shootLog);
+          store.setMusicCueSheet(c._musicCueSheet);
           store.setPromptBook(c._promptBook);
           store.setDistribution(c._distribution);
           store.setRights(c._rights);
+          store.setLineNotes(c._lineNotes);
           store.setSelfCheck(c._selfCheck);
           store.setVisualBoards(parseAttr2(c._visualBoards));
           store.setProductionContacts(parseAttr2(c._productionContacts));
@@ -5598,6 +5642,7 @@ const ScreenplayEditor: React.FC = () => {
         }
         setDocumentTitle(scriptTitle);
         requestAnimationFrame(() => updateScenes());
+        useProjectFindStore.getState().scriptLoaded(scriptId);
         // Back the newly opened script up right away rather than leaving it
         // unprotected until the next interval tick.
         useBackupStatusStore.getState().noteDocumentOpened();
@@ -5634,6 +5679,41 @@ const ScreenplayEditor: React.FC = () => {
     },
     [guardOpen, openScriptInThisWindow, setOpenFileOpen],
   );
+
+  // Find in Every Script, over the open script: a hit in it is gone to as it
+  // is; one in another script opens that script first, as File › Open does.
+  const projectFindOpen = useProjectFindStore((s) => s.open);
+  const canFindInProject = !isHistoryMode && !isCollabGuest && !!currentProject && !!currentScriptId;
+  const handleOpenFoundScript = (script: import('../services/api').ScriptMeta, landing: FindLanding) => {
+    if (!currentProject) return;
+    if (script.id === currentScriptId) {
+      useProjectFindStore.getState().setLanding({ ...landing, ready: true });
+      return;
+    }
+    const { setLanding, dropLanding } = useProjectFindStore.getState();
+    const project = currentProject;
+    void leaveEditorScreen(() => {
+      if (!collabMode && opensLive(project.id, script)) {
+        setLanding(landing);
+        void openLiveScript(project.id, script.id, navigate).then((joined) => { if (!joined) dropLanding(script.id); });
+        return;
+      }
+      // The hit waits only once the script is on its way: Cancel, there or in
+      // the question about another window, leaves none behind.
+      void guardOpen(documentKey(project.id, script.id, null), script.title, async () => {
+        setLanding(landing);
+        await openScriptInThisWindow(project.id, project, script.id, script.title, isCloudScript(project.id, script.id) ? 'cloud' : 'local');
+        if (useProjectStore.getState().currentScriptId !== script.id) dropLanding(script.id);
+      });
+    });
+  };
+  // Leaving the script by any other way (Back, another script) closes the
+  // dialog, which would otherwise come up again over the next one.
+  useEffect(() => () => useProjectFindStore.getState().setOpen(false), [urlScriptId, currentScriptId]);
+  // A live script's text comes with its session, not from the loads above.
+  useEffect(() => {
+    if (collabMode && currentScriptId && collabConnectionState === 'synced') useProjectFindStore.getState().scriptLoaded(currentScriptId);
+  }, [collabMode, collabConnectionState, currentScriptId]);
 
   // File › Open's links to Manage Projects. Through the leave guard, like the
   // menu's own Manage Projects…, so unsaved work is saved or asked about first.
@@ -7128,7 +7208,27 @@ const ScreenplayEditor: React.FC = () => {
           {FOCUS_STRIP_ITEMS.map((id) => <StatusItem key={id} id={id} editor={editor} lead={false} />)}
         </div>
       )}
-      {!isHistoryMode && <SearchReplace editor={editor} />}
+      {!isHistoryMode && (
+        <SearchReplace
+          editor={editor}
+          onFindInProject={canFindInProject ? (query) => {
+            const find = useProjectFindStore.getState();
+            if (query.term) find.setQuery(currentProject.id, query);
+            find.setOpen(true);
+          } : undefined}
+        />
+      )}
+      {canFindInProject && projectFindOpen && editor && (
+        <ProjectFindDialog
+          projectId={currentProject.id}
+          listScripts={() => projectApi.listScripts(currentProject.id)}
+          readScript={(id) => scriptApi.getScript(currentProject.id, id, { checkLive: false })}
+          openScript={{ id: currentScriptId, read: () => editor.getJSON() }}
+          movesEveryone={collabMode && isCollabHost}
+          onOpen={handleOpenFoundScript}
+          onClose={() => useProjectFindStore.getState().setOpen(false)}
+        />
+      )}
       {!isHistoryMode && <GoToPage editor={editor} onGoToPage={handleGoToPage} />}
       <ZoomPanel />
       {!isHistoryMode && pickerState.visible && (

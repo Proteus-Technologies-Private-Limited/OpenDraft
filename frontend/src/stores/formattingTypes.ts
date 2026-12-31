@@ -44,6 +44,26 @@ export const TEXT_MESSAGE_ID = 'textMessage';
 /** The stored (English) label its rules and documents carry; shown translated. */
 export const TEXT_MESSAGE_LABEL = 'Text Message'; // i18n-ignore: stored label, matched not shown
 
+/**
+ * The branching elements of an interactive script (utils/branches): what the
+ * player can choose, an unasked jump to another scene, and a way it can end.
+ * `customElement`s too, for the same reason.
+ */
+export const CHOICE_ID = 'choice';
+export const CHOICE_LABEL = 'Choice'; // i18n-ignore: stored label, matched not shown
+export const GO_TO_ID = 'goTo';
+export const GO_TO_LABEL = 'Go To'; // i18n-ignore: stored label, matched not shown
+export const ENDING_ID = 'ending';
+export const ENDING_LABEL = 'Ending'; // i18n-ignore: stored label, matched not shown
+
+/** The elements OpenDraft's own formats add to the standard ones, with the name each has in a file. */
+export const FORMAT_ELEMENT_LABELS: Readonly<Record<string, string>> = {
+  [TEXT_MESSAGE_ID]: TEXT_MESSAGE_LABEL,
+  [CHOICE_ID]: CHOICE_LABEL,
+  [GO_TO_ID]: GO_TO_LABEL,
+  [ENDING_ID]: ENDING_LABEL,
+};
+
 /** Formatting rules for a single element type within a template. */
 export interface FormattingElementRule {
   /** For built-in: same as ElementType key; for custom: UUID */

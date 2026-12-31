@@ -37,6 +37,9 @@ interface TableReadState {
   /** Tools → Run Lines asked the panel to bring its character picker into focus. */
   rehearsePrompt: number;
 
+  /** The Line Notes dialog is open (components/LineNotesDialog). */
+  lineNotesOpen: boolean;
+
   setOpen: (open: boolean) => void;
   /** Open the panel with the script on screen: the Outline would cover it. */
   openTableRead: () => void;
@@ -57,6 +60,7 @@ export const useTableReadStore = create<TableReadState>((set) => ({
   voices: [],
   casting: {},
   rehearsing: null,
+  lineNotesOpen: false,
   yourTurn: null,
   revealed: false,
   listening: false,

@@ -85,6 +85,11 @@
       "tagline": "Mikro dizi, 1 ila 3 dakikalık bölümler",
       "episode": "Bölüm"
     },
+    "interactive": {
+      "name": "Etkileşimli senaryo",
+      "description": "Oyunlar, etkileşimli film ve ses için dallanan senaryolar: götürdükleri sahnelere bağlı seçimlerle senaryo öğeleri, dal haritası ve sonlar.",
+      "tagline": "Oyunlar ve etkileşimli film, bağlı seçimlerle"
+    },
     "scriptment": {
       "name": "Scriptment",
       "description": "Yarı tretman, yarı senaryo: sahne başlıklarının altında düzyazıyla anlatılan hikâye, elinizde olduğu yerlerde diyaloglarla. Sayfaları yazmaya hazır olduğunuzda biçimini değiştirin.",
@@ -99,6 +104,7 @@
     "comics": "Çizgi roman",
     "av": "AV",
     "prose": "Düzyazı",
+    "interactive": "Etkileşimli",
     "outline": "Taslak"
   },
   "picker": {

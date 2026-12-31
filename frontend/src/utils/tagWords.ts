@@ -34,7 +34,8 @@ export const TAG_NOUNS: Record<string, string[]> = {
     syringe, pill, pill bottle, stethoscope, scalpel, first aid kit, crutch, cane*, wheelchair, stretcher, body bag, urn, coffin, casket,
     guitar, violin, trumpet, saxophone, harmonica, basketball*, football*, soccer ball, baseball*, tennis racket, golf club, fishing rod,
     chessboard, deck of cards, playing card, poker chip, dice, shopping bag, grocery bag, lunchbox, tray*, frying pan, remote control,
-    necklace, locket, bracelet, wedding ring, engagement ring, diamond ring, ring*, watch*, pocket watch, wristwatch, trophy, medal, compass, treasure chest,
+    paper airplane, paper aeroplane, paper plane, paper boat, toy airplane, toy plane, toy helicopter, toy car, toy truck, toy train, toy boat,
+    model airplane, model plane, model train, model boat, model ship, necklace, locket, bracelet, wedding ring, engagement ring, diamond ring, ring*, watch*, pocket watch, wristwatch, trophy, medal, compass, treasure chest,
     bomb*, detonator, stopwatch, megaphone, fire extinguisher, sleeping bag, toolbox, bucket, broom, mop*, ladder`),
   'special-effects': list(`explosion, fireball, flame, bonfire, campfire, smoke*, fog*, mist*, steam*, rain*, downpour, rainstorm, thunderstorm, snow*,
     snowfall, blizzard, hail*, lightning, spark*, gunshot, gunfire, muzzle flash, bullet hole, squib`),
@@ -80,4 +81,4 @@ export const NOT_TAGS = list(`phone call, phone number, phone book, phone booth,
   crow's feet, dress shop, dress rehearsal, hat stand, coat rack, coat hanger, coat closet, blood pressure, blood type, blood test, map of the, book of the,
   crown of his head, crown of her head, candle light, bottle opener, camera angle, camera pans, camera pushes, camera pulls, camera moves, camera follows, camera holds,
   file cabinet, filing cabinet, hat rack, rain coat, chicken pox,
-  toy store, magazine stand, newspaper stand, plane ticket, train ticket, bus ticket, jacket pocket, coat pocket, bullet points, bullet point`);
+  jet black, jet lag, toy store, magazine stand, newspaper stand, plane ticket, train ticket, bus ticket, jacket pocket, coat pocket, bullet points, bullet point`);

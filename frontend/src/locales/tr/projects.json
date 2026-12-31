@@ -502,7 +502,8 @@
       "_currentDraft": "Geçerli taslak",
       "_revisionHistory": "Revizyon geçmişi",
       "_titlePage": "Kapak sayfası",
-      "setting": "Senaryo ayarı"
+      "setting": "Senaryo ayarı",
+      "_lineNotes": "Replik notu"
     }
   },
   "syncIssues": {

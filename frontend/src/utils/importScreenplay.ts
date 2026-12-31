@@ -31,6 +31,7 @@ import { parseOdraft } from './odraftFormat';
 import { parseHighland } from './highlandParser';
 import { parseWriterDuet, parseWriterDuetTemplate } from './writerDuetParser';
 import { parseCeltx } from './celtxParser';
+import { parseStudioBinder } from './studioBinderParser';
 import { parseDocx } from './docxImporter';
 import { forgetNotesInFdx, hydrateEditorStoresFromContent } from './hydrateStores';
 import { restoreRevisionState } from './revisionState';
@@ -55,6 +56,7 @@ export const SCREENPLAY_IMPORT_EXTENSIONS = [
   'wdz',
   'wdt',
   'celtx',
+  'sbx',
   'scriv',
   'scrivx',
   'zip',
@@ -173,6 +175,7 @@ const FORMAT_LABELS: Record<string, string> = {
   wdz: 'WriterDuet (.wdz)',
   wdt: 'WriterDuet template (.wdt)',
   celtx: 'Celtx (.celtx)',
+  sbx: 'StudioBinder (.sbx)',
   docx: 'Microsoft Word (.docx)',
   scriv: 'Scrivener (.scriv)',
   scrivx: 'Scrivener (.scrivx)',
@@ -225,11 +228,14 @@ export function resetStoresForImport(): void {
   store.setPlotlines([]);
   store.setSavedSceneFilters([]);
   store.setShootingSchedule([]);
+  store.setScheduleBaseline(null);
   store.setBudget(null);
   store.setShootLog(null);
+  store.setMusicCueSheet(null);
   store.setPromptBook(null);
   store.setDistribution(null);
   store.setRights(null);
+  store.setLineNotes(null);
   store.setSelfCheck([]);
   store.setProductionContacts([]);
   store.setHouseStyle(null);
@@ -573,7 +579,18 @@ async function parseScreenplayImportInternal(
 
   const text = data as string;
 
-
+  if (ext === 'sbx') {
+    const parsed = parseStudioBinder(text);
+    if (hydrateStores) resetStoresForImport();
+    const metadata = importedNumberingMetadata(parsed.doc as ImportedDoc, hydrateStores);
+    return {
+      doc: parsed.doc as JSONContent,
+      title: parsed.title,
+      formatLabel,
+      warnings: parsed.warnings,
+      ...(Object.keys(metadata).length ? { metadata } : {}),
+    };
+  }
 
   if (ext === 'fdx') {
     const parsed = parseFDXFull(text);

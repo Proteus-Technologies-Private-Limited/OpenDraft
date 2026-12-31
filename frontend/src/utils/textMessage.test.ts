@@ -65,7 +65,7 @@ describe('which formats offer it', () => {
   it('film, television, scriptments and prose, not stage, audio, comics or AV', () => {
     const offering = Object.values(SYSTEM_TEMPLATES).filter((tpl) => tpl.rules[TEXT_MESSAGE_ID]?.enabled).map((tpl) => tpl.id).sort();
     expect(offering).toEqual([
-      '__animation__', '__half_hour_single_cam__', '__industry_standard__', '__manuscript__', '__multicam_sitcom__',
+      '__animation__', '__half_hour_single_cam__', '__industry_standard__', '__interactive__', '__manuscript__', '__multicam_sitcom__',
       '__one_hour_drama__', '__scriptment__', '__short_story__', '__vertical_series__',
     ]);
   });

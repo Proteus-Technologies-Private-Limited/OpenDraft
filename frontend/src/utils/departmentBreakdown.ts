@@ -55,8 +55,9 @@ function departmentOf(categoryId: string, categories: ReadonlyMap<string, TagCat
 }
 
 /** Something a department brings to a scene. */
-interface Need {
+export interface Need {
   department: Department;
+  categoryId: string;
   category: string;
   item: string;
   scene: ReportScene;
@@ -67,7 +68,7 @@ interface Need {
 const tagName = (tag: TagItem) => (tag.name || tag.text || '').trim();
 
 /** Everything the script's scenes need, scene by scene. */
-function needsOf(input: ReportInput): Need[] {
+export function needsOf(input: ReportInput): Need[] {
   const categories = new Map(input.tagCategories.map((c) => [c.id, c]));
   const categoryName = (id: string) => categories.get(id)?.name ?? id;
   const casts = scheduleScenes(input).map((s) => s.cast);
@@ -82,7 +83,7 @@ function needsOf(input: ReportInput): Need[] {
       const notes = plainText(tag.notes ?? '');
       const known = needs.get(key);
       if (!known) {
-        needs.set(key, { department: departmentOf(tag.categoryId, categories), category: categoryName(tag.categoryId), item, scene, cast: casts[i], notes });
+        needs.set(key, { department: departmentOf(tag.categoryId, categories), categoryId: tag.categoryId, category: categoryName(tag.categoryId), item, scene, cast: casts[i], notes });
       } else if (notes && !known.notes.includes(notes)) {
         known.notes = [known.notes, notes].filter(Boolean).join('; ');
       }
@@ -93,7 +94,7 @@ function needsOf(input: ReportInput): Need[] {
       const item = profile?.costumes?.find((c) => c.id === ref.costumeId)?.name?.trim();
       if (!profile || !item) return [];
       return [{
-        department: departmentOf('costumes', categories), category: categoryName('costumes'), item, scene,
+        department: departmentOf('costumes', categories), categoryId: 'costumes', category: categoryName('costumes'), item, scene,
         cast: [profile.name], notes: n > 0 ? ref.when.trim() : '',
       }];
     }));

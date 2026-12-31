@@ -45,6 +45,7 @@ import SavedSceneFilters from './SavedSceneFilters';
 import {
   EMPTY_SCENE_FILTER, NO_STATUS, isSceneFilterEmpty, matchesSceneFilter, scenesByTag, type SceneFilter,
 } from '../utils/sceneFilters';
+import { refusedByWordsLock } from '../utils/wordsLock';
 
 type NavTab = 'scenes' | 'pages' | 'locations' | 'structure' | 'bookmarks';
 const ALL_TABS: NavTab[] = ['scenes', 'pages', 'locations', 'structure', 'bookmarks'];
@@ -976,7 +977,7 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
     }
     const oldName = renamingLocation;
     const newName = renameValue.trim();
-    if (oldName === newName) { setRenamingLocation(null); return; }
+    if (oldName === newName || refusedByWordsLock()) { setRenamingLocation(null); return; }
 
     const { doc, schema, tr } = editor.state;
     const sceneHeadingType = schema.nodes.sceneHeading;

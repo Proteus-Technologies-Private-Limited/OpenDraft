@@ -5,6 +5,8 @@ import type { ReportInput } from './scriptReports';
 import { savedTimingOptions } from './scriptTiming';
 import { normalizeBudget } from './budget';
 import { normalizeShootLog } from './shootLog';
+import { normalizeMusicCueSheet } from './musicCueSheet';
+import { normalizeLineNotes } from './lineNotes';
 import { normalizePromptBook } from './promptBook';
 import { normalizeSchedule } from './shootingSchedule';
 
@@ -30,6 +32,8 @@ export function savedReportInput(content: Record<string, unknown> | null | undef
     shootingSchedule: normalizeSchedule(savedList(saved._shootingSchedule)),
     budget: normalizeBudget(savedValue(saved._budget)),
     shootLog: normalizeShootLog(saved._shootLog),
+    musicCueSheet: normalizeMusicCueSheet(saved._musicCueSheet),
+    lineNotes: normalizeLineNotes(saved._lineNotes),
     promptBook: normalizePromptBook(saved._promptBook),
   };
 }

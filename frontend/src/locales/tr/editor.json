@@ -16,7 +16,10 @@
     "castList": "Oyuncu listesi",
     "section": "Bölüm (ana hat)",
     "note": "Not (yazdırılmaz)",
-    "titlePage": "Kapak sayfası"
+    "titlePage": "Kapak sayfası",
+    "choice": "Seçim",
+    "goTo": "Git",
+    "ending": "Son"
   },
   "elementDescriptions": {
     "general": "Senaryo biçimlendirmesi olmayan, tam genişlikte metin; yazdığınız girintiler korunur. Başka hiçbir öğeye uymayan şeyler için — ekrandaki kayıtlar, arşiv girdileri, notlar.",
@@ -32,7 +35,10 @@
     "sceneHeading": "Bir sahnenin nerede ve ne zaman geçtiği — INT./EXT., mekân, günün saati.",
     "section": "Fountain'ın # Section başlığından gelen bir ana hat başlığı. Yalnızca yapı içindir: gezginde görünür ama basılı sayfada asla görünmez. Okurun görmesi gereken perde ayrımı için Yeni perde'yi kullanın.",
     "note": "Kendinize bir not; dosyada tutulur, basılı sayfada yer almaz.",
-    "avBlock": "İki sütunlu Ses/Görüntü gövdesi — solda Görüntü, sağda Ses, her çekim için bir satır. Reklam, kurumsal video ve belgesel için kullanılır."
+    "avBlock": "İki sütunlu Ses/Görüntü gövdesi — solda Görüntü, sağda Ses, her çekim için bir satır. Reklam, kurumsal video ve belgesel için kullanılır.",
+    "choice": "Oyuncunun seçebileceği, götürdüğü sahneye bağlı bir şey",
+    "goTo": "Hikâyeyi sormadan başka bir sahneye gönderir",
+    "ending": "Hikâyenin bitebileceği yollardan biri, adıyla"
   },
   "spellCheck": {
     "noSuggestions": "Öneri yok",
@@ -200,6 +206,14 @@
     "formatConflict": "Bu seçimde başkasının yaptığı bir biçimlendirme önerisi zaten var. Aynı stili değiştirmeden önce onu gözden geçirin.",
     "formatting": "Bu biçimlendirme henüz öneri olarak yapılamıyor. Kalın, italik, altı çizili, üstü çizili, alt simge ve üst simge destekleniyor."
   },
+  "wordsLock": {
+    "locked": "Bu senaryonun metni inceleme için kilitli.",
+    "unlock": "Kilidi aç",
+    "byHost": "Ev sahibi metni kilitledi.",
+    "lockedBy": "{{name}} metni kilitledi.",
+    "unlocked": "Ev sahibi metnin kilidini açtı.",
+    "hostOnly": "Canlı oturumda metni yalnızca ev sahibi kilitleyebilir veya kilidini açabilir."
+  },
   "toast": {
     "changedOutsideOpened": "{{name}} OpenDraft dışında değiştirilmiş — o sürüm açıldı.",
     "keptLibraryWithOther": "OpenDraft'taki sürüm korundu ve {{name}} dosyasına kaydedildi. Diğer sürüm {{other}} olarak saklandı.",
@@ -288,7 +302,9 @@
     "panelDescription": "Sanatçının bu karede çizdiği...",
     "castEntry": "AD, yaş. Açıklama.",
     "setting": "Mekân: sahnenin geçtiği yer",
-    "atRise": "Perde açıldığında: sahnede kim var, ne yapıyor"
+    "atRise": "Perde açıldığında: sahnede kim var, ne yapıyor",
+    "choice": "Oyuncunun seçebileceği şey...",
+    "goTo": "Şuraya git..."
   },
   "collab": {
     "joining": "İşbirliği oturumuna katılınıyor...",

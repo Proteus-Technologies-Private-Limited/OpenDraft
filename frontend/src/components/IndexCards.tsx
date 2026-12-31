@@ -15,6 +15,7 @@ import { activeSceneFieldSetup, sceneFieldName, sceneStatusName, statusById } fr
 import { sceneFieldValue } from '../utils/sceneDetails';
 import MoveMenu, { stepOptions } from './MoveMenu';
 import { announce } from './Toast';
+import { refusedByWordsLock } from '../utils/wordsLock';
 import { moveItem, targetIndex, type MoveStep } from '../utils/listMoves';
 import { t as translate } from '../i18n';
 import SceneColorSwatches from './SceneColorSwatches';
@@ -360,6 +361,8 @@ const IndexCards: React.FC<IndexCardsProps> = ({ editor, variant = 'view', onReq
       cancelReorder();
       return;
     }
+    // The arrangement stays, to apply once unlocked.
+    if (refusedByWordsLock()) return;
 
     const ranges = getSceneRanges();
     if (ranges.length === 0 || ranges.length !== originalScenes.length) {

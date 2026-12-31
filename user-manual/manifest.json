@@ -1,11 +1,11 @@
 {
-  "version": "f07716fca9459fd1",
+  "version": "c91bd4ecfbeeb8a6",
   "pages": [
     {
       "slug": "index.html",
       "title": "Home",
       "section": "Getting Started",
-      "hash": "cbeafb139a99a33d"
+      "hash": "e4efd09d0a5637a3"
     },
     {
       "slug": "getting-started.html",
@@ -29,7 +29,7 @@
       "slug": "formatting.html",
       "title": "Formatting",
       "section": "Writing",
-      "hash": "9a362e3f11b26b5a"
+      "hash": "bfd23df6b9ebad48"
     },
     {
       "slug": "title-page.html",
@@ -41,7 +41,7 @@
       "slug": "find-replace.html",
       "title": "Find & Replace",
       "section": "Writing",
-      "hash": "879eb6ed4e7ca95e"
+      "hash": "052e7a52150a38ad"
     },
     {
       "slug": "spell-check.html",
@@ -83,7 +83,7 @@
       "slug": "characters.html",
       "title": "Character Profiles",
       "section": "Characters & Notes",
-      "hash": "96c15493d7d32e36"
+      "hash": "2c6b0024630faf87"
     },
     {
       "slug": "script-notes.html",
@@ -101,13 +101,13 @@
       "slug": "script-statistics.html",
       "title": "Script Statistics & Timing",
       "section": "Analysis",
-      "hash": "b788a3ad333420a6"
+      "hash": "4bac9956d16c199f"
     },
     {
       "slug": "table-read.html",
       "title": "Table Read",
       "section": "Analysis",
-      "hash": "e984dd0b081d9f9f"
+      "hash": "a2c6bdbb6ca3a16c"
     },
     {
       "slug": "tags.html",
@@ -137,7 +137,7 @@
       "slug": "projects.html",
       "title": "Managing Projects",
       "section": "Projects & Files",
-      "hash": "4bf3933cf5f0fc10"
+      "hash": "d76724e64bfda726"
     },
     {
       "slug": "version-history.html",
@@ -155,13 +155,13 @@
       "slug": "import-export.html",
       "title": "Import & Export",
       "section": "Projects & Files",
-      "hash": "8937555163647fd6"
+      "hash": "8eac617ff1111b8f"
     },
     {
       "slug": "format-compatibility.html",
       "title": "Format Compatibility",
       "section": "Projects & Files",
-      "hash": "7669f8f56bcd349d"
+      "hash": "7baa16343c1be78a"
     },
     {
       "slug": "collaboration.html",

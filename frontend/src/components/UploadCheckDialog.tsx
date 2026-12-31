@@ -1,19 +1,25 @@
 /**
- * Tools → Analytics → Check Before Upload: what a site
+ * Tools → Analytics → Check Before Upload: what a site or contest
  * would turn the open script away for (utils/uploadCheck), and what only the
  * writer can answer.
  */
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { JSONContent } from '@tiptap/react';
 import { ModalOverlay } from './ModalOverlay';
 import Select from './Select';
 import { openExternal } from '../services/platform';
 import { formatDate } from '../i18n/format';
+import { useSubmissionDetails } from '../hooks/useSubmissionDetails';
 import { pageRanges } from '../utils/printCheck';
-import { UPLOAD_KINDS, UPLOAD_SITES, checkUpload, guessUploadKind, type UploadFinding, type UploadKind, type UploadScript } from '../utils/uploadCheck';
+import {
+  UPLOAD_KINDS, UPLOAD_SITES, UPLOAD_SITE_IDS, checkUpload, guessUploadKind, guideFor, kindFor, questionsFor,
+  type UploadFinding, type UploadKind, type UploadScript, type UploadSite, type UploadSiteId,
+} from '../utils/uploadCheck';
 
+/** Findings that a blind copy in Export PDF takes care of. */
+const BLIND_COPY_FIXES: readonly UploadFinding['id'][] = ['writerTitlePage', 'writerHeader'];
 const LEVELS = ['fix', 'advice', 'ok'] as const;
-const site = UPLOAD_SITES.blackList;
 
 interface Props {
   script: UploadScript;
@@ -23,16 +29,25 @@ interface Props {
 
 const UploadCheckDialog: React.FC<Props> = ({ script, onExport, onClose }) => {
   const { t, i18n } = useTranslation(['tools', 'common']);
-  const [kind, setKind] = useState<UploadKind>(() => guessUploadKind(script.template));
+  const [siteId, setSiteId] = useState<UploadSiteId>('blackList');
+  const [chosenKind, setKind] = useState<UploadKind>(() => guessUploadKind(script.template));
+  const site: UploadSite = UPLOAD_SITES[siteId];
+  const kind = kindFor(site, chosenKind);
+
+  // The project's own writer: the title page may leave them out where the header does not.
+  const json = useMemo(() => script.doc.toJSON() as JSONContent, [script]);
+  const { details } = useSubmissionDetails(json);
+  const author = details?.author ?? '';
+  const contact = details?.contact ?? '';
 
   const { findings, failure } = useMemo((): { findings: UploadFinding[]; failure: string } => {
     try {
-      return { findings: checkUpload(script, site, kind), failure: '' };
+      return { findings: checkUpload({ ...script, writer: { author, contact } }, site, kind), failure: '' };
     } catch (err) {
       console.error('[upload check] could not check the script:', err);
       return { findings: [], failure: err instanceof Error ? err.message : String(err) };
     }
-  }, [script, kind]);
+  }, [script, author, contact, site, kind]);
 
   const message = useMemo(() => {
     const fmt = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 2 });
@@ -40,11 +55,10 @@ const UploadCheckDialog: React.FC<Props> = ({ script, onExport, onClose }) => {
       site: site.name,
       ...Object.fromEntries(Object.entries(values).map(([key, v]) => [key, typeof v === 'number' ? fmt.format(v) : v])),
     });
-  }, [i18n.language]);
+  }, [i18n.language, site]);
 
-  const guide = kind === 'feature' ? site.guides.feature : site.guides.tv;
-  const [year, month] = guide.date.split('-').map(Number);
-  const questions = kind === 'feature' ? (['rights', 'pdf'] as const) : (['pilot', 'rights', 'pdf'] as const);
+  const guide = guideFor(site, kind);
+  const [year, month] = (guide.date ?? '').split('-').map(Number);
 
   return (
     <ModalOverlay className="dialog-overlay" onClick={onClose}>
@@ -55,13 +69,19 @@ const UploadCheckDialog: React.FC<Props> = ({ script, onExport, onClose }) => {
         aria-modal="true"
         aria-labelledby="upload-check-title"
       >
-        <div className="dialog-header" id="upload-check-title">{t('uploadCheck.title', { site: site.name })}</div>
+        <div className="dialog-header" id="upload-check-title">{t('uploadCheck.title')}</div>
         <div className="dialog-body pdf-export-body">
           <p className="pdf-export-hint">{t('uploadCheck.intro', { site: site.name })}</p>
           <label className="pdf-export-field">
+            <span>{t('uploadCheck.site')}</span>
+            <Select aria-label={t('uploadCheck.site')} value={siteId} onChange={(e) => setSiteId(e.target.value as UploadSiteId)}>
+              {UPLOAD_SITE_IDS.map((id) => <option key={id} value={id}>{UPLOAD_SITES[id].name}</option>)}
+            </Select>
+          </label>
+          <label className="pdf-export-field">
             <span>{t('uploadCheck.kind')}</span>
             <Select aria-label={t('uploadCheck.kind')} value={kind} onChange={(e) => setKind(e.target.value as UploadKind)}>
-              {UPLOAD_KINDS.map((k) => <option key={k} value={k}>{t(`uploadCheck.kinds.${k}`)}</option>)}
+              {UPLOAD_KINDS.filter((k) => site.pages[k]).map((k) => <option key={k} value={k}>{t(`uploadCheck.kinds.${k}`)}</option>)}
             </Select>
           </label>
           {failure ? <p className="dialog-error" role="alert">{failure}</p> : (
@@ -78,6 +98,7 @@ const UploadCheckDialog: React.FC<Props> = ({ script, onExport, onClose }) => {
                   {group.map((f, index) => (
                     <li key={`${f.id}:${index}`}>
                       {t(`uploadCheck.findings.${f.id}`, message(f.values))}
+                      {BLIND_COPY_FIXES.includes(f.id) && <> {t('uploadCheck.blindCopy', { option: t('pdfExport.blind.option') })}</>}
                       {f.pages.length > 0 && <span className="print-check-pages">{t('uploadCheck.pages', { pages: pageRanges(f.pages) })}</span>}
                     </li>
                   ))}
@@ -87,7 +108,7 @@ const UploadCheckDialog: React.FC<Props> = ({ script, onExport, onClose }) => {
           })}
           <section className="print-check-group">
             <h3>{t('uploadCheck.yourself')}</h3>
-            <ul>{questions.map((q) => <li key={q}>{t(`uploadCheck.questions.${q}`)}</li>)}</ul>
+            <ul>{questionsFor(site, kind).map((q) => <li key={q}>{t(`uploadCheck.questions.${q}`)}</li>)}</ul>
           </section>
           <p className="pdf-export-hint">{t('uploadCheck.limits')}</p>
           <div className="book-details-links">
@@ -97,7 +118,11 @@ const UploadCheckDialog: React.FC<Props> = ({ script, onExport, onClose }) => {
                 e.preventDefault();
                 openExternal(guide.url).catch((err) => console.error('[upload check] link failed:', err));
               }}
-            >{t('uploadCheck.guide', { date: formatDate(new Date(year, month - 1), { year: 'numeric', month: 'long' }) })}</a>
+            >
+              {guide.edition
+                ? t('uploadCheck.rules', { edition: guide.edition })
+                : t('uploadCheck.guide', { date: formatDate(new Date(year, month - 1), { year: 'numeric', month: 'long' }) })}
+            </a>
           </div>
         </div>
         <div className="dialog-actions">

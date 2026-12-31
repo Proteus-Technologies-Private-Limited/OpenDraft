@@ -16,6 +16,8 @@ import { templateForSavedContent } from '../stores/formattingTemplateStore';
 import { INDUSTRY_STANDARD_TEMPLATE } from '../stores/industryStandardTemplate';
 import { withoutSuggestionsJSON } from '../editor/suggestions';
 import { labelSavedContent } from './elementNumbers';
+import { withPrintedTargets } from './branches';
+import { targetStyleOf } from './branchTargetStyle';
 import { resolveSceneHeadingSpaceBefore } from './elementSpacing';
 import { readRevisionState } from './revisionState';
 import { buildExportFootnotePlan } from './exportFootnotes';
@@ -71,10 +73,10 @@ export async function exportSavedScript(
 
   // Pending suggestions stay out of every file but .odraft (editor/suggestions).
   const content = { ...saved, ...(withoutSuggestionsJSON(saved as JSONContent) as Record<string, unknown>) };
-  const doc = labelSavedContent(content as JSONContent, content);
   const title = meta.title || 'Untitled'; // i18n-ignore: becomes the exported file's name
   const layout = savedPageLayout(content);
   const template = templateForSavedContent(content) ?? INDUSTRY_STANDARD_TEMPLATE;
+  const doc = withPrintedTargets(labelSavedContent(content as JSONContent, content), targetStyleOf(template, content._sceneNumbersVisible === true));
   const revisions = readRevisionState(content);
   const notes = parsed<NoteInfo[]>(content._notes, []);
   const generalNotes = parsed<GeneralNote[]>(content._generalNotes, []);

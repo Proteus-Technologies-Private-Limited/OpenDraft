@@ -16,7 +16,10 @@
     "castList": "Reparto",
     "section": "Sección (esquema)",
     "note": "Nota (no se imprime)",
-    "titlePage": "Portada"
+    "titlePage": "Portada",
+    "choice": "Opción",
+    "goTo": "Ir a",
+    "ending": "Final"
   },
   "elementDescriptions": {
     "general": "Texto de ancho completo sin formato de guion; se conserva la sangría que escribas. Para todo lo que no encaje en otro elemento: registros en pantalla, entradas de archivo, notas.",
@@ -32,7 +35,10 @@
     "sceneHeading": "Dónde y cuándo ocurre una escena: INT./EXT., lugar, momento del día.",
     "section": "Un título de esquema, del # Section de Fountain. Solo estructura: aparece en el navegador, pero nunca en la página impresa. Usa Nuevo acto para una división de actos que el lector deba ver.",
     "note": "Un apunte para ti, que se conserva en el archivo y no aparece en la página impresa.",
-    "avBlock": "Un cuerpo de audio/video a dos columnas: video a la izquierda, audio a la derecha, una fila por plano. Se usa en comerciales, video corporativo y documentales."
+    "avBlock": "Un cuerpo de audio/video a dos columnas: video a la izquierda, audio a la derecha, una fila por plano. Se usa en comerciales, video corporativo y documentales.",
+    "choice": "Algo que el jugador puede elegir, enlazado con la escena a la que lleva",
+    "goTo": "Lleva la historia a otra escena sin preguntar",
+    "ending": "Una de las formas en que puede terminar la historia, con su nombre"
   },
   "spellCheck": {
     "noSuggestions": "Sin sugerencias",
@@ -201,6 +207,14 @@
     "formatConflict": "Esta selección ya tiene una sugerencia de formato de otra persona. Revísala antes de cambiar el mismo estilo.",
     "formatting": "Este formato aún no se puede sugerir. Se admiten negrita, cursiva, subrayado, tachado, subíndice y superíndice."
   },
+  "wordsLock": {
+    "locked": "El texto de este guion está bloqueado para estudiarlo.",
+    "unlock": "Desbloquear",
+    "byHost": "El anfitrión ha bloqueado el texto.",
+    "lockedBy": "{{name}} ha bloqueado el texto.",
+    "unlocked": "El anfitrión ha desbloqueado el texto.",
+    "hostOnly": "En una sesión en vivo, solo el anfitrión puede bloquear o desbloquear el texto."
+  },
   "toast": {
     "changedOutsideOpened": "{{name}} se modificó fuera de OpenDraft: se abrió esa versión.",
     "keptLibraryWithOther": "Se conservó la versión de OpenDraft y se guardó en {{name}}. La otra versión se conservó como {{other}}.",
@@ -290,7 +304,9 @@
     "panelDescription": "Lo que el artista dibuja en esta viñeta...",
     "castEntry": "NOMBRE, edad. Descripción.",
     "setting": "Escenario: dónde transcurre la escena",
-    "atRise": "Al alzarse el telón: quién está en escena y qué hace"
+    "atRise": "Al alzarse el telón: quién está en escena y qué hace",
+    "choice": "Lo que el jugador puede elegir...",
+    "goTo": "Ir a..."
   },
   "collab": {
     "joining": "Uniéndose a la sesión de colaboración...",

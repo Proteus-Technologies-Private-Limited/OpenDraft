@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Format Compatibility - OpenDraft User Manual</title>
-  <meta name="description" content="How OpenDraft handles Final Draft, Fade In, Fountain, Highland, WriterDuet, Celtx and other screenplay formats: what round-trips, what is kept, and how your original is protected.">
+  <meta name="description" content="How OpenDraft handles Final Draft, Fade In, Fountain, Highland, WriterDuet, Celtx, StudioBinder and other screenplay formats: what round-trips, what is kept, and how your original is protected.">
   <link rel="canonical" href="https://open-draft.com/user-manual/format-compatibility.html">
   <link rel="stylesheet" href="style.css">
   <link rel="icon" href="../images/OpenDraft.png">
@@ -169,6 +169,7 @@
         <tr><td>Transition</td><td>Transition</td><td>Transition</td><td>Transition</td><td><code>&gt; &hellip;</code></td><td>Transition</td></tr>
         <tr><td>Lyrics</td><td>Lyrics</td><td>Lyrics</td><td>Lyrics</td><td><code>~&hellip;</code></td><td>Lyrics</td></tr>
         <tr><td>Text Message</td><td>Text Message</td><td class="lossy"><strong>Normal Text</strong></td><td>Text Message</td><td>Action</td><td class="lossy"><strong>Action</strong></td></tr>
+        <tr><td>Choice, Go To, Ending <em>(the links are not kept)</em></td><td>Choice, Go To, Ending</td><td class="lossy"><strong>Normal Text</strong></td><td>Choice, Go To, Ending</td><td>Action</td><td class="lossy"><strong>Action</strong></td></tr>
         <tr><td>Shot</td><td>Shot</td><td>Shot</td><td>Shot</td><td>forced Action</td><td class="lossy"><strong>Action</strong></td></tr>
         <tr><td>General</td><td>General</td><td>Normal Text</td><td>General</td><td>forced Action</td><td class="lossy"><strong>Action</strong></td></tr>
         <tr><td>New Act</td><td>New Act</td><td class="lossy"><strong>Normal Text</strong></td><td>New Act</td><td>forced Action</td><td class="lossy"><strong>Action</strong></td></tr>
@@ -225,12 +226,12 @@
       OpenDraft writes it and reads it back, and no other application is harmed by it.
     </p>
 
-    <h2 id="importing-other-apps">Importing From Highland, WriterDuet and Celtx</h2>
+    <h2 id="importing-other-apps">Importing From Highland, WriterDuet, Celtx and StudioBinder</h2>
 
     <p>
       These are import-only: OpenDraft opens them as a new script and cannot save back to them.
       Highland stores its script as Fountain, so everything in the Fountain column above applies.
-      WriterDuet and Celtx use their own element names, which come in as:
+      WriterDuet, Celtx and StudioBinder use their own element names, which come in as:
     </p>
 
     <div style="overflow-x: auto;">
@@ -240,24 +241,25 @@
           <th>OpenDraft element</th>
           <th>WriterDuet (.wdz)</th>
           <th>Celtx (.celtx)</th>
+          <th>StudioBinder (.sbx)</th>
         </tr>
       </thead>
       <tbody>
-        <tr><td>Scene Heading</td><td>Slugline</td><td>Scene Heading; comic Panel</td></tr>
-        <tr><td>Action</td><td>Action</td><td>Action, Stage Direction; comic Caption</td></tr>
-        <tr><td>Character</td><td>Character</td><td>Character; radio Sound, Voice and Music cues</td></tr>
-        <tr><td>Parenthetical</td><td>Parenthetical</td><td>Parenthetical; comic Balloon Type</td></tr>
-        <tr><td>Dialogue</td><td>Dialogue</td><td>Dialog; comic Balloon</td></tr>
-        <tr><td>Transition</td><td>Transition</td><td>Transition</td></tr>
-        <tr><td>Shot</td><td>Shot</td><td>Shot</td></tr>
-        <tr><td>General</td><td>Text</td><td>Text, Production Note</td></tr>
-        <tr><td>New Act</td><td>Act</td><td>Act; comic Page</td></tr>
-        <tr><td>End of Act</td><td>End Act</td><td>&mdash;</td></tr>
-        <tr><td>Section</td><td>Outline, Sequence</td><td>&mdash;</td></tr>
-        <tr><td>Note</td><td>Note</td><td>&mdash;</td></tr>
-        <tr><td>Dual dialogue</td><td class="lossy"><strong>not imported</strong></td><td>&mdash; <span class="muted">(Celtx has none)</span></td></tr>
-        <tr><td>Scene numbers</td><td class="lossy"><strong>not imported</strong></td><td>imported</td></tr>
-        <tr><td>Title page</td><td>sorted from its lines</td><td>title, byline, author, source, copyright, contact</td></tr>
+        <tr><td>Scene Heading</td><td>Slugline</td><td>Scene Heading; comic Panel</td><td>Scene Heading</td></tr>
+        <tr><td>Action</td><td>Action</td><td>Action, Stage Direction; comic Caption</td><td>Action</td></tr>
+        <tr><td>Character</td><td>Character</td><td>Character; radio Sound, Voice and Music cues</td><td>Character</td></tr>
+        <tr><td>Parenthetical</td><td>Parenthetical</td><td>Parenthetical; comic Balloon Type</td><td>Parenthetical</td></tr>
+        <tr><td>Dialogue</td><td>Dialogue</td><td>Dialog; comic Balloon</td><td>Dialogue</td></tr>
+        <tr><td>Transition</td><td>Transition</td><td>Transition</td><td>Transition</td></tr>
+        <tr><td>Shot</td><td>Shot</td><td>Shot</td><td>Shot</td></tr>
+        <tr><td>General</td><td>Text</td><td>Text, Production Note</td><td>General, Cast List</td></tr>
+        <tr><td>New Act</td><td>Act</td><td>Act; comic Page</td><td>Act</td></tr>
+        <tr><td>End of Act</td><td>End Act</td><td>&mdash;</td><td>Act that starts with &ldquo;End&rdquo;</td></tr>
+        <tr><td>Section</td><td>Outline, Sequence</td><td>&mdash;</td><td>&mdash;</td></tr>
+        <tr><td>Note</td><td>Note</td><td>&mdash;</td><td>&mdash;</td></tr>
+        <tr><td>Dual dialogue</td><td class="lossy"><strong>not imported</strong></td><td>&mdash; <span class="muted">(Celtx has none)</span></td><td>imported</td></tr>
+        <tr><td>Scene numbers</td><td class="lossy"><strong>not imported</strong></td><td>imported</td><td>imported when in order</td></tr>
+        <tr><td>Title page</td><td>sorted from its lines</td><td>title, byline, author, source, copyright, contact</td><td>&mdash; <span class="muted">(not in the file)</span></td></tr>
       </tbody>
     </table>
     </div>
@@ -266,6 +268,13 @@
       An element type not in this table comes in as Action, and the import tells you which types
       that happened to.
     </p>
+
+    <div class="callout warning">
+      <p><strong>StudioBinder import is experimental.</strong> StudioBinder does not publish its file format.
+        The importer has automated tests using files written for them, but has not yet been checked against
+        a whole script exported from StudioBinder. Keep the original and compare the imported script before
+        saving.</p>
+    </div>
 
     <div class="callout warning">
       <p><strong>WriterDuet import is experimental.</strong> The importer has automated tests using

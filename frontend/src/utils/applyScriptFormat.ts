@@ -8,6 +8,7 @@
  * have awaited `ensureTemplatesLoaded()` for the latter to resolve.
  */
 
+import { withFreshSceneIds } from './branches';
 import type { Editor } from '@tiptap/react';
 import { findTemplate, useFormattingTemplateStore } from '../stores/formattingTemplateStore';
 import { INDUSTRY_STANDARD_ID, type FormattingTemplate, type StarterNode } from '../stores/formattingTypes';
@@ -42,7 +43,7 @@ export function applyScriptFormat(editor: Editor | null, templateId: string): vo
   if (tpl?.starterDocument && tpl.starterDocument.length > 0) {
     try {
       editor.commands.setContent(
-        { type: 'doc', content: tpl.starterDocument } as unknown as Parameters<Editor['commands']['setContent']>[0],
+        { type: 'doc', content: withFreshSceneIds(tpl.starterDocument) } as unknown as Parameters<Editor['commands']['setContent']>[0],
         true,
       );
       return;
@@ -62,7 +63,7 @@ export function applyScriptFormat(editor: Editor | null, templateId: string): vo
  */
 export function seedStarterDocument(editor: Editor, starter: StarterNode[]): void {
   editor.chain().focus()
-    .setContent({ type: 'doc', content: starter as unknown as Record<string, unknown>[] }, true)
+    .setContent({ type: 'doc', content: withFreshSceneIds(starter) as unknown as Record<string, unknown>[] }, true)
     .run();
 }
 

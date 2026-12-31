@@ -115,6 +115,11 @@ describe('parseCeltxScriptHtml', () => {
     ]);
   });
 
+  it('keeps everything after an emoji', () => {
+    const { doc: script } = parseCeltxScriptHtml('<body><p class="action">Great 😀 see you there.<br></p></body>');
+    expect(script.content?.[0].content).toEqual([{ type: 'text', text: 'Great 😀 see you there.' }]);
+  });
+
   it('keeps scene numbers and a hard page break, and drops soft breaks', () => {
     const body = bodyOf(doc as JSONContent);
     expect(body[0].attrs).toEqual({ sceneNumber: '1' });

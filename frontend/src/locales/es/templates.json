@@ -85,6 +85,11 @@
       "tagline": "Microdrama, episodios de 1 a 3 minutos",
       "episode": "Episodio"
     },
+    "interactive": {
+      "name": "Guion interactivo",
+      "description": "Guiones ramificados para juegos, cine interactivo y audio: elementos de guion con opciones enlazadas a las escenas a las que llevan, un mapa de ramas y finales.",
+      "tagline": "Juegos y cine interactivo, con opciones enlazadas"
+    },
     "scriptment": {
       "name": "Scriptment",
       "description": "Mitad tratamiento, mitad guion: la historia en prosa bajo encabezados de escena, con diálogo donde ya lo tengas. Cambia el formato cuando quieras escribir las páginas.",
@@ -99,6 +104,7 @@
     "comics": "Cómics",
     "av": "AV",
     "prose": "Prosa",
+    "interactive": "Interactivo",
     "outline": "Escaleta"
   },
   "picker": {
