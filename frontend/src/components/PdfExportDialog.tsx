@@ -22,6 +22,7 @@ import { sceneRangeDocument, sceneSelectionDocument } from '../utils/pdfSceneExp
 import { isPdfPageColors, type PdfPageColors } from '../utils/pdfScreenColors';
 import type { AiStatement } from '../utils/contentCredentials';
 import type { FrontPageChoice } from '../utils/frontPages';
+import { collectMusicalNumbers } from '../utils/musicalNumbers';
 
 export interface PdfExportChoice {
   /** "range" exports from → to; "pick" exports exactly `selectedScenes`. */
@@ -100,7 +101,8 @@ const PdfExportDialog: React.FC<Props> = ({ doc, scenes, characters, onClose, on
   const setPdfStructureBands = useSettingsStore((s) => s.setPdfStructureBands);
   const [structureBands, setStructureBands] = useState(rememberedBands ?? structureBandsVisible);
   const hasRevisions = useEditorStore((s) => s.revisionHistory.length > 0);
-  const [frontPages, setFrontPages] = useState<FrontPageChoice>({ cast: false, sets: false, revisions: false });
+  const [frontPages, setFrontPages] = useState<FrontPageChoice>({ cast: false, songs: false, ranges: false, sets: false, revisions: false });
+  const hasSongs = useMemo(() => collectMusicalNumbers(doc).length > 0, [doc]);
   const hasSetups = useEditorStore((s) => !!s.shootLog?.setups.length);
   const [linedScript, setLinedScript] = useState(false);
   const hasPrompts = useEditorStore((s) => hasMarks(s.promptBook));
@@ -196,6 +198,10 @@ const PdfExportDialog: React.FC<Props> = ({ doc, scenes, characters, onClose, on
 
   const frontPageOptions: Array<{ key: keyof FrontPageChoice; label: string }> = [
     ...(characters.length > 0 ? [{ key: 'cast' as const, label: t('pdfExport.frontPages.cast') }] : []),
+    ...(hasSongs ? [
+      { key: 'songs' as const, label: t('pdfExport.frontPages.songs') },
+      { key: 'ranges' as const, label: t('pdfExport.frontPages.ranges') },
+    ] : []),
     ...(scenes.length > 0 ? [{ key: 'sets' as const, label: t('pdfExport.frontPages.sets') }] : []),
     ...(hasRevisions ? [{ key: 'revisions' as const, label: t('pdfExport.frontPages.revisions') }] : []),
   ];
@@ -397,7 +403,7 @@ const PdfExportDialog: React.FC<Props> = ({ doc, scenes, characters, onClose, on
                   </label>
                 ))}
               </div>
-              <p className="pdf-export-hint" id="pdf-export-front-hint">{t('pdfExport.frontPages.hint')}</p>
+              <p className="pdf-export-hint" id="pdf-export-front-hint">{t('pdfExport.frontPages.hint')}{hasSongs && ` ${t('pdfExport.frontPages.rangesHint')}`}</p>
             </div>
           )}
 

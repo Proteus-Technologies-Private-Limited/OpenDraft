@@ -79,7 +79,7 @@ function readCue(text: string): { name: string; off: boolean } {
 const SHARED_CUE = /\s*(?:\/|&|\+|,|\bAND\b)\s*/;
 
 /** The parts of a cue several people say at once ("MARY AND TOM"), when each is a part on its own. */
-function cueParts(name: string, alone: ReadonlySet<string>): string[] {
+export function cueParts(name: string, alone: ReadonlySet<string>): string[] {
   if (!name || EVERYONE_CUES.has(name)) return [];
   const split = name.split(SHARED_CUE).filter(Boolean);
   return split.length > 1 && split.every((part) => alone.has(part)) ? split : [name];

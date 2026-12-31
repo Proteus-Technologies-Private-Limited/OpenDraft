@@ -20,6 +20,8 @@ export interface MusicalNumber {
   /** The scene's heading as written ("SCENE 2"), or '' before the first scene. */
   scene: string;
   title: string;
+  /** Which top-level block of the script its title is. */
+  nodeIndex: number;
   /** In order of first lyric. */
   singers: string[];
 }
@@ -30,6 +32,7 @@ export function collectMusicalNumbers(doc: JSONContent): MusicalNumber[] {
   let scene = '';
   let song: MusicalNumber | null = null;
   let speaker = '';
+  let nodeIndex = 0;
 
   const visit = (node: JSONContent) => {
     const type = node.type || '';
@@ -42,7 +45,7 @@ export function collectMusicalNumbers(doc: JSONContent): MusicalNumber[] {
     if (type === 'newAct') { act = text; scene = ''; song = null; speaker = ''; return; }
     if (type === 'sceneHeading') { scene = text; song = null; speaker = ''; return; }
     if (type === 'customElement' && node.attrs?.customTypeId === SONG_TITLE_ID) {
-      song = { number: songs.length + 1, act, scene, title: text, singers: [] };
+      song = { number: songs.length + 1, act, scene, title: text, nodeIndex, singers: [] };
       songs.push(song);
       speaker = '';
       return;
@@ -54,6 +57,6 @@ export function collectMusicalNumbers(doc: JSONContent): MusicalNumber[] {
     }
     if (type !== 'parenthetical' && type !== 'dialogue') speaker = '';
   };
-  doc.content?.forEach(visit);
+  doc.content?.forEach((node, index) => { nodeIndex = index; visit(node); });
   return songs;
 }

@@ -723,6 +723,7 @@
       "age": "Edad",
       "birthDate": "Fecha de nacimiento",
       "castingLine": "Imagínalo como",
+      "vocalRange": "Tesitura vocal",
       "role": "Papel",
       "backstory": "Antecedentes",
       "arc": "Arco del personaje",
@@ -742,6 +743,7 @@
       "gender": "p. ej., Masculino",
       "age": "p. ej., 30 y tantos",
       "castingLine": "p. ej., Colombo con título de abogado",
+      "vocalRange": "p. ej., mezzo, de G3 a E5",
       "backstory": "Historia del personaje, motivaciones, secretos...",
       "arc": "Cómo cambia este personaje a lo largo de la historia...",
       "speechPatternShort": "Frases cortas, tono formal...",
@@ -852,6 +854,7 @@
     "pronunciationHint": "La Lectura en voz alta dice el nombre así dondequiera que aparezca.",
     "birthDateHint": "Basta con el año. Las escenas con fecha muestran entonces su edad.",
     "castingLineHint": "A quién imaginar en el papel. El Documento de pitch lo imprime bajo el nombre.",
+    "vocalRangeHint": "Tipo de voz, nota más grave y nota más aguda. Se imprime en la página Tesituras vocales al exportar a PDF.",
     "interview": {
       "help": "Añade un grupo de preguntas y respóndelas como lo haría el personaje.",
       "add": "Añadir preguntas:",

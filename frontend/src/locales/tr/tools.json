@@ -279,13 +279,16 @@
     "frontPages": {
       "title": "Ön sayfalar",
       "cast": "Oyuncu listesi",
+      "songs": "Müzikal numaralar",
+      "ranges": "Ses aralıkları",
       "sets": "Set listesi",
       "revisions": "Revizyon geçmişi",
       "interiors": "İç mekânlar",
       "exteriors": "Dış mekânlar",
       "otherSets": "Diğer setler",
       "pages": "Sayfalar: {{pages}}",
-      "hint": "1. sayfadan önce, numarasız basılır. Oyuncular Çekim planı içindeki Oyuncular ve ekip listesinden gelir."
+      "hint": "1. sayfadan önce, numarasız basılır. Oyuncular Çekim planı içindeki Oyuncular ve ekip listesinden gelir.",
+      "rangesHint": "Ses aralıkları karakter profillerinden gelir."
     },
     "blind": {
       "option": "Kör kopya (yazar adı olmadan)",

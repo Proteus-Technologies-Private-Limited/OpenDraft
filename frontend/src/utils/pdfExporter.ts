@@ -819,7 +819,7 @@ export interface PDFExportOptions {
    */
   structureBands?: boolean;
   /**
-   * The cast, sets and revision history (utils/frontPages), between the title
+   * The cast, songs, sets and revision history (utils/frontPages), between the title
    * page and page 1. Like the title page they carry no number and are not
    * counted. Absent or empty draws none.
    */
@@ -878,6 +878,8 @@ export interface RenderedPDF {
    * is revised or marks were not drawn.
    */
   revisedPages?: RevisedPage[];
+  /** The printed number of the page a top-level block of the script starts on ("12", "12A"); '' on the title page. */
+  pageLabelOf?: (nodeIndex: number) => string;
 }
 
 /** A revised page: its printed number and the revision colours on it. */
@@ -1265,7 +1267,7 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
     drawn.push({ text: page.title.toUpperCase(), bold: true }, { text: docTitle.toUpperCase(), bold: true });
     for (const column of page.columns) {
       if (column.heading) drawn.push({ text: column.heading, bold: true });
-      for (const row of column.rows) drawn.push({ text: row.text, bold: row.bold }, { text: row.value ?? '' });
+      for (const row of column.rows) drawn.push({ text: row.text, bold: row.bold }, { text: row.value ?? '' }, { text: row.number ?? '' }, { text: row.page ?? '' });
     }
   }
   if (plan) {
@@ -2368,14 +2370,17 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
   const labels = options?.pageLabels !== undefined
     ? options.pageLabels
     : lockedLabelsFromSheets(doc.content ?? [], firstSheet, titleSheets, scriptPages);
+  const printedLabel = (page: number) => labels?.[page - 1] || String(printedPageNumber(page, hf.startingPageNumber));
   const revisedPages: RevisedPage[] = [...sheetColors.entries()]
     .filter(([sheet]) => sheet > titleSheets)
     .sort((a, b) => a[0] - b[0])
     .map(([sheet, colors]) => ({
-      label: labels?.[sheet - titleSheets - 1] || String(printedPageNumber(sheet - titleSheets, hf.startingPageNumber)),
+      label: printedLabel(sheet - titleSheets),
       colors: [...colors],
     }));
-  const actScenes = actScenesByPage(doc.content ?? [], scriptPageOf(firstSheet, titleSheets, doc.content?.length ?? 0), scriptPages);
+  const pageOf = scriptPageOf(firstSheet, titleSheets, doc.content?.length ?? 0);
+  const pageLabelOf = (nodeIndex: number) => (pageOf(nodeIndex) > 0 ? printedLabel(pageOf(nodeIndex)) : '');
+  const actScenes = actScenesByPage(doc.content ?? [], pageOf, scriptPages);
   for (let sheet = 1; sheet <= totalSheets; sheet++) {
     if (sheet <= titleSheets) continue; // the title page is never numbered
     const actScene = actScenes[sheet - titleSheets - 1];
@@ -2530,6 +2535,7 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
     filename,
     warning: [fallbackWarning(fonts.fallbacks), titlePageWarning, setupsWarning(setupLines), marksWarning(promptNotes)].filter(Boolean).join(' ') || undefined,
     revisedPages,
+    pageLabelOf,
   };
 }
 
