@@ -288,7 +288,9 @@ const SubmissionTracker: React.FC<Props> = ({ project, onSaved }) => {
                           {field(entry, 'submitted_to', t('properties.submission.submittedTo'), t('properties.submission.submittedToPlaceholder'))}
                           {field(entry, 'type', t('properties.submission.type'), t('properties.submission.typePlaceholder'))}
                           {field(entry, 'date', t('properties.submission.date'))}
-                          <SubmissionDeadlines entry={entry} onType={edit} onLeave={commit} onChange={(apply) => update(entry.id, apply)} />
+                          {(entry.status === 'planned' || !!entry.deadlines?.length) && (
+                            <SubmissionDeadlines entry={entry} onType={edit} onLeave={commit} onChange={(apply) => update(entry.id, apply)} />
+                          )}
                           {field(entry, 'buyer', t('tracker.buyer'), t('tracker.buyerPlaceholder'), partyNames(entries, 'buyer'))}
                           {field(entry, 'agency', t('tracker.agency'), undefined, partyNames(entries, 'agency', project.properties.agent_name))}
                           {field(entry, 'management', t('tracker.management'), undefined, partyNames(entries, 'management', project.properties.manager_name))}

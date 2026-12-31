@@ -96,19 +96,29 @@ export function submissionHistory(entry: SubmissionEntry): SubmissionUpdate[] {
 /**
  * The entry with its status changed on `date`, the change kept in its history.
  * A planned entry goes out that day, unless the writer gave an earlier one.
- * One set to planned straight after it was added was never sent, so its log
- * starts again from the plan.
+ * One logged as sent today and set to planned was never sent, so its log starts
+ * again from the plan; an earlier date is when it went out, and is kept. Going
+ * back from planned on the same day undoes a slip and leaves no trace.
  */
 export function withStatus(entry: SubmissionEntry, status: string, date: string): SubmissionEntry {
   if (status === entry.status) return entry;
-  if (status === 'planned' && submissionHistory(entry).length < 2 && !entry.deal) {
+  const history = submissionHistory(entry);
+  if (status === 'planned' && history.length < 2 && !entry.deal && (!entry.date || entry.date === date)) {
     return { ...entry, status, date: '', history: [{ date, status }] };
   }
-  if (entry.status === 'planned' && status !== 'passed') {
-    const sent = entry.date && entry.date < date ? entry.date : date;
-    return { ...entry, status, date: sent, history: [...submissionHistory(entry), { date: sent, status }] };
+  if (entry.status === 'planned') {
+    const last = history.at(-1);
+    const before = history.slice(0, -1);
+    if (last?.status === 'planned' && !last.kind && last.date === date && before.at(-1)?.status === status) {
+      return { ...entry, status, history: before };
+    }
+    // Only ever a plan until now, so this is the day it goes out.
+    if (status !== 'passed' && history.every((step) => step.status === 'planned')) {
+      const sent = entry.date && entry.date < date ? entry.date : date;
+      return { ...entry, status, date: sent, history: [...history, { date: sent, status }] };
+    }
   }
-  return { ...entry, status, history: [...submissionHistory(entry), { date, status }] };
+  return { ...entry, status, history: [...history, { date, status }] };
 }
 
 /**

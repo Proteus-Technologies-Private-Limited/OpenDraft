@@ -267,9 +267,28 @@ describe('contest deadlines', () => {
   });
 
   it('starts the log again when an entry just added turns out not to be sent', () => {
-    expect(withStatus(newSubmission('n', '2026-12-05'), 'planned', '2026-12-06')).toMatchObject({ date: '', history: [{ date: '2026-12-06', status: 'planned' }] });
+    expect(withStatus(newSubmission('n', '2026-12-06'), 'planned', '2026-12-06')).toMatchObject({ date: '', history: [{ date: '2026-12-06', status: 'planned' }] });
     const met = withStatus(newSubmission('n', '2026-12-05'), 'meeting', '2026-12-06');
     expect(withStatus(met, 'planned', '2026-12-07')).toMatchObject({ date: '2026-12-05', history: [{}, {}, { status: 'planned' }] });
+  });
+
+  it('keeps the day a script went out when it is set to be entered by mistake, and back', () => {
+    const sent = newSubmission('n', '2026-03-01');
+    const slip = withStatus(sent, 'planned', '2026-12-31');
+    expect(slip).toMatchObject({ date: '2026-03-01', history: [{ date: '2026-03-01', status: 'sent' }, { date: '2026-12-31', status: 'planned' }] });
+    // Put right the same day: as if it never happened.
+    expect(withStatus(slip, 'sent', '2026-12-31')).toEqual(sent);
+    // Noticed later: the date stays, and both steps keep their own days.
+    expect(withStatus(slip, 'sent', '2027-01-02')).toMatchObject({
+      date: '2026-03-01',
+      history: [{ date: '2026-03-01', status: 'sent' }, { date: '2026-12-31', status: 'planned' }, { date: '2027-01-02', status: 'sent' }],
+    });
+    // A log kept before the tracker has no history to read the day from.
+    const old = entry({ date: '2026-03-01', status: 'sent', history: undefined });
+    expect(withStatus(withStatus(old, 'planned', '2026-12-31'), 'sent', '2026-12-31')).toMatchObject({ date: '2026-03-01', status: 'sent' });
+    // Sent today, then there and back: still today.
+    const today = newSubmission('n', '2026-12-31');
+    expect(withStatus(withStatus(today, 'planned', '2026-12-31'), 'sent', '2026-12-31').date).toBe('2026-12-31');
   });
 
   it('lists what closes soonest first, then the rest by activity', () => {
