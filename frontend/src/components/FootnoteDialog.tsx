@@ -48,7 +48,7 @@ const SAMPLE = [
 // i18n-ignore-end
 
 const FootnoteDialog: React.FC<FootnoteDialogProps> = ({ onClose }) => {
-  const { t } = useTranslation(['format', 'common']);
+  const { t } = useTranslation(['format', 'common', 'editor']);
   const { pageLayout, setPageLayout, notes } = useEditorStore();
   const ctx = useNoteRenderContext();
 
@@ -69,7 +69,7 @@ const FootnoteDialog: React.FC<FootnoteDialogProps> = ({ onClose }) => {
   }, []);
 
   const handleApply = useCallback(() => {
-    setPageLayout(layout);
+    setPageLayout({ ...layout, footnotes: resolveFootnotes(layout) });
     onClose();
   }, [layout, setPageLayout, onClose]);
 
@@ -232,6 +232,21 @@ const FootnoteDialog: React.FC<FootnoteDialogProps> = ({ onClose }) => {
               {t('footnote.includeInExportsHint')}
             </div>
           </fieldset>
+
+          {/* Outside the group above: it applies whether or not any notes print. */}
+          <div className="fn-section">
+            <label className="fn-check">
+              <input
+                type="checkbox"
+                checked={!!fn.nonPrintingInFdx}
+                onChange={(e) => set('nonPrintingInFdx', e.target.checked)}
+              />
+              <span>{t('footnote.nonPrintingInFdx')}</span>
+            </label>
+            <div className="fn-hint">
+              {t('footnote.nonPrintingInFdxHint', { element: t('editor:elements.note') })}
+            </div>
+          </div>
 
           <div className="fn-section">
             <div className="fn-section-title">{t('footnote.preview')}</div>

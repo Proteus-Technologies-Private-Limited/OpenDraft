@@ -114,11 +114,18 @@ const SYSTEM_TEXT: Record<string, SystemText> = {
     description: () => t('templates:system.interactive.description'),
     tagline: () => t('templates:system.interactive.tagline'),
   },
+  __scriptment__: {
+    name: () => t('templates:system.scriptment.name'),
+    description: () => t('templates:system.scriptment.description'),
+    tagline: () => t('templates:system.scriptment.tagline'),
+    elements: { action: () => t('templates:system.scriptment.prose') },
+  },
 };
 
 /** The stored (English) label of each element a built-in format renames, as its rules have it. */
 const SYSTEM_ELEMENT_LABELS: Record<string, Record<string, string>> = {
   __vertical_series__: { newAct: 'Episode' }, // i18n-ignore: the rule's stored label, matched not shown
+  __scriptment__: { action: 'Prose' }, // i18n-ignore: the rule's stored label, matched not shown
 };
 
 const GROUP_TEXT: Record<string, () => string> = {
@@ -129,6 +136,7 @@ const GROUP_TEXT: Record<string, () => string> = {
   AV: () => t('templates:group.av'),
   Prose: () => t('templates:group.prose'),
   Interactive: () => t('templates:group.interactive'),
+  Outline: () => t('templates:group.outline'),
 };
 
 function systemText(tpl: Pick<FormattingTemplate, 'id' | 'category'>): SystemText | null {

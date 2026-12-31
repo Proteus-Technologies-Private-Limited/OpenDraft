@@ -142,7 +142,7 @@ describe('in Script Health', () => {
 
   it('runs only on English scripts for the screen', () => {
     expect(actionLinesHealthOptions(script, { scriptTypeGroup: 'TV' }, true)).toEqual({ actionLines: { characters: [] } });
-    for (const scriptTypeGroup of ['Audio', 'Stage', 'Prose', 'Comics', 'AV']) {
+    for (const scriptTypeGroup of ['Audio', 'Stage', 'Prose', 'Comics', 'AV', 'Outline']) {
       expect(actionLinesHealthOptions(script, { scriptTypeGroup }, true)).toEqual({});
     }
     useEditorStore.setState({ scriptProfile: { ...useEditorStore.getState().scriptProfile, language: 'fr' } });

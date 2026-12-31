@@ -498,6 +498,7 @@
       "_drafts": "ડ્રાફ્ટ",
       "_distributionPeople": "વિતરણ યાદીની વ્યક્તિ",
       "_distributionSends": "વિતરણ યાદીની નોંધ",
+      "_selfCheck": "સ્વ-તપાસ",
       "_currentDraft": "હાલનો ડ્રાફ્ટ",
       "_revisionHistory": "રિવિઝન ઇતિહાસ",
       "_titlePage": "ટાઇટલ પેજ",
@@ -668,6 +669,7 @@
     },
     "labelled": "{{label}}: {{value}}",
     "status": {
+      "planned": "મોકલવાનું બાકી",
       "sent": "મોકલ્યું",
       "considering": "વિચારણા હેઠળ",
       "requested": "સ્ક્રિપ્ટ માંગી",
@@ -692,6 +694,23 @@
       "greeting": "નમસ્તે {{name}},",
       "greetingBlank": "નમસ્તે,",
       "tabDue": "ફોલો-અપ બાકી: {{count}}"
+    },
+    "contest": "સ્પર્ધા",
+    "addContest": "+ સ્પર્ધા ઉમેરો",
+    "deadlines": {
+      "title": "સ્પર્ધાની છેલ્લી તારીખો",
+      "add": "+ છેલ્લી તારીખ ઉમેરો",
+      "name": "સમયમર્યાદા",
+      "namePlaceholder": "દા.ત. વહેલી",
+      "date": "બંધ થવાની તારીખ",
+      "fee": "પ્રવેશ ફી",
+      "remove": "છેલ્લી તારીખ દૂર કરો",
+      "remind": "દરેક છેલ્લી તારીખના કેટલા દિવસ પહેલાં યાદ અપાવવું",
+      "noReminder": "કોઈ રિમાઇન્ડર નહીં",
+      "closes": "{{date}} ના રોજ બંધ થશે",
+      "closed": "{{date}} ના રોજ બંધ થઈ",
+      "due": "ટૂંક સમયમાં બંધ થશે: {{count}}",
+      "planned": "મોકલવાનું બાકી: {{count}}"
     }
   },
   "season": {

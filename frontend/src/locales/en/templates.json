@@ -89,6 +89,12 @@
       "name": "Interactive Script",
       "description": "Branching scripts for games, interactive film and audio: screenplay elements with choices linked to the scenes they lead to, a branch map, and endings.",
       "tagline": "Games and interactive film, with linked choices"
+    },
+    "scriptment": {
+      "name": "Scriptment",
+      "description": "Part treatment, part script: the story in prose under scene headings, with dialogue wherever you already have it. Change its format when you are ready to write the pages.",
+      "tagline": "Prose outline with dialogue, ready to turn into a script",
+      "prose": "Prose"
     }
   },
   "group": {
@@ -98,7 +104,8 @@
     "comics": "Comics",
     "av": "AV",
     "prose": "Prose",
-    "interactive": "Interactive"
+    "interactive": "Interactive",
+    "outline": "Outline"
   },
   "picker": {
     "title": "Choose script format",
@@ -379,5 +386,14 @@
     "created": "Template created. “{{apply}}” uses it in this script, and “{{makeDefault}}” starts new scripts with it.",
     "nothing": "No scenes or acts were found in {{file}}, so there is no layout to read.",
     "failed": "Could not read {{file}}. {{message}}"
+  },
+  "scriptment": {
+    "speechTitle": "Dialogue in the prose",
+    "speechDesc": "Lines such as “MAYA: Where were you?” become a character name and dialogue. Untick a name to leave its lines as they are.",
+    "speechNone": "No lines such as “MAYA: Where were you?” were found in the prose. Dialogue already under a character name stays as it is.",
+    "proseTitle": "The rest of the prose",
+    "proseAction": "Keep it as Action, to edit into script pages",
+    "proseNote": "Turn it into notes that do not print, to write the scenes fresh beside it",
+    "failed": "Format changed to {{name}}, but the prose could not be turned into script pages. Your text is as it was."
   }
 }

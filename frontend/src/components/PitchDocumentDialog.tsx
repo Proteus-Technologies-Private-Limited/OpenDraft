@@ -15,11 +15,16 @@ import { showToast } from './Toast';
 import { useSubmissionDetails } from '../hooks/useSubmissionDetails';
 import { useEditorStore } from '../stores/editorStore';
 import { useFormattingTemplateStore } from '../stores/formattingTemplateStore';
+import { usePluginDataStore } from '../stores/pluginDataStore';
 import { useProjectStore } from '../stores/projectStore';
+import { pluginRegistry } from '../plugins/registry';
 import { confirmAction } from '../utils/confirmAction';
 import { projectApi } from '../services/projectApi';
 import { api } from '../services/api';
 import { packageProjectProperties, type SubmissionDetails } from '../utils/submissionPackage';
+import {
+  PITCH_CHOICES_KEY, pitchedCharacters, pitchesAsSeries, readPitchChoices, withCharacter, withSeries, type PitchChoices,
+} from '../utils/pitchChoices';
 import { pitchCharacters, pitchDocumentPdf, type PitchText } from '../utils/pitchDocument';
 import { seriesPitchOf, startsAsSeries, SERIES_FIELDS, type SeriesPitch } from '../utils/seriesPitch';
 import { computeSceneTiming, formatRuntime } from '../utils/scriptTiming';
@@ -28,14 +33,14 @@ interface Props {
   /** The script as it exports, suggestions left out. */
   doc: JSONContent;
   pages: number;
+  /** False where the script can't be changed: what is chosen lasts until the dialog closes. */
+  canKeep: boolean;
   onClose: () => void;
 }
 
-/** As many as fit on one page of the document. */
-const FIRST_CHOSEN = 4;
 const FIELDS: (keyof SubmissionDetails)[] = ['title', 'author', 'genre', 'logline', 'comparables', 'synopsis', 'bio', 'contact', 'representation'];
 
-const PitchDocumentDialog: React.FC<Props> = ({ doc, pages, onClose }) => {
+const PitchDocumentDialog: React.FC<Props> = ({ doc, pages, canKeep: canChoose, onClose }) => {
   const { t } = useTranslation(['dialogs', 'common']);
   const { project, setProject, properties, details, setDetail } = useSubmissionDetails(doc);
   const profiles = useEditorStore((s) => s.characterProfiles);
@@ -44,18 +49,19 @@ const PitchDocumentDialog: React.FC<Props> = ({ doc, pages, onClose }) => {
     () => pitchCharacters(doc, profiles, (assetId) => (projectId ? api.getAssetUrl(projectId, assetId) : null)),
     [doc, profiles, projectId],
   );
-  const [chosen, setChosen] = useState<Set<string> | null>(null);
-  const picked = chosen ?? new Set(candidates.slice(0, FIRST_CHOSEN).map((c) => c.name));
-  const toggle = (name: string) => {
-    const next = new Set(picked);
-    if (next.has(name)) next.delete(name); else next.add(name);
-    setChosen(next);
+  const keptChoices = usePluginDataStore((s) => s.data[PITCH_CHOICES_KEY]);
+  const [ownChoices, setOwnChoices] = useState<PitchChoices | null>(null);
+  const choices = ownChoices ?? readPitchChoices(keptChoices);
+  const choose = (next: PitchChoices) => {
+    if (canChoose) pluginRegistry.setDocumentData(PITCH_CHOICES_KEY, Object.keys(next).length ? next : undefined);
+    else setOwnChoices(next);
   };
+  const picked = pitchedCharacters(choices, candidates);
   const scriptTypeGroup = useFormattingTemplateStore((s) => s.getActiveTemplate().scriptTypeGroup);
   const [seriesEdits, setSeriesEdits] = useState<Partial<SeriesPitch>>({});
-  const [seriesChoice, setSeriesChoice] = useState<boolean | null>(null);
   const series: SeriesPitch = { ...seriesPitchOf(properties), ...seriesEdits };
-  const asSeries = seriesChoice ?? startsAsSeries(seriesPitchOf(properties), scriptTypeGroup, properties?.format);
+  const start = [seriesPitchOf(properties), scriptTypeGroup, properties?.format] as const;
+  const asSeries = pitchesAsSeries(choices, ...start);
   const [saveToProject, setSaveToProject] = useState(true);
   const [busy, setBusy] = useState(false);
 
@@ -122,7 +128,7 @@ const PitchDocumentDialog: React.FC<Props> = ({ doc, pages, onClose }) => {
         ? t('pitch.lengthValue', { pages: t('submission.pages', { count: pages }), runtime: formatRuntime(computeSceneTiming(doc).totalSeconds) })
         : '';
       const bytes = await pitchDocumentPdf(
-        { details, length, characters: candidates.filter((c) => picked.has(c.name)), series: asSeries ? series : null },
+        { details, length, characters: picked, series: asSeries ? series : null },
         text,
       );
       const { sanitizeExportFilename } = await import('../utils/exportFilename');
@@ -156,7 +162,7 @@ const PitchDocumentDialog: React.FC<Props> = ({ doc, pages, onClose }) => {
                   ))}
                 </div>
                 <label className="submission-check">
-                  <input type="checkbox" checked={asSeries} onChange={(e) => setSeriesChoice(e.target.checked)} />
+                  <input type="checkbox" checked={asSeries} onChange={(e) => choose(withSeries(choices, e.target.checked, startsAsSeries(...start)))} />
                   {t('pitch.series.include')}
                 </label>
                 {asSeries && (
@@ -185,7 +191,7 @@ const PitchDocumentDialog: React.FC<Props> = ({ doc, pages, onClose }) => {
                   ? <p className="submission-note">{t('pitch.noCharacters')}</p>
                   : candidates.map((c) => (
                     <label key={c.name} className="submission-check">
-                      <input type="checkbox" checked={picked.has(c.name)} onChange={() => toggle(c.name)} />
+                      <input type="checkbox" checked={picked.includes(c)} onChange={() => choose(withCharacter(choices, candidates, c.name))} />
                       {[c.name, c.role].filter(Boolean).join(' · ')}
                     </label>
                   ))}

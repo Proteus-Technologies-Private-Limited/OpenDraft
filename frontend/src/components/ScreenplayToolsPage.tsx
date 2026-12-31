@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { showToast } from './Toast';
 import { useTranslation } from 'react-i18next';
 import { FaDownload, FaFileUpload, FaLock, FaPlay, FaStop, FaArrowRight } from 'react-icons/fa';
 import logoUrl from '../assets/opendraft-icon.svg';
@@ -161,8 +162,8 @@ const ScreenplayToolsPage: React.FC<{ initialMode?: ScreenplayToolsMode }> = ({
     try {
       const doc = printedDoc(loaded);
       if (target === 'fdx') {
-        const { downloadFDX } = await import('../utils/fdxExporter');
-        await downloadFDX(
+        const { downloadFDX, notesLeftOutOfFdx } = await import('../utils/fdxExporter');
+        const saved = await downloadFDX(
           doc,
           loaded.title,
           loaded.characterProfiles,
@@ -179,6 +180,8 @@ const ScreenplayToolsPage: React.FC<{ initialMode?: ScreenplayToolsMode }> = ({
             sceneNumbersVisible: loaded.sceneNumbersVisible,
           },
         );
+        const leftOut = saved ? notesLeftOutOfFdx(loaded.doc, loaded.pageLayout) : null;
+        if (leftOut) showToast(leftOut, 'info');
       } else if (target === 'fountain') {
         const { downloadFountain } = await import('../utils/fountainExporter');
         await downloadFountain(doc, loaded.title);

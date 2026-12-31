@@ -67,7 +67,10 @@
     "tools:statistics.timing.total",
     "tools:budget.total",
     "tools:budget.sectionTotal",
-    "tools:budget.subtotal"
+    "tools:budget.subtotal",
+    "templates:system.scriptment.name",
+    "messages:reports.actorScene.actor",
+    "messages:reports.actorScene.columns.actor"
   ],
   "fr": [
     "a11y:colors.indigo",
@@ -322,7 +325,15 @@
     "story:room.date",
     "story:room.notes",
     "tools:rights.note",
-    "story:branches.condition"
+    "story:branches.condition",
+    "tools:playCheck.measures.pages",
+    "templates:system.scriptment.name",
+    "templates:system.scriptment.prose",
+    "messages:reports.firstPages.columns.page",
+    "messages:reports.actorScene.place",
+    "messages:reports.actorScene.columns.page",
+    "messages:reports.actorScene.columns.pages",
+    "tools:promptBook.page"
   ],
   "pt": [
     "addons:assistant.settings.addressExamples",
@@ -332,6 +343,8 @@
     "common:altText.short",
     "dialogs:dubbing.dropFrame",
     "dialogs:pitch.fileSuffix",
+    "dialogs:pitchScript.slide",
+    "dialogs:pitchScript.slideCue",
     "dialogs:submission.field.logline",
     "dialogs:submission.summary.logline",
     "editor:scribble.backspace",
@@ -409,7 +422,9 @@
     "tools:budget.subtotal",
     "tools:budget.namedPercent",
     "tools:shootLog.take",
-    "tools:shootLog.takes"
+    "tools:shootLog.takes",
+    "templates:system.scriptment.name",
+    "messages:reports.actorScene.place"
   ],
   "tr": [
     "addons:assistant.settings.addressExamples",
@@ -439,7 +454,9 @@
     "templates:system.podcast.name",
     "toolbar:fontPicker.group.cjk",
     "tools:goals.sprint.title",
-    "tools:sides.modes.sides"
+    "tools:sides.modes.sides",
+    "templates:system.scriptment.name",
+    "tools:promptBook.department.video"
   ],
   "hi": [
     "common:altText.short",

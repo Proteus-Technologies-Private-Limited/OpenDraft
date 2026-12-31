@@ -20,6 +20,8 @@ export interface CoverageFileOptions {
   language: string | null;
   /** The report's own words read right to left, so its tables do too. */
   rtl: boolean;
+  /** Points for the lists' text, when it is to be read from further away. */
+  listSize?: number;
 }
 
 export interface CoveragePdfOptions extends CoverageFileOptions {
@@ -97,12 +99,12 @@ export async function coveragePdf(report: CoverageReport, options: CoveragePdfOp
       y += lineH;
     }
   };
-  const heading = (text: string) => {
+  const heading = (text: string, under = SIZE) => {
     // Never alone at the foot of a page: two lines of what it heads come with it.
     y += 10;
-    room(20 + LINE * 2);
+    room(20 + under * 1.4 * 2);
     pdf.setTextColor(...ACCENT);
-    block('H2', text, MARGIN, usable, 'bold', 12.5);
+    block('H2', text, MARGIN, usable, 'bold', Math.max(12.5, under));
     pdf.setTextColor(0);
     y += 2;
   };
@@ -146,15 +148,22 @@ export async function coveragePdf(report: CoverageReport, options: CoveragePdfOp
 
   if (report.verdicts.length) {
     const gap = 14;
-    const width = (usable - gap) / 2;
+    const columns = Math.max(2, report.verdicts.length);
+    const width = (usable - gap * (columns - 1)) / columns;
     const inner = width - 24;
     pdf.setFontSize(9);
     const labels = report.verdicts.map((v) => wrap(v.label, inner, 'normal'));
     const labelH = Math.max(...labels.map((l) => l.length)) * 12;
-    const height = labelH + 40;
+    // Smaller on a narrow page, where three boxes can't hold a word at full size.
+    const words = report.verdicts.flatMap((v) => v.value.split(/\s+/));
+    let valueSize = 15;
+    pdf.setFontSize(valueSize);
+    while (valueSize > 8 && words.some((word) => measure(word, 'bold') > inner)) pdf.setFontSize(--valueSize);
+    const values = report.verdicts.map((v) => wrap(v.value, inner, 'bold'));
+    const height = labelH + 22 + Math.max(...values.map((l) => l.length)) * 18;
     y += 12;
     room(height);
-    report.verdicts.forEach((verdict, i) => {
+    report.verdicts.forEach((_, i) => {
       const box = from(i * (width + gap), width);
       pdf.setFillColor(237, 242, 249);
       pdf.rect(box, y, width, height, 'F');
@@ -163,9 +172,9 @@ export async function coveragePdf(report: CoverageReport, options: CoveragePdfOp
         pdf.setFontSize(9);
         pdf.setTextColor(MUTED);
         labels[i].forEach((part, n) => line(part, box + 12, inner, y + 18 + n * 12, 'normal', rtl));
-        pdf.setFontSize(15);
+        pdf.setFontSize(valueSize);
         pdf.setTextColor(...ACCENT);
-        line(verdict.value, box + 12, inner, y + labelH + 26, 'bold', rtl);
+        values[i].forEach((part, n) => line(part, box + 12, inner, y + labelH + 26 + n * 18, 'bold', rtl));
         pdf.setTextColor(0);
       });
     });
@@ -180,9 +189,10 @@ export async function coveragePdf(report: CoverageReport, options: CoveragePdfOp
     const areas = grid.rows.map((row) => wrap(row.label, areaW - 12, 'normal'));
     const headH = Math.max(...heads.map((h) => h.length)) * 13 + 8;
     const heights = areas.map((lines) => lines.length * 13 + 8);
-    // The grid is read across at a glance, so it is never split.
+    // The grid is read across at a glance, so it is only split when it is
+    // taller than a page, and then its headings are drawn again.
     y += 10;
-    room(22 + headH + heights.reduce((sum, h) => sum + h, 0));
+    room(Math.min(22 + headH + heights.reduce((sum, h) => sum + h, 0), bottom - MARGIN));
     pdf.setTextColor(...ACCENT);
     block('H2', grid.heading, MARGIN, usable, 'bold', 12.5);
     pdf.setTextColor(0);
@@ -193,17 +203,30 @@ export async function coveragePdf(report: CoverageReport, options: CoveragePdfOp
     const middle = (text: string, column: number, at: number) =>
       write(text, from(areaW + column * cellW, cellW) + cellW / 2, at, 'bold', { align: 'center' });
     const table = tags.element('Table');
-    tags.open(table);
-    pdf.setFillColor(237, 242, 249);
-    pdf.rect(MARGIN, y, usable, headH, 'F');
-    tags.open(tags.element('TR'));
-    heads.forEach((lines, column) => tags.tag('TH', () => {
+    const shade = () => {
+      pdf.setFillColor(237, 242, 249);
+      pdf.rect(MARGIN, y, usable, headH, 'F');
+    };
+    const head = (lines: string[], column: number) => {
       pdf.rect(from(areaW + column * cellW, cellW), y, cellW, headH);
       lines.forEach((part, n) => middle(part, column, y + 14 + n * 13));
-    }, { scope: 'Column' }));
+    };
+    tags.open(table);
+    shade();
+    tags.open(tags.element('TR'));
+    heads.forEach((lines, column) => tags.tag('TH', () => head(lines, column), { scope: 'Column' }));
     tags.close();
     y += headH;
     grid.rows.forEach((row, r) => {
+      const page = pdf.getNumberOfPages();
+      room(heights[r]);
+      if (pdf.getNumberOfPages() > page) {
+        tags.artifact(() => {
+          shade();
+          heads.forEach(head);
+        });
+        y += headH;
+      }
       tags.open(tags.element('TR'));
       tags.tag('TH', () => {
         pdf.rect(from(0, areaW), y, areaW, heights[r]);
@@ -223,13 +246,14 @@ export async function coveragePdf(report: CoverageReport, options: CoveragePdfOp
   section(texts.synopsis);
   section(texts.comments);
 
+  const listSize = options.listSize ?? SIZE;
   for (const { heading: title, list } of lists) {
-    heading(title);
+    if (title) heading(title, listSize);
     for (const c of list) {
-      room(LINE * (c.name && c.about ? 2 : 1));
-      if (c.name) block('P', c.name, MARGIN, usable, 'bold');
-      for (const para of paragraphs(c.about)) block('P', para, MARGIN, usable, 'normal');
-      y += 5;
+      room(listSize * 1.4 * (c.name && c.about ? 2 : 1));
+      if (c.name) block('P', c.name, MARGIN, usable, 'bold', listSize);
+      for (const para of paragraphs(c.about)) block('P', para, MARGIN, usable, 'normal', listSize);
+      y += Math.floor(listSize / 2);
     }
   }
 
@@ -263,10 +287,10 @@ export async function coverageDocx(report: CoverageReport, options: CoverageFile
   const run = (text: string, style: { bold?: boolean; size?: number; color?: string } = {}) =>
     new TextRun({ text, font: runFont(text, WORD_FONT), rightToLeft: readsRtl(text), ...style });
   const color = ACCENT.map((n) => n.toString(16).padStart(2, '0')).join('');
-  const heading = (text: string, first = false) => new Paragraph({
+  const heading = (text: string, first = false, size = 0) => new Paragraph({
     heading: first ? HeadingLevel.HEADING_1 : HeadingLevel.HEADING_2, bidirectional: readsRtl(text), keepNext: true,
     spacing: { before: first ? 0 : 240, after: first ? 160 : 60 },
-    children: [run(text, { bold: true, size: first ? 40 : 25, color })],
+    children: [run(text, { bold: true, size: first ? 40 : Math.max(25, size), color })],
   });
   const body = (text: string, style: { bold?: boolean; size?: number; keepNext?: boolean; after?: number } = {}) => new Paragraph({
     bidirectional: readsRtl(text), keepNext: style.keepNext, spacing: { after: style.after ?? 100, line: 288 },
@@ -298,6 +322,8 @@ export async function coverageDocx(report: CoverageReport, options: CoverageFile
   };
 
   const { grid, texts } = report;
+  // Word counts in half points.
+  const listSize = options.listSize && options.listSize * 2;
   const children = [heading(report.heading, true), ...(report.facts.length ? [pairs(report.facts)] : []), ...section(texts.logline)];
   if (report.verdicts.length) children.push(new Paragraph({ spacing: { after: 60 }, children: [] }), pairs(report.verdicts, 28));
   if (grid) {
@@ -321,11 +347,11 @@ export async function coverageDocx(report: CoverageReport, options: CoverageFile
   }
   children.push(...section(texts.synopsis), ...section(texts.comments));
   for (const { heading: title, list } of reportLists(report)) {
-    children.push(heading(title), ...list.flatMap((c) => {
+    children.push(...(title ? [heading(title, false, listSize)] : []), ...list.flatMap((c) => {
       const about = paragraphs(c.about);
       return [
-        ...(c.name ? [body(c.name, { bold: true, keepNext: !!about.length, after: about.length ? 0 : 100 })] : []),
-        ...about.map((para, i) => body(para, { after: i < about.length - 1 ? 0 : 100 })),
+        ...(c.name ? [body(c.name, { bold: true, size: listSize, keepNext: !!about.length, after: about.length ? 0 : 100 })] : []),
+        ...about.map((para, i) => body(para, { size: listSize, after: i < about.length - 1 ? 0 : 100 })),
       ];
     }));
   }

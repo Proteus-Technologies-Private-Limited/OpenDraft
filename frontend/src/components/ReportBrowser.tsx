@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { ModalOverlay } from './ModalOverlay';
 import type { ReportTable } from '../plugins/registry';
 import type { ReportPart } from '../utils/scriptReports';
+import { AmountsHiddenNote, HideAmountsButton } from './BudgetAmounts';
 import { ReportTableView } from './ReportTableView';
 import { saveReport } from '../utils/reportExport';
 import { showToast } from './Toast';
@@ -21,6 +22,8 @@ export interface ReportChoice {
   build: (part?: string) => ReportTable | Promise<ReportTable>;
   /** The parts it can be narrowed to, such as each department's; offered in a list above it. */
   parts?: () => ReportPart[];
+  /** What that list calls the report itself; left out, "Everything". */
+  whole?: string;
   /** Shown above the preview while this report is chosen: what it asks the writer. */
   controls?: React.ReactNode;
 }
@@ -145,7 +148,7 @@ const ReportBrowser: React.FC<Props> = ({ title, choices, initial, sourceTitle, 
               <label className="reports-part">
                 <span>{t('reports.show')}</span>
                 <select value={part} onChange={(e) => setChosen({ ...chosen, [selected]: e.target.value })}>
-                  <option value="">{t('reports.everything')}</option>
+                  <option value="">{choice?.whole ?? t('reports.everything')}</option>
                   {parts.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
                 </select>
               </label>
@@ -154,6 +157,7 @@ const ReportBrowser: React.FC<Props> = ({ title, choices, initial, sourceTitle, 
             {ready && (
               <>
                 {table.summary && <p className="reports-summary">{table.summary}</p>}
+                {table.money && <div className="budget-amounts"><HideAmountsButton /><AmountsHiddenNote /></div>}
                 <ReportTableView table={table} />
                 {!!table.notes?.length && (
                   <div className="reports-notes">{table.notes.map((note, i) => <p key={i}>{note}</p>)}</div>

@@ -41,6 +41,23 @@ describe('addTemplate', () => {
     expect(board.beats.map((b) => b.title)).toEqual([1, 2, 3, 4, 5, 6, 7, 8].map((n) => `Sequence ${n}`));
   });
 
+  it('heads each act of the Inner and Outer Journey with its inner stage, in a colour of its own', () => {
+    const journey = STRUCTURE_TEMPLATES.find((t) => t.id === 'innerOuter')!;
+    const board = addTemplate(journey, { beatColumns: [], beats: [] }, text);
+    expect(board.beatColumns.map((c) => c.title)).toEqual(['Act One', 'Act Two (A)', 'Act Two (B)', 'Act Three', 'Characters']);
+    const cards = board.beatColumns.map((c) => board.beats.filter((b) => b.columnId === c.id));
+    expect(cards.map((column) => column.map((b) => b.title))).toEqual([
+      ['Inside: Divided', 'Sequence 1', 'The Hook', 'Sequence 2', 'The Lock'],
+      ['Inside: Coming Apart', 'Sequence 3', 'Sequence 4'],
+      ['Inside: Coming Together', 'Sequence 5', 'Sequence 6'],
+      ['Inside: Whole', 'Sequence 7', 'Sequence 8'],
+      ['Main Character', 'Opponent', 'Closest Bond', 'Guide', 'Wild Card'],
+    ]);
+    expect(board.beats.filter((b) => b.color).map((b) => b.title)).toEqual(
+      cards.slice(0, 4).map((column) => column[0].title),
+    );
+  });
+
   it('starts Idea to Draft with the story questions, then one card per act', () => {
     const idea = STRUCTURE_TEMPLATES.find((t) => t.id === 'ideaToDraft')!;
     const board = addTemplate(idea, { beatColumns: [], beats: [] }, text);

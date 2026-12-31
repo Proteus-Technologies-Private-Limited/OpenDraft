@@ -1093,6 +1093,10 @@
       "snowflake": {
         "name": "Kar Tanesi Yöntemi",
         "hint": "Randy Ingermanson’ın on adımı: tek bir cümle önce eksiksiz bir plana, sonra bir taslağa dönüşür."
+      },
+      "innerOuter": {
+        "name": "İç ve Dış Yolculuk",
+        "hint": "Sekiz sekans, yanında kahramanın dört iç aşaması ve her karakterin işlevi. Scott Myers’tan yola çıkarak."
       }
     },
     "column": {
@@ -1112,7 +1116,8 @@
       "idea": "Fikir",
       "snowSummary": "Özetle",
       "snowExpand": "Genişlet",
-      "snowScenes": "Sahneler"
+      "snowScenes": "Sahneler",
+      "cast": "Karakterler"
     },
     "beat": {
       "setup": {
@@ -1393,6 +1398,50 @@
       "snowDraft": {
         "title": "İlk Taslak",
         "text": "Sahne sahne yazın."
+      },
+      "innerDivided": {
+        "title": "İçeride: Bölünmüş",
+        "text": "Kahraman dünyaya ne gösteriyor, kendinden bile ne saklıyor?"
+      },
+      "innerApart": {
+        "title": "İçeride: Dağılıyor",
+        "text": "Hangi eski inançlar ve alışkanlıklar artık işe yaramıyor, çatlaklardan ne görünüyor?"
+      },
+      "innerTogether": {
+        "title": "İçeride: Toparlanıyor",
+        "text": "Kendinde neye güvenmeye başlıyor ve ona kim yardım ediyor?"
+      },
+      "innerWhole": {
+        "title": "İçeride: Bütün",
+        "text": "Doruk noktasında, başta yapamayacağı neyi yapıyor?"
+      },
+      "hook": {
+        "title": "Kanca",
+        "text": "1. sekansın sonunda kahramanı hikâyenin içine çeken olay."
+      },
+      "lock": {
+        "title": "Dönüşü Olmayan Nokta",
+        "text": "Kahraman kararını verir ya da buna zorlanır. Buradan geri dönüş yok."
+      },
+      "roleOpponent": {
+        "title": "Rakip",
+        "text": "Kahramanın karşısında kim ya da ne var ve onun hangi kusurunu ortaya çıkarıyor?"
+      },
+      "roleBond": {
+        "title": "En Yakın Bağ",
+        "text": "Kahraman en çok kime yakın ve bu kişi onda neyi açığa çıkarıyor?"
+      },
+      "roleGuide": {
+        "title": "Yol Gösteren",
+        "text": "Kahramanın öğrenmesi gereken şeyi kim biliyor ve nasıl öğretiyor?"
+      },
+      "roleWildCard": {
+        "title": "Ne Yapacağı Belirsiz",
+        "text": "Kahramanı durmadan sınayan, bir an dost bir an tehdit olan kim?"
+      },
+      "roleHero": {
+        "title": "Ana Karakter",
+        "text": "Ne istiyor ve farkında olmadan neye ihtiyacı var?"
       }
     },
     "added": "{{name}} panoya eklendi."

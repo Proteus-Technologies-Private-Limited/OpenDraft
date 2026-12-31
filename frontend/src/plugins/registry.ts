@@ -279,6 +279,12 @@ export interface ReportTable {
    * plain number, for a spreadsheet to add up. Without it they read as they are.
    */
   numberFormat?: Intl.NumberFormatOptions;
+  /**
+   * The figures are amounts of money, which the writer can hide on screen
+   * (Hide amounts in the budget); an export always has them. Lists the amounts
+   * written inside the table's text cells too, so they are hidden with the rest.
+   */
+  money?: readonly string[];
   /** Set the PDF's pages upright, for a long table of few columns. Without it they are landscape. */
   portrait?: boolean;
   /**
