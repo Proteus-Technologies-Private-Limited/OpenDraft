@@ -35,7 +35,7 @@ const road: Scene = { uid: 'r', heading: 'EXT. ROAD - DAY', lines: ['Dust.', 'No
 
 const days = [day('d1', ['k', 'y']), day('d2', ['r'])];
 const compare = (before: JSONContent, after: JSONContent, schedule = days, live = true) =>
-  scheduleChanges(sceneSnapshots(input(before)), sceneSnapshots(input(after)), layOutSchedule(schedule, scheduleScenes(input(after))).days, DEFAULT_TAG_CATEGORIES, live);
+  scheduleChanges(sceneSnapshots(input(before)), sceneSnapshots(input(after)), layOutSchedule(schedule, scheduleScenes(input(after))).days, DEFAULT_TAG_CATEGORIES, { live });
 const original = script(kitchen, yard, road);
 
 describe('what a new draft changes', () => {
@@ -143,6 +143,52 @@ describe('knowing a scene again without ids', () => {
     expect(rewritten.filter((p) => p.before && p.after)).toEqual([]);
   });
 
+  const same = (before: Scene[], after: Scene[]) => {
+    const [olds, news] = [sceneSnapshots(input(script(...before))), sceneSnapshots(input(script(...after)))];
+    return pairScenes(olds, news).map((p) => [p.before ? olds.indexOf(p.before) : null, p.after ? news.indexOf(p.after) : null]);
+  };
+
+  it('pairs scenes that read alike in script order, even with nothing under them', () => {
+    const hall: Scene = { heading: 'INT. HALL - DAY' };
+    const list = [hall, bare(kitchen), hall, hall];
+    expect(same(list, list)).toEqual([[0, 0], [1, 1], [2, 2], [3, 3]]);
+    // Another scene put on a day, and so given an id, changes nothing.
+    expect(compare(script(...list), script(hall, kitchen, hall, hall)).scenes).toEqual([]);
+    // One of them written out is still that scene.
+    expect(same(list, [hall, bare(kitchen), { ...hall, lines: ['Smoke.'] }, hall]).every(([b, a]) => b !== null && a !== null)).toBe(true);
+  });
+
+  it('does not go by the number in a draft that was numbered again', () => {
+    const list: Scene[] = ['HALL', 'BAR', 'HALL', 'YARD'].map((place, i) => ({
+      number: String(i + 1), heading: `INT. ${place} - DAY`, lines: ['Yes.', `First ${i}.`, `Then ${i}.`, `Last ${i}.`],
+    }));
+    const edited = list.map((s) => ({ ...s, lines: [...s.lines!.slice(0, 3), 'New end.'] }));
+    const inserted = [{ heading: 'INT. HALL - DAY', lines: ['Yes.', 'Nobody.'] }, ...edited].map((s, i) => ({ ...s, number: String(i + 1) }));
+    expect(same(list, inserted)).toEqual([[null, 0], [0, 1], [1, 2], [2, 3], [3, 4]]);
+  });
+
+  it('keeps a numbered scene under a new heading when its text is the same', () => {
+    const list = [{ number: '1', heading: 'INT. HALL - DAY', lines: ['He runs.'] }];
+    expect(same(list, [{ ...list[0], heading: 'EXT. ROAD - NIGHT' }])).toEqual([[0, 0]]);
+    expect(same(list, [{ number: '1', heading: 'EXT. ROAD - NIGHT', lines: ['He runs.', 'She falls.', 'Dust.'] }])).toEqual([[null, 0], [0, null]].sort(() => -1));
+  });
+
+  it('leaves transitions and parentheticals out of the match', () => {
+    const of = (heading: string, line: string): JSONContent[] => [
+      { type: 'sceneHeading', attrs: {}, content: [text(heading)] }, { type: 'action', content: [text(line)] },
+      { type: 'character', content: [text('ANNA')] }, { type: 'parenthetical', content: [text('(beat)')] }, { type: 'transition', content: [text('CUT TO:')] },
+    ];
+    const [b, a] = [of('INT. HALL - DAY', 'He runs.'), of('EXT. ROAD - DAY', 'She sings.')].map((content) => sceneSnapshots(input({ type: 'doc', content })));
+    expect(pairScenes(b, a)).toHaveLength(2);
+  });
+
+  it('knows an omitted scene by its number, which is all it keeps', () => {
+    const list = [{ ...bare(kitchen), number: '1' }, { ...bare(yard), number: '2' }];
+    const omitted: Scene[] = [list[0], { number: '2', heading: 'OMITTED', omitted: true }];
+    expect(compare(script(...list), script(...omitted)).scenes.map((s) => s.kind)).toEqual(['omitted']);
+    expect(compare(script(...omitted), script(...list)).scenes.map((s) => s.kind)).toEqual(['restored']);
+  });
+
   it('never takes two scenes for one, and loses none', () => {
     const many = script(...Array.from({ length: 6 }, (_, i) => ({ heading: 'INT. HALL - DAY', lines: ['She waits.', `Beat ${i % 3}.`] })));
     const found = pairScenes(sceneSnapshots(input(many)), sceneSnapshots(input(many)));
@@ -186,6 +232,21 @@ describe('what the schedule was made from', () => {
     expect(next.scenes.map((s) => [s.uid, s.cast])).toEqual([['k', ['ANNA']], ['y', ['CARL']], ['r', ['ANNA']], ['n', []]]);
   });
 
+  it('says nothing of a scene that was never on a day, but of a new one', () => {
+    const since = (doc: JSONContent, schedule: ShootDay[]) => scheduleChanges(
+      started.scenes, sceneSnapshots(input(doc)), layOutSchedule(schedule, scheduleScenes(input(doc))).days, DEFAULT_TAG_CATEGORIES, { live: true, sinceScheduled: true },
+    ).scenes.map((s) => [s.kind, s.heading]);
+    const edited = script(kitchen, { ...yard, lines: ['Rain falls.', 'A cat.'], cast: ['CARL'] }, { uid: 'n', heading: 'INT. BAR - DAY', lines: ['Smoke.'] });
+    expect(since(edited, [day('d1', ['k'])])).toEqual([['new', 'INT. BAR - DAY']]);
+    expect(since(edited, [day('d1', ['k', 'y'])])).toEqual([['changed', 'EXT. YARD - NIGHT'], ['new', 'INT. BAR - DAY']]);
+  });
+
+  it('knows a scene typed again once it is back on its day', () => {
+    const again = script(kitchen, { ...yard, uid: 'y2' }, road);
+    const next = baselineAfter(started, [day('d1', ['k', 'y'])], [day('d1', ['k', 'y', 'y2'])], now(again))!;
+    expect(next.scenes.map((s) => s.uid)).toEqual(['k', 'y2', 'r']);
+  });
+
   it('stays as it is when scenes only move or leave', () => {
     const read = () => { throw new Error('not needed'); };
     expect(baselineAfter(started, [day('d1', ['k', 'y'])], [day('d1', ['y']), day('d2', ['k'])], read)).toBe(started);
@@ -197,9 +258,18 @@ describe('what the schedule was made from', () => {
   });
 
   it('follows a renamed character', () => {
-    const renamed = renameInBaseline(started, 'Anna', 'Hanna')!;
+    const hanna = { ...kitchen, lines: ['Hanna pours coffee.', 'The clock stops.'], cast: ['HANNA'] };
+    const scenes = (...list: Scene[]) => sceneSnapshots(input(script(...list)));
+    const before = scenes(kitchen, yard, road);
+    const after = scenes(hanna, yard, { ...road, cast: ['HANNA'] });
+    // Nothing had changed, so nothing has: the text that names her is kept as it reads now.
+    expect(renameInBaseline(started, 'Anna', 'Hanna', before, after)!.scenes).toEqual(after);
+    expect(renameInBaseline(started, 'NOBODY', 'X', before, before)).toBe(started);
+    // A scene changed before the rename still shows its change.
+    const added = { ...kitchen, lines: ['Anna pours coffee.', 'The clock stops.', 'Glass breaks.'] };
+    const renamed = renameInBaseline(started, 'Anna', 'Hanna', scenes(added, yard, road), scenes({ ...added, lines: ['Hanna pours coffee.', 'The clock stops.', 'Glass breaks.'], cast: ['HANNA'] }, yard, { ...road, cast: ['HANNA'] }))!;
     expect(renamed.scenes.map((s) => s.cast)).toEqual([['HANNA'], ['BEN'], ['HANNA']]);
-    expect(renameInBaseline(started, 'NOBODY', 'X')).toBe(started);
+    expect(renamed.scenes.map((s, i) => s.lines === before[i].lines)).toEqual([true, true, true]);
   });
 
   it('is read back as it was saved, and safely when it is damaged', () => {

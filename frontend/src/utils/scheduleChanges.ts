@@ -77,8 +77,12 @@ const spaced = (text: string) => text.replace(/\s+/g, ' ').trim().toUpperCase();
 
 export function scheduleChanges(
   older: readonly SceneSnapshot[], newer: readonly SceneSnapshot[], days: readonly ScheduledDay[], categories: readonly TagCategory[],
-  /** The newer side is the script the schedule is in, whose scenes its strips have to find. */
-  live = false,
+  { live = false, sinceScheduled = false }: {
+    /** The newer side is the script the schedule is in, whose scenes its strips have to find. */
+    live?: boolean;
+    /** The older side is the schedule's own record: only what is on a day was scheduled, so of the rest only new scenes count. */
+    sinceScheduled?: boolean;
+  } = {},
 ): ScheduleChanges {
   const names = new Map(categories.map((c) => [c.id, c.name]));
   // By the category's name today, so renaming one, or adding the same one to another script, changes nothing.
@@ -105,7 +109,7 @@ export function scheduleChanges(
     // The same words measure an eighth more or less by where they fall on the page, or on other paper: no longer a scene.
     if (was && is && was.lines === is.lines && sameNames(was.cast, is.cast)) was = { ...was, eighths: is.eighths };
     return { pair, day, was, is, number: (after ?? before)!.number };
-  });
+  }).filter(({ day, was }) => !sinceScheduled || !!day || !was);
 
   const kindOf = ({ before, after }: ScenePair, change: Omit<SceneChange, 'kind'>): ChangeKind | null => {
     if (!before || before.omitted) return !after || after.omitted ? null : before ? 'restored' : 'new';

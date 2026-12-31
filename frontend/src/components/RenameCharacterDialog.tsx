@@ -10,6 +10,7 @@ import { characterFieldIds } from '../utils/sceneStatus';
 import { renameInBudget } from '../utils/budget';
 import { renameInShootLog } from '../utils/shootLog';
 import { renameInBaseline } from '../utils/scheduleBaseline';
+import { openScriptSnapshots } from '../utils/sceneSnapshots';
 import { renameInPromptBook } from '../utils/promptBook';
 import { showToast } from './Toast';
 import { usePluginDataStore } from '../stores/pluginDataStore';
@@ -96,6 +97,8 @@ const RenameCharacterDialog: React.FC<RenameCharacterDialogProps> = ({ editor, n
 
   const apply = () => {
     if (!canApply) return;
+    const { scheduleBaseline, setScheduleBaseline } = useEditorStore.getState();
+    const scenesBefore = scheduleBaseline && openScriptSnapshots(editor.getJSON());
     const tr = editor.state.tr;
     const changed = applyCharacterRename(tr, [...matches.cues, ...chosenMentions]);
     // Costumes noted per scene and per shot follow the character to the new name.
@@ -112,9 +115,10 @@ const RenameCharacterDialog: React.FC<RenameCharacterDialogProps> = ({ editor, n
       const { shootLog, setShootLog } = useEditorStore.getState();
       const logged = renameInShootLog(shootLog, name, targetKey);
       if (logged !== shootLog) setShootLog(logged);
-      const { scheduleBaseline, setScheduleBaseline } = useEditorStore.getState();
-      const scheduled = renameInBaseline(scheduleBaseline, name, targetKey);
-      if (scheduled !== scheduleBaseline) setScheduleBaseline(scheduled);
+      if (scenesBefore) {
+        const scheduled = renameInBaseline(scheduleBaseline, name, targetKey, scenesBefore, openScriptSnapshots(editor.getJSON()));
+        if (scheduled !== scheduleBaseline) setScheduleBaseline(scheduled);
+      }
       const { promptBook, setPromptBook } = useEditorStore.getState();
       const prompted = renameInPromptBook(promptBook, name, targetKey);
       if (prompted !== promptBook) setPromptBook(prompted);

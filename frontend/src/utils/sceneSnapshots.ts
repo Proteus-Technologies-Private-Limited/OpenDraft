@@ -3,8 +3,10 @@ import type { JSONContent } from '@tiptap/react';
 import { needsOf } from './departmentBreakdown';
 import { jsonBlockText, singleLine } from './nodeText';
 import { isNonPrintingType } from './nonPrinting';
-import type { SceneSnapshot, SnapshotItem } from './scheduleBaseline';
+import { COMMON_LINE, type SceneSnapshot, type SnapshotItem } from './scheduleBaseline';
 import { collectReportScenes, scheduleScenes, type ReportInput } from './scriptReports';
+import { activeTimingOptions } from './scriptTiming';
+import { useEditorStore } from '../stores/editorStore';
 
 /** FNV-1a of a line without its case and spacing, in base 36. */
 function lineHash(text: string): string {
@@ -20,7 +22,9 @@ function hashesOf(node: JSONContent): string[] {
   const type = node.type || '';
   if (type === 'dualDialogue' || type === 'dualDialogueColumn') return (node.content ?? []).flatMap(hashesOf);
   if (type === 'character' || type === 'titlePage' || isNonPrintingType(type)) return [];
-  return [lineHash(singleLine(jsonBlockText(node)))].filter(Boolean);
+  const hash = lineHash(singleLine(jsonBlockText(node)));
+  if (!hash) return [];
+  return [type === 'transition' || type === 'parenthetical' ? COMMON_LINE + hash : hash];
 }
 
 /** The script's scenes as they read now. */
@@ -43,4 +47,10 @@ export function sceneSnapshots(input: ReportInput): SceneSnapshot[] {
       ...(scenes[i].omitted ? { omitted: true as const } : {}),
     };
   });
+}
+
+/** The open script's scenes, from `doc` and what the editor's store holds with it. */
+export function openScriptSnapshots(doc: JSONContent): SceneSnapshot[] {
+  const { characterProfiles, tags, tagCategories, pageLayout } = useEditorStore.getState();
+  return sceneSnapshots({ doc, characterProfiles, tags, tagCategories, timing: activeTimingOptions(pageLayout) });
 }

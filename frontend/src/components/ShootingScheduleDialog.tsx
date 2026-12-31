@@ -48,7 +48,7 @@ import { characterKey } from '../utils/nodeText';
 import ScheduleConflictList from './ScheduleConflictList';
 import ScheduleChangesDialog from './ScheduleChangesDialog';
 import { baselineAfter } from '../utils/scheduleBaseline';
-import { sceneSnapshots } from '../utils/sceneSnapshots';
+import { openScriptSnapshots } from '../utils/sceneSnapshots';
 import { changeSummary, scheduleChanges } from '../utils/scheduleChanges';
 import '../styles/shootingSchedule.css';
 
@@ -121,17 +121,10 @@ const ShootingScheduleDialog: React.FC<{ editor: Editor; /** Save these scenes a
     });
   }, [doc]);
   const hasBaseline = !!baseline;
-  const snapshots = useMemo(() => {
-    if (!doc || !hasBaseline) return null;
-    const s = useEditorStore.getState();
-    return sceneSnapshots({
-      doc: docJSON(doc), characterProfiles: s.characterProfiles, tags: s.tags, tagCategories: s.tagCategories,
-      timing: activeTimingOptions(s.pageLayout),
-    });
-  }, [doc, hasBaseline]);
+  const snapshots = useMemo(() => (doc && hasBaseline ? openScriptSnapshots(docJSON(doc)) : null), [doc, hasBaseline]);
   const layout = useMemo(() => layOutSchedule(days, scenes), [days, scenes]);
   const changed = useMemo(() => (baseline && snapshots
-    ? changeSummary(scheduleChanges(baseline.scenes, snapshots, layout.days, useEditorStore.getState().tagCategories, true)) : ''), [baseline, snapshots, layout.days]);
+    ? changeSummary(scheduleChanges(baseline.scenes, snapshots, layout.days, useEditorStore.getState().tagCategories, { live: true, sinceScheduled: true })) : ''), [baseline, snapshots, layout.days]);
   // By the day's id: the list can show one unit's days, while a person's other day can be another unit's.
   const conflicts = useMemo(() => {
     const found = scheduleConflicts(layout.days, contacts);
@@ -190,7 +183,7 @@ const ShootingScheduleDialog: React.FC<{ editor: Editor; /** Save these scenes a
   const update = (next: ShootDay[]) => {
     if (next === days) return;
     // Read from the editor: the scene just placed may have been given its id a moment ago.
-    const now = () => sceneSnapshots({ ...reportInput(), doc: docJSON(editor.state.doc) });
+    const now = () => openScriptSnapshots(docJSON(editor.state.doc));
     const kept = baselineAfter(baseline, useEditorStore.getState().shootingSchedule, next, now);
     if (kept !== baseline) setBaseline(kept);
     setDays(next);

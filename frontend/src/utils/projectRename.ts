@@ -25,6 +25,8 @@ import { renamedCharacterAttr } from './sceneDetails';
 import { normalizeBudget, renameInBudget } from './budget';
 import { normalizeShootLog, renameInShootLog } from './shootLog';
 import { normalizeScheduleBaseline, renameInBaseline } from './scheduleBaseline';
+import { sceneSnapshots } from './sceneSnapshots';
+import { savedReportInput } from './savedReportInput';
 import { normalizePromptBook, renameInPromptBook } from './promptBook';
 import { characterFieldIds, normalizeSceneFieldSetup } from './sceneStatus';
 import { locationNamed, normalizeLocationName, parseLocationFromHeading } from './locationData';
@@ -257,12 +259,6 @@ function renameCharacterDetails(content: Record<string, unknown>, next: Record<s
     next._shootLog = renamedLog;
     changed++;
   }
-  const baseline = normalizeScheduleBaseline(content._scheduleBaseline);
-  const renamedBaseline = renameInBaseline(baseline, from, to);
-  if (renamedBaseline !== baseline) {
-    next._scheduleBaseline = renamedBaseline;
-    changed++;
-  }
   const promptBook = normalizePromptBook(content._promptBook);
   const renamedBook = renameInPromptBook(promptBook, from, to);
   if (renamedBook !== promptBook) {
@@ -326,7 +322,14 @@ export function applyRenameChanges(
   if (kind === 'character' && renamesCharacterData(all, chosen)) {
     const from = characterKey(oldName);
     const to = characterKey(newName);
-    if (from && to && from !== to) changed += renameCharacterDetails(content, next, from, to);
+    if (from && to && from !== to) {
+      changed += renameCharacterDetails(content, next, from, to);
+      const baseline = changed ? normalizeScheduleBaseline(content._scheduleBaseline) : null;
+      if (baseline) {
+        const scenes = (of: Record<string, unknown>) => sceneSnapshots(savedReportInput(of));
+        next._scheduleBaseline = renameInBaseline(baseline, from, to, scenes(content), scenes(next));
+      }
+    }
   }
   return changed ? { content: next, changed } : { content, changed: 0 };
 }

@@ -18,6 +18,7 @@ import { useProjectStore } from '../stores/projectStore';
 import { formatDate, formatDateTime } from '../i18n/format';
 import { confirmAction } from '../utils/confirmAction';
 import { draftText } from '../utils/draftTree';
+import { isImportCancelled } from '../utils/pdfImportReview';
 import { sanitizeExportFilename } from '../utils/exportFilename';
 import { saveReport, saveTablesPdf } from '../utils/reportExport';
 import { savedReportInput } from '../utils/savedReportInput';
@@ -85,11 +86,11 @@ const ScheduleChangesDialog: React.FC<{
   });
   const found = useMemo(() => {
     if (!compared) return null;
-    const changes = scheduleChanges(compared.older, compared.newer, days, categories, compared.live);
+    const changes = scheduleChanges(compared.older, compared.newer, days, categories, { live: compared.live, sinceScheduled: compared.choice === SCHEDULED });
     return { summary: changeSummary(changes), tables: changeTables(changes, categories) };
     // `compared` is made anew each time this draws; its two sides are not.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [compared?.older, compared?.newer, compared?.live, days, categories]);
+  }, [compared?.older, compared?.newer, compared?.live, compared?.choice, days, categories]);
 
   /** Read what to compare with; `read` gives null when the writer picked nothing. */
   const pick = async (read: () => Promise<Compared | null>) => {
@@ -102,6 +103,7 @@ const ScheduleChangesDialog: React.FC<{
       setMessage(empty ? t('scheduleChanges.noScenes', { name: next.name }) : '');
       if (!empty) setPicked(next);
     } catch (err) {
+      if (isImportCancelled(err)) return;
       console.error('[schedule] could not read the draft to compare with', err);
       if (turn === reading.current) setMessage(t('scheduleChanges.readFailed'));
     } finally {

@@ -577,6 +577,9 @@ function applyYjsToStore() {
     const scheduled = metaMap.get('scheduleBaseline');
     if (scheduled) {
       try { store.setScheduleBaseline(JSON.parse(scheduled)); } catch { /* ignore */ }
+    } else if (sch) {
+      // Hosted by a version that keeps none: ours is of the script open before.
+      store.setScheduleBaseline(null);
     }
 
     const bud = metaMap.get('budget');
