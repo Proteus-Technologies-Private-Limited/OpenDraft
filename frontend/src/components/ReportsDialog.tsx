@@ -22,11 +22,12 @@ import { useOpenScripts, useOwnProject, useSeriesBible } from '../hooks/useSerie
 import { usePluginDataStore } from '../stores/pluginDataStore';
 import { STORY_BIBLE_KEY, readStoryBible } from '../utils/storyBible';
 import { readingLanguage } from '../utils/documentLanguage';
-import { scriptPages } from '../utils/printedPages';
+import { pageSpans, scriptPages } from '../utils/printedPages';
+import { CHANGE_TIMES, DEFAULT_CHANGE_TIME } from '../utils/actorSceneReport';
 import { untaggedCosts } from '../utils/costlyScenesReport';
 import { findTagSuggestions } from '../utils/tagSuggestions';
 import { scriptIsEnglish } from '../utils/acceptTagSuggestions';
-import { activeTimingOptions } from '../utils/scriptTiming';
+import { activeTimingOptions, formatSceneDuration } from '../utils/scriptTiming';
 import { readOtherEpisodes } from '../services/otherEpisodes';
 import { readStorySeries } from '../stores/storySeriesStore';
 import type { StorySeries } from '../utils/setupPayoff';
@@ -38,7 +39,7 @@ import { canEditScript } from '../utils/storyboardUpload';
 import { useWriterContributions } from '../hooks/useWriterContributions';
 
 /** The reports that name printed pages. */
-const PAGED_REPORTS = new Set(['clearance', 'costly-scenes', 'first-pages']);
+const PAGED_REPORTS = new Set(['clearance', 'costly-scenes', 'first-pages', 'actor-scene']);
 
 interface Props {
   editor: Editor | null;
@@ -47,7 +48,7 @@ interface Props {
 }
 
 const ReportsDialog: React.FC<Props> = ({ editor, isCollabGuest = false, onClose }) => {
-  const { t } = useTranslation(['tools', 'common', 'projects', 'story']);
+  const { t } = useTranslation(['tools', 'common', 'projects', 'story', 'messages']);
   const documentTitle = useEditorStore((s) => s.documentTitle);
 
   // The script as it was when the dialog opened, so every report reads the same text.
@@ -57,6 +58,7 @@ const ReportsDialog: React.FC<Props> = ({ editor, isCollabGuest = false, onClose
   const doc = useMemo<JSONContent>(() => (editorDoc ? docJSON(editorDoc) : { type: 'doc', content: [] }), [editorDoc]);
   const [splitting, setSplitting] = useState(false);
   const [voices, setVoices] = useState<string[]>();
+  const [changeTime, setChangeTime] = useState<number>(DEFAULT_CHANGE_TIME);
   // The other window changes this one too, and its reports count by it.
   const sceneFieldSetup = useEditorStore((s) => s.sceneFieldSetup);
   const contributions = useWriterContributions(doc);
@@ -76,12 +78,14 @@ const ReportsDialog: React.FC<Props> = ({ editor, isCollabGuest = false, onClose
         const printedDoc = printed && editorDoc ? editorDoc.type.schema.nodeFromJSON(printed) : null;
         return {
           doc: printed ?? doc,
-          ...(printed && printedDoc ? { ...scriptPages(printedDoc, s.pageLayout), language: readingLanguage(printed) } : {}),
+          ...(printed ? { language: readingLanguage(printed) } : {}),
+          ...(printedDoc && r.id !== 'actor-scene' ? scriptPages(printedDoc, s.pageLayout) : {}),
           ...(printedDoc && r.id === 'costly-scenes' ? {
             untagged: untaggedCosts(printedDoc, findTagSuggestions({
               doc: printedDoc, tags: s.tags, tagCategories: s.tagCategories, dismissed: s.dismissedTagSuggestions, english: scriptIsEnglish(printedDoc),
             })),
           } : {}),
+          ...(printedDoc && r.id === 'actor-scene' ? { pageSpans: pageSpans(printedDoc, s.pageLayout), changeTime } : {}),
           characterProfiles: s.characterProfiles,
           tags: s.tags,
           tagCategories: s.tagCategories,
@@ -128,9 +132,17 @@ const ReportsDialog: React.FC<Props> = ({ editor, isCollabGuest = false, onClose
             ? { ...table, summary: [table.summary, t('projects:seriesReports.leftOut', { titles: unread.join(', ') })].filter(Boolean).join(' · ') } : table;
         },
         parts: r.parts ? () => r.parts!(input()) : undefined,
+        whole: r.whole,
         controls: r.id === 'writer-split' && canEditScript(editor) ? (
           <button type="button" className="sp-btn reports-control" onClick={() => setSplitting(true)}>{t('story:writerSplit.open')}</button>
-        ) : r.id === 'character-voices' ? <VoicePairPicker doc={doc} value={voices} onChange={setVoices} /> : undefined,
+        ) : r.id === 'character-voices' ? <VoicePairPicker doc={doc} value={voices} onChange={setVoices} /> : r.id === 'actor-scene' ? (
+          <label className="reports-part">
+            <span>{t('messages:reports.actorScene.changeTime')}</span>
+            <select value={changeTime} onChange={(e) => setChangeTime(Number(e.target.value))}>
+              {CHANGE_TIMES.map((seconds) => <option key={seconds} value={seconds}>{formatSceneDuration(seconds)}</option>)}
+            </select>
+          </label>
+        ) : undefined,
       };
     });
     const fromPlugins = pluginRegistry.getReports().map((r): ReportChoice => ({
@@ -141,7 +153,7 @@ const ReportsDialog: React.FC<Props> = ({ editor, isCollabGuest = false, onClose
       build: () => r.build({ editor, doc: editorDoc?.toJSON() ?? { type: 'doc', content: [] }, title: useEditorStore.getState().documentTitle }),
     }));
     return { builtIn, fromPlugins };
-  }, [editor, editorDoc, doc, bible, scripts, isCollabGuest, sceneFieldSetup, ownProject, voices, t]);
+  }, [editor, editorDoc, doc, bible, scripts, isCollabGuest, sceneFieldSetup, ownProject, voices, changeTime, t]);
   const choices = useMemo<ReportChoice[]>(
     () => [...listed.builtIn, contributions, ...listed.fromPlugins], [listed, contributions]);
 

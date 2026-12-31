@@ -56,6 +56,8 @@ import { intimacyStuntReport } from './intimacyStuntReport';
 import { firstPagesReport } from './firstPagesReport';
 import { clearanceParts, clearanceReport } from './clearanceReport';
 import { costlyScenesParts, costlyScenesReport, type UntaggedItem } from './costlyScenesReport';
+import { actorSceneParts, actorSceneReport } from './actorSceneReport';
+import type { PageSpans } from './printedPages';
 import { contentNotesReport } from './contentNotesReport';
 import { departmentBreakdownReport, departmentsWithItems } from './departmentBreakdown';
 import { toneMeetingParts, toneMeetingReport } from './toneMeetingReport';
@@ -110,6 +112,10 @@ export interface ReportInput {
   untagged?: UntaggedItem[];
   /** The same pages counted from 1, whatever number is printed on them. */
   pageOrder?: number[];
+  /** The pages each top-level node runs over, for the actor and scene chart. Absent, it estimates them. */
+  pageSpans?: PageSpans;
+  /** How long an actor needs to change, in seconds (utils/actorSceneReport). */
+  changeTime?: number;
   /** Which of the report's parts to build (BuiltInReport.parts); absent for all of it. */
   part?: string;
 }
@@ -151,6 +157,8 @@ export interface BuiltInReport {
   build: (input: ReportInput) => ReportTable;
   /** The parts the report can be narrowed to, for this script. */
   parts?: (input: ReportInput) => ReportPart[];
+  /** What its list of parts calls the report itself, when it is not simply all of them. */
+  whole?: string;
   /** Whether the report fits this script; left out, it always does. */
   appliesTo?: (doc: JSONContent, template: ReportTemplate) => boolean;
 }
@@ -856,6 +864,8 @@ export const BUILT_IN_REPORTS: BuiltInReport[] = [
   { id: 'story-questions', get label() { return t('story:storyBible.question.report.label'); }, get description() { return t('story:storyBible.question.report.description'); }, build: (input) => questionsReport(input.knowledge ?? []) },
   { id: 'locations', get label() { return t('messages:reports.locations.label'); }, get description() { return t('messages:reports.locations.description'); }, build: locationReport },
   { id: 'cast', get label() { return t('messages:reports.cast.label'); }, get description() { return t('messages:reports.cast.description'); }, build: castReport },
+  { id: 'actor-scene', get label() { return t('messages:reports.actorScene.label'); }, get description() { return t('messages:reports.actorScene.description'); }, build: (input) => actorSceneReport(input),
+    parts: () => actorSceneParts(), get whole() { return t('messages:reports.actorScene.everyPage'); }, appliesTo: (_doc, template) => template.scriptTypeGroup === 'Stage' },
   { id: 'representation', get label() { return t('messages:reports.representation.label'); }, get description() { return t('messages:reports.representation.description'); }, build: (input) => representationReport(input) },
   { id: 'first-appearances', get label() { return t('messages:reports.firstAppearances.label'); }, get description() { return t('messages:reports.firstAppearances.description'); }, build: (input) => firstAppearancesReport(input) },
   { id: 'first-pages', get label() { return t('messages:reports.firstPages.label'); }, get description() { return t('messages:reports.firstPages.description'); }, build: (input) => firstPagesReport(input),
@@ -905,7 +915,7 @@ export function reportsFor(doc: JSONContent, template: ReportTemplate | string):
 }
 
 /** The format a report list is chosen for; a bare id has no rules to go by. */
-export type ReportTemplate = Pick<FormattingTemplate, 'id' | 'rules'>;
+export type ReportTemplate = Pick<FormattingTemplate, 'id' | 'rules' | 'scriptTypeGroup'>;
 
 // ── Output ──────────────────────────────────────────────────────────────────
 
