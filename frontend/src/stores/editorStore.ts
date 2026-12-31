@@ -18,9 +18,12 @@ import type { DraftTree } from '../utils/draftTree';
 import { normalizeSchedule, type ShootDay } from '../utils/shootingSchedule';
 import { normalizeBudget, type Budget } from '../utils/budget';
 import { normalizeShootLog, type ShootLog } from '../utils/shootLog';
+import { normalizeScheduleBaseline, type ScheduleBaseline } from '../utils/scheduleBaseline';
+import { normalizeMusicCueSheet, type MusicCueSheet } from '../utils/musicCueSheet';
 import { normalizePromptBook, type PromptBook } from '../utils/promptBook';
 import { normalizeBoards, type VisualBoard } from '../utils/visualBoards';
 import { normalizeDistribution, type Distribution } from '../utils/distribution';
+import { normalizeLineNotes, type LineNotes } from '../utils/lineNotes';
 import { storedRights, type RightsRecord } from '../utils/rightsRecord';
 import { readSelfChecks, type SelfCheckDraft } from '../utils/selfCheck';
 import { normalizeContacts, type ProductionContact } from '../utils/productionContacts';
@@ -1135,12 +1138,18 @@ interface EditorState {
   /** Shoot days in order, each with its scenes (utils/shootingSchedule). */
   shootingSchedule: ShootDay[];
   setShootingSchedule: (days: unknown) => void;
+  /** The scenes as they read when they were scheduled (utils/scheduleBaseline); null until one is. */
+  scheduleBaseline: ScheduleBaseline | null;
+  setScheduleBaseline: (baseline: unknown) => void;
   /** The production budget (utils/budget); null until the writer starts one. */
   budget: Budget | null;
   setBudget: (budget: unknown) => void;
   /** The script supervisor's setups, takes and days (utils/shootLog); null until something is logged. */
   shootLog: ShootLog | null;
   setShootLog: (log: unknown) => void;
+  /** The music in the finished film or episode (utils/musicCueSheet); null until something is added. */
+  musicCueSheet: MusicCueSheet | null;
+  setMusicCueSheet: (sheet: unknown) => void;
   /** The stage manager's cues and blocking (utils/promptBook); null until something is added. */
   promptBook: PromptBook | null;
   setPromptBook: (book: unknown) => void;
@@ -1153,6 +1162,9 @@ interface EditorState {
   /** What the script is based on and which rights are sold (utils/rightsRecord); null while there is nothing in it. */
   rights: RightsRecord | null;
   setRights: (rights: unknown) => void;
+  /** What actors got wrong in rehearsal (utils/lineNotes); null until a line note is taken. */
+  lineNotes: LineNotes | null;
+  setLineNotes: (notes: unknown) => void;
   /** The writer's answers to the self-check, a set per draft (utils/selfCheck). */
   selfCheck: SelfCheckDraft[];
   setSelfCheck: (drafts: unknown) => void;
@@ -1966,10 +1978,14 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
   setPlotlines: (plotlines) => set({ plotlines: normalizePlotlines(plotlines) }),
   shootingSchedule: [],
   setShootingSchedule: (days) => set({ shootingSchedule: normalizeSchedule(days) }),
+  scheduleBaseline: null,
+  setScheduleBaseline: (baseline) => set({ scheduleBaseline: normalizeScheduleBaseline(baseline) }),
   budget: null,
   setBudget: (budget) => set({ budget: normalizeBudget(budget) }),
   shootLog: null,
   setShootLog: (log) => set({ shootLog: normalizeShootLog(log) }),
+  musicCueSheet: null,
+  setMusicCueSheet: (sheet) => set({ musicCueSheet: normalizeMusicCueSheet(sheet) }),
   promptBook: null,
   setPromptBook: (book) => set({ promptBook: normalizePromptBook(book) }),
   visualBoards: [],
@@ -1978,6 +1994,8 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
   setDistribution: (distribution) => set({ distribution: normalizeDistribution(distribution) }),
   rights: null,
   setRights: (rights) => set({ rights: storedRights(rights) }),
+  lineNotes: null,
+  setLineNotes: (notes) => set({ lineNotes: normalizeLineNotes(notes) }),
   selfCheck: [],
   setSelfCheck: (drafts) => set({ selfCheck: readSelfChecks(drafts) }),
   productionContacts: [],

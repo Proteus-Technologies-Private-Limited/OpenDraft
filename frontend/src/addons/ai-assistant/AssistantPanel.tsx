@@ -38,6 +38,7 @@ import {
 } from './client';
 import { loadSettings } from './settingsStore';
 import { discardsProposal, mappedSelection, type ProposedSelection } from './selectionMapping';
+import { refusedByWordsLock } from '../../utils/wordsLock';
 import './assistant.css';
 
 /** Right-sidebar panels receive the editor; that is all this one needs. */
@@ -380,6 +381,7 @@ const AssistantPanel: React.FC<Props> = ({ editor }) => {
       setError(t('assistant.error.readOnly'));
       return;
     }
+    if (refusedByWordsLock()) return;
     const saved = pendingSelectionRef.current;
     pendingSelectionRef.current = null;
     if (saved) {

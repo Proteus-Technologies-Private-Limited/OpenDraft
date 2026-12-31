@@ -4,13 +4,18 @@ import { normalizePluginData } from '../utils/pluginData';
 import { usePluginDataStore } from '../stores/pluginDataStore';
 import { ModalOverlay } from './ModalOverlay';
 import type { JSONContent } from '@tiptap/react';
+import { spellChecker } from '../editor/spellchecker';
 import { withoutSuggestionsJSON } from '../editor/suggestions';
+import { templateForSavedContent } from '../stores/formattingTemplateStore';
+import { INDUSTRY_STANDARD_TEMPLATE } from '../stores/industryStandardTemplate';
+import { withPrintedTargets } from '../utils/branches';
+import { targetStyleOf } from '../utils/branchTargetStyle';
 import { DEFAULT_SCRIPT_PROFILE } from '../utils/scriptProfile';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
 import { compareText, formatDate as formatDateLocale, formatNumber } from '../i18n/format';
 import { t as translate } from '../i18n';
-import { FaFolder, FaExclamationTriangle, FaUserFriends, FaExchangeAlt, FaChartBar, FaFileArchive, FaFileExport, FaInfoCircle, FaLink, FaHdd, FaFileAlt, FaFileImport, FaThList, FaThLarge, FaBook, FaBookOpen } from 'react-icons/fa';
+import { FaFolder, FaExclamationTriangle, FaUserFriends, FaExchangeAlt, FaChartBar, FaFileArchive, FaFileExport, FaInfoCircle, FaLink, FaHdd, FaFileAlt, FaFileImport, FaThList, FaThLarge, FaBook, FaBookOpen, FaSearch } from 'react-icons/fa';
 import {
   DndContext,
   closestCenter,
@@ -65,6 +70,8 @@ import { useRoomNotesStore } from '../stores/roomNotesStore';
 import SeriesReportsDialog from './SeriesReportsDialog';
 import WritersGuideDialog from './WritersGuideDialog';
 import { episodeScripts } from '../utils/seriesReports';
+import ProjectFindDialog from './ProjectFindDialog';
+import { useProjectFindStore } from '../stores/projectFindStore';
 import SeriesBibleDialog from './SeriesBibleDialog';
 import { useSeriesBibleStore } from '../stores/seriesBibleStore';
 import { renameBibleCharacter } from '../utils/storyBible';
@@ -887,6 +894,7 @@ const ProjectView: React.FC = () => {
   const roomSessions = useRoomNotesStore((s) => (s.projectId === projectId && s.ready ? s.sessions : null));
   const hasRoomNotes = !sharedProject && (roomSessions ?? project?.properties?.room_notes ?? []).length > 0;
   const readEpisode = React.useCallback((scriptId: string) => client.getScript(projectId!, scriptId), [client, projectId]);
+  const [findOpen, setFindOpen] = useState(false);
   // Rename a character or location in every script (ProjectRenameDialog). Treatments have no cues or headings.
   const [renameOpen, setRenameOpen] = useState(false);
   const renameScripts = React.useMemo(() => allSortedScripts.filter((s) => s.format !== 'treatment'), [allSortedScripts]);
@@ -913,6 +921,7 @@ const ProjectView: React.FC = () => {
 
   const handleCreateScript = () => {
     if (!projectId || !project) return;
+    spellChecker.beginDocument();
     // Set project context but no script — Save will trigger Save As dialog
     const projStore = useProjectStore.getState();
     projStore.setCurrentProject(project);
@@ -925,11 +934,14 @@ const ProjectView: React.FC = () => {
     edStore.setPlotlines([]);
     edStore.setSavedSceneFilters([]);
     edStore.setShootingSchedule([]);
+    edStore.setScheduleBaseline(null);
     edStore.setBudget(null);
     edStore.setShootLog(null);
+    edStore.setMusicCueSheet(null);
     edStore.setPromptBook(null);
     edStore.setDistribution(null);
     edStore.setRights(null);
+    edStore.setLineNotes(null);
     edStore.setSelfCheck([]);
     edStore.setProductionContacts([]);
     edStore.setHouseStyle(null);
@@ -991,7 +1003,9 @@ const ProjectView: React.FC = () => {
         showToast(translate('projects:view.sharedTreatment'), 'info');
         return;
       }
-      void openLiveScript(projectId, scriptId, navigate);
+      void openLiveScript(projectId, scriptId, navigate).then((joined) => {
+        if (!joined) useProjectFindStore.getState().dropLanding(scriptId);
+      });
       return;
     }
     if (script?.format === 'treatment') {
@@ -1135,7 +1149,8 @@ const ProjectView: React.FC = () => {
         if (format === 'fountain') {
           // Pending suggestions stay out of every file but .odraft (editor/suggestions).
           const content = { ...saved, ...(withoutSuggestionsJSON(saved as JSONContent) as Record<string, unknown>) };
-          await downloadFountain(content as JSONContent, resp.meta.title || 'Untitled', { // i18n-ignore: becomes the exported file's name
+          const targets = targetStyleOf(templateForSavedContent(content) ?? INDUSTRY_STANDARD_TEMPLATE, content._sceneNumbersVisible === true);
+          await downloadFountain(withPrintedTargets(content as JSONContent, targets), resp.meta.title || 'Untitled', { // i18n-ignore: becomes the exported file's name
             revisionSettings: readRevisionState(content).revisionSettings,
             sceneNumbersVisible: content._sceneNumbersVisible === true,
             pluginData: normalizePluginData(content._pluginData),
@@ -1264,6 +1279,12 @@ const ProjectView: React.FC = () => {
       disabled: !project,
     }] : []),
     { separator: true, label: '' },
+    ...(seriesEpisodes.length > 0 ? [{
+      icon: <FaSearch />,
+      label: translate('menu:edit.findInEveryScript'),
+      action: () => setFindOpen(true),
+      disabled: loading,
+    }] : []),
     ...(!sharedProject && renameScripts.length > 0 ? [{
       icon: <FaExchangeAlt />,
       label: translate('menu:file.renameAcrossScripts'),
@@ -1841,6 +1862,20 @@ const ProjectView: React.FC = () => {
             navigate(`/project/${projectId}/edit/${scriptId}`, { state: { from: `/project/${projectId}` } });
           }}
           onClose={() => setBatchImport(null)}
+        />
+      )}
+
+      {findOpen && projectId && (
+        <ProjectFindDialog
+          projectId={projectId}
+          listScripts={() => projectApi.listScripts(projectId)}
+          // As the script would open, unsent edits included, without settling or syncing anything.
+          readScript={(scriptId) => (isCloud ? offlineCloud.getScript(projectId, scriptId, { checkLive: false }) : api.getScript(projectId, scriptId))}
+          onOpen={(script, landing) => {
+            useProjectFindStore.getState().setLanding(landing);
+            navigateToScript(script.id);
+          }}
+          onClose={() => setFindOpen(false)}
         />
       )}
 

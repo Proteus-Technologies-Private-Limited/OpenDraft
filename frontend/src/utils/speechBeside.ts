@@ -24,10 +24,13 @@
  *   group height = max(name lines, first speech lines) + the rest of the speech
  */
 
-import { TEXT_MESSAGE_ID } from '../stores/formattingTypes';
+import { CHOICE_ID, GO_TO_ID, TEXT_MESSAGE_ID } from '../stores/formattingTypes';
 
 /** The elements that can start beside a character name — a speech's own parts. */
 export const BESIDE_SPEECH_IDS: readonly string[] = ['parenthetical', 'dialogue', 'lyrics'];
+
+/** Elements that stand in their rule's column in every template: see templateColumns. */
+export const OWN_COLUMN_IDS: ReadonlySet<string> = new Set([TEXT_MESSAGE_ID, CHOICE_ID, GO_TO_ID]);
 
 /** Final Draft Courier ≈ 10.33 characters to the inch, as pagination counts them. */
 const FD_CPI = 10.33;
@@ -65,22 +68,19 @@ function columnOf(rule: BesideRuleSource | undefined): [number, number] | null {
 /**
  * The template's own column for each element, or null to keep the standard
  * screenplay columns. Only a template that sets the speech beside the name
- * opts into its own columns — see the module comment. The Text Message element
- * is the exception: there is no standard column for it to keep, so its rule's
- * is used in every template that has it on.
+ * opts into its own columns — see the module comment. A text message, choice
+ * and jump are the exception: there is no standard column for them to keep, so
+ * their rule's is used in every template that has them on.
  */
 export function templateColumns(source: BesideSource | null | undefined): ElementColumns | null {
-  if (!speechBesideOn(source)) {
-    const rule = source?.rules?.[TEXT_MESSAGE_ID];
-    const column = rule && rule.enabled !== false ? columnOf(rule) : null;
-    return column ? { [TEXT_MESSAGE_ID]: column } : null;
-  }
+  const beside = speechBesideOn(source);
   const columns: ElementColumns = {};
   for (const [id, rule] of Object.entries(source?.rules ?? {})) {
+    if (!beside && (!OWN_COLUMN_IDS.has(id) || rule?.enabled === false)) continue;
     const column = columnOf(rule);
     if (column) columns[id] = column;
   }
-  return columns;
+  return beside || Object.keys(columns).length ? columns : null;
 }
 
 /**

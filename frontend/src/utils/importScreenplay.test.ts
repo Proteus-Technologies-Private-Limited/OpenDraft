@@ -285,6 +285,33 @@ describe('parseScreenplayImport', () => {
     });
   });
 
+  describe('StudioBinder', () => {
+    const sbx = (number: string) =>
+      `<div class="divtype0" id="par1" data-scene="${number}">INT. A - DAY</div><div class="divtype2" id="par2">Hi.</div>`;
+
+    it('dispatches .sbx as text, and locks production scene numbers', async () => {
+      expect(isImportableExtension('sbx')).toBe(true);
+      expect(isBinaryImportExtension('sbx')).toBe(false);
+      const result = await parseScreenplayImport('Pilot.SBX', sbx('4A'));
+      expect(result.formatLabel).toBe('StudioBinder (.sbx)');
+      expect(bodyTypesOf(result.doc)).toEqual(['sceneHeading', 'action']);
+      expect(result.metadata).toMatchObject({ _sceneNumbersVisible: true, _sceneNumbersLocked: true });
+      expect(useEditorStore.getState().sceneNumbersLocked).toBe(true);
+    });
+
+    it('leaves plain numbering unlocked', async () => {
+      await parseScreenplayImport('Pilot.sbx', sbx('1'));
+      expect(useEditorStore.getState().sceneNumbersLocked).toBe(false);
+    });
+
+    it('leaves the open script’s state alone when the file is not a script', async () => {
+      const openScene = { id: 'open-3', heading: 'INT. OPEN - DAY' } as never;
+      useEditorStore.getState().setScenes([openScene]);
+      await expect(parseScreenplayImport('Broken.sbx', '<html><body><p>Sign in</p></body></html>')).rejects.toThrow(/not a valid/i);
+      expect(useEditorStore.getState().scenes).toEqual([openScene]);
+    });
+  });
+
   it('explains why a .fadein cannot be read from text content', async () => {
     await expect(parseScreenplayImport('Script.fadein', 'garbled')).rejects.toThrow(
       /compressed archives.*Export the script from Fade In/s,

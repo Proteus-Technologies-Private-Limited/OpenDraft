@@ -55,6 +55,8 @@ interface Item {
   pages: Set<string>;
   line: string;
   notes: string;
+  /** Index of the first top-level node it is in, or -1. */
+  first: number;
 }
 
 /** A piece of the script's text, and whether it is said or shown. */
@@ -517,13 +519,14 @@ function itemsOf(input: ReportInput): { items: Item[]; found: Found } {
     if (!item) {
       const described = m.section === 'characters' ? profiles.get(m.name) : '';
       items.set(key, item = {
-        section: m.section, name: m.name, kind: m.kind, scenes: new Set(), pages: new Set(), line: m.line,
+        section: m.section, name: m.name, kind: m.kind, scenes: new Set(), pages: new Set(), line: m.line, first: m.at,
         notes: [described, tagNotes.get(plain(m.name))].filter(Boolean).join('; '),
       });
     }
     item.kind ??= m.kind;
     item.line ||= m.line;
     if (m.at < 0) continue;
+    item.first = item.first < 0 ? m.at : Math.min(item.first, m.at);
     const scene = sceneAtNode(scenes, m.at);
     if (scene) item.scenes.add(scene.number);
     const page = input.pages?.[m.at];
@@ -531,6 +534,14 @@ function itemsOf(input: ReportInput): { items: Item[]; found: Found } {
   }
   const sorted = [...items.values()].sort((a, b) => SECTIONS.indexOf(a.section) - SECTIONS.indexOf(b.section) || a.name.localeCompare(b.name));
   return { items: sorted, found };
+}
+
+/** The songs and cues the script names, in its order, each with the scenes it is in and their place among the script's. */
+export function musicInScript(input: ReportInput): Array<{ name: string; scenes: Array<{ number: string; index: number }> }> {
+  const { items } = itemsOf(input);
+  const order = collectReportScenes(input.doc, input.timing).map((scene) => scene.number);
+  return items.filter((item) => item.section === 'music').sort((a, b) => a.first - b.first)
+    .map(({ name, scenes }) => ({ name, scenes: [...scenes].map((number) => ({ number, index: order.indexOf(number) })).sort((a, b) => a.index - b.index) }));
 }
 
 /** The sections with something in them. */

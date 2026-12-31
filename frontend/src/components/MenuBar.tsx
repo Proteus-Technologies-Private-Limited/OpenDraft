@@ -22,6 +22,7 @@ import type { JSONContent } from '@tiptap/core';
 import { useEditorStore, DEFAULT_PAGE_LAYOUT, printedPageNumber, resolveHeaderFooter, useEditorFields } from '../stores/editorStore';
 import { activeTemplateHints, computeBreaks } from '../editor/pagination';
 import type { DocumentOrigin } from '../stores/editorStore';
+import { useProjectFindStore } from '../stores/projectFindStore';
 import { useProjectStore } from '../stores/projectStore';
 import { useAssetStore } from '../stores/assetStore';
 import { api } from '../services/api';
@@ -56,6 +57,11 @@ import { useSpellcheckLanguages } from '../hooks/useSpellcheckLanguages';
 import { t } from '../i18n';
 import { useSuggestModeStore } from '../stores/suggestModeStore';
 import { hasSuggestions, withoutSuggestionsJSON } from '../editor/suggestions';
+import { branchLineAt, docHasBranches, isInteractiveFormat, withPrintedTargets } from '../utils/branches';
+import { activeTargetStyle } from '../utils/branchTargetStyle';
+import { useBranchesStore } from '../stores/branchesStore';
+import BranchesDialog from './BranchesDialog';
+import ChoiceDialog from './ChoiceDialog';
 import type { Editor as TiptapEditor } from '@tiptap/react';
 
 /**
@@ -64,7 +70,9 @@ import type { Editor as TiptapEditor } from '@tiptap/react';
  * paper (editor/suggestions).
  */
 // The title page's word count is brought up to date first: in a shared session it is not rewritten as people type.
-const exportJSON = (editor: TiptapEditor) => withoutSuggestionsJSON(titlePageWordCountJSON(editor.state));
+const scriptJSON = (editor: TiptapEditor) => withoutSuggestionsJSON(titlePageWordCountJSON(editor.state));
+// Where each choice leads is written out: only an .odraft can carry the link.
+const exportJSON = (editor: TiptapEditor) => withPrintedTargets(scriptJSON(editor), activeTargetStyle());
 import { downloadFDX, notesLeftOutOfFdx } from '../utils/fdxExporter';
 import { downloadFountain } from '../utils/fountainExporter';
 import { exportFadeIn } from '../utils/osfExporter';
@@ -154,6 +162,8 @@ import DocumentOpenElsewhereDialog from './DocumentOpenElsewhereDialog';
  * could not honour.
  */
 const HouseStyleDialog = lazy(() => import('./HouseStyleDialog'));
+const MusicCueSheetDialog = lazy(() => import('./MusicCueSheetDialog'));
+const LineNotesDialog = lazy(() => import('./LineNotesDialog'));
 const SelfCheckDialog = lazy(() => import('./SelfCheckDialog'));
 const PromptBookDialog = lazy(() => import('./PromptBookDialog'));
 const DistributionDialog = lazy(() => import('./DistributionDialog'));
@@ -298,6 +308,7 @@ import {
   FaClone,
   FaToggleOn,
   FaLock,
+  FaGlasses,
   FaFileSignature,
   FaFont,
   FaSun,
@@ -327,11 +338,13 @@ import {
   FaAudioDescription,
   FaLanguage,
   FaMapMarkerAlt,
+  FaMusic,
 } from 'react-icons/fa';
 import { nextRevisionColor, pickerColors, revisionSequenceFor } from '../editor/revisionColors';
 import RevisionSettingsDialog from './RevisionSettingsDialog';
 import RevisionCoverSheetDialog from './RevisionCoverSheetDialog';
 import ShootingScheduleDialog from './ShootingScheduleDialog';
+import { hasMusicCues } from '../utils/musicCueSheet';
 import { isStageFormat } from '../utils/promptBook';
 import BudgetDialog from './BudgetDialog';
 import ReaderCopiesDialog from './ReaderCopiesDialog';
@@ -341,6 +354,7 @@ import IdeaInboxDialog from './IdeaInboxDialog';
 import RewritePracticeDialog from './RewritePracticeDialog';
 import NameIdeasDialog from './NameIdeasDialog';
 import CharacterArcsDialog from './CharacterArcsDialog';
+import ScriptStudyDialog from './ScriptStudyDialog';
 import StoryBibleDialog from './StoryBibleDialog';
 import StoryboardDialog from './StoryboardDialog';
 import RemoveElementsDialog from './RemoveElementsDialog';
@@ -355,6 +369,7 @@ import UploadCheckDialog from './UploadCheckDialog';
 import PlayCheckDialog from './PlayCheckDialog';
 import type { UploadScript } from '../utils/uploadCheck';
 import DubbingPackDialog from './DubbingPackDialog';
+import PostProductionDialog from './PostProductionDialog';
 import ScriptHealthDialog from './ScriptHealthDialog';
 import ShortenScriptDialog from './ShortenScriptDialog';
 import SidesDialog, { type SidesIntent } from './SidesDialog';
@@ -409,6 +424,7 @@ import { omitSceneTransaction, sceneOmittedAt } from '../editor/omitScene';
 import { elementDescription, revisionColorLabel } from '../editor/elementLabels';
 import { templateElementLabel } from '../utils/templateLabels';
 import { useEditorSelector, useEditorTransactions } from '../hooks/useEditorTransactions';
+import { refusedByWordsLock } from '../utils/wordsLock';
 
 /** What Fade In carries beyond the text: Revision Mode's colour and marks,
  *  and how scenes are numbered. */
@@ -567,6 +583,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const commandKeys = useMemo(() => resolvedShortcuts(shortcutOverrides), [shortcutOverrides]);
   const keyFor = (id: ShortcutCommandId): string | undefined => formatShortcut(commandKeys[id]) || undefined;
   const tableReadOpen = useTableReadStore((s) => s.open);
+  const lineNotesOpen = useTableReadStore((s) => s.lineNotesOpen);
+  const closeLineNotes = () => useTableReadStore.getState().patch({ lineNotesOpen: false });
   const navigatorShown = useNavigatorShown();
   const {
     indexCardsOpen,
@@ -811,7 +829,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
       // Fade In's archive is the one binary format; it stays here because
       // only a file opened in place is ever written in it.
       if (format === 'fadein') {
-        return exportFadeIn(exportJSON(editor), { font: { family: s.fontFamily, size: String(s.fontSize) }, ...osfExtras(s) });
+        // The writer's own file, which is opened again: it gets the script as typed.
+        return exportFadeIn(scriptJSON(editor), { font: { family: s.fontFamily, size: String(s.fontSize) }, ...osfExtras(s) });
       }
       // Everything else goes through the same serializer as files linked to
       // library scripts (issue #135), so the two can never write a format
@@ -1617,6 +1636,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [practiceOpen, setPracticeOpen] = useState(false);
   const [nameIdeasOpen, setNameIdeasOpen] = useState(false);
   const [arcsOpen, setArcsOpen] = useState(false);
+  const [studyOpen, setStudyOpen] = useState(false);
   const [bibleOpen, setBibleOpen] = useState(false);
   // An entry asked for by name, from its card in the script (components/StoryLinks).
   const bibleEntryAsked = useEditorStore((s) => (s.profileFocus?.panel === 'story-bible' ? s.profileFocus.name : null));
@@ -1639,7 +1659,10 @@ const MenuBar: React.FC<MenuBarProps> = ({
   /** A play is checked against a theatre's call; any other script against the sites' rules. */
   const BeforeUploadDialog = uploadScript?.template.scriptTypeGroup === 'Stage' ? PlayCheckDialog : UploadCheckDialog;
   const [dubbing, setDubbing] = useState<JSONContent | null>(null);
+  const [postScript, setPostScript] = useState<JSONContent | null>(null);
   const [scriptHealthOpen, setScriptHealthOpen] = useState(false);
+  const branchMapOpen = useBranchesStore((s) => s.mapOpen);
+  const editingBranch = useBranchesStore((s) => s.editing);
   const [promptBookOpen, setPromptBookOpen] = useState(false);
   const hasPromptBook = useEditorStore((s) => s.promptBook !== null);
   const [pdfSecurityOpen, setPdfSecurityOpen] = useState(false);
@@ -1649,6 +1672,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
   /** File → Export → Book: the script it was opened on. */
   const [bookDoc, setBookDoc] = useState<JSONContent | null>(null);
   const [bookDetailsDoc, setBookDetailsDoc] = useState<JSONContent | null>(null);
+  const [musicCuesDoc, setMusicCuesDoc] = useState<JSONContent | null>(null);
+  const hasMusicCueSheet = useEditorStore((s) => s.musicCueSheet !== null);
   const [rightsDoc, setRightsDoc] = useState<JSONContent | null>(null);
   const [printCheckOpen, setPrintCheckOpen] = useState(false);
   const [serialDoc, setSerialDoc] = useState<JSONContent | null>(null);
@@ -2069,6 +2094,22 @@ const MenuBar: React.FC<MenuBarProps> = ({
     editor.commands.focus();
   };
 
+  /** Edit → Choice Settings, on the choice at the cursor, for an interactive script. */
+  const interactive = !!editor && !editor.isDestroyed && (isInteractiveFormat(activeTemplate) || docHasBranches(editor.state.doc));
+  const branchItems = (): MenuItem[] => {
+    if (!editor || !interactive) return [];
+    return [{
+      icon: <FaCodeBranch />, label: t('menu:edit.choiceSettings'),
+      action: () => {
+        // The menu is built once, not on every cursor move, so it says why it does nothing.
+        const pos = branchLineAt(editor.state.doc, editor.state.selection.from);
+        if (pos === null) showToast(t('story:branches.notOnChoice'), 'info');
+        else useBranchesStore.getState().edit(pos);
+      },
+      disabled: !editor.isEditable,
+    }];
+  };
+
   /** Edit → Episode Markers, for a Vertical Series or a script that already has the markers. */
   const episodeMarkerItems = (): MenuItem[] => {
     if (!editor || !(isEpisodeFormat(activeTemplate) || listEpisodeMarkers(editor.state.doc).length > 0)) return [];
@@ -2420,11 +2461,14 @@ const MenuBar: React.FC<MenuBarProps> = ({
     store.setPlotlines([]);
     store.setSavedSceneFilters([]);
     store.setShootingSchedule([]);
+    store.setScheduleBaseline(null);
     store.setBudget(null);
     store.setShootLog(null);
+    store.setMusicCueSheet(null);
     store.setPromptBook(null);
     store.setDistribution(null);
     store.setRights(null);
+    store.setLineNotes(null);
     store.setSelfCheck([]);
     store.setProductionContacts([]);
     store.setHouseStyle(null);
@@ -2954,7 +2998,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   /** Tools → Production → Omit Scene: the scene at the cursor becomes an
    *  OMITTED heading that keeps its locked number. */
   const handleOmitScene = useCallback(() => {
-    if (!editor) return;
+    if (!editor || refusedByWordsLock()) return;
     try {
       const pos = editor.state.selection.from;
       if (sceneOmittedAt(editor.state, pos)) {
@@ -3817,8 +3861,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
     {
       icon: <FaFileImport />, label: t('menu:file.import'),
       children: [
-        // Every format the picker takes, so Highland, WriterDuet and Celtx
-        // are found here rather than guessed at.
+        // Every format the picker takes, so Highland, WriterDuet, Celtx and
+        // StudioBinder are found here rather than guessed at.
         { icon: <FaFileCode />, label: t('menu:file.scriptFile'), action: fileCommand('import-script'), disabled: isCollabGuest },
         { icon: <FaFileWord />, label: 'Microsoft Word (.docx)…', action: fileCommand('import-docx'), disabled: isCollabGuest }, // i18n-ignore: format / brand name
         { separator: true, label: '' },
@@ -4141,6 +4185,12 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 action: () => { if (editor) setDubbing(exportJSON(editor)); },
                 disabled: !editor,
               },
+              {
+                icon: <FaFileWord />, label: t('menu:file.exportPostScript'),
+                title: t('menu:file.exportPostScriptTip'),
+                action: () => { if (editor) setPostScript(exportJSON(editor)); },
+                disabled: !editor,
+              },
             ],
           },
           // AV formats are offered only for documents that have an AV body —
@@ -4253,9 +4303,14 @@ const MenuBar: React.FC<MenuBarProps> = ({
           }]
           : []),
         { icon: <FaSearch />, label: t('menu:edit.findReplace'), shortcut: keyFor('find'), action: () => setSearchOpen(true) },
+        ...(currentProject && currentScriptId && !isCollabGuest ? [{
+          icon: <FaSearch />, label: t('menu:edit.findInEveryScript'),
+          action: () => useProjectFindStore.getState().setOpen(true), disabled: !editor,
+        }] : []),
         { icon: <FaHashtag />, label: t('menu:edit.goToPage'), shortcut: keyFor('go-to-page'), action: () => setGoToPageOpen(true) },
         { icon: <FaBookmark />, label: t('menu:edit.addBookmark'), action: () => { if (editor) editBookmarkAtSelection(editor); }, disabled: !editor },
         ...episodeMarkerItems(),
+        ...branchItems(),
         {
           icon: <FaHistory />, label: t('menu:edit.paragraphHistory'),
           action: () => useProjectStore.getState().setParagraphHistoryOpen(true),
@@ -4767,9 +4822,13 @@ const MenuBar: React.FC<MenuBarProps> = ({
         },
         { icon: <FaUserTag />, label: t('menu:tools.nameIdeas'), action: () => setNameIdeasOpen(true), disabled: !editor },
         { icon: <FaChartLine />, label: t('menu:tools.characterArcs'), title: t('menu:tools.characterArcsTip'), action: () => setArcsOpen(true), disabled: !editor },
+        ...(interactive ? [{
+          icon: <FaCodeBranch />, label: t('menu:tools.branchMap'), title: t('menu:tools.branchMapTip'), action: () => useBranchesStore.getState().setMapOpen(true),
+        }] : []),
         {
           icon: <FaGraduationCap />, label: t('menu:tools.studyPractice'),
           children: [
+            { icon: <FaGlasses />, label: t('menu:tools.scriptStudy'), title: t('menu:tools.scriptStudyTip'), action: () => setStudyOpen(true), disabled: !editor },
             {
               icon: <FaPenFancy />, label: t('menu:tools.rewritePractice'), title: t('menu:tools.rewritePracticeTip'), action: () => setPracticeOpen(true),
               disabled: !editor?.isEditable || suggesting,
@@ -4838,6 +4897,12 @@ const MenuBar: React.FC<MenuBarProps> = ({
               title: t('menu:tools.budgetTip'),
               disabled: !editor || isCollabGuest,
             },
+            ...(hasMusicCues(activeTemplate) || hasMusicCueSheet ? [{
+              icon: <FaMusic />, label: t('menu:tools.musicCueSheet'),
+              action: () => { if (editor) setMusicCuesDoc(exportJSON(editor)); },
+              title: t('menu:tools.musicCueSheetTip'),
+              disabled: !editor || isCollabGuest,
+            }] : []),
           ],
         },
         { separator: true, label: '' },
@@ -5876,6 +5941,10 @@ const MenuBar: React.FC<MenuBarProps> = ({
               {/* i18n-ignore-start: release notes stay English in phase 1 */}
               <div className="about-subsection-title">v2.22.0</div>
               <ul className="about-list">
+                <li><strong>Find in Every Script</strong> &mdash; Search the words of every script in a project at once. <em>Edit &rarr; Find in Every Script&hellip;</em> lists each match with its episode, scene and speaker; click one and its script opens there. It is in the <em>Project</em> menu inside a project too. <em>Whole Word</em> in Find &amp; Replace now also works in languages with accents or their own alphabet.</li>
+                <li><strong>Branching Scripts for Games</strong> &mdash; Write games and interactive film with the new <em>Interactive Script</em> format. Link each choice to the scene it leads to, and say what the story should remember, such as <em>has the key</em>. <em>Tools &rarr; Branch Map&hellip;</em> draws the whole story, finds choices that lead nowhere and scenes nobody can reach, and lets you play it through as a player would.</li>
+                <li><strong>Line Notes for Actors</strong> &mdash; When actors are off book, open <em>Tools &rarr; Run Lines</em> and choose <em>Line notes</em>. Follow the script as they speak and mark each line they call for, drop, add to, change or jump ahead from, down to the word. Then give each actor only their own notes, as a PDF, as text to paste into a message, or as one PDF for each actor in a .zip. A line noted at an earlier rehearsal says so.</li>
+                <li><strong>Study a Finished Script</strong> &mdash; Learn from a finished script. Open it, choose <em>Tools &rarr; Study &amp; Practice &rarr; Script Study&hellip;</em> and lock its words so nothing changes by accident. Then go scene by scene: what happens, which sequence and plotline it belongs to, where the story turns, how the characters change and what it says about the theme. Save the study as PDF or Word.</li>
                 <li><strong>Network Standards</strong> &mdash; Say where your TV script is meant to air, on <em>Broadcast</em>, <em>Basic cable</em> or <em>Premium cable and streaming</em>, and <em>Script Health</em> points out the language, nudity and graphic violence that such a network usually cuts. Choose it under <em>Network standards</em> in <em>Tools &rarr; Analytics &rarr; Script Health</em>. It is for scripts in English and runs on your device.</li>
                 <li><strong>Setups That Pay Off in Another Episode</strong> &mdash; Plant something in one episode and pay it off in another. When a note is a payoff, its menu now also lists the setups in the project&rsquo;s other scripts. Script Health and the Story Timeline count the link from both sides, and <em>Setups and Payoffs</em> in <em>Series Reports</em> lists every setup in the series, where it pays off, and the ones that never do.</li>
                 <li><strong>Close One Panel, Keep the Rest</strong> &mdash; When the Navigator&rsquo;s panels are spread out, side by side or on both sides, the close button closes only the panel it is on. Turning <em>View &rarr; Panels &rarr; Navigator</em> off and on brings them all back.</li>
@@ -5888,6 +5957,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 <li><strong>Clearance List</strong> &mdash; Before a script is shot, somebody has to check its names. The new <em>Clearance List</em> in <em>Tools &rarr; Analytics &rarr; Reports&hellip;</em> gathers what a clearance researcher looks at: the characters, the people, businesses, brands and phone numbers in the dialogue and the description, the locations and the music, each with its scenes, its pages and the line it comes from. It is a list of what to check, made on your device; it never says that a name is clear.</li>
                 <li><strong>Plotline Balance</strong> &mdash; In <em>Tools &rarr; Analytics &rarr; Reports&hellip;</em>, see how many scenes and pages each A, B and C story has, where it starts and ends, and the longest stretch it disappears for.</li>
                 <li><strong>Costly Scenes</strong> &mdash; See which scenes make a script look expensive to shoot. <em>Costly Scenes</em> in <em>Tools &rarr; Analytics &rarr; Reports&hellip;</em> lists them by page with the reasons: crowds, stunts, effects, vehicles, night exteriors and locations used only once. It goes by your tags, and also marks what is in the description but not tagged yet.</li>
+                <li><strong>Environmental Impact</strong> &mdash; Find the scenes likely to weigh most on the environment while there is still time to rewrite them. <em>Environmental Impact</em> in <em>Tools &rarr; Analytics &rarr; Reports&hellip;</em> lists them by page with the reasons: travel, night exteriors, rain and snow, fire, crowds and locations used only once, each with a way to cut its impact. It follows Ecoprod&rsquo;s guide for screenwriters and is there for scripts that are filmed.</li>
                 <li><strong>Your First Ten Pages</strong> &mdash; Readers judge a script by its opening. The new <em>First Ten Pages</em> report in <em>Tools &rarr; Analytics &rarr; Reports&hellip;</em> lists who those pages introduce and the words that do it, anyone who speaks before being described, the first sign of conflict, and how much is dialogue.</li>
                 <li><strong>Actor and Scene Chart</strong> &mdash; For stage plays and musicals, the new <em>Actor and Scene Chart</em> in <em>Tools &rarr; Analytics &rarr; Reports&hellip;</em> shows who is on stage on each page, which parts one actor can double, how many actors the play needs, and where there is too little time to change.</li>
                 <li><strong>Tell Readers What Notes You Want</strong> &mdash; A reader copy can open with how far along the draft is and your own questions, such as &ldquo;big picture only, please&rdquo;. Fill them in under <em>File &rarr; Versions &rarr; Share a Reader Copy&hellip;</em> before you make the link, or change them later with <em>Stage and questions&hellip;</em>.</li>
@@ -5918,9 +5988,11 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 <DesktopDownloadsOnly><li><strong>Pictures Show on Linux</strong> &mdash; Pictures in a script no longer show as a broken icon in the Linux app.</li></DesktopDownloadsOnly>
                 <li><strong>More Accurate Offline Dictation</strong> &mdash; Dictation that runs on your own device can now use a better speech model. In <em>Settings &rarr; Add-ons</em>, open <em>Dictation</em> and choose a <em>Speech model</em>: <em>Balanced</em> mishears far less than before, and <em>Most accurate</em> less still, but it is slower. Each one downloads once and then works offline.</li>
                 <li><strong>Voice Presets for Your Own Speech Server</strong> &mdash; Tune a voice on your own speech server and save it under a name, with its address, model, speed and any settings the server takes. Then give it to a character in the Table Read cast. Each preset can be on a different server, and Kokoro, ElevenLabs or another provider can read everyone else. They are in <em>Settings &rarr; Table Read Voices</em>, under <em>Voice presets</em>.</li>
-                <li><strong>Check Before You Upload</strong> &mdash; <em>Tools &rarr; Analytics &rarr; Check Before Upload&hellip;</em> compares a feature or a TV pilot with the rules The Black List publishes: page limits, Courier 12, margins, double-spaced dialogue for multi-camera, and the length of the tag. It lists what to fix and what to check yourself.</li>
+                <li><strong>Check Before You Upload</strong> &mdash; <em>Tools &rarr; Analytics &rarr; Check Before Upload&hellip;</em> compares your script with the rules of The Black List, the Nicholl Fellowship, the PAGE Awards or the Austin Film Festival. It checks the page limits, Courier 12, margins and page numbers, and looks for your name where a contest judges scripts without it. It lists what to fix and what to check yourself.</li>
                 <li><strong>Notes on Budget Lines</strong> &mdash; Click the note icon at the end of any line of the <em>Budget Top Sheet</em> to say whose quote it is, what the rate includes or what is still to be agreed. Notes stay out of what you export until you tick <em>Include the notes</em>, beside <em>Every line</em>.</li>
                 <li><strong>Rights and Source Material</strong> &mdash; Keep a record of what your script is based on and who gave permission, whether it is about real people, and the editions, translations and adaptations you have sold, with their territories and dates. <em>File &rarr; Export &rarr; Submissions and Pitch &rarr; Rights and Source Material&hellip;</em> points out an agreement that has ended or is about to, and saves the record as a PDF.</li>
+                <li><strong>What a New Draft Changes for the Shoot</strong> &mdash; When the script is revised after you scheduled it, <em>Tools &rarr; Analytics &rarr; Shooting Schedule&hellip;</em> says so, and <em>What Changed&hellip;</em> lists the scenes, cast, tagged items and shoot days affected. You can also open a new draft as a file and see what it would change before you use it.</li>
+                <li><strong>Music Cue Sheet</strong> &mdash; When the film or episode is finished, list its music for the broadcaster and the collecting societies, so that composers get paid. <em>Tools &rarr; Analytics &rarr; Music Cue Sheet&hellip;</em> starts from the songs your script names. Add the writers, publishers, use and length of each piece; it points out what is still missing, and saves the sheet as a PDF or CSV.</li>
                 <li><strong>Hide Budget Amounts</strong> &mdash; <em>Hide amounts</em> in the Budget Top Sheet covers every rate, total and line note on your screen, for when someone is beside you or you are sharing it. You can still work on accounts, lines and days. It covers the budget reports too, and lasts until you choose <em>Show amounts</em>. Exported files still have the amounts.</li>
                 <li><strong>Compare Two Characters&rsquo; Voices</strong> &mdash; Do your characters sound alike? The <em>Character Voices</em> report in <em>Tools &rarr; Analytics &rarr; Reports&hellip;</em> puts any two side by side: how long their sentences are, the words only one of them uses, and all their lines scene by scene.</li>
                 <li><strong>Plan the Inner and Outer Journey</strong> &mdash; In the Beat Board&rsquo;s <em>Templates&hellip;</em>, <em>Inner and Outer Journey</em> lays out eight sequences, with the hook and the lock, and puts how your hero changes inside at the top of each act. A last column asks what each character is for.</li>
@@ -5932,6 +6004,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 <li><strong>Fuller Script Coverage</strong> &mdash; <em>File &rarr; Export &rarr; Submissions and Pitch &rarr; Script Coverage&hellip;</em> now has Weak Consider and Strong Consider, a score from 1 to 10, the budget level and comparable titles. Choose <em>Edit Areas</em> to rename, add or remove what you rate, and keep your own set for every new report. Reports you already wrote open as they were.</li>
                 <li><strong>Writing Group</strong> &mdash; In a writing group? The new <em>Writing Group</em> tab in <em>File &rarr; Versions &rarr; Share a Reader Copy&hellip;</em> plans the meetings, and shows whose pages are due, who is over the page cap and who still owes notes. Members who leave notes on your reader copy are ticked off for you.</li>
                 <li><strong>Prompt Book</strong> &mdash; Run the show from your script. In a stage play or musical, <em>Tools &rarr; Analytics &rarr; Prompt Book&hellip;</em> puts numbered light, sound and scenery cues on the words they are called on, with their standbys and the actors&rsquo; moves. They follow the words when the script is revised. Print a cue sheet for the whole show, or a prompt copy with everything in the margin.</li>
+                <li><strong>Import From StudioBinder</strong> &mdash; Open a script exported from StudioBinder as a <code>.sbx</code> file, with its elements, scene numbers and dual dialogue. Choose it in <em>File &rarr; Import &rarr; Script File</em>.</li>
+                <li><strong>Post-Production Script</strong> &mdash; Broadcasters ask for one with a finished episode. <em>File &rarr; Export &rarr; Subtitles, Captions and Dubbing &rarr; Post-Production Script&hellip;</em> puts every line in a Word grid with its time and speaker, the sounds in brackets and the text on screen, with the production ID on every page. Type the finished running time, and where scenes really start, and the times are fitted to them.</li>
               </ul>
               <div className="about-subsection-title">v2.21.0</div>
               <ul className="about-list">
@@ -6700,6 +6774,10 @@ const MenuBar: React.FC<MenuBarProps> = ({
     {revisionSettingsOpen && (
       <RevisionSettingsDialog onClose={() => setRevisionSettingsOpen(false)} />
     )}
+    {branchMapOpen && editor && <BranchesDialog editor={editor} onClose={() => useBranchesStore.getState().setMapOpen(false)} />}
+    {editingBranch !== null && editor && (
+      <ChoiceDialog key={editingBranch} editor={editor} pos={editingBranch} suggesting={suggesting} onClose={() => useBranchesStore.getState().edit(null)} />
+    )}
     {scriptHealthOpen && <ScriptHealthDialog editor={editor} isCollabGuest={isCollabGuest} onClose={() => setScriptHealthOpen(false)} />}
     {readerCopiesOpen && editor && (
       <ReaderCopiesDialog editor={editor} onClose={() => setReaderCopiesOpen(false)} />
@@ -6724,6 +6802,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     )}
     {nameIdeasOpen && <NameIdeasDialog editor={editor} onClose={() => setNameIdeasOpen(false)} />}
     {arcsOpen && <CharacterArcsDialog editor={editor} onClose={() => setArcsOpen(false)} />}
+    {studyOpen && editor && <ScriptStudyDialog editor={editor} exportDoc={() => exportJSON(editor)} onClose={() => setStudyOpen(false)} />}
     {(bibleOpen || bibleEntryAsked !== null) && (
       <StoryBibleDialog
         editor={editor}
@@ -6762,8 +6841,16 @@ const MenuBar: React.FC<MenuBarProps> = ({
       />
     )}
     {dubbing && <DubbingPackDialog doc={dubbing} onClose={() => setDubbing(null)} />}
+    {postScript && <PostProductionDialog doc={postScript} onClose={() => setPostScript(null)} />}
     {reportsOpen && (
       <ReportsDialog editor={editor} isCollabGuest={isCollabGuest} onClose={() => setReportsOpen(false)} />
+    )}
+    {lineNotesOpen && editor && (
+      <Suspense fallback={null}>
+        {isCollabGuest
+          ? <LiveUnavailable title={t('tools:lineNotes.title')} reason={t('tools:lineNotes.live')} onClose={closeLineNotes} />
+          : <LineNotesDialog editor={editor} onClose={closeLineNotes} />}
+      </Suspense>
     )}
     {distributionOpen && (
       <Suspense fallback={null}>
@@ -6807,6 +6894,9 @@ const MenuBar: React.FC<MenuBarProps> = ({
         documentTitle={documentTitle}
         onClose={() => setSerialDoc(null)}
       />
+    )}
+    {musicCuesDoc && (
+      <Suspense fallback={null}><MusicCueSheetDialog doc={musicCuesDoc} onClose={() => setMusicCuesDoc(null)} /></Suspense>
     )}
     {rightsDoc && (
       <RightsDialog

@@ -11,6 +11,7 @@ import { diffWords } from '../utils/scriptDiff';
 import { jsonBlockText, topLevelPos } from '../utils/nodeText';
 import { lineHistories, type CutPassage, type ParagraphHistory, type ParagraphRevision } from '../utils/paragraphHistory';
 import { putBackTransaction } from '../utils/putBackLines';
+import { refusedByWordsLock } from '../utils/wordsLock';
 import '../styles/paragraphHistory.css';
 
 /** How far back the history reads: each checkpoint is a full copy of the script to compare. */
@@ -172,6 +173,7 @@ const ParagraphHistoryDialog: React.FC<{ editor: Editor; onClose: () => void }> 
   const canEdit = editor.isEditable;
 
   const restore = (node: JSONContent) => {
+    if (refusedByWordsLock()) return;
     const { doc } = editor.state;
     const there = doc.maybeChild(opened.index);
     // Text and element, not node identity: an attribute set meanwhile (a scene id, a
@@ -197,6 +199,7 @@ const ParagraphHistoryDialog: React.FC<{ editor: Editor; onClose: () => void }> 
   };
 
   const putBack = (passage: CutPassage) => {
+    if (refusedByWordsLock()) return;
     try {
       const tr = putBackTransaction(editor.state, passage, opened.script);
       if (!tr) {

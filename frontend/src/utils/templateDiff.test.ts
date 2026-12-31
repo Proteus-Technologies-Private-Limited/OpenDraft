@@ -15,6 +15,8 @@ import { INDUSTRY_STANDARD_TEMPLATE } from '../stores/industryStandardTemplate';
 import { ONE_HOUR_DRAMA_TEMPLATE } from '../stores/templates/oneHourDramaTemplate';
 import { MULTICAM_SITCOM_TEMPLATE } from '../stores/templates/multicamSitcomTemplate';
 import { HALF_HOUR_SINGLE_CAM_TEMPLATE } from '../stores/templates/halfHourSingleCamTemplate';
+import { INTERACTIVE_TEMPLATE } from '../stores/templates/interactiveTemplate';
+import { VERTICAL_SERIES_TEMPLATE } from '../stores/templates/verticalSeriesTemplate';
 import { actOutline } from './actStructure';
 import { SYSTEM_TEMPLATE_LIST } from '../stores/formattingTemplateStore';
 import type { FormattingTemplate } from '../stores/formattingTypes';
@@ -125,10 +127,15 @@ describe('diffTemplates', () => {
     };
     // The two single-camera teleplays share one page by design and differ only
     // in their act pattern (checked below), which no restyle has to report.
-    const samePage = new Set([ONE_HOUR_DRAMA_TEMPLATE, HALF_HOUR_SINGLE_CAM_TEMPLATE]);
+    // So do the vertical series and the interactive script: they differ in
+    // which elements they have, and a missing one is reported as a conflict.
+    const samePage = [
+      new Set([ONE_HOUR_DRAMA_TEMPLATE, HALF_HOUR_SINGLE_CAM_TEMPLATE]),
+      new Set([VERTICAL_SERIES_TEMPLATE, INTERACTIVE_TEMPLATE]),
+    ];
     for (const from of SYSTEM_TEMPLATE_LIST) {
       for (const to of SYSTEM_TEMPLATE_LIST) {
-        if (from === to || (samePage.has(from) && samePage.has(to))) continue;
+        if (from === to || samePage.some((pair) => pair.has(from) && pair.has(to))) continue;
         const diff = diffTemplates(from, to, everything);
         const told = diff.elements.length + diff.forcedBreaks.added.length + diff.forcedBreaks.removed.length
           + (diff.pageTime ? 1 : 0) + (diff.lineSpacing ? 1 : 0) + (diff.mode ? 1 : 0);
@@ -136,5 +143,7 @@ describe('diffTemplates', () => {
       }
     }
     expect(actOutline(HALF_HOUR_SINGLE_CAM_TEMPLATE)).not.toEqual(actOutline(ONE_HOUR_DRAMA_TEMPLATE));
+    expect(INTERACTIVE_TEMPLATE.rules.choice).toBeDefined();
+    expect(VERTICAL_SERIES_TEMPLATE.rules.choice).toBeUndefined();
   });
 });

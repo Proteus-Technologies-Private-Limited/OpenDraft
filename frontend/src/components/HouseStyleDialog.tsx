@@ -21,6 +21,7 @@ import {
   wordsToText, type StyleCheck, type StyleFinding,
 } from '../utils/houseStyle';
 import { EMPTY_STYLE, STYLE_RULE_IDS, STYLE_RULES, type HouseStyle, type WordChoice } from '../utils/houseStyleData';
+import { refusedByWordsLock } from '../utils/wordsLock';
 
 const PREVIEW_LIMIT = 100;
 const CHICAGO = 'Chicago 18'; // i18n-ignore: the manual's name and edition.
@@ -149,7 +150,7 @@ export default function HouseStyleDialog({ editor, onClose }: { editor: Editor |
   const current = (checked: PmNode | null) => !!editor && !editor.isDestroyed && editor.state.doc === checked;
 
   const fix = (findings: StyleFinding[]) => {
-    if (!editor || !editable || !current(doc)) return;
+    if (!editor || !editable || !current(doc) || refusedByWordsLock()) return;
     const tr = editor.state.tr;
     const made = applyStyleFixes(tr, findings);
     if (!made) return;

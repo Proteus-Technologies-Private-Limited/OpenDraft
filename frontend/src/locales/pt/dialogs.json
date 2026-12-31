@@ -624,6 +624,26 @@
     "overlap": "Ao mesmo tempo que {{name}}",
     "inLanguage": "Em {{language}}"
   },
+  "postScript": {
+    "title": "Roteiro de pós-produção",
+    "intro": "O episódio finalizado como documento do Word, na tabela que uma emissora pede: o tempo, quem fala e o que aparece na tela, e depois as falas, com os sons entre parênteses. Os tempos são estimados pelo roteiro, então confira-os com o programa finalizado.",
+    "programme": "Programa",
+    "episode": "Temporada e episódio",
+    "episodeExample": "Temporada 1, episódio 1",
+    "productionId": "ID de produção",
+    "startHint": "Horas:minutos:segundos. Muitas emissoras começam em 10:00:00.",
+    "runningTimeHint": "Quanto dura o programa finalizado. Os tempos são ajustados a essa duração. Deixe vazio para usar a estimativa do roteiro.",
+    "sceneTimes": "Tempos das cenas",
+    "sceneTimesHint": "Digite onde uma cena realmente começa, e as falas antes e depois dela se ajustam a esse tempo. Apague um tempo para voltar à estimativa.",
+    "timeInvalid": "Escreva o tempo como horas:minutos:segundos, por exemplo 10:00:00.",
+    "headings": "Incluir cabeçalhos de cena e quebras de ato",
+    "failed": "Não foi possível salvar o roteiro de pós-produção: {{message}}",
+    "save": "Salvar Word (.docx)…",
+    "starts": "Início do programa",
+    "ends": "Fim do programa",
+    "check": "Os tempos são estimados pelo roteiro. Confira-os com o programa finalizado.",
+    "details": "Textos na tela e falantes"
+  },
   "podcast": {
     "title": "Capítulos e transcrição do podcast",
     "intro": "Os tempos são estimados a partir do roteiro. Com o episódio gravado, escreva os tempos que conhece e os restantes são ajustados entre eles.",

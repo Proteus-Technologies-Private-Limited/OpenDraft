@@ -27,6 +27,7 @@ describe('saved scene filters when the script is replaced', () => {
   it.each([['MenuBar', 1], ['ProjectView', 1], ['ScreenplayEditor', 3]] as const)('are cleared by every reset in %s', (file, resets) => {
     const source = readFileSync(new URL(`../components/${file}.tsx`, import.meta.url), 'utf8');
     expect(source.match(/tore\.setShootingSchedule\(\[\]\)/g)).toHaveLength(resets);
+    expect(source.match(/tore\.setScheduleBaseline\(null\)/g)).toHaveLength(resets);
     expect(source.match(/tore\.setSavedSceneFilters\(\[\]\)/g)).toHaveLength(resets);
   });
 });

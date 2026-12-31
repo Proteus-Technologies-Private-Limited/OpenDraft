@@ -62,6 +62,7 @@
     "tools:authorship.hoursMinutes",
     "tools:authorship.minutes",
     "tools:goals.sprint.title",
+    "tools:musicCues.instrumental",
     "tools:sides.modes.sides",
     "tools:statistics.scenes.interiorExterior",
     "tools:statistics.timing.total",
@@ -70,7 +71,8 @@
     "tools:budget.subtotal",
     "templates:system.scriptment.name",
     "messages:reports.actorScene.actor",
-    "messages:reports.actorScene.columns.actor"
+    "messages:reports.actorScene.columns.actor",
+    "tools:lineNotes.actor"
   ],
   "fr": [
     "a11y:colors.indigo",
@@ -102,6 +104,7 @@
     "dialogs:pdfNotes.kind.other",
     "dialogs:pdfNotes.page",
     "dialogs:podcast.opening",
+    "dialogs:postScript.programme",
     "dialogs:readerCopies.feedbackCount_other",
     "dialogs:sceneList.version",
     "dialogs:submission.field.genre",
@@ -305,6 +308,7 @@
     "tools:goals.sprint.title",
     "tools:goals.summary.pages_other",
     "tools:kdpAi.images",
+    "tools:musicCues.uses.logo",
     "tools:narration.pause",
     "tools:pdfSecurity.protection",
     "tools:renameCharacter.mentionCount_other",
@@ -325,6 +329,7 @@
     "story:room.date",
     "story:room.notes",
     "tools:rights.note",
+    "story:branches.condition",
     "tools:playCheck.measures.pages",
     "templates:system.scriptment.name",
     "templates:system.scriptment.prose",
@@ -412,6 +417,7 @@
     "tools:authorship.minutes",
     "tools:authorship.row.checkIns",
     "tools:goals.sprint.title",
+    "tools:musicCues.instrumental",
     "tools:serial.site",
     "tools:sides.modes.sides",
     "tools:sides.tag",
@@ -453,6 +459,8 @@
     "templates:system.podcast.name",
     "toolbar:fontPicker.group.cjk",
     "tools:goals.sprint.title",
+    "tools:musicCues.number",
+    "tools:musicCues.uses.logo",
     "tools:sides.modes.sides",
     "templates:system.scriptment.name",
     "tools:promptBook.department.video"

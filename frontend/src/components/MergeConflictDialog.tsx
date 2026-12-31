@@ -19,6 +19,9 @@ import { jsonBlockText } from '../utils/nodeText';
 import type { DistributionPerson, DistributionSend } from '../utils/distribution';
 import { DISTRIBUTION_PEOPLE_KEY, DISTRIBUTION_SENDS_KEY } from '../utils/distributionMerge';
 import { personLine, sendLine } from '../utils/distributionReport';
+import type { LineNote } from '../utils/lineNotes';
+import { LINE_NOTES_KEY } from '../utils/lineNotesMerge';
+import { noteLine } from '../utils/lineNotesReport';
 import { selfCheckLine, type SelfCheckDraft } from '../utils/selfCheck';
 import {
   applyMerge, choicesFor, mergeScripts, outdatedMergeCopies, recordLabel,
@@ -107,6 +110,7 @@ function valuePreview(value: unknown, t: TFunction<'projects'>, key: string): st
   // Their names alone would read the same on both sides.
   if (key === DISTRIBUTION_PEOPLE_KEY) return personLine(value as DistributionPerson);
   if (key === DISTRIBUTION_SENDS_KEY) return sendLine(value as DistributionSend);
+  if (key === LINE_NOTES_KEY) return noteLine(value as LineNote);
   if (key === '_selfCheck') return selfCheckLine(value as SelfCheckDraft);
   const label = recordLabel(value);
   if (label) return label;

@@ -97,6 +97,43 @@ export function buildTextMap(doc: PMNode): { text: string; map: number[] } {
   return { text, map };
 }
 
+/** Lower case, one unit for one, so an index in the result is one in `text`: "İ" alone would become two. */
+function foldCase(text: string): string {
+  const folded = text.toLowerCase();
+  if (folded.length === text.length) return folded;
+  return text.replace(/[^]/gu, (c) => {
+    const low = c.toLowerCase();
+    return low.length === c.length ? low : c;
+  });
+}
+
+// Letters of every script with their vowel signs and joiners, where `\b` knows only a-z.
+const WORD_CHAR = /[\p{L}\p{M}\p{N}_\u200c\u200d]/u;
+
+/**
+ * Where `searchTerm` starts in `text`, in order. Shared by Find & Replace and
+ * the search of a project's saved scripts (utils/projectFind), so both count
+ * the same matches.
+ */
+export function matchStarts(text: string, searchTerm: string, matchCase: boolean, wholeWord: boolean): number[] {
+  if (!searchTerm) return [];
+  const haystack = matchCase ? text : foldCase(text);
+  const needle = matchCase ? searchTerm : foldCase(searchTerm);
+  const wordStart = WORD_CHAR.test(needle[0]);
+  const wordEnd = WORD_CHAR.test(needle[needle.length - 1]);
+  const starts: number[] = [];
+  let idx = 0;
+  while ((idx = haystack.indexOf(needle, idx)) !== -1) {
+    const end = idx + needle.length;
+    const whole = !wholeWord || (
+      !(wordStart && idx > 0 && WORD_CHAR.test(haystack[idx - 1]))
+      && !(wordEnd && end < haystack.length && WORD_CHAR.test(haystack[end])));
+    if (whole) starts.push(idx);
+    idx += whole && wholeWord ? needle.length : 1;
+  }
+  return starts;
+}
+
 export function findAllMatches(
   doc: PMNode,
   searchTerm: string,
@@ -107,40 +144,13 @@ export function findAllMatches(
   if (!searchTerm) return [];
 
   const { text, map } = buildTextMap(doc);
-  const haystack = matchCase ? text : text.toLowerCase();
-  const needle = matchCase ? searchTerm : searchTerm.toLowerCase();
   const results: MatchResult[] = [];
-
-  /**
-   * Resolve a flat-index span to a PM range. Returns null when the span
-   * touches a sentinel — i.e. the match would cross a block boundary or a
-   * hard break, which is never a real match.
-   */
-  const resolve = (start: number, length: number): MatchResult | null => {
-    for (let i = start; i < start + length; i++) {
-      if (map[i] < 0) return null;
-    }
-    const from = map[start];
-    const to = map[start + length - 1] + 1;
-    if (from < 0 || to <= from) return null;
-    return { from, to };
-  };
-
-  if (wholeWord) {
-    const escaped = needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const re = new RegExp(`\\b${escaped}\\b`, matchCase ? 'g' : 'gi');
-    let m: RegExpExecArray | null;
-    while ((m = re.exec(haystack)) !== null) {
-      const hit = resolve(m.index, needle.length);
-      if (hit) results.push(hit);
-    }
-  } else {
-    let idx = 0;
-    while ((idx = haystack.indexOf(needle, idx)) !== -1) {
-      const hit = resolve(idx, needle.length);
-      if (hit) results.push(hit);
-      idx += 1;
-    }
+  for (const start of matchStarts(text, searchTerm, matchCase, wholeWord)) {
+    // A match that touches a sentinel would cross a block boundary or a hard
+    // break, which is never a real match.
+    const span = map.slice(start, start + searchTerm.length);
+    if (span.some((pos) => pos < 0)) continue;
+    results.push({ from: span[0], to: span[span.length - 1] + 1 });
   }
 
   if (!scope.element && !scope.speaker) return results;

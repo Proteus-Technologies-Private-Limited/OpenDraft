@@ -413,7 +413,7 @@
   color: var(--fd-text-muted);
   font-size: 12px;
 }
-.table-read-rehearse + .table-read-speed { margin-left: 12px; }
+.table-read-rehearse ~ .table-read-speed { margin-left: 12px; }
 .table-read-field {
   display: flex;
   flex-direction: column;
@@ -480,7 +480,7 @@
   .table-read-progress { display: none; }
   .table-read-speed { margin-left: 0; width: 100%; justify-content: center; }
   .table-read-rehearse { margin-left: 0; width: 100%; justify-content: center; }
-  .table-read-rehearse + .table-read-speed { margin-left: 0; }
+  .table-read-rehearse ~ .table-read-speed { margin-left: 0; }
   .table-read-speed input { flex: 1; max-width: 240px; }
   .table-read-controls { justify-content: center; }
   .table-read-line-current .table-read-text { font-size: 15px; }

@@ -518,7 +518,8 @@
       "_currentDraft": "Borrador actual",
       "_revisionHistory": "Historial de revisiones",
       "_titlePage": "Portada",
-      "setting": "Ajuste del guion"
+      "setting": "Ajuste del guion",
+      "_lineNotes": "Nota de texto"
     }
   },
   "syncIssues": {

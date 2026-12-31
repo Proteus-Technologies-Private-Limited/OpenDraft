@@ -12,6 +12,7 @@ import { ModalOverlay } from './ModalOverlay';
 import { insertAtCursor } from './insertAtCursor';
 import { showToast } from './Toast';
 import { loadThesaurus, lookUp, matchCase, wordAtSelection, type Thesaurus } from '../utils/thesaurus';
+import { refusedByWordsLock } from '../utils/wordsLock';
 
 interface Props {
   editor: Editor | null;
@@ -60,6 +61,7 @@ const ThesaurusDialog: React.FC<Props> = ({ editor, onClose }) => {
       showToast(t('insertText.readOnly'), 'info');
       return;
     }
+    if (refusedByWordsLock()) return;
     // Read again now: an edit since the dialog opened (a collaborator's) moves the word.
     const now = wordAtSelection(editor.state);
     const current = target && now && now.word === target.word ? now : null;

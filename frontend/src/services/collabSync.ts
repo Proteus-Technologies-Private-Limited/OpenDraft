@@ -30,7 +30,8 @@ import { useEditorStore, DEFAULT_PAGE_LAYOUT, type GeneralNote, type NoteInfo, t
 import { normalizeRevisionSettings, revisionSequenceFor } from '../editor/revisionColors';
 import { normalizeScriptProfile } from '../utils/scriptProfile';
 import { currentPluginData, usePluginDataStore, type PluginDocumentData } from '../stores/pluginDataStore';
-import { normalizePluginData } from '../utils/pluginData';
+import { normalizePluginData, WORDS_LOCK_KEY } from '../utils/pluginData';
+import { announceWordsLock, hasWordsLock } from '../utils/wordsLock';
 import { draftTreeMetadata, readDraftTree, type DraftTree } from '../utils/draftTree';
 import {
   addedNoteIds,
@@ -52,8 +53,10 @@ const SYNC_KEYS = [
   'beatColumns',
   'plotlines',
   'shootingSchedule',
+  'scheduleBaseline',
   'budget',
   'shootLog',
+  'musicCueSheet',
   'promptBook',
   'visualBoards',
   'productionContacts',
@@ -156,8 +159,10 @@ export function startCollabSync(
       metaMap!.set('beatColumns', JSON.stringify(store.beatColumns));
       metaMap!.set('plotlines', JSON.stringify(store.plotlines));
       metaMap!.set('shootingSchedule', JSON.stringify(store.shootingSchedule));
+      metaMap!.set('scheduleBaseline', JSON.stringify(store.scheduleBaseline));
       metaMap!.set('budget', JSON.stringify(store.budget));
       metaMap!.set('shootLog', JSON.stringify(store.shootLog));
+      metaMap!.set('musicCueSheet', JSON.stringify(store.musicCueSheet));
       metaMap!.set('promptBook', JSON.stringify(store.promptBook));
       metaMap!.set('visualBoards', JSON.stringify(store.visualBoards));
       metaMap!.set('productionContacts', JSON.stringify(store.productionContacts));
@@ -180,12 +185,13 @@ export function startCollabSync(
     lastRemoteIds = { notes: noteListIds(store.notes), generalNotes: noteListIds(store.generalNotes) };
   } else {
     adoptNextNotes = { notes: true, generalNotes: true };
-    // The host's distribution list, rights record and self-check are never shared (they hold
-    // people's email addresses, contract terms and private notes), and this guest's own belong
-    // to the script they had open before.
+    // The host's distribution list, rights record, self-check and line notes are never shared (they
+    // hold people's email addresses, contract terms, private notes and slips in rehearsal), and this
+    // guest's own belong to the script they had open before.
     useEditorStore.getState().setDistribution(null);
     useEditorStore.getState().setRights(null);
     useEditorStore.getState().setSelfCheck([]);
+    useEditorStore.getState().setLineNotes(null);
   }
 
   // ── 2. Yjs → Store: observe changes from other collaborators ──
@@ -297,8 +303,10 @@ function takeSnapshot(): Record<SyncKey, string> {
     beatColumns: JSON.stringify(s.beatColumns),
     plotlines: JSON.stringify(s.plotlines),
     shootingSchedule: JSON.stringify(s.shootingSchedule),
+    scheduleBaseline: JSON.stringify(s.scheduleBaseline),
     budget: JSON.stringify(s.budget),
     shootLog: JSON.stringify(s.shootLog),
+    musicCueSheet: JSON.stringify(s.musicCueSheet),
     promptBook: JSON.stringify(s.promptBook),
     visualBoards: JSON.stringify(s.visualBoards),
     productionContacts: JSON.stringify(s.productionContacts),
@@ -571,6 +579,14 @@ function applyYjsToStore() {
       try { store.setShootingSchedule(JSON.parse(sch)); } catch { /* ignore */ }
     }
 
+    const scheduled = metaMap.get('scheduleBaseline');
+    if (scheduled) {
+      try { store.setScheduleBaseline(JSON.parse(scheduled)); } catch { /* ignore */ }
+    } else if (sch) {
+      // Hosted by a version that keeps none: ours is of the script open before.
+      store.setScheduleBaseline(null);
+    }
+
     const bud = metaMap.get('budget');
     if (bud) {
       try { store.setBudget(JSON.parse(bud)); } catch { /* ignore */ }
@@ -579,6 +595,11 @@ function applyYjsToStore() {
     const shot = metaMap.get('shootLog');
     if (shot) {
       try { store.setShootLog(JSON.parse(shot)); } catch { /* ignore */ }
+    }
+
+    const music = metaMap.get('musicCueSheet');
+    if (music) {
+      try { store.setMusicCueSheet(JSON.parse(music)); } catch { /* ignore */ }
     }
 
     const prompts = metaMap.get('promptBook');
@@ -814,7 +835,9 @@ function applyPluginMapToStore() {
 function pluginMapObserver(event: Y.YMapEvent<string>) {
   if (event.transaction.local) return;
   try {
+    const wasLocked = hasWordsLock(currentPluginData());
     applyPluginMapToStore();
+    if (event.keysChanged.has(WORDS_LOCK_KEY) && hasWordsLock(currentPluginData()) !== wasLocked) announceWordsLock(currentPluginData());
   } catch (err) {
     console.warn('[collabSync] could not apply plugin data from a collaborator', err);
   }
@@ -886,6 +909,7 @@ function mergeLegacyPluginData(adopt = false) {
 /** A guest joining: take the shared plugin data, by plugin or (from an older host) whole. */
 function adoptSharedPluginData() {
   try {
+    const lock = JSON.stringify(currentPluginData()[WORDS_LOCK_KEY]);
     if (pluginMap && pluginMap.size > 0) {
       applyPluginMapToStore();
       const legacy = readLegacyPluginData();
@@ -893,6 +917,9 @@ function adoptSharedPluginData() {
     } else {
       mergeLegacyPluginData(true);
     }
+    // Joining a script that is already locked, but not each time the connection comes back.
+    const now = currentPluginData();
+    if (hasWordsLock(now) && JSON.stringify(now[WORDS_LOCK_KEY]) !== lock) announceWordsLock(now);
   } catch (err) {
     console.warn('[collabSync] could not apply the shared plugin data', err);
   }

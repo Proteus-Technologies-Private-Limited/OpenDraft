@@ -85,6 +85,11 @@
       "tagline": "Micro drama, episodes of 1 to 3 minutes",
       "episode": "Episode"
     },
+    "interactive": {
+      "name": "Interactive Script",
+      "description": "Branching scripts for games, interactive film and audio: screenplay elements with choices linked to the scenes they lead to, a branch map, and endings.",
+      "tagline": "Games and interactive film, with linked choices"
+    },
     "scriptment": {
       "name": "Scriptment",
       "description": "Part treatment, part script: the story in prose under scene headings, with dialogue wherever you already have it. Change its format when you are ready to write the pages.",
@@ -99,6 +104,7 @@
     "comics": "Comics",
     "av": "AV",
     "prose": "Prose",
+    "interactive": "Interactive",
     "outline": "Outline"
   },
   "picker": {

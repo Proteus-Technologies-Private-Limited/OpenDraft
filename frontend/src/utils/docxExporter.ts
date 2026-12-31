@@ -66,7 +66,7 @@ import { runFont } from './docxScriptFonts';
 import { docxColorProps, type DocxHighlightOptions } from './docxColors';
 import { DUAL_PADDING, DOCX_DUAL_SEPARATOR_STYLE } from './dualDialogue';
 import { withElementNumbers, elementNumberOf } from './elementNumbers';
-import { TEXT_MESSAGE_ID } from '../stores/formattingTypes';
+import { FORMAT_ELEMENT_LABELS } from '../stores/formattingTypes';
 import { besideSpeechIds, templateColumns, BESIDE_SPEECH_IDS, type ElementColumns } from './speechBeside';
 
 // --- Layout constants (mirror pdfExporter.ts) ---
@@ -110,7 +110,7 @@ export const STYLE_NAMES: Record<string, string> = {
   dialogue: 'Dialogue', parenthetical: 'Parenthetical', transition: 'Transition',
   general: 'General', shot: 'Shot', newAct: 'New Act', endOfAct: 'End of Act',
   lyrics: 'Lyrics', showEpisode: 'Show/Episode', castList: 'Cast List',
-  [TEXT_MESSAGE_ID]: 'Text Message',
+  ...FORMAT_ELEMENT_LABELS,
 };
 
 /** The style the title page's title is written in: Word's own Title (styles.default.title). */

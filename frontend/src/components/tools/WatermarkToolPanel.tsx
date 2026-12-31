@@ -5,7 +5,7 @@ import { sanitizeExportFilename } from '../../utils/exportFilename';
 import { zipPdfCopies } from '../../utils/pdfCopies';
 import { renderPDF } from '../../utils/pdfExporter';
 import { watermarkFor, type PdfSecurity, type PdfWatermark } from '../../utils/pdfSecurity';
-import type { LoadedScript } from './toolTypes';
+import { printedDoc, type LoadedScript } from './toolTypes';
 
 interface Props {
   loaded: LoadedScript;
@@ -47,7 +47,7 @@ const WatermarkToolPanel: React.FC<Props> = ({ loaded, onError }) => {
           const { stampOriginalPdf } = await import('../../utils/pdfWatermark');
           return stampOriginalPdf(loaded.sourcePdfBytes, { watermark, security });
         }
-        const rendered = await renderPDF(loaded.doc, loaded.title, loaded.pageLayout, {
+        const rendered = await renderPDF(printedDoc(loaded), loaded.title, loaded.pageLayout, {
           template: loaded.template,
           sceneNumbersVisible: loaded.sceneNumbersVisible,
           documentTitle: loaded.title,
@@ -76,7 +76,7 @@ const WatermarkToolPanel: React.FC<Props> = ({ loaded, onError }) => {
     } finally {
       setBusy(false);
     }
-  }, [allowCopying, allowPrinting, loaded.doc, loaded.pageLayout, loaded.sceneNumbersVisible, loaded.sourcePdfBytes, loaded.template, loaded.title, names, onError, opacity, password, style, t, text]);
+  }, [allowCopying, allowPrinting, loaded, names, onError, opacity, password, style, t, text]);
 
   return (
     <section className="od-tools-panel">

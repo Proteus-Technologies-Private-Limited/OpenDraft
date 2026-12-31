@@ -22,6 +22,17 @@ export const PLUGIN_DATA_KEY = '_pluginData';
 /** The largest serialized entry one plugin may keep in a script (2 MB). */
 export const MAX_PLUGIN_DATA_BYTES = 2 * 1024 * 1024;
 
+/** Whether the script's words are locked (utils/wordsLock). It stays out of exported files. */
+export const WORDS_LOCK_KEY = 'opendraft.wordsLock';
+
+/** Document data as it goes into an exported file: whoever gets it shouldn't open a locked script. */
+export function exportedPluginData(data: PluginDocumentData): PluginDocumentData {
+  if (!(WORDS_LOCK_KEY in data)) return data;
+  const out = { ...data };
+  delete out[WORDS_LOCK_KEY];
+  return out;
+}
+
 const FOUNTAIN_MARKER = 'OpenDraft plugin data';
 const FDX_ELEMENT = 'OpenDraftPluginData';
 
@@ -90,9 +101,10 @@ function escapeXml(text: string): string {
 
 /** The FDX lines for plugin data, indented to sit inside `<FinalDraft>`; none when empty. */
 export function pluginDataFdxLines(data: PluginDocumentData | null | undefined): string[] {
-  if (!hasPluginData(data)) return [];
+  const exported = exportedPluginData(data ?? {});
+  if (!hasPluginData(exported)) return [];
   const lines = [`  <${FDX_ELEMENT}>`];
-  for (const [id, entry] of Object.entries(data)) {
+  for (const [id, entry] of Object.entries(exported)) {
     let json: string;
     try {
       json = JSON.stringify(entry);
@@ -141,10 +153,11 @@ export function readFdxPluginData(xmlDoc: Document): PluginDocumentData {
  * be closed safely.
  */
 export function pluginDataFountainBlock(data: PluginDocumentData | null | undefined): string {
-  if (!hasPluginData(data)) return '';
+  const exported = exportedPluginData(data ?? {});
+  if (!hasPluginData(exported)) return '';
   let json: string;
   try {
-    json = JSON.stringify(data, null, 1);
+    json = JSON.stringify(exported, null, 1);
   } catch (err) {
     console.warn('[plugin data] could not write plugin data to the Fountain file', err);
     return '';

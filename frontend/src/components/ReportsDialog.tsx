@@ -25,6 +25,7 @@ import { readingLanguage } from '../utils/documentLanguage';
 import { pageSpans, scriptPages } from '../utils/printedPages';
 import { CHANGE_TIMES, DEFAULT_CHANGE_TIME } from '../utils/actorSceneReport';
 import { untaggedCosts } from '../utils/costlyScenesReport';
+import { untaggedImpact } from '../utils/environmentReport';
 import { findTagSuggestions } from '../utils/tagSuggestions';
 import { scriptIsEnglish } from '../utils/acceptTagSuggestions';
 import { activeTimingOptions, formatSceneDuration } from '../utils/scriptTiming';
@@ -73,14 +74,17 @@ const ReportsDialog: React.FC<Props> = ({ editor, isCollabGuest = false, onClose
         // Their pages are the printed script's, so they read the script as it prints.
         const printed = r.printedPages && editorDoc ? withoutSuggestionsJSON(doc) : null;
         const printedDoc = printed && editorDoc ? editorDoc.type.schema.nodeFromJSON(printed) : null;
+        const suggestions = (dismissed: readonly string[]) => (printedDoc
+          ? findTagSuggestions({ doc: printedDoc, tags: s.tags, tagCategories: s.tagCategories, dismissed, english: scriptIsEnglish(printedDoc) }) : []);
         return {
           doc: printed ?? doc,
           ...(printed ? { language: readingLanguage(printed) } : {}),
           ...(printedDoc && r.id !== 'actor-scene' ? scriptPages(printedDoc, s.pageLayout) : {}),
           ...(printedDoc && r.id === 'costly-scenes' ? {
-            untagged: untaggedCosts(printedDoc, findTagSuggestions({
-              doc: printedDoc, tags: s.tags, tagCategories: s.tagCategories, dismissed: s.dismissedTagSuggestions, english: scriptIsEnglish(printedDoc),
-            })),
+            untagged: untaggedCosts(printedDoc, suggestions(s.dismissedTagSuggestions)),
+          } : {}),
+          ...(printedDoc && r.id === 'environment' ? {
+            untagged: untaggedImpact(printedDoc, suggestions([]), s.dismissedTagSuggestions, scriptIsEnglish(printedDoc)),
           } : {}),
           ...(printedDoc && r.id === 'actor-scene' ? { pageSpans: pageSpans(printedDoc, s.pageLayout), changeTime } : {}),
           characterProfiles: s.characterProfiles,
@@ -96,8 +100,10 @@ const ReportsDialog: React.FC<Props> = ({ editor, isCollabGuest = false, onClose
           productionContacts: s.productionContacts,
           budget: s.budget,
           shootLog: s.shootLog,
+          musicCueSheet: s.musicCueSheet,
           promptBook: s.promptBook,
           distribution: s.distribution,
+          lineNotes: s.lineNotes,
           plotlines: s.plotlines,
           sceneFieldSetup,
           knowledge: [
@@ -122,6 +128,7 @@ const ReportsDialog: React.FC<Props> = ({ editor, isCollabGuest = false, onClose
           const asked = input(part);
           // Not shared in a live session, so an empty table would read as nobody being on the list.
           if (isCollabGuest && r.id.startsWith('distribution')) return { ...r.build(asked), summary: t('distribution.live') };
+          if (isCollabGuest && r.id === 'line-notes') return { ...r.build(asked), summary: t('lineNotes.live') };
           if (!asked.budget || !r.id.startsWith('budget')) return r.build(asked);
           // Another episode's schedule can have this script's scenes on it.
           const { scriptId, scripts, unread } = await readOtherEpisodes();

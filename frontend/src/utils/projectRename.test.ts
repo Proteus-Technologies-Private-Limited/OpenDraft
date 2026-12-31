@@ -8,6 +8,8 @@ import {
   applyRenameChanges, characterDetailChanges, findRenameChanges, locationRenamePatch, namesInScript, renamesCharacterData, rewriteInline, remainingAfterRename, renameVersionId,
 } from './projectRename';
 import type { LocationEntry } from '../services/api';
+import { savedReportInput } from './savedReportInput';
+import { sceneSnapshots } from './sceneSnapshots';
 
 const text = (value: string, marks?: JSONContent['marks']): JSONContent => ({ type: 'text', text: value, ...(marks ? { marks } : {}) });
 const block = (type: string, ...children: Array<string | JSONContent>): JSONContent => ({
@@ -201,5 +203,16 @@ describe('renameVersionId', () => {
     expect(renameVersionId('character', 'SARAH', 'SAM')).not.toBe(renameVersionId('character', 'SARAH', 'SAM REED'));
     expect(renameVersionId('character', 'TOM', 'SAM REED')).not.toBe(renameVersionId('character', 'SARAH', 'SAM REED'));
     expect(renameVersionId('character', 'DOCKS', 'PIER')).not.toBe(renameVersionId('location', 'DOCKS', 'PIER'));
+  });
+});
+
+describe('the schedule\'s record of a renamed script', () => {
+  it('shows no change for the rename itself', () => {
+    const scenes = (content: Record<string, unknown>) => sceneSnapshots(savedReportInput(content));
+    const content = { ...SCRIPT(), _scheduleBaseline: { takenAt: 'T0', scenes: scenes(SCRIPT()) } };
+    const all = new Set(findRenameChanges(content as JSONContent, 'character', 'SARAH', 'Nadia').map((c) => c.id));
+    const { content: renamed } = applyRenameChanges(content, 'character', 'SARAH', 'Nadia', all);
+    expect(scenes(renamed)).not.toEqual(scenes(content));
+    expect(renamed._scheduleBaseline).toEqual({ takenAt: 'T0', scenes: scenes(renamed) });
   });
 });

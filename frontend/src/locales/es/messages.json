@@ -495,6 +495,26 @@
         "oneOffLocations": "Localizaciones de un solo uso"
       }
     },
+    "environment": {
+      "label": "Impacto ambiental",
+      "description": "Las escenas cuyo rodaje puede pesar más sobre el medio ambiente, por página: desplazamientos, exteriores de noche, lluvia y nieve, fuego, multitudes y localizaciones de un solo uso, cada una con una forma de aligerarla",
+      "lighter": "Cómo reducir el impacto",
+      "about": "Lo que se busca sigue la guía de sostenibilidad de Ecoprod para guionistas. El informe se basa en los encabezados de escena, las etiquetas de desglose y las palabras en inglés de la descripción. Muestra de qué escenas conviene hablar; no mide la huella de carbono ni puede saber qué lugares obligarían a viajar al extranjero.",
+      "untagged": "* Está en la descripción, pero sin etiquetar: comprueba que la escena lo necesita de verdad.",
+      "kinds": {
+        "travel": "Desplazamientos",
+        "weather": "Lluvia y nieve",
+        "fire": "Fuego y explosiones"
+      },
+      "ideas": {
+        "travel": "Deja la aeronave o el barco fuera de campo, o elige un lugar de acceso más fácil.",
+        "nightExteriors": "Sitúala de día o al anochecer, o llévala a un interior.",
+        "weather": "Sugiérelo con el suelo mojado, un paraguas o su sonido.",
+        "fire": "Muestra solo una parte, o déjalo fuera de campo y que se oiga.",
+        "crowds": "Muestra a unas pocas personas y que se oiga al resto, o ve a un rincón más tranquilo.",
+        "oneOffLocations": "Usa un lugar que ya esté en el guion."
+      }
+    },
     "clearance": {
       "label": "Lista de derechos por verificar",
       "description": "Nombres, empresas, productos, lugares y música que verificar antes de rodar el guion, cada uno con sus escenas y páginas",

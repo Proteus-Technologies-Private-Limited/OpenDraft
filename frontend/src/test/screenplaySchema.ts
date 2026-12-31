@@ -30,7 +30,7 @@ import {
   TitlePage, CustomElement,
   DualDialogue, DualDialogueColumn,
   AvBlock, AvRow, AvCell, AvPara, AvShot, AvDirection, AvGraphic, AvImage,
-  StartsNewPage, Bookmark, EpisodeMarkers, Alternates, Suggestions,
+  StartsNewPage, Bookmark, EpisodeMarkers, Branches, Alternates, Suggestions,
 } from '../editor/extensions';
 
 /** The extensions `testSchema` is built from, for a test that needs one more. */
@@ -49,6 +49,7 @@ export const testExtensions = [
   StartsNewPage,
   Bookmark,
   EpisodeMarkers,
+  Branches,
   Alternates,
   Suggestions,
   ScriptNoteMark,

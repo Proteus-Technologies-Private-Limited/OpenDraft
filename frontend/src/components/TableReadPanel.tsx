@@ -535,6 +535,14 @@ const TableReadPanel: React.FC<{ editor: Editor }> = ({ editor }) => {
             {rehearsable.map((name) => <option key={name} value={name}>{titleCase(name)}</option>)}
           </Select>
         </label>
+        <button
+          className="table-read-from-cursor"
+          onClick={() => { player.pause(); useTableReadStore.getState().patch({ lineNotesOpen: true }); }}
+          disabled={!rehearsable.length}
+          title={t('lineNotes.openTitle')}
+        >
+          {t('lineNotes.open')}
+        </button>
         <label className="table-read-speed">
           <span>{t('tableRead.speed', { value: options.rate.toFixed(2).replace(/0$/, '') })}</span>
           <input

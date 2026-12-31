@@ -619,6 +619,26 @@
     "overlap": "{{name}} ile aynı anda",
     "inLanguage": "Dil: {{language}}"
   },
+  "postScript": {
+    "title": "Post Prodüksiyon Senaryosu",
+    "intro": "Bitmiş bölüm, bir yayıncının istediği tabloyla Word belgesi olarak: süre, kimin konuştuğu ve ekranda ne olduğu, ardından sözler; sesler parantez içinde. Süreler senaryodan tahmin edilir, bu yüzden bitmiş programla karşılaştırın.",
+    "programme": "Program",
+    "episode": "Sezon ve bölüm",
+    "episodeExample": "Sezon 1, Bölüm 1",
+    "productionId": "Yapım kimliği",
+    "startHint": "Saat:dakika:saniye. Birçok yayıncı 10:00:00 ile başlar.",
+    "runningTimeHint": "Bitmiş programın süresi. Zamanlar bu süreye göre ayarlanır. Senaryonun tahminini kullanmak için boş bırakın.",
+    "sceneTimes": "Sahne zamanları",
+    "sceneTimesHint": "Bir sahnenin gerçekte nerede başladığını yazın; öncesindeki ve sonrasındaki replikler buna göre ayarlanır. Tahmine dönmek için zamanı silin.",
+    "timeInvalid": "Zamanı saat:dakika:saniye olarak yazın, örneğin 10:00:00.",
+    "headings": "Sahne başlıklarını ve perde aralarını ekle",
+    "failed": "Post prodüksiyon senaryosu kaydedilemedi: {{message}}",
+    "save": "Word (.docx) kaydet…",
+    "starts": "Program başlıyor",
+    "ends": "Program bitiyor",
+    "check": "Süreler senaryodan tahmin edildi. Bitmiş programla karşılaştırın.",
+    "details": "Ekran yazıları ve konuşanlar"
+  },
   "podcast": {
     "title": "Podcast Bölümleri ve Dökümü",
     "intro": "Zamanlar senaryodan tahmin edilir. Yayın kaydedildiğinde bildiğiniz zamanları yazın, geri kalanlar aralarına uydurulur.",

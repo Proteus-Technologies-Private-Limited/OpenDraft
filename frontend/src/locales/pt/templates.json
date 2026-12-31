@@ -85,6 +85,11 @@
       "tagline": "Microdrama, episódios de 1 a 3 minutos",
       "episode": "Episódio"
     },
+    "interactive": {
+      "name": "Roteiro interativo",
+      "description": "Roteiros ramificados para jogos, filmes interativos e áudio: elementos de roteiro com escolhas ligadas às cenas a que levam, um mapa de ramificações e finais.",
+      "tagline": "Jogos e filmes interativos, com escolhas ligadas"
+    },
     "scriptment": {
       "name": "Scriptment",
       "description": "Parte argumento, parte roteiro: a história em prosa sob cabeçalhos de cena, com diálogo onde você já o tiver. Mude o formato quando quiser escrever as páginas.",
@@ -99,6 +104,7 @@
     "comics": "Quadrinhos",
     "av": "AV",
     "prose": "Prosa",
+    "interactive": "Interativo",
     "outline": "Escaleta"
   },
   "picker": {

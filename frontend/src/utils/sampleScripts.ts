@@ -491,11 +491,14 @@ export function applySampleMetadataToStores(sample: SampleScript): void {
   store.setPlotlines([]);
   store.setSavedSceneFilters([]);
   store.setShootingSchedule([]);
+  store.setScheduleBaseline(null);
   store.setBudget(null);
   store.setShootLog(null);
+  store.setMusicCueSheet(null);
   store.setPromptBook(null);
   store.setDistribution(null);
   store.setRights(null);
+  store.setLineNotes(null);
   store.setSelfCheck([]);
   store.setProductionContacts([]);
   store.setHouseStyle(null);

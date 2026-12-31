@@ -6,8 +6,10 @@ import type { Editor } from '@tiptap/react';
 import { macroLabel, macroTransaction, type Macro } from '../utils/macros';
 import { matchesShortcut } from '../utils/shortcuts';
 import { showToast } from './Toast';
+import { refusedByWordsLock } from '../utils/wordsLock';
 
 export function insertMacro(editor: Editor, macro: Macro): boolean {
+  if (refusedByWordsLock()) return false;
   const tr = macroTransaction(editor.state, macro);
   if (!tr) {
     showToast(

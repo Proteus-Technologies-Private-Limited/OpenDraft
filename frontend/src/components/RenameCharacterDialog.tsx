@@ -8,13 +8,17 @@ import { applyCharacterRename, findCharacterRenameMatches } from '../editor/char
 import { renameCharacterInScript } from '../utils/sceneDetails';
 import { characterFieldIds } from '../utils/sceneStatus';
 import { renameInBudget } from '../utils/budget';
+import { renameInLineNotes } from '../utils/lineNotes';
 import { renameInShootLog } from '../utils/shootLog';
+import { renameInBaseline } from '../utils/scheduleBaseline';
+import { openScriptSnapshots } from '../utils/sceneSnapshots';
 import { renameInPromptBook } from '../utils/promptBook';
 import { showToast } from './Toast';
 import { usePluginDataStore } from '../stores/pluginDataStore';
 import { pluginRegistry } from '../plugins/registry';
 import { STORY_BIBLE_KEY, readStoryBible, renameBibleCharacter, storyBibleValue } from '../utils/storyBible';
 import { elementLabel } from '../editor/elementLabels';
+import { refusedByWordsLock } from '../utils/wordsLock';
 
 interface RenameCharacterDialogProps {
   editor: Editor;
@@ -94,7 +98,9 @@ const RenameCharacterDialog: React.FC<RenameCharacterDialogProps> = ({ editor, n
   const canApply = !error && !unchanged;
 
   const apply = () => {
-    if (!canApply) return;
+    if (!canApply || refusedByWordsLock()) return;
+    const { scheduleBaseline, setScheduleBaseline } = useEditorStore.getState();
+    const scenesBefore = scheduleBaseline && openScriptSnapshots(editor.getJSON());
     const tr = editor.state.tr;
     const changed = applyCharacterRename(tr, [...matches.cues, ...chosenMentions]);
     // Costumes noted per scene and per shot follow the character to the new name.
@@ -111,6 +117,13 @@ const RenameCharacterDialog: React.FC<RenameCharacterDialogProps> = ({ editor, n
       const { shootLog, setShootLog } = useEditorStore.getState();
       const logged = renameInShootLog(shootLog, name, targetKey);
       if (logged !== shootLog) setShootLog(logged);
+      if (scenesBefore) {
+        const scheduled = renameInBaseline(scheduleBaseline, name, targetKey, scenesBefore, openScriptSnapshots(editor.getJSON()));
+        if (scheduled !== scheduleBaseline) setScheduleBaseline(scheduled);
+      }
+      const { lineNotes, setLineNotes } = useEditorStore.getState();
+      const renamedNotes = renameInLineNotes(lineNotes, name, targetKey);
+      if (renamedNotes !== lineNotes) setLineNotes(renamedNotes);
       const { promptBook, setPromptBook } = useEditorStore.getState();
       const prompted = renameInPromptBook(promptBook, name, targetKey);
       if (prompted !== promptBook) setPromptBook(prompted);

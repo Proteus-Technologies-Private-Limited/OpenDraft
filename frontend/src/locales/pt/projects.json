@@ -518,7 +518,8 @@
       "_currentDraft": "Tratamento atual",
       "_revisionHistory": "Histórico de revisões",
       "_titlePage": "Página de rosto",
-      "setting": "Configuração do roteiro"
+      "setting": "Configuração do roteiro",
+      "_lineNotes": "Nota de texto"
     }
   },
   "syncIssues": {

@@ -19,7 +19,7 @@ import { titlePageAuthor } from './pdfDocumentInfo';
 import { speakingCharacters } from './playSubmission';
 import { computeSceneTiming } from './scriptTiming';
 import type { UploadFinding, UploadScript } from './uploadCheck';
-import { bandWithoutWriter, nameFinder, namesInStory, writerNames, type Writer } from './writerNames';
+import { bandNamesWriter, bandWithoutWriter, isContactLine, nameFinder, namesInStory, writerNames, type Writer } from './writerNames';
 
 export const PLAY_MEASURES = ['minutes', 'pages', 'actors', 'synopsis'] as const;
 export type PlayMeasure = (typeof PLAY_MEASURES)[number];
@@ -147,23 +147,28 @@ export interface PlayFinding extends Pick<UploadFinding, 'level' | 'pages'> {
 }
 
 function nameFindings(script: UploadScript, json: JSONContent, writer: Writer, rule: NameRule): PlayFinding[] {
-  const names = writerNames(writer);
-  if (!names.length) return [{ id: 'writerUnknown', level: 'advice', pages: [] }];
+  if (!writerNames(writer).length) return [{ id: 'writerUnknown', level: 'advice', pages: [] }];
   const found: PlayFinding[] = [];
   const { doc, layout } = script;
   const { breaks } = computeBreaks(doc, layout, script.hints, script.footnotes);
   const pageOf = startPages(doc.childCount, breaks);
 
   if (rule === 'nowhere' && script.titlePage) {
-    const onPage = nameFinder(names);
-    const titlePage = (json.content ?? []).filter((_node, index) => pageOf[index] === 0);
-    if (titlePage.some((node) => onPage(jsonBlockText(node)))) found.push({ id: 'writerTitlePage', level: 'fix', pages: [] });
+    // A city from the writer's address counts only on a line of its own: a title may have it too.
+    const onPage = nameFinder(namesInStory(writer));
+    const namesThem = (node: JSONContent) => {
+      const text = jsonBlockText(node);
+      const field = node.attrs?.field;
+      if (field === 'contact') return !!text.trim();
+      return onPage(text) || (field !== 'title' && isContactLine(text, writer));
+    };
+    if ((json.content ?? []).some((node, index) => pageOf[index] === 0 && namesThem(node))) found.push({ id: 'writerTitlePage', level: 'fix', pages: [] });
   }
 
   const { headerContent, footerContent } = resolveHeaderFooter(layout);
   const bands = [headerContent, footerContent].flatMap(({ left, center, right }) => [left, center, right])
     .map((text) => text.replace(/\{title\}/g, script.title));
-  if (bands.some((text) => bandWithoutWriter(text, writer) !== text)) found.push({ id: 'writerHeader', level: 'fix', pages: [] });
+  if (bands.some((text) => bandNamesWriter(text, bandWithoutWriter(text, writer)))) found.push({ id: 'writerHeader', level: 'fix', pages: [] });
 
   const inStory = nameFinder(namesInStory(writer));
   const pages = new Set<number>();
