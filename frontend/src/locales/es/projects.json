@@ -691,6 +691,7 @@
     },
     "labelled": "{{label}}: {{value}}",
     "status": {
+      "planned": "Por presentar",
       "sent": "Enviado",
       "considering": "En consideración",
       "requested": "Pidieron el guion",
@@ -715,6 +716,23 @@
       "greeting": "Hola, {{name}}:",
       "greetingBlank": "Hola:",
       "tabDue": "Por hacer seguimiento: {{count}}"
+    },
+    "contest": "Concurso",
+    "addContest": "+ Añadir concurso",
+    "deadlines": {
+      "title": "Plazos del concurso",
+      "add": "+ Añadir plazo",
+      "name": "Plazo",
+      "namePlaceholder": "p. ej., Anticipado",
+      "date": "Fecha de cierre",
+      "fee": "Cuota de inscripción",
+      "remove": "Quitar plazo",
+      "remind": "Días de antelación con los que avisarte de cada cierre",
+      "noReminder": "Sin aviso",
+      "closes": "Cierra el {{date}}",
+      "closed": "Cerró el {{date}}",
+      "due": "Cierran pronto: {{count}}",
+      "planned": "Por presentar: {{count}}"
     }
   },
   "season": {

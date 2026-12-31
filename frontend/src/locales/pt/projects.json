@@ -691,6 +691,7 @@
     },
     "labelled": "{{label}}: {{value}}",
     "status": {
+      "planned": "A inscrever",
       "sent": "Enviado",
       "considering": "Em análise",
       "requested": "Pediram o roteiro",
@@ -715,6 +716,23 @@
       "greeting": "Olá, {{name}},",
       "greetingBlank": "Olá,",
       "tabDue": "Para acompanhar: {{count}}"
+    },
+    "contest": "Concurso",
+    "addContest": "+ Adicionar concurso",
+    "deadlines": {
+      "title": "Prazos do concurso",
+      "add": "+ Adicionar prazo",
+      "name": "Prazo",
+      "namePlaceholder": "ex.: Antecipado",
+      "date": "Data de encerramento",
+      "fee": "Taxa de inscrição",
+      "remove": "Remover prazo",
+      "remind": "Dias antes de cada encerramento para lembrar você",
+      "noReminder": "Sem lembrete",
+      "closes": "Encerra em {{date}}",
+      "closed": "Encerrou em {{date}}",
+      "due": "Encerram em breve: {{count}}",
+      "planned": "A inscrever: {{count}}"
     }
   },
   "season": {
