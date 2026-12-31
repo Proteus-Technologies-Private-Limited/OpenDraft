@@ -492,6 +492,8 @@
     "promptBookTip": "Coloque as deixas de luz, som e cenário e os movimentos dos atores junto ao texto e imprima um roteiro de deixas",
     "budget": "Resumo do orçamento…",
     "budgetTip": "Calcule o custo da produção por conta, com os dias do plano de filmagem, e exporte um resumo em CSV ou PDF",
+    "musicCueSheet": "Folha de música…",
+    "musicCueSheetTip": "Liste a música do filme ou episódio pronto com autores, editoras, uso e duração, e salve em PDF ou CSV",
     "systemSettings": "Configurações do sistema…",
     "production": "Produção",
     "revisionMode": "Modo de revisão",

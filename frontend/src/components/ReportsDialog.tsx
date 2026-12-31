@@ -100,6 +100,7 @@ const ReportsDialog: React.FC<Props> = ({ editor, isCollabGuest = false, onClose
           productionContacts: s.productionContacts,
           budget: s.budget,
           shootLog: s.shootLog,
+          musicCueSheet: s.musicCueSheet,
           promptBook: s.promptBook,
           distribution: s.distribution,
           plotlines: s.plotlines,

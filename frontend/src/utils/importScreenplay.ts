@@ -231,6 +231,7 @@ export function resetStoresForImport(): void {
   store.setScheduleBaseline(null);
   store.setBudget(null);
   store.setShootLog(null);
+  store.setMusicCueSheet(null);
   store.setPromptBook(null);
   store.setDistribution(null);
   store.setRights(null);

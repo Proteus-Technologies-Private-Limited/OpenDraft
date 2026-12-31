@@ -55,6 +55,7 @@ const SYNC_KEYS = [
   'scheduleBaseline',
   'budget',
   'shootLog',
+  'musicCueSheet',
   'promptBook',
   'visualBoards',
   'productionContacts',
@@ -160,6 +161,7 @@ export function startCollabSync(
       metaMap!.set('scheduleBaseline', JSON.stringify(store.scheduleBaseline));
       metaMap!.set('budget', JSON.stringify(store.budget));
       metaMap!.set('shootLog', JSON.stringify(store.shootLog));
+      metaMap!.set('musicCueSheet', JSON.stringify(store.musicCueSheet));
       metaMap!.set('promptBook', JSON.stringify(store.promptBook));
       metaMap!.set('visualBoards', JSON.stringify(store.visualBoards));
       metaMap!.set('productionContacts', JSON.stringify(store.productionContacts));
@@ -302,6 +304,7 @@ function takeSnapshot(): Record<SyncKey, string> {
     scheduleBaseline: JSON.stringify(s.scheduleBaseline),
     budget: JSON.stringify(s.budget),
     shootLog: JSON.stringify(s.shootLog),
+    musicCueSheet: JSON.stringify(s.musicCueSheet),
     promptBook: JSON.stringify(s.promptBook),
     visualBoards: JSON.stringify(s.visualBoards),
     productionContacts: JSON.stringify(s.productionContacts),
@@ -590,6 +593,11 @@ function applyYjsToStore() {
     const shot = metaMap.get('shootLog');
     if (shot) {
       try { store.setShootLog(JSON.parse(shot)); } catch { /* ignore */ }
+    }
+
+    const music = metaMap.get('musicCueSheet');
+    if (music) {
+      try { store.setMusicCueSheet(JSON.parse(music)); } catch { /* ignore */ }
     }
 
     const prompts = metaMap.get('promptBook');

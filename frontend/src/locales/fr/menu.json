@@ -492,6 +492,8 @@
     "promptBookTip": "Placez les tops lumière, son et décor et les déplacements des acteurs sur le texte, et imprimez une conduite",
     "budget": "Récapitulatif du budget…",
     "budgetTip": "Chiffrez la production poste par poste, avec les jours du plan de tournage, et exportez un récapitulatif en CSV ou PDF",
+    "musicCueSheet": "Relevé musical…",
+    "musicCueSheetTip": "Lister les musiques du film ou de l’épisode terminé avec auteurs, éditeurs, utilisation et durée, et enregistrer le relevé en PDF ou CSV",
     "systemSettings": "Réglages système…",
     "production": "Production",
     "revisionMode": "Mode révision",

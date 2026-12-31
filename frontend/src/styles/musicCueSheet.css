@@ -1,0 +1,54 @@
+/* The music cue sheet (components/MusicCueSheetDialog.tsx). */
+.dialog-box.music-cues { width: min(1120px, calc(100vw - 24px)); max-width: none; }
+.music-cues .dialog-body { max-height: min(78vh, 860px); overflow-y: auto; }
+.music-cues .dialog-footer { flex-wrap: wrap; gap: 8px; }
+.music-cues h3 { margin: 0; font-size: 14px; font-weight: 600; color: var(--fd-text); }
+.music-cues-hint { margin: 0; font-size: 13px; color: var(--fd-text-muted); }
+.music-cues-production { margin: 12px 0; font-size: 13px; }
+.music-cues-production summary { cursor: pointer; font-weight: 600; }
+.music-cues-production[open] summary { margin-bottom: 8px; }
+.music-cues label:not(.music-cues-check) { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: 12px; color: var(--fd-text-muted); }
+.music-cues input:not([type='checkbox']) {
+  font: inherit; font-size: 13px; width: 100%; min-width: 0; min-height: 30px; padding: 4px 6px; border-radius: 4px; box-sizing: border-box;
+  border: 1px solid var(--fd-border); background: var(--fd-input-bg); color: var(--fd-text);
+}
+.music-cues [role='combobox'] { min-height: 30px; margin: 0; }
+.music-cues-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+.music-cues-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+.music-cues-row, .music-cues-holder { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+.music-cues-wide { flex: 1 1 180px; }
+.music-cues-short { flex: 0 1 104px; }
+.music-cues-share { flex: 0 1 72px; }
+.music-cues-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.music-cues-heading h3 { flex: 1; }
+.music-cues-check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+.music-cues-offered { margin: 0 0 12px; padding: 10px 12px; border: 1px solid var(--fd-border); border-radius: 4px; }
+.music-cues-offered ul { list-style: none; margin: 8px 0 0; padding: 0; max-height: 150px; overflow-y: auto; }
+.music-cues-offered li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 3px 0; font-size: 13px; overflow-wrap: anywhere; }
+.music-cues-offered small { color: var(--fd-text-muted); }
+.music-cues-columns { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 5fr); gap: 16px; padding-top: 12px; border-top: 1px solid var(--fd-border); }
+.music-cues-columns > section { min-width: 0; }
+.music-cues-list { list-style: none; margin: 0 0 10px; padding: 0; max-height: 520px; overflow-y: auto; border: 1px solid var(--fd-border); border-radius: 4px; }
+.music-cues-list button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 8px; font: inherit; font-size: 13px; text-align: start; border: none; background: none; color: var(--fd-text); cursor: pointer; }
+.music-cues-list button:hover, .music-cues-list button[aria-current] { background: var(--fd-menu-hover); }
+.music-cues-list b { min-width: 20px; color: var(--fd-text-muted); font-weight: 600; }
+.music-cues-list span:not(.music-cues-length) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.music-cues-length { font-variant-numeric: tabular-nums; }
+.music-cues-warn { flex: 0 0 auto; color: #d9822b; }
+.music-cues-edit { display: flex; flex-direction: column; gap: 12px; }
+.music-cues-edit fieldset { display: flex; flex-direction: column; align-items: stretch; gap: 10px; min-width: 0; margin: 0; padding: 8px 12px 12px; border: 1px solid var(--fd-border); border-radius: 4px; }
+.music-cues-edit fieldset > button { align-self: start; }
+.music-cues-edit legend { padding: 0 4px; font-size: 13px; font-weight: 600; }
+.music-cues-warnings:empty { display: none; }
+.music-cues-warnings p { margin: 0; padding: 4px 8px; font-size: 13px; border-inline-start: 4px solid #d9822b; background: rgba(217, 130, 43, 0.16); }
+.music-cues-warnings p + p { margin-top: 6px; }
+.music-cues-icon {
+  display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 30px; height: 30px; font-size: 12px;
+  border: none; border-radius: 4px; background: none; color: var(--fd-text-muted); cursor: pointer;
+}
+.music-cues-icon:hover:not(:disabled) { background: var(--fd-menu-hover); color: var(--fd-text); }
+.music-cues-icon:disabled { opacity: 0.4; cursor: default; }
+@media (max-width: 860px) {
+  .music-cues-columns { grid-template-columns: minmax(0, 1fr); }
+  .music-cues-list { max-height: 220px; }
+}

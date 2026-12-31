@@ -162,6 +162,7 @@ import DocumentOpenElsewhereDialog from './DocumentOpenElsewhereDialog';
  * could not honour.
  */
 const HouseStyleDialog = lazy(() => import('./HouseStyleDialog'));
+const MusicCueSheetDialog = lazy(() => import('./MusicCueSheetDialog'));
 const SelfCheckDialog = lazy(() => import('./SelfCheckDialog'));
 const PromptBookDialog = lazy(() => import('./PromptBookDialog'));
 const DistributionDialog = lazy(() => import('./DistributionDialog'));
@@ -335,11 +336,13 @@ import {
   FaAudioDescription,
   FaLanguage,
   FaMapMarkerAlt,
+  FaMusic,
 } from 'react-icons/fa';
 import { nextRevisionColor, pickerColors, revisionSequenceFor } from '../editor/revisionColors';
 import RevisionSettingsDialog from './RevisionSettingsDialog';
 import RevisionCoverSheetDialog from './RevisionCoverSheetDialog';
 import ShootingScheduleDialog from './ShootingScheduleDialog';
+import { hasMusicCues } from '../utils/musicCueSheet';
 import { isStageFormat } from '../utils/promptBook';
 import BudgetDialog from './BudgetDialog';
 import ReaderCopiesDialog from './ReaderCopiesDialog';
@@ -1662,6 +1665,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
   /** File → Export → Book: the script it was opened on. */
   const [bookDoc, setBookDoc] = useState<JSONContent | null>(null);
   const [bookDetailsDoc, setBookDetailsDoc] = useState<JSONContent | null>(null);
+  const [musicCuesDoc, setMusicCuesDoc] = useState<JSONContent | null>(null);
+  const hasMusicCueSheet = useEditorStore((s) => s.musicCueSheet !== null);
   const [rightsDoc, setRightsDoc] = useState<JSONContent | null>(null);
   const [printCheckOpen, setPrintCheckOpen] = useState(false);
   const [serialDoc, setSerialDoc] = useState<JSONContent | null>(null);
@@ -2452,6 +2457,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     store.setScheduleBaseline(null);
     store.setBudget(null);
     store.setShootLog(null);
+    store.setMusicCueSheet(null);
     store.setPromptBook(null);
     store.setDistribution(null);
     store.setRights(null);
@@ -4882,6 +4888,12 @@ const MenuBar: React.FC<MenuBarProps> = ({
               title: t('menu:tools.budgetTip'),
               disabled: !editor || isCollabGuest,
             },
+            ...(hasMusicCues(activeTemplate) || hasMusicCueSheet ? [{
+              icon: <FaMusic />, label: t('menu:tools.musicCueSheet'),
+              action: () => { if (editor) setMusicCuesDoc(exportJSON(editor)); },
+              title: t('menu:tools.musicCueSheetTip'),
+              disabled: !editor || isCollabGuest,
+            }] : []),
           ],
         },
         { separator: true, label: '' },
@@ -5969,6 +5981,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 <li><strong>Notes on Budget Lines</strong> &mdash; Click the note icon at the end of any line of the <em>Budget Top Sheet</em> to say whose quote it is, what the rate includes or what is still to be agreed. Notes stay out of what you export until you tick <em>Include the notes</em>, beside <em>Every line</em>.</li>
                 <li><strong>Rights and Source Material</strong> &mdash; Keep a record of what your script is based on and who gave permission, whether it is about real people, and the editions, translations and adaptations you have sold, with their territories and dates. <em>File &rarr; Export &rarr; Submissions and Pitch &rarr; Rights and Source Material&hellip;</em> points out an agreement that has ended or is about to, and saves the record as a PDF.</li>
                 <li><strong>What a New Draft Changes for the Shoot</strong> &mdash; When the script is revised after you scheduled it, <em>Tools &rarr; Analytics &rarr; Shooting Schedule&hellip;</em> says so, and <em>What Changed&hellip;</em> lists the scenes, cast, tagged items and shoot days affected. You can also open a new draft as a file and see what it would change before you use it.</li>
+                <li><strong>Music Cue Sheet</strong> &mdash; When the film or episode is finished, list its music for the broadcaster and the collecting societies, so that composers get paid. <em>Tools &rarr; Analytics &rarr; Music Cue Sheet&hellip;</em> starts from the songs your script names. Add the writers, publishers, use and length of each piece; it points out what is still missing, and saves the sheet as a PDF or CSV.</li>
                 <li><strong>Hide Budget Amounts</strong> &mdash; <em>Hide amounts</em> in the Budget Top Sheet covers every rate, total and line note on your screen, for when someone is beside you or you are sharing it. You can still work on accounts, lines and days. It covers the budget reports too, and lasts until you choose <em>Show amounts</em>. Exported files still have the amounts.</li>
                 <li><strong>Compare Two Characters&rsquo; Voices</strong> &mdash; Do your characters sound alike? The <em>Character Voices</em> report in <em>Tools &rarr; Analytics &rarr; Reports&hellip;</em> puts any two side by side: how long their sentences are, the words only one of them uses, and all their lines scene by scene.</li>
                 <li><strong>Plan the Inner and Outer Journey</strong> &mdash; In the Beat Board&rsquo;s <em>Templates&hellip;</em>, <em>Inner and Outer Journey</em> lays out eight sequences, with the hook and the lock, and puts how your hero changes inside at the top of each act. A last column asks what each character is for.</li>
@@ -6862,6 +6875,9 @@ const MenuBar: React.FC<MenuBarProps> = ({
         documentTitle={documentTitle}
         onClose={() => setSerialDoc(null)}
       />
+    )}
+    {musicCuesDoc && (
+      <Suspense fallback={null}><MusicCueSheetDialog doc={musicCuesDoc} onClose={() => setMusicCuesDoc(null)} /></Suspense>
     )}
     {rightsDoc && (
       <RightsDialog

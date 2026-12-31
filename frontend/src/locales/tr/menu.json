@@ -487,6 +487,8 @@
     "promptBookTip": "Işık, ses ve dekor işaretlerini ve oyuncuların hareketlerini sözlerin yanına koyun ve işaret listesi yazdırın",
     "budget": "Bütçe Özeti…",
     "budgetTip": "Yapımın maliyetini çekim programındaki günlerle hesap hesap çıkarın ve özeti CSV veya PDF olarak dışa aktarın",
+    "musicCueSheet": "Müzik Listesi…",
+    "musicCueSheetTip": "Bitmiş film veya bölümdeki müzikleri eser sahipleri, yayımcıları, kullanımı ve süresiyle listeleyin, PDF veya CSV olarak kaydedin",
     "systemSettings": "Sistem ayarları…",
     "production": "Yapım",
     "revisionMode": "Revizyon modu",

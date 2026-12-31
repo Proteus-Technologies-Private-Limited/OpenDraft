@@ -85,6 +85,7 @@ export function hydrateEditorStoresFromContent(
   store.setScheduleBaseline(c._scheduleBaseline);
   store.setBudget(c._budget);
   store.setShootLog(c._shootLog);
+  store.setMusicCueSheet(c._musicCueSheet);
   store.setPromptBook(c._promptBook);
   store.setDistribution(c._distribution);
   store.setRights(c._rights);

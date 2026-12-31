@@ -19,6 +19,7 @@ import { normalizeSchedule, type ShootDay } from '../utils/shootingSchedule';
 import { normalizeBudget, type Budget } from '../utils/budget';
 import { normalizeShootLog, type ShootLog } from '../utils/shootLog';
 import { normalizeScheduleBaseline, type ScheduleBaseline } from '../utils/scheduleBaseline';
+import { normalizeMusicCueSheet, type MusicCueSheet } from '../utils/musicCueSheet';
 import { normalizePromptBook, type PromptBook } from '../utils/promptBook';
 import { normalizeBoards, type VisualBoard } from '../utils/visualBoards';
 import { normalizeDistribution, type Distribution } from '../utils/distribution';
@@ -1145,6 +1146,9 @@ interface EditorState {
   /** The script supervisor's setups, takes and days (utils/shootLog); null until something is logged. */
   shootLog: ShootLog | null;
   setShootLog: (log: unknown) => void;
+  /** The music in the finished film or episode (utils/musicCueSheet); null until something is added. */
+  musicCueSheet: MusicCueSheet | null;
+  setMusicCueSheet: (sheet: unknown) => void;
   /** The stage manager's cues and blocking (utils/promptBook); null until something is added. */
   promptBook: PromptBook | null;
   setPromptBook: (book: unknown) => void;
@@ -1976,6 +1980,8 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
   setBudget: (budget) => set({ budget: normalizeBudget(budget) }),
   shootLog: null,
   setShootLog: (log) => set({ shootLog: normalizeShootLog(log) }),
+  musicCueSheet: null,
+  setMusicCueSheet: (sheet) => set({ musicCueSheet: normalizeMusicCueSheet(sheet) }),
   promptBook: null,
   setPromptBook: (book) => set({ promptBook: normalizePromptBook(book) }),
   visualBoards: [],

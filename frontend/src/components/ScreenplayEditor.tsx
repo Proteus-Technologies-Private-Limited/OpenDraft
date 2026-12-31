@@ -3655,6 +3655,7 @@ const ScreenplayEditor: React.FC = () => {
     store.setScheduleBaseline(null);
     store.setBudget(null);
     store.setShootLog(null);
+    store.setMusicCueSheet(null);
     store.setPromptBook(null);
     store.setDistribution(null);
     store.setRights(null);
@@ -4245,6 +4246,7 @@ const ScreenplayEditor: React.FC = () => {
         state.scheduleBaseline === prev.scheduleBaseline &&
         state.budget === prev.budget &&
         state.shootLog === prev.shootLog &&
+        state.musicCueSheet === prev.musicCueSheet &&
         state.promptBook === prev.promptBook &&
         state.visualBoards === prev.visualBoards &&
         state.productionContacts === prev.productionContacts &&
@@ -4779,6 +4781,7 @@ const ScreenplayEditor: React.FC = () => {
           store.setScheduleBaseline(null);
           store.setBudget(null);
           store.setShootLog(null);
+          store.setMusicCueSheet(null);
           store.setPromptBook(null);
           store.setDistribution(null);
           store.setRights(null);
@@ -4829,6 +4832,7 @@ const ScreenplayEditor: React.FC = () => {
             store.setScheduleBaseline(c._scheduleBaseline);
             store.setBudget(c._budget);
             store.setShootLog(c._shootLog);
+            store.setMusicCueSheet(c._musicCueSheet);
             store.setPromptBook(c._promptBook);
             store.setDistribution(c._distribution);
             store.setRights(c._rights);
@@ -5486,6 +5490,7 @@ const ScreenplayEditor: React.FC = () => {
         store.setScheduleBaseline(null);
         store.setBudget(null);
         store.setShootLog(null);
+        store.setMusicCueSheet(null);
         store.setPromptBook(null);
         store.setDistribution(null);
         store.setRights(null);
@@ -5539,6 +5544,7 @@ const ScreenplayEditor: React.FC = () => {
           store.setScheduleBaseline(c._scheduleBaseline);
           store.setBudget(c._budget);
           store.setShootLog(c._shootLog);
+          store.setMusicCueSheet(c._musicCueSheet);
           store.setPromptBook(c._promptBook);
           store.setDistribution(c._distribution);
           store.setRights(c._rights);

@@ -29,6 +29,7 @@ import { budgetDetail, HIDDEN_AMOUNT, startingBudget, topSheet, type Budget } fr
 import { cashFlowTable } from './budgetCashFlow';
 import type { ShootLog } from './shootLog';
 import { takeLogParts, takeLogReport } from './shootLogReports';
+import { hasMusicCues, musicCueSheetReport, type MusicCueSheet } from './musicCueSheet';
 import { isStageFormat, type PromptBook } from './promptBook';
 import { blockingReport, cueSheetParts, cueSheetReport } from './promptBookReports';
 import type { Distribution } from './distribution';
@@ -94,6 +95,8 @@ export interface ReportInput {
   budget?: Budget | null;
   /** The setups and takes logged on set; absent or null reads as none. */
   shootLog?: ShootLog | null;
+  /** The music in the finished programme; absent or null reads as none. */
+  musicCueSheet?: MusicCueSheet | null;
   /** The stage manager's cues and blocking; absent or null reads as none. */
   promptBook?: PromptBook | null;
   /** Who was sent which draft; absent or null reads as nobody. */
@@ -898,6 +901,9 @@ export const BUILT_IN_REPORTS: BuiltInReport[] = [
   { id: 'breakdown', get label() { return t('messages:reports.breakdown.label'); }, get description() { return t('messages:reports.breakdown.description'); }, build: tagBreakdownReport },
   { id: 'departments', get label() { return t('messages:reports.departments.label'); }, get description() { return t('messages:reports.departments.description'); }, build: (input) => departmentBreakdownReport(input), parts: (input) => departmentsWithItems(input) },
   { id: 'intimacy-stunts', get label() { return t('messages:reports.intimacyStunts.label'); }, get description() { return t('messages:reports.intimacyStunts.description'); }, build: (input) => intimacyStuntReport(input) },
+  { id: 'clearance', get label() { return t('messages:reports.clearance.label'); }, get description() { return t('messages:reports.clearance.description'); }, build: (input) => clearanceReport(input), parts: (input) => clearanceParts(input) },
+  { id: 'music-cue-sheet', get label() { return t('tools:musicCues.sheet'); }, get description() { return t('tools:musicCues.about'); }, build: (input) => musicCueSheetReport(input.musicCueSheet ?? null),
+    appliesTo: (_doc, template) => hasMusicCues(template) },
   { id: 'costly-scenes', get label() { return t('messages:reports.costlyScenes.label'); }, get description() { return t('messages:reports.costlyScenes.description'); }, build: (input) => costlyScenesReport(input), parts: (input) => costlyScenesParts(input), printedPages: true },
   { id: 'environment', get label() { return t('messages:reports.environment.label'); }, get description() { return t('messages:reports.environment.description'); }, build: (input) => environmentReport(input), parts: (input) => environmentParts(input), printedPages: true,
     appliesTo: (_doc, template) => isFilmed(template) },

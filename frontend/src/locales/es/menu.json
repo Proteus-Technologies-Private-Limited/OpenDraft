@@ -492,6 +492,8 @@
     "promptBookTip": "Pon los pies de luces, sonido y escenografía y los movimientos de los actores junto al texto, e imprime una hoja de pies",
     "budget": "Resumen de presupuesto…",
     "budgetTip": "Calcula el coste de la producción por cuentas, con los días del plan de rodaje, y exporta un resumen en CSV o PDF",
+    "musicCueSheet": "Hoja de música…",
+    "musicCueSheetTip": "Lista la música de la película o el episodio terminado con sus autores, editoriales, uso y duración, y guárdala como PDF o CSV",
     "systemSettings": "Ajustes del sistema…",
     "production": "Producción",
     "revisionMode": "Modo de revisión",
