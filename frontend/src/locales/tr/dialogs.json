@@ -588,5 +588,73 @@
     "transcriptHint": "Döküm, senaryoda yazandır. Kaydın farklı olduğu yerlerde düzeltin.",
     "saveTranscript": "Dökümü Kaydet…",
     "failed": "Podcast dosyaları kaydedilemedi: {{message}}"
+  },
+  "selfCheck": {
+    "title": "Öz Değerlendirme",
+    "intro": "Bir okurun sorması olası sorular; senaryoyu göndermeden önce yanıtlamanız için. Puanlama yoktur.",
+    "kept": "Yanıtlarınız senaryoyla birlikte kaydedilir ve onları yalnızca siz görebilirsiniz. Ortak çalışanlarla paylaşılmaz; dışa aktarılan dosyalarda, PDF’lerde ve çıktılarda yer almaz. Bir .odraft dosyasını açıp aynı dosyaya kaydederseniz yanıtlar o dosyada kalır.",
+    "ownerOnly": "Senaryonun öz değerlendirmesini yalnızca sahibi görebilir. Ortak çalışanlarla paylaşılmaz.",
+    "live": "Senaryo canlı oturumda düzenlenirken öz değerlendirme kullanılamaz. Yanıtlar senaryoyla birlikte saklanır ve senaryo oturum dışında açıldığında yalnızca sahibi görebilir.",
+    "draft": "Taslak",
+    "draftName": "Taslak adı",
+    "draftNumber": "Taslak {{number}}",
+    "newDraft": "Yeni Bir Taslağı Değerlendir",
+    "newDraftTip": "Yanıtsız olarak baştan başlayın ve bu taslağın yanıtlarını her sorunun yanında görün",
+    "compare": "Şununla karşılaştır",
+    "compareNone": "Başka taslak yok",
+    "show": "Göster",
+    "filter": {
+      "all": "Tüm sorular",
+      "unanswered": "Yanıtlanmamış",
+      "notYet": "“Henüz değil” yanıtlananlar",
+      "changed": "Değişen yanıtlar"
+    },
+    "progress": "Yanıtlanan: {{done}} / {{total}} · Henüz değil: {{notYet}}",
+    "empty": "Gösterilecek soru yok.",
+    "answer": {
+      "yes": "Evet",
+      "notYet": "Henüz değil",
+      "notApplicable": "Geçerli değil"
+    },
+    "noAnswer": "Yanıt yok",
+    "before": "{{draft}}: {{answer}}",
+    "changed": "Değişti",
+    "note": "Açıklama",
+    "delete": "Bu Değerlendirmeyi Sil",
+    "deleteConfirm": "“{{draft}}” için yanıtlarınız ve açıklamalarınız silinsin mi?",
+    "area": {
+      "concept": "Fikir",
+      "plot": "Olay örgüsü",
+      "character": "Karakterler",
+      "voice": "Ses",
+      "craft": "Zanaat"
+    },
+    "question": {
+      "hook": "Fikri tek cümlede anlatıp karşınızdakine “sonra ne oluyor?” diye sordurabilir misiniz?",
+      "fresh": "Burada bir okurun başka senaryolarda görmediği bir şey var mı?",
+      "audience": "Bunu kimin, neden izlemek isteyeceğini söyleyebilir misiniz?",
+      "stakes": "Ana karakter başaramazsa neyin kaybedileceği açık mı?",
+      "meaning": "Bir karakterin söylemesine gerek kalmadan, olaylardan daha büyük bir şeyi mi anlatıyor?",
+      "opening": "İlk on sayfa okura devam etmesi için bir neden veriyor mu?",
+      "goal": "Okur, ana karakterin neyin peşinde olduğunu erkenden anlayabiliyor mu?",
+      "pressure": "Her engel ana karakterden bir öncekinden fazlasını istiyor mu?",
+      "cause": "Her sahne bir sonrakinin yalnızca önünde durmak yerine ona yol açıyor mu?",
+      "surprise": "Okurun beklemeyeceği ama geriye baktığında inanacağı bir dönüş var mı?",
+      "ending": "Son, başlangıcın harekete geçirdiği şeyi sonuca bağlıyor mu?",
+      "choices": "Hikâyeyi şanstan çok ana karakterlerin kendi kararları mı ilerletiyor?",
+      "believable": "Olay örgüsüne başka türlüsü kolay gelse bile herkes o kişinin davranacağı gibi mi davranıyor?",
+      "entrance": "Her ana karakterin ilk sahnesi onun kim olduğunu gösteriyor mu?",
+      "change": "Sonunda biri değişmiş mi, yoksa asıl mesele aynı kalması mı?",
+      "care": "Okur bu insanların başına gelenleri umursar mı?",
+      "distinct": "İsimler kapatılsa kimin konuştuğu anlaşılır mı?",
+      "tone": "Ton sahneden sahneye korunuyor ve yalnızca siz istediğinizde mi değişiyor?",
+      "own": "Metin, hayran olduğunuz bir senaryo gibi değil de sizin gibi mi duyuluyor?",
+      "world": "İnsanların konuşma biçimi yere ve zamana uyuyor mu?",
+      "needed": "Hangi sahneyi çıkarsanız hikâyede eksikliği hissedilir mi?",
+      "late": "Her sahne olabildiğince geç başlayıp olabildiğince erken bitiyor mu?",
+      "shown": "Önemli olan, diyalogda açıklanmak yerine gösteriliyor mu?",
+      "filmable": "Aksiyon satırlarındaki her şey görülebilir ya da duyulabilir mi?",
+      "clean": "Metin gözden geçirildi mi ve bir okurun beklediği gibi düzenlendi mi?"
+    }
   }
 }

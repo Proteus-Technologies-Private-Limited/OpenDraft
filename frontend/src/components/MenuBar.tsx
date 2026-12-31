@@ -154,6 +154,7 @@ import DocumentOpenElsewhereDialog from './DocumentOpenElsewhereDialog';
  * could not honour.
  */
 const HouseStyleDialog = lazy(() => import('./HouseStyleDialog'));
+const SelfCheckDialog = lazy(() => import('./SelfCheckDialog'));
 const DistributionDialog = lazy(() => import('./DistributionDialog'));
 
 const IN_PLACE_EDITABLE_EXTENSIONS = ['odraft', 'fdx', 'fountain', 'fadein', 'osf', 'txt'];
@@ -1626,6 +1627,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [teleprompterOpen, setTeleprompterOpen] = useState(false);
   const [shortenOpen, setShortenOpen] = useState(false);
   const [houseStyleOpen, setHouseStyleOpen] = useState(false);
+  const [selfCheckOpen, setSelfCheckOpen] = useState(false);
   const [submission, setSubmission] = useState<{ doc: JSONContent; pages: number; pageEnds: number[] } | null>(null);
   const [pitch, setPitch] = useState<{ doc: JSONContent; pages: number; canKeep: boolean } | null>(null);
   const [pitchScript, setPitchScript] = useState<{ doc: JSONContent; pages: number; canKeep: boolean } | null>(null);
@@ -2417,6 +2419,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     store.setShootLog(null);
     store.setDistribution(null);
     store.setRights(null);
+    store.setSelfCheck([]);
     store.setProductionContacts([]);
     store.setHouseStyle(null);
     store.setSceneFieldSetup(null);
@@ -4783,6 +4786,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
               },
               disabled: !editor,
             },
+            { icon: <FaQuestionCircle />, label: t('menu:tools.selfCheck'), title: t('menu:tools.selfCheckTip'), action: () => setSelfCheckOpen(true), disabled: !editor },
             { icon: <FaStream />, label: t('menu:tools.scriptStatistics'), action: () => {
               const s = useEditorStore.getState();
               s.setStatisticsScrollTo(null);
@@ -5897,6 +5901,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 <li><strong>Check a Play Against a Call for Plays</strong> &mdash; With a play open, <em>Tools &rarr; Analytics &rarr; Check Before Upload&hellip;</em> compares it with what a theatre or contest asks for. Type in the limits its call gives for running time, pages, actors and the length of the synopsis, and say whether it wants a character page or a script without your name.</li>
                 <li><strong>Scriptment: a Prose Outline With Dialogue</strong> &mdash; Tell the story in prose under scene headings and put in the dialogue you already have, on a line such as <em>MAYA: Where were you?</em> or under a character name. When you are ready for pages, choose a script format in <em>Format &rarr; Formatting Template&hellip;</em>: those lines become dialogue, and the prose becomes action or notes that do not print. Turn the format on in <em>Format &rarr; Script Format Preferences&hellip;</em>.</li>
                 <li><strong>Rewrite Practice</strong> &mdash; Learn how a scene works by rebuilding it. <em>Tools &rarr; Study &amp; Practice &rarr; Rewrite Practice&hellip;</em> shows you a scene while you note a short hint for each thing that happens, hides it while you rewrite it from the hints, then compares the two. Shuffle the hints to practice structure. You work on a copy, so the scene in your script never changes.</li>
+                <li><strong>Check Your Script Before You Send It</strong> &mdash; Before you send a script out, answer the questions a reader is likely to ask about its concept, plot, characters, voice and craft. <em>Tools &rarr; Analytics &rarr; Self-Check&hellip;</em> asks 25 of them. Answer <em>Yes</em>, <em>Not yet</em> or <em>Doesn&rsquo;t apply</em>, add a note, link the scenes that show it, and compare your answers with the last draft&rsquo;s. There is no score, and only you see your answers.</li>
               </ul>
               <div className="about-subsection-title">v2.21.0</div>
               <ul className="about-list">
@@ -6703,6 +6708,13 @@ const MenuBar: React.FC<MenuBarProps> = ({
     {removeElementsOpen && <RemoveElementsDialog editor={editor} isCollabGuest={isCollabGuest} onClose={() => setRemoveElementsOpen(false)} />}
     {shortenOpen && <ShortenScriptDialog editor={editor} onClose={() => setShortenOpen(false)} />}
     {houseStyleOpen && <Suspense fallback={null}><HouseStyleDialog editor={editor} onClose={() => setHouseStyleOpen(false)} /></Suspense>}
+    {selfCheckOpen && editor && (
+      <Suspense fallback={null}>
+        {isCollabGuest || currentProject?.shared
+          ? <LiveUnavailable title={t('dialogs:selfCheck.title')} reason={isCollabGuest ? t('dialogs:selfCheck.live') : t('dialogs:selfCheck.ownerOnly')} onClose={() => setSelfCheckOpen(false)} />
+          : <SelfCheckDialog editor={editor} onClose={() => setSelfCheckOpen(false)} />}
+      </Suspense>
+    )}
     {submission && (
       <SubmissionPackageDialog {...submission} onClose={() => setSubmission(null)} />
     )}

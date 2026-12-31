@@ -593,5 +593,73 @@
     "transcriptHint": "La transcripción es lo que dice el guion. Corrígela donde la grabación sea distinta.",
     "saveTranscript": "Guardar transcripción…",
     "failed": "No se pudieron guardar los archivos del pódcast: {{message}}"
+  },
+  "selfCheck": {
+    "title": "Autoevaluación",
+    "intro": "Preguntas que probablemente se hará un lector, para que las respondas antes de enviar el guion. No hay puntuación.",
+    "kept": "Tus respuestas se guardan con el guion y solo tú puedes verlas. No se comparten con tus colaboradores ni se incluyen en los archivos exportados, los PDF o las copias impresas. Si abres un archivo .odraft y guardas en él, ese archivo las conserva.",
+    "ownerOnly": "Solo el propietario del guion puede ver su autoevaluación. No se comparte con los colaboradores.",
+    "live": "La autoevaluación no está disponible mientras el guion se edita en una sesión en vivo. Las respuestas se conservan con el guion y solo su propietario puede verlas al abrirlo fuera de la sesión.",
+    "draft": "Borrador",
+    "draftName": "Nombre del borrador",
+    "draftNumber": "Borrador {{number}}",
+    "newDraft": "Evaluar un borrador nuevo",
+    "newDraftTip": "Empezar de nuevo sin respuestas y ver las de este borrador junto a cada pregunta",
+    "compare": "Comparar con",
+    "compareNone": "Ningún otro borrador",
+    "show": "Mostrar",
+    "filter": {
+      "all": "Todas las preguntas",
+      "unanswered": "Sin responder",
+      "notYet": "Respondidas «Todavía no»",
+      "changed": "Respuestas que han cambiado"
+    },
+    "progress": "Respondidas: {{done}} de {{total}} · Todavía no: {{notYet}}",
+    "empty": "No hay preguntas que mostrar.",
+    "answer": {
+      "yes": "Sí",
+      "notYet": "Todavía no",
+      "notApplicable": "No se aplica"
+    },
+    "noAnswer": "Sin respuesta",
+    "before": "{{draft}}: {{answer}}",
+    "changed": "Ha cambiado",
+    "note": "Nota",
+    "delete": "Eliminar esta evaluación",
+    "deleteConfirm": "¿Eliminar tus respuestas y notas de «{{draft}}»?",
+    "area": {
+      "concept": "Concepto",
+      "plot": "Trama",
+      "character": "Personajes",
+      "voice": "Voz",
+      "craft": "Oficio"
+    },
+    "question": {
+      "hook": "¿Podrías contar la idea en una frase y que alguien preguntara qué pasa después?",
+      "fresh": "¿Hay algo aquí que un lector no haya encontrado en otros guiones?",
+      "audience": "¿Puedes decir quién elegiría verla y por qué?",
+      "stakes": "¿Queda claro qué se pierde si el protagonista fracasa?",
+      "meaning": "¿Trata de algo más grande que sus hechos, sin que ningún personaje tenga que decirlo?",
+      "opening": "¿Dan las diez primeras páginas una razón para seguir leyendo?",
+      "goal": "¿Puede un lector saber pronto qué busca el protagonista?",
+      "pressure": "¿Exige cada obstáculo más del protagonista que el anterior?",
+      "cause": "¿Lleva cada escena a la siguiente, en lugar de solo precederla?",
+      "surprise": "¿Hay un giro que el lector no verá venir, pero que creerá al mirar atrás?",
+      "ending": "¿Resuelve el final lo que el principio puso en marcha?",
+      "choices": "¿Mueven la historia las decisiones de los protagonistas más que la suerte?",
+      "believable": "¿Actúa cada uno como lo haría esa persona, incluso donde a la trama le convendría otra cosa?",
+      "entrance": "¿Muestra la primera escena de cada personaje principal quién es?",
+      "change": "¿Es alguien distinto al final, o seguir igual es justo la idea?",
+      "care": "¿Le importaría al lector lo que les pasa a estas personas?",
+      "distinct": "Con los nombres tapados, ¿sabrías quién habla?",
+      "tone": "¿Se mantiene el tono de una escena a otra y cambia solo donde tú quieres?",
+      "own": "¿Suena el texto a ti, y no a un guion que admiras?",
+      "world": "¿Encaja la forma de hablar con el lugar y la época?",
+      "needed": "¿Echaría la historia de menos cualquier escena que quitaras?",
+      "late": "¿Empieza cada escena lo más tarde posible y termina lo antes posible?",
+      "shown": "¿Se muestra lo importante, en lugar de explicarlo en el diálogo?",
+      "filmable": "¿Se puede ver u oír todo lo que hay en las líneas de acción?",
+      "clean": "¿Está corregido y maquetado como espera un lector?"
+    }
   }
 }

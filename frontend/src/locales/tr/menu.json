@@ -533,7 +533,9 @@
     "storyBibleTip": "Eşyalar, mekânlar, kurallar ve evren bilgisi; birbirine ve karakterlere bağlı",
     "thesaurus": "Eş Anlamlılar Sözlüğü…",
     "uploadCheck": "Yüklemeden Önce Denetle…",
-    "uploadCheckTip": "Senaryoyu The Black List sayfa sınırları ve biçim kurallarıyla karşılaştırır"
+    "uploadCheckTip": "Senaryoyu The Black List sayfa sınırları ve biçim kurallarıyla karşılaştırır",
+    "selfCheck": "Öz Değerlendirme…",
+    "selfCheckTip": "Senaryoyu göndermeden önce bir okurun sorması olası soruları yanıtlayın ve yanıtlarınızı taslak taslak karşılaştırın"
   },
   "palette": {
     "nothing": "“{{query}}” ile eşleşen komut yok"

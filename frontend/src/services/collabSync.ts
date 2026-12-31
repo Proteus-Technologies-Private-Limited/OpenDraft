@@ -178,10 +178,12 @@ export function startCollabSync(
     lastRemoteIds = { notes: noteListIds(store.notes), generalNotes: noteListIds(store.generalNotes) };
   } else {
     adoptNextNotes = { notes: true, generalNotes: true };
-    // The host's distribution list and rights record are never shared (they hold people's
-    // email addresses and contract terms), and this guest's own belong to the script they had open before.
+    // The host's distribution list, rights record and self-check are never shared (they hold
+    // people's email addresses, contract terms and private notes), and this guest's own belong
+    // to the script they had open before.
     useEditorStore.getState().setDistribution(null);
     useEditorStore.getState().setRights(null);
+    useEditorStore.getState().setSelfCheck([]);
   }
 
   // ── 2. Yjs → Store: observe changes from other collaborators ──

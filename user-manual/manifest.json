@@ -1,11 +1,11 @@
 {
-  "version": "3b10aa7c22bb8374",
+  "version": "3cf8d88dd88eec04",
   "pages": [
     {
       "slug": "index.html",
       "title": "Home",
       "section": "Getting Started",
-      "hash": "c3343d9c2b4046d4"
+      "hash": "2cd897240749e023"
     },
     {
       "slug": "getting-started.html",
@@ -101,7 +101,7 @@
       "slug": "script-statistics.html",
       "title": "Script Statistics & Timing",
       "section": "Analysis",
-      "hash": "c832aae02bf47e4e"
+      "hash": "d125a8c957614b7d"
     },
     {
       "slug": "table-read.html",

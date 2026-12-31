@@ -521,6 +521,17 @@ describe('a complete project archive', () => {
     expect(await holding(true)).toHaveLength(2);
   });
 
+  it('keeps the self-check out of the scripts and their check-ins', async () => {
+    const { source, pid } = await withHistory();
+    const [script] = source.scripts.get(pid)!;
+    const _selfCheck = [{ id: 'd1', name: 'Draft 1', entries: { hook: { note: 'secret' } } }];
+    script.content = { ...script.content, _selfCheck };
+    const old = source.versions.get(pid)![1].scripts.find((s) => s.script_id === script.meta.id)!;
+    old.content = { ...old.content, _selfCheck };
+    const zip = await JSZip.loadAsync((await buildProjectZip(pid, source, { history: true })).data);
+    for (const f of Object.values(zip.files)) if (!f.dir) expect(await f.async('string')).not.toContain('secret');
+  });
+
   it('leaves the history out unless asked, and says when it cannot be kept here', async () => {
     const { source, pid } = await withHistory();
     const { target, result } = await roundTrip(source, pid);

@@ -593,5 +593,73 @@
     "transcriptHint": "La transcription reprend le texte du script. Corrigez-la là où l’enregistrement diffère.",
     "saveTranscript": "Enregistrer la transcription…",
     "failed": "Impossible d’enregistrer les fichiers du podcast : {{message}}"
+  },
+  "selfCheck": {
+    "title": "Autoévaluation",
+    "intro": "Des questions qu’un lecteur se posera sans doute, auxquelles répondre avant d’envoyer le scénario. Il n’y a pas de note chiffrée.",
+    "kept": "Vos réponses sont enregistrées avec le scénario et vous seul pouvez les voir. Elles ne sont pas partagées avec vos collaborateurs et ne figurent ni dans les fichiers exportés, ni dans les PDF, ni à l’impression. Si vous ouvrez un fichier .odraft et enregistrez dedans, ce fichier les conserve.",
+    "ownerOnly": "Seul le propriétaire du scénario peut voir son autoévaluation. Elle n’est pas partagée avec les collaborateurs.",
+    "live": "L’autoévaluation n’est pas disponible tant que le scénario est modifié dans une session en direct. Les réponses sont conservées avec le scénario, et seul son propriétaire peut les voir en l’ouvrant hors de la session.",
+    "draft": "Version",
+    "draftName": "Nom de la version",
+    "draftNumber": "Version {{number}}",
+    "newDraft": "Évaluer une nouvelle version",
+    "newDraftTip": "Repartir sans réponses et voir celles de cette version à côté de chaque question",
+    "compare": "Comparer avec",
+    "compareNone": "Aucune autre version",
+    "show": "Afficher",
+    "filter": {
+      "all": "Toutes les questions",
+      "unanswered": "Sans réponse",
+      "notYet": "Réponse « Pas encore »",
+      "changed": "Réponses modifiées"
+    },
+    "progress": "Réponses : {{done}} sur {{total}} · Pas encore : {{notYet}}",
+    "empty": "Aucune question à afficher.",
+    "answer": {
+      "yes": "Oui",
+      "notYet": "Pas encore",
+      "notApplicable": "Sans objet"
+    },
+    "noAnswer": "Pas de réponse",
+    "before": "{{draft}} : {{answer}}",
+    "changed": "Modifiée",
+    "note": "Remarque",
+    "delete": "Supprimer cette évaluation",
+    "deleteConfirm": "Supprimer vos réponses et remarques pour « {{draft}} » ?",
+    "area": {
+      "concept": "Idée",
+      "plot": "Intrigue",
+      "character": "Personnages",
+      "voice": "Voix",
+      "craft": "Écriture"
+    },
+    "question": {
+      "hook": "Pourriez-vous résumer l’idée en une phrase et qu’on vous demande la suite ?",
+      "fresh": "Y a-t-il ici quelque chose qu’un lecteur n’a pas vu dans d’autres scénarios ?",
+      "audience": "Pouvez-vous dire qui choisirait de le regarder, et pourquoi ?",
+      "stakes": "Comprend-on ce qui est perdu si le personnage principal échoue ?",
+      "meaning": "Est-ce que cela parle de quelque chose de plus grand que les événements, sans qu’un personnage ait à le dire ?",
+      "opening": "Les dix premières pages donnent-elles une raison de continuer ?",
+      "goal": "Un lecteur comprend-il assez tôt ce que cherche le personnage principal ?",
+      "pressure": "Chaque obstacle exige-t-il plus du personnage principal que le précédent ?",
+      "cause": "Chaque scène mène-t-elle à la suivante, au lieu de seulement la précéder ?",
+      "surprise": "Y a-t-il un tournant que le lecteur ne verra pas venir, mais auquel il croira en y repensant ?",
+      "ending": "La fin règle-t-elle ce que le début a mis en marche ?",
+      "choices": "Les décisions des personnages principaux font-elles avancer l’histoire plus que la chance ?",
+      "believable": "Chacun agit-il comme cette personne le ferait, même là où autre chose arrangerait l’intrigue ?",
+      "entrance": "La première scène de chaque personnage principal montre-t-elle qui il est ?",
+      "change": "Quelqu’un est-il différent à la fin, ou est-ce justement l’idée qu’il reste le même ?",
+      "care": "Un lecteur se soucierait-il de ce qui arrive à ces gens ?",
+      "distinct": "Les noms cachés, sauriez-vous dire qui parle ?",
+      "tone": "Le ton tient-il d’une scène à l’autre, et ne change-t-il que là où vous le voulez ?",
+      "own": "L’écriture vous ressemble-t-elle, plutôt qu’à un scénario que vous admirez ?",
+      "world": "La façon de parler convient-elle au lieu et à l’époque ?",
+      "needed": "Chaque scène manquerait-elle à l’histoire si vous l’enleviez ?",
+      "late": "Chaque scène commence-t-elle le plus tard et finit-elle le plus tôt possible ?",
+      "shown": "Ce qui compte est-il montré, au lieu d’être expliqué dans les dialogues ?",
+      "filmable": "Peut-on voir ou entendre tout ce que disent les lignes d’action ?",
+      "clean": "Le texte est-il relu et présenté comme un lecteur s’y attend ?"
+    }
   }
 }
