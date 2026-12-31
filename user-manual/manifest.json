@@ -1,11 +1,11 @@
 {
-  "version": "7b6502b2246388f9",
+  "version": "6dae455acfa091c1",
   "pages": [
     {
       "slug": "index.html",
       "title": "Home",
       "section": "Getting Started",
-      "hash": "714669b0f205f9b1"
+      "hash": "cbeafb139a99a33d"
     },
     {
       "slug": "getting-started.html",
@@ -23,13 +23,13 @@
       "slug": "writing-screenplay.html",
       "title": "Writing Your Screenplay",
       "section": "Writing",
-      "hash": "f4fdfd4edf42459a"
+      "hash": "6ddea113ffc9b3b1"
     },
     {
       "slug": "formatting.html",
       "title": "Formatting",
       "section": "Writing",
-      "hash": "2874c8ee01851208"
+      "hash": "9a362e3f11b26b5a"
     },
     {
       "slug": "title-page.html",
@@ -89,7 +89,7 @@
       "slug": "script-notes.html",
       "title": "Script Notes",
       "section": "Characters & Notes",
-      "hash": "5a0c915e7a67d1e7"
+      "hash": "fa2b1df4450be818"
     },
     {
       "slug": "sidekick.html",
@@ -101,7 +101,7 @@
       "slug": "script-statistics.html",
       "title": "Script Statistics & Timing",
       "section": "Analysis",
-      "hash": "32055d844cfc5e45"
+      "hash": "b788a3ad333420a6"
     },
     {
       "slug": "table-read.html",
@@ -137,7 +137,7 @@
       "slug": "projects.html",
       "title": "Managing Projects",
       "section": "Projects & Files",
-      "hash": "207c2d3f88fd23a4"
+      "hash": "4bf3933cf5f0fc10"
     },
     {
       "slug": "version-history.html",
@@ -155,19 +155,19 @@
       "slug": "import-export.html",
       "title": "Import & Export",
       "section": "Projects & Files",
-      "hash": "976a9e5dd11f139a"
+      "hash": "8937555163647fd6"
     },
     {
       "slug": "format-compatibility.html",
       "title": "Format Compatibility",
       "section": "Projects & Files",
-      "hash": "c81de9b7834851fc"
+      "hash": "7669f8f56bcd349d"
     },
     {
       "slug": "collaboration.html",
       "title": "Real-Time Collaboration",
       "section": "Collaboration",
-      "hash": "6e73cc2c22b2281a"
+      "hash": "3377b3f902bf1d97"
     },
     {
       "slug": "themes.html",

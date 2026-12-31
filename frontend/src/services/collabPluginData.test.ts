@@ -57,6 +57,21 @@ describe('collaborating on plugin data', () => {
     expect(JSON.parse(peerPlugins().get('theirs')!)).toEqual({ v: 2 });
   });
 
+  it('does not count a collaborator\'s change as another script being loaded', () => {
+    usePluginDataStore.getState().setAll({ shared: { v: 0 } });
+    startCollabSync(mine, true);
+    exchange();
+    const { loads } = usePluginDataStore.getState();
+
+    peerPlugins().set('theirs', JSON.stringify({ v: 2 }));
+    exchange();
+    expect(store()).toEqual({ shared: { v: 0 }, theirs: { v: 2 } });
+    expect(usePluginDataStore.getState().loads).toBe(loads);
+
+    usePluginDataStore.getState().setAll({});
+    expect(usePluginDataStore.getState().loads).toBe(loads + 1);
+  });
+
   it('writes only the plugin that changed', () => {
     usePluginDataStore.getState().setAll({ a: { v: 1 }, b: { v: 1 } });
     startCollabSync(mine, true);

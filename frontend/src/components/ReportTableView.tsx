@@ -32,12 +32,19 @@ const ReportThumb: React.FC<{ url: string | null | undefined }> = ({ url }) => {
 
 /** Rows drawn in the preview. The export always carries every row. */
 const PREVIEW_ROWS = 300;
+/** The longest name or number of a row kept on one line. */
+const LEAD_LENGTH = 28;
 
 export const ReportTableView: React.FC<{ table: ReportTable }> = ({ table }) => {
   const { t } = useTranslation(['tools']);
   const hideMoney = useBudgetAmountsStore((s) => s.hidden);
   // A column of figures has its heading over them.
   const figures = table.columns.map((_, i) => table.rows.length > 0 && isFigure(table, table.rows[0][i]));
+  const cellClass = (value: string | number, column: number) => {
+    if (isFigure(table, value)) return 'report-figure';
+    // Beside many columns, what names a row would be squeezed to a word a line.
+    return column < (table.repeatColumns ?? 0) && String(value).length <= LEAD_LENGTH ? 'reports-lead' : undefined;
+  };
   return (
     <div className="reports-table-wrap">
       <table className="reports-table">
@@ -51,7 +58,7 @@ export const ReportTableView: React.FC<{ table: ReportTable }> = ({ table }) => 
           {table.rows.slice(0, PREVIEW_ROWS).map((row, r) => (
             <tr key={r}>
               {table.rowImages && <ReportThumb url={table.rowImages[r]} />}
-              {row.map((v, c) => <td key={c} className={isFigure(table, v) ? 'report-figure' : undefined}>{reportCellText(table, v, hideMoney)}</td>)}
+              {row.map((v, c) => <td key={c} className={cellClass(v, c)}>{reportCellText(table, v, hideMoney)}</td>)}
             </tr>
           ))}
         </tbody>

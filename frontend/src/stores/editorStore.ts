@@ -18,9 +18,11 @@ import type { DraftTree } from '../utils/draftTree';
 import { normalizeSchedule, type ShootDay } from '../utils/shootingSchedule';
 import { normalizeBudget, type Budget } from '../utils/budget';
 import { normalizeShootLog, type ShootLog } from '../utils/shootLog';
+import { normalizePromptBook, type PromptBook } from '../utils/promptBook';
 import { normalizeBoards, type VisualBoard } from '../utils/visualBoards';
 import { normalizeDistribution, type Distribution } from '../utils/distribution';
 import { storedRights, type RightsRecord } from '../utils/rightsRecord';
+import { readSelfChecks, type SelfCheckDraft } from '../utils/selfCheck';
 import { normalizeContacts, type ProductionContact } from '../utils/productionContacts';
 import { applyAppearance, applyNativeTheme, readAppearance, saveAppearance, themeOf, type Appearance } from '../utils/appearance';
 import {
@@ -432,6 +434,11 @@ export interface FootnoteSettings {
   numbering: 'continuous' | 'restartEachPage';
   /** Whether printed notes reach the PDF, Word and Final Draft exports. */
   includeInExports: boolean;
+  /** Whether Note lines, which never print, go into .fdx files as script notes.
+   *  Its own choice, whatever the printed notes do: these can be private.
+   *  Only kept when on: an older version sharing the script refuses a page
+   *  layout with a setting it does not know. */
+  nonPrintingInFdx?: boolean;
 }
 
 export const DEFAULT_FOOTNOTES: FootnoteSettings = {
@@ -459,6 +466,7 @@ export function resolveFootnotes(layout: PageLayout | undefined): FootnoteSettin
   if (f.placement === 'endnote' || f.numbering !== 'restartEachPage') f.numbering = 'continuous';
   f.enabled = f.enabled === true;
   f.includeInExports = f.includeInExports !== false;
+  if (f.nonPrintingInFdx !== true) delete f.nonPrintingInFdx;
   return f;
 }
 
@@ -1133,6 +1141,9 @@ interface EditorState {
   /** The script supervisor's setups, takes and days (utils/shootLog); null until something is logged. */
   shootLog: ShootLog | null;
   setShootLog: (log: unknown) => void;
+  /** The stage manager's cues and blocking (utils/promptBook); null until something is added. */
+  promptBook: PromptBook | null;
+  setPromptBook: (book: unknown) => void;
   /** Mind maps and mood boards (utils/visualBoards). */
   visualBoards: VisualBoard[];
   setVisualBoards: (boards: unknown) => void;
@@ -1142,6 +1153,9 @@ interface EditorState {
   /** What the script is based on and which rights are sold (utils/rightsRecord); null while there is nothing in it. */
   rights: RightsRecord | null;
   setRights: (rights: unknown) => void;
+  /** The writer's answers to the self-check, a set per draft (utils/selfCheck). */
+  selfCheck: SelfCheckDraft[];
+  setSelfCheck: (drafts: unknown) => void;
   /** Cast and crew for call sheets (utils/productionContacts). */
   productionContacts: ProductionContact[];
   setProductionContacts: (contacts: unknown) => void;
@@ -1956,12 +1970,16 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
   setBudget: (budget) => set({ budget: normalizeBudget(budget) }),
   shootLog: null,
   setShootLog: (log) => set({ shootLog: normalizeShootLog(log) }),
+  promptBook: null,
+  setPromptBook: (book) => set({ promptBook: normalizePromptBook(book) }),
   visualBoards: [],
   setVisualBoards: (boards) => set({ visualBoards: normalizeBoards(boards) }),
   distribution: null,
   setDistribution: (distribution) => set({ distribution: normalizeDistribution(distribution) }),
   rights: null,
   setRights: (rights) => set({ rights: storedRights(rights) }),
+  selfCheck: [],
+  setSelfCheck: (drafts) => set({ selfCheck: readSelfChecks(drafts) }),
   productionContacts: [],
   setProductionContacts: (contacts) => set({ productionContacts: normalizeContacts(contacts) }),
   sceneFieldSetup: null,

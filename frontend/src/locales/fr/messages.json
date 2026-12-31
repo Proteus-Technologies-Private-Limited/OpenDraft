@@ -280,6 +280,48 @@
         "description": "Description"
       }
     },
+    "actorScene": {
+      "label": "Tableau des acteurs par scène",
+      "description": "Qui est en scène à chaque page d’une pièce, quels rôles un même acteur peut jouer et où un changement est trop rapide",
+      "everyPage": "Qui est en scène, page par page",
+      "doubling": "Rôles qu’un même acteur peut jouer",
+      "changes": "Changements rapides",
+      "changeTime": "Temps nécessaire à un acteur pour se changer (min:s)",
+      "actor": "Acteur {{number}}",
+      "parts": "Rôles : {{number}}",
+      "actors": "Acteurs nécessaires : {{number}}",
+      "atOnce": "Maximum en scène en même temps : {{number}}",
+      "changesSummary": "Changements de moins de {{time}} : {{number}}",
+      "empty": "Personne ne parle encore dans ce texte.",
+      "marks": "X : en scène avec une réplique. o : en scène sans réplique. v : entendu depuis les coulisses.",
+      "plan": "Une répartition possible : {{list}}.",
+      "method": "Le tableau suit les didascalies : un personnage est en scène de son entrée à sa sortie, dès le début de la scène si aucune entrée n’est écrite, et jusqu’à la fin si aucune sortie ne l’est. Vérifiez-le avec le texte avant de distribuer les rôles.",
+      "methodNoDirections": "Les entrées et les sorties ne sont lues qu’en anglais. Ici, tous les personnages d’une scène comptent comme présents du début à la fin : il peut donc sembler falloir plus d’acteurs que nécessaire.",
+      "casting": "Chaque changement dispose d’au moins {{time}}, selon la durée estimée du texte, et un changement d’acte est considéré comme assez long. L’âge, le genre et l’emploi ne sont pas pris en compte, et un groupe comme LES INVITÉS compte pour un seul acteur.",
+      "missing": "Dans la liste des personnages, mais introuvables en scène : {{names}}.",
+      "estimated": "Les numéros de page sont estimés ici. Dans l’éditeur, le rapport utilise les pages du texte.",
+      "castList": "Même acteur d’après la liste des personnages",
+      "costume": "Changement de costume",
+      "couldDouble": "Même acteur possible avec plus de temps",
+      "together": "Ensemble en scène",
+      "place": "p. {{page}}, {{scene}}",
+      "columns": {
+        "page": "Page",
+        "onStage": "En scène",
+        "actor": "Acteur",
+        "part": "Rôle",
+        "pages": "Pages",
+        "canDouble": "Peut partager un acteur avec",
+        "tooShort": "Trop peu de temps pour passer à",
+        "why": "Raison",
+        "from": "De",
+        "to": "À",
+        "off": "Sort",
+        "on": "Entre",
+        "time": "Temps",
+        "count": "Changements courts"
+      }
+    },
     "representation": {
       "label": "Représentation",
       "description": "Dialogue et temps à l’écran par genre et par chacun de vos champs de personnage",
@@ -376,6 +418,28 @@
         "status": "Statut"
       }
     },
+    "firstPages": {
+      "label": "Les dix premières pages",
+      "description": "Qui l’ouverture présente et comment, le premier signe de conflit et la part de dialogue",
+      "introduced": "Personnages présentés : {{introduced}} sur {{characters}}",
+      "dialogue": "Dialogue : {{share}} des mots",
+      "conflictOn": "Premier conflit possible : page {{page}}",
+      "noConflict": "Aucun signe de conflit trouvé",
+      "about": "Les personnages sont repérés par leurs répliques, leurs fiches et les noms en capitales suivis d’un âge. La part de dialogue compare les mots prononcés à la description, sans les intitulés, les noms de personnages ni les didascalies.",
+      "guess": "Le conflit possible est une supposition : la première réponse qui refuse, ou la première action qui ressemble à une bagarre ou à une menace. Marquez dans {{path}} les scènes qui mettent un personnage à l’épreuve, et la première figurera aussi ici.",
+      "noGuess": "Le conflit n’est recherché que dans les scénarios en anglais. Marquez dans {{path}} les scènes qui mettent un personnage à l’épreuve, et la première figurera ici.",
+      "estimated": "Les numéros de page sont estimés ici. Dans l’éditeur, le rapport utilise les pages du scénario.",
+      "columns": {
+        "page": "Page",
+        "what": "Ce qui se passe"
+      },
+      "kinds": {
+        "described": "Présenté dans la description",
+        "speaksFirst": "Parle avant d’être décrit",
+        "tests": "Marquée comme épreuve pour un personnage",
+        "conflict": "Premier conflit possible"
+      }
+    },
     "toneMeeting": {
       "label": "Réunion de ton",
       "description": "Chaque scène avec ce qui y compte, son ton et ce qu’il ne faut pas perdre, à passer en revue avec la réalisation",
@@ -415,6 +479,20 @@
       "columns": {
         "born": "Naissance",
         "storyDate": "Date dans l’histoire"
+      }
+    },
+    "costlyScenes": {
+      "label": "Scènes coûteuses",
+      "description": "Les scènes qui font paraître un scénario cher à tourner, page par page : foules, cascades, effets, véhicules, extérieurs nuit et décors utilisés une seule fois",
+      "summary": "{{costly}} scènes sur {{scenes}} · {{length}} pages",
+      "reasons": "Raisons",
+      "about": "Les foules, les cascades, les effets et les véhicules viennent des balises de dépouillement. Un décor à usage unique n’apparaît que dans une seule scène. Le rapport montre ce qui peut coûter plus cher à tourner ; il n’estime pas de budget.",
+      "untagged": "* Présent dans la description, mais pas encore balisé. Balisez-le ou écartez-le dans {{panel}}, sous {{tab}}.",
+      "kinds": {
+        "crowds": "Foules",
+        "effects": "Effets",
+        "nightExteriors": "Extérieurs nuit",
+        "oneOffLocations": "Décors à usage unique"
       }
     },
     "clearance": {

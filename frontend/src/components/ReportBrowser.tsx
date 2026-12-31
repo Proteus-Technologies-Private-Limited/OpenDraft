@@ -22,6 +22,8 @@ export interface ReportChoice {
   build: (part?: string) => ReportTable | Promise<ReportTable>;
   /** The parts it can be narrowed to, such as each department's; offered in a list above it. */
   parts?: () => ReportPart[];
+  /** What that list calls the report itself; left out, "Everything". */
+  whole?: string;
   /** Shown above the preview while this report is chosen: what it asks the writer. */
   controls?: React.ReactNode;
 }
@@ -146,7 +148,7 @@ const ReportBrowser: React.FC<Props> = ({ title, choices, initial, sourceTitle, 
               <label className="reports-part">
                 <span>{t('reports.show')}</span>
                 <select value={part} onChange={(e) => setChosen({ ...chosen, [selected]: e.target.value })}>
-                  <option value="">{t('reports.everything')}</option>
+                  <option value="">{choice?.whole ?? t('reports.everything')}</option>
                   {parts.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
                 </select>
               </label>

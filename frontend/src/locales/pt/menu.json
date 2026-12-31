@@ -484,6 +484,8 @@
     "reportsTip": "Relatórios de cenas, personagens, locações, elenco e decupagem, em CSV ou PDF",
     "shootingSchedule": "Plano de filmagem…",
     "shootingScheduleTip": "Coloque as cenas nos dias de filmagem na ordem de filmagem, com oitavos de página, e exporte o plano em CSV ou PDF",
+    "promptBook": "Livro de cena…",
+    "promptBookTip": "Coloque as deixas de luz, som e cenário e os movimentos dos atores junto ao texto e imprima um roteiro de deixas",
     "budget": "Resumo do orçamento…",
     "budgetTip": "Calcule o custo da produção por conta, com os dias do plano de filmagem, e exporte um resumo em CSV ou PDF",
     "systemSettings": "Configurações do sistema…",
@@ -520,6 +522,8 @@
     "ideaInbox": "Caixa de ideias…",
     "ideaInboxTip": "Anote ideias para este projeto e guarde-as em uma cena depois",
     "nameIdeas": "Ideias de nomes para personagens…",
+    "rewritePractice": "Prática de reescrita…",
+    "rewritePracticeTip": "Anote pistas de uma cena, oculte-a, reescreva-a a partir das pistas e compare",
     "storyboard": "Roteiro ilustrado…",
     "storyboardTip": "Imagens para cada cena e cada plano",
     "removeElements": "Remover elementos…",
@@ -531,11 +535,14 @@
     "characterArcs": "Arcos dos personagens…",
     "characterArcsTip": "Onde cada personagem está em cada cena, numa grade",
     "playCheckTip": "Compara a peça com os limites da chamada de um teatro ou concurso",
+    "studyPractice": "Estudo e prática",
     "storyBible": "Bíblia da história…",
     "storyBibleTip": "Objetos, lugares, regras e lore, ligados entre si e aos personagens",
     "thesaurus": "Dicionário de sinônimos…",
     "uploadCheck": "Verificar antes de enviar…",
-    "uploadCheckTip": "Compara o roteiro com os limites de páginas e as regras de formato de The Black List"
+    "uploadCheckTip": "Compara o roteiro com os limites de páginas e as regras de formato de The Black List",
+    "selfCheck": "Autoavaliação…",
+    "selfCheckTip": "Responda às perguntas que um leitor provavelmente fará antes de enviar o roteiro e compare suas respostas de um tratamento para outro"
   },
   "palette": {
     "nothing": "Nenhum comando corresponde a “{{query}}”"
