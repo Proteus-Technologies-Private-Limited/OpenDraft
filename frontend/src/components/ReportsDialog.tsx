@@ -15,6 +15,7 @@ import { analyzeScriptHealth, healthOptionsForFormat, scriptLengthFor } from '..
 import { accessibilityHealthOptions } from '../utils/accessibilityInput';
 import { actionLinesHealthOptions } from '../utils/actionLinesInput';
 import { similarNamesHealthOptions } from '../utils/similarNamesInput';
+import { talkingScenesHealthOptions } from '../utils/talkingScenesInput';
 import { networkHealthOptions } from '../utils/networkLevel';
 import { docJSON } from '../hooks/useEditorTransactions';
 import { useOpenScripts, useOwnProject, useSeriesBible } from '../hooks/useSeriesBible';
@@ -76,7 +77,7 @@ const ReportsDialog: React.FC<Props> = ({ editor, isCollabGuest = false, onClose
           notes: s.notes,
           generalNotes: s.generalNotes,
           healthFindings: healthOptions && editorDoc
-            ? analyzeScriptHealth(editorDoc, { ...healthOptions, series, ...networkHealthOptions(editorDoc, template), ...accessibilityHealthOptions(editorDoc), ...similarNamesHealthOptions(), ...actionLinesHealthOptions(editorDoc, template) }) : undefined,
+            ? analyzeScriptHealth(editorDoc, { ...healthOptions, series, ...networkHealthOptions(editorDoc, template), ...accessibilityHealthOptions(editorDoc), ...similarNamesHealthOptions(), ...actionLinesHealthOptions(editorDoc, template), ...talkingScenesHealthOptions(template) }) : undefined,
           healthDialogueChecks: healthOptions?.dialogueChecks,
           shootingSchedule: s.shootingSchedule,
           productionContacts: s.productionContacts,
