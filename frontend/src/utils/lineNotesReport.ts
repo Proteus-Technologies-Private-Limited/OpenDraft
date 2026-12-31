@@ -26,6 +26,10 @@ export function describeNote(note: LineNote): string {
   return words ? t('tools:lineNotes.about', { kind: kindLabel(kind), words }) : kindLabel(kind);
 }
 
+/** One note on a line, without the script's words. */
+export const noteLine = (note: LineNote): string =>
+  [rehearsalDate(note.date), note.character, describeNote(note), note.comment].filter(Boolean).join(' · ');
+
 interface SheetNote {
   note: LineNote;
   scene: string;

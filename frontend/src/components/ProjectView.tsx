@@ -4,6 +4,7 @@ import { normalizePluginData } from '../utils/pluginData';
 import { usePluginDataStore } from '../stores/pluginDataStore';
 import { ModalOverlay } from './ModalOverlay';
 import type { JSONContent } from '@tiptap/react';
+import { spellChecker } from '../editor/spellchecker';
 import { withoutSuggestionsJSON } from '../editor/suggestions';
 import { DEFAULT_SCRIPT_PROFILE } from '../utils/scriptProfile';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
@@ -908,6 +909,7 @@ const ProjectView: React.FC = () => {
 
   const handleCreateScript = () => {
     if (!projectId || !project) return;
+    spellChecker.beginDocument();
     // Set project context but no script — Save will trigger Save As dialog
     const projStore = useProjectStore.getState();
     projStore.setCurrentProject(project);

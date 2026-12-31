@@ -10,11 +10,12 @@ import { FaTimes } from 'react-icons/fa';
 import { ModalOverlay } from './ModalOverlay';
 import { ReportTableView } from './ReportTableView';
 import { showToast } from './Toast';
+import { spellChecker } from '../editor/spellchecker';
 import { withoutSuggestionsJSON } from '../editor/suggestions';
 import { formatNumber } from '../i18n/format';
 import { useEditorStore } from '../stores/editorStore';
-import { useProjectStore } from '../stores/projectStore';
 import { useTableReadStore } from '../stores/tableReadStore';
+import { copyText } from '../utils/copyText';
 import { todayIso } from '../utils/distribution';
 import {
   LINE_NOTE_KINDS, chooseWord, newLineNote, notesByActor, placeNotes, rehearsals, saysMore, spokenLines, wordsOf,
@@ -100,12 +101,13 @@ const LineNotesDialog: React.FC<Props> = ({ editor, onClose }) => {
     setChosen(null);
   };
   const remove = (note: LineNote) => {
-    const scriptId = useProjectStore.getState().currentScriptId;
+    // Not the script's id: every file outside a project has none.
+    const opened = spellChecker.getDocumentGeneration();
     change((now) => now.filter((n) => n.id !== note.id));
     showToast(t('projects:season.removed', { name: describeNote(note) }), 'info', {
       label: t('menu:edit.undo'),
       run: () => {
-        if (useProjectStore.getState().currentScriptId === scriptId) change((now) => (now.some((n) => n.id === note.id) ? now : [...now, note]));
+        if (spellChecker.getDocumentGeneration() === opened) change((now) => (now.some((n) => n.id === note.id) ? now : [...now, note]));
       },
     });
   };
@@ -240,7 +242,7 @@ const GiveNotes: React.FC<{
   const table = lineNotesTable(actor, actor.notes, notes, lines);
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(lineNotesText(actor, actor.notes, notes, lines));
+      await copyText(lineNotesText(actor, actor.notes, notes, lines));
       showToast(t('serial.copied', { what: actorLabel(actor) }), 'success');
     } catch (err) {
       console.warn('[line notes] could not copy', err);

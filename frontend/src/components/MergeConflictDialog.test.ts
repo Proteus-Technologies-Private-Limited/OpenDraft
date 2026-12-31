@@ -30,3 +30,22 @@ describe('what the merge window calls the document', () => {
     expect(text).not.toMatch(/treatment/i);
   });
 });
+
+describe('a line note changed on both sides', () => {
+  it('is named, with what each side says was said', () => {
+    const copy = (said?: string) => ({
+      ...doc('before'),
+      _lineNotes: {
+        notes: [{ id: 'a', date: '2026-12-10', kind: 'swapped', character: 'ANNA', text: 'Good morning.', before: '', nth: 0, scene: '', page: '', ...(said ? { said } : {}) }],
+        includeInExports: false,
+      },
+    });
+    const text = renderToStaticMarkup(createElement(MergeConflictDialog, {
+      title: 'Harbour', base: copy(), device: copy('Evening'), cloud: copy('Night'), onResolve: async () => {}, onClose: () => {},
+    })).replace(/<[^>]+>/g, ' ');
+    expect(text).toContain('Line note: Good morning.');
+    expect(text).toMatch(/ANNA · Said “Evening”/);
+    expect(text).toMatch(/ANNA · Said “Night”/);
+    expect(text).not.toContain('{');
+  });
+});
