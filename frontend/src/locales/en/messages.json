@@ -223,6 +223,46 @@
         "sceneNumbers": "Scene Numbers"
       }
     },
+    "chapterLengths": {
+      "label": "Chapter Lengths",
+      "description": "The chapters side by side: words, scenes and how much of each is dialogue",
+      "summary": "Chapters: {{chapters}} · Words: {{words}} · Average: {{average}}",
+      "columns": {
+        "part": "Part",
+        "chapter": "Chapter",
+        "compared": "Compared to Average",
+        "dialogue": "Dialogue"
+      },
+      "untitled": "No chapter heading",
+      "note": "Words leave out headings and scene breaks. Dialogue is what is inside quotation marks, or after a dash that opens a paragraph."
+    },
+    "sentenceRuns": {
+      "label": "Same-Length Sentences",
+      "description": "Runs of sentences that are all about the same length, which can sound flat",
+      "summary": "Runs: {{runs}} · Sentences outside dialogue: {{sentences}} · Average words in each: {{average}}",
+      "columns": {
+        "sentences": "Sentences",
+        "lengths": "Words in Each"
+      },
+      "note": "A run is {{least}} or more sentences in a row whose lengths differ by no more than {{spread}} words. A sentence with dialogue in it, a scene break or a new chapter ends a run."
+    },
+    "dialogueTags": {
+      "label": "Dialogue Tags",
+      "description": "Said, whispered, hissed: how often each tag is used, and with which adverbs",
+      "summary": "Paragraphs with dialogue: {{speeches}} · With a tag: {{tagged}} · Said or asked: {{plain}} of tags · With an adverb: {{adverbs}}",
+      "columns": {
+        "tag": "Tag",
+        "kind": "Kind",
+        "adverbs": "Adverbs",
+        "first": "First Used In",
+        "example": "Example"
+      },
+      "plain": "Said or asked",
+      "speaking": "Other speaking verb",
+      "action": "Not usually a speaking verb",
+      "englishOnly": "Dialogue tags can only be found in manuscripts written in English.",
+      "note": "Tags are found by their wording, so check the examples: a few may be missed or be something else."
+    },
     "characterVoices": {
       "label": "Character Voices",
       "description": "Two characters’ lines side by side, with sentence length and the words only one of them uses",

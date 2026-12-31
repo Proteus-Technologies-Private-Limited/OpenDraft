@@ -238,6 +238,46 @@
         "sceneNumbers": "Números das cenas"
       }
     },
+    "chapterLengths": {
+      "label": "Extensão dos capítulos",
+      "description": "Os capítulos lado a lado: palavras, cenas e quanto de cada um é diálogo",
+      "summary": "Capítulos: {{chapters}} · Palavras: {{words}} · Média: {{average}}",
+      "columns": {
+        "part": "Parte",
+        "chapter": "Capítulo",
+        "compared": "Em relação à média",
+        "dialogue": "Diálogo"
+      },
+      "untitled": "Sem título de capítulo",
+      "note": "As palavras não incluem títulos nem quebras de cena. O diálogo é o que está entre aspas ou depois de um travessão que abre um parágrafo."
+    },
+    "sentenceRuns": {
+      "label": "Frases do mesmo tamanho",
+      "description": "Sequências de frases com quase o mesmo tamanho, que podem soar monótonas",
+      "summary": "Sequências: {{runs}} · Frases fora do diálogo: {{sentences}} · Média de palavras em cada uma: {{average}}",
+      "columns": {
+        "sentences": "Frases",
+        "lengths": "Palavras em cada uma"
+      },
+      "note": "Uma sequência tem {{least}} ou mais frases seguidas cujo tamanho não varia mais de {{spread}} palavras. Uma frase com diálogo, uma quebra de cena ou um novo capítulo termina a sequência."
+    },
+    "dialogueTags": {
+      "label": "Verbos de diálogo",
+      "description": "Disse, sussurrou, sibilou: quantas vezes cada verbo é usado e com que advérbios",
+      "summary": "Parágrafos com diálogo: {{speeches}} · Com verbo de diálogo: {{tagged}} · “Said” ou “asked”: {{plain}} dos verbos · Com advérbio: {{adverbs}}",
+      "columns": {
+        "tag": "Verbo",
+        "kind": "Tipo",
+        "adverbs": "Advérbios",
+        "first": "Primeiro uso em",
+        "example": "Exemplo"
+      },
+      "plain": "“Said” ou “asked”",
+      "speaking": "Outro verbo de fala",
+      "action": "Normalmente não é um verbo de fala",
+      "englishOnly": "Os verbos de diálogo só podem ser encontrados em manuscritos escritos em inglês.",
+      "note": "Os verbos são encontrados pela forma como a frase está escrita, por isso veja os exemplos: alguns podem faltar ou ser outra coisa."
+    },
     "characterVoices": {
       "label": "Vozes dos personagens",
       "description": "As falas de dois personagens lado a lado, com o tamanho das frases e as palavras que só um deles usa",
