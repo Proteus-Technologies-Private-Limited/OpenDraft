@@ -52,6 +52,17 @@ describe('parseStudioBinder', () => {
     expect(blocks).toEqual([{ type: 'action', content: [{ type: 'text', text: 'Salt & rope <wet>.' }] }]);
   });
 
+  it('keeps everything after an emoji, with its marks', () => {
+    const [action] = blocksOf(div(2, ' Great 😀 see <b>you 👩‍🚀 there</b><br> &#x1F600; 你好. '));
+    expect(textOf(action)).toBe('Great 😀 see you 👩‍🚀 there\n😀 你好.');
+    expect(action.content![1]).toEqual({ type: 'text', text: 'you 👩‍🚀 there', marks: [{ type: 'bold' }] });
+  });
+
+  it('decodes accented letters by name, in either case, and leaves unknown names as typed', () => {
+    const [action] = blocksOf(div(2, 'Ren&eacute;e, &Eacute;TIENNE, ma&ntilde;ana, &OElig;uvre, &frac12;, &AMP; &nosuch;'));
+    expect(textOf(action)).toBe('Renée, ÉTIENNE, mañana, Œuvre, ½, & &nosuch;');
+  });
+
   it('keeps bold, italic and underline, and line breaks', () => {
     const [action, dialogue] = blocksOf(
       div(2, 'A <strong>loud</strong> <em>knock</em>.<br>Then <span style="text-decoration: underline">nothing</span>.') +

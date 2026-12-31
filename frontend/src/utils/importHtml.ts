@@ -79,9 +79,10 @@ function retext(runs: TextRun[], target: string): TextRun[] {
   let t = 0;
   for (const run of runs) {
     let kept = '';
-    for (const ch of run.text) {
-      if (t < target.length && target[t] === ch) {
-        kept += ch;
+    // By index, as `target` is: for…of would give an emoji as one character.
+    for (let i = 0; i < run.text.length; i++) {
+      if (t < target.length && target[t] === run.text[i]) {
+        kept += run.text[i];
         t++;
       }
     }
@@ -101,18 +102,30 @@ export function parseAttributes(source: string): Record<string, string> {
   return attrs;
 }
 
-const NAMED_ENTITIES: Record<string, string> = {
-  amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: '\u00a0',
-  mdash: '—', ndash: '–', hellip: '…', copy: '©',
-  lsquo: '‘', rsquo: '’', ldquo: '“', rdquo: '”',
-};
+/** HTML's names for U+00A0 to U+00FF, in order. Case matters: &eacute; is é and &Eacute; is É. */
+const LATIN_1_ENTITIES = (
+  'nbsp iexcl cent pound curren yen brvbar sect uml copy ordf laquo not shy reg macr deg plusmn sup2 sup3 acute ' +
+  'micro para middot cedil sup1 ordm raquo frac14 frac12 frac34 iquest Agrave Aacute Acirc Atilde Auml Aring ' +
+  'AElig Ccedil Egrave Eacute Ecirc Euml Igrave Iacute Icirc Iuml ETH Ntilde Ograve Oacute Ocirc Otilde Ouml ' +
+  'times Oslash Ugrave Uacute Ucirc Uuml Yacute THORN szlig agrave aacute acirc atilde auml aring aelig ccedil ' +
+  'egrave eacute ecirc euml igrave iacute icirc iuml eth ntilde ograve oacute ocirc otilde ouml divide oslash ' +
+  'ugrave uacute ucirc uuml yacute thorn yuml'
+).split(' ');
+
+const NAMED_ENTITIES = new Map<string, string>([
+  ...LATIN_1_ENTITIES.map((name, i): [string, string] => [name, String.fromCharCode(0xa0 + i)]),
+  ['amp', '&'], ['lt', '<'], ['gt', '>'], ['quot', '"'], ['apos', "'"],
+  ['mdash', '—'], ['ndash', '–'], ['hellip', '…'], ['bull', '•'], ['trade', '™'], ['euro', '€'],
+  ['lsquo', '‘'], ['rsquo', '’'], ['ldquo', '“'], ['rdquo', '”'], ['sbquo', '‚'], ['bdquo', '„'], ['lsaquo', '‹'], ['rsaquo', '›'],
+  ['OElig', 'Œ'], ['oelig', 'œ'], ['Scaron', 'Š'], ['scaron', 'š'], ['Yuml', 'Ÿ'],
+]);
 
 export function decodeEntities(text: string): string {
-  return text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (whole, ref: string) => {
+  return text.replace(/&(#x[0-9a-f]+|#\d+|[a-z][a-z0-9]*);/gi, (whole, ref: string) => {
     if (ref[0] === '#') {
       const code = ref[1] === 'x' || ref[1] === 'X' ? parseInt(ref.slice(2), 16) : parseInt(ref.slice(1), 10);
       return Number.isFinite(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : whole;
     }
-    return NAMED_ENTITIES[ref.toLowerCase()] ?? whole;
+    return NAMED_ENTITIES.get(ref) ?? NAMED_ENTITIES.get(ref.toLowerCase()) ?? whole;
   });
 }
