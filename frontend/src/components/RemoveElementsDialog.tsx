@@ -22,6 +22,7 @@ import { showToast } from './Toast';
 import {
   countElements, withoutSuggestionsDoc, DIALOGUE_ONLY, REMOVABLE_ELEMENTS, removedCount, removeElementsTransaction, type RemovableElement,
 } from '../utils/removeElements';
+import { refusedByWordsLock } from '../utils/wordsLock';
 
 export default function RemoveElementsDialog({ editor, isCollabGuest = false, onClose }: {
   editor: Editor | null;
@@ -104,6 +105,7 @@ export default function RemoveElementsDialog({ editor, isCollabGuest = false, on
 
   const apply = async () => {
     if (!editor || editor.isDestroyed || disabled) return;
+    if (mode === 'here' && refusedByWordsLock()) return;
     setProblem(null);
     const source = mode === 'copy'
       ? EditorState.create({ doc: withoutSuggestionsDoc(editor.state.doc) })

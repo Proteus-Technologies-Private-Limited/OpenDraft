@@ -18,6 +18,7 @@ import { usePluginDataStore } from '../stores/pluginDataStore';
 import { pluginRegistry } from '../plugins/registry';
 import { STORY_BIBLE_KEY, readStoryBible, renameBibleCharacter, storyBibleValue } from '../utils/storyBible';
 import { elementLabel } from '../editor/elementLabels';
+import { refusedByWordsLock } from '../utils/wordsLock';
 
 interface RenameCharacterDialogProps {
   editor: Editor;
@@ -97,7 +98,7 @@ const RenameCharacterDialog: React.FC<RenameCharacterDialogProps> = ({ editor, n
   const canApply = !error && !unchanged;
 
   const apply = () => {
-    if (!canApply) return;
+    if (!canApply || refusedByWordsLock()) return;
     const { scheduleBaseline, setScheduleBaseline } = useEditorStore.getState();
     const scenesBefore = scheduleBaseline && openScriptSnapshots(editor.getJSON());
     const tr = editor.state.tr;

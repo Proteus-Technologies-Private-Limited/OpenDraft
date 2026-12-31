@@ -2,6 +2,7 @@ import type { Editor } from '@tiptap/core';
 import { TextSelection, type EditorState, type SelectionBookmark, type Transaction } from '@tiptap/pm/state';
 import { closeHistory } from '@tiptap/pm/history';
 import { parseDictation } from '../utils/dictation';
+import { refusedByWordsLock } from '../../../utils/wordsLock';
 
 export function dictationTransaction(
   state: EditorState,
@@ -59,7 +60,7 @@ export function dictationTransaction(
 export function insertDictation(editor: Editor, text: string, commands: boolean, place?: SelectionBookmark): boolean {
   if (!editor.isEditable || editor.isDestroyed) return false;
   const tr = dictationTransaction(editor.state, text, commands, place?.resolve(editor.state.doc));
-  if (!tr) return false;
+  if (!tr || refusedByWordsLock()) return false;
   editor.view.dispatch(tr);
   if (!place) editor.commands.focus();
   return true;

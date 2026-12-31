@@ -59,6 +59,10 @@
       "title": "Vos modifications sont des suggestions. Cliquez pour modifier à nouveau directement.",
       "label": "Suggestion"
     },
+    "studyLock": {
+      "title": "Le texte du scénario est verrouillé pendant que vous l’étudiez. Cliquez pour le déverrouiller.",
+      "label": "Texte verrouillé"
+    },
     "zoomFitWidth": "Pleine largeur",
     "zoomFitWidthTitle": "Zoomer pour que la page occupe toute la largeur de la fenêtre",
     "footerControls": "Commandes de la barre d’état",

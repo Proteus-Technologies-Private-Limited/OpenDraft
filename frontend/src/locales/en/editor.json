@@ -206,6 +206,14 @@
     "formatConflict": "This selection already has a formatting suggestion from someone else. Review it before changing the same style.",
     "formatting": "This formatting cannot be suggested yet. Bold, italic, underline, strikethrough, subscript and superscript are supported."
   },
+  "wordsLock": {
+    "locked": "This script’s words are locked for study.",
+    "unlock": "Unlock",
+    "byHost": "The host has locked the words.",
+    "lockedBy": "{{name}} locked the words.",
+    "unlocked": "The host unlocked the words.",
+    "hostOnly": "Only the host can lock or unlock the words in a live session."
+  },
   "toast": {
     "changedOutsideOpened": "{{name}} was changed outside OpenDraft — opened that version.",
     "keptLibraryWithOther": "Kept OpenDraft's version and saved it to {{name}}. The other version was kept as {{other}}.",

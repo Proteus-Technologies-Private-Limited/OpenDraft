@@ -206,6 +206,14 @@
     "formatConflict": "Bu seçimde başkasının yaptığı bir biçimlendirme önerisi zaten var. Aynı stili değiştirmeden önce onu gözden geçirin.",
     "formatting": "Bu biçimlendirme henüz öneri olarak yapılamıyor. Kalın, italik, altı çizili, üstü çizili, alt simge ve üst simge destekleniyor."
   },
+  "wordsLock": {
+    "locked": "Bu senaryonun metni inceleme için kilitli.",
+    "unlock": "Kilidi aç",
+    "byHost": "Ev sahibi metni kilitledi.",
+    "lockedBy": "{{name}} metni kilitledi.",
+    "unlocked": "Ev sahibi metnin kilidini açtı.",
+    "hostOnly": "Canlı oturumda metni yalnızca ev sahibi kilitleyebilir veya kilidini açabilir."
+  },
   "toast": {
     "changedOutsideOpened": "{{name}} OpenDraft dışında değiştirilmiş — o sürüm açıldı.",
     "keptLibraryWithOther": "OpenDraft'taki sürüm korundu ve {{name}} dosyasına kaydedildi. Diğer sürüm {{other}} olarak saklandı.",

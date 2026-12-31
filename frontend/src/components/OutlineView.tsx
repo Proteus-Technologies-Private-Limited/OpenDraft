@@ -24,6 +24,7 @@ import { sceneIndexAt, topLevelSceneHeadingPositions, topLevelSceneOrdinals } fr
 import { activeTemplateHints, computeSceneLengths } from '../editor/pagination';
 import { computeScriptStructure, type StructureScene, type StructureSection } from '../utils/scriptStructure';
 import { safeSequenceColor } from '../utils/formatAnnotations';
+import { newSequence, sceneSequenceTransaction, type SequenceInfo } from '../utils/sceneSequences';
 import { reorderScene } from '../editor/sceneReorder';
 import { scenePageTargets, targetProgress, type TargetProgress } from '../utils/sceneTargets';
 import { withPageTarget } from '../utils/sceneDetails';
@@ -37,12 +38,6 @@ interface Props {
   editor: Editor | null;
   embedded?: boolean;
   onRequestClose?: () => void;
-}
-
-interface SequenceInfo {
-  id: string;
-  name: string;
-  color: string;
 }
 
 /** Pages written against the target, with a bar that fills to it. */
@@ -207,11 +202,7 @@ const OutlineView: React.FC<Props> = ({ editor, embedded = false, onRequestClose
     if (!editor) return;
     const pos = topLevelSceneHeadingPositions(editor.state.doc)[sceneIndex];
     if (pos === undefined) return;
-    const tr = editor.state.tr;
-    tr.setNodeAttribute(pos, 'sequenceId', sequence?.id ?? null);
-    tr.setNodeAttribute(pos, 'sequenceName', sequence?.name ?? null);
-    tr.setNodeAttribute(pos, 'sequenceColor', safeSequenceColor(sequence?.color) || null);
-    editor.view.dispatch(tr);
+    editor.view.dispatch(sceneSequenceTransaction(editor.state, pos, sequence));
   }, [editor]);
 
   /** Rename every scene of a sequence, or clear the label from all of them. */
@@ -238,12 +229,7 @@ const OutlineView: React.FC<Props> = ({ editor, embedded = false, onRequestClose
     if (!editor) return;
     const target = currentSceneIndex(editor);
     if (target === null) return;
-    const id = `seq-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-    setSceneSequence(target, {
-      id,
-      name: `Sequence ${sequences.length + 1}`,
-      color: '#64748b',
-    });
+    setSceneSequence(target, newSequence(`Sequence ${sequences.length + 1}`));
   }, [editor, sequences.length, setSceneSequence]);
 
   const commitRename = useCallback(() => {

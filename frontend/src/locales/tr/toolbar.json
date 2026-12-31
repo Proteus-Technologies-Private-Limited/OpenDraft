@@ -57,6 +57,10 @@
       "title": "Düzenlemeleriniz öneri olarak kaydedilir. Doğrudan düzenlemeye dönmek için tıklayın.",
       "label": "Öneri modu"
     },
+    "studyLock": {
+      "title": "Siz incelerken senaryonun metni kilitli. Kilidi açmak için tıklayın.",
+      "label": "Metin kilitli"
+    },
     "zoomFitWidth": "Genişliğe sığdır",
     "zoomFitWidthTitle": "Sayfa pencerenin genişliğini dolduracak şekilde yakınlaştır",
     "footerControls": "Durum çubuğu denetimleri",

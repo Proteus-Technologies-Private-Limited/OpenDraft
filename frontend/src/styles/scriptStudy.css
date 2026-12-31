@@ -1,0 +1,58 @@
+/* Tools → Study & Practice → Script Study: the scenes, the chosen one's words, and what the reader notes about it. */
+.dialog-box.study-dialog { width: min(1240px, 96vw); max-width: none; height: min(860px, 92vh); display: flex; flex-direction: column; }
+.dialog-body.study-body { flex: 1; display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow: hidden; }
+.study-check { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: var(--fd-text); }
+.study-lock-hint { font-size: 12px; color: var(--fd-text-muted); }
+.study-check i, .study-scene-dots i { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+.study-columns { flex: 1; min-height: 0; display: grid; grid-template-columns: 260px minmax(0, 1.2fr) minmax(0, 1fr); gap: 14px; }
+.study-side, .study-page-side { min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.study-progress { font-size: 12px; color: var(--fd-text-muted); }
+.study-scenes { list-style: none; margin: 0; padding: 0; overflow: auto; min-height: 0; border: 1px solid var(--fd-border); border-radius: 6px; }
+.study-scenes > li { border-inline-start: 3px solid transparent; }
+.study-scenes > .in-sequence { border-inline-start-color: var(--fd-text-muted); }
+.study-sequence {
+  display: block; padding: 8px 10px 3px; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: var(--fd-text-muted);
+  overflow-wrap: anywhere;
+}
+.study-scene {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 2px 8px; width: 100%; padding: 6px 10px;
+  border: 0; background: none; color: var(--fd-text); font-size: 12px; text-align: start; cursor: pointer;
+}
+.study-scene:hover { background: var(--fd-hover); }
+.study-scene.active { background: var(--fd-accent-fill); color: var(--fd-on-accent); }
+.study-scene-number { min-width: 20px; font-variant-numeric: tabular-nums; opacity: 0.8; }
+.study-scene-heading { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.study-scene-dots { grid-column: 3; display: flex; gap: 3px; }
+.study-scene-point { grid-row: 2; grid-column: 2 / -1; font-weight: 600; font-size: 11px; overflow-wrap: anywhere; }
+.study-scene-todo { grid-row: 1; grid-column: 4; width: 7px; height: 7px; border-radius: 50%; border: 1px solid currentColor; opacity: 0.6; }
+.study-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--fd-text-muted); }
+.study-text {
+  flex: 1; min-height: 0; overflow: auto; padding: 16px 20px; border: 1px solid var(--fd-border); border-radius: 6px;
+  background: var(--fd-input-bg); color: var(--fd-text); font-family: 'Courier Prime', 'Courier New', monospace; font-size: 13px; line-height: 1.35;
+}
+.study-line { margin: 0 0 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.study-line-sceneHeading { font-weight: 700; text-transform: uppercase; }
+.study-line-character { margin: 0; margin-inline-start: 38%; text-transform: uppercase; }
+.study-line-parenthetical { margin: 0; margin-inline: 26% 22%; }
+.study-line-dialogue { margin-inline: 17% 14%; }
+.study-line-transition { text-align: end; text-transform: uppercase; }
+.study-fields, .study-whole { min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 12px; padding: 2px; }
+.study-whole { flex: 1; }
+.study-fields > *, .study-whole > * { flex-shrink: 0; }
+.study-group { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+.study-group legend { padding: 0; margin-bottom: 6px; }
+.study-changes { flex-direction: column; align-items: stretch; }
+.study-change { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 8px; align-items: center; font-size: 12px; color: var(--fd-text); }
+.study-change > span { overflow-wrap: anywhere; }
+.study-same { align-self: flex-start; text-align: start; }
+
+/* No room for three columns: the scene's words above what is noted about it, and the page scrolls. */
+@media (max-width: 900px) {
+  .dialog-body.study-body { overflow: auto; }
+  .study-columns { flex: none; display: flex; flex-direction: column; }
+  .study-scenes { max-height: 180px; }
+  .study-text { flex: none; max-height: 45vh; padding: 12px; }
+  .study-fields, .study-whole { overflow: visible; }
+  .study-nav .sp-btn, .study-scene, .study-check { min-height: 44px; }
+  .study-fields .sp-input, .study-fields .sp-textarea, .study-whole .sp-textarea { font-size: 16px; }
+}

@@ -18,9 +18,11 @@
 import type { Editor } from '@tiptap/react';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FaChevronUp } from 'react-icons/fa';
+import { FaChevronUp, FaLock } from 'react-icons/fa';
 import { useEditorStore } from '../stores/editorStore';
 import { useSuggestModeStore } from '../stores/suggestModeStore';
+import { useEditorSelector } from '../hooks/useEditorTransactions';
+import { setWordsLocked, useWordsLocked, useWordsLockStore } from '../utils/wordsLock';
 import { isStatusItem, splitBySide, type ToolbarSide } from '../utils/toolbarLayout';
 import { FOLD_CHANGE_EVENT } from '../utils/foldPosture';
 import { FooterControls } from './Toolbar';
@@ -434,6 +436,7 @@ const StatusBar: React.FC<StatusBarProps> = ({ editor, editorMain = null }) => {
         <div className="status-right">
           {/* Not a footer item: while edits become suggestions the writer must see it. */}
           <SuggestingPill />
+          <WordsLockedPill editor={editor} />
           <FooterRun ids={strip.end} editor={editor} editorMain={editorMain} hidden={overflow} />
           {hasRow && (
             <button
@@ -471,6 +474,21 @@ function SuggestingPill() {
       title={locked ? t('status.suggesting.lockedTitle') : t('status.suggesting.title')}
     >
       &#9998; {t('status.suggesting.label')}
+    </button>
+  );
+}
+
+/** "Words locked" while the script is studied (Script Study); click to unlock, unless the host of a live session holds it. */
+function WordsLockedPill({ editor }: { editor: Editor | null }) {
+  const { t } = useTranslation(['toolbar', 'editor']);
+  const locked = useWordsLocked();
+  const guest = useWordsLockStore((st) => st.guest);
+  const editable = useEditorSelector(editor, (ed) => ed.isEditable, false, 'editability', Object.is);
+  if (!locked) return null;
+  return (
+    <button type="button" className="suggest-mode-pill study-lock-pill" disabled={!editable || guest} onClick={() => setWordsLocked(false)}
+      title={guest ? t('editor:wordsLock.hostOnly') : t('status.studyLock.title')}>
+      <FaLock aria-hidden="true" /> {t('status.studyLock.label')}
     </button>
   );
 }

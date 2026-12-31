@@ -207,6 +207,14 @@
     "formatConflict": "Esta seleção já tem uma sugestão de formatação de outra pessoa. Revise-a antes de alterar o mesmo estilo.",
     "formatting": "Esta formatação ainda não pode ser sugerida. Há suporte para negrito, itálico, sublinhado, tachado, subscrito e sobrescrito."
   },
+  "wordsLock": {
+    "locked": "O texto deste roteiro está bloqueado para estudo.",
+    "unlock": "Desbloquear",
+    "byHost": "O anfitrião bloqueou o texto.",
+    "lockedBy": "{{name}} bloqueou o texto.",
+    "unlocked": "O anfitrião desbloqueou o texto.",
+    "hostOnly": "Em uma sessão ao vivo, só o anfitrião pode bloquear ou desbloquear o texto."
+  },
   "toast": {
     "changedOutsideOpened": "{{name}} foi alterado fora do OpenDraft — essa versão foi aberta.",
     "keptLibraryWithOther": "Mantida a versão do OpenDraft e salva em {{name}}. A outra versão foi guardada como {{other}}.",

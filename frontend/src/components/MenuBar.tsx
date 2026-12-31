@@ -308,6 +308,7 @@ import {
   FaClone,
   FaToggleOn,
   FaLock,
+  FaGlasses,
   FaFileSignature,
   FaFont,
   FaSun,
@@ -353,6 +354,7 @@ import IdeaInboxDialog from './IdeaInboxDialog';
 import RewritePracticeDialog from './RewritePracticeDialog';
 import NameIdeasDialog from './NameIdeasDialog';
 import CharacterArcsDialog from './CharacterArcsDialog';
+import ScriptStudyDialog from './ScriptStudyDialog';
 import StoryBibleDialog from './StoryBibleDialog';
 import StoryboardDialog from './StoryboardDialog';
 import RemoveElementsDialog from './RemoveElementsDialog';
@@ -422,6 +424,7 @@ import { omitSceneTransaction, sceneOmittedAt } from '../editor/omitScene';
 import { elementDescription, revisionColorLabel } from '../editor/elementLabels';
 import { templateElementLabel } from '../utils/templateLabels';
 import { useEditorSelector, useEditorTransactions } from '../hooks/useEditorTransactions';
+import { refusedByWordsLock } from '../utils/wordsLock';
 
 /** What Fade In carries beyond the text: Revision Mode's colour and marks,
  *  and how scenes are numbered. */
@@ -1633,6 +1636,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [practiceOpen, setPracticeOpen] = useState(false);
   const [nameIdeasOpen, setNameIdeasOpen] = useState(false);
   const [arcsOpen, setArcsOpen] = useState(false);
+  const [studyOpen, setStudyOpen] = useState(false);
   const [bibleOpen, setBibleOpen] = useState(false);
   // An entry asked for by name, from its card in the script (components/StoryLinks).
   const bibleEntryAsked = useEditorStore((s) => (s.profileFocus?.panel === 'story-bible' ? s.profileFocus.name : null));
@@ -2994,7 +2998,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   /** Tools → Production → Omit Scene: the scene at the cursor becomes an
    *  OMITTED heading that keeps its locked number. */
   const handleOmitScene = useCallback(() => {
-    if (!editor) return;
+    if (!editor || refusedByWordsLock()) return;
     try {
       const pos = editor.state.selection.from;
       if (sceneOmittedAt(editor.state, pos)) {
@@ -4824,6 +4828,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
         {
           icon: <FaGraduationCap />, label: t('menu:tools.studyPractice'),
           children: [
+            { icon: <FaGlasses />, label: t('menu:tools.scriptStudy'), title: t('menu:tools.scriptStudyTip'), action: () => setStudyOpen(true), disabled: !editor },
             {
               icon: <FaPenFancy />, label: t('menu:tools.rewritePractice'), title: t('menu:tools.rewritePracticeTip'), action: () => setPracticeOpen(true),
               disabled: !editor?.isEditable || suggesting,
@@ -5939,6 +5944,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 <li><strong>Find in Every Script</strong> &mdash; Search the words of every script in a project at once. <em>Edit &rarr; Find in Every Script&hellip;</em> lists each match with its episode, scene and speaker; click one and its script opens there. It is in the <em>Project</em> menu inside a project too. <em>Whole Word</em> in Find &amp; Replace now also works in languages with accents or their own alphabet.</li>
                 <li><strong>Branching Scripts for Games</strong> &mdash; Write games and interactive film with the new <em>Interactive Script</em> format. Link each choice to the scene it leads to, and say what the story should remember, such as <em>has the key</em>. <em>Tools &rarr; Branch Map&hellip;</em> draws the whole story, finds choices that lead nowhere and scenes nobody can reach, and lets you play it through as a player would.</li>
                 <li><strong>Line Notes for Actors</strong> &mdash; When actors are off book, open <em>Tools &rarr; Run Lines</em> and choose <em>Line notes</em>. Follow the script as they speak and mark each line they call for, drop, add to, change or jump ahead from, down to the word. Then give each actor only their own notes, as a PDF, as text to paste into a message, or as one PDF for each actor in a .zip. A line noted at an earlier rehearsal says so.</li>
+                <li><strong>Study a Finished Script</strong> &mdash; Learn from a finished script. Open it, choose <em>Tools &rarr; Study &amp; Practice &rarr; Script Study&hellip;</em> and lock its words so nothing changes by accident. Then go scene by scene: what happens, which sequence and plotline it belongs to, where the story turns, how the characters change and what it says about the theme. Save the study as PDF or Word.</li>
                 <li><strong>Network Standards</strong> &mdash; Say where your TV script is meant to air, on <em>Broadcast</em>, <em>Basic cable</em> or <em>Premium cable and streaming</em>, and <em>Script Health</em> points out the language, nudity and graphic violence that such a network usually cuts. Choose it under <em>Network standards</em> in <em>Tools &rarr; Analytics &rarr; Script Health</em>. It is for scripts in English and runs on your device.</li>
                 <li><strong>Setups That Pay Off in Another Episode</strong> &mdash; Plant something in one episode and pay it off in another. When a note is a payoff, its menu now also lists the setups in the project&rsquo;s other scripts. Script Health and the Story Timeline count the link from both sides, and <em>Setups and Payoffs</em> in <em>Series Reports</em> lists every setup in the series, where it pays off, and the ones that never do.</li>
                 <li><strong>Close One Panel, Keep the Rest</strong> &mdash; When the Navigator&rsquo;s panels are spread out, side by side or on both sides, the close button closes only the panel it is on. Turning <em>View &rarr; Panels &rarr; Navigator</em> off and on brings them all back.</li>
@@ -6796,6 +6802,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     )}
     {nameIdeasOpen && <NameIdeasDialog editor={editor} onClose={() => setNameIdeasOpen(false)} />}
     {arcsOpen && <CharacterArcsDialog editor={editor} onClose={() => setArcsOpen(false)} />}
+    {studyOpen && editor && <ScriptStudyDialog editor={editor} exportDoc={() => exportJSON(editor)} onClose={() => setStudyOpen(false)} />}
     {(bibleOpen || bibleEntryAsked !== null) && (
       <StoryBibleDialog
         editor={editor}

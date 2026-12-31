@@ -207,6 +207,14 @@
     "formatConflict": "Cette sélection a déjà une suggestion de mise en forme de quelqu’un d’autre. Examinez-la avant de modifier le même style.",
     "formatting": "Cette mise en forme ne peut pas encore être suggérée. Le gras, l’italique, le souligné, le barré, l’indice et l’exposant sont pris en charge."
   },
+  "wordsLock": {
+    "locked": "Le texte de ce scénario est verrouillé pour l’étude.",
+    "unlock": "Déverrouiller",
+    "byHost": "L’hôte a verrouillé le texte.",
+    "lockedBy": "{{name}} a verrouillé le texte.",
+    "unlocked": "L’hôte a déverrouillé le texte.",
+    "hostOnly": "Dans une session en direct, seul l’hôte peut verrouiller ou déverrouiller le texte."
+  },
   "toast": {
     "changedOutsideOpened": "{{name}} a été modifié en dehors d’OpenDraft – cette version a été ouverte.",
     "keptLibraryWithOther": "La version d’OpenDraft a été conservée et enregistrée dans {{name}}. L’autre version a été conservée sous {{other}}.",

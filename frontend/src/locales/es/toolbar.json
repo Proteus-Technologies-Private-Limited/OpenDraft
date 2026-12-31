@@ -59,6 +59,10 @@
       "title": "Tus cambios son sugerencias. Haz clic para volver a editar directamente.",
       "label": "Sugiriendo"
     },
+    "studyLock": {
+      "title": "El texto del guion está bloqueado mientras lo estudias. Haz clic para desbloquearlo.",
+      "label": "Texto bloqueado"
+    },
     "zoomFitWidth": "Ajustar al ancho",
     "zoomFitWidthTitle": "Ajustar el zoom para que la página ocupe todo el ancho de la ventana",
     "footerControls": "Controles de la barra de estado",

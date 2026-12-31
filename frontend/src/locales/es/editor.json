@@ -207,6 +207,14 @@
     "formatConflict": "Esta selección ya tiene una sugerencia de formato de otra persona. Revísala antes de cambiar el mismo estilo.",
     "formatting": "Este formato aún no se puede sugerir. Se admiten negrita, cursiva, subrayado, tachado, subíndice y superíndice."
   },
+  "wordsLock": {
+    "locked": "El texto de este guion está bloqueado para estudiarlo.",
+    "unlock": "Desbloquear",
+    "byHost": "El anfitrión ha bloqueado el texto.",
+    "lockedBy": "{{name}} ha bloqueado el texto.",
+    "unlocked": "El anfitrión ha desbloqueado el texto.",
+    "hostOnly": "En una sesión en vivo, solo el anfitrión puede bloquear o desbloquear el texto."
+  },
   "toast": {
     "changedOutsideOpened": "{{name}} se modificó fuera de OpenDraft: se abrió esa versión.",
     "keptLibraryWithOther": "Se conservó la versión de OpenDraft y se guardó en {{name}}. La otra versión se conservó como {{other}}.",

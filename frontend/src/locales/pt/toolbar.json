@@ -59,6 +59,10 @@
       "title": "Suas edições são sugestões. Clique para voltar a editar diretamente.",
       "label": "Sugerindo"
     },
+    "studyLock": {
+      "title": "O texto do roteiro está bloqueado enquanto você o estuda. Clique para desbloquear.",
+      "label": "Texto bloqueado"
+    },
     "zoomFitWidth": "Ajustar à largura",
     "zoomFitWidthTitle": "Ajustar o zoom para a página preencher a largura da janela",
     "footerControls": "Controles da barra de status",

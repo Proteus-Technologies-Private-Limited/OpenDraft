@@ -57,6 +57,10 @@
       "title": "Your edits are suggestions. Click to edit directly again.",
       "label": "Suggesting"
     },
+    "studyLock": {
+      "title": "The script’s words are locked while you study it. Click to unlock them.",
+      "label": "Words locked"
+    },
     "zoomFitWidth": "Fit width",
     "zoomFitWidthTitle": "Zoom so the page fills the width of the window",
     "footerControls": "Footer controls",
