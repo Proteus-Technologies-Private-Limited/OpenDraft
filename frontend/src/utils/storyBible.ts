@@ -114,7 +114,7 @@ function textMap(v: unknown, keep: (key: string) => boolean = () => true): Recor
 /** The map with one key set, or removed when the text is blank. */
 const withText = (map: Record<string, string> | undefined, key: string, text: string) => textMap({ ...map, [key]: text.trim() });
 
-function readSceneRef(r: Record<string, unknown>): SceneRef {
+export function readSceneRef(r: Record<string, unknown>): SceneRef {
   const ref: SceneRef = {};
   for (const key of ['scriptId', 'script', 'sceneUid', 'number', 'heading'] as const) {
     if (str(r[key])) ref[key] = singleLine(str(r[key]));

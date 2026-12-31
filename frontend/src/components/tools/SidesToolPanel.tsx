@@ -10,8 +10,11 @@ import {
 } from '../../utils/pageSelection';
 import { exportPDF } from '../../utils/pdfExporter';
 import { withLargePrint } from '../../utils/largePrint';
+import { isForTheScreen } from '../../utils/actionLinesInput';
+import { savedTimingOptions } from '../../utils/scriptTiming';
 import type { LoadedScript } from './toolTypes';
 import CharacterHighlightPicker from '../CharacterHighlightPicker';
+import SelfTapeLimitCheck from '../SelfTapeLimitCheck';
 
 interface Props {
   loaded: LoadedScript;
@@ -28,6 +31,10 @@ const SidesToolPanel: React.FC<Props> = ({ loaded, onError }) => {
     () => [...new Set(scenes.map((s) => s.location).filter(Boolean))].sort(),
     [scenes],
   );
+
+  const timing = useMemo(() => (isForTheScreen(loaded.template ?? {})
+    ? savedTimingOptions({ _templateId: loaded.templateId, ...loaded.payload, _pageLayout: loaded.pageLayout })
+    : null), [loaded]);
 
   const [mode, setMode] = useState<Mode>('sides');
   const [chosen, setChosen] = useState<Set<number>>(() => new Set(scenes.length > 0 ? [0] : []));
@@ -140,6 +147,7 @@ const SidesToolPanel: React.FC<Props> = ({ loaded, onError }) => {
             <input type="checkbox" checked={crossOut} onChange={(e) => setCrossOut(e.target.checked)} />
             <span>{t('tools:sides.crossOut')}</span>
           </label>
+          {timing && <SelfTapeLimitCheck doc={loaded.doc} scenes={chosen} timing={timing} rowClass="od-tools-field" helpClass="od-tools-muted" />}
         </div>
       )}
 

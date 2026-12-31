@@ -223,6 +223,22 @@
         "sceneNumbers": "Sahne numaraları"
       }
     },
+    "characterVoices": {
+      "label": "Karakterlerin Konuşma Tarzı",
+      "description": "İki karakterin replikleri yan yana, cümle uzunlukları ve yalnızca birinin kullandığı kelimelerle birlikte",
+      "columns": {
+        "compared": "Karşılaştırma"
+      },
+      "perSpeech": "Konuşma başına kelime",
+      "perSentence": "Cümle başına kelime",
+      "longest": "En uzun cümle, kelime olarak",
+      "onlyWords": "Yalnızca bu karakterin kullandığı kelimeler",
+      "beforeScenes": "İlk sahneden önce",
+      "first": "Birinci karakter",
+      "second": "İkinci karakter",
+      "empty": "Konuşma tarzlarının karşılaştırılabilmesi için iki karakterin diyaloğu olmalı.",
+      "note": "Kelimeden sonraki sayı kaç kez söylendiğini gösterir, sondaki + ise listede olmayan kelimeleri sayar. Karakter adları dışarıda bırakılır. Bir karakter ne kadar çok konuşursa yalnızca onun kullandığı kelimeler de o kadar artar; bu yüzden en adil karşılaştırma, aşağı yukarı aynı miktarda konuşan iki karakter arasındadır."
+    },
     "locations": {
       "label": "Mekân raporu",
       "description": "Her mekân, ne sıklıkla ve kaç sayfa boyunca kullanıldığı",
@@ -247,6 +263,48 @@
         "silentScenes": "Sessiz sahneler",
         "silentSceneNumbers": "Sessiz olduğu sahneler",
         "description": "Açıklama"
+      }
+    },
+    "actorScene": {
+      "label": "Oyuncu ve sahne çizelgesi",
+      "description": "Oyunun her sayfasında kimin sahnede olduğu, bir oyuncunun hangi rolleri birlikte oynayabileceği ve nerede kostüm değişimine zaman kalmadığı",
+      "everyPage": "Sayfa sayfa sahnede kim var",
+      "doubling": "Bir oyuncunun oynayabileceği roller",
+      "changes": "Hızlı değişimler",
+      "changeTime": "Bir oyuncunun değişim için ihtiyaç duyduğu süre (dk:sn)",
+      "actor": "Oyuncu {{number}}",
+      "parts": "Rol: {{number}}",
+      "actors": "Gereken oyuncu: {{number}}",
+      "atOnce": "Aynı anda sahnede en çok: {{number}}",
+      "changesSummary": "{{time}} süresinden kısa değişimler: {{number}}",
+      "empty": "Bu metinde henüz kimse konuşmuyor.",
+      "marks": "X: sahnede, repliği var. o: sahnede, repliği yok. v: sesi sahne dışından geliyor.",
+      "plan": "Olası bir dağılım: {{list}}.",
+      "method": "Sahne yönergelerine göre hazırlanır: bir karakter girişinden çıkışına kadar sahnededir; giriş yazılmamışsa sahnenin başından, çıkış yazılmamışsa sonuna kadar sayılır. Rolleri dağıtmadan önce metinle karşılaştırın.",
+      "methodNoDirections": "Girişler ve çıkışlar yalnızca İngilizce metinlerde okunur. Burada bir sahnedeki herkes sahne boyunca orada sayılır, bu yüzden gerekenden fazla oyuncu lazımmış gibi görünebilir.",
+      "casting": "Metnin tahmini süresine göre her değişime en az {{time}} ayrılır ve perde arası yeterli sayılır. Yaşa, cinsiyete ya da tipe bakmaz; KONUKLAR gibi bir grubu tek oyuncu sayar.",
+      "missing": "Kişi listesinde olup sahnede bulunamayanlar: {{names}}.",
+      "estimated": "Sayfa numaraları burada tahminidir. Düzenleyicide rapor metnin kendi sayfalarını kullanır.",
+      "castList": "Kişi listesinde tek oyuncu",
+      "costume": "Kostüm değişimi",
+      "couldDouble": "Daha çok zaman olsa tek oyuncu yeterdi",
+      "together": "Birlikte sahnedeler",
+      "place": "s. {{page}}, {{scene}}",
+      "columns": {
+        "page": "Sayfa",
+        "onStage": "Sahnede",
+        "actor": "Oyuncu",
+        "part": "Rol",
+        "pages": "Sayfa sayısı",
+        "canDouble": "Aynı oyuncu oynayabilir",
+        "tooShort": "Değişime zaman yetmeyen",
+        "why": "Neden",
+        "from": "Önceki",
+        "to": "Sonraki",
+        "off": "Çıkış",
+        "on": "Giriş",
+        "time": "Süre",
+        "count": "Kısa değişimler"
       }
     },
     "representation": {
@@ -343,6 +401,28 @@
       "noStatusCount": "Durum yok: {{count}}",
       "columns": {
         "status": "Durum"
+      }
+    },
+    "firstPages": {
+      "label": "İlk On Sayfa",
+      "description": "Açılışın kimi nasıl tanıttığı, ilk çatışma işareti ve ne kadarının diyalog olduğu",
+      "introduced": "Tanıtılan karakterler: {{introduced}} / {{characters}}",
+      "dialogue": "Diyalog: sözcüklerin {{share}} kadarı",
+      "conflictOn": "Olası ilk çatışma: sayfa {{page}}",
+      "noConflict": "Çatışma işareti bulunamadı",
+      "about": "Karakterler replik adlarından, profillerinden ve yaşıyla birlikte büyük harfle yazılmış adlardan bulunur. Diyalog payı, konuşulan sözcükleri betimlemeyle karşılaştırır; başlıklar, karakter adları ve parantez içi notlar sayılmaz.",
+      "guess": "Olası çatışma bir tahmindir: karşı çıkan ilk yanıt ya da kavga veya tehdit gibi okunan ilk eylem. Bir karakteri sınayan sahneleri {{path}} bölümünde işaretleyin; ilki burada da listelenir.",
+      "noGuess": "Çatışma yalnızca İngilizce senaryolarda aranır. Bir karakteri sınayan sahneleri {{path}} bölümünde işaretleyin; ilki burada listelenir.",
+      "estimated": "Sayfa numaraları burada tahminidir. Düzenleyicide rapor, senaryonun kendi sayfalarını kullanır.",
+      "columns": {
+        "page": "Sayfa",
+        "what": "Ne oluyor"
+      },
+      "kinds": {
+        "described": "Betimlemede tanıtılıyor",
+        "speaksFirst": "Betimlenmeden önce konuşuyor",
+        "tests": "Bir karakteri sınıyor diye işaretli",
+        "conflict": "Olası ilk çatışma"
       }
     },
     "toneMeeting": {

@@ -16,11 +16,12 @@ import { accessibilityFindings, type AccessibilityCheck, type AccessibilityInput
 import { networkFindings, type NetworkCheck } from './networkLevel';
 import type { NetworkLevel } from './scriptProfile';
 import { actionLineFindings, type ActionLineCheck, type ActionLinesInput } from './actionLines';
+import { talkingFindings, type TalkingCheck, type TalkingInput } from './talkingScenes';
 import { similarNames, type SimilarNamesCheck, type SimilarNamesInput } from './similarNames';
 
 export type HealthCheck = NetworkCheck | 'emptyScript' | 'emptyScene' | 'duplicateScene' | 'duplicateElement'
   | 'emptyCue' | 'missingDialogue' | 'orphanDialogue' | 'orphanParenthetical' | 'openNote'
-  | 'unpaidSetup' | 'payoffWithoutSetup' | 'payoffBeforeSetup' | 'tooShort' | 'tooLong' | AccessibilityCheck | SimilarNamesCheck | ActionLineCheck;
+  | 'unpaidSetup' | 'payoffWithoutSetup' | 'payoffBeforeSetup' | 'tooShort' | 'tooLong' | AccessibilityCheck | SimilarNamesCheck | ActionLineCheck | TalkingCheck;
 
 export interface HealthFinding {
   check: HealthCheck;
@@ -39,6 +40,10 @@ export interface HealthFinding {
   names?: string[];
   /** For manyImages: about how many images the paragraph holds. */
   images?: number;
+  /** For longSpeech: its lines of dialogue. */
+  lines?: number;
+  /** For talkingScene: its length, to a tenth of a page. */
+  pages?: number;
 }
 
 export interface ScriptLength extends PageRange {
@@ -71,6 +76,8 @@ export interface HealthOptions {
   similarNames?: SimilarNamesInput;
   /** For the check of how the action is written; absent = that check is off. English screen formats only; the caller decides. */
   actionLines?: ActionLinesInput;
+  /** For the check for long speeches and talking scenes; absent = that check is off. Screen formats only; the caller decides. */
+  talkingScenes?: TalkingInput;
 }
 
 export function healthOptionsForFormat(
@@ -254,6 +261,11 @@ export function analyzeScriptHealth(doc: PmNode, options: HealthOptions): Health
   if (options.actionLines) {
     for (const { excerpt: sentence, ...finding } of actionLineFindings(doc, options.actionLines)) {
       findings.push({ ...finding, scene: scenes.get(indexAt(finding.position)) ?? null, excerpt: excerpt(sentence) });
+    }
+  }
+  if (options.talkingScenes) {
+    for (const { excerpt: said, ...finding } of talkingFindings(doc, options.talkingScenes)) {
+      findings.push({ ...finding, scene: scenes.get(indexAt(finding.position)) ?? null, excerpt: excerpt(said) });
     }
   }
   const positionOf = (note: HealthNote) => anchors.get(note.id)?.position ?? null;
