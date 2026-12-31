@@ -12,6 +12,8 @@ export interface TemplateBeat {
   key: string;
   /** For a numbered beat such as "Sequence 3". */
   n?: number;
+  /** Card colour, for a thread that runs beside the plot. One of the Beat Board's own. */
+  color?: string;
 }
 
 export interface TemplateColumn {
@@ -28,6 +30,8 @@ export interface StructureTemplate {
 
 const beats = (...keys: string[]): TemplateBeat[] => keys.map((key) => ({ key }));
 const sequences = (...ns: number[]): TemplateBeat[] => ns.map((n) => ({ key: `sequence${n}`, n }));
+/** A stage of the hero's inner change: heads its act, in its own colour. */
+const inner = (key: string): TemplateBeat => ({ key, color: '#8b5cf6' });
 
 export const STRUCTURE_TEMPLATES: StructureTemplate[] = [
   {
@@ -77,6 +81,16 @@ export const STRUCTURE_TEMPLATES: StructureTemplate[] = [
       { key: 'actTwoA', beats: sequences(3, 4) },
       { key: 'actTwoB', beats: sequences(5, 6) },
       { key: 'actThree', beats: sequences(7, 8) },
+    ],
+  },
+  {
+    id: 'innerOuter',
+    columns: [
+      { key: 'actOne', beats: [inner('innerDivided'), ...sequences(1), ...beats('hook'), ...sequences(2), ...beats('lock')] },
+      { key: 'actTwoA', beats: [inner('innerApart'), ...sequences(3, 4)] },
+      { key: 'actTwoB', beats: [inner('innerTogether'), ...sequences(5, 6)] },
+      { key: 'actThree', beats: [inner('innerWhole'), ...sequences(7, 8)] },
+      { key: 'cast', beats: beats('roleHero', 'roleOpponent', 'roleBond', 'roleGuide', 'roleWildCard') },
     ],
   },
   {
@@ -140,7 +154,7 @@ export function addTemplate(
         description: text(`beatTemplates.beat.${beat.key}.text`),
         columnId: id,
         position,
-        color: '',
+        color: beat.color ?? '',
         imageUrl: '',
         cardWidth: 0,
         cardHeight: 0,
