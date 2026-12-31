@@ -72,6 +72,7 @@ import { PastedHighlight } from '../editor/extensions/PastedHighlight';
 import { SmartPunctuation } from '../editor/extensions/SmartPunctuation';
 import { AutoParentheses } from '../editor/extensions/AutoParentheses';
 import { DEFAULT_NEXT_TYPE } from '../editor/nextElement';
+import { ParentheticalKeyboard } from '../editor/extensions/ParentheticalKeyboard';
 import { tabToElement } from '../editor/tabToElement';
 import { useFormattingTemplateStore, subscribeActiveTemplate } from '../stores/formattingTemplateStore';
 import { generateTemplateCss, generatePlaceholderLocaleCss, generateLineSpacingCss, generateFirstLineIndentCss, generateSpeechBesideCss, injectTemplateCss } from '../utils/templateCss';
@@ -2681,7 +2682,7 @@ const ScreenplayEditor: React.FC = () => {
       }),
       SceneHeading, Action, Character, Dialogue, Parenthetical,
       Transition, General, Shot, NewAct, EndOfAct, Lyrics,
-      Section, Note, SmartPunctuation, AutoParentheses,
+      Section, Note, SmartPunctuation, AutoParentheses, ParentheticalKeyboard,
       ShowEpisode, CastList, DualDialogue, DualDialogueColumn, TitlePage,
       AvBlock, AvRow, AvCell, AvPara, AvShot, AvDirection, AvGraphic, AvImage, AvKeymap, AvCueDecorations,
       ElementNumbers.configure({
