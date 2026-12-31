@@ -21,8 +21,9 @@ import { useOpenScripts, useOwnProject, useSeriesBible } from '../hooks/useSerie
 import { usePluginDataStore } from '../stores/pluginDataStore';
 import { STORY_BIBLE_KEY, readStoryBible } from '../utils/storyBible';
 import { readingLanguage } from '../utils/documentLanguage';
-import { printedPages } from '../utils/printedPages';
-import { activeTimingOptions } from '../utils/scriptTiming';
+import { pageSpans, printedPages } from '../utils/printedPages';
+import { CHANGE_TIMES, DEFAULT_CHANGE_TIME } from '../utils/actorSceneReport';
+import { activeTimingOptions, formatSceneDuration } from '../utils/scriptTiming';
 import { readOtherEpisodes } from '../services/otherEpisodes';
 import { readStorySeries } from '../stores/storySeriesStore';
 import type { StorySeries } from '../utils/setupPayoff';
@@ -39,7 +40,7 @@ interface Props {
 }
 
 const ReportsDialog: React.FC<Props> = ({ editor, isCollabGuest = false, onClose }) => {
-  const { t } = useTranslation(['tools', 'common', 'projects', 'story']);
+  const { t } = useTranslation(['tools', 'common', 'projects', 'story', 'messages']);
   const documentTitle = useEditorStore((s) => s.documentTitle);
 
   // The script as it was when the dialog opened, so every report reads the same text.
@@ -48,6 +49,7 @@ const ReportsDialog: React.FC<Props> = ({ editor, isCollabGuest = false, onClose
   const readAgain = () => setEditorDoc(editor?.state.doc);
   const doc = useMemo<JSONContent>(() => (editorDoc ? docJSON(editorDoc) : { type: 'doc', content: [] }), [editorDoc]);
   const [splitting, setSplitting] = useState(false);
+  const [changeTime, setChangeTime] = useState<number>(DEFAULT_CHANGE_TIME);
   // The other window changes this one too, and its reports count by it.
   const sceneFieldSetup = useEditorStore((s) => s.sceneFieldSetup);
   const contributions = useWriterContributions(doc);
@@ -63,10 +65,13 @@ const ReportsDialog: React.FC<Props> = ({ editor, isCollabGuest = false, onClose
         const healthOptions = r.id === 'script-health'
           ? healthOptionsForFormat(template.rules, s.sceneNumbersVisible, s.notes, scriptLengthFor(template, s.scriptPageCount)) : undefined;
         // Its pages are the printed script's, so it reads the script as it prints.
-        const printed = r.id === 'clearance' && editorDoc ? withoutSuggestionsJSON(doc) : null;
+        const printed = (r.id === 'clearance' || r.id === 'actor-scene') && editorDoc ? withoutSuggestionsJSON(doc) : null;
+        const printedDoc = printed && editorDoc ? editorDoc.type.schema.nodeFromJSON(printed) : null;
         return {
           doc: printed ?? doc,
-          ...(printed && editorDoc ? { pages: printedPages(editorDoc.type.schema.nodeFromJSON(printed), s.pageLayout), language: readingLanguage(printed) } : {}),
+          ...(printedDoc ? { language: readingLanguage(printed) } : {}),
+          ...(printedDoc && r.id === 'clearance' ? { pages: printedPages(printedDoc, s.pageLayout) } : {}),
+          ...(printedDoc && r.id === 'actor-scene' ? { pageSpans: pageSpans(printedDoc, s.pageLayout), changeTime } : {}),
           characterProfiles: s.characterProfiles,
           tags: s.tags,
           tagCategories: s.tagCategories,
@@ -112,8 +117,16 @@ const ReportsDialog: React.FC<Props> = ({ editor, isCollabGuest = false, onClose
             ? { ...table, summary: [table.summary, t('projects:seriesReports.leftOut', { titles: unread.join(', ') })].filter(Boolean).join(' · ') } : table;
         },
         parts: r.parts ? () => r.parts!(input()) : undefined,
+        whole: r.whole,
         controls: r.id === 'writer-split' && canEditScript(editor) ? (
           <button type="button" className="sp-btn reports-control" onClick={() => setSplitting(true)}>{t('story:writerSplit.open')}</button>
+        ) : r.id === 'actor-scene' ? (
+          <label className="reports-part">
+            <span>{t('messages:reports.actorScene.changeTime')}</span>
+            <select value={changeTime} onChange={(e) => setChangeTime(Number(e.target.value))}>
+              {CHANGE_TIMES.map((seconds) => <option key={seconds} value={seconds}>{formatSceneDuration(seconds)}</option>)}
+            </select>
+          </label>
         ) : undefined,
       };
     });
@@ -125,7 +138,7 @@ const ReportsDialog: React.FC<Props> = ({ editor, isCollabGuest = false, onClose
       build: () => r.build({ editor, doc: editorDoc?.toJSON() ?? { type: 'doc', content: [] }, title: useEditorStore.getState().documentTitle }),
     }));
     return { builtIn, fromPlugins };
-  }, [editor, editorDoc, doc, bible, scripts, isCollabGuest, sceneFieldSetup, ownProject, t]);
+  }, [editor, editorDoc, doc, bible, scripts, isCollabGuest, sceneFieldSetup, ownProject, changeTime, t]);
   const choices = useMemo<ReportChoice[]>(
     () => [...listed.builtIn, contributions, ...listed.fromPlugins], [listed, contributions]);
 

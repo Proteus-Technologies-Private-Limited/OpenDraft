@@ -67,7 +67,9 @@
     "tools:statistics.timing.total",
     "tools:budget.total",
     "tools:budget.sectionTotal",
-    "tools:budget.subtotal"
+    "tools:budget.subtotal",
+    "messages:reports.actorScene.actor",
+    "messages:reports.actorScene.columns.actor"
   ],
   "fr": [
     "a11y:colors.indigo",
@@ -321,7 +323,10 @@
     "story:storyBible.question.report.question",
     "story:room.date",
     "story:room.notes",
-    "tools:rights.note"
+    "tools:rights.note",
+    "messages:reports.actorScene.place",
+    "messages:reports.actorScene.columns.page",
+    "messages:reports.actorScene.columns.pages"
   ],
   "pt": [
     "addons:assistant.settings.addressExamples",
@@ -408,7 +413,8 @@
     "tools:budget.subtotal",
     "tools:budget.namedPercent",
     "tools:shootLog.take",
-    "tools:shootLog.takes"
+    "tools:shootLog.takes",
+    "messages:reports.actorScene.place"
   ],
   "tr": [
     "addons:assistant.settings.addressExamples",

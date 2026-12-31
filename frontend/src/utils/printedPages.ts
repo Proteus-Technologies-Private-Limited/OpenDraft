@@ -9,3 +9,21 @@ export function printedPages(doc: PMNode, layout: PageLayout): string[] {
   const start = resolveHeaderFooter(layout).startingPageNumber;
   return blockStartPages(doc, breaks).map((page) => String(pageLabels?.[page - 1] ?? printedPageNumber(page, start)));
 }
+
+/** The pages each top-level block runs over (its first and last, counted from 1), and what each page has printed on it. */
+export interface PageSpans {
+  blocks: Array<[number, number]>;
+  labels: string[];
+}
+
+export function pageSpans(doc: PMNode, layout: PageLayout): PageSpans {
+  const { breaks, pageLabels } = computeBreaks(doc, layout, activeTemplateHints());
+  const start = resolveHeaderFooter(layout).startingPageNumber;
+  const blocks = blockStartPages(doc, breaks).map((page): [number, number] => [page, page]);
+  // A break inside a block carries it on to the next page.
+  for (const brk of breaks) {
+    if ((brk.contentOffset || brk.dualRow !== undefined) && blocks[brk.nodeIndex]) blocks[brk.nodeIndex][1] = Math.max(blocks[brk.nodeIndex][1], brk.pageNumber);
+  }
+  const last = Math.max(1, ...blocks.map(([, end]) => end));
+  return { blocks, labels: Array.from({ length: last }, (_, i) => String(pageLabels?.[i] ?? printedPageNumber(i + 1, start))) };
+}
