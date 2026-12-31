@@ -400,6 +400,26 @@
         "oneOffLocations": "Tek seferlik mekânlar"
       }
     },
+    "environment": {
+      "label": "Çevresel etki",
+      "description": "Çekimi çevreye en çok yük getirebilecek sahneler, sayfa sırasıyla: ulaşım, gece dış çekimler, yağmur ve kar, ateş, kalabalıklar ve tek seferlik mekânlar, her biri için etkiyi azaltmanın bir yoluyla",
+      "lighter": "Etki nasıl azaltılır",
+      "about": "Nelere bakıldığı, Ecoprod’un senaristler için sürdürülebilirlik kılavuzuna dayanır. Rapor sahne başlıklarına, döküm etiketlerine ve betimlemedeki İngilizce sözcüklere bakar. Hangi sahnelerin konuşulması gerektiğini gösterir; karbon ayak izini ölçmez ve hangi yerlerin yurt dışına yolculuk gerektireceğini bilemez.",
+      "untagged": "* Betimlemede geçiyor ama etiketlenmemiş; sahnenin buna gerçekten ihtiyacı olup olmadığına bakın.",
+      "kinds": {
+        "travel": "Ulaşım",
+        "weather": "Yağmur ve kar",
+        "fire": "Ateş ve patlamalar"
+      },
+      "ideas": {
+        "travel": "Hava aracını veya tekneyi kadraj dışında bırakın ya da ulaşması daha kolay bir yer seçin.",
+        "nightExteriors": "Sahneyi gündüze veya alacakaranlığa alın ya da içeri taşıyın.",
+        "weather": "Islak zemin, bir şemsiye veya sesiyle sezdirin.",
+        "fire": "Yalnızca bir kısmını gösterin ya da kadraj dışında bırakıp sesini duyurun.",
+        "crowds": "Birkaç kişiyi gösterip kalanını duyurun ya da daha sakin bir köşeye geçin.",
+        "oneOffLocations": "Senaryoda zaten olan bir yeri kullanın."
+      }
+    },
     "clearance": {
       "label": "Hak Kontrol Listesi",
       "description": "Senaryo çekilmeden önce kontrol edilecek adlar, işletmeler, ürünler, yerler ve müzikler; her biri sahneleri ve sayfalarıyla",

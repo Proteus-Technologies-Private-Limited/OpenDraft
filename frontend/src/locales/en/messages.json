@@ -400,6 +400,26 @@
         "oneOffLocations": "One-Off Locations"
       }
     },
+    "environment": {
+      "label": "Environmental Impact",
+      "description": "The scenes likely to weigh most on the environment when they are shot, by page: travel, night exteriors, rain and snow, fire, crowds and one-off locations, each with a way to make it lighter",
+      "lighter": "How to Cut the Impact",
+      "about": "What to look for follows Ecoprod’s sustainability guide for screenwriters. The report goes by the scene headings, the breakdown tags and the English words in the description. It shows which scenes to talk about; it does not measure a carbon footprint, and it cannot tell which places would mean a journey abroad.",
+      "untagged": "* In the description but not tagged, so check that the scene really needs it.",
+      "kinds": {
+        "travel": "Travel",
+        "weather": "Rain and Snow",
+        "fire": "Fire and Explosions"
+      },
+      "ideas": {
+        "travel": "Keep the aircraft or boat off screen, or choose a place that is easier to reach.",
+        "nightExteriors": "Set it by day or at dusk, or bring it indoors.",
+        "weather": "Suggest it with wet ground, an umbrella or its sound.",
+        "fire": "Show only part of it, or leave it off screen and let us hear it.",
+        "crowds": "Show a few people and hear the rest, or move to a quieter corner.",
+        "oneOffLocations": "Use a place the script already has."
+      }
+    },
     "clearance": {
       "label": "Clearance List",
       "description": "Names, businesses, products, places and music to check before the script is shot, each with its scenes and pages",

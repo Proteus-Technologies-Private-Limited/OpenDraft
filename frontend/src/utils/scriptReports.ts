@@ -54,6 +54,7 @@ import { writerSplitParts, writerSplitReport } from './writerSplit';
 import { intimacyStuntReport } from './intimacyStuntReport';
 import { clearanceParts, clearanceReport } from './clearanceReport';
 import { costlyScenesParts, costlyScenesReport, type UntaggedItem } from './costlyScenesReport';
+import { environmentParts, environmentReport, isFilmed } from './environmentReport';
 import { contentNotesReport } from './contentNotesReport';
 import { departmentBreakdownReport, departmentsWithItems } from './departmentBreakdown';
 import { toneMeetingParts, toneMeetingReport } from './toneMeetingReport';
@@ -100,9 +101,9 @@ export interface ReportInput {
   title?: string;
   /** The language the script is written in, when it is known (readingLanguage in utils/documentLanguage). */
   language?: string | null;
-  /** The printed page each top-level node starts on, for the clearance list and the costly scenes. */
+  /** The printed page each top-level node starts on, for the clearance list, the costly scenes and the environmental impact. */
   pages?: string[];
-  /** What the description has that is not tagged yet, for the costly scenes. Absent reads as not looked for. */
+  /** What the description has that is not tagged yet, for the costly scenes and the environmental impact. Absent reads as not looked for. */
   untagged?: UntaggedItem[];
   /** Which of the report's parts to build (BuiltInReport.parts); absent for all of it. */
   part?: string;
@@ -866,6 +867,8 @@ export const BUILT_IN_REPORTS: BuiltInReport[] = [
   { id: 'departments', get label() { return t('messages:reports.departments.label'); }, get description() { return t('messages:reports.departments.description'); }, build: (input) => departmentBreakdownReport(input), parts: (input) => departmentsWithItems(input) },
   { id: 'intimacy-stunts', get label() { return t('messages:reports.intimacyStunts.label'); }, get description() { return t('messages:reports.intimacyStunts.description'); }, build: (input) => intimacyStuntReport(input) },
   { id: 'costly-scenes', get label() { return t('messages:reports.costlyScenes.label'); }, get description() { return t('messages:reports.costlyScenes.description'); }, build: (input) => costlyScenesReport(input), parts: (input) => costlyScenesParts(input) },
+  { id: 'environment', get label() { return t('messages:reports.environment.label'); }, get description() { return t('messages:reports.environment.description'); }, build: (input) => environmentReport(input), parts: (input) => environmentParts(input),
+    appliesTo: (_doc, template) => isFilmed(template) },
   { id: 'clearance', get label() { return t('messages:reports.clearance.label'); }, get description() { return t('messages:reports.clearance.description'); }, build: (input) => clearanceReport(input), parts: (input) => clearanceParts(input) },
   { id: 'scene-status', get label() { return t('messages:reports.sceneStatus.label'); }, get description() { return t('messages:reports.sceneStatus.description'); }, build: (input) => sceneStatusReport(input) },
   { id: 'writer-split', get label() { return t('story:writerSplit.title'); }, get description() { return t('messages:reports.writerSplit.description'); }, build: (input) => writerSplitReport(input), parts: (input) => writerSplitParts(input) },
@@ -895,7 +898,7 @@ export function reportsFor(doc: JSONContent, template: ReportTemplate | string):
 }
 
 /** The format a report list is chosen for; a bare id has no rules to go by. */
-export type ReportTemplate = Pick<FormattingTemplate, 'id' | 'rules'>;
+export type ReportTemplate = Pick<FormattingTemplate, 'id' | 'rules' | 'scriptTypeGroup'>;
 
 // ── Output ──────────────────────────────────────────────────────────────────
 

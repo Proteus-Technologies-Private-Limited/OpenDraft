@@ -415,6 +415,26 @@
         "oneOffLocations": "Décors à usage unique"
       }
     },
+    "environment": {
+      "label": "Impact environnemental",
+      "description": "Les scènes dont le tournage risque de peser le plus sur l’environnement, page par page : déplacements, extérieurs nuit, pluie et neige, feu, foules et décors utilisés une seule fois, chacune avec une façon de l’alléger",
+      "lighter": "Comment réduire l’impact",
+      "about": "Les points recherchés suivent le guide d’écoresponsabilité d’Ecoprod pour les scénaristes. Le rapport se fonde sur les intitulés de scène, les balises de dépouillement et les mots anglais de la description. Il montre de quelles scènes parler ; il ne mesure pas l’empreinte carbone et ne peut pas savoir quels lieux imposeraient un voyage à l’étranger.",
+      "untagged": "* Présent dans la description, mais pas balisé : vérifiez que la scène en a vraiment besoin.",
+      "kinds": {
+        "travel": "Déplacements",
+        "weather": "Pluie et neige",
+        "fire": "Feu et explosions"
+      },
+      "ideas": {
+        "travel": "Laissez l’aéronef ou le bateau hors champ, ou choisissez un lieu plus facile d’accès.",
+        "nightExteriors": "Placez-la de jour ou au crépuscule, ou ramenez-la en intérieur.",
+        "weather": "Suggérez-la par un sol mouillé, un parapluie ou le son.",
+        "fire": "N’en montrez qu’une partie, ou laissez-le hors champ et faites-le entendre.",
+        "crowds": "Montrez quelques personnes et faites entendre les autres, ou allez dans un coin plus calme.",
+        "oneOffLocations": "Utilisez un lieu déjà présent dans le scénario."
+      }
+    },
     "clearance": {
       "label": "Liste des droits à vérifier",
       "description": "Noms, entreprises, produits, lieux et musiques à vérifier avant le tournage, chacun avec ses scènes et ses pages",

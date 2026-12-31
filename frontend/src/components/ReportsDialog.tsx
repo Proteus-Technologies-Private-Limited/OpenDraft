@@ -23,6 +23,7 @@ import { STORY_BIBLE_KEY, readStoryBible } from '../utils/storyBible';
 import { readingLanguage } from '../utils/documentLanguage';
 import { printedPages } from '../utils/printedPages';
 import { untaggedCosts } from '../utils/costlyScenesReport';
+import { untaggedImpact } from '../utils/environmentReport';
 import { findTagSuggestions } from '../utils/tagSuggestions';
 import { scriptIsEnglish } from '../utils/acceptTagSuggestions';
 import { activeTimingOptions } from '../utils/scriptTiming';
@@ -36,7 +37,7 @@ import { canEditScript } from '../utils/storyboardUpload';
 import { useWriterContributions } from '../hooks/useWriterContributions';
 
 /** The reports that name printed pages. */
-const PAGED_REPORTS = new Set(['clearance', 'costly-scenes']);
+const PAGED_REPORTS = new Set(['clearance', 'costly-scenes', 'environment']);
 
 interface Props {
   editor: Editor | null;
@@ -71,13 +72,16 @@ const ReportsDialog: React.FC<Props> = ({ editor, isCollabGuest = false, onClose
         // Their pages are the printed script's, so they read the script as it prints.
         const printed = PAGED_REPORTS.has(r.id) && editorDoc ? withoutSuggestionsJSON(doc) : null;
         const printedDoc = printed && editorDoc ? editorDoc.type.schema.nodeFromJSON(printed) : null;
+        const suggestions = (dismissed: readonly string[]) => (printedDoc
+          ? findTagSuggestions({ doc: printedDoc, tags: s.tags, tagCategories: s.tagCategories, dismissed, english: scriptIsEnglish(printedDoc) }) : []);
         return {
           doc: printed ?? doc,
           ...(printed && printedDoc ? { pages: printedPages(printedDoc, s.pageLayout), language: readingLanguage(printed) } : {}),
           ...(printedDoc && r.id === 'costly-scenes' ? {
-            untagged: untaggedCosts(printedDoc, findTagSuggestions({
-              doc: printedDoc, tags: s.tags, tagCategories: s.tagCategories, dismissed: s.dismissedTagSuggestions, english: scriptIsEnglish(printedDoc),
-            })),
+            untagged: untaggedCosts(printedDoc, suggestions(s.dismissedTagSuggestions)),
+          } : {}),
+          ...(printedDoc && r.id === 'environment' ? {
+            untagged: untaggedImpact(printedDoc, suggestions([]), s.dismissedTagSuggestions, scriptIsEnglish(printedDoc)),
           } : {}),
           characterProfiles: s.characterProfiles,
           tags: s.tags,

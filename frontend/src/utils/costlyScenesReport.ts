@@ -43,16 +43,21 @@ export function untaggedCosts(doc: PMNode, suggestions: readonly TagSuggestion[]
 /** Times that carry on from the scene before. */
 const SAME_TIME = /^(?:CONTINUOUS|LATER|MOMENTS LATER|SAME|SAME TIME)$/;
 /** The place a set is in: "HOUSE - KITCHEN" and "HOUSE - HALL" are one house to go to. */
-const placeOf = (scene: ReportScene) => (scene.location || scene.heading.toUpperCase()).split(/\s+[-–—/]+\s+/)[0].replace(/’/g, "'").trim();
+export const placeOf = (scene: ReportScene) => (scene.location || scene.heading.toUpperCase()).split(/\s+[-–—/]+\s+/)[0].replace(/’/g, "'").trim();
 
-interface CostlyScene {
+/** The kinds that come from the headings, whatever the tags are sorted into. */
+type HeadingKind = 'nightExteriors' | 'oneOffLocations';
+
+interface SceneReasons<K extends string> {
   scene: ReportScene;
   /** What it has of each kind; a kind it has nothing of is not there. */
-  reasons: Map<Kind, string[]>;
+  reasons: Map<K | HeadingKind, string[]>;
 }
 
-/** Every scene to be shot, with its reasons. Omitted scenes are not in the script any more. */
-function scenesWithReasons(input: ReportInput): CostlyScene[] {
+/** Every scene to be shot, with its reasons. `kindOf` sorts the tagged and the untagged items. Omitted scenes are not in the script any more. */
+export function scenesWithReasons<K extends string>(
+  input: ReportInput, kindOf: (item: { categoryId: string; name: string; text?: string }) => K | undefined,
+): SceneReasons<K>[] {
   const all = collectReportScenes(input.doc, input.timing);
   const scenes = all.filter((scene) => input.doc.content?.[scene.nodeIndex]?.attrs?.omitted !== true);
   const uses = new Map<string, number>();
@@ -65,18 +70,18 @@ function scenesWithReasons(input: ReportInput): CostlyScene[] {
 
   let timeOfDay = '';
   return scenes.map((scene) => {
-    const reasons = new Map<Kind, string[]>();
+    const reasons = new Map<K | HeadingKind, string[]>();
     const named = new Set<string>();
-    const add = (kind: Kind | undefined, name: string, mark = '') => {
+    const add = (kind: K | HeadingKind | undefined, name: string, mark = '') => {
       const key = `${kind}:${name.toLowerCase()}`;
       if (!kind || !name || named.has(key)) return;
       named.add(key);
       reasons.set(kind, [...(reasons.get(kind) ?? []), name + mark]);
     };
     for (const tag of input.tags) {
-      if (scene.tagIds.has(tag.id)) add(KIND_OF_CATEGORY.get(tag.categoryId), (tag.name || tag.text || '').trim());
+      if (scene.tagIds.has(tag.id)) add(kindOf(tag), (tag.name || tag.text || '').trim());
     }
-    for (const item of untagged.get(scene) ?? []) add(KIND_OF_CATEGORY.get(item.categoryId), item.name, '*');
+    for (const item of untagged.get(scene) ?? []) add(kindOf(item), item.name, '*');
     if (!SAME_TIME.test(scene.timeOfDay)) timeOfDay = scene.timeOfDay;
     if (stripColor({ prefix: scene.prefix, timeOfDay }) === 'ext-night') add('nightExteriors', timeOfDay);
     if (uses.get(placeOf(scene)) === 1) add('oneOffLocations', placeOf(scene));
@@ -84,17 +89,19 @@ function scenesWithReasons(input: ReportInput): CostlyScene[] {
   });
 }
 
+const costlyKind = ({ categoryId }: { categoryId: string }) => KIND_OF_CATEGORY.get(categoryId);
+
 const kindLabel = (kind: Kind) => (kind === 'stunts' || kind === 'vehicles'
   ? t(`story:tags.category.${kind}`) : t(`messages:reports.costlyScenes.kinds.${kind}`));
 
 /** The kinds some scene has. */
 export function costlyScenesParts(input: ReportInput): ReportPart[] {
-  const scenes = scenesWithReasons(input);
+  const scenes = scenesWithReasons<Kind>(input, costlyKind);
   return KINDS.filter((kind) => scenes.some(({ reasons }) => reasons.has(kind))).map((id) => ({ id, label: kindLabel(id) }));
 }
 
 export function costlyScenesReport(input: ReportInput): ReportTable {
-  const all = scenesWithReasons(input);
+  const all = scenesWithReasons<Kind>(input, costlyKind);
   const one = KINDS.find((kind) => kind === input.part);
   const listed = all.filter(({ reasons }) => (one ? reasons.has(one) : reasons.size > 0));
   const { pages } = input;

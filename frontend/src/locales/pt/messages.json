@@ -415,6 +415,26 @@
         "oneOffLocations": "Locações de uso único"
       }
     },
+    "environment": {
+      "label": "Impacto ambiental",
+      "description": "As cenas cuja filmagem tende a pesar mais no meio ambiente, por página: deslocamentos, externas noturnas, chuva e neve, fogo, multidões e locações usadas uma só vez, cada uma com um jeito de torná-la mais leve",
+      "lighter": "Como reduzir o impacto",
+      "about": "O que se procura segue o guia de sustentabilidade da Ecoprod para roteiristas. O relatório se baseia nos cabeçalhos de cena, nas marcações de análise técnica e nas palavras em inglês da descrição. Ele mostra quais cenas vale a pena discutir; não mede a pegada de carbono nem sabe quais lugares exigiriam uma viagem ao exterior.",
+      "untagged": "* Está na descrição, mas sem marcação: confira se a cena precisa mesmo disso.",
+      "kinds": {
+        "travel": "Deslocamentos",
+        "weather": "Chuva e neve",
+        "fire": "Fogo e explosões"
+      },
+      "ideas": {
+        "travel": "Deixe a aeronave ou o barco fora de quadro, ou escolha um lugar mais fácil de alcançar.",
+        "nightExteriors": "Passe a cena para o dia ou o anoitecer, ou leve-a para um interior.",
+        "weather": "Sugira com chão molhado, um guarda-chuva ou o som.",
+        "fire": "Mostre só uma parte, ou deixe fora de quadro e faça ouvir.",
+        "crowds": "Mostre algumas pessoas e faça ouvir as outras, ou vá para um canto mais calmo.",
+        "oneOffLocations": "Use um lugar que o roteiro já tem."
+      }
+    },
     "clearance": {
       "label": "Lista de direitos a verificar",
       "description": "Nomes, empresas, produtos, lugares e músicas a verificar antes de filmar o roteiro, cada um com suas cenas e páginas",
