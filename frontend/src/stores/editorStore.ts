@@ -18,6 +18,7 @@ import type { DraftTree } from '../utils/draftTree';
 import { normalizeSchedule, type ShootDay } from '../utils/shootingSchedule';
 import { normalizeBudget, type Budget } from '../utils/budget';
 import { normalizeShootLog, type ShootLog } from '../utils/shootLog';
+import { normalizeMusicCueSheet, type MusicCueSheet } from '../utils/musicCueSheet';
 import { normalizeBoards, type VisualBoard } from '../utils/visualBoards';
 import { normalizeDistribution, type Distribution } from '../utils/distribution';
 import { storedRights, type RightsRecord } from '../utils/rightsRecord';
@@ -1133,6 +1134,9 @@ interface EditorState {
   /** The script supervisor's setups, takes and days (utils/shootLog); null until something is logged. */
   shootLog: ShootLog | null;
   setShootLog: (log: unknown) => void;
+  /** The music in the finished film or episode (utils/musicCueSheet); null until something is added. */
+  musicCueSheet: MusicCueSheet | null;
+  setMusicCueSheet: (sheet: unknown) => void;
   /** Mind maps and mood boards (utils/visualBoards). */
   visualBoards: VisualBoard[];
   setVisualBoards: (boards: unknown) => void;
@@ -1956,6 +1960,8 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
   setBudget: (budget) => set({ budget: normalizeBudget(budget) }),
   shootLog: null,
   setShootLog: (log) => set({ shootLog: normalizeShootLog(log) }),
+  musicCueSheet: null,
+  setMusicCueSheet: (sheet) => set({ musicCueSheet: normalizeMusicCueSheet(sheet) }),
   visualBoards: [],
   setVisualBoards: (boards) => set({ visualBoards: normalizeBoards(boards) }),
   distribution: null,

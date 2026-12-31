@@ -154,6 +154,7 @@ import DocumentOpenElsewhereDialog from './DocumentOpenElsewhereDialog';
  * could not honour.
  */
 const HouseStyleDialog = lazy(() => import('./HouseStyleDialog'));
+const MusicCueSheetDialog = lazy(() => import('./MusicCueSheetDialog'));
 const DistributionDialog = lazy(() => import('./DistributionDialog'));
 
 const IN_PLACE_EDITABLE_EXTENSIONS = ['odraft', 'fdx', 'fountain', 'fadein', 'osf', 'txt'];
@@ -325,11 +326,13 @@ import {
   FaAudioDescription,
   FaLanguage,
   FaMapMarkerAlt,
+  FaMusic,
 } from 'react-icons/fa';
 import { nextRevisionColor, pickerColors, revisionSequenceFor } from '../editor/revisionColors';
 import RevisionSettingsDialog from './RevisionSettingsDialog';
 import RevisionCoverSheetDialog from './RevisionCoverSheetDialog';
 import ShootingScheduleDialog from './ShootingScheduleDialog';
+import { hasMusicCues } from '../utils/musicCueSheet';
 import BudgetDialog from './BudgetDialog';
 import ReaderCopiesDialog from './ReaderCopiesDialog';
 import ReportsDialog from './ReportsDialog';
@@ -1620,6 +1623,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
   /** File → Export → Book: the script it was opened on. */
   const [bookDoc, setBookDoc] = useState<JSONContent | null>(null);
   const [bookDetailsDoc, setBookDetailsDoc] = useState<JSONContent | null>(null);
+  const [musicCuesDoc, setMusicCuesDoc] = useState<JSONContent | null>(null);
+  const hasMusicCueSheet = useEditorStore((s) => s.musicCueSheet !== null);
   const [rightsDoc, setRightsDoc] = useState<JSONContent | null>(null);
   const [printCheckOpen, setPrintCheckOpen] = useState(false);
   const [serialDoc, setSerialDoc] = useState<JSONContent | null>(null);
@@ -2392,6 +2397,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     store.setShootingSchedule([]);
     store.setBudget(null);
     store.setShootLog(null);
+    store.setMusicCueSheet(null);
     store.setDistribution(null);
     store.setRights(null);
     store.setProductionContacts([]);
@@ -4753,6 +4759,12 @@ const MenuBar: React.FC<MenuBarProps> = ({
               title: t('menu:tools.budgetTip'),
               disabled: !editor || isCollabGuest,
             },
+            ...(hasMusicCues(activeTemplate) || hasMusicCueSheet ? [{
+              icon: <FaMusic />, label: t('menu:tools.musicCueSheet'),
+              action: () => { if (editor) setMusicCuesDoc(exportJSON(editor)); },
+              title: t('menu:tools.musicCueSheetTip'),
+              disabled: !editor || isCollabGuest,
+            }] : []),
           ],
         },
         { separator: true, label: '' },
@@ -5829,6 +5841,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 <li><strong>Check Before You Upload</strong> &mdash; <em>Tools &rarr; Analytics &rarr; Check Before Upload&hellip;</em> compares a feature or a TV pilot with the rules The Black List publishes: page limits, Courier 12, margins, double-spaced dialogue for multi-camera, and the length of the tag. It lists what to fix and what to check yourself.</li>
                 <li><strong>Notes on Budget Lines</strong> &mdash; Click the note icon at the end of any line of the <em>Budget Top Sheet</em> to say whose quote it is, what the rate includes or what is still to be agreed. Notes stay out of what you export until you tick <em>Include the notes</em>, beside <em>Every line</em>.</li>
                 <li><strong>Rights and Source Material</strong> &mdash; Keep a record of what your script is based on and who gave permission, whether it is about real people, and the editions, translations and adaptations you have sold, with their territories and dates. <em>File &rarr; Export &rarr; Submissions and Pitch &rarr; Rights and Source Material&hellip;</em> points out an agreement that has ended or is about to, and saves the record as a PDF.</li>
+                <li><strong>Music Cue Sheet</strong> &mdash; When the film or episode is finished, list its music for the broadcaster and the collecting societies, so that composers get paid. <em>Tools &rarr; Analytics &rarr; Music Cue Sheet&hellip;</em> starts from the songs your script names. Add the writers, publishers, use and length of each piece; it points out what is still missing, and saves the sheet as a PDF or CSV.</li>
               </ul>
               <div className="about-subsection-title">v2.21.0</div>
               <ul className="about-list">
@@ -6691,6 +6704,9 @@ const MenuBar: React.FC<MenuBarProps> = ({
         documentTitle={documentTitle}
         onClose={() => setSerialDoc(null)}
       />
+    )}
+    {musicCuesDoc && (
+      <Suspense fallback={null}><MusicCueSheetDialog doc={musicCuesDoc} onClose={() => setMusicCuesDoc(null)} /></Suspense>
     )}
     {rightsDoc && (
       <RightsDialog

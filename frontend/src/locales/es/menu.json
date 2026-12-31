@@ -484,6 +484,8 @@
     "shootingScheduleTip": "Asigna escenas a días de rodaje en orden de rodaje, con octavos de página, y exporta el plan en CSV o PDF",
     "budget": "Resumen de presupuesto…",
     "budgetTip": "Calcula el coste de la producción por cuentas, con los días del plan de rodaje, y exporta un resumen en CSV o PDF",
+    "musicCueSheet": "Hoja de música…",
+    "musicCueSheetTip": "Lista la música de la película o el episodio terminado con sus autores, editoriales, uso y duración, y guárdala como PDF o CSV",
     "systemSettings": "Ajustes del sistema…",
     "production": "Producción",
     "revisionMode": "Modo de revisión",

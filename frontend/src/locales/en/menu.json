@@ -479,6 +479,8 @@
     "shootingScheduleTip": "Put scenes on shoot days in shooting order, with page eighths, and export the schedule as CSV or PDF",
     "budget": "Budget Top Sheet…",
     "budgetTip": "Cost the production by account, with days from the Shooting Schedule, and export a top sheet as CSV or PDF",
+    "musicCueSheet": "Music Cue Sheet…",
+    "musicCueSheetTip": "List the music in the finished film or episode with its writers, publishers, use and length, and save it as PDF or CSV",
     "systemSettings": "System Settings…",
     "production": "Production",
     "revisionMode": "Revision Mode",
