@@ -25,7 +25,9 @@ import { BASE_FONT_PT, scriptFontSize } from './fontScale';
 import { lineMultiplierFor } from './lineSpacing';
 import { startPages } from './lockedPages';
 import { isNonPrintingType } from './nonPrinting';
-import { writerNames } from './submissionPackage';
+import { anonymousLayout } from './submissionPackage';
+import { blindWriter } from './blindCopy';
+import { isContactLine, nameFinder, namesInStory, writersIn, type Writer } from './writerNames';
 
 export const UPLOAD_KINDS = ['feature', 'short', 'oneHour', 'halfHour', 'multiCam'] as const;
 export type UploadKind = (typeof UPLOAD_KINDS)[number];
@@ -191,6 +193,8 @@ export interface UploadScript {
   template: FormattingTemplate;
   /** Whether exports carry the title page. */
   titlePage: boolean;
+  /** The writer as the project has them, once it has been read. */
+  writer?: Writer;
 }
 
 /** The right edge of a line of action in the PDF, in inches from the left of the sheet. */
@@ -279,52 +283,69 @@ export function laterEpisode(texts: readonly string[]): string | null {
   return null;
 }
 
-/** Whole words only, so that Ann Lee is not found in Joann Leeds. */
-const mentions = (text: string, names: readonly string[]) => names.some((name) =>
-  new RegExp(`(?<![\\p{L}\\p{N}])${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'iu').test(text));
+/** A copyright line, up to whoever it names: "© 2026 ", "Copyright (c) 2025-2026 by ". */
+const COPYRIGHT = /^\s*(?:(?:©|\(c\)|copyright)[\s:]*)+(?:[\d\s,\-–]|by\s)*/i;
+const RIGHTS_RESERVED = /all rights reserved\.?/i;
 
-/** The writers and contact details as the title page gives them. */
-function titlePageWriter(doc: PmNode): { authors: string[]; contact: string[] } {
-  const authors: string[] = [];
-  const contact: string[] = [];
-  let source = '';
-  doc.forEach((node) => {
+/** A full name in a writing system that puts no space in it. */
+const UNSPACED_NAME = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}]/u;
+
+const linesOf = (text: unknown) => String(text ?? '').split('\n').map((line) => line.trim()).filter(Boolean);
+/** The text of a block, with a line break where one cell or column ends. */
+const textOf = (block: PmNode) => block.textBetween(0, block.content.size, '\n');
+
+/**
+ * The writer as the project and the title page have them, and whether the
+ * title page names them. The page keeps the credit, the writer and the source
+ * in one block, so what the title page's own fields say is not the writer is
+ * left out of it.
+ */
+function titlePageWriter(script: UploadScript): { writer: Writer; named: boolean } {
+  const page: { field: string; lines: string[] }[] = [];
+  const notWriter = new Set<string>();
+  let named = false;
+  script.doc.forEach((node) => {
     if (node.type.name !== 'titlePage') return;
-    const { field, tpWrittenBy, tpContact, tpBasedOn } = node.attrs;
-    if (field === 'title') {
-      source = String(tpBasedOn ?? '').trim();
-      authors.push(String(tpWrittenBy ?? ''));
-      contact.push(String(tpContact ?? ''));
-    } else if (field === 'contact') contact.push(node.textContent);
-    // The source of an adaptation is printed on a line of the same kind.
-    else if (field === 'author' && (!source || !node.textContent.includes(source))) authors.push(node.textContent);
+    const { field, tpGenre, tpCredit, tpBasedOn, tpWrittenBy, tpContact } = node.attrs;
+    page.push({ field, lines: linesOf(textOf(node)) });
+    for (const line of [tpGenre, tpCredit, tpBasedOn].flatMap(linesOf)) notWriter.add(line);
+    if (writersIn(String(tpWrittenBy ?? '')).length || linesOf(tpContact).length) named = true;
   });
-  const clean = (texts: string[]) => [...new Set(texts.flatMap((text) => writerNames({ author: '', contact: text })))];
-  return { authors: clean(authors.map((text) => text.replace(/\s*(?:&|,|;|\band\b)\s*/gi, '\n'))), contact: clean(contact) };
+  const credited = page.filter(({ field }) => field === 'author')
+    .flatMap(({ lines }) => lines.filter((line) => !notWriter.has(line) && writersIn(line).length > 0));
+  const project = script.writer ?? { author: '', contact: '' };
+  const writer = blindWriter(script.doc.toJSON(), { author: [project.author, ...credited].join('\n'), contact: project.contact });
+
+  const names = nameFinder(namesInStory(writer));
+  const owner = (line: string) => COPYRIGHT.test(line)
+    && /\p{L}/u.test(line.replace(COPYRIGHT, '').replace(RIGHTS_RESERVED, ''));
+  named ||= credited.length > 0 || page.some(({ field, lines }) => (field === 'contact' && lines.length > 0)
+    || lines.some((line) => names(line) || owner(line) || (field !== 'title' && isContactLine(line, writer))));
+  return { writer, named };
 }
 
 /** Where the script names its writer: scripts judged without names must not. */
 function writerFindings(script: UploadScript, pageOf: readonly number[]): Pick<UploadFinding, 'id' | 'pages'>[] {
   const { doc, layout } = script;
   const found: Pick<UploadFinding, 'id' | 'pages'>[] = [];
-  const { authors, contact } = titlePageWriter(doc);
-  if (script.titlePage && (authors.length || contact.length)) found.push({ id: 'writerTitlePage', pages: [] });
+  const { writer, named } = titlePageWriter(script);
+  if (script.titlePage && named) found.push({ id: 'writerTitlePage', pages: [] });
 
-  // In the script, only what can hardly be anything else: a full name, an
-  // email address or a phone number. "Paris" in an address proves nothing.
-  const sure = [
-    ...authors.filter((name) => /\s/.test(name)),
-    ...contact.filter((line) => line.includes('@') || line.replace(/\D/g, '').length >= 7),
-  ];
-  const { headerContent, footerContent } = resolveHeaderFooter(layout);
-  const surnames = authors.map((name) => name.split(/\s+/).at(-1) ?? '').filter((name) => name.length > 2);
-  const printed = [headerContent, footerContent].flatMap(({ left, center, right }) => [left, center, right]);
-  if (printed.some((text) => mentions(text, [...sure, ...surnames]))) found.push({ id: 'writerHeader', pages: [] });
+  // What a blind copy would take out of the header and footer.
+  const bands = (of: PageLayout) => {
+    const { headerContent, footerContent } = resolveHeaderFooter(of);
+    return [headerContent, footerContent].flatMap(({ left, center, right }) => [left, center, right]);
+  };
+  const blind = bands(anonymousLayout(layout, writer));
+  if (bands(layout).some((text, slot) => text !== blind[slot])) found.push({ id: 'writerHeader', pages: [] });
 
+  // A writer known by one name, such as Prince, is left out here: a character may well share it.
+  const single = new Set(writersIn(writer.author).filter((name) => !name.includes(' ') && !UNSPACED_NAME.test(name)));
+  const inStory = nameFinder(namesInStory(writer).filter((name) => !single.has(name)));
   const pages = new Set<number>();
   doc.forEach((block, _offset, index) => {
     if (block.type.name === 'titlePage' || isNonPrintingType(block.type.name)) return;
-    if (mentions(block.textContent, sure)) pages.add(pageOf[index]);
+    if (inStory(textOf(block))) pages.add(pageOf[index]);
   });
   if (pages.size) found.push({ id: 'writerScript', pages: [...pages].sort((a, b) => a - b) });
   return found;

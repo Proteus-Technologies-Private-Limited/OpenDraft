@@ -1954,6 +1954,7 @@
     "guide": "Read the guide ({{date}})",
     "rules": "Read the rules ({{edition}})",
     "export": "Export PDF…",
+    "blindCopy": "In Export PDF, tick “{{option}}” to leave them out.",
     "findings": {
       "format": "This script is in another kind of format. These rules are for feature screenplays and TV pilots.",
       "pages": "Script pages: {{total}}. {{site}} takes {{min}} to {{max}} for this kind of script.",

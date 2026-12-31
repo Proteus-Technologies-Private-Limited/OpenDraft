@@ -1996,6 +1996,7 @@
     "guide": "Leer la guía ({{date}})",
     "rules": "Leer las bases ({{edition}})",
     "export": "Exportar PDF…",
+    "blindCopy": "En Exportar PDF, marca «{{option}}» para quitarlos.",
     "findings": {
       "format": "Este guion usa otro tipo de formato. Estas normas son para guiones de largometraje y pilotos de TV.",
       "pages": "Páginas del guion: {{total}}. {{site}} acepta de {{min}} a {{max}} para este tipo de guion.",

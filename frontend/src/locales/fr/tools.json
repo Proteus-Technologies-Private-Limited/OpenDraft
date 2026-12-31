@@ -1996,6 +1996,7 @@
     "guide": "Lire le guide ({{date}})",
     "rules": "Lire le règlement ({{edition}})",
     "export": "Exporter en PDF…",
+    "blindCopy": "Dans Exporter en PDF, cochez « {{option}} » pour les retirer.",
     "findings": {
       "format": "Ce scénario utilise un autre type de format. Ces règles concernent les longs métrages et les pilotes de télévision.",
       "pages": "Pages du scénario : {{total}}. {{site}} accepte de {{min}} à {{max}} pages pour ce type de scénario.",

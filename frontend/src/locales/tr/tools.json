@@ -1954,6 +1954,7 @@
     "guide": "Kılavuzu oku ({{date}})",
     "rules": "Kuralları oku ({{edition}})",
     "export": "PDF Olarak Dışa Aktar…",
+    "blindCopy": "Bunları çıkarmak için PDF Olarak Dışa Aktar penceresinde “{{option}}” seçeneğini işaretleyin.",
     "findings": {
       "format": "Bu senaryo başka türde bir biçimde. Bu kurallar uzun metraj senaryoları ve dizi pilotları içindir.",
       "pages": "Senaryo sayfa sayısı: {{total}}. {{site}} bu tür senaryo için {{min}} ile {{max}} sayfa arasını kabul eder.",

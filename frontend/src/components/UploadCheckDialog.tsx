@@ -5,16 +5,20 @@
  */
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { JSONContent } from '@tiptap/react';
 import { ModalOverlay } from './ModalOverlay';
 import Select from './Select';
 import { openExternal } from '../services/platform';
 import { formatDate } from '../i18n/format';
+import { useSubmissionDetails } from '../hooks/useSubmissionDetails';
 import { pageRanges } from '../utils/printCheck';
 import {
   UPLOAD_KINDS, UPLOAD_SITES, UPLOAD_SITE_IDS, checkUpload, guessUploadKind, guideFor, kindFor, questionsFor,
   type UploadFinding, type UploadKind, type UploadScript, type UploadSite, type UploadSiteId,
 } from '../utils/uploadCheck';
 
+/** Findings that a blind copy in Export PDF takes care of. */
+const BLIND_COPY_FIXES: readonly UploadFinding['id'][] = ['writerTitlePage', 'writerHeader'];
 const LEVELS = ['fix', 'advice', 'ok'] as const;
 
 interface Props {
@@ -30,14 +34,20 @@ const UploadCheckDialog: React.FC<Props> = ({ script, onExport, onClose }) => {
   const site: UploadSite = UPLOAD_SITES[siteId];
   const kind = kindFor(site, chosenKind);
 
+  // The project's own writer: the title page may leave them out where the header does not.
+  const json = useMemo(() => script.doc.toJSON() as JSONContent, [script]);
+  const { details } = useSubmissionDetails(json);
+  const author = details?.author ?? '';
+  const contact = details?.contact ?? '';
+
   const { findings, failure } = useMemo((): { findings: UploadFinding[]; failure: string } => {
     try {
-      return { findings: checkUpload(script, site, kind), failure: '' };
+      return { findings: checkUpload({ ...script, writer: { author, contact } }, site, kind), failure: '' };
     } catch (err) {
       console.error('[upload check] could not check the script:', err);
       return { findings: [], failure: err instanceof Error ? err.message : String(err) };
     }
-  }, [script, site, kind]);
+  }, [script, author, contact, site, kind]);
 
   const message = useMemo(() => {
     const fmt = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 2 });
@@ -88,6 +98,7 @@ const UploadCheckDialog: React.FC<Props> = ({ script, onExport, onClose }) => {
                   {group.map((f, index) => (
                     <li key={`${f.id}:${index}`}>
                       {t(`uploadCheck.findings.${f.id}`, message(f.values))}
+                      {BLIND_COPY_FIXES.includes(f.id) && <> {t('uploadCheck.blindCopy', { option: t('pdfExport.blind.option') })}</>}
                       {f.pages.length > 0 && <span className="print-check-pages">{t('uploadCheck.pages', { pages: pageRanges(f.pages) })}</span>}
                     </li>
                   ))}

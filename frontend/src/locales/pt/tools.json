@@ -1996,6 +1996,7 @@
     "guide": "Ler o guia ({{date}})",
     "rules": "Ler o regulamento ({{edition}})",
     "export": "Exportar PDF…",
+    "blindCopy": "Em Exportar PDF, marque “{{option}}” para retirá-los.",
     "findings": {
       "format": "Este roteiro usa outro tipo de formato. Estas regras são para longas-metragens e pilotos de TV.",
       "pages": "Páginas do roteiro: {{total}}. {{site}} aceita de {{min}} a {{max}} para este tipo de roteiro.",

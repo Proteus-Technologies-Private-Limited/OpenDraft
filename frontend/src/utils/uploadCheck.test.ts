@@ -11,6 +11,7 @@ import { HALF_HOUR_SINGLE_CAM_TEMPLATE } from '../stores/templates/halfHourSingl
 import { MULTICAM_SITCOM_TEMPLATE } from '../stores/templates/multicamSitcomTemplate';
 import { ONE_HOUR_DRAMA_TEMPLATE } from '../stores/templates/oneHourDramaTemplate';
 import { STAGE_PLAY_TEMPLATE } from '../stores/templates/stagePlayTemplate';
+import { buildTitlePageBlocks, type TitlePageFields } from './titlePageBlocks';
 import type { FormattingTemplate } from '../stores/formattingTypes';
 import { UPLOAD_KINDS, UPLOAD_SITES, UPLOAD_SITE_IDS, checkUpload, guessUploadKind, guideFor, kindFor, laterEpisode, questionsFor, type UploadKind, type UploadScript, type UploadSite } from './uploadCheck';
 
@@ -129,6 +130,9 @@ describe('upload check', () => {
 });
 
 describe('contest rules', () => {
+  /** A title page as Format → Title Page and the importers lay it out. */
+  const laidOut = (fields: TitlePageFields) => buildTitlePageBlocks({ tpTitle: 'Harbour', ...fields }) as JSONContent[];
+
   const { blackList, nicholl, page, austin } = UPLOAD_SITES;
   const findAt = (at: UploadSite, s: UploadScript, id: string, kind: UploadKind = 'feature') =>
     checkUpload(s, at, kind).find((f) => f.id === id);
@@ -185,6 +189,42 @@ describe('contest rules', () => {
     expect(findAt(nicholl, script([...titlePage({}), typed('author', 'Ann Lee'), ...actions(90)]), 'writerTitlePage')?.level).toBe('fix');
     expect(findAt(austin, script([...titlePage({ tpBasedOn: 'Based on the novel by Jo March' }), typed('author', 'Based on the novel by Jo March'), ...actions(90)]), 'writerTitlePage')).toBeUndefined();
     expect(findAt(nicholl, script([...titlePage({ tpWgaRegistration: '12345' }), ...actions(90)]), 'writerTitlePage')).toBeUndefined();
+  });
+
+  it('leaves the credit out of the name', () => {
+    const page = laidOut({ tpWrittenBy: 'Ann Lee' });
+    expect(page.some((node) => node.content?.[0]?.text === 'Written by\nAnn Lee')).toBe(true);
+    const at = (text: string, fields: TitlePageFields = { tpWrittenBy: 'Ann Lee' }) =>
+      findAt(nicholl, script([...laidOut(fields), ...actions(2), block('action', text), ...actions(88)]), 'writerScript');
+    expect(at('A novel written by his father.')).toBeUndefined();
+    expect(at('ANN LEE waves.')?.pages).toEqual([3]);
+    expect(at('A film from the sea.', { tpCredit: 'A film from', tpWrittenBy: 'Ann Lee' })).toBeUndefined();
+    expect(at('Jo March waves.', { tpWrittenBy: 'Ann Lee', tpBasedOn: 'Based on the novel by\nJo March' })).toBeUndefined();
+    expect(at('Sammy Davis waves.', { tpWrittenBy: 'Sammy Davis, Jr.' })?.pages).toEqual([3]);
+    expect(at('Mara O\u2019Hara waves.', { tpWrittenBy: "Mara O'Hara" })?.pages).toEqual([3]);
+  });
+
+  it('finds a name left elsewhere on the title page', () => {
+    const at = (fields: TitlePageFields, writer?: UploadScript['writer']) =>
+      findAt(nicholl, script([...laidOut(fields), ...actions(90)], { writer }), 'writerTitlePage')?.level;
+    for (const line of ['\u00a9 2026 Jane Doe', 'Copyright (c) 2025-2026 by Jane Doe', '(C) Jane Doe. All rights reserved.']) {
+      expect(at({ tpCopyright: line }), line).toBe('fix');
+    }
+    for (const line of ['\u00a9 2026', 'Copyright 2026. All rights reserved.']) expect(at({ tpCopyright: line }), line).toBeUndefined();
+    expect(at({ tpWgaRegistration: 'WGA #1234567' })).toBeUndefined();
+    // The project knows a name the page does not credit.
+    expect(at({ tpNotes: 'Draft for Jane Doe' }, { author: 'Jane Doe', contact: '' })).toBe('fix');
+    expect(at({ tpNotes: 'Draft for the reading' }, { author: 'Jane Doe', contact: '' })).toBeUndefined();
+  });
+
+  it('finds the project\'s writer in the header and the script', () => {
+    const s = script([...actions(2), block('action', 'A film by Jane Doe.'), ...actions(88)], {
+      writer: { author: 'Jane Doe', contact: '' },
+      layout: { ...DEFAULT_PAGE_LAYOUT, headerContent: { left: 'Doe / {title}', center: '', right: '{page}.' } },
+    });
+    expect(findAt(nicholl, s, 'writerScript')?.pages).toEqual([3]);
+    expect(findAt(nicholl, s, 'writerHeader')?.level).toBe('fix');
+    expect(findAt(nicholl, s, 'writerTitlePage')).toBeUndefined();
   });
 
   it('finds the writer in the header, by surname too', () => {
