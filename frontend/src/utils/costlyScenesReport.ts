@@ -40,10 +40,42 @@ export function untaggedCosts(doc: PMNode, suggestions: readonly TagSuggestion[]
     .map(({ from }) => ({ categoryId, name, nodeIndex: doc.resolve(from).index(0) })));
 }
 
+// The heading reader knows English times after a hyphen. These are read here as well, so a long dash, "LATER THAT NIGHT" or "NUIT" is not missed.
+/** Night and evening in the interface languages, and a few more that write INT. and EXT. Evening counts, as on the stripboard. */
+const NIGHT_WORDS = `night evening midnight nuit soir soirée minuit noche medianoche noite notte sera mezzanotte nacht mitternacht abend avond middernacht
+  gece akşam yarısı yarisi ночь вечер полночь ليل ليلا ليلًا الليل مساء مساءً المساء شب رات شام रात रात्रि रात्री रात्र शाम संध्याकाळ রাত রাত্রি সন্ধ্যা
+  રાત રાત્રિ રાત્રી સાંજ ਰਾਤ ਸ਼ਾਮ ରାତି ରାତ୍ରି ସନ୍ଧ୍ୟା இரவு மாலை రాత్రి సాయంత్రం ರಾತ್ರಿ ಸಂಜೆ രാത്രി വൈകുന്നേരം 夜 밤`.normalize('NFC').split(/\s+/).join('|');
+/** A part that ends with one, "NIGHT 2" too: "LATER THAT NIGHT", but not "NIGHT CLUB". */
+const ENDS_IN_NIGHT = new RegExp(`(?:^|[^\\p{L}\\p{M}])(?:${NIGHT_WORDS})(?:\\s+\\d+)?$`, 'iu');
+const ONLY_NIGHT = new RegExp(`^(?:${NIGHT_WORDS})(?:\\s+\\d+)?$`, 'iu');
+const DAY_TIME = /^(?:DAY|DAWN|DUSK|MORNING|AFTERNOON|SUNSET|SUNRISE|MAGIC HOUR)(?:\s+\d+)?$/i;
 /** Times that carry on from the scene before. */
-const SAME_TIME = /^(?:CONTINUOUS|LATER|MOMENTS LATER|SAME|SAME TIME)$/;
+const SAME_TIME = /^(?:CONTINUOUS|LATER|MOMENTS LATER|SAME|SAME TIME)$/i;
+const isTime = (part: string) => ONLY_NIGHT.test(part) || DAY_TIME.test(part) || SAME_TIME.test(part);
+
+const BETWEEN_PARTS = /\s*[–—]+\s*|\s+[-/]+\s*|\s*[-/]+\s+/;
+const partsOf = (scene: ReportScene) => (scene.location || scene.heading.toUpperCase()).normalize('NFC').split(BETWEEN_PARTS).map((part) => part.trim()).filter(Boolean);
+
+/** A place to go to and shoot at. "MONTAGE" and "LATER" name none. */
+const isSet = (scene: ReportScene) => /INT|EXT/.test(scene.prefix);
+
 /** The place a set is in: "HOUSE - KITCHEN" and "HOUSE - HALL" are one house to go to. */
-const placeOf = (scene: ReportScene) => (scene.location || scene.heading.toUpperCase()).split(/\s+[-–—/]+\s+/)[0].replace(/’/g, "'").trim();
+const placeOf = (scene: ReportScene) => {
+  const place = partsOf(scene).find((part) => !isTime(part)) ?? '';
+  const [, name, end] = /^(.+)[.,]\s+([^.,]+)$/.exec(place) ?? [];
+  return (end && isTime(end) ? name : place).replace(/’/g, "'").trim();
+};
+
+/** When a set's scene happens, given when the one before it did; empty when its heading does not say. */
+function timeOf(scene: ReportScene, before: string): string {
+  if (scene.timeOfDay && !SAME_TIME.test(scene.timeOfDay)) return scene.timeOfDay;
+  const parts = partsOf(scene).flatMap((part, i) => part.replace(/\s*[([][^)\]]*[)\]]/g, '').split(/[.,]\s+/)
+    .map((text, j) => ({ text: text.trim(), opens: i + j === 0 })));
+  // The first part is the place, unless it is nothing but a time: "EXT. NUIT - RUE".
+  const own = parts.filter(({ text, opens }) => DAY_TIME.test(text) || (opens ? ONLY_NIGHT : ENDS_IN_NIGHT).test(text)).pop();
+  if (own) return own.text;
+  return SAME_TIME.test(scene.timeOfDay) || parts.some(({ text }) => SAME_TIME.test(text)) ? before : '';
+}
 
 interface CostlyScene {
   scene: ReportScene;
@@ -56,7 +88,7 @@ function scenesWithReasons(input: ReportInput): CostlyScene[] {
   const all = collectReportScenes(input.doc, input.timing);
   const scenes = all.filter((scene) => input.doc.content?.[scene.nodeIndex]?.attrs?.omitted !== true);
   const uses = new Map<string, number>();
-  for (const scene of scenes) uses.set(placeOf(scene), (uses.get(placeOf(scene)) ?? 0) + 1);
+  for (const scene of scenes.filter(isSet)) uses.set(placeOf(scene), (uses.get(placeOf(scene)) ?? 0) + 1);
   const untagged = new Map<ReportScene, UntaggedItem[]>();
   for (const item of input.untagged ?? []) {
     const scene = sceneAtNode(all, item.nodeIndex);
@@ -77,9 +109,11 @@ function scenesWithReasons(input: ReportInput): CostlyScene[] {
       if (scene.tagIds.has(tag.id)) add(KIND_OF_CATEGORY.get(tag.categoryId), (tag.name || tag.text || '').trim());
     }
     for (const item of untagged.get(scene) ?? []) add(KIND_OF_CATEGORY.get(item.categoryId), item.name, '*');
-    if (!SAME_TIME.test(scene.timeOfDay)) timeOfDay = scene.timeOfDay;
-    if (stripColor({ prefix: scene.prefix, timeOfDay }) === 'ext-night') add('nightExteriors', timeOfDay);
-    if (uses.get(placeOf(scene)) === 1) add('oneOffLocations', placeOf(scene));
+    if (isSet(scene)) {
+      timeOfDay = timeOf(scene, timeOfDay);
+      if (stripColor({ prefix: scene.prefix, timeOfDay: ENDS_IN_NIGHT.test(timeOfDay) ? 'NIGHT' : '' }) === 'ext-night') add('nightExteriors', timeOfDay);
+      if (uses.get(placeOf(scene)) === 1) add('oneOffLocations', placeOf(scene));
+    }
     return { scene, reasons };
   });
 }
