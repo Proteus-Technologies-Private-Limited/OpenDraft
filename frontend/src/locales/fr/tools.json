@@ -382,7 +382,17 @@
     "noLocations": "Aucun décor",
     "tag": "Balise",
     "noTags": "Aucune balise de production",
-    "twoUp": "Deux pages par feuille (paysage)"
+    "twoUp": "Deux pages par feuille (paysage)",
+    "selfTape": {
+      "label": "Limite de pages pour une self-tape",
+      "off": "Ne pas vérifier",
+      "first": "Première self-tape (limite : {{limit}})",
+      "firstLowBudget": "Première self-tape, petit budget (limite : {{limit}})",
+      "later": "Deuxième self-tape ou suivante (limite : {{limit}})",
+      "within": "Pages de scénario choisies : {{pages}}. Dans la limite de SAG-AFTRA, fixée à {{limit}}.",
+      "over": "Pages de scénario choisies : {{pages}}. Au-dessus de la limite de SAG-AFTRA, fixée à {{limit}}. Choisissez moins de scènes.",
+      "help": "Compte uniquement les scènes choisies, pas le reste de leurs pages."
+    }
   },
   "search": {
     "title": "Rechercher et remplacer",

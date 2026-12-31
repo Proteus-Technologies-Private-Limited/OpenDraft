@@ -368,7 +368,17 @@
     "noLocations": "Mekân yok",
     "tag": "Etiket",
     "noTags": "Yapım etiketi yok",
-    "twoUp": "Kâğıt başına iki sayfa (yatay)"
+    "twoUp": "Kâğıt başına iki sayfa (yatay)",
+    "selfTape": {
+      "label": "Self-tape sayfa sınırı",
+      "off": "Denetleme",
+      "first": "İlk self-tape (sınır: {{limit}})",
+      "firstLowBudget": "İlk self-tape, düşük bütçe (sınır: {{limit}})",
+      "later": "İkinci veya sonraki self-tape (sınır: {{limit}})",
+      "within": "Seçilen senaryo sayfası: {{pages}}. SAG-AFTRA sınırı içinde (sınır: {{limit}}).",
+      "over": "Seçilen senaryo sayfası: {{pages}}. SAG-AFTRA sınırının üzerinde (sınır: {{limit}}). Daha az sahne seçin.",
+      "help": "Yalnızca seçilen sahneler sayılır, sayfalarının kalanı sayılmaz."
+    }
   },
   "search": {
     "title": "Bul ve değiştir",

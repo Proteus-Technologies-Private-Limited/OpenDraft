@@ -382,7 +382,17 @@
     "noLocations": "Nenhuma locação",
     "tag": "Tag",
     "noTags": "Nenhuma tag de produção",
-    "twoUp": "Duas páginas por folha (paisagem)"
+    "twoUp": "Duas páginas por folha (paisagem)",
+    "selfTape": {
+      "label": "Limite de páginas para self-tape",
+      "off": "Não verificar",
+      "first": "Primeira self-tape (limite: {{limit}})",
+      "firstLowBudget": "Primeira self-tape, baixo orçamento (limite: {{limit}})",
+      "later": "Segunda self-tape ou posterior (limite: {{limit}})",
+      "within": "Páginas de roteiro escolhidas: {{pages}}. Dentro do limite do SAG-AFTRA, que é {{limit}}.",
+      "over": "Páginas de roteiro escolhidas: {{pages}}. Acima do limite do SAG-AFTRA, que é {{limit}}. Escolha menos cenas.",
+      "help": "Conta só as cenas escolhidas, não o restante das páginas delas."
+    }
   },
   "search": {
     "title": "Localizar e substituir",

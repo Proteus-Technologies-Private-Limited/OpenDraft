@@ -382,7 +382,17 @@
     "noLocations": "No hay localizaciones",
     "tag": "Etiqueta",
     "noTags": "No hay etiquetas de producción",
-    "twoUp": "Dos páginas por hoja (horizontal)"
+    "twoUp": "Dos páginas por hoja (horizontal)",
+    "selfTape": {
+      "label": "Límite de páginas para self-tape",
+      "off": "No comprobar",
+      "first": "Primer self-tape (límite: {{limit}})",
+      "firstLowBudget": "Primer self-tape, bajo presupuesto (límite: {{limit}})",
+      "later": "Segundo self-tape o posterior (límite: {{limit}})",
+      "within": "Páginas de guion elegidas: {{pages}}. Dentro del límite de SAG-AFTRA, que es {{limit}}.",
+      "over": "Páginas de guion elegidas: {{pages}}. Supera el límite de SAG-AFTRA, que es {{limit}}. Elige menos escenas.",
+      "help": "Cuenta solo las escenas elegidas, no el resto de sus páginas."
+    }
   },
   "search": {
     "title": "Buscar y reemplazar",

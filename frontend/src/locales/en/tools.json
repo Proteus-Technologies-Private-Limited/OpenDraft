@@ -368,7 +368,17 @@
     "noLocations": "No locations",
     "tag": "Tag",
     "noTags": "No production tags",
-    "twoUp": "Two pages per sheet (landscape)"
+    "twoUp": "Two pages per sheet (landscape)",
+    "selfTape": {
+      "label": "Self-tape page limit",
+      "off": "Don’t check",
+      "first": "First self-tape (limit: {{limit}})",
+      "firstLowBudget": "First self-tape, low budget (limit: {{limit}})",
+      "later": "Second or later self-tape (limit: {{limit}})",
+      "within": "Script pages chosen: {{pages}}. Within the SAG-AFTRA limit of {{limit}}.",
+      "over": "Script pages chosen: {{pages}}. Over the SAG-AFTRA limit of {{limit}}. Choose fewer scenes.",
+      "help": "Counts the chosen scenes only, not the rest of their pages."
+    }
   },
   "search": {
     "title": "Find & Replace",
