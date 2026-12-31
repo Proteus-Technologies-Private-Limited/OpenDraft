@@ -561,8 +561,9 @@
   "selfCheck": {
     "title": "Autoavaliação",
     "intro": "Perguntas que um leitor provavelmente fará, para você responder antes de enviar o roteiro. Não há pontuação.",
-    "kept": "Suas respostas são salvas com o roteiro e só você pode vê-las. Elas não são compartilhadas com colaboradores e ficam fora dos arquivos exportados, dos PDFs e da impressão.",
+    "kept": "Suas respostas são salvas com o roteiro e só você pode vê-las. Elas não são compartilhadas com colaboradores e ficam fora dos arquivos exportados, dos PDFs e da impressão. Se você abrir um arquivo .odraft e salvar nele, esse arquivo as mantém.",
     "ownerOnly": "Só o proprietário do roteiro pode ver a autoavaliação dele. Ela não é compartilhada com colaboradores.",
+    "live": "A autoavaliação não está disponível enquanto o roteiro é editado em uma sessão ao vivo. As respostas continuam guardadas com o roteiro, e só o proprietário pode vê-las ao abrir o roteiro fora da sessão.",
     "draft": "Tratamento",
     "draftName": "Nome do tratamento",
     "draftNumber": "Tratamento {{number}}",

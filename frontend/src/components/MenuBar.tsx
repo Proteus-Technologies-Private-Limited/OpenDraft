@@ -6641,7 +6641,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     {selfCheckOpen && editor && (
       <Suspense fallback={null}>
         {isCollabGuest || currentProject?.shared
-          ? <LiveUnavailable title={t('dialogs:selfCheck.title')} reason={t('dialogs:selfCheck.ownerOnly')} onClose={() => setSelfCheckOpen(false)} />
+          ? <LiveUnavailable title={t('dialogs:selfCheck.title')} reason={isCollabGuest ? t('dialogs:selfCheck.live') : t('dialogs:selfCheck.ownerOnly')} onClose={() => setSelfCheckOpen(false)} />
           : <SelfCheckDialog editor={editor} onClose={() => setSelfCheckOpen(false)} />}
       </Suspense>
     )}

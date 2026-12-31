@@ -561,8 +561,9 @@
   "selfCheck": {
     "title": "Autoévaluation",
     "intro": "Des questions qu’un lecteur se posera sans doute, auxquelles répondre avant d’envoyer le scénario. Il n’y a pas de note chiffrée.",
-    "kept": "Vos réponses sont enregistrées avec le scénario et vous seul pouvez les voir. Elles ne sont pas partagées avec vos collaborateurs et ne figurent ni dans les fichiers exportés, ni dans les PDF, ni à l’impression.",
+    "kept": "Vos réponses sont enregistrées avec le scénario et vous seul pouvez les voir. Elles ne sont pas partagées avec vos collaborateurs et ne figurent ni dans les fichiers exportés, ni dans les PDF, ni à l’impression. Si vous ouvrez un fichier .odraft et enregistrez dedans, ce fichier les conserve.",
     "ownerOnly": "Seul le propriétaire du scénario peut voir son autoévaluation. Elle n’est pas partagée avec les collaborateurs.",
+    "live": "L’autoévaluation n’est pas disponible tant que le scénario est modifié dans une session en direct. Les réponses sont conservées avec le scénario, et seul son propriétaire peut les voir en l’ouvrant hors de la session.",
     "draft": "Version",
     "draftName": "Nom de la version",
     "draftNumber": "Version {{number}}",

@@ -556,8 +556,9 @@
   "selfCheck": {
     "title": "Self-Check",
     "intro": "Questions a reader is likely to ask, for you to answer before you send the script out. There is no score.",
-    "kept": "Your answers are saved with the script, and only you can see them. They are not shared with collaborators, and they are left out of exported files, PDFs and printouts.",
+    "kept": "Your answers are saved with the script, and only you can see them. They are not shared with collaborators, and they are left out of exported files, PDFs and printouts. If you save back to an .odraft file you opened, that file keeps them.",
     "ownerOnly": "Only the script’s owner can see its self-check. It is not shared with collaborators.",
+    "live": "The self-check isn’t available while a script is edited in a live session. The answers are kept with the script, and only its owner can see them once the script is open outside the session.",
     "draft": "Draft",
     "draftName": "Draft name",
     "draftNumber": "Draft {{number}}",

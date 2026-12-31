@@ -556,8 +556,9 @@
   "selfCheck": {
     "title": "Öz Değerlendirme",
     "intro": "Bir okurun sorması olası sorular; senaryoyu göndermeden önce yanıtlamanız için. Puanlama yoktur.",
-    "kept": "Yanıtlarınız senaryoyla birlikte kaydedilir ve onları yalnızca siz görebilirsiniz. Ortak çalışanlarla paylaşılmaz; dışa aktarılan dosyalarda, PDF’lerde ve çıktılarda yer almaz.",
+    "kept": "Yanıtlarınız senaryoyla birlikte kaydedilir ve onları yalnızca siz görebilirsiniz. Ortak çalışanlarla paylaşılmaz; dışa aktarılan dosyalarda, PDF’lerde ve çıktılarda yer almaz. Bir .odraft dosyasını açıp aynı dosyaya kaydederseniz yanıtlar o dosyada kalır.",
     "ownerOnly": "Senaryonun öz değerlendirmesini yalnızca sahibi görebilir. Ortak çalışanlarla paylaşılmaz.",
+    "live": "Senaryo canlı oturumda düzenlenirken öz değerlendirme kullanılamaz. Yanıtlar senaryoyla birlikte saklanır ve senaryo oturum dışında açıldığında yalnızca sahibi görebilir.",
     "draft": "Taslak",
     "draftName": "Taslak adı",
     "draftNumber": "Taslak {{number}}",
