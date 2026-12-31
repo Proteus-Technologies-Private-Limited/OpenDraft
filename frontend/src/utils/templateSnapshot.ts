@@ -39,7 +39,7 @@ export function validTemplatePageLayout(value: unknown): boolean {
     if (key === 'footnotes') {
       if (!record(field)) return false;
       for (const [k, v] of Object.entries(field)) {
-        if (['enabled', 'includeInExports'].includes(k)) { if (typeof v !== 'boolean') return false; }
+        if (['enabled', 'includeInExports', 'nonPrintingInFdx'].includes(k)) { if (typeof v !== 'boolean') return false; }
         else if (k === 'startAt') { if (!finite(v) || !Number.isInteger(v) || v < 1) return false; }
         else {
           const choices: Record<string, readonly string[]> = {

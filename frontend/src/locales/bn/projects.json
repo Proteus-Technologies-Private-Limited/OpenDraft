@@ -498,6 +498,7 @@
       "_drafts": "খসড়া",
       "_distributionPeople": "বিতরণ তালিকার ব্যক্তি",
       "_distributionSends": "বিতরণ তালিকার এন্ট্রি",
+      "_selfCheck": "স্ব-মূল্যায়ন",
       "_currentDraft": "বর্তমান খসড়া",
       "_revisionHistory": "রিভিশন ইতিহাস",
       "_titlePage": "টাইটেল পেজ",
@@ -668,6 +669,7 @@
     },
     "labelled": "{{label}}: {{value}}",
     "status": {
+      "planned": "জমা দেওয়া বাকি",
       "sent": "পাঠানো হয়েছে",
       "considering": "বিবেচনাধীন",
       "requested": "স্ক্রিপ্ট চেয়েছে",
@@ -692,6 +694,23 @@
       "greeting": "নমস্কার {{name}},",
       "greetingBlank": "নমস্কার,",
       "tabDue": "ফলো-আপ বাকি: {{count}}"
+    },
+    "contest": "প্রতিযোগিতা",
+    "addContest": "+ প্রতিযোগিতা যোগ করুন",
+    "deadlines": {
+      "title": "প্রতিযোগিতার শেষ তারিখ",
+      "add": "+ শেষ তারিখ যোগ করুন",
+      "name": "সময়সীমা",
+      "namePlaceholder": "যেমন আগাম",
+      "date": "বন্ধ হওয়ার তারিখ",
+      "fee": "প্রবেশ ফি",
+      "remove": "শেষ তারিখ সরান",
+      "remind": "প্রতিটি শেষ তারিখের কত দিন আগে মনে করিয়ে দেওয়া হবে",
+      "noReminder": "কোনো রিমাইন্ডার নেই",
+      "closes": "{{date}} তারিখে বন্ধ হবে",
+      "closed": "{{date}} তারিখে বন্ধ হয়েছে",
+      "due": "শীঘ্রই বন্ধ হবে: {{count}}",
+      "planned": "জমা দেওয়া বাকি: {{count}}"
     }
   },
   "season": {

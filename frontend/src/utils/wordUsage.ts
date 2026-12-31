@@ -60,6 +60,8 @@ const SENTENCE_END = /[.!?…।॥؟۔。！？]+/u;
 
 interface Token {
   word: string;
+  /** As it is written, lower-cased, apostrophes and all ("don't"). */
+  written: string;
   /**
    * Written as a name can be: with a capital ("Will", not "will"), or in a
    * script that has no capitals (Devanagari, Arabic, Chinese…), where any
@@ -92,7 +94,7 @@ function cleanWord(raw: string): string {
   return word.toLowerCase();
 }
 
-function tokensOf(text: string): Token[] {
+export function tokensOf(text: string): Token[] {
   if (segmenter === undefined) {
     segmenter = typeof Intl !== 'undefined' && 'Segmenter' in Intl ? new Intl.Segmenter(undefined, { granularity: 'word' }) : null;
   }
@@ -100,7 +102,7 @@ function tokensOf(text: string): Token[] {
     ? [...segmenter.segment(text)].filter((s) => s.isWordLike).map((s) => s.segment)
     : text.match(/[\p{L}\p{M}\p{N}][\p{L}\p{M}\p{N}'’]*/gu) ?? [];
   return raw
-    .map((w) => ({ word: cleanWord(w), capital: !/^\p{Ll}/u.test(w) }))
+    .map((w) => ({ word: cleanWord(w), written: w.replace(/’/g, "'").toLowerCase(), capital: !/^\p{Ll}/u.test(w) }))
     .filter((t) => t.word && !/^\p{N}+$/u.test(t.word));
 }
 
@@ -145,9 +147,8 @@ function passages(doc: JSONContent, input: ReportInput): Passage[] {
 }
 
 /** The words of the characters' names, which the word list leaves out where they are written as names. */
-function nameWords(input: ReportInput, found: Passage[]): Set<string> {
-  const names = new Set<string>();
-  for (const p of found) if (p.speaker) names.add(p.speaker);
+export function nameWords(input: ReportInput, speakers: Iterable<string>): Set<string> {
+  const names = new Set<string>(speakers);
   for (const profile of input.characterProfiles) if (profile.name) names.add(profile.name);
   return new Set([...names].flatMap((name) => wordsOf(name)));
 }
@@ -173,7 +174,7 @@ const sceneList = (scenes: Set<string>) => [...scenes].join(', ');
 /** Each word the script leans on: how often, in how many scenes, in dialogue or action, and who says it most. */
 export function wordUsageReport(input: ReportInput): ReportTable {
   const found = passages(input.doc, input);
-  const names = nameWords(input, found);
+  const names = nameWords(input, found.map((p) => p.speaker));
   const common = commonWords(found);
   const byWord = new Map<string, { uses: number; dialogue: number; scenes: Set<string>; speakers: Map<string, number> }>();
   for (const p of found) {

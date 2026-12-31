@@ -228,13 +228,16 @@ export function withoutDay(log: ShootLog | null, dayId: string): ShootLog | null
   };
 }
 
+/** An anchor on a renamed character's cue, by characterKey; any other is returned as it is. */
+export const renameInAnchor = (a: LineAnchor, key: string, next: string): LineAnchor =>
+  (characterKey(a.text) === key ? { ...a, text: a.text.toUpperCase().replace(key, next) } : a);
+
 /** The log after a character is renamed: they stay off camera, and a line that is their cue stays found. */
 export function renameInShootLog(log: ShootLog | null, from: string, to: string): ShootLog | null {
   if (!log) return log;
   const key = characterKey(from);
   const next = characterKey(to);
-  const anchor = (a: LineAnchor | undefined) =>
-    (a && characterKey(a.text) === key ? { ...a, text: a.text.toUpperCase().replace(key, next) } : a);
+  const anchor = (a: LineAnchor | undefined) => a && renameInAnchor(a, key, next);
   let changed = false;
   const setups = log.setups.map((s) => {
     const start = anchor(s.from);
@@ -261,33 +264,39 @@ export interface SceneLine {
   speakers: string[];
 }
 
-/** Each scene's lines, by the scene's id. A scene without an id has nothing logged and is left out. */
-export function sceneLines(doc: JSONContent): Map<string, SceneLine[]> {
-  const scenes = new Map<string, SceneLine[]>();
-  let lines: SceneLine[] | null = null;
+/** Every printed block of the script in order, with who is speaking; one without words is empty. */
+export function scriptLines(doc: JSONContent): SceneLine[] {
   let speaker = '';
-  (doc.content ?? []).forEach((node, nodeIndex) => {
+  return (doc.content ?? []).flatMap((node, nodeIndex) => {
     const type = node.type ?? '';
-    if (isNonPrintingType(type) || type === 'titlePage') return;
+    if (isNonPrintingType(type) || type === 'titlePage') return [];
     const text = blockLine(node);
-    if (type === 'sceneHeading' && text) {
-      const uid = sceneUidOf(node.attrs);
-      // A copied heading shares its id; it belongs to the first scene that has it.
-      lines = uid && !scenes.has(uid) ? [] : null;
-      if (uid && lines) scenes.set(uid, lines);
-      speaker = '';
-    } else if (type === 'newAct' || type === 'endOfAct') {
-      lines = null;
-    }
-    if (!lines || !text) return;
+    if (!text) return [{ nodeIndex, type, text, speakers: [] }];
     if (type === 'character') speaker = characterKey(cueName(text));
     else if (type !== 'parenthetical' && type !== 'dialogue') speaker = '';
     const speakers = type === 'dualDialogue'
       ? (node.content ?? []).flatMap((column) => (column.content ?? []).filter((n) => n.type === 'character')
         .map((n) => characterKey(cueName(jsonBlockText(n)))))
       : speaker ? [speaker] : [];
-    lines.push({ nodeIndex, type, text, speakers });
+    return [{ nodeIndex, type, text, speakers }];
   });
+}
+
+/** Each scene's lines, by the scene's id. A scene without an id has nothing logged and is left out. */
+export function sceneLines(doc: JSONContent): Map<string, SceneLine[]> {
+  const scenes = new Map<string, SceneLine[]>();
+  let lines: SceneLine[] | null = null;
+  for (const line of scriptLines(doc)) {
+    if (line.type === 'sceneHeading' && line.text) {
+      const uid = sceneUidOf(doc.content![line.nodeIndex].attrs);
+      // A copied heading shares its id; it belongs to the first scene that has it.
+      lines = uid && !scenes.has(uid) ? [] : null;
+      if (uid && lines) scenes.set(uid, lines);
+    } else if (line.type === 'newAct' || line.type === 'endOfAct') {
+      lines = null;
+    }
+    if (line.text) lines?.push(line);
+  }
   return scenes;
 }
 
@@ -376,7 +385,7 @@ function blockLine(node: JSONContent): string {
 }
 
 /** The words a line is found by. A cue gains and loses its (CONT'D) as speeches move around it. */
-const wordsOf = (text: string): string => text.split(' / ').map(cueName).join(' / ');
+export const wordsOf = (text: string): string => text.split(' / ').map(cueName).join(' / ');
 
 /** The nearest line that says something, before (-1) or after (1) a place. Cues and parentheticals repeat too much to tell lines apart. */
 function neighbour(lines: readonly SceneLine[], index: number, step: 1 | -1): string {
@@ -385,21 +394,28 @@ function neighbour(lines: readonly SceneLine[], index: number, step: 1 | -1): st
   return lines[i]?.text ?? '';
 }
 
-const anchorAt = (lines: readonly SceneLine[], index: number): LineAnchor =>
+/** A line as it is kept, to be found again after the script changes. */
+export const anchorAt = (lines: readonly SceneLine[], index: number): LineAnchor =>
   ({ index, text: lines[index].text, before: neighbour(lines, index, -1), after: neighbour(lines, index, 1) });
 
+/** How many of the lines around a place, before and after, are the ones an anchor remembers: 0, 1 or 2. */
+export const sameAround = (anchor: LineAnchor, lines: readonly SceneLine[], i: number): number =>
+  Number(wordsOf(neighbour(lines, i, -1)) === wordsOf(anchor.before)) + Number(wordsOf(neighbour(lines, i, 1)) === wordsOf(anchor.after));
+
 /**
- * The line an anchor means: of those with its words, the one with the most of
- * the same words around it. It is a guess when none has any, or when several
- * have as many and none of them is still at its place; with none of its words
- * left, it is whatever is at its place now.
+ * The line an anchor means, of the lines with its words: the one with the most
+ * of the same words around it. It is a guess when none has any, or when several
+ * have as many and none of them is still at its place. Null when there are none.
  */
+export function bestLine(anchor: LineAnchor, lines: readonly SceneLine[], same: readonly number[]): { index: number; check: boolean } | null {
+  const [best, next] = same.map((i) => ({ i, around: sameAround(anchor, lines, i), away: Math.abs(i - anchor.index) }))
+    .sort((a, b) => b.around - a.around || a.away - b.away);
+  return best ? { index: best.i, check: best.around === 0 || (best.around === next?.around && best.away > 0) } : null;
+}
+
+/** The line an anchor means in its scene; with none of its words left, a guess: whatever is at its place now. */
 function findLine(anchor: LineAnchor, lines: readonly SceneLine[]): { index: number; check: boolean } {
   const words = wordsOf(anchor.text);
-  const around = (i: number) => Number(wordsOf(neighbour(lines, i, -1)) === wordsOf(anchor.before)) + Number(wordsOf(neighbour(lines, i, 1)) === wordsOf(anchor.after));
-  const same = lines.flatMap((line, i) => (wordsOf(line.text) === words ? [{ i, around: around(i), away: Math.abs(i - anchor.index) }] : []))
-    .sort((a, b) => b.around - a.around || a.away - b.away);
-  if (same.length === 0) return { index: Math.min(anchor.index, Math.max(0, lines.length - 1)), check: true };
-  const [best, next] = same;
-  return { index: best.i, check: best.around === 0 || (best.around === next?.around && best.away > 0) };
+  return bestLine(anchor, lines, lines.flatMap((line, i) => (wordsOf(line.text) === words ? [i] : [])))
+    ?? { index: Math.min(anchor.index, Math.max(0, lines.length - 1)), check: true };
 }

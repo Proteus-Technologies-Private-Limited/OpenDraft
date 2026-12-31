@@ -84,6 +84,12 @@
       "description": "Microdrama para telas de celular: muitos episódios de um a três minutos em um só roteiro, cada um sob um título EPISÓDIO centralizado, com elementos de roteiro abaixo.",
       "tagline": "Microdrama, episódios de 1 a 3 minutos",
       "episode": "Episódio"
+    },
+    "scriptment": {
+      "name": "Scriptment",
+      "description": "Parte argumento, parte roteiro: a história em prosa sob cabeçalhos de cena, com diálogo onde você já o tiver. Mude o formato quando quiser escrever as páginas.",
+      "tagline": "Escaleta em prosa com diálogo, pronta para virar roteiro",
+      "prose": "Prosa"
     }
   },
   "group": {
@@ -92,7 +98,8 @@
     "audio": "Áudio",
     "comics": "Quadrinhos",
     "av": "AV",
-    "prose": "Prosa"
+    "prose": "Prosa",
+    "outline": "Escaleta"
   },
   "picker": {
     "title": "Escolher formato de roteiro",
@@ -375,5 +382,14 @@
     "created": "Modelo criado. “{{apply}}” usa o modelo neste roteiro e “{{makeDefault}}” começa os novos roteiros com ele.",
     "nothing": "Nenhuma cena ou ato foi encontrado em {{file}}, então não há estrutura para ler.",
     "failed": "Não foi possível ler {{file}}. {{message}}"
+  },
+  "scriptment": {
+    "speechTitle": "Diálogo dentro da prosa",
+    "speechDesc": "Linhas como “MAYA: Onde você estava?” viram um nome de personagem e um diálogo. Desmarque um nome para deixar as linhas dele como estão.",
+    "speechNone": "Nenhuma linha como “MAYA: Onde você estava?” foi encontrada na prosa. O diálogo que já está sob um nome de personagem fica como está.",
+    "proseTitle": "O resto da prosa",
+    "proseAction": "Manter como Ação, para transformar em páginas de roteiro",
+    "proseNote": "Transformar em notas que não são impressas, para escrever as cenas do zero ao lado dela",
+    "failed": "O formato mudou para {{name}}, mas não foi possível transformar a prosa em páginas de roteiro. Seu texto está como estava."
   }
 }

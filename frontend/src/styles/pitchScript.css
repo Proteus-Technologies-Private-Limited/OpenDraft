@@ -1,0 +1,36 @@
+/* Pitch to Read Aloud (components/PitchScriptDialog.tsx). */
+
+.pitch-script-setup { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 16px; }
+.pitch-script-setup h3 { margin: 0 0 10px; font-size: 14px; color: var(--fd-text); }
+.pitch-script-dialog .props-input { min-width: 0; box-sizing: border-box; }
+
+.pitch-script-speaker { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.pitch-script-speaker .props-input { flex: 1 1 auto; }
+.pitch-script-clock { min-width: 40px; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--fd-text-muted); }
+
+.pitch-script-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.pitch-script-buttons button, .pitch-script-icon {
+  height: 28px; padding: 0 10px; background: var(--fd-toolbar-bg); color: var(--fd-text);
+  border: 1px solid var(--fd-border); border-radius: 4px; cursor: pointer; font-size: 12px;
+}
+.pitch-script-icon { flex: 0 0 28px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+.pitch-script-icon:disabled { opacity: .45; cursor: not-allowed; }
+
+.pitch-script-total { margin: 0 0 10px; display: flex; align-items: baseline; gap: 10px; font-size: 13px; color: var(--fd-text); }
+.pitch-script-total strong { font-size: 24px; font-variant-numeric: tabular-nums; }
+.pitch-script-over { color: var(--fd-error-text); font-weight: 600; }
+.pitch-script-setup .submission-hint { margin-top: 8px; }
+
+.pitch-script-turns { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.pitch-script-turn { display: flex; flex-direction: column; gap: 6px; }
+/* A line across wherever the slide changes. */
+.pitch-script-turn.new-slide { border-top: 1px solid var(--fd-border); padding-top: 10px; }
+.pitch-script-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.pitch-script-slide { flex: 1 1 200px; display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 12px; color: var(--fd-text-muted); }
+.pitch-script-slide .props-input { flex: 1 1 auto; }
+.pitch-script-turn .props-textarea { width: 100%; box-sizing: border-box; font-size: 14px; line-height: 1.5; }
+
+@media (max-width: 760px) {
+  .pitch-script-setup { grid-template-columns: 1fr; }
+  .pitch-script-dialog .dialog-actions { flex-wrap: wrap; }
+}

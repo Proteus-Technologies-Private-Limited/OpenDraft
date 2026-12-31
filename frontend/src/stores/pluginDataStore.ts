@@ -21,15 +21,21 @@ export type PluginDocumentData = Record<string, unknown>;
 interface PluginDataState {
   /** Every plugin's entry for the open script. Replaced, never mutated. */
   data: PluginDocumentData;
+  /** Goes up each time a script is loaded, imported or reset, so a window left open can tell its script was replaced. */
+  loads: number;
   /** Replace everything — loading, importing or resetting a script. */
   setAll: (data: PluginDocumentData) => void;
+  /** Replace everything with what collaborators hold for the same script. */
+  syncAll: (data: PluginDocumentData) => void;
   /** Set one plugin's entry; `undefined` removes it. */
   setEntry: (pluginId: string, value: unknown) => void;
 }
 
 export const usePluginDataStore = create<PluginDataState>((set) => ({
   data: {},
-  setAll: (data) => set({ data }),
+  loads: 0,
+  setAll: (data) => set((st) => ({ data, loads: st.loads + 1 })),
+  syncAll: (data) => set({ data }),
   setEntry: (pluginId, value) => set((st) => {
     if (value === undefined) {
       if (!(pluginId in st.data)) return st;

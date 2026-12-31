@@ -207,6 +207,8 @@
     "exportSubmissionTip": "Le scénario en copie de lecture, un résumé d’une page et une lettre de présentation, dans un ZIP",
     "exportPitch": "Dossier de présentation…",
     "exportPitchTip": "Le projet en quelques pages à l’italienne, à envoyer ou présenter : pitch, histoire, personnages avec leurs photos et l’auteur",
+    "exportPitchScript": "Présentation à lire à voix haute…",
+    "exportPitchScriptTip": "Ce qu’il faut dire sur les diapositives : qui dit quoi, quand changer de diapositive et combien de temps cela dure",
     "exportCoverage": "Fiche de lecture…",
     "exportCoverageTip": "L’avis d’un lecteur sur le scénario : pitch, synopsis, commentaires, grille d’évaluation, et Refuser, À considérer ou Recommander",
     "subtitlesSrt": "Sous-titres (.srt)",
@@ -483,6 +485,8 @@
     "reportsTip": "Rapports de scènes, de personnages, de décors, de distribution et de dépouillement, au format CSV ou PDF",
     "shootingSchedule": "Plan de tournage…",
     "shootingScheduleTip": "Répartissez les scènes sur les jours de tournage dans l’ordre de tournage, avec les huitièmes de page, et exportez le plan en CSV ou PDF",
+    "promptBook": "Cahier de régie…",
+    "promptBookTip": "Placez les tops lumière, son et décor et les déplacements des acteurs sur le texte, et imprimez une conduite",
     "budget": "Récapitulatif du budget…",
     "budgetTip": "Chiffrez la production poste par poste, avec les jours du plan de tournage, et exportez un récapitulatif en CSV ou PDF",
     "systemSettings": "Réglages système…",
@@ -519,6 +523,8 @@
     "ideaInbox": "Boîte à idées…",
     "ideaInboxTip": "Notez des idées pour ce projet et classez-les plus tard dans une scène",
     "nameIdeas": "Idées de noms de personnages…",
+    "rewritePractice": "Exercice de réécriture…",
+    "rewritePracticeTip": "Notez des indices sur une scène, masquez-la, réécrivez-la à partir des indices, puis comparez",
     "storyboard": "Scénarimage…",
     "storyboardTip": "Des images pour chaque scène et chaque plan",
     "removeElements": "Supprimer des éléments…",
@@ -529,11 +535,15 @@
     "houseStyleTip": "Vérifier le scénario selon vos propres choix de style et votre liste de mots",
     "characterArcs": "Arcs des personnages…",
     "characterArcsTip": "Où en est chaque personnage dans chaque scène, en grille",
+    "playCheckTip": "Comparer la pièce aux limites de l’appel à textes d’un théâtre ou d’un concours",
+    "studyPractice": "Étude et exercices",
     "storyBible": "Bible de l’histoire…",
     "storyBibleTip": "Accessoires, lieux, règles et univers, liés entre eux et aux personnages",
     "thesaurus": "Dictionnaire des synonymes…",
     "uploadCheck": "Vérifier avant l’envoi…",
-    "uploadCheckTip": "Comparer le scénario aux limites de pages et aux règles de format de The Black List"
+    "uploadCheckTip": "Comparer le scénario aux limites de pages et aux règles de format de The Black List",
+    "selfCheck": "Autoévaluation…",
+    "selfCheckTip": "Répondre aux questions qu’un lecteur se posera sans doute avant d’envoyer le scénario, et comparer vos réponses d’une version à l’autre"
   },
   "palette": {
     "nothing": "Aucune commande ne correspond à « {{query}} »"

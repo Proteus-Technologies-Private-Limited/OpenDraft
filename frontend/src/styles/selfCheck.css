@@ -1,0 +1,42 @@
+/* Self-Check (components/SelfCheckDialog.tsx). */
+
+.dialog-box.self-check-dialog { width: min(820px, 96vw); max-width: none; max-height: 92vh; display: flex; flex-direction: column; }
+.self-check-body { overflow: auto; min-height: 0; flex: 1; display: flex; flex-direction: column; gap: 14px; }
+.self-check-help { margin: 0; font-size: 13px; color: var(--fd-text-muted); }
+.self-check-bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 16px; }
+.self-check-bar .props-field { flex: 1 1 170px; min-width: 0; }
+.self-check-bar .props-input { min-width: 0; box-sizing: border-box; }
+
+.self-check-dialog h3 { margin: 0 0 8px; font-size: 14px; color: var(--fd-text); }
+.self-check-dialog ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.self-check-question {
+  display: flex; flex-direction: column; gap: 8px; padding: 10px;
+  border: 1px solid var(--fd-border); border-radius: 4px; font-size: 13px; color: var(--fd-text);
+}
+.self-check-question p { margin: 0; }
+.self-check-question .props-textarea { width: 100%; box-sizing: border-box; min-height: 32px; }
+
+.self-check-answers { display: flex; flex-wrap: wrap; gap: 6px; }
+.self-check-answers button {
+  min-height: 30px; padding: 4px 12px; border: 1px solid var(--fd-overlay-medium); border-radius: 4px;
+  background: transparent; color: var(--fd-text); font: inherit; cursor: pointer;
+}
+.self-check-answers button:hover:not(:disabled) { background: var(--fd-menu-hover); }
+.self-check-answers button[aria-pressed='true'] { border-color: var(--fd-accent); box-shadow: inset 0 0 0 1px var(--fd-accent); font-weight: 600; }
+.self-check-answers button:disabled { cursor: default; }
+.self-check-answers button:disabled:not([aria-pressed='true']) { opacity: .5; }
+
+.self-check-before { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 12px; color: var(--fd-text-muted); }
+.self-check-before strong { color: var(--fd-text); }
+.self-check-before span { flex-basis: 100%; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.self-check-scenes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.self-check-scenes .od-select { max-width: 200px; }
+.self-check-scene { display: inline-flex; align-items: center; max-width: 100%; border: 1px solid var(--fd-overlay-medium); border-radius: 4px; font-size: 12px; }
+.self-check-scene > * { min-height: 28px; padding: 4px 8px; box-sizing: border-box; overflow-wrap: anywhere; }
+.self-check-scene button { border: 0; background: none; color: var(--fd-text); font: inherit; text-align: start; cursor: pointer; }
+.self-check-scene button:hover:not(:disabled) { background: var(--fd-menu-hover); }
+
+@media (max-width: 600px) {
+  .self-check-dialog .dialog-actions { flex-wrap: wrap; }
+}
