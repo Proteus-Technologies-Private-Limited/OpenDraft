@@ -417,6 +417,20 @@
         "storyDate": "Date dans l’histoire"
       }
     },
+    "costlyScenes": {
+      "label": "Scènes coûteuses",
+      "description": "Les scènes qui font paraître un scénario cher à tourner, page par page : foules, cascades, effets, véhicules, extérieurs nuit et décors utilisés une seule fois",
+      "summary": "{{costly}} scènes sur {{scenes}} · {{length}} pages",
+      "reasons": "Raisons",
+      "about": "Les foules, les cascades, les effets et les véhicules viennent des balises de dépouillement. Un décor à usage unique n’apparaît que dans une seule scène. Le rapport montre ce qui peut coûter plus cher à tourner ; il n’estime pas de budget.",
+      "untagged": "* Présent dans la description, mais pas encore balisé. Balisez-le ou écartez-le dans {{panel}}, sous {{tab}}.",
+      "kinds": {
+        "crowds": "Foules",
+        "effects": "Effets",
+        "nightExteriors": "Extérieurs nuit",
+        "oneOffLocations": "Décors à usage unique"
+      }
+    },
     "clearance": {
       "label": "Liste des droits à vérifier",
       "description": "Noms, entreprises, produits, lieux et musiques à vérifier avant le tournage, chacun avec ses scènes et ses pages",
