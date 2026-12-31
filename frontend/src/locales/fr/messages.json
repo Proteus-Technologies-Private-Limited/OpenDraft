@@ -238,6 +238,22 @@
         "sceneNumbers": "Numéros de scène"
       }
     },
+    "characterVoices": {
+      "label": "Voix des personnages",
+      "description": "Les répliques de deux personnages côte à côte, avec la longueur des phrases et les mots qu’un seul des deux emploie",
+      "columns": {
+        "compared": "Comparaison"
+      },
+      "perSpeech": "Mots par réplique",
+      "perSentence": "Mots par phrase",
+      "longest": "Phrase la plus longue, en mots",
+      "onlyWords": "Mots que seul ce personnage emploie",
+      "beforeScenes": "Avant la première scène",
+      "first": "Premier personnage",
+      "second": "Second personnage",
+      "empty": "Il faut que deux personnages aient des dialogues pour comparer leurs voix.",
+      "note": "Le nombre après un mot indique combien de fois il est dit, et le + à la fin compte les mots qui ne sont pas listés. Les noms des personnages sont laissés de côté. Plus un personnage parle, plus il a de mots à lui seul ; la comparaison la plus juste oppose donc deux personnages qui parlent à peu près autant."
+    },
     "locations": {
       "label": "Rapport des décors",
       "description": "Chaque décor, sa fréquence d’utilisation et le nombre de pages concernées",

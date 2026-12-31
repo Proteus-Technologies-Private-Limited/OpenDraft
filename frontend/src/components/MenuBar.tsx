@@ -277,7 +277,7 @@ import {
   FaDownload,
   FaStar,
   FaStethoscope,
-  FaClipboardCheck,
+  FaClipboardCheck, FaMicrophone,
   FaCloudDownloadAlt,
   FaSearchPlus,
   FaSearchMinus,
@@ -345,8 +345,10 @@ import { useThesaurusStore } from '../stores/thesaurusStore';
 import SubmissionPackageDialog from './SubmissionPackageDialog';
 import { pageEndBlocks } from '../utils/novelSubmission';
 import PitchDocumentDialog from './PitchDocumentDialog';
+import PitchScriptDialog from './PitchScriptDialog';
 import ScriptCoverageDialog from './ScriptCoverageDialog';
 import UploadCheckDialog from './UploadCheckDialog';
+import PlayCheckDialog from './PlayCheckDialog';
 import type { UploadScript } from '../utils/uploadCheck';
 import DubbingPackDialog from './DubbingPackDialog';
 import ScriptHealthDialog from './ScriptHealthDialog';
@@ -1608,9 +1610,12 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [shortenOpen, setShortenOpen] = useState(false);
   const [houseStyleOpen, setHouseStyleOpen] = useState(false);
   const [submission, setSubmission] = useState<{ doc: JSONContent; pages: number; pageEnds: number[] } | null>(null);
-  const [pitch, setPitch] = useState<{ doc: JSONContent; pages: number } | null>(null);
+  const [pitch, setPitch] = useState<{ doc: JSONContent; pages: number; canKeep: boolean } | null>(null);
+  const [pitchScript, setPitchScript] = useState<{ doc: JSONContent; pages: number; canKeep: boolean } | null>(null);
   const [coverage, setCoverage] = useState<{ doc: JSONContent; pages: number; canKeep: boolean } | null>(null);
   const [uploadScript, setUploadScript] = useState<UploadScript | null>(null);
+  /** A play is checked against a theatre's call; any other script against the sites' rules. */
+  const BeforeUploadDialog = uploadScript?.template.scriptTypeGroup === 'Stage' ? PlayCheckDialog : UploadCheckDialog;
   const [dubbing, setDubbing] = useState<JSONContent | null>(null);
   const [scriptHealthOpen, setScriptHealthOpen] = useState(false);
   const [pdfSecurityOpen, setPdfSecurityOpen] = useState(false);
@@ -4006,7 +4011,17 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 action: () => {
                   if (!editor) return;
                   const pages = computeBreaks(editor.state.doc, useEditorStore.getState().pageLayout, activeTemplateHints()).pageCount;
-                  setPitch({ doc: exportJSON(editor), pages });
+                  setPitch({ doc: exportJSON(editor), pages, canKeep: editor.isEditable && !suggesting });
+                },
+                disabled: !editor,
+              },
+              {
+                icon: <FaMicrophone />, label: t('menu:file.exportPitchScript'),
+                title: t('menu:file.exportPitchScriptTip'),
+                action: () => {
+                  if (!editor) return;
+                  const pages = computeBreaks(editor.state.doc, useEditorStore.getState().pageLayout, activeTemplateHints()).pageCount;
+                  setPitchScript({ doc: exportJSON(editor), pages, canKeep: editor.isEditable && !suggesting });
                 },
                 disabled: !editor,
               },
@@ -4709,7 +4724,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
             { icon: <FaClipboardCheck />, label: t('tools:scriptHealth.title'), action: () => setScriptHealthOpen(true), disabled: !editor },
             {
               icon: <FaCheckDouble />, label: t('menu:tools.uploadCheck'),
-              title: t('menu:tools.uploadCheckTip'),
+              title: t(activeTemplate.scriptTypeGroup === 'Stage' ? 'menu:tools.playCheckTip' : 'menu:tools.uploadCheckTip'),
               action: () => {
                 if (!editor) return;
                 // The script as the PDF will have it: without suggestions, and with its printed notes.
@@ -5799,12 +5814,14 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 <li><strong>See Which Scene You Are In</strong> &mdash; The Navigator highlights the scene the cursor is in, in the Scenes and Structure tabs, and scrolls to keep it in view as you move through the script.</li>
                 <li><strong>AI Assistant Connects to LM Studio</strong> &mdash; In the app, the AI Assistant no longer fails with <em>Failed to fetch</em> when LM Studio or Ollama has its default settings, and it can use a server on another computer on your network. If it cannot connect, <em>Test connection</em> says why.</li>
                 <li><strong>Check Your Action Lines</strong> &mdash; <em>Script Health</em> can point out action that slows a reader down: &ldquo;begins to&rdquo;, &ldquo;we see&rdquo;, a <em>(beat)</em> with nothing in it, paragraphs that show many things at once, and action in the past tense. Tick <em>Check how action lines are written</em> in <em>Tools &rarr; Analytics &rarr; Script Health</em> to turn it on. It is for scripts in English and runs on your device.</li>
+                <li><strong>Long Speeches and Talking Scenes</strong> &mdash; <em>Script Health</em> can list speeches that run long, and pages of dialogue with no action in between. Tick <em>Check for long speeches and long stretches of dialogue with no action</em> in <em>Tools &rarr; Analytics &rarr; Script Health</em>, and set how long is too long for you. It is for film and TV formats, in any language, and runs on your device.</li>
                 <li><strong>Clearance List</strong> &mdash; Before a script is shot, somebody has to check its names. The new <em>Clearance List</em> in <em>Tools &rarr; Analytics &rarr; Reports&hellip;</em> gathers what a clearance researcher looks at: the characters, the people, businesses, brands and phone numbers in the dialogue and the description, the locations and the music, each with its scenes, its pages and the line it comes from. It is a list of what to check, made on your device; it never says that a name is clear.</li>
                 <li><strong>Plotline Balance</strong> &mdash; In <em>Tools &rarr; Analytics &rarr; Reports&hellip;</em>, see how many scenes and pages each A, B and C story has, where it starts and ends, and the longest stretch it disappears for.</li>
                 <li><strong>Tell Readers What Notes You Want</strong> &mdash; A reader copy can open with how far along the draft is and your own questions, such as &ldquo;big picture only, please&rdquo;. Fill them in under <em>File &rarr; Versions &rarr; Share a Reader Copy&hellip;</em> before you make the link, or change them later with <em>Stage and questions&hellip;</em>.</li>
                 <li><strong>What a Character Wants and Needs</strong> &mdash; The Story tab of a character&rsquo;s profile has room for a <em>Want</em>, a <em>Need</em> and the <em>Contradiction</em> between them. Mark the scenes that test each one in <em>Tools &rarr; Character Arcs&hellip;</em>, in Scene Details or on the character&rsquo;s Scenes tab, and the profile and the new <em>Want and Need</em> report show which are never tested.</li>
                 <li><strong>Track Your Story&rsquo;s Questions</strong> &mdash; <em>Story Questions</em> are a new kind of entry in <em>Tools &rarr; Story Bible&hellip;</em>, for what the audience is left wondering. Give each one a working answer, lock the answer when it is settled, and list the scenes that raise it, give a clue or answer it, in one script or across a series. Reports and Series Reports have a new <em>Story Questions</em> report.</li>
                 <li><strong>Pitch a Whole Series</strong> &mdash; <em>File &rarr; Export &rarr; Submissions and Pitch &rarr; Pitch Document&hellip;</em> can now add pages for the world, the tone, season one and later seasons. Every script in the project shares them. <em>Think of them as</em> on a character&rsquo;s profile adds a line on who to picture in the part.</li>
+                <li><strong>A Pitch to Read Aloud</strong> &mdash; <em>File &rarr; Export &rarr; Submissions and Pitch &rarr; Pitch to Read Aloud&hellip;</em> sets out what to say over the pitch&rsquo;s slides, starting from the pitch&rsquo;s own text: who says what, when the slide changes and how long it takes. Two or more people can share it. Save it in large type as PDF or Word.</li>
                 <li><strong>Season Board</strong> &mdash; Plan a season before you write it. A project&rsquo;s new <em>Season</em> tab lays out its episodes against its storylines, with a box for what happens to each storyline in each episode, and shows whether an episode is at story, outline, script, prep, shooting or editing, or finished. Link each episode to its script when there is one, and export the board as PDF or CSV from <em>Series Reports</em>.</li>
                 <li><strong>Writers&rsquo; Guide</strong> &mdash; Give a writer new to the show what they need to know. <em>Writers&rsquo; Guide&hellip;</em> in the <em>Project</em> menu of a project with a TV script puts the premise, format, world, tone, episode formula, dos and don&rsquo;ts, the characters and their voices, the Series Bible and a story listing from the Season Board in one PDF or Word document.</li>
                 <li><strong>Reps, Buyers and Deals on Submissions</strong> &mdash; A project&rsquo;s <em>Submissions</em> tab can now record the agency and management company behind each submission, the buyer, and whether it led to an option or a purchase. Click the arrow at the end of a row to fill them in.</li>
@@ -5829,6 +5846,11 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 <li><strong>Check Before You Upload</strong> &mdash; <em>Tools &rarr; Analytics &rarr; Check Before Upload&hellip;</em> compares a feature or a TV pilot with the rules The Black List publishes: page limits, Courier 12, margins, double-spaced dialogue for multi-camera, and the length of the tag. It lists what to fix and what to check yourself.</li>
                 <li><strong>Notes on Budget Lines</strong> &mdash; Click the note icon at the end of any line of the <em>Budget Top Sheet</em> to say whose quote it is, what the rate includes or what is still to be agreed. Notes stay out of what you export until you tick <em>Include the notes</em>, beside <em>Every line</em>.</li>
                 <li><strong>Rights and Source Material</strong> &mdash; Keep a record of what your script is based on and who gave permission, whether it is about real people, and the editions, translations and adaptations you have sold, with their territories and dates. <em>File &rarr; Export &rarr; Submissions and Pitch &rarr; Rights and Source Material&hellip;</em> points out an agreement that has ended or is about to, and saves the record as a PDF.</li>
+                <li><strong>Hide Budget Amounts</strong> &mdash; <em>Hide amounts</em> in the Budget Top Sheet covers every rate, total and line note on your screen, for when someone is beside you or you are sharing it. You can still work on accounts, lines and days. It covers the budget reports too, and lasts until you choose <em>Show amounts</em>. Exported files still have the amounts.</li>
+                <li><strong>Compare Two Characters&rsquo; Voices</strong> &mdash; Do your characters sound alike? The <em>Character Voices</em> report in <em>Tools &rarr; Analytics &rarr; Reports&hellip;</em> puts any two side by side: how long their sentences are, the words only one of them uses, and all their lines scene by scene.</li>
+                <li><strong>Plan the Inner and Outer Journey</strong> &mdash; In the Beat Board&rsquo;s <em>Templates&hellip;</em>, <em>Inner and Outer Journey</em> lays out eight sequences, with the hook and the lock, and puts how your hero changes inside at the top of each act. A last column asks what each character is for.</li>
+                <li><strong>Page Limits for Self-Tape Sides</strong> &mdash; When you make sides for a self-taped audition, <em>Sides &amp; Selected Pages</em> can now tell you if they run over SAG-AFTRA&rsquo;s page limit. Choose the first self-tape, a low budget one or a later one under <em>Self-tape page limit</em>.</li>
+                <li><strong>Check a Play Against a Call for Plays</strong> &mdash; With a play open, <em>Tools &rarr; Analytics &rarr; Check Before Upload&hellip;</em> compares it with what a theatre or contest asks for. Type in the limits its call gives for running time, pages, actors and the length of the synopsis, and say whether it wants a character page or a script without your name.</li>
               </ul>
               <div className="about-subsection-title">v2.21.0</div>
               <ul className="about-list">
@@ -6636,10 +6658,11 @@ const MenuBar: React.FC<MenuBarProps> = ({
     {submission && (
       <SubmissionPackageDialog {...submission} onClose={() => setSubmission(null)} />
     )}
-    {pitch && <PitchDocumentDialog doc={pitch.doc} pages={pitch.pages} onClose={() => setPitch(null)} />}
+    {pitch && <PitchDocumentDialog doc={pitch.doc} pages={pitch.pages} canKeep={pitch.canKeep} onClose={() => setPitch(null)} />}
+    {pitchScript && <PitchScriptDialog {...pitchScript} onClose={() => setPitchScript(null)} />}
     {coverage && <ScriptCoverageDialog {...coverage} onClose={() => setCoverage(null)} />}
     {uploadScript && (
-      <UploadCheckDialog
+      <BeforeUploadDialog
         script={uploadScript}
         onExport={() => { setUploadScript(null); handleExportPDF(); }}
         onClose={() => setUploadScript(null)}

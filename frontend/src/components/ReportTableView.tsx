@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ReportTable } from '../plugins/registry';
 import { isFigure, reportCellText } from '../utils/scriptReports';
+import { useBudgetAmountsStore } from '../stores/budgetAmountsStore';
 import { toLoadableUrl } from '../utils/imageAsset';
 
 /** A row's picture in the preview, loaded the way the PDF loads it. */
@@ -34,6 +35,7 @@ const PREVIEW_ROWS = 300;
 
 export const ReportTableView: React.FC<{ table: ReportTable }> = ({ table }) => {
   const { t } = useTranslation(['tools']);
+  const hideMoney = useBudgetAmountsStore((s) => s.hidden);
   // A column of figures has its heading over them.
   const figures = table.columns.map((_, i) => table.rows.length > 0 && isFigure(table, table.rows[0][i]));
   return (
@@ -49,7 +51,7 @@ export const ReportTableView: React.FC<{ table: ReportTable }> = ({ table }) => 
           {table.rows.slice(0, PREVIEW_ROWS).map((row, r) => (
             <tr key={r}>
               {table.rowImages && <ReportThumb url={table.rowImages[r]} />}
-              {row.map((v, c) => <td key={c} className={isFigure(table, v) ? 'report-figure' : undefined}>{reportCellText(table, v)}</td>)}
+              {row.map((v, c) => <td key={c} className={isFigure(table, v) ? 'report-figure' : undefined}>{reportCellText(table, v, hideMoney)}</td>)}
             </tr>
           ))}
         </tbody>

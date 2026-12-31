@@ -25,7 +25,7 @@ import { readSceneDetails, SCENE_DETAILS_ATTR } from './sceneDetails';
 import { calendarDays, layOutSchedule, unitKey, type ScheduledDay, type ScheduleScene, type ShootDay } from './shootingSchedule';
 import { scheduleConflictsReport } from './scheduleConflicts';
 import type { ProductionContact } from './productionContacts';
-import { budgetDetail, startingBudget, topSheet, type Budget } from './budget';
+import { budgetDetail, HIDDEN_AMOUNT, startingBudget, topSheet, type Budget } from './budget';
 import { cashFlowTable } from './budgetCashFlow';
 import type { ShootLog } from './shootLog';
 import { takeLogParts, takeLogReport } from './shootLogReports';
@@ -45,6 +45,7 @@ import { omittedScenesReport } from './sceneLists';
 import { characterArcsReport, wantAndNeedReport } from './characterArcs';
 import type { Plotline } from './plotlines';
 import { plotlineBalanceReport } from './plotlineBalanceReport';
+import { characterVoicesReport } from './characterVoicesReport';
 import { bechdelReport } from './bechdelReport';
 import { firstAppearancesReport, representationReport } from './representationReports';
 import { collectMusicalNumbers } from './musicalNumbers';
@@ -101,6 +102,8 @@ export interface ReportInput {
   language?: string | null;
   /** The printed page each top-level node starts on, for the clearance list. */
   pages?: string[];
+  /** The two characters whose voices are compared; absent for the two with the most to say. */
+  voicePair?: readonly string[];
   /** Which of the report's parts to build (BuiltInReport.parts); absent for all of it. */
   part?: string;
 }
@@ -178,7 +181,7 @@ export interface ReportScene {
   seconds: number;
 }
 
-const countWords = (text: string) => text.trim().split(/\s+/).filter(Boolean).length;
+export const countWords = (text: string) => text.trim().split(/\s+/).filter(Boolean).length;
 
 /** Every tag id marked in a node's text. */
 export function collectTagIds(node: JSONContent, out: Set<string>): void {
@@ -472,7 +475,7 @@ const WORD_NAMES = new Set([
 ]);
 
 /** Abbreviations whose full stop does not end a sentence: "Mr. Maya waves." */
-const ABBREVIATION = /(?:^|[^\p{L}])(?:Mr|Mrs|Ms|Mx|Dr|St|Jr|Sr|Prof|Rev|Capt|Lt|Sgt|Col|Gen|Det|Insp)\.["“”'‘’()[\]\s]*$/u;
+export const ABBREVIATION = /(?:^|[^\p{L}])(?:Mr|Mrs|Ms|Mx|Dr|St|Jr|Sr|Prof|Rev|Capt|Lt|Sgt|Col|Gen|Det|Insp)\.["“”'‘’()[\]\s]*$/u;
 /** Text before a word that starts a sentence: nothing, or an end of sentence, then quotes and brackets. */
 const SENTENCE_START = /(?:^|[.!?…:;\n])["“”'‘’()[\]\s]*$/u;
 
@@ -816,7 +819,8 @@ export function healthFindingMessage(finding: HealthFinding): string {
   // Past the target but inside what contests accept is the lighter warning.
   const level = length && length.looseMaxPages !== undefined ? lengthLevel(length, length.pages) : 'ok';
   const suffix = level === 'loose' ? 'Loose' : level === 'beyond' ? 'Beyond' : '';
-  return t(`tools:scriptHealth.${finding.check}${suffix}` as `tools:scriptHealth.${HealthFinding['check']}`, { reference: finding.reference, total: finding.total, names: finding.names && formatList(finding.names), images: finding.images, ...length });
+  return t(`tools:scriptHealth.${finding.check}${suffix}` as `tools:scriptHealth.${HealthFinding['check']}`, { reference: finding.reference, total: finding.total, names: finding.names && formatList(finding.names), images: finding.images,
+    lines: finding.lines, pages: finding.pages !== undefined && formatNumber(finding.pages), ...length });
 }
 
 export function scriptHealthReport(findings: readonly HealthFinding[], dialogueChecks = true): ReportTable {
@@ -838,6 +842,7 @@ export const BUILT_IN_REPORTS: BuiltInReport[] = [
   } },
   { id: 'scenes', get label() { return t('messages:reports.scenes.label'); }, get description() { return t('messages:reports.scenes.description'); }, build: sceneReport },
   { id: 'characters', get label() { return t('messages:reports.characters.label'); }, get description() { return t('messages:reports.characters.description'); }, build: characterReport },
+  { id: 'character-voices', get label() { return t('messages:reports.characterVoices.label'); }, get description() { return t('messages:reports.characterVoices.description'); }, build: (input) => characterVoicesReport(input) },
   { id: 'character-arcs', get label() { return t('messages:reports.characterArcs.label'); }, get description() { return t('messages:reports.characterArcs.description'); }, build: (input) => characterArcsReport(input) },
   { id: 'plotlines', get label() { return t('messages:reports.plotlines.label'); }, get description() { return t('messages:reports.plotlines.description'); }, build: (input) => plotlineBalanceReport(input) },
   { id: 'want-and-need', get label() { return t('story:characters.desire.title'); }, get description() { return t('messages:reports.wantAndNeed.description'); }, build: (input) => wantAndNeedReport(input) },
@@ -934,9 +939,13 @@ function drawReportImage(pdf: import('jspdf').jsPDF, picture: ReportPicture | nu
 /** Whether a cell is a figure of a table that formats its numbers. */
 export const isFigure = (table: ReportTable, value: string | number): value is number => !!table.numberFormat && typeof value === 'number';
 
-/** A cell as the preview and the PDF show it. */
-export function reportCellText(table: ReportTable, value: string | number): string {
-  return isFigure(table, value) ? formatNumber(value, table.numberFormat) : String(value ?? '');
+/** A cell as the preview shows it, without its money while the writer hides amounts. */
+export function reportCellText(table: ReportTable, value: string | number, hideMoney = false): string {
+  const hide = hideMoney && !!table.money;
+  if (isFigure(table, value)) return hide ? HIDDEN_AMOUNT : formatNumber(value, table.numberFormat);
+  const text = String(value ?? '');
+  // Longest first: "$5" is also the start of "$500".
+  return hide ? [...table.money!].sort((a, b) => b.length - a.length).reduce((s, amount) => s.replaceAll(amount, HIDDEN_AMOUNT), text) : text;
 }
 
 /**

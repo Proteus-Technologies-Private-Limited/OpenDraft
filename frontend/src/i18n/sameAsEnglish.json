@@ -321,7 +321,8 @@
     "story:storyBible.question.report.question",
     "story:room.date",
     "story:room.notes",
-    "tools:rights.note"
+    "tools:rights.note",
+    "tools:playCheck.measures.pages"
   ],
   "pt": [
     "addons:assistant.settings.addressExamples",
@@ -331,6 +332,8 @@
     "common:altText.short",
     "dialogs:dubbing.dropFrame",
     "dialogs:pitch.fileSuffix",
+    "dialogs:pitchScript.slide",
+    "dialogs:pitchScript.slideCue",
     "dialogs:submission.field.logline",
     "dialogs:submission.summary.logline",
     "editor:scribble.backspace",

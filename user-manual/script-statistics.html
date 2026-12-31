@@ -121,7 +121,7 @@
 
     <h2 id="script-health">Script Health</h2>
 
-    <p>Open <strong>Tools &gt; Analytics &gt; Script Health</strong> to check for repeated production references, empty scene headings, incomplete dialogue blocks, unresolved script notes, <a href="script-notes.html#setups-payoffs">setups and payoffs</a> that are missing their other half or out of order, and <a href="#similar-names">character names that are easy to mix up</a>. It can also check <a href="#action-lines">how your action lines are written</a>, and a TV script against <a href="#network-standards">network standards</a>. Checks run on your device without an account, internet connection or API key.</p>
+    <p>Open <strong>Tools &gt; Analytics &gt; Script Health</strong> to check for repeated production references, empty scene headings, incomplete dialogue blocks, unresolved script notes, <a href="script-notes.html#setups-payoffs">setups and payoffs</a> that are missing their other half or out of order, and <a href="#similar-names">character names that are easy to mix up</a>. It can also check <a href="#action-lines">how your action lines are written</a>, look for <a href="#talking-scenes">long speeches and talking scenes</a>, and compare a TV script with <a href="#network-standards">network standards</a>. Checks run on your device without an account, internet connection or API key.</p>
 
     <p>Choose <strong>Go to finding</strong> to return to the relevant text. A note that has lost its text anchor offers <strong>Open notes</strong> instead. Findings update while the report is open. <strong>Export CSV&hellip;</strong> includes all findings with scene numbers, headings and excerpts, even when only the first 300 are shown in the dialog. Excerpts are shortened to 180 characters, using the browser's character boundaries where available; older browsers may separate combined letters or emoji sequences. Export results and warnings remain visible after a racing refresh, then clear on the next document edit. Export uses the report selected when you click Export.</p>
 
@@ -154,6 +154,16 @@
       <li><strong>The past tense</strong>, as in <em>Ana walked in</em>, where a script says <em>Ana walks in</em>. It is left alone for what happened before the scene, as in <em>the man who shot her brother</em> or <em>it was once a church</em>. When the check can&rsquo;t tell a past tense verb from a description, it says nothing, so it doesn&rsquo;t catch every one.</li>
     </ul>
     <p>These are matters of style, and each has its uses, so keep the ones you mean. Words in quotation marks, such as a sign, are not checked, and nothing in the script is changed. The check covers English scripts in film and TV formats, not stage plays, audio, AV scripts, comics or manuscripts. For passive voice, use <strong>Edit &gt; Spelling &amp; Grammar &gt; Writing Suggestions&hellip;</strong>.</p>
+
+    <h3 id="talking-scenes">Long speeches and talking scenes</h3>
+
+    <p>Tick <strong>Check for long speeches and long stretches of dialogue with no action</strong> in the Script Health dialog to see where people talk for a long time. The check is off until you turn it on. It lists:</p>
+    <ul>
+      <li><strong>Long speeches</strong>: more than 8 lines of dialogue from one character. A parenthetical doesn&rsquo;t end the speech; action does.</li>
+      <li><strong>Long stretches of dialogue</strong>: more than one page in which two or more speeches follow each other with nothing to look at in between. Any action line ends the stretch, and so does a new scene heading, a shot, a picture, a song or a text message. A parenthetical does not.</li>
+    </ul>
+    <p>Two fields under the box set how many lines and how many pages are too long for you. Lines and pages are counted as they are laid out in your format, so a script with double-spaced dialogue, such as a multi-camera sitcom, reaches a page sooner. The limits are kept on this device with the choice, and apply to the Script Health report too.</p>
+    <p>Many good scenes are all talk, so take these as places to look at again. The check works in any language, in film and TV formats, not stage plays, audio, AV scripts, comics or manuscripts. It does not change the script.</p>
 
     <h3 id="network-standards">Network standards</h3>
 
@@ -192,6 +202,21 @@
       <li><strong>Check these yourself</strong> lists what OpenDraft cannot tell, such as whether you have the rights to the story.</li>
     </ul>
     <p>The page count leaves out the title page. The guides do not say whether it counts, so the check tells you when it would take the PDF over the limit. They ask for standard margins without giving measurements, so the check uses the usual ones. Rules change, so open the guide from the link in the dialog, or check the site, before you pay for an evaluation. <strong>Export PDF&hellip;</strong> goes straight to the PDF options.</p>
+
+    <h3 id="play-check">Check a Play Against a Call for Plays</h3>
+    <p>With a <em>Stage Play</em>, <em>Stage Play (UK)</em> or <em>Musical</em> open, <strong>Check Before Upload&hellip;</strong> compares it with one theatre&rsquo;s or contest&rsquo;s call for plays instead. Calls ask for very different things, so you type in what yours says and leave the rest empty. The limits stay on your device for the next play until you choose <strong>Clear the Limits</strong>.</p>
+    <table>
+      <thead><tr><th>What the call asks for</th><th>What it is compared with</th></tr></thead>
+      <tbody>
+        <tr><td>Running time</td><td>The script&rsquo;s estimated runtime, without the pages before the play. If you have timed a reading, type the real time under <strong>This play</strong>.</td></tr>
+        <tr><td>Pages</td><td>The pages of the play, without the title page and the character page.</td></tr>
+        <tr><td>Actors</td><td>One for each line of the character page, or for each speaking character if there is none. If actors play more than one part, type how many you need under <strong>This play</strong>.</td></tr>
+        <tr><td>Synopsis</td><td>The words of the synopsis in the project&rsquo;s <em>Project Properties</em>.</td></tr>
+        <tr><td>A character page</td><td>Whether the script lists its characters with the <em>Cast List</em> element, and whether they are still the example names.</td></tr>
+        <tr><td>Your name</td><td>Whether your name or contact details, as in the project and on the title page, are where the call does not want them: on the title page, in the header or footer, or in the script itself.</td></tr>
+      </tbody>
+    </table>
+    <p>An estimated running time that is only just outside the limit is under <strong>Worth improving</strong> rather than <strong>To fix</strong>, as the play may run shorter or longer when read aloud. What you type under <strong>This play</strong> is not kept. To send the play without your name, choose <em>Anonymous</em> in the <a href="import-export.html#export-submission-play">Submission Package</a>.</p>
 
     <h2 id="overview">Overview Cards</h2>
 
@@ -337,6 +362,7 @@
       <tbody>
         <tr><td>Scene Report</td><td>Every scene: number, heading, interior or exterior, location, time of day, length in eighths of a page, estimated screen time, who speaks and its word count</td></tr>
         <tr><td>Character Report</td><td>Every speaking character: role and gender from their profile, speeches, words, their share of the dialogue, and the scenes they speak in</td></tr>
+        <tr id="character-voices"><td>Character Voices</td><td>How two characters talk, side by side, to hear whether they sound like two people. Choose them above the report; it starts with the two who say the most. For each: speeches, words, words per speech and per sentence, their longest sentence, and the words only they use, most used first, up to 40. Below that are all their lines, scene by scene. Everything they say under one name counts as one speech, even with a parenthetical in the middle. Characters&rsquo; names are not listed as words. Lyrics, parentheticals, omitted scenes and suggestions nobody has accepted yet are left out. A character who says far more also has more words of their own, so the fairest comparison is between two who say about as much</td></tr>
         <tr><td>Character Arcs</td><td>Every scene with a <a href="characters.html#character-arcs">character arc</a> note, a column for each character who has one</td></tr>
         <tr id="plotline-balance"><td>Plotline Balance</td><td>Each <a href="beat-board.html#plotlines">plotline</a> of the Story Timeline, such as the A, B and C stories of an episode: how many scenes and pages it has, its share of the script&rsquo;s pages, its estimated screen time, the scenes it starts and ends in and how far into the script that is, and its longest gap: the most pages it is away for between two of its scenes, and which two. A scene in several plotlines counts for each, so the shares can add up to more than 100%. Scenes in no plotline come last. Omitted scenes, and anything before the first scene heading, are not counted</td></tr>
         <tr><td>Want and Need</td><td>Each character&rsquo;s <a href="characters.html#want-and-need">want, need and contradiction</a>, with how many scenes test it and which; the summary counts those no scene tests yet</td></tr>
@@ -494,6 +520,7 @@
     <p><strong>Export CSV&hellip;</strong> and <strong>Export PDF&hellip;</strong> save the top sheet, or the whole budget when you tick <strong>Every line</strong>. Both are also listed under <strong>Reports</strong>. The budget is saved in the script, so anyone you give the .odraft file to, or who joins a live session, can read it. It is not written into PDF, Final Draft, Fountain or other script exports.</p>
     <p id="budget-watermark">Before sending a budget out, use <strong>PDF with Watermark or Password&hellip;</strong> beside them. It saves the same view with text across every page or at its foot, one copy per recipient with their name on it, or a password to open the file, as it does for <a href="import-export.html#export-pdf-secure">scripts</a>.</p>
     <p>To keep what people are paid to yourself, tick <strong>Leave the budget out of exported OpenDraft files and project ZIPs</strong>. The budget stays in your script, and in its backups and a file you opened from disk and save back to, but not in what you export, nor in the version history of a project ZIP. Live sessions still share it. <strong>Remove the budget</strong> deletes it from the script; checkpoints and backups made earlier still hold it.</p>
+    <p id="budget-hide-amounts">To work on the budget next to someone, or while sharing your screen, choose <strong>Hide amounts</strong> at the top. Every rate, total, cutoff, cap and limit, and what is left or over, is covered in all three views, in the rate list and in the budget reports, including the series ones. So are the notes on lines, which often have amounts in them. You can still add accounts and lines and change quantities and percentages; to change an amount or a note, choose <strong>Show amounts</strong>. The amounts stay hidden the next time you open OpenDraft on this device. Exported CSV and PDF files still have them, and so does the script, so other people in a live session see them unless they hide them too.</p>
 
     <h3 id="budget-caps">Caps and spending limits</h3>
     <p>To stop a line from costing more than an agreed amount, such as a kit rental at 50 a day but never more than 500, press <strong>&le;</strong> at the end of the line and type <strong>Most this line can cost</strong>. The line counts up to that amount and no further, however many days the schedule gives it, and says what it would come to without the cap. Fringes are charged on the capped amount. The cap is on the whole line, not on each person. Press <strong>&le;</strong> again to take it off. Budget Detail has a column for the caps.</p>

@@ -1,11 +1,11 @@
 {
-  "version": "0628433bd6664058",
+  "version": "7b6502b2246388f9",
   "pages": [
     {
       "slug": "index.html",
       "title": "Home",
       "section": "Getting Started",
-      "hash": "9e4b1cf05dbcf804"
+      "hash": "714669b0f205f9b1"
     },
     {
       "slug": "getting-started.html",
@@ -71,7 +71,7 @@
       "slug": "beat-board.html",
       "title": "Beat Board",
       "section": "Story Planning",
-      "hash": "9cad94986c039a96"
+      "hash": "734282ffc0ee578d"
     },
     {
       "slug": "outline.html",
@@ -83,7 +83,7 @@
       "slug": "characters.html",
       "title": "Character Profiles",
       "section": "Characters & Notes",
-      "hash": "fbdea14b262f39f8"
+      "hash": "96c15493d7d32e36"
     },
     {
       "slug": "script-notes.html",
@@ -101,7 +101,7 @@
       "slug": "script-statistics.html",
       "title": "Script Statistics & Timing",
       "section": "Analysis",
-      "hash": "854c988d025eabaa"
+      "hash": "32055d844cfc5e45"
     },
     {
       "slug": "table-read.html",
@@ -155,7 +155,7 @@
       "slug": "import-export.html",
       "title": "Import & Export",
       "section": "Projects & Files",
-      "hash": "711504967ef647b1"
+      "hash": "976a9e5dd11f139a"
     },
     {
       "slug": "format-compatibility.html",

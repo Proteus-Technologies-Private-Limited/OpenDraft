@@ -4,11 +4,14 @@ import { FaDownload } from 'react-icons/fa';
 import type { ReportTable } from '../../plugins/registry';
 import { saveReport } from '../../utils/reportExport';
 import { isFigure, reportCellText, reportsFor } from '../../utils/scriptReports';
+import { useBudgetAmountsStore } from '../../stores/budgetAmountsStore';
+import { AmountsHiddenNote, HideAmountsButton } from '../BudgetAmounts';
 import { DEFAULT_TIMING_OPTIONS } from '../../utils/scriptTiming';
 import { normalizePluginData } from '../../utils/pluginData';
 import { STORY_BIBLE_KEY, readStoryBible } from '../../utils/storyBible';
 import { knowledgeScenes } from '../../utils/storyKnowledge';
 import { readingLanguage, savedLanguage } from '../../utils/documentLanguage';
+import VoicePairPicker from '../VoicePairPicker';
 import type { LoadedScript } from './toolTypes';
 
 interface Props {
@@ -25,7 +28,9 @@ const ReportsToolPanel: React.FC<Props> = ({ loaded, onError }) => {
     [loaded],
   );
   const [selectedId, setSelectedId] = useState(availableReports[0]?.id ?? 'scenes');
+  const [voices, setVoices] = useState<string[]>();
   const [busy, setBusy] = useState<'csv' | 'pdf' | null>(null);
+  const hideMoney = useBudgetAmountsStore((s) => s.hidden);
 
   const table: ReportTable | null = useMemo(() => {
     const report = availableReports.find((r) => r.id === selectedId) ?? availableReports[0];
@@ -47,6 +52,7 @@ const ReportsToolPanel: React.FC<Props> = ({ loaded, onError }) => {
         plotlines: loaded.plotlines,
         sceneFieldSetup: loaded.sceneFieldSetup,
         title: loaded.title,
+        voicePair: voices,
         language: readingLanguage(loaded.doc, savedLanguage(loaded.payload ?? {})),
         knowledge: [{
           entries: readStoryBible(normalizePluginData(loaded.payload?._pluginData)[STORY_BIBLE_KEY]),
@@ -57,7 +63,7 @@ const ReportsToolPanel: React.FC<Props> = ({ loaded, onError }) => {
       console.warn('[reports] failed building report:', err);
       return null;
     }
-  }, [availableReports, loaded, selectedId]);
+  }, [availableReports, loaded, selectedId, voices]);
 
   const handleExport = async (kind: 'csv' | 'pdf') => {
     if (!table) return;
@@ -114,7 +120,9 @@ const ReportsToolPanel: React.FC<Props> = ({ loaded, onError }) => {
 
       {table && (
         <div style={{ marginTop: 16 }}>
+          {selectedId === 'character-voices' && <VoicePairPicker doc={loaded.doc} value={voices} onChange={setVoices} />}
           {table.summary && <p className="od-tools-muted">{table.summary}</p>}
+          {table.money && <div className="budget-amounts"><HideAmountsButton /><AmountsHiddenNote /></div>}
           {table.rows.length === 0 ? (
             <p className="od-tools-muted">{t('tools:reports.empty')}</p>
           ) : (
@@ -134,7 +142,7 @@ const ReportsToolPanel: React.FC<Props> = ({ loaded, onError }) => {
                   <tbody>
                     {table.rows.slice(0, PREVIEW_ROWS).map((row, rIdx) => (
                       <tr key={rIdx}>
-                        {row.map((cell, cIdx) => <td key={cIdx} className={isFigure(table, cell) ? 'report-figure' : undefined}>{reportCellText(table, cell)}</td>)}
+                        {row.map((cell, cIdx) => <td key={cIdx} className={isFigure(table, cell) ? 'report-figure' : undefined}>{reportCellText(table, cell, hideMoney)}</td>)}
                       </tr>
                     ))}
                   </tbody>

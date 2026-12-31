@@ -95,6 +95,16 @@ The first version covers:
   A sentence that opens with a character's name (from the cues and the profiles)
   is not read as opening with a verb: "Drew opens the door".
   Text in quotation marks, struck suggestions and passages in another language are skipped. Passive voice stays with Writing Suggestions.
+- Long speeches and talking scenes (`utils/talkingScenes.ts`), off until the
+  writer ticks it (`utils/talkingScenesInput.ts`), for the Reports version too.
+  Any language; the same formats as the action line check, and the dialog says so
+  when it cannot run. The writer sets both limits, kept on the device: a speech of
+  more than 8 lines, and a stretch of dialogue longer than 1 page. Both are counted
+  with pagination's own columns, spacing and line heights. A speech is the dialogue
+  under one name; parentheticals, notes and empty lines do not end it, and each side
+  of dual dialogue is its own speech, in its narrower column. A stretch needs at
+  least two speeches and ends at anything else with text (action, scene heading,
+  shot, lyrics, text message) or a picture. Struck suggestions are not counted.
 
 **Go to finding** closes the report and selects the current text location.
 An unresolved note whose mark is missing offers **Open notes**, filtered to that

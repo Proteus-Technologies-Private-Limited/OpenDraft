@@ -1111,6 +1111,10 @@
       "snowflake": {
         "name": "La méthode du flocon",
         "hint": "Les dix étapes de Randy Ingermanson : une phrase devient un plan complet, puis un premier jet."
+      },
+      "innerOuter": {
+        "name": "Parcours intérieur et extérieur",
+        "hint": "Huit séquences, les quatre étapes intérieures du héros à côté, et le rôle de chaque personnage. D’après Scott Myers."
       }
     },
     "column": {
@@ -1130,7 +1134,8 @@
       "idea": "L’idée",
       "snowSummary": "Résumer",
       "snowExpand": "Développer",
-      "snowScenes": "Scènes"
+      "snowScenes": "Scènes",
+      "cast": "Personnages"
     },
     "beat": {
       "setup": {
@@ -1411,6 +1416,50 @@
       "snowDraft": {
         "title": "Premier jet",
         "text": "Écrivez-le, scène par scène."
+      },
+      "innerDivided": {
+        "title": "Intérieur : divisé",
+        "text": "Que montre le héros au monde, et que cache-t-il, même à lui-même ?"
+      },
+      "innerApart": {
+        "title": "Intérieur : il se défait",
+        "text": "Quelles vieilles croyances et habitudes ne marchent plus, et que voit-on à travers les fissures ?"
+      },
+      "innerTogether": {
+        "title": "Intérieur : il se reconstruit",
+        "text": "En quoi commence-t-il à se faire confiance, et qui l’aide ?"
+      },
+      "innerWhole": {
+        "title": "Intérieur : entier",
+        "text": "Que fait-il au point culminant qu’il n’aurait pas pu faire au début ?"
+      },
+      "hook": {
+        "title": "L’accroche",
+        "text": "L’événement qui, à la fin de la séquence 1, entraîne le héros dans l’histoire."
+      },
+      "lock": {
+        "title": "Le verrou",
+        "text": "Le héros s’engage, ou y est forcé. À partir d’ici, plus de retour en arrière."
+      },
+      "roleOpponent": {
+        "title": "Adversaire",
+        "text": "Qui ou quoi s’oppose au héros, et quel défaut fait-il ressortir chez lui ?"
+      },
+      "roleBond": {
+        "title": "Lien le plus proche",
+        "text": "De qui le héros est-il le plus proche, et qu’est-ce que cette personne éveille en lui ?"
+      },
+      "roleGuide": {
+        "title": "Le guide",
+        "text": "Qui sait une chose que le héros doit apprendre, et comment la lui enseigne-t-il ?"
+      },
+      "roleWildCard": {
+        "title": "L’imprévisible",
+        "text": "Qui met sans cesse le héros à l’épreuve, allié un instant et menace l’instant d’après ?"
+      },
+      "roleHero": {
+        "title": "Personnage principal",
+        "text": "Que veut-il, et de quoi a-t-il besoin sans le savoir ?"
       }
     },
     "added": "{{name}} a été ajouté au tableau."

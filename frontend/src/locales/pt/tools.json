@@ -62,6 +62,12 @@
     "namesSoundAlike": "Estes nomes têm som parecido: {{names}}.",
     "namesLookAlike": "Estes nomes são escritos quase da mesma forma: {{names}}.",
     "namesStartAlike": "Estes nomes começam da mesma forma: {{names}}.",
+    "talkingScenesCheck": "Verificar falas longas e trechos longos de diálogo sem ação",
+    "speechLinesLimit": "Listar falas com mais de (linhas)",
+    "dialoguePagesLimit": "Listar diálogo sem ação com mais de (páginas)",
+    "talkingScenesSkipped": "As falas e os diálogos não são verificados aqui. A verificação é para roteiros em formato de cinema ou TV.",
+    "longSpeech": "Esta fala tem {{lines}} linhas. Veja se ela pode dizer o mesmo em menos, ou se alguém pode responder ou fazer algo no meio.",
+    "talkingScene": "A partir daqui, o diálogo segue por cerca de {{pages}} páginas sem ação. Veja se o público poderia ver algo acontecer em vez de ouvir falar disso.",
     "actionLinesSkipped": "As linhas de ação não são verificadas aqui. A verificação é para roteiros em inglês, em formato de cinema ou TV.",
     "beginsTo": "“{{reference}}” adia a ação. Experimente só o verbo, ou um mais exato.",
     "weSee": "“{{reference}}” lembra o leitor da câmera. Experimente dizer apenas o que está ali.",
@@ -382,7 +388,17 @@
     "noLocations": "Nenhuma locação",
     "tag": "Tag",
     "noTags": "Nenhuma tag de produção",
-    "twoUp": "Duas páginas por folha (paisagem)"
+    "twoUp": "Duas páginas por folha (paisagem)",
+    "selfTape": {
+      "label": "Limite de páginas para self-tape",
+      "off": "Não verificar",
+      "first": "Primeira self-tape (limite: {{limit}})",
+      "firstLowBudget": "Primeira self-tape, baixo orçamento (limite: {{limit}})",
+      "later": "Segunda self-tape ou posterior (limite: {{limit}})",
+      "within": "Páginas de roteiro escolhidas: {{pages}}. Dentro do limite do SAG-AFTRA, que é {{limit}}.",
+      "over": "Páginas de roteiro escolhidas: {{pages}}. Acima do limite do SAG-AFTRA, que é {{limit}}. Escolha menos cenas.",
+      "help": "Conta só as cenas escolhidas, não o restante das páginas delas."
+    }
   },
   "search": {
     "title": "Localizar e substituir",
@@ -934,6 +950,10 @@
     "comparedWith": "Comparado com {{name}}",
     "contingency": "Contingência",
     "namedPercent": "{{name}} ({{percent}}%)",
+    "hideAmounts": "Ocultar valores",
+    "showAmounts": "Mostrar valores",
+    "amountsHidden": "Os valores estão ocultos nesta tela. Os arquivos exportados ainda os contêm.",
+    "showToChange": "Mostre os valores para alterar isto",
     "leaveOut": "Deixar o orçamento fora dos arquivos do OpenDraft e dos ZIPs de projeto exportados",
     "removeBudget": "Remover o orçamento",
     "removeBudgetConfirm": "Remover o orçamento deste roteiro, com todas as contas, linhas e valores? Isso não pode ser desfeito. Os pontos de controle e backups anteriores ainda o contêm.",
@@ -1913,6 +1933,52 @@
       "tag": "O tag tem cerca de {{length}} páginas. Mantenha-o em {{max}} ou menos.",
       "tagOk": "O tag não passa de {{max}} páginas.",
       "laterEpisode": "Parece um episódio posterior: “{{text}}”. {{site}} só aceita pilotos."
+    }
+  },
+  "playCheck": {
+    "title": "Comparar com uma chamada de peças",
+    "intro": "Digite o que o teatro ou o concurso pede. Deixe um campo vazio se a chamada não disser. Nada sai deste dispositivo.",
+    "atLeast": "No mínimo",
+    "atMost": "No máximo",
+    "thisPlay": "Esta peça",
+    "measures": {
+      "minutes": "Duração (minutos)",
+      "pages": "Páginas",
+      "actors": "Atores",
+      "synopsis": "Sinopse (palavras)"
+    },
+    "figures": "A duração é uma estimativa, de cerca de um minuto por página. Digite o tempo real se você cronometrou uma leitura, e o número de atores se alguém faz mais de um papel. As páginas não incluem a folha de rosto nem a página de personagens.",
+    "characterPage": "A chamada pede uma página de personagens",
+    "name": "Seu nome",
+    "names": {
+      "any": "A chamada não diz",
+      "titlePage": "Só na folha de rosto",
+      "nowhere": "Em nenhum lugar do texto"
+    },
+    "clear": "Limpar os limites",
+    "empty": "Digite um limite para comparar a peça com ele.",
+    "ready": "Nada aqui contraria a chamada.",
+    "needsFixing": "A peça não atende à chamada como está.",
+    "limits": "Uma chamada pode pedir coisas que não aparecem aqui, como um tema, onde a peça já foi encenada ou um nome de arquivo sem o seu nome. Leia-a inteira antes de enviar a peça.",
+    "range": {
+      "between": "de {{min}} a {{max}}",
+      "atLeast": "{{min}} ou mais",
+      "atMost": "{{max}} ou menos"
+    },
+    "findings": {
+      "minutes": "Duração em minutos: cerca de {{value}}. Limite da chamada: {{range}}.",
+      "pages": "Páginas: {{value}}. Limite da chamada: {{range}}.",
+      "actors": "Atores: {{value}}. Limite da chamada: {{range}}.",
+      "synopsis": "Palavras da sinopse: {{value}}. Limite da chamada: {{range}}.",
+      "noSynopsis": "O projeto não tem sinopse. Escreva uma em Propriedades do projeto.",
+      "characterPage": "O texto tem uma página de personagens.",
+      "noCharacterPage": "O texto não tem página de personagens. Liste-os antes da primeira cena com o elemento Elenco.",
+      "exampleCharacterPage": "A página de personagens ainda tem os nomes de exemplo.",
+      "nameOk": "Seu nome não aparece em nenhum lugar que a chamada exclua.",
+      "writerUnknown": "Seu nome não está no projeto nem na folha de rosto, então o OpenDraft não pode procurá-lo.",
+      "writerTitlePage": "A folha de rosto traz seu nome ou seus contatos. O pacote de envio pode omiti-los: escolha Anônimo nele.",
+      "writerHeader": "O cabeçalho ou o rodapé traz seu nome.",
+      "writerScript": "Seu nome ou seus contatos estão no próprio texto."
     }
   }
 }

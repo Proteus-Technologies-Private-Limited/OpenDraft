@@ -3809,6 +3809,10 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
   font: inherit; padding: 4px 6px; border-radius: 4px; max-width: 100%;
   border: 1px solid var(--fd-border); background: var(--fd-input-bg); color: var(--fd-text);
 }
+/* Character Voices: the two compared, over their lines. */
+.voice-pair { display: flex; flex-wrap: wrap; gap: 0 16px; }
+.voice-pair ~ .reports-table-wrap td, .voice-pair ~ .od-tools-table-wrap td { white-space: pre-line; overflow-wrap: anywhere; vertical-align: top; }
+.voice-pair ~ .reports-table-wrap td:not(:first-child) { min-width: 180px; }
 .reports-list, .reports-preview { min-height: 0; overflow: auto; }
 .reports-list li, .reports-preview > * { flex-shrink: 0; }
 .reports-preview { flex: 1; min-width: 0; display: flex; flex-direction: column; }
@@ -4179,6 +4183,7 @@ button.story-bible-question-place:hover { background: var(--fd-menu-hover); }
 .sides-scene:hover { background: var(--fd-menu-hover); }
 .sides-scene-number { min-width: 2.5em; color: var(--fd-text-muted); font-variant-numeric: tabular-nums; }
 .sides-scene-heading { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.self-tape-over { margin: 10px 0 0; padding: 8px 10px; border-inline-start: 3px solid #d97706; background: rgba(217, 119, 6, 0.14); font-size: 13px; line-height: 1.4; color: inherit; }
 .sides-count { font-size: 12px; color: var(--fd-text-muted); }
 
 .character-highlight { border: none; margin: 12px 0 0; padding: 0; min-width: 0; }
@@ -16598,6 +16603,8 @@ button.beat-scene-chip:hover { border-color: var(--fd-accent); color: var(--fd-a
 .external-save-review button:disabled { opacity: .5; cursor: not-allowed; }
 .script-health-dialog { width: 52rem; max-width: calc(100vw - 2rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)); min-width: 0; }
 .script-health-findings { padding-inline-start: 1.5rem; }
+.script-health-limits { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-bottom: 8px; padding-inline-start: 1.5rem; }
+.script-health-dialog .script-health-limits label { align-items: center; margin: 0; }
 .script-health-network { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
 .script-health-dialog .script-health-network label { align-items: center; margin: 0; }
 .storyboard-dialog { width: 64rem; max-width: calc(100vw - 2rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)); min-width: 0; }
@@ -17927,6 +17934,11 @@ html.foldable.fold-laptop .fold-panel-dock { top: var(--fold-laptop-panel-top, c
 .print-check-group.fix h3 { color: var(--fd-error-text); }
 .print-check-group ul { margin: 0; padding-inline-start: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 1.45; color: var(--fd-text); }
 .print-check-pages { display: block; font-size: 13px; color: var(--fd-text-muted); }
+.play-check-limits { width: 100%; border-collapse: collapse; font-size: 14px; color: var(--fd-text); }
+.play-check-limits th { font-weight: 400; text-align: start; color: var(--fd-text-muted); }
+.play-check-limits th, .play-check-limits td { padding-block: 3px; padding-inline: 0 8px; }
+.play-check-limits .props-input { width: 100%; min-width: 0; box-sizing: border-box; }
+.play-check-limits td { width: 19%; }
 @media (max-width: 520px) {
   .book-details-dialog .pdf-export-field { flex-direction: column; align-items: stretch; gap: 4px; }
   .book-details-dialog .pdf-export-field > span { flex: none; }

@@ -62,6 +62,12 @@
     "namesSoundAlike": "These names sound alike: {{names}}.",
     "namesLookAlike": "These names are spelled almost the same: {{names}}.",
     "namesStartAlike": "These names start alike: {{names}}.",
+    "talkingScenesCheck": "Check for long speeches and long stretches of dialogue with no action",
+    "speechLinesLimit": "List speeches longer than (lines)",
+    "dialoguePagesLimit": "List dialogue with no action longer than (pages)",
+    "talkingScenesSkipped": "Speeches and dialogue are not checked here. The check is for scripts in a film or TV format.",
+    "longSpeech": "This speech is {{lines}} lines long. See whether it can say the same in fewer, or let someone answer or do something partway.",
+    "talkingScene": "From here, dialogue runs for about {{pages}} pages with no action. See whether the audience could watch something happen instead of hearing about it.",
     "actionLinesSkipped": "Action lines are not checked here. The check is for scripts in English, in a film or TV format.",
     "beginsTo": "“{{reference}}” puts off the action. Try the verb on its own, or a more exact one.",
     "weSee": "“{{reference}}” reminds the reader of the camera. Try saying only what is there.",
@@ -368,7 +374,17 @@
     "noLocations": "No locations",
     "tag": "Tag",
     "noTags": "No production tags",
-    "twoUp": "Two pages per sheet (landscape)"
+    "twoUp": "Two pages per sheet (landscape)",
+    "selfTape": {
+      "label": "Self-tape page limit",
+      "off": "Don’t check",
+      "first": "First self-tape (limit: {{limit}})",
+      "firstLowBudget": "First self-tape, low budget (limit: {{limit}})",
+      "later": "Second or later self-tape (limit: {{limit}})",
+      "within": "Script pages chosen: {{pages}}. Within the SAG-AFTRA limit of {{limit}}.",
+      "over": "Script pages chosen: {{pages}}. Over the SAG-AFTRA limit of {{limit}}. Choose fewer scenes.",
+      "help": "Counts the chosen scenes only, not the rest of their pages."
+    }
   },
   "search": {
     "title": "Find & Replace",
@@ -900,6 +916,10 @@
     "comparedWith": "Compared with {{name}}",
     "contingency": "Contingency",
     "namedPercent": "{{name}} ({{percent}}%)",
+    "hideAmounts": "Hide amounts",
+    "showAmounts": "Show amounts",
+    "amountsHidden": "Amounts are hidden on this screen. Exported files still have them.",
+    "showToChange": "Show amounts to change this",
     "leaveOut": "Leave the budget out of exported OpenDraft files and project ZIPs",
     "removeBudget": "Remove the budget",
     "removeBudgetConfirm": "Remove the budget from this script, with all its accounts, lines and rates? This cannot be undone. Checkpoints and backups made earlier still hold it.",
@@ -1871,6 +1891,52 @@
       "tag": "The tag is about {{length}} pages long. Keep it to {{max}} or fewer.",
       "tagOk": "The tag is no longer than {{max}} pages.",
       "laterEpisode": "This looks like a later episode: “{{text}}”. {{site}} takes pilots only."
+    }
+  },
+  "playCheck": {
+    "title": "Check Against a Call for Plays",
+    "intro": "Type in what the theatre or contest asks for. Leave a box empty if its call does not say. Nothing leaves this device.",
+    "atLeast": "At least",
+    "atMost": "At most",
+    "thisPlay": "This play",
+    "measures": {
+      "minutes": "Running time (minutes)",
+      "pages": "Pages",
+      "actors": "Actors",
+      "synopsis": "Synopsis (words)"
+    },
+    "figures": "The running time is an estimate, at about a minute a page. Type in the real time if you have timed a reading, and the number of actors if some play more than one part. Pages leave out the title page and the character page.",
+    "characterPage": "The call asks for a character page",
+    "name": "Your name",
+    "names": {
+      "any": "The call does not say",
+      "titlePage": "Only on the title page",
+      "nowhere": "Nowhere in the script"
+    },
+    "clear": "Clear the Limits",
+    "empty": "Type in a limit to check the play against it.",
+    "ready": "Nothing here goes against the call.",
+    "needsFixing": "The play does not meet the call as it is.",
+    "limits": "A call can ask for things this cannot see, such as a theme, where the play has been staged, or a file name without your name. Read it through before you send the play.",
+    "range": {
+      "between": "{{min}} to {{max}}",
+      "atLeast": "{{min}} or more",
+      "atMost": "{{max}} or fewer"
+    },
+    "findings": {
+      "minutes": "Running time in minutes: about {{value}}. The call’s limit: {{range}}.",
+      "pages": "Pages: {{value}}. The call’s limit: {{range}}.",
+      "actors": "Actors: {{value}}. The call’s limit: {{range}}.",
+      "synopsis": "Words in the synopsis: {{value}}. The call’s limit: {{range}}.",
+      "noSynopsis": "The project has no synopsis. Write one in its Project Properties.",
+      "characterPage": "The script has a character page.",
+      "noCharacterPage": "The script has no character page. List the characters before the first scene, using the Cast List element.",
+      "exampleCharacterPage": "The character page still has the example names.",
+      "nameOk": "Your name was not found anywhere the call rules out.",
+      "writerUnknown": "Your name is not in the project or on the title page, so OpenDraft cannot look for it.",
+      "writerTitlePage": "The title page names you or gives your contact details. The Submission Package can leave them out: choose Anonymous there.",
+      "writerHeader": "The header or footer names you.",
+      "writerScript": "Your name or contact details are in the script itself."
     }
   }
 }

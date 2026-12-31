@@ -62,6 +62,12 @@
     "namesSoundAlike": "Bu adların söylenişi birbirine benziyor: {{names}}.",
     "namesLookAlike": "Bu adlar neredeyse aynı yazılıyor: {{names}}.",
     "namesStartAlike": "Bu adlar aynı şekilde başlıyor: {{names}}.",
+    "talkingScenesCheck": "Uzun konuşmaları ve aksiyonsuz uzun diyalogları denetle",
+    "speechLinesLimit": "Şundan uzun konuşmaları listele (satır)",
+    "dialoguePagesLimit": "Şundan uzun aksiyonsuz diyalogları listele (sayfa)",
+    "talkingScenesSkipped": "Konuşmalar ve diyaloglar burada denetlenmiyor. Bu denetim, film veya TV biçimindeki senaryolar içindir.",
+    "longSpeech": "Bu konuşma {{lines}} satır. Aynı şeyi daha kısa söyleyip söyleyemeyeceğine ya da arada birinin yanıt verip bir şey yapıp yapamayacağına bakın.",
+    "talkingScene": "Buradan sonra diyalog, aksiyon olmadan yaklaşık {{pages}} sayfa sürüyor. İzleyicinin bir şeyi duymak yerine olurken görüp göremeyeceğine bakın.",
     "actionLinesSkipped": "Aksiyon satırları burada denetlenmiyor. Bu denetim, film veya TV biçimindeki İngilizce senaryolar içindir.",
     "beginsTo": "“{{reference}}” aksiyonu geciktiriyor. Fiili tek başına ya da daha kesin bir fiil deneyin.",
     "weSee": "“{{reference}}” okura kamerayı hatırlatıyor. Yalnızca orada olanı söylemeyi deneyin.",
@@ -368,7 +374,17 @@
     "noLocations": "Mekân yok",
     "tag": "Etiket",
     "noTags": "Yapım etiketi yok",
-    "twoUp": "Kâğıt başına iki sayfa (yatay)"
+    "twoUp": "Kâğıt başına iki sayfa (yatay)",
+    "selfTape": {
+      "label": "Self-tape sayfa sınırı",
+      "off": "Denetleme",
+      "first": "İlk self-tape (sınır: {{limit}})",
+      "firstLowBudget": "İlk self-tape, düşük bütçe (sınır: {{limit}})",
+      "later": "İkinci veya sonraki self-tape (sınır: {{limit}})",
+      "within": "Seçilen senaryo sayfası: {{pages}}. SAG-AFTRA sınırı içinde (sınır: {{limit}}).",
+      "over": "Seçilen senaryo sayfası: {{pages}}. SAG-AFTRA sınırının üzerinde (sınır: {{limit}}). Daha az sahne seçin.",
+      "help": "Yalnızca seçilen sahneler sayılır, sayfalarının kalanı sayılmaz."
+    }
   },
   "search": {
     "title": "Bul ve değiştir",
@@ -900,6 +916,10 @@
     "comparedWith": "Karşılaştırılan: {{name}}",
     "contingency": "Beklenmeyen giderler",
     "namedPercent": "{{name}} (%{{percent}})",
+    "hideAmounts": "Tutarları gizle",
+    "showAmounts": "Tutarları göster",
+    "amountsHidden": "Tutarlar bu ekranda gizli. Dışa aktarılan dosyalarda yine yer alır.",
+    "showToChange": "Bunu değiştirmek için tutarları gösterin",
     "leaveOut": "Bütçeyi dışa aktarılan OpenDraft dosyalarına ve proje ZIP’lerine ekleme",
     "removeBudget": "Bütçeyi kaldır",
     "removeBudgetConfirm": "Bütçe tüm hesapları, satırları ve ücretleriyle bu senaryodan kaldırılsın mı? Bu işlem geri alınamaz. Daha önceki kontrol noktaları ve yedekler bütçeyi içermeye devam eder.",
@@ -1871,6 +1891,52 @@
       "tag": "Tag yaklaşık {{length}} sayfa. En fazla {{max}} sayfa olsun.",
       "tagOk": "Tag en fazla {{max}} sayfa.",
       "laterEpisode": "Bu, sonraki bölümlerden birine benziyor: “{{text}}”. {{site}} yalnızca pilot kabul eder."
+    }
+  },
+  "playCheck": {
+    "title": "Oyun Çağrısıyla Karşılaştır",
+    "intro": "Tiyatronun ya da yarışmanın istediklerini yazın. Çağrıda belirtilmeyen kutuyu boş bırakın. Hiçbir şey bu cihazdan çıkmaz.",
+    "atLeast": "En az",
+    "atMost": "En çok",
+    "thisPlay": "Bu oyun",
+    "measures": {
+      "minutes": "Süre (dakika)",
+      "pages": "Sayfa",
+      "actors": "Oyuncu",
+      "synopsis": "Özet (kelime)"
+    },
+    "figures": "Süre, sayfa başına yaklaşık bir dakikalık bir tahmindir. Bir okumada süre tuttuysanız gerçek süreyi, bazı oyuncular birden çok rol oynuyorsa oyuncu sayısını yazın. Kapak sayfası ve karakter sayfası sayılmaz.",
+    "characterPage": "Çağrı bir karakter sayfası istiyor",
+    "name": "Adınız",
+    "names": {
+      "any": "Çağrıda belirtilmiyor",
+      "titlePage": "Yalnızca kapak sayfasında",
+      "nowhere": "Metnin hiçbir yerinde"
+    },
+    "clear": "Sınırları Temizle",
+    "empty": "Oyunu karşılaştırmak için bir sınır yazın.",
+    "ready": "Burada çağrıya aykırı bir şey yok.",
+    "needsFixing": "Oyun bu hâliyle çağrıya uymuyor.",
+    "limits": "Çağrı, burada görülemeyen şeyler de isteyebilir: bir tema, oyunun nerede sahnelendiği ya da adınızı içermeyen bir dosya adı. Oyunu göndermeden önce çağrının tamamını okuyun.",
+    "range": {
+      "between": "{{min}} ile {{max}} arası",
+      "atLeast": "{{min}} veya daha çok",
+      "atMost": "{{max}} veya daha az"
+    },
+    "findings": {
+      "minutes": "Dakika olarak süre: yaklaşık {{value}}. Çağrının sınırı: {{range}}.",
+      "pages": "Sayfa: {{value}}. Çağrının sınırı: {{range}}.",
+      "actors": "Oyuncu: {{value}}. Çağrının sınırı: {{range}}.",
+      "synopsis": "Özetteki kelime sayısı: {{value}}. Çağrının sınırı: {{range}}.",
+      "noSynopsis": "Projenin özeti yok. “Proje özellikleri” penceresinde bir özet yazın.",
+      "characterPage": "Metinde karakter sayfası var.",
+      "noCharacterPage": "Metinde karakter sayfası yok. Karakterleri ilk sahneden önce, “Oyuncu listesi” ögesiyle sıralayın.",
+      "exampleCharacterPage": "Karakter sayfasında hâlâ örnek adlar var.",
+      "nameOk": "Adınız, çağrının istemediği hiçbir yerde bulunmadı.",
+      "writerUnknown": "Adınız projede ya da kapak sayfasında olmadığı için OpenDraft onu arayamıyor.",
+      "writerTitlePage": "Kapak sayfasında adınız ya da iletişim bilgileriniz var. Gönderim paketi bunları çıkarabilir: orada Anonim seçeneğini seçin.",
+      "writerHeader": "Üst bilgide ya da alt bilgide adınız var.",
+      "writerScript": "Adınız ya da iletişim bilgileriniz metnin içinde geçiyor."
     }
   }
 }
