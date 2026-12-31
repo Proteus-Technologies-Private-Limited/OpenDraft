@@ -238,6 +238,22 @@
         "sceneNumbers": "Números das cenas"
       }
     },
+    "characterVoices": {
+      "label": "Vozes dos personagens",
+      "description": "As falas de dois personagens lado a lado, com o tamanho das frases e as palavras que só um deles usa",
+      "columns": {
+        "compared": "Comparação"
+      },
+      "perSpeech": "Palavras por fala",
+      "perSentence": "Palavras por frase",
+      "longest": "Frase mais longa, em palavras",
+      "onlyWords": "Palavras que só este personagem usa",
+      "beforeScenes": "Antes da primeira cena",
+      "first": "Primeiro personagem",
+      "second": "Segundo personagem",
+      "empty": "Dois personagens precisam ter diálogos para que suas vozes possam ser comparadas.",
+      "note": "O número depois de uma palavra é quantas vezes ela é dita, e o + no final conta as palavras que não estão na lista. Os nomes dos personagens ficam de fora. Quanto mais um personagem fala, mais palavras só ele usa, então a comparação mais justa é entre dois que falam mais ou menos o mesmo tanto."
+    },
     "locations": {
       "label": "Relatório de locações",
       "description": "Cada locação, com que frequência é usada e por quantas páginas",
@@ -262,6 +278,48 @@
         "silentScenes": "Cenas sem fala",
         "silentSceneNumbers": "Sem fala em",
         "description": "Descrição"
+      }
+    },
+    "actorScene": {
+      "label": "Quadro de atores por cena",
+      "description": "Quem está em cena em cada página de uma peça, que papéis um ator pode dobrar e onde uma troca é rápida demais",
+      "everyPage": "Quem está em cena, página a página",
+      "doubling": "Papéis que um ator pode dobrar",
+      "changes": "Trocas rápidas",
+      "changeTime": "Tempo que um ator precisa para se trocar (min:s)",
+      "actor": "Ator {{number}}",
+      "parts": "Papéis: {{number}}",
+      "actors": "Atores necessários: {{number}}",
+      "atOnce": "Máximo em cena ao mesmo tempo: {{number}}",
+      "changesSummary": "Trocas com menos de {{time}}: {{number}}",
+      "empty": "Ainda ninguém fala neste roteiro.",
+      "marks": "X: em cena com fala. o: em cena sem fala. v: ouvido de fora de cena.",
+      "plan": "Uma forma de dobrar: {{list}}.",
+      "method": "Segue as rubricas: um personagem está em cena da entrada até a saída, desde o início da cena quando não há entrada escrita e até o fim quando não há saída. Confira com o texto antes de escalar o elenco.",
+      "methodNoDirections": "As entradas e saídas só são lidas em inglês. Aqui, todos os personagens de uma cena contam como presentes nela inteira, por isso pode parecer que são precisos mais atores do que a peça exige.",
+      "casting": "Para dobrar, cada troca tem pelo menos {{time}}, segundo a duração estimada do roteiro, e a passagem de ato conta como tempo suficiente. Não considera idade, gênero nem tipo, e conta um grupo como CONVIDADOS como um só ator.",
+      "missing": "Na lista de personagens, mas não encontrados em cena: {{names}}.",
+      "estimated": "Os números de página são estimados aqui. No editor, o relatório usa as páginas do próprio roteiro.",
+      "castList": "Dobrado na lista de personagens",
+      "costume": "Troca de figurino",
+      "couldDouble": "Poderia dobrar com mais tempo",
+      "together": "Juntos em cena",
+      "place": "p. {{page}}, {{scene}}",
+      "columns": {
+        "page": "Página",
+        "onStage": "Em cena",
+        "actor": "Ator",
+        "part": "Papel",
+        "pages": "Páginas",
+        "canDouble": "Pode dividir um ator com",
+        "tooShort": "Sem tempo para trocar com",
+        "why": "Motivo",
+        "from": "De",
+        "to": "Para",
+        "off": "Sai",
+        "on": "Entra",
+        "time": "Tempo",
+        "count": "Trocas curtas"
       }
     },
     "representation": {
@@ -360,6 +418,28 @@
         "status": "Status"
       }
     },
+    "firstPages": {
+      "label": "As dez primeiras páginas",
+      "description": "Quem a abertura apresenta e como, o primeiro sinal de conflito e quanto é diálogo",
+      "introduced": "Personagens apresentados: {{introduced}} de {{characters}}",
+      "dialogue": "Diálogo: {{share}} das palavras",
+      "conflictOn": "Possível primeiro conflito: página {{page}}",
+      "noConflict": "Nenhum sinal de conflito encontrado",
+      "about": "Os personagens são encontrados pelos nomes acima das falas, pelos perfis e por nomes em maiúsculas com idade. A parcela de diálogo compara as palavras faladas com a descrição, sem contar cabeçalhos, nomes de personagem e parênteses.",
+      "guess": "O possível conflito é um palpite: a primeira resposta que recusa, ou a primeira ação que parece uma briga ou ameaça. Marque em {{path}} as cenas que põem um personagem à prova, e a primeira também aparecerá aqui.",
+      "noGuess": "O conflito só é procurado em roteiros em inglês. Marque em {{path}} as cenas que põem um personagem à prova, e a primeira aparecerá aqui.",
+      "estimated": "Os números de página são estimados aqui. No editor, o relatório usa as páginas do próprio roteiro.",
+      "columns": {
+        "page": "Página",
+        "what": "O que acontece"
+      },
+      "kinds": {
+        "described": "Apresentado na descrição",
+        "speaksFirst": "Fala antes de ser descrito",
+        "tests": "Marcada como prova para um personagem",
+        "conflict": "Possível primeiro conflito"
+      }
+    },
     "toneMeeting": {
       "label": "Reunião de tom",
       "description": "Cada cena com o que importa nela, seu tom e o que não perder, para repassar com a direção",
@@ -399,6 +479,20 @@
       "columns": {
         "born": "Nascimento",
         "storyDate": "Data na história"
+      }
+    },
+    "costlyScenes": {
+      "label": "Cenas caras",
+      "description": "As cenas que fazem um roteiro parecer caro de filmar, por página: multidões, dublês, efeitos, veículos, externas noturnas e locações usadas uma só vez",
+      "summary": "{{costly}} de {{scenes}} cenas · {{length}} páginas",
+      "reasons": "Motivos",
+      "about": "Multidões, dublês, efeitos e veículos vêm das marcações de análise técnica. Uma locação de uso único é um lugar que só aparece em uma cena. O relatório mostra o que pode encarecer a filmagem; não estima um orçamento.",
+      "untagged": "* Está na descrição, mas ainda não foi marcado. Marque ou descarte em {{panel}}, em {{tab}}.",
+      "kinds": {
+        "crowds": "Multidões",
+        "effects": "Efeitos",
+        "nightExteriors": "Externas noturnas",
+        "oneOffLocations": "Locações de uso único"
       }
     },
     "clearance": {

@@ -65,7 +65,7 @@ import type { Editor as TiptapEditor } from '@tiptap/react';
  */
 // The title page's word count is brought up to date first: in a shared session it is not rewritten as people type.
 const exportJSON = (editor: TiptapEditor) => withoutSuggestionsJSON(titlePageWordCountJSON(editor.state));
-import { downloadFDX } from '../utils/fdxExporter';
+import { downloadFDX, notesLeftOutOfFdx } from '../utils/fdxExporter';
 import { downloadFountain } from '../utils/fountainExporter';
 import { exportFadeIn } from '../utils/osfExporter';
 import {
@@ -154,6 +154,8 @@ import DocumentOpenElsewhereDialog from './DocumentOpenElsewhereDialog';
  * could not honour.
  */
 const HouseStyleDialog = lazy(() => import('./HouseStyleDialog'));
+const SelfCheckDialog = lazy(() => import('./SelfCheckDialog'));
+const PromptBookDialog = lazy(() => import('./PromptBookDialog'));
 const DistributionDialog = lazy(() => import('./DistributionDialog'));
 
 const IN_PLACE_EDITABLE_EXTENSIONS = ['odraft', 'fdx', 'fountain', 'fadein', 'osf', 'txt'];
@@ -222,7 +224,7 @@ import {
   FaBookmark,
   FaKeyboard,
   FaBullseye,
-  FaInbox, FaUserTag,
+  FaGraduationCap, FaInbox, FaPenFancy, FaUserTag,
   FaImages,
   FaFilter,
   FaCompressAlt,
@@ -277,7 +279,7 @@ import {
   FaDownload,
   FaStar,
   FaStethoscope,
-  FaClipboardCheck,
+  FaClipboardCheck, FaMicrophone,
   FaCloudDownloadAlt,
   FaSearchPlus,
   FaSearchMinus,
@@ -330,11 +332,13 @@ import { nextRevisionColor, pickerColors, revisionSequenceFor } from '../editor/
 import RevisionSettingsDialog from './RevisionSettingsDialog';
 import RevisionCoverSheetDialog from './RevisionCoverSheetDialog';
 import ShootingScheduleDialog from './ShootingScheduleDialog';
+import { isStageFormat } from '../utils/promptBook';
 import BudgetDialog from './BudgetDialog';
 import ReaderCopiesDialog from './ReaderCopiesDialog';
 import ReportsDialog from './ReportsDialog';
 import StoryExportDialog, { type StoryExportKind } from './StoryExportDialog';
 import IdeaInboxDialog from './IdeaInboxDialog';
+import RewritePracticeDialog from './RewritePracticeDialog';
 import NameIdeasDialog from './NameIdeasDialog';
 import CharacterArcsDialog from './CharacterArcsDialog';
 import StoryBibleDialog from './StoryBibleDialog';
@@ -345,8 +349,10 @@ import { useThesaurusStore } from '../stores/thesaurusStore';
 import SubmissionPackageDialog from './SubmissionPackageDialog';
 import { pageEndBlocks } from '../utils/novelSubmission';
 import PitchDocumentDialog from './PitchDocumentDialog';
+import PitchScriptDialog from './PitchScriptDialog';
 import ScriptCoverageDialog from './ScriptCoverageDialog';
 import UploadCheckDialog from './UploadCheckDialog';
+import PlayCheckDialog from './PlayCheckDialog';
 import type { UploadScript } from '../utils/uploadCheck';
 import DubbingPackDialog from './DubbingPackDialog';
 import ScriptHealthDialog from './ScriptHealthDialog';
@@ -365,9 +371,12 @@ import NarrationScriptDialog from './NarrationScriptDialog';
 import { MANUSCRIPT_ID } from '../stores/templates/manuscriptTemplate';
 import DeleteScriptDialog from './DeleteScriptDialog';
 import { confirmTargetName } from '../utils/deleteConfirm';
+import { blindDocument, blindFrontPages, blindTitle } from '../utils/blindCopy';
+import { anonymousLayout } from '../utils/submissionPackage';
 import PdfExportDialog, { type PdfExportChoice } from './PdfExportDialog';
 import { sceneHeadings, sceneRangeDocument, sceneSelectionDocument } from '../utils/pdfSceneExport';
 import { withStructureBands } from '../utils/structureBands';
+import { withPromptNotes } from '../utils/promptCopyPdf';
 import { buildFrontPages } from '../utils/frontPages';
 import { activeTimingOptions } from '../utils/scriptTiming';
 import { sceneUidOf } from '../utils/beatScenes';
@@ -818,6 +827,16 @@ const MenuBar: React.FC<MenuBarProps> = ({
     [editor, buildSaveContent],
   );
 
+  /** Files this window has already said it leaves Note lines out of: a save is too frequent to say it each time. */
+  const toldNotesLeftOut = useRef(new Set<string>());
+  const tellNotesLeftOut = useCallback((path: string, content: Record<string, unknown> | null | undefined) => {
+    if (!content || toldNotesLeftOut.current.has(path)) return;
+    const leftOut = notesLeftOutOfFdx(content, useEditorStore.getState().pageLayout);
+    if (!leftOut) return;
+    toldNotesLeftOut.current.add(path);
+    showToast(leftOut, 'info');
+  }, []);
+
   /**
    * Write the open document back over the file it was opened from.
    *
@@ -854,6 +873,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
       const savedPayload = buildSaveContent();
       if (savedPayload) onDocumentSaved?.(JSON.stringify(savedPayload));
       clearRecoverySnapshot();
+      if (!auto && origin.format === 'fdx') tellNotesLeftOut(origin.bookmark, savedPayload);
       return true;
     } catch (err) {
       if (err instanceof ExternalSaveCancelled) { setSaveStatus('unsaved'); return false; }
@@ -868,7 +888,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
       }
       return false;
     }
-  }, [editor, serializeForOrigin, buildSaveContent, onDocumentSaved, captureWritingSave]);
+  }, [editor, serializeForOrigin, buildSaveContent, onDocumentSaved, captureWritingSave, tellNotesLeftOut]);
 
   // ── Save current editor content to backend ──
   const {
@@ -920,6 +940,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
         showToast(externalScreenplay(fileStatus.path)
           ? t('menu:toasts.savedNotToFileReview', { name, error: fileStatus.error })
           : t('menu:toasts.savedNotToFileRetry', { name, error: fileStatus.error }), 'error');
+      } else if (fileStatus?.state === 'synced' && extensionOfPath(fileStatus.path) === 'fdx') {
+        tellNotesLeftOut(fileStatus.path, content);
       }
       // The user's real copy now holds this text, so there is nothing left to
       // recover. Cleared here too, not only by the snapshot hook, so the copy is
@@ -946,7 +968,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
       reportSaveError(err, 'manual-save');
     }
     return saved;
-  }, [editor, currentProject, currentScriptId, buildSaveContent, setSaveAsOpen, saveInPlace, onDocumentSaved, captureWritingSave]);
+  }, [editor, currentProject, currentScriptId, buildSaveContent, setSaveAsOpen, saveInPlace, onDocumentSaved, captureWritingSave, tellNotesLeftOut]);
 
   /**
    * Leave the editor for another screen of the app.
@@ -1592,6 +1614,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [draftsOpen, setDraftsOpen] = useState(false);
   const [storyExport, setStoryExport] = useState<StoryExportKind | null>(null);
   const [ideaInboxOpen, setIdeaInboxOpen] = useState(false);
+  const [practiceOpen, setPracticeOpen] = useState(false);
   const [nameIdeasOpen, setNameIdeasOpen] = useState(false);
   const [arcsOpen, setArcsOpen] = useState(false);
   const [bibleOpen, setBibleOpen] = useState(false);
@@ -1607,12 +1630,18 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [teleprompterOpen, setTeleprompterOpen] = useState(false);
   const [shortenOpen, setShortenOpen] = useState(false);
   const [houseStyleOpen, setHouseStyleOpen] = useState(false);
+  const [selfCheckOpen, setSelfCheckOpen] = useState(false);
   const [submission, setSubmission] = useState<{ doc: JSONContent; pages: number; pageEnds: number[] } | null>(null);
-  const [pitch, setPitch] = useState<{ doc: JSONContent; pages: number } | null>(null);
+  const [pitch, setPitch] = useState<{ doc: JSONContent; pages: number; canKeep: boolean } | null>(null);
+  const [pitchScript, setPitchScript] = useState<{ doc: JSONContent; pages: number; canKeep: boolean } | null>(null);
   const [coverage, setCoverage] = useState<{ doc: JSONContent; pages: number; canKeep: boolean } | null>(null);
   const [uploadScript, setUploadScript] = useState<UploadScript | null>(null);
+  /** A play is checked against a theatre's call; any other script against the sites' rules. */
+  const BeforeUploadDialog = uploadScript?.template.scriptTypeGroup === 'Stage' ? PlayCheckDialog : UploadCheckDialog;
   const [dubbing, setDubbing] = useState<JSONContent | null>(null);
   const [scriptHealthOpen, setScriptHealthOpen] = useState(false);
+  const [promptBookOpen, setPromptBookOpen] = useState(false);
+  const hasPromptBook = useEditorStore((s) => s.promptBook !== null);
   const [pdfSecurityOpen, setPdfSecurityOpen] = useState(false);
   const [distributionOpen, setDistributionOpen] = useState(false);
   /** The people on the distribution list that copies are being made for, and what is being sent. */
@@ -1634,6 +1663,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
    */
   const [pdfExportScenes, setPdfExportScenes] = useState<string[]>([]);
   const [pdfExportCharacters, setPdfExportCharacters] = useState<string[]>([]);
+  const [pdfExportDoc, setPdfExportDoc] = useState<JSONContent>({ type: 'doc', content: [] });
   // File › Delete Script…: what the dialog shows, captured when it opens so a
   // later change to the editor cannot retarget the delete.
   const [deleteScriptInfo, setDeleteScriptInfo] = useState<{
@@ -2392,8 +2422,10 @@ const MenuBar: React.FC<MenuBarProps> = ({
     store.setShootingSchedule([]);
     store.setBudget(null);
     store.setShootLog(null);
+    store.setPromptBook(null);
     store.setDistribution(null);
     store.setRights(null);
+    store.setSelfCheck([]);
     store.setProductionContacts([]);
     store.setHouseStyle(null);
     store.setSceneFieldSetup(null);
@@ -2642,11 +2674,14 @@ const MenuBar: React.FC<MenuBarProps> = ({
     if (!editor) return;
     try {
       const s = useEditorStore.getState();
-      await downloadFDX(exportJSON(editor), documentTitle, s.characterProfiles, s.tagCategories, s.tags, s.beats, s.beatColumns, s.pageLayout,
+      const json = exportJSON(editor);
+      const saved = await downloadFDX(json, documentTitle, s.characterProfiles, s.tagCategories, s.tags, s.beats, s.beatColumns, s.pageLayout,
         { family: s.fontFamily, size: s.fontSize },
-        buildExportFootnotePlan(exportJSON(editor), s.pageLayout, s.notes, s.generalNotes),
+        buildExportFootnotePlan(json, s.pageLayout, s.notes, s.generalNotes),
         { mode: s.revisionMode, color: s.revisionColor, settings: s.revisionSettings },
           { sceneNumbersVisible: s.sceneNumbersVisible, elementNumbersVisible: s.elementNumbersVisible, pluginData: usePluginDataStore.getState().data });
+      const leftOut = saved ? notesLeftOutOfFdx(json, s.pageLayout) : null;
+      if (leftOut) showToast(leftOut, 'info');
     } catch (err) {
       console.error('FDX export failed:', err);
       showToast(t('menu:toasts.exportFailed', { message: err instanceof Error ? err.message : String(err) }), 'error');
@@ -2948,6 +2983,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     const json = exportJSON(editor);
     setPdfExportScenes(sceneHeadings(json));
     setPdfExportCharacters(speakingCharacters(json));
+    setPdfExportDoc(json);
     setPdfExportOpen(true);
   }, [editor]);
 
@@ -3016,8 +3052,11 @@ const MenuBar: React.FC<MenuBarProps> = ({
     try {
       const exported = exportJSON(editor);
       // Bands come from the whole script, so a range that starts mid-act keeps its act's colour.
-      const json = choice.structureBands ? { ...exported, content: withStructureBands(exported.content ?? []) } : exported;
-      const doc = choice.mode === 'pick'
+      const banded = choice.structureBands ? { ...exported, content: withStructureBands(exported.content ?? []) } : exported;
+      const promptBook = choice.promptCopy ? useEditorStore.getState().promptBook : null;
+      // So do the places of cues, which are found among the whole script's lines.
+      const json = promptBook ? withPromptNotes(banded, promptBook) : banded;
+      const chosen = choice.mode === 'pick'
         ? sceneSelectionDocument(json, {
           scenes: choice.selectedScenes,
           oneScenePerPage: choice.oneScenePerPage,
@@ -3027,6 +3066,9 @@ const MenuBar: React.FC<MenuBarProps> = ({
           to: choice.toIndex,
           oneScenePerPage: choice.oneScenePerPage,
         });
+      const blind = choice.blindCopy;
+      const doc = blind ? blindDocument(chosen, blind, pageLayout) : chosen;
+      const scriptTitle = blind ? blindTitle(documentTitle, chosen, blind) : documentTitle;
       const base = pdfOptions(doc);
       const sceneCount = sceneHeadings(json).length;
       const fullRange = choice.mode === 'pick'
@@ -3036,19 +3078,23 @@ const MenuBar: React.FC<MenuBarProps> = ({
       // wrong on it; the same goes for one-scene-per-page, which re-paginates.
       const keepsPageLabels = fullRange && !choice.oneScenePerPage;
       const scenesName = keepsPageLabels
-        ? documentTitle
+        ? scriptTitle
         : choice.mode === 'pick'
-          ? `${documentTitle || 'Untitled'} - Selected Scenes`
-          : `${documentTitle || 'Untitled'} - Scenes ${choice.fromIndex + 1}-${choice.toIndex + 1}`;
-      const name = choice.firstPages ? `${scenesName || 'Untitled'} - First ${choice.firstPages} Pages` : scenesName;
-      const [layout, options] = withLargePrint(choice.largePrint, pageLayout, {
+          ? `${scriptTitle || 'Untitled'} - Selected Scenes`
+          : `${scriptTitle || 'Untitled'} - Scenes ${choice.fromIndex + 1}-${choice.toIndex + 1}`;
+      const pagesName = choice.firstPages ? `${scenesName || 'Untitled'} - First ${choice.firstPages} Pages` : scenesName;
+      const name = blind ? `${pagesName || 'Untitled'} - Blind Copy` : pagesName; // i18n-ignore: a file name, as the ones above
+      const [layout, options] = withLargePrint(choice.largePrint, blind ? anonymousLayout(pageLayout, blind) : pageLayout, {
         ...base,
+        // Printed notes are the writer's own working notes, which a blind read has no use for.
+        ...(blind ? { documentTitle: scriptTitle, footnotes: null } : {}),
         includeTitlePage: choice.includeTitlePage,
         sceneNumbersVisible: choice.sceneNumbers,
         pageNumbers: choice.pageNumbers,
         textColors: choice.textColors,
         structureBands: choice.structureBands,
         linedSetups: choice.linedScript ? useEditorStore.getState().shootLog?.setups : null,
+        promptBook,
         highlightCharacters: choice.highlightCharacters,
         pageColors: choice.pageColors,
         contentCredentials: choice.contentCredentials,
@@ -3074,7 +3120,10 @@ const MenuBar: React.FC<MenuBarProps> = ({
       // A font that would not load leaves the script it was for blank on the
       // page — the writer has to hear that now, not from whoever they send it
       // to. See RenderedPDF.warning.
-      const warning = await exportPDF(doc, name, layout, { ...options, frontPages });
+      const warning = await exportPDF(doc, name, layout, {
+        ...options,
+        frontPages: blind ? blindFrontPages(frontPages, blind) : frontPages,
+      });
       if (warning) showToast(warning, 'error');
     } catch (err) {
       console.error('PDF export failed:', err);
@@ -3094,6 +3143,17 @@ const MenuBar: React.FC<MenuBarProps> = ({
       includeTitlePage: false,
       pageLabels: null,
       linedSetups: useEditorStore.getState().shootLog?.setups,
+    });
+    if (warning) showToast(warning, 'error');
+  }, [editor, documentTitle, pageLayout, pdfOptions]);
+
+  /** Tools → Prompt Book → Prompt copy: the script with its cues and blocking beside it. */
+  const handleExportPromptCopy = useCallback(async () => {
+    if (!editor) return;
+    const doc = exportJSON(editor);
+    const warning = await exportPDF(doc, `${documentTitle || 'Untitled'} - Prompt Copy`, pageLayout, {
+      ...pdfOptions(doc),
+      promptBook: useEditorStore.getState().promptBook,
     });
     if (warning) showToast(warning, 'error');
   }, [editor, documentTitle, pageLayout, pdfOptions]);
@@ -4006,7 +4066,17 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 action: () => {
                   if (!editor) return;
                   const pages = computeBreaks(editor.state.doc, useEditorStore.getState().pageLayout, activeTemplateHints()).pageCount;
-                  setPitch({ doc: exportJSON(editor), pages });
+                  setPitch({ doc: exportJSON(editor), pages, canKeep: editor.isEditable && !suggesting });
+                },
+                disabled: !editor,
+              },
+              {
+                icon: <FaMicrophone />, label: t('menu:file.exportPitchScript'),
+                title: t('menu:file.exportPitchScriptTip'),
+                action: () => {
+                  if (!editor) return;
+                  const pages = computeBreaks(editor.state.doc, useEditorStore.getState().pageLayout, activeTemplateHints()).pageCount;
+                  setPitchScript({ doc: exportJSON(editor), pages, canKeep: editor.isEditable && !suggesting });
                 },
                 disabled: !editor,
               },
@@ -4697,6 +4767,15 @@ const MenuBar: React.FC<MenuBarProps> = ({
         },
         { icon: <FaUserTag />, label: t('menu:tools.nameIdeas'), action: () => setNameIdeasOpen(true), disabled: !editor },
         { icon: <FaChartLine />, label: t('menu:tools.characterArcs'), title: t('menu:tools.characterArcsTip'), action: () => setArcsOpen(true), disabled: !editor },
+        {
+          icon: <FaGraduationCap />, label: t('menu:tools.studyPractice'),
+          children: [
+            {
+              icon: <FaPenFancy />, label: t('menu:tools.rewritePractice'), title: t('menu:tools.rewritePracticeTip'), action: () => setPracticeOpen(true),
+              disabled: !editor?.isEditable || suggesting,
+            },
+          ],
+        },
         { icon: <FaBook />, label: t('menu:tools.storyBible'), title: t('menu:tools.storyBibleTip'), action: () => setBibleOpen(true), disabled: !editor },
         { icon: <FaImages />, label: t('menu:tools.storyboard'), title: t('menu:tools.storyboardTip'), action: () => setStoryboardOpen(true), disabled: !editor },
         { icon: <FaFilter />, label: t('menu:tools.removeElements'), title: t('menu:tools.removeElementsTip'), action: () => setRemoveElementsOpen(true), disabled: !editor },
@@ -4709,7 +4788,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
             { icon: <FaClipboardCheck />, label: t('tools:scriptHealth.title'), action: () => setScriptHealthOpen(true), disabled: !editor },
             {
               icon: <FaCheckDouble />, label: t('menu:tools.uploadCheck'),
-              title: t('menu:tools.uploadCheckTip'),
+              title: t(activeTemplate.scriptTypeGroup === 'Stage' ? 'menu:tools.playCheckTip' : 'menu:tools.uploadCheckTip'),
               action: () => {
                 if (!editor) return;
                 // The script as the PDF will have it: without suggestions, and with its printed notes.
@@ -4728,6 +4807,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
               },
               disabled: !editor,
             },
+            { icon: <FaQuestionCircle />, label: t('menu:tools.selfCheck'), title: t('menu:tools.selfCheckTip'), action: () => setSelfCheckOpen(true), disabled: !editor },
             { icon: <FaStream />, label: t('menu:tools.scriptStatistics'), action: () => {
               const s = useEditorStore.getState();
               s.setStatisticsScrollTo(null);
@@ -4748,6 +4828,11 @@ const MenuBar: React.FC<MenuBarProps> = ({
               title: t('menu:tools.shootingScheduleTip'),
               disabled: !editor || isCollabGuest,
             },
+            ...(isStageFormat(activeTemplate) || hasPromptBook ? [{
+              icon: <FaTheaterMasks />, label: t('menu:tools.promptBook'), action: () => setPromptBookOpen(true),
+              title: t('menu:tools.promptBookTip'),
+              disabled: !editor || isCollabGuest,
+            }] : []),
             {
               icon: <FaCoins />, label: t('menu:tools.budget'), action: () => setBudgetOpen(true),
               title: t('menu:tools.budgetTip'),
@@ -5799,13 +5884,19 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 <li><strong>See Which Scene You Are In</strong> &mdash; The Navigator highlights the scene the cursor is in, in the Scenes and Structure tabs, and scrolls to keep it in view as you move through the script.</li>
                 <li><strong>AI Assistant Connects to LM Studio</strong> &mdash; In the app, the AI Assistant no longer fails with <em>Failed to fetch</em> when LM Studio or Ollama has its default settings, and it can use a server on another computer on your network. If it cannot connect, <em>Test connection</em> says why.</li>
                 <li><strong>Check Your Action Lines</strong> &mdash; <em>Script Health</em> can point out action that slows a reader down: &ldquo;begins to&rdquo;, &ldquo;we see&rdquo;, a <em>(beat)</em> with nothing in it, paragraphs that show many things at once, and action in the past tense. Tick <em>Check how action lines are written</em> in <em>Tools &rarr; Analytics &rarr; Script Health</em> to turn it on. It is for scripts in English and runs on your device.</li>
+                <li><strong>Long Speeches and Talking Scenes</strong> &mdash; <em>Script Health</em> can list speeches that run long, and pages of dialogue with no action in between. Tick <em>Check for long speeches and long stretches of dialogue with no action</em> in <em>Tools &rarr; Analytics &rarr; Script Health</em>, and set how long is too long for you. It is for film and TV formats, in any language, and runs on your device.</li>
                 <li><strong>Clearance List</strong> &mdash; Before a script is shot, somebody has to check its names. The new <em>Clearance List</em> in <em>Tools &rarr; Analytics &rarr; Reports&hellip;</em> gathers what a clearance researcher looks at: the characters, the people, businesses, brands and phone numbers in the dialogue and the description, the locations and the music, each with its scenes, its pages and the line it comes from. It is a list of what to check, made on your device; it never says that a name is clear.</li>
                 <li><strong>Plotline Balance</strong> &mdash; In <em>Tools &rarr; Analytics &rarr; Reports&hellip;</em>, see how many scenes and pages each A, B and C story has, where it starts and ends, and the longest stretch it disappears for.</li>
+                <li><strong>Costly Scenes</strong> &mdash; See which scenes make a script look expensive to shoot. <em>Costly Scenes</em> in <em>Tools &rarr; Analytics &rarr; Reports&hellip;</em> lists them by page with the reasons: crowds, stunts, effects, vehicles, night exteriors and locations used only once. It goes by your tags, and also marks what is in the description but not tagged yet.</li>
+                <li><strong>Your First Ten Pages</strong> &mdash; Readers judge a script by its opening. The new <em>First Ten Pages</em> report in <em>Tools &rarr; Analytics &rarr; Reports&hellip;</em> lists who those pages introduce and the words that do it, anyone who speaks before being described, the first sign of conflict, and how much is dialogue.</li>
+                <li><strong>Actor and Scene Chart</strong> &mdash; For stage plays and musicals, the new <em>Actor and Scene Chart</em> in <em>Tools &rarr; Analytics &rarr; Reports&hellip;</em> shows who is on stage on each page, which parts one actor can double, how many actors the play needs, and where there is too little time to change.</li>
                 <li><strong>Tell Readers What Notes You Want</strong> &mdash; A reader copy can open with how far along the draft is and your own questions, such as &ldquo;big picture only, please&rdquo;. Fill them in under <em>File &rarr; Versions &rarr; Share a Reader Copy&hellip;</em> before you make the link, or change them later with <em>Stage and questions&hellip;</em>.</li>
                 <li><strong>What a Character Wants and Needs</strong> &mdash; The Story tab of a character&rsquo;s profile has room for a <em>Want</em>, a <em>Need</em> and the <em>Contradiction</em> between them. Mark the scenes that test each one in <em>Tools &rarr; Character Arcs&hellip;</em>, in Scene Details or on the character&rsquo;s Scenes tab, and the profile and the new <em>Want and Need</em> report show which are never tested.</li>
                 <li><strong>Track Your Story&rsquo;s Questions</strong> &mdash; <em>Story Questions</em> are a new kind of entry in <em>Tools &rarr; Story Bible&hellip;</em>, for what the audience is left wondering. Give each one a working answer, lock the answer when it is settled, and list the scenes that raise it, give a clue or answer it, in one script or across a series. Reports and Series Reports have a new <em>Story Questions</em> report.</li>
                 <li><strong>Pitch a Whole Series</strong> &mdash; <em>File &rarr; Export &rarr; Submissions and Pitch &rarr; Pitch Document&hellip;</em> can now add pages for the world, the tone, season one and later seasons. Every script in the project shares them. <em>Think of them as</em> on a character&rsquo;s profile adds a line on who to picture in the part.</li>
+                <li><strong>A Pitch to Read Aloud</strong> &mdash; <em>File &rarr; Export &rarr; Submissions and Pitch &rarr; Pitch to Read Aloud&hellip;</em> sets out what to say over the pitch&rsquo;s slides, starting from the pitch&rsquo;s own text: who says what, when the slide changes and how long it takes. Two or more people can share it. Save it in large type as PDF or Word.</li>
                 <li><strong>Season Board</strong> &mdash; Plan a season before you write it. A project&rsquo;s new <em>Season</em> tab lays out its episodes against its storylines, with a box for what happens to each storyline in each episode, and shows whether an episode is at story, outline, script, prep, shooting or editing, or finished. Link each episode to its script when there is one, and export the board as PDF or CSV from <em>Series Reports</em>.</li>
+                <li><strong>Contest Deadlines and Fees</strong> &mdash; A project&rsquo;s <em>Submissions</em> tab can now hold the contests you plan to enter. Click <em>+ Add Contest</em>, then type in each closing date and what it costs to enter by then. The next one to close is at the top with its fee, and it is marked when the date is near.</li>
                 <li><strong>Writers&rsquo; Guide</strong> &mdash; Give a writer new to the show what they need to know. <em>Writers&rsquo; Guide&hellip;</em> in the <em>Project</em> menu of a project with a TV script puts the premise, format, world, tone, episode formula, dos and don&rsquo;ts, the characters and their voices, the Series Bible and a story listing from the Season Board in one PDF or Word document.</li>
                 <li><strong>Reps, Buyers and Deals on Submissions</strong> &mdash; A project&rsquo;s <em>Submissions</em> tab can now record the agency and management company behind each submission, the buyer, and whether it led to an option or a purchase. Click the arrow at the end of a row to fill them in.</li>
                 <li><strong>Watermarked Budgets</strong> &mdash; <em>Tools &rarr; Analytics &rarr; Budget Top Sheet&hellip;</em> can now put a watermark on the PDF: CONFIDENTIAL, or the name of the person it is for, with one copy per recipient saved together in a <code>.zip</code>. It can also need a password to open.</li>
@@ -5817,6 +5908,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 <li><strong>Turn an Outline Into a Script</strong> &mdash; Outline in a treatment, then click the film button beside <em>Save</em>. The acts and scenes become a new script in the format you choose, with what you wrote under each scene as its synopsis, so it is there in the Navigator and on the index cards while you write. The treatment stays as it is.</li>
                 <li><strong>Find a command</strong> &mdash; Press <kbd>&#8984;K</kbd> (<kbd>Ctrl+K</kbd> on Windows and Linux) and type part of a name to run anything in the menus, from <em>Dual Dialogue</em> to <em>Export</em>, without reaching for the mouse. It works in <em>Focus Mode</em> too, and is also under <em>Help &rarr; Find a command&hellip;</em> (#634).</li>
                 <li><strong>Cast List and Set List Pages</strong> &mdash; Tick <em>Cast list</em>, <em>Set list</em> or <em>Revision history</em> in <em>File &rarr; Export &rarr; PDF</em> to add the front pages of a production draft: each part with its actor, the sets split into interiors and exteriors, and every revision with its date and pages. OpenDraft fills them in from the script and <em>Cast &amp; Crew</em>. They go before page 1, so the script&rsquo;s page numbers stay the same.</li>
+                <li><strong>Blind Copies for Contests</strong> &mdash; For contests and fellowships that read without names. Tick <em>Blind copy</em> in <em>File &rarr; Export &rarr; PDF</em> to leave your name and contact details out of the title page, header, footer, file name and file properties. If the script itself still names you, the dialog shows you where.</li>
                 <li><strong>Script Supervisor Tools</strong> &mdash; Log a shoot day as you shoot it. The new camera button on each day of <em>Tools &rarr; Analytics &rarr; Shooting Schedule&hellip;</em> keeps every setup and take, with circled takes, times, rolls and notes, and lines the scene with each setup: straight on camera, wavy off camera. Save the lined script and a daily report of scenes, pages and setups as PDF. The take log is also in <em>Reports</em>.</li>
                 <li><strong>Action Sequences on a Floor Plan</strong> &mdash; Work out a fight, a chase or an escape on the map of the place it happens in. In <em>View &rarr; Panels &rarr; Location Profiles</em>, open a location&rsquo;s <em>Map</em> tab and choose <em>New action sequence&hellip;</em> Each event is numbered in the order it happens and tied to its scene.</li>
                 <li><strong>Room Notes</strong> &mdash; Keep notes of each writers&rsquo; room session in the project&rsquo;s new <em>Room Notes</em> tab: the date, who was there, the episodes it was about, what was said, and who does what next. Whatever is still to do from any session is listed at the top, person by person. <em>Tools &rarr; Idea Inbox&hellip;</em> opens the notes over the script, and <em>Project &rarr; Series Reports&hellip;</em> exports one session&rsquo;s notes, or one person&rsquo;s next steps, to send round.</li>
@@ -5829,6 +5921,17 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 <li><strong>Check Before You Upload</strong> &mdash; <em>Tools &rarr; Analytics &rarr; Check Before Upload&hellip;</em> compares a feature or a TV pilot with the rules The Black List publishes: page limits, Courier 12, margins, double-spaced dialogue for multi-camera, and the length of the tag. It lists what to fix and what to check yourself.</li>
                 <li><strong>Notes on Budget Lines</strong> &mdash; Click the note icon at the end of any line of the <em>Budget Top Sheet</em> to say whose quote it is, what the rate includes or what is still to be agreed. Notes stay out of what you export until you tick <em>Include the notes</em>, beside <em>Every line</em>.</li>
                 <li><strong>Rights and Source Material</strong> &mdash; Keep a record of what your script is based on and who gave permission, whether it is about real people, and the editions, translations and adaptations you have sold, with their territories and dates. <em>File &rarr; Export &rarr; Submissions and Pitch &rarr; Rights and Source Material&hellip;</em> points out an agreement that has ended or is about to, and saves the record as a PDF.</li>
+                <li><strong>Hide Budget Amounts</strong> &mdash; <em>Hide amounts</em> in the Budget Top Sheet covers every rate, total and line note on your screen, for when someone is beside you or you are sharing it. You can still work on accounts, lines and days. It covers the budget reports too, and lasts until you choose <em>Show amounts</em>. Exported files still have the amounts.</li>
+                <li><strong>Compare Two Characters&rsquo; Voices</strong> &mdash; Do your characters sound alike? The <em>Character Voices</em> report in <em>Tools &rarr; Analytics &rarr; Reports&hellip;</em> puts any two side by side: how long their sentences are, the words only one of them uses, and all their lines scene by scene.</li>
+                <li><strong>Plan the Inner and Outer Journey</strong> &mdash; In the Beat Board&rsquo;s <em>Templates&hellip;</em>, <em>Inner and Outer Journey</em> lays out eight sequences, with the hook and the lock, and puts how your hero changes inside at the top of each act. A last column asks what each character is for.</li>
+                <li><strong>Page Limits for Self-Tape Sides</strong> &mdash; When you make sides for a self-taped audition, <em>Sides &amp; Selected Pages</em> can now tell you if they run over SAG-AFTRA&rsquo;s page limit. Choose the first self-tape, a low budget one or a later one under <em>Self-tape page limit</em>.</li>
+                <li><strong>Check a Play Against a Call for Plays</strong> &mdash; With a play open, <em>Tools &rarr; Analytics &rarr; Check Before Upload&hellip;</em> compares it with what a theatre or contest asks for. Type in the limits its call gives for running time, pages, actors and the length of the synopsis, and say whether it wants a character page or a script without your name.</li>
+                <li><strong>Scriptment: a Prose Outline With Dialogue</strong> &mdash; Tell the story in prose under scene headings and put in the dialogue you already have, on a line such as <em>MAYA: Where were you?</em> or under a character name. When you are ready for pages, choose a script format in <em>Format &rarr; Formatting Template&hellip;</em>: those lines become dialogue, and the prose becomes action or notes that do not print. Turn the format on in <em>Format &rarr; Script Format Preferences&hellip;</em>.</li>
+                <li><strong>Rewrite Practice</strong> &mdash; Learn how a scene works by rebuilding it. <em>Tools &rarr; Study &amp; Practice &rarr; Rewrite Practice&hellip;</em> shows you a scene while you note a short hint for each thing that happens, hides it while you rewrite it from the hints, then compares the two. Shuffle the hints to practice structure. You work on a copy, so the scene in your script never changes.</li>
+                <li><strong>Check Your Script Before You Send It</strong> &mdash; Before you send a script out, answer the questions a reader is likely to ask about its concept, plot, characters, voice and craft. <em>Tools &rarr; Analytics &rarr; Self-Check&hellip;</em> asks 25 of them. Answer <em>Yes</em>, <em>Not yet</em> or <em>Doesn&rsquo;t apply</em>, add a note, link the scenes that show it, and compare your answers with the last draft&rsquo;s. There is no score, and only you see your answers.</li>
+                <li><strong>Fuller Script Coverage</strong> &mdash; <em>File &rarr; Export &rarr; Submissions and Pitch &rarr; Script Coverage&hellip;</em> now has Weak Consider and Strong Consider, a score from 1 to 10, the budget level and comparable titles. Choose <em>Edit Areas</em> to rename, add or remove what you rate, and keep your own set for every new report. Reports you already wrote open as they were.</li>
+                <li><strong>Writing Group</strong> &mdash; In a writing group? The new <em>Writing Group</em> tab in <em>File &rarr; Versions &rarr; Share a Reader Copy&hellip;</em> plans the meetings, and shows whose pages are due, who is over the page cap and who still owes notes. Members who leave notes on your reader copy are ticked off for you.</li>
+                <li><strong>Prompt Book</strong> &mdash; Run the show from your script. In a stage play or musical, <em>Tools &rarr; Analytics &rarr; Prompt Book&hellip;</em> puts numbered light, sound and scenery cues on the words they are called on, with their standbys and the actors&rsquo; moves. They follow the words when the script is revised. Print a cue sheet for the whole show, or a prompt copy with everything in the margin.</li>
                 <li><strong>Import From StudioBinder</strong> &mdash; Open a script exported from StudioBinder as a <code>.sbx</code> file, with its elements, scene numbers and dual dialogue. Choose it in <em>File &rarr; Import &rarr; Script File</em>.</li>
               </ul>
               <div className="about-subsection-title">v2.21.0</div>
@@ -6504,6 +6607,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
         </div>
       </ModalOverlay>
     )}
+    {/* The first dialog in the page, so any other, such as Save As, opens in front of it. */}
+    {practiceOpen && editor && <RewritePracticeDialog editor={editor} onClose={() => setPracticeOpen(false)} />}
     {removeFormattingOpen && editor && <RemoveFormattingDialog editor={editor} onClose={() => setRemoveFormattingOpen(false)} />}
     {textLanguageOpen && editor && <TextLanguageDialog editor={editor} onClose={() => setTextLanguageOpen(false)} />}
     {manualOpen && <UserManualDialog onClose={() => setManualOpen(false)} />}
@@ -6609,6 +6714,9 @@ const MenuBar: React.FC<MenuBarProps> = ({
     {scheduleOpen && editor && (
       <ShootingScheduleDialog editor={editor} onExportLined={handleExportLined} onClose={() => setScheduleOpen(false)} />
     )}
+    {promptBookOpen && editor && (
+      <Suspense fallback={null}><PromptBookDialog editor={editor} onExportCopy={handleExportPromptCopy} onClose={() => setPromptBookOpen(false)} /></Suspense>
+    )}
     {storyExport && (
       <StoryExportDialog editor={editor} kind={storyExport} onClose={() => setStoryExport(null)} />
     )}
@@ -6634,13 +6742,21 @@ const MenuBar: React.FC<MenuBarProps> = ({
     {removeElementsOpen && <RemoveElementsDialog editor={editor} isCollabGuest={isCollabGuest} onClose={() => setRemoveElementsOpen(false)} />}
     {shortenOpen && <ShortenScriptDialog editor={editor} onClose={() => setShortenOpen(false)} />}
     {houseStyleOpen && <Suspense fallback={null}><HouseStyleDialog editor={editor} onClose={() => setHouseStyleOpen(false)} /></Suspense>}
+    {selfCheckOpen && editor && (
+      <Suspense fallback={null}>
+        {isCollabGuest || currentProject?.shared
+          ? <LiveUnavailable title={t('dialogs:selfCheck.title')} reason={isCollabGuest ? t('dialogs:selfCheck.live') : t('dialogs:selfCheck.ownerOnly')} onClose={() => setSelfCheckOpen(false)} />
+          : <SelfCheckDialog editor={editor} onClose={() => setSelfCheckOpen(false)} />}
+      </Suspense>
+    )}
     {submission && (
       <SubmissionPackageDialog {...submission} onClose={() => setSubmission(null)} />
     )}
-    {pitch && <PitchDocumentDialog doc={pitch.doc} pages={pitch.pages} onClose={() => setPitch(null)} />}
+    {pitch && <PitchDocumentDialog doc={pitch.doc} pages={pitch.pages} canKeep={pitch.canKeep} onClose={() => setPitch(null)} />}
+    {pitchScript && <PitchScriptDialog {...pitchScript} onClose={() => setPitchScript(null)} />}
     {coverage && <ScriptCoverageDialog {...coverage} onClose={() => setCoverage(null)} />}
     {uploadScript && (
-      <UploadCheckDialog
+      <BeforeUploadDialog
         script={uploadScript}
         onExport={() => { setUploadScript(null); handleExportPDF(); }}
         onClose={() => setUploadScript(null)}
@@ -6724,6 +6840,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     )}
     {pdfExportOpen && (
       <PdfExportDialog
+        doc={pdfExportDoc}
         scenes={pdfExportScenes}
         characters={pdfExportCharacters}
         onExport={handleExportPDFWithChoice}

@@ -1,13 +1,13 @@
 /**
  * What stays behind when a script leaves as a file: the budget when the writer
- * leaves it out, and the distribution list and rights record unless the writer
- * includes them. Backups, and a file the writer opened and saves back to, keep
- * them all.
+ * leaves it out, the distribution list and rights record unless the writer
+ * includes them, and the self-check always. Backups, and a file the writer
+ * opened and saves back to, keep them all.
  */
 import { keepsBudgetPrivate, withoutPrivateBudget } from './budget';
 
-/** Script keys that only go into an exported file when they say so themselves. */
-const LEFT_OUT = ['_distribution', '_rights'] as const;
+/** Script keys that only go into an exported file when they say so themselves. The self-check never does. */
+const LEFT_OUT = ['_distribution', '_rights', '_selfCheck'] as const;
 
 const isIncluded = (content: Record<string, unknown> | null | undefined, key: string): boolean => {
   const saved = content?.[key];
