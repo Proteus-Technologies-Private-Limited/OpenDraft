@@ -14,7 +14,6 @@ import {
   onePagerDocument, packageFileNames, packageProjectProperties, packageZip, projectFieldsOf, queryLetter, readingCopyOptions,
   anonymousLayout, layoutHasOwnText, summaryLayout, titlePageOwnLines, representationOf, submissionDetails, submissionLogEntry, submissionScript, wordCount, type SubmissionDetails,
 } from './submissionPackage';
-import { writerNames } from './writerNames';
 
 const TITLE_PAGE = {
   tpTitle: 'The Harbour Light',
@@ -284,13 +283,13 @@ describe('the project', () => {
 });
 
 describe('a blind read, second review', () => {
-  const NAMES = writerNames({ author: 'Jane Doe', contact: 'jane@example.com\n555 0100' });
+  const WRITER = { author: 'Jane Doe', contact: 'jane@example.com\n555 0100' };
   const lineCountOf = (doc: JSONContent) => (doc.content ?? []).filter((n) => n.type === 'titlePage' || n.type === 'screenplayImage')
     .reduce((sum, n) => sum + (n.type === 'screenplayImage' ? Number(n.attrs?.heightLines) : jsonBlockText(n).split('\n').length), 0);
 
   it('blanks every line that names the writer, not only the writer’s own fields', () => {
     const page = buildTitlePageBlocks({ ...TITLE_PAGE, tpBasedOn: 'Based on the novel by Jane Doe', tpNotes: 'A Jane Doe Production' }, DEFAULT_PAGE_LAYOUT) as JSONContent[];
-    const doc = submissionScript({ type: 'doc', content: [...page, ...body] }, { anonymous: true, contact: null, writerNames: NAMES }, DEFAULT_PAGE_LAYOUT);
+    const doc = submissionScript({ type: 'doc', content: [...page, ...body] }, { anonymous: true, contact: null, writer: WRITER }, DEFAULT_PAGE_LAYOUT);
     expect(pageText(doc)).not.toMatch(/jane|555 0100/i);
     expect(pageText(doc)).toContain('Second draft');
     expect(lineCountOf(doc)).toBe(lineCountOf({ content: page }));
@@ -302,21 +301,21 @@ describe('a blind read, second review', () => {
   it('looks for the writer as the title page names them, whatever the package details say', () => {
     const page = buildTitlePageBlocks({ ...TITLE_PAGE, tpNotes: 'Jane Doe\njane@example.com' }, DEFAULT_PAGE_LAYOUT) as JSONContent[];
     // The details were changed in the dialog (a pen name), so they no longer name Jane Doe.
-    const penName = writerNames({ author: 'J. D. Harbour', contact: '' });
-    const doc = submissionScript({ type: 'doc', content: [...page, ...body] }, { anonymous: true, contact: null, writerNames: penName }, DEFAULT_PAGE_LAYOUT);
+    const penName = { author: 'J. D. Harbour', contact: '' };
+    const doc = submissionScript({ type: 'doc', content: [...page, ...body] }, { anonymous: true, contact: null, writer: penName }, DEFAULT_PAGE_LAYOUT);
     expect(pageText(doc)).not.toMatch(/jane/i);
   });
 
   it('keeps a source that names someone else', () => {
     const page = buildTitlePageBlocks({ ...TITLE_PAGE, tpBasedOn: 'Based on the novel by Ann Lee' }, DEFAULT_PAGE_LAYOUT) as JSONContent[];
-    const doc = submissionScript({ type: 'doc', content: [...page, ...body] }, { anonymous: true, contact: null, writerNames: NAMES }, DEFAULT_PAGE_LAYOUT);
+    const doc = submissionScript({ type: 'doc', content: [...page, ...body] }, { anonymous: true, contact: null, writer: WRITER }, DEFAULT_PAGE_LAYOUT);
     expect(pageText(doc)).toContain('Based on the novel by Ann Lee');
   });
 
   it('blanks a line typed on a designed page that names the writer', () => {
     const line = (field: string, text: string): JSONContent => ({ type: 'titlePage', attrs: { field, tpCustom: true }, content: [{ type: 'text', text }] });
     const designed: JSONContent = { type: 'doc', content: [line('title', 'NIGHT SWIM'), line('blank', 'A jane doe production'), line('blank', 'Draft for the fellowship'), ...body] };
-    const doc = submissionScript(designed, { anonymous: true, contact: null, writerNames: NAMES }, DEFAULT_PAGE_LAYOUT);
+    const doc = submissionScript(designed, { anonymous: true, contact: null, writer: WRITER }, DEFAULT_PAGE_LAYOUT);
     expect(pageText(doc)).toBe('NIGHT SWIM\nDraft for the fellowship');
     // What is left beyond the title is for the writer to check.
     expect(titlePageOwnLines(doc)).toBe(1);

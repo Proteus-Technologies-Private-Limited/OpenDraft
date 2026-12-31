@@ -30,7 +30,7 @@ import { findTitlePageRegion, titlePageAttrsCarryData, titlePageNodeInfo } from 
 import { jsonBlockText } from './nodeText';
 import { blankLine, generalLine } from './storyExport';
 import { sanitizeExportFilename } from './exportFilename';
-import { bandWithoutWriter, namesWriter, writerNames } from './writerNames';
+import { bandWithoutWriter, isContactLine, namesInStory, namesWriter, type Writer } from './writerNames';
 import { t } from '../i18n';
 
 export interface SubmissionDetails {
@@ -166,7 +166,8 @@ function rebalance(nodes: JSONContent[], at: number, delta: number, custom: bool
  * stays where it was. The source of the story is kept when it names someone
  * else.
  */
-function anonymousPage(page: JSONContent[], titleNode: JSONContent | null, custom: boolean, names: readonly string[]): JSONContent[] {
+function anonymousPage(page: JSONContent[], titleNode: JSONContent | null, custom: boolean, writer: Writer): JSONContent[] {
+  const names = namesInStory(writer);
   const basedOn = str(titleNode?.attrs?.tpBasedOn);
   return page.flatMap((node): JSONContent[] => {
     if (node === titleNode) {
@@ -185,7 +186,9 @@ function anonymousPage(page: JSONContent[], titleNode: JSONContent | null, custo
       }
       return blankLines(lineCount(node), custom);
     }
-    return text.trim() && namesWriter(text, names) ? blankLines(lineCount(node), custom) : [node];
+    // A title may share a word with their address: "London" is no one's contact line there.
+    const theirs = namesWriter(text, names) || (fieldOf(node) !== 'title' && isContactLine(text, writer));
+    return text.trim() && theirs ? blankLines(lineCount(node), custom) : [node];
   });
 }
 
@@ -248,7 +251,7 @@ function contactPage(page: JSONContent[], titleNode: JSONContent | null, contact
  */
 export function submissionScript(
   doc: JSONContent,
-  options: { anonymous: boolean; contact: string | null; writerNames?: readonly string[] },
+  options: { anonymous: boolean; contact: string | null; writer?: Writer },
   layout: PageLayout,
 ): JSONContent {
   if (!options.anonymous && options.contact === null) return doc;
@@ -261,12 +264,13 @@ export function submissionScript(
   const titleNode = titleNodeOf({ content: page });
   const custom = page.some((node) => node.attrs?.tpCustom === true);
   // The writer as the package's details give them, and as the title page itself does.
-  const names = [
-    ...(options.writerNames ?? []),
-    ...writerNames({ author: str(titleNode?.attrs?.tpWrittenBy), contact: str(titleNode?.attrs?.tpContact) }),
-  ];
+  const lines = (...values: (string | undefined)[]) => values.filter(Boolean).join('\n');
+  const writer: Writer = {
+    author: lines(options.writer?.author, str(titleNode?.attrs?.tpWrittenBy)),
+    contact: lines(options.writer?.contact, str(titleNode?.attrs?.tpContact)),
+  };
   const changed = options.anonymous
-    ? anonymousPage(page, titleNode, custom, names)
+    ? anonymousPage(page, titleNode, custom, writer)
     : contactPage(page, titleNode, options.contact ?? '', custom, layout);
   return { ...doc, content: [...changed, ...nodes.slice(region.length)] };
 }

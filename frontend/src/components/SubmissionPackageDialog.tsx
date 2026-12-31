@@ -38,7 +38,6 @@ import {
   submissionLogEntry, submissionScript, wordCount,
   type SubmissionChoices, type SubmissionDetails,
 } from '../utils/submissionPackage';
-import { writerNames } from '../utils/writerNames';
 
 interface Props {
   /** The script as it exports, suggestions left out. */
@@ -140,7 +139,7 @@ const SubmissionPackageDialog: React.FC<Props> = ({ doc, pages, pageEnds, onClos
   // What is left on a blind read's title page that may still name the writer some other way.
   const anonymousOwnLines = useMemo(
     () => (details && anonymous && choices.script && fileType !== 'txt'
-      ? titlePageOwnLines(submissionScript(doc, { anonymous: true, contact: null, writerNames: writerNames(details) }, pageLayout))
+      ? titlePageOwnLines(submissionScript(doc, { anonymous: true, contact: null, writer: details }, pageLayout))
       : 0),
     [details, anonymous, choices.script, doc, pageLayout, fileType],
   );
@@ -162,7 +161,7 @@ const SubmissionPackageDialog: React.FC<Props> = ({ doc, pages, pageEnds, onClos
       } else if (choices.script) {
         const script = submissionScript(
           sent,
-          { anonymous, contact: !anonymous && choices.repContact && hasRep ? details.representation : null, writerNames: writerNames(details) },
+          { anonymous, contact: !anonymous && choices.repContact && hasRep ? details.representation : null, writer: details },
           layout,
         );
         const options = readingCopyOptions(

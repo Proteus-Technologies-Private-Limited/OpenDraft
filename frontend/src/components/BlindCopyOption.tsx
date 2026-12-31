@@ -7,9 +7,9 @@ import { useTranslation } from 'react-i18next';
 import type { JSONContent } from '@tiptap/react';
 import { useSubmissionDetails } from '../hooks/useSubmissionDetails';
 import { useEditorStore } from '../stores/editorStore';
-import { blindDocument, blindWriter, namesLeft } from '../utils/blindCopy';
+import { blindDocument, blindTitle, blindWriter, namesLeft, titleNames } from '../utils/blindCopy';
 import { anonymousLayout, layoutHasOwnText, titlePageOwnLines } from '../utils/submissionPackage';
-import { namesWriter, writerNames, writersIn, type Writer } from '../utils/writerNames';
+import { namesInStory, namesWriter, writersIn, type Writer } from '../utils/writerNames';
 
 /** Lines shown before the rest are only counted. */
 const SHOWN = 5;
@@ -35,6 +35,7 @@ const BlindCopyOption: React.FC<Props> = ({ doc, exported, sceneLabel, includeTi
   const { t } = useTranslation(['tools', 'dialogs']);
   const id = useId();
   const pageLayout = useEditorStore((s) => s.pageLayout);
+  const documentTitle = useEditorStore((s) => s.documentTitle);
   const { details } = useSubmissionDetails(doc);
   useEffect(() => {
     if (details && !writer) onChange(blindWriter(doc, details));
@@ -43,19 +44,22 @@ const BlindCopyOption: React.FC<Props> = ({ doc, exported, sceneLabel, includeTi
   const checked = useMemo(() => {
     if (!writer) return null;
     const blind = blindDocument(exported, writer, pageLayout);
+    const title = blindTitle(documentTitle, exported, writer);
     return {
+      title: titleNames(title, writer) ? title : null,
       left: namesLeft(blind, writer).filter((line) => includeTitlePage || !line.titlePage),
       titlePageText: includeTitlePage && titlePageOwnLines(blind) > 0,
       headerText: layoutHasOwnText(anonymousLayout(pageLayout, writer)),
     };
-  }, [writer, exported, pageLayout, includeTitlePage]);
+  }, [writer, exported, pageLayout, includeTitlePage, documentTitle]);
 
   if (!writer || !checked) return null;
   const places = checked.left.map((line) => ({
     where: line.titlePage ? t('pdfExport.titlePage') : line.scene === null ? t('pdfExport.blind.opening') : sceneLabel(line.scene),
     text: line.text,
   }));
-  if (namesWriter(watermark, writerNames(writer))) places.unshift({ where: t('pdfExport.watermark'), text: watermark });
+  if (namesWriter(watermark, namesInStory(writer))) places.unshift({ where: t('pdfExport.watermark'), text: watermark });
+  if (checked.title !== null) places.unshift({ where: t('dialogs:submission.field.title'), text: checked.title });
   const named = writersIn(writer.author).length > 0;
 
   return (

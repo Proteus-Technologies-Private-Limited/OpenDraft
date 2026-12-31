@@ -15,9 +15,9 @@ if (testWindow && typeof testWindow.atob !== 'function') {
 
 const { DEFAULT_PAGE_LAYOUT } = await import('../stores/editorStore');
 const { buildTitlePageBlocks } = await import('./titlePageBlocks');
-const { blindDocument, blindFrontPages, blindTitle, blindWriter, namesLeft } = await import('./blindCopy');
+const { blindDocument, blindFrontPages, blindTitle, blindWriter, namesLeft, titleNames } = await import('./blindCopy');
 const { anonymousLayout } = await import('./submissionPackage');
-const { bandWithoutWriter, namesInStory, namesWriter, withoutWriter, writerNames, writersIn } = await import('./writerNames');
+const { bandWithoutWriter, namesInStory, namesWriter, writersIn } = await import('./writerNames');
 const { renderPDF } = await import('./pdfExporter');
 const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
 
@@ -73,7 +73,51 @@ describe('taking the writer out of a line', () => {
     expect(blindTitle('Harbour - Jane Doe', doc, JANE)).toBe('Harbour');
     expect(blindTitle('Jane Doe', doc, JANE)).toBe('Harbour Light');
     // A surname alone may be a character's: "Doe" stays in a title.
-    expect(withoutWriter('Doe Season', writerNames(JANE))).toBe('Doe Season');
+    expect(blindTitle('Doe Season', doc, JANE)).toBe('Doe Season');
+    expect(blindTitle('Harbour by Jane Doe', doc, JANE)).toBe('Harbour');
+    expect(blindTitle('Harbour - Written by Jane Doe', doc, JANE)).toBe('Harbour');
+    expect(blindTitle('Harbour written by Jane Doe', doc, JANE)).toBe('Harbour');
+    expect(blindTitle('Harbour - Jane Doe & Sam Roe', doc, { author: 'Jane Doe, Sam Roe', contact: '' })).toBe('Harbour');
+  });
+
+  it('never wipes a title that only shares a word with the contact details', () => {
+    const doc = script([], { tpTitle: '' });
+    expect(blindTitle('London Calling', doc, JANE)).toBe('London Calling');
+    expect(blindTitle('London', doc, JANE)).toBe('London');
+    expect(titleNames('London Calling', JANE)).toBe(false);
+    const line = (field: string, text: string) => T('titlePage', text, { field, tpCustom: true });
+    const page = blindDocument({ type: 'doc', content: [line('title', 'LONDON'), line('note', 'London, 1890'), line('note', 'London')] }, JANE, DEFAULT_PAGE_LAYOUT);
+    expect(page.content?.map((n) => n.content?.[0]?.text ?? '')).toEqual(['LONDON', 'London, 1890', '']);
+  });
+
+  it('keeps a title that is nothing without the name, and says it names the writer', () => {
+    const doc = script([], { tpTitle: '' });
+    for (const title of ['Jane Doe', 'Being Jane Doe']) {
+      expect(blindTitle(title, doc, JANE)).toBe(title);
+      expect(titleNames(title, JANE)).toBe(true);
+    }
+    expect(blindTitle('Being Jane Doe', script([]), JANE)).toBe('Harbour Light');
+  });
+
+  it('takes only the name out of a header', () => {
+    const KING = { author: 'Martin King', contact: 'London\njane@example.com' };
+    expect(bandWithoutWriter('{title} by Jane Doe', JANE)).toBe('{title}');
+    expect(bandWithoutWriter('HARBOUR by Jane Doe / {page}', JANE)).toBe('HARBOUR / {page}');
+    expect(bandWithoutWriter('{title} (Jane Doe) {page}', JANE)).toBe('{title} {page}');
+    expect(bandWithoutWriter('© 2026 Jane Doe', JANE)).toBe('');
+    expect(bandWithoutWriter('Jane Doe and Sam Roe - {page}', { author: 'Jane Doe & Sam Roe', contact: '' })).toBe('{page}');
+    expect(bandWithoutWriter('Jane Doe Sam Roe', { author: 'Jane Doe & Sam Roe', contact: '' })).toBe('');
+    expect(bandWithoutWriter('LONDON CALLING', KING)).toBe('LONDON CALLING');
+    expect(bandWithoutWriter('KING OF THE HILL / {page}', KING)).toBe('KING OF THE HILL / {page}');
+    expect(bandWithoutWriter('KING / KING OF THE HILL / London', KING)).toBe('KING OF THE HILL');
+    expect(bandWithoutWriter('M. King {page}', KING)).toBe('{page}');
+  });
+
+  it('finds a surname of two letters in a header', () => {
+    const NG = { author: 'Amy Ng', contact: '' };
+    expect(bandWithoutWriter('Ng / {title} / {page}', NG)).toBe('{title} / {page}');
+    expect(bandWithoutWriter('NG', NG)).toBe('');
+    expect(bandWithoutWriter('Ngaio / {page}', NG)).toBe('Ngaio / {page}');
   });
 });
 
@@ -95,9 +139,9 @@ describe('who a blind copy leaves out', () => {
   });
 
   it('blanks the actor where the writer plays a part', () => {
-    const pages = [{ title: 'Cast', columns: [{ rows: [{ text: 'MAYA', value: 'Jane Doe', leader: true }, { text: 'TOM', value: 'Al Fox', leader: true }] }] }];
+    const pages = [{ title: 'Cast', columns: [{ rows: [{ text: 'MAYA', value: 'Jane Doe', leader: true }, { text: 'TOM', value: 'Jack London', leader: true }] }] }];
     expect(blindFrontPages(pages, JANE)[0].columns[0].rows).toEqual([
-      { text: 'MAYA', value: undefined, leader: false }, { text: 'TOM', value: 'Al Fox', leader: true },
+      { text: 'MAYA', value: undefined, leader: false }, { text: 'TOM', value: 'Jack London', leader: true },
     ]);
   });
 });
@@ -116,6 +160,10 @@ describe('where the script still names the writer', () => {
       { scene: null, titlePage: false, text: 'A film by JANE DOE.' },
       { scene: 1, titlePage: false, text: 'Call 555 0100.' },
     ]);
+  });
+
+  it('leaves out lines that never print', () => {
+    expect(left(script([T('note', 'Jane Doe to check'), T('section', 'Jane Doe act')]))).toEqual([]);
   });
 
   it('says when the title itself has the name in it', () => {
