@@ -106,12 +106,23 @@ describe('the writer\'s name', () => {
     expect(levels({ name: 'nowhere' }, { content, over: { titlePage: false } })).toEqual(['nameOk:ok']);
   });
 
+  it('takes a city in the address for the writer\'s only on a line of its own', () => {
+    const named = [block('titlePage', 'London Yeast', { field: 'title', tpTitle: 'London Yeast', tpContact: 'London' }), ...SCENE, ...lines(2)];
+    expect(levels({ name: 'nowhere' }, { content: named })).toEqual(['nameOk:ok']);
+    for (const field of ['contact', 'notes']) {
+      const address = [named[0], block('titlePage', 'London', { field }), ...named.slice(1)];
+      expect(levels({ name: 'nowhere' }, { content: address }), field).toEqual(['writerTitlePage:fix']);
+    }
+  });
+
   it('is found in the header, by surname or through the title', () => {
     const header = (left: string, title = 'Yeast') => levels({ name: 'titlePage' },
       { content, over: { title, layout: { ...LAYOUT, headerContent: { left, center: '', right: '{page}' } } } });
     expect(header('Doe / YEAST')).toEqual(['writerHeader:fix']);
     expect(header('{title}', 'Yeast - Jane Doe')).toEqual(['writerHeader:fix']);
     expect(header('{title}')).toEqual(['nameOk:ok']);
+    expect(header('/ {title}')).toEqual(['nameOk:ok']);
+    expect(header('Doe Hunting')).toEqual(['nameOk:ok']);
   });
 
   it('is found in the script with its pages, but a city in the address is not', () => {
