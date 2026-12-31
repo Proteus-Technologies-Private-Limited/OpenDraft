@@ -376,6 +376,28 @@
         "status": "Statut"
       }
     },
+    "firstPages": {
+      "label": "Les dix premières pages",
+      "description": "Qui l’ouverture présente et comment, le premier signe de conflit et la part de dialogue",
+      "introduced": "Personnages présentés : {{introduced}} sur {{characters}}",
+      "dialogue": "Dialogue : {{share}} des mots",
+      "conflictOn": "Premier conflit possible : page {{page}}",
+      "noConflict": "Aucun signe de conflit trouvé",
+      "about": "Les personnages sont repérés par leurs répliques, leurs fiches et les noms en capitales suivis d’un âge. La part de dialogue compare les mots prononcés à la description, sans les intitulés, les noms de personnages ni les didascalies.",
+      "guess": "Le conflit possible est une supposition : la première réponse qui refuse, ou la première action qui ressemble à une bagarre ou à une menace. Marquez dans {{path}} les scènes qui mettent un personnage à l’épreuve, et la première figurera aussi ici.",
+      "noGuess": "Le conflit n’est recherché que dans les scénarios en anglais. Marquez dans {{path}} les scènes qui mettent un personnage à l’épreuve, et la première figurera ici.",
+      "estimated": "Les numéros de page sont estimés ici. Dans l’éditeur, le rapport utilise les pages du scénario.",
+      "columns": {
+        "page": "Page",
+        "what": "Ce qui se passe"
+      },
+      "kinds": {
+        "described": "Présenté dans la description",
+        "speaksFirst": "Parle avant d’être décrit",
+        "tests": "Marquée comme épreuve pour un personnage",
+        "conflict": "Premier conflit possible"
+      }
+    },
     "toneMeeting": {
       "label": "Réunion de ton",
       "description": "Chaque scène avec ce qui y compte, son ton et ce qu’il ne faut pas perdre, à passer en revue avec la réalisation",

@@ -53,6 +53,7 @@ import { MUSICAL_ID } from '../stores/templates/musicalTemplate';
 import { sceneStatusReport } from './sceneStatusReport';
 import { writerSplitParts, writerSplitReport } from './writerSplit';
 import { intimacyStuntReport } from './intimacyStuntReport';
+import { firstPagesReport } from './firstPagesReport';
 import { clearanceParts, clearanceReport } from './clearanceReport';
 import { costlyScenesParts, costlyScenesReport, type UntaggedItem } from './costlyScenesReport';
 import { contentNotesReport } from './contentNotesReport';
@@ -101,12 +102,14 @@ export interface ReportInput {
   title?: string;
   /** The language the script is written in, when it is known (readingLanguage in utils/documentLanguage). */
   language?: string | null;
-  /** The printed page each top-level node starts on, for the clearance list and the costly scenes. */
+  /** The printed page each top-level node starts on, for the clearance list, the costly scenes and the first ten pages. */
   pages?: string[];
   /** The two characters whose voices are compared; absent for the two with the most to say. */
   voicePair?: readonly string[];
   /** What the description has that is not tagged yet, for the costly scenes. Absent reads as not looked for. */
   untagged?: UntaggedItem[];
+  /** The same pages counted from 1, whatever number is printed on them. */
+  pageOrder?: number[];
   /** Which of the report's parts to build (BuiltInReport.parts); absent for all of it. */
   part?: string;
 }
@@ -855,6 +858,8 @@ export const BUILT_IN_REPORTS: BuiltInReport[] = [
   { id: 'cast', get label() { return t('messages:reports.cast.label'); }, get description() { return t('messages:reports.cast.description'); }, build: castReport },
   { id: 'representation', get label() { return t('messages:reports.representation.label'); }, get description() { return t('messages:reports.representation.description'); }, build: (input) => representationReport(input) },
   { id: 'first-appearances', get label() { return t('messages:reports.firstAppearances.label'); }, get description() { return t('messages:reports.firstAppearances.description'); }, build: (input) => firstAppearancesReport(input) },
+  { id: 'first-pages', get label() { return t('messages:reports.firstPages.label'); }, get description() { return t('messages:reports.firstPages.description'); }, build: (input) => firstPagesReport(input),
+    appliesTo: (_doc, template) => template.rules.character?.enabled !== false },
   { id: 'schedule', get label() { return t('messages:reports.schedule.label'); }, get description() { return t('messages:reports.schedule.description'); }, build: scheduleReport },
   { id: 'day-out-of-days', get label() { return t('messages:reports.dayOutOfDays.label'); }, get description() { return t('messages:reports.dayOutOfDays.description'); }, build: dayOutOfDaysReport },
   { id: 'schedule-conflicts', get label() { return t('messages:reports.conflicts.label'); }, get description() { return t('messages:reports.conflicts.description'); }, build: conflictsReport },

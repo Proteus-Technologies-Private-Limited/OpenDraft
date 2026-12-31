@@ -376,6 +376,28 @@
         "status": "Estado"
       }
     },
+    "firstPages": {
+      "label": "Las diez primeras páginas",
+      "description": "A quién presenta el comienzo y cómo, la primera señal de conflicto y cuánto es diálogo",
+      "introduced": "Personajes presentados: {{introduced}} de {{characters}}",
+      "dialogue": "Diálogo: {{share}} de las palabras",
+      "conflictOn": "Posible primer conflicto: página {{page}}",
+      "noConflict": "No se encontró ninguna señal de conflicto",
+      "about": "Los personajes se encuentran por sus nombres sobre el diálogo, sus perfiles y los nombres en mayúsculas con edad. La proporción de diálogo compara las palabras habladas con la descripción, sin contar encabezados, nombres de personaje ni acotaciones.",
+      "guess": "El posible conflicto es una suposición: la primera respuesta que se niega, o la primera acción que parece una pelea o una amenaza. Marca en {{path}} las escenas que ponen a prueba a un personaje y la primera también aparecerá aquí.",
+      "noGuess": "El conflicto solo se busca en guiones en inglés. Marca en {{path}} las escenas que ponen a prueba a un personaje y la primera aparecerá aquí.",
+      "estimated": "Aquí los números de página son estimados. En el editor, el informe usa las páginas del propio guion.",
+      "columns": {
+        "page": "Página",
+        "what": "Qué ocurre"
+      },
+      "kinds": {
+        "described": "Presentado en la descripción",
+        "speaksFirst": "Habla antes de ser descrito",
+        "tests": "Marcada como prueba para un personaje",
+        "conflict": "Posible primer conflicto"
+      }
+    },
     "toneMeeting": {
       "label": "Reunión de tono",
       "description": "Cada escena con lo que importa en ella, su tono y lo que no se puede perder, para repasarla con el director o la directora",

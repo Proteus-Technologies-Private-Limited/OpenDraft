@@ -22,7 +22,7 @@ import { useOpenScripts, useOwnProject, useSeriesBible } from '../hooks/useSerie
 import { usePluginDataStore } from '../stores/pluginDataStore';
 import { STORY_BIBLE_KEY, readStoryBible } from '../utils/storyBible';
 import { readingLanguage } from '../utils/documentLanguage';
-import { printedPages } from '../utils/printedPages';
+import { scriptPages } from '../utils/printedPages';
 import { untaggedCosts } from '../utils/costlyScenesReport';
 import { findTagSuggestions } from '../utils/tagSuggestions';
 import { scriptIsEnglish } from '../utils/acceptTagSuggestions';
@@ -38,7 +38,7 @@ import { canEditScript } from '../utils/storyboardUpload';
 import { useWriterContributions } from '../hooks/useWriterContributions';
 
 /** The reports that name printed pages. */
-const PAGED_REPORTS = new Set(['clearance', 'costly-scenes']);
+const PAGED_REPORTS = new Set(['clearance', 'costly-scenes', 'first-pages']);
 
 interface Props {
   editor: Editor | null;
@@ -76,7 +76,7 @@ const ReportsDialog: React.FC<Props> = ({ editor, isCollabGuest = false, onClose
         const printedDoc = printed && editorDoc ? editorDoc.type.schema.nodeFromJSON(printed) : null;
         return {
           doc: printed ?? doc,
-          ...(printed && printedDoc ? { pages: printedPages(printedDoc, s.pageLayout), language: readingLanguage(printed) } : {}),
+          ...(printed && printedDoc ? { ...scriptPages(printedDoc, s.pageLayout), language: readingLanguage(printed) } : {}),
           ...(printedDoc && r.id === 'costly-scenes' ? {
             untagged: untaggedCosts(printedDoc, findTagSuggestions({
               doc: printedDoc, tags: s.tags, tagCategories: s.tagCategories, dismissed: s.dismissedTagSuggestions, english: scriptIsEnglish(printedDoc),

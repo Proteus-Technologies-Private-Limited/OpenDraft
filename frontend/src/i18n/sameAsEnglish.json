@@ -325,7 +325,8 @@
     "tools:rights.note",
     "tools:playCheck.measures.pages",
     "templates:system.scriptment.name",
-    "templates:system.scriptment.prose"
+    "templates:system.scriptment.prose",
+    "messages:reports.firstPages.columns.page"
   ],
   "pt": [
     "addons:assistant.settings.addressExamples",
