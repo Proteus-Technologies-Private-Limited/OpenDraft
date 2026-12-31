@@ -4,19 +4,21 @@
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import type { JSONContent } from '@tiptap/react';
-import { EditorState } from '@tiptap/pm/state';
+import { EditorState, type Transaction } from '@tiptap/pm/state';
+import { history, undo } from '@tiptap/pm/history';
 import { block, doc, testSchema } from '../test/screenplaySchema';
 import { useFormattingTemplateStore } from '../stores/formattingTemplateStore';
 import { DEFAULT_PAGE_LAYOUT, useEditorStore } from '../stores/editorStore';
 import { INDUSTRY_STANDARD_TEMPLATE } from '../stores/industryStandardTemplate';
 import { INTERACTIVE_ID, INTERACTIVE_TEMPLATE } from '../stores/templates/interactiveTemplate';
-import { buildTemplateHints, computeSceneLengths } from '../editor/pagination';
+import { buildTemplateHints, computeBreaks, computeSceneLengths } from '../editor/pagination';
 import { buildBranchDecorations } from '../editor/extensions/Branches';
 import {
-  BELOW, branchAttr, branchFindings, branchTargets, conditionNames, isInteractiveFormat, layOutFlow, playFrom, readBranch, readFlow,
-  reachedScenes, setBranchTransaction, withFreshSceneIds, withPrintedTargets, withSets, type Branch,
+  BELOW, branchAttr, branchFindings, branchTargets, conditionNames, isInteractiveFormat, layOutFlow, linkToScene, playFrom, readBranch, readFlow,
+  reachedScenes, setBranchTransaction, typedTarget, withFreshSceneIds, withPrintedTargets, withSets, type Branch,
 } from './branches';
 import { branchesReport } from './branchesReport';
+import { linkableScenes } from './beatScenes';
 import { exportFDX } from './fdxExporter';
 import { templateColumns } from './speechBeside';
 import { exportFountain } from './fountainExporter';
@@ -152,10 +154,42 @@ describe('changing a link', () => {
   const state = (...content: JSONContent[]) => EditorState.create({ schema: testSchema, doc: testSchema.nodeFromJSON(doc(...content)) });
   const posOf = (s: EditorState, index: number) => { let pos = 0; for (let i = 0; i < index; i++) pos += s.doc.child(i).nodeSize; return pos; };
 
-  it('gives the scene an id and links to it', () => {
-    const s = state(scene('A'), choice('x'), scene('B'), action('b'));
-    const next = s.apply(setBranchTransaction(s, posOf(s, 1), { pos: posOf(s, 2) }, { needs: [KEY], sets: [] })!);
-    expect(readFlow(next.doc.toJSON()).scenes[0].exits[0]).toMatchObject({ to: 1, needs: [KEY], problem: null });
+  /** A view without a page, whose Undo works. */
+  const viewOf = (...content: JSONContent[]) => {
+    const view = {
+      state: EditorState.create({ schema: testSchema, doc: testSchema.nodeFromJSON(doc(...content)), plugins: [history()] }),
+      dispatch(tr: Transaction) { view.state = view.state.apply(tr); },
+    };
+    return view;
+  };
+
+  it('gives the scene an id and links to it, and Undo takes back only the link', () => {
+    const view = viewOf(scene('A'), choice('x'), scene('B'), action('b'));
+    expect(linkToScene(view, posOf(view.state, 1), posOf(view.state, 2), { needs: [KEY], sets: [] })).toBe(true);
+    expect(readFlow(view.state.doc.toJSON()).scenes[0].exits[0]).toMatchObject({ to: 1, needs: [KEY], problem: null });
+    const uid = linkableScenes(view.state.doc)[1].uid;
+    expect(uid).toBeTruthy();
+    // A beat may have been linked to the scene by the same id since.
+    undo(view.state, view.dispatch);
+    expect(view.state.doc.child(1).attrs.branch).toBeNull();
+    expect(linkableScenes(view.state.doc)[1].uid).toBe(uid);
+  });
+
+  it('puts the link in place of the destination another program brought back as text', () => {
+    const back = (text: string) => {
+      const view = viewOf(scene('A'), choice(text), scene('Int. Cellar - Night', undefined, '7'), action('b'));
+      linkToScene(view, posOf(view.state, 1), posOf(view.state, 2), { needs: [], sets: [] });
+      return view.state.doc.child(1).textContent;
+    };
+    expect(back('Open the door -> INT. CELLAR - NIGHT')).toBe('Open the door');
+    expect(back('Open the door -> 7. INT. CELLAR - NIGHT')).toBe('Open the door');
+    expect(back('Open the door -> 12A. INT. CELLAR - NIGHT')).toBe('Open the door');
+    expect(back('-> INT. CELLAR - NIGHT')).toBe('');
+    // Not a scene of this script, so the writer's own words.
+    expect(back('Open the door -> freedom')).toBe('Open the door -> freedom');
+    const s = state(scene('A'), choice('Go -> A'), choice('Stay'));
+    expect(typedTarget(s.doc, s.doc.child(1))).toMatchObject({ from: 2, scene: { index: 0 } });
+    expect(typedTarget(s.doc, s.doc.child(2))).toBeNull();
   });
 
   it('makes a new scene at the end', () => {
@@ -207,6 +241,18 @@ describe('the page and the files', () => {
     const lengths = (to?: string) => computeSceneLengths(script(to), DEFAULT_PAGE_LAYOUT, buildTemplateHints(INTERACTIVE_TEMPLATE));
     expect(lengths('b')[0]).toBeGreaterThan(lengths()[0]);
     expect([...branchTargets(script('b'), style).values()]).toEqual([`-> ${long}`]);
+  });
+
+  it('counts the destination once in a script that has it in words', () => {
+    const long = 'INT. THE VERY LONG CORRIDOR UNDER THE OLD OPERA HOUSE - NIGHT';
+    const choices = Array.from({ length: 70 }, () => choice('Take the corridor', 'b', { needs: [KEY] }));
+    const script = doc(scene('A'), ...choices, scene(long, 'b'));
+    const pages = (json: JSONContent) => computeBreaks(testSchema.nodeFromJSON(json), DEFAULT_PAGE_LAYOUT, buildTemplateHints(INTERACTIVE_TEMPLATE)).pageCount;
+    const printed = withPrintedTargets(script, { numbers: false, capitals: true });
+    expect(pages(printed)).toBe(pages(script));
+    expect(branchTargets(testSchema.nodeFromJSON(printed), style).size).toBe(0);
+    expect(readBranch(printed.content![1].attrs!.branch)).toEqual({ to: '', needs: [KEY], sets: [] });
+    expect(readBranch(script.content![1].attrs!.branch).to).toBe('b');
   });
 
   it('prints choices and jumps in their own column', () => {

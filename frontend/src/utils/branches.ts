@@ -26,7 +26,7 @@ import type { Node as PmNode } from '@tiptap/pm/model';
 import type { EditorState, Transaction } from '@tiptap/pm/state';
 import { CHOICE_ID, ENDING_ID, GO_TO_ID, type FormattingTemplate, type StarterNode } from '../stores/formattingTypes';
 import { INTERACTIVE_ID } from '../stores/templates/interactiveTemplate';
-import { ensureSceneUid, linkableScenes, SCENE_UID_ATTR, sceneUidOf } from './beatScenes';
+import { ensureSceneUid, linkableScenes, SCENE_UID_ATTR, sceneUidOf, type LinkableScene } from './beatScenes';
 import { jsonBlockText, singleLine } from './nodeText';
 import { isNonPrintingType } from './nonPrinting';
 import { scenePlaceNumber } from './scenePlace';
@@ -179,7 +179,9 @@ export const withTarget = (text: string, target: string | undefined) => (target 
 /**
  * A copy of the script with each destination written out after its Choice or
  * Go To, for the files and paper that leave the app: only an OpenDraft script
- * can carry the link itself. The same script when nothing is linked.
+ * can carry the link itself. The link is taken off a line that has it in
+ * words, so pages counted from the copy don't make room for it twice. The same
+ * script when nothing is linked.
  */
 export function withPrintedTargets(doc: JSONContent, style: TargetStyle): JSONContent {
   if (!hasBranches(doc)) return doc;
@@ -189,9 +191,10 @@ export function withPrintedTargets(doc: JSONContent, style: TargetStyle): JSONCo
     ...doc,
     content: (doc.content ?? []).map((node) => {
       const kind = branchKind(node.type, node.attrs);
-      const label = kind === 'choice' || kind === 'goTo' ? labels.get(readBranch(node.attrs?.[BRANCH_ATTR]).to) : undefined;
+      const branch = readBranch(node.attrs?.[BRANCH_ATTR]);
+      const label = kind === 'choice' || kind === 'goTo' ? labels.get(branch.to) : undefined;
       if (!label) return node;
-      return { ...node, content: [...(node.content ?? []), { type: 'text', text: withTarget(jsonBlockText(node), label).slice(jsonBlockText(node).length) }] };
+      return { ...node, attrs: { ...node.attrs, [BRANCH_ATTR]: branchAttr({ ...branch, to: '' }) }, content: [...(node.content ?? []), { type: 'text', text: withTarget(jsonBlockText(node), label).slice(jsonBlockText(node).length) }] };
     }),
   };
 }
@@ -530,23 +533,44 @@ export function branchLineAt(doc: PmNode, pos: number): number | null {
   return kind === 'choice' || kind === 'goTo' ? start : null;
 }
 
-/** A scene to link to: one in the script by its heading's position, a new one by its heading, or neither. */
-export type BranchDestination = { pos: number } | { newHeading: string } | typeof BELOW | null;
+/**
+ * A destination a line has as typed text: a script that comes back from Final
+ * Draft or Word has "-> INT. CELLAR" in the words of its choice, not as a link.
+ * Only one that names a scene of the script counts. `from` is where it starts
+ * in the line, with the space before it.
+ */
+export function typedTarget(doc: PmNode, line: PmNode): { from: number; scene: LinkableScene } | null {
+  const text = line.textBetween(0, line.content.size, undefined, '\ufffc');
+  const arrow = text.lastIndexOf('->');
+  if (arrow < 0) return null;
+  const plain = (s: string) => singleLine(s).replace(/\s+/gu, ' ').trim().toUpperCase();
+  const typed = plain(text.slice(arrow + 2));
+  if (!typed) return null;
+  const scenes = linkableScenes(doc);
+  const numbered = scenes.find((s) => `${s.number}. ${plain(s.heading)}` === typed);
+  // The scenes may have been renumbered since, or not have come back with numbers.
+  const unnumbered = typed.replace(/^[^\s.]*\d[^\s.]*\. /u, '');
+  const scene = numbered ?? scenes.find((s) => plain(s.heading) === typed) ?? scenes.find((s) => plain(s.heading) === unnumbered);
+  return scene ? { from: text.slice(0, arrow).trimEnd().length, scene } : null;
+}
 
-/** Save a Choice's or Go To's destination and conditions, making the scene when it is a new one. One undo step. */
+/** Where to lead: a scene by its id, a new one by its heading, the lines below, or nowhere. */
+export type BranchDestination = { uid: string } | { newHeading: string } | typeof BELOW | null;
+
+/**
+ * Save a Choice's or Go To's destination and conditions, making the scene when
+ * it is a new one. One undo step. A scene without an id gets it beforehand,
+ * from `ensureSceneUid`, so that Undo leaves the id to whatever else uses it.
+ */
 export function setBranchTransaction(
   state: EditorState, pos: number, destination: BranchDestination, conditions: Pick<Branch, 'needs' | 'sets'>,
 ): Transaction | null {
   if (branchLineAt(state.doc, pos) !== pos) return null;
-  let tr = state.tr;
+  const tr = state.tr;
   let to = '';
   if (destination === BELOW) to = BELOW;
-  else if (destination && 'pos' in destination) {
-    const scene = ensureSceneUid(state, destination.pos);
-    if (!scene) return null;
-    tr = scene.tr ?? tr;
-    to = scene.uid;
-  } else if (destination) {
+  else if (destination && 'uid' in destination) to = destination.uid;
+  else if (destination) {
     const { sceneHeading, action } = state.schema.nodes;
     to = uuid();
     tr.insert(state.doc.content.size, [
@@ -554,8 +578,25 @@ export function setBranchTransaction(
       action.create(),
     ]);
   }
-  tr.setNodeAttribute(pos, BRANCH_ATTR, branchAttr({ to, ...conditions }));
-  return tr.setMeta('addToHistory', true);
+  const line = state.doc.nodeAt(pos)!;
+  const typed = to ? typedTarget(state.doc, line) : null;
+  // The page writes the destination after the line, so typed there too it would be twice.
+  if (typed) tr.delete(pos + 1 + typed.from, pos + 1 + line.content.size);
+  return tr.setNodeAttribute(pos, BRANCH_ATTR, branchAttr({ to, ...conditions }));
+}
+
+/** The same, to a scene by its heading's position. False when the line or the scene isn't there. */
+export function linkToScene(
+  view: { readonly state: EditorState; dispatch: (tr: Transaction) => void }, pos: number, scenePos: number, conditions: Pick<Branch, 'needs' | 'sets'>,
+): boolean {
+  if (branchLineAt(view.state.doc, pos) !== pos) return false;
+  const given = ensureSceneUid(view.state, scenePos);
+  if (!given) return false;
+  if (given.tr) view.dispatch(given.tr);
+  const tr = setBranchTransaction(view.state, pos, { uid: given.uid }, conditions);
+  if (!tr) return false;
+  view.dispatch(tr);
+  return true;
 }
 
 /** The position of the scene a branch goes to, or null. */

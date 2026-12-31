@@ -7,16 +7,16 @@ import React, { useEffect, useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Editor } from '@tiptap/react';
 import type { Transaction } from '@tiptap/pm/state';
-import { Mapping } from '@tiptap/pm/transform';
 import { FaTimes } from 'react-icons/fa';
 import { ModalOverlay } from './ModalOverlay';
 import Select from './Select';
 import { showToast } from './Toast';
 import { linkableScenes } from '../utils/beatScenes';
 import {
-  BELOW, BRANCH_ATTR, branchAttr, branchKind, branchLineAt, conditionNames, readBranch, setBranchTransaction, type Condition,
+  BELOW, BRANCH_ATTR, branchAttr, branchKind, branchLineAt, conditionNames, linkToScene, readBranch, setBranchTransaction, typedTarget, type Condition,
 } from '../utils/branches';
 import { sceneLabel } from '../utils/branchesReport';
+import { BlockTracker } from '../utils/followBlocks';
 import '../styles/branches.css';
 
 const NEW = 'new';
@@ -35,33 +35,34 @@ const ChoiceDialog: React.FC<Props> = ({ editor, pos, suggesting, onClose }) => 
   const { t } = useTranslation(['story', 'common']);
   const id = useId();
   // The script as it was when this opened. Someone else may be writing in it
-  // meanwhile, so every position is brought up to date when it is saved.
+  // meanwhile, so the line and the scenes are followed until it is saved.
   const [doc] = useState(() => editor.state.doc);
-  const [changes] = useState(() => new Mapping());
+  const scenes = useMemo(() => linkableScenes(doc), [doc]);
+  const [places] = useState(() => new BlockTracker(doc, [pos, ...scenes.map((s) => s.pos)]));
   useEffect(() => {
-    const follow = ({ transaction }: { transaction: Transaction }) => {
-      if (transaction.docChanged) changes.appendMapping(transaction.mapping);
-    };
+    const follow = () => places.update(editor.state.doc);
     editor.on('transaction', follow);
     return () => { editor.off('transaction', follow); };
-  }, [editor, changes]);
-  const now = (old: number): number | null => {
-    const { pos: moved, deletedAfter } = changes.mapResult(old);
-    return deletedAfter ? null : moved;
-  };
+  }, [editor, places]);
 
   const node = doc.nodeAt(pos);
-  const [opened] = useState(() => ({
-    branch: readBranch(node?.attrs[BRANCH_ATTR]),
-    text: node?.textContent.trim() ?? '',
-    kind: node ? branchKind(node.type.name, node.attrs) : null,
-  }));
-  const scenes = useMemo(() => linkableScenes(doc), [doc]);
+  const [opened] = useState(() => {
+    const branch = readBranch(node?.attrs[BRANCH_ATTR]);
+    const typed = node ? typedTarget(doc, node) : null;
+    return {
+      branch,
+      typed,
+      text: (typed ? node!.textBetween(0, typed.from) : node?.textContent ?? '').trim(),
+      kind: node ? branchKind(node.type.name, node.attrs) : null,
+    };
+  });
   const names = useMemo(() => conditionNames(doc.toJSON()), [doc]);
   const jump = opened.kind === 'goTo';
 
   const [to, setTo] = useState(() => {
     const target = opened.branch.to;
+    // Back from another program: offer the scene it names, to be linked again.
+    if (!target && opened.typed) return String(opened.typed.scene.index);
     if (!target || target === BELOW) return target;
     const scene = scenes.find((s) => s.uid === target);
     return scene ? String(scene.index) : GONE;
@@ -71,21 +72,27 @@ const ChoiceDialog: React.FC<Props> = ({ editor, pos, suggesting, onClose }) => 
   const [sets, setSets] = useState<Condition[]>(opened.branch.sets);
 
   const save = () => {
-    const at = now(pos);
+    places.update(editor.state.doc);
+    const at = places.now(pos);
     const line = at === null ? null : branchLineAt(editor.state.doc, at);
     const scene = to && scenes[Number(to)];
-    const scenePos = scene ? now(scene.pos) : null;
+    const scenePos = scene ? places.now(scene.pos) : null;
     let tr: Transaction | null = null;
+    let saved = false;
     if (line !== null) {
       // A scene that is gone stays the link, so undoing its deletion brings it back.
       if (to === GONE) tr = editor.state.tr.setNodeAttribute(line, BRANCH_ATTR, branchAttr({ to: opened.branch.to, needs, sets }));
       else if (to === NEW) tr = setBranchTransaction(editor.state, line, { newHeading: heading.trim() }, { needs, sets });
       else if (!scene) tr = setBranchTransaction(editor.state, line, to === BELOW ? BELOW : null, { needs, sets });
-      else if (scenePos !== null) tr = setBranchTransaction(editor.state, line, { pos: scenePos }, { needs, sets });
+      else if (scenePos !== null) saved = linkToScene(editor.view, line, scenePos, { needs, sets });
     }
-    if (tr) editor.view.dispatch(tr);
+    if (tr) {
+      editor.view.dispatch(tr);
+      saved = true;
+    }
+    // Left open when there is nothing to save it to, so what was entered isn't lost.
+    if (saved) onClose();
     else showToast(t('branches.lineGone'), 'error');
-    onClose();
   };
 
   const conditions = (list: Condition[], set: (next: Condition[]) => void, label: string, truths: [string, string]) => (

@@ -10,7 +10,7 @@ import {
 } from '../../utils/pageSelection';
 import { exportPDF } from '../../utils/pdfExporter';
 import { withLargePrint } from '../../utils/largePrint';
-import type { LoadedScript } from './toolTypes';
+import { printedDoc, type LoadedScript } from './toolTypes';
 import CharacterHighlightPicker from '../CharacterHighlightPicker';
 
 interface Props {
@@ -74,7 +74,7 @@ const SidesToolPanel: React.FC<Props> = ({ loaded, onError }) => {
     onError(null);
     setBusy(true);
     try {
-      await exportPDF(loaded.doc, `${loaded.title} - ${built.suffix}`, ...withLargePrint(largePrint, loaded.pageLayout, {
+      await exportPDF(printedDoc(loaded), `${loaded.title} - ${built.suffix}`, ...withLargePrint(largePrint, loaded.pageLayout, {
         template: loaded.template,
         sceneNumbersVisible: loaded.sceneNumbersVisible,
         documentTitle: loaded.title,
@@ -88,7 +88,7 @@ const SidesToolPanel: React.FC<Props> = ({ loaded, onError }) => {
     } finally {
       setBusy(false);
     }
-  }, [built, highlight, largePrint, loaded.doc, loaded.pageLayout, loaded.sceneNumbersVisible, loaded.template, loaded.title, onError, t]);
+  }, [built, highlight, largePrint, loaded, onError, t]);
 
   return (
     <section className="od-tools-panel">

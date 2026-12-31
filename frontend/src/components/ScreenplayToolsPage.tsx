@@ -22,6 +22,7 @@ import {
   applyLoadedScriptToStores,
   loadScriptFromFile,
   loadScriptFromText,
+  printedDoc,
   sampleToLoadedScript,
   type LoadedScript,
 } from './tools/toolTypes';
@@ -158,10 +159,11 @@ const ScreenplayToolsPage: React.FC<{ initialMode?: ScreenplayToolsMode }> = ({
     setErrorMsg(null);
     setExportingFormat(target);
     try {
+      const doc = printedDoc(loaded);
       if (target === 'fdx') {
         const { downloadFDX } = await import('../utils/fdxExporter');
         await downloadFDX(
-          loaded.doc,
+          doc,
           loaded.title,
           loaded.characterProfiles,
           loaded.tagCategories,
@@ -179,17 +181,17 @@ const ScreenplayToolsPage: React.FC<{ initialMode?: ScreenplayToolsMode }> = ({
         );
       } else if (target === 'fountain') {
         const { downloadFountain } = await import('../utils/fountainExporter');
-        await downloadFountain(loaded.doc, loaded.title);
+        await downloadFountain(doc, loaded.title);
       } else if (target === 'pdf') {
         const { downloadPDF } = await import('../utils/pdfExporter');
-        await downloadPDF(loaded.doc, loaded.title, loaded.pageLayout, {
+        await downloadPDF(doc, loaded.title, loaded.pageLayout, {
           template: loaded.template,
           sceneNumbersVisible: loaded.sceneNumbersVisible,
           documentTitle: loaded.title,
         });
       } else {
         const { downloadDocx } = await import('../utils/docxExporter');
-        await downloadDocx(loaded.doc, loaded.title, loaded.pageLayout, {
+        await downloadDocx(doc, loaded.title, loaded.pageLayout, {
           documentTitle: loaded.title,
           sceneNumbersVisible: loaded.sceneNumbersVisible,
         });
