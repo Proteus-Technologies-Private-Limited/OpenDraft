@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { exportFDX } from './fdxExporter';
+import { DEFAULT_FOOTNOTES, DEFAULT_PAGE_LAYOUT, type FootnoteSettings, type PageLayout } from '../stores/editorStore';
+import { exportFDX, notesLeftOutOfFdx } from './fdxExporter';
 import { titlePageFieldsFromLines } from './fdxParser';
 import { doc, block, BR } from '../test/screenplaySchema';
 
@@ -192,5 +193,50 @@ describe('FDX title page — a play\'s genre', () => {
     expect(titlePageFieldsFromLines(['TITLE', 'Written by', 'NAME']).tpGenre).toBe('');
     // Nor is a TV episode title in the same place a genre.
     expect(titlePageFieldsFromLines(['THE SHOW', 'Pilot', 'Written by', 'NAME']).tpGenre).toBe('');
+  });
+});
+
+describe('notes that do not print', () => {
+  const layout = (footnotes?: Partial<FootnoteSettings>): PageLayout => ({
+    ...DEFAULT_PAGE_LAYOUT, footnotes: footnotes && { ...DEFAULT_FOOTNOTES, ...footnotes },
+  });
+  const fdxWith = (pageLayout: PageLayout | undefined, ...content: Parameters<typeof doc>) =>
+    exportFDX(doc(...content), 'Test', undefined, undefined, undefined, undefined, undefined, pageLayout);
+  const bodyOf = (...content: Parameters<typeof doc>) => fdxWith(layout({ nonPrintingInFdx: true }), ...content).split('<Content>').pop()!;
+
+  it('go on the line above, in order, and the first line takes any before it', () => {
+    const body = bodyOf(
+      block('note', 'Open on rain & wind.'), block('section', 'ACT ONE'), block('sceneHeading', 'INT. HOUSE - DAY'),
+      block('note', 'She waits.'), block('note', 'He is late.'), block('action', 'A knock.'),
+    );
+    expect([...body.matchAll(/<ScriptNote>\s*<Paragraph><Text>(.*?)<\/Text>/g)].map((m) => m[1]))
+      .toEqual(['Open on rain &amp; wind.', 'She waits.', 'He is late.']);
+    expect(body.indexOf('He is late.')).toBeLessThan(body.indexOf('INT. HOUSE - DAY'));
+    expect(body).not.toContain('ACT ONE');
+  });
+
+  it('are kept even when nothing else is in the script', () => {
+    expect(bodyOf(block('note', 'Only an idea.'))).toContain('<Text>Only an idea.</Text>');
+  });
+
+  it('stay out unless the writer chose them, and the message says so', () => {
+    const script = [block('action', 'A knock.'), block('note', 'She waits.')];
+    // Saved before the setting existed: other footnote settings, or none at all.
+    const olderLayout = layout({ enabled: true });
+    for (const off of [layout({ nonPrintingInFdx: false }), olderLayout, layout(), undefined]) {
+      expect(fdxWith(off, ...script)).not.toContain('She waits.');
+      expect(notesLeftOutOfFdx(doc(...script), off)).toMatch(/^Lines marked “Note \(Not printed\)” were left out/);
+    }
+  });
+
+  it('do not depend on whether the printed notes are exported', () => {
+    const script = [block('action', 'A knock.'), block('note', 'She waits.')];
+    const on = layout({ nonPrintingInFdx: true, includeInExports: false });
+    expect(fdxWith(on, ...script)).toContain('She waits.');
+    expect(notesLeftOutOfFdx(doc(...script), on)).toBeNull();
+  });
+
+  it('are not mentioned when there are none', () => {
+    expect(notesLeftOutOfFdx(doc(block('action', 'A knock.'), block('note', ' ')), layout())).toBeNull();
   });
 });

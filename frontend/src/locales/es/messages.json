@@ -238,6 +238,22 @@
         "sceneNumbers": "Números de escena"
       }
     },
+    "characterVoices": {
+      "label": "Voces de los personajes",
+      "description": "Los diálogos de dos personajes lado a lado, con la longitud de las frases y las palabras que solo usa uno de ellos",
+      "columns": {
+        "compared": "Comparación"
+      },
+      "perSpeech": "Palabras por intervención",
+      "perSentence": "Palabras por frase",
+      "longest": "Frase más larga, en palabras",
+      "onlyWords": "Palabras que solo usa este personaje",
+      "beforeScenes": "Antes de la primera escena",
+      "first": "Primer personaje",
+      "second": "Segundo personaje",
+      "empty": "Dos personajes necesitan diálogo para poder comparar sus voces.",
+      "note": "El número que sigue a una palabra indica cuántas veces se dice, y el + del final cuenta las palabras que no aparecen en la lista. Los nombres de los personajes no se incluyen. Cuanto más habla un personaje, más palabras usa solo él, así que la comparación más justa es entre dos que hablen más o menos lo mismo."
+    },
     "locations": {
       "label": "Informe de localizaciones",
       "description": "Cada localización, con qué frecuencia se usa y cuántas páginas ocupa",
@@ -262,6 +278,48 @@
         "silentScenes": "Escenas sin diálogo",
         "silentSceneNumbers": "Sin diálogo en",
         "description": "Descripción"
+      }
+    },
+    "actorScene": {
+      "label": "Tabla de actores y escenas",
+      "description": "Quién está en escena en cada página de una obra, qué papeles puede doblar un actor y dónde falta tiempo para un cambio",
+      "everyPage": "Quién está en escena, página a página",
+      "doubling": "Papeles que puede doblar un actor",
+      "changes": "Cambios rápidos",
+      "changeTime": "Tiempo que necesita un actor para cambiarse (min:s)",
+      "actor": "Actor {{number}}",
+      "parts": "Papeles: {{number}}",
+      "actors": "Actores necesarios: {{number}}",
+      "atOnce": "Máximo en escena a la vez: {{number}}",
+      "changesSummary": "Cambios de menos de {{time}}: {{number}}",
+      "empty": "Todavía no habla nadie en este guion.",
+      "marks": "X: en escena con texto. o: en escena sin texto. v: se le oye desde fuera de escena.",
+      "plan": "Una forma de doblar: {{list}}.",
+      "method": "Se basa en las acotaciones: un personaje está en escena desde su entrada hasta su salida, desde el principio de la escena si no hay entrada escrita y hasta el final si no hay salida. Compruébalo con el texto antes de repartir los papeles.",
+      "methodNoDirections": "Las entradas y salidas solo se leen en inglés. Aquí se cuenta a todos los personajes de una escena como presentes en toda ella, así que puede parecer que hacen falta más actores de los necesarios.",
+      "casting": "Para doblar se dejan al menos {{time}} por cambio, según la duración estimada del guion, y se considera que un cambio de acto da tiempo suficiente. No tiene en cuenta la edad, el género ni el tipo, y cuenta un grupo como INVITADOS como un solo actor.",
+      "missing": "En la lista de personajes, pero no encontrados en escena: {{names}}.",
+      "estimated": "Los números de página son estimados. En el editor, el informe usa las páginas del propio guion.",
+      "castList": "Doblado en la lista de personajes",
+      "costume": "Cambio de vestuario",
+      "couldDouble": "Podría doblarse con más tiempo",
+      "together": "Juntos en escena",
+      "place": "pág. {{page}}, {{scene}}",
+      "columns": {
+        "page": "Página",
+        "onStage": "En escena",
+        "actor": "Actor",
+        "part": "Papel",
+        "pages": "Páginas",
+        "canDouble": "Puede compartir actor con",
+        "tooShort": "Sin tiempo para cambiarse con",
+        "why": "Motivo",
+        "from": "De",
+        "to": "A",
+        "off": "Sale",
+        "on": "Entra",
+        "time": "Tiempo",
+        "count": "Cambios cortos"
       }
     },
     "representation": {
@@ -360,6 +418,28 @@
         "status": "Estado"
       }
     },
+    "firstPages": {
+      "label": "Las diez primeras páginas",
+      "description": "A quién presenta el comienzo y cómo, la primera señal de conflicto y cuánto es diálogo",
+      "introduced": "Personajes presentados: {{introduced}} de {{characters}}",
+      "dialogue": "Diálogo: {{share}} de las palabras",
+      "conflictOn": "Posible primer conflicto: página {{page}}",
+      "noConflict": "No se encontró ninguna señal de conflicto",
+      "about": "Los personajes se encuentran por sus nombres sobre el diálogo, sus perfiles y los nombres en mayúsculas con edad. La proporción de diálogo compara las palabras habladas con la descripción, sin contar encabezados, nombres de personaje ni acotaciones.",
+      "guess": "El posible conflicto es una suposición: la primera respuesta que se niega, o la primera acción que parece una pelea o una amenaza. Marca en {{path}} las escenas que ponen a prueba a un personaje y la primera también aparecerá aquí.",
+      "noGuess": "El conflicto solo se busca en guiones en inglés. Marca en {{path}} las escenas que ponen a prueba a un personaje y la primera aparecerá aquí.",
+      "estimated": "Aquí los números de página son estimados. En el editor, el informe usa las páginas del propio guion.",
+      "columns": {
+        "page": "Página",
+        "what": "Qué ocurre"
+      },
+      "kinds": {
+        "described": "Presentado en la descripción",
+        "speaksFirst": "Habla antes de ser descrito",
+        "tests": "Marcada como prueba para un personaje",
+        "conflict": "Posible primer conflicto"
+      }
+    },
     "toneMeeting": {
       "label": "Reunión de tono",
       "description": "Cada escena con lo que importa en ella, su tono y lo que no se puede perder, para repasarla con el director o la directora",
@@ -399,6 +479,20 @@
       "columns": {
         "born": "Nacimiento",
         "storyDate": "Fecha en la historia"
+      }
+    },
+    "costlyScenes": {
+      "label": "Escenas costosas",
+      "description": "Las escenas que hacen que un guion parezca caro de rodar, por página: multitudes, acrobacias, efectos, vehículos, exteriores de noche y localizaciones de un solo uso",
+      "summary": "{{costly}} de {{scenes}} escenas · {{length}} páginas",
+      "reasons": "Motivos",
+      "about": "Las multitudes, las acrobacias, los efectos y los vehículos salen de las etiquetas de desglose. Una localización de un solo uso es un lugar que solo aparece en una escena. El informe muestra lo que puede encarecer el rodaje; no calcula un presupuesto.",
+      "untagged": "* Está en la descripción, pero aún no está etiquetado. Etiquétalo o descártalo en {{panel}}, en {{tab}}.",
+      "kinds": {
+        "crowds": "Multitudes",
+        "effects": "Efectos",
+        "nightExteriors": "Exteriores de noche",
+        "oneOffLocations": "Localizaciones de un solo uso"
       }
     },
     "clearance": {

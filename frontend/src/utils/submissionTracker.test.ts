@@ -8,6 +8,7 @@ import {
   clampFollowUpWeeks, parseFollowUpWeeks, daysSince, followUpDue, followUpNote, updateLabel, withFollowUp, withTypedField,
   formatLogDate, isKnownStatus, lastActivity, logDate, newSubmission, partyNames, sortSubmissions, submissionParties, submissionTone, withDeal, statusLabel, statusTone,
   submissionCounts, submissionHistory, withStatus,
+  deadlineDetails, deadlineDue, missedDeadline, newContest, parseRemindDays, plannedDeadline, withFieldValue,
 } from './submissionTracker';
 
 const entry = (over: Partial<SubmissionEntry>): SubmissionEntry => ({
@@ -61,12 +62,12 @@ describe('the list', () => {
     const recent = entry({ id: 'recent', date: '2026-11-15' });
     const undated = entry({ id: 'undated', date: '' });
     expect(lastActivity(busy)).toBe('2026-12-01');
-    expect(sortSubmissions([quiet, undated, busy, recent]).map((e) => e.id)).toEqual(['busy', 'recent', 'quiet', 'undated']);
+    expect(sortSubmissions([quiet, undated, busy, recent], new Date(2026, 11, 5)).map((e) => e.id)).toEqual(['busy', 'recent', 'quiet', 'undated']);
   });
 
   it('counts what is out, going somewhere and over', () => {
     const entries = ['sent', 'considering', 'requested', 'meeting', 'passed', 'Pending'].map((status, i) => entry({ id: String(i), status }));
-    expect(submissionCounts(entries)).toEqual({ open: 3, good: 2, closed: 1 });
+    expect(submissionCounts(entries)).toEqual({ planned: 0, open: 3, good: 2, closed: 1 });
   });
 
   it('stores and shows days by the writer’s calendar', () => {
@@ -194,7 +195,7 @@ describe('representation, buyer and deal', () => {
     const dealt = entry({ date: '2026-01-01', status: 'sent', deal: 'option' });
     expect(submissionTone(dealt)).toBe('good');
     expect(submissionTone({ ...dealt, status: 'passed' })).toBe('closed');
-    expect(submissionCounts([dealt])).toEqual({ open: 0, good: 1, closed: 0 });
+    expect(submissionCounts([dealt])).toEqual({ planned: 0, open: 0, good: 1, closed: 0 });
     expect(followUpDue(dealt, new Date(2026, 11, 5), 6)).toBeNull();
   });
 
@@ -210,4 +211,105 @@ it('saves only the field that was typed in, keeping what another device filled i
   const openTab = [entry({ notes: 'Call in January' }), entry({ id: 'b', notes: 'not left yet' })];
   expect(withTypedField(saved, openTab, { id: 'a', field: 'notes' })).toEqual([{ ...saved[0], notes: 'Call in January' }, saved[1]]);
   expect(withTypedField(saved, openTab, { id: 'gone', field: 'notes' })).toBe(saved);
+});
+
+describe('contest deadlines', () => {
+  const contest = (over: Partial<SubmissionEntry> = {}): SubmissionEntry => ({
+    ...newContest('c', 'd1', '2026-12-05'),
+    submitted_to: 'Harbour Screenplay Prize',
+    // Added out of order, as a writer may, with one not filled in yet.
+    deadlines: [
+      { id: 'd2', name: 'Late', date: '2027-02-15', fee: '$70' },
+      { id: 'd1', name: 'Early', date: '2026-12-20', fee: '$45' },
+      { id: 'd3', name: 'Extended', date: '', fee: '' },
+    ],
+    ...over,
+  });
+  const dec = (day: number) => new Date(2026, 11, day, 9, 30);
+
+  it('starts as a contest to enter, neither sent nor waiting', () => {
+    const fresh = newContest('c', 'd1', '2026-12-05');
+    expect(fresh).toMatchObject({ status: 'planned', date: '', type: 'Contest', remind_days: 7, deadlines: [{ id: 'd1', name: '', date: '', fee: '' }] });
+    expect(submissionCounts([fresh])).toEqual({ planned: 1, open: 0, good: 0, closed: 0 });
+    expect(followUpDue(fresh, new Date(2027, 5, 1), 6)).toBeNull();
+    expect(missedDeadline(fresh, dec(5))).toBeNull();
+    expect(deadlineDue(fresh, dec(5))).toBe(false);
+  });
+
+  it('moves to the next deadline and fee when one closes, the closing day still in time', () => {
+    expect(plannedDeadline(contest(), dec(20))?.id).toBe('d1');
+    expect(deadlineDetails(contest(), dec(20))).toEqual(['Deadline: Early', 'Entry fee: $45']);
+    expect(deadlineDetails(contest(), dec(21))).toEqual(['Deadline: Late', 'Entry fee: $70']);
+    expect(missedDeadline(contest(), dec(21))).toBeNull();
+    expect(plannedDeadline(contest(), new Date(2027, 1, 16))).toBeUndefined();
+    expect(missedDeadline(contest(), new Date(2027, 1, 16))?.id).toBe('d2');
+  });
+
+  it('reminds the chosen days before each closing date, or never', () => {
+    expect([12, 13, 20, 21].map((day) => deadlineDue(contest(), dec(day)))).toEqual([false, true, true, false]);
+    expect(deadlineDue(contest(), new Date(2027, 1, 8))).toBe(true);
+    expect(deadlineDue(contest({ remind_days: undefined }), dec(13))).toBe(true);
+    expect(deadlineDue(contest({ remind_days: 0 }), dec(19))).toBe(false);
+    expect(deadlineDue(contest({ remind_days: 0 }), dec(20))).toBe(true);
+    expect(deadlineDue(contest({ remind_days: null }), dec(20))).toBe(false);
+    expect(deadlineDue(withStatus(contest(), 'sent', '2026-12-14'), dec(14))).toBe(false);
+  });
+
+  it('dates an entry the day it is sent, and keeps the fee it was sent under', () => {
+    const sent = withStatus(contest(), 'sent', '2026-12-28');
+    expect(sent.date).toBe('2026-12-28');
+    expect(submissionHistory(sent)).toEqual([{ date: '2026-12-05', status: 'planned' }, { date: '2026-12-28', status: 'sent' }]);
+    expect(deadlineDetails(sent, new Date(2027, 5, 1))).toEqual(['Deadline: Late', 'Entry fee: $70']);
+    // Sent on a day the writer already gave.
+    expect(withStatus(contest({ date: '2026-12-10' }), 'sent', '2026-12-28')).toMatchObject({ date: '2026-12-10', history: [{}, { date: '2026-12-10' }] });
+    // Decided against: it was never sent.
+    expect(withStatus(contest(), 'passed', '2026-12-28').date).toBe('');
+  });
+
+  it('starts the log again when an entry just added turns out not to be sent', () => {
+    expect(withStatus(newSubmission('n', '2026-12-06'), 'planned', '2026-12-06')).toMatchObject({ date: '', history: [{ date: '2026-12-06', status: 'planned' }] });
+    const met = withStatus(newSubmission('n', '2026-12-05'), 'meeting', '2026-12-06');
+    expect(withStatus(met, 'planned', '2026-12-07')).toMatchObject({ date: '2026-12-05', history: [{}, {}, { status: 'planned' }] });
+  });
+
+  it('keeps the day a script went out when it is set to be entered by mistake, and back', () => {
+    const sent = newSubmission('n', '2026-03-01');
+    const slip = withStatus(sent, 'planned', '2026-12-31');
+    expect(slip).toMatchObject({ date: '2026-03-01', history: [{ date: '2026-03-01', status: 'sent' }, { date: '2026-12-31', status: 'planned' }] });
+    // Put right the same day: as if it never happened.
+    expect(withStatus(slip, 'sent', '2026-12-31')).toEqual(sent);
+    // Noticed later: the date stays, and both steps keep their own days.
+    expect(withStatus(slip, 'sent', '2027-01-02')).toMatchObject({
+      date: '2026-03-01',
+      history: [{ date: '2026-03-01', status: 'sent' }, { date: '2026-12-31', status: 'planned' }, { date: '2027-01-02', status: 'sent' }],
+    });
+    // A log kept before the tracker has no history to read the day from.
+    const old = entry({ date: '2026-03-01', status: 'sent', history: undefined });
+    expect(withStatus(withStatus(old, 'planned', '2026-12-31'), 'sent', '2026-12-31')).toMatchObject({ date: '2026-03-01', status: 'sent' });
+    // Sent today, then there and back: still today.
+    const today = newSubmission('n', '2026-12-31');
+    expect(withStatus(withStatus(today, 'planned', '2026-12-31'), 'sent', '2026-12-31').date).toBe('2026-12-31');
+  });
+
+  it('lists what closes soonest first, then the rest by activity', () => {
+    const late = contest({ id: 'late', deadlines: [{ id: 'x', name: '', date: '2027-03-01', fee: '' }] });
+    const over = contest({ id: 'over', deadlines: [{ id: 'x', name: '', date: '2026-12-01', fee: '' }] });
+    const recent = entry({ id: 'recent', date: '2026-12-06' });
+    expect(sortSubmissions([over, late, recent, contest()], dec(7)).map((e) => e.id)).toEqual(['c', 'late', 'recent', 'over']);
+  });
+
+  it('reads the reminder box: a number of days, none when emptied', () => {
+    expect(['14', ' ', '-3', '500', 'x'].map((text) => parseRemindDays(text, 7))).toEqual([14, null, 0, 90, 7]);
+  });
+
+  it('saves only the deadline field typed in', () => {
+    const typed = { id: 'c', deadline: 'd1', field: 'fee' } as const;
+    const local = withFieldValue([contest()], typed, '$50');
+    const elsewhere = withFieldValue([contest({ notes: 'From the phone' })], { id: 'c', deadline: 'd1', field: 'name' }, 'First');
+    const [saved] = withTypedField(elsewhere, local, typed);
+    expect(saved.notes).toBe('From the phone');
+    expect(saved.deadlines![1]).toEqual({ id: 'd1', name: 'First', date: '2026-12-20', fee: '$50' });
+    // Removed on another device: it stays removed.
+    expect(withTypedField([contest({ deadlines: [] })], local, typed)[0].deadlines).toEqual([]);
+  });
 });
