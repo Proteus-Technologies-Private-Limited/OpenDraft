@@ -365,7 +365,7 @@
       "description": "Quem a abertura apresenta e como, o primeiro sinal de conflito e quanto é diálogo",
       "introduced": "Personagens apresentados: {{introduced}} de {{characters}}",
       "dialogue": "Diálogo: {{share}} das palavras",
-      "conflictOn": "Primeiro sinal de conflito: página {{page}}",
+      "conflictOn": "Possível primeiro conflito: página {{page}}",
       "noConflict": "Nenhum sinal de conflito encontrado",
       "about": "Os personagens são encontrados pelos nomes acima das falas, pelos perfis e por nomes em maiúsculas com idade. A parcela de diálogo compara as palavras faladas com a descrição, sem contar cabeçalhos, nomes de personagem e parênteses.",
       "guess": "O possível conflito é um palpite: a primeira resposta que recusa, ou a primeira ação que parece uma briga ou ameaça. Marque em {{path}} as cenas que põem um personagem à prova, e a primeira também aparecerá aqui.",

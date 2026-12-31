@@ -37,6 +37,16 @@ describe('the First Ten Pages report', () => {
     expect(what(table)).toEqual([[DESCRIBED, 'MAN'], [SPEAKS, 'MAN #1'], [SPEAKS, 'MAN #2']]);
   });
 
+  it('knows a cue with a title from the full name in the description', () => {
+    const intro = action('MARGARET HOLLIS (60s) opens the door.');
+    const table = build([scene(), intro, ...say('MRS. HOLLIS', 'Yes?')]);
+    expect(what(table)).toEqual([[DESCRIBED, 'MRS. HOLLIS']]);
+    expect(table.summary).toContain('1 of 1');
+    expect(what(build([scene(), action('DETECTIVE SOMERSET (50) waits.'), ...say('DETECTIVE', 'Well?')]))).toEqual([[DESCRIBED, 'DETECTIVE']]);
+    // Two people who share the surname are not one, and neither is guessed to be Margaret.
+    expect(what(build([scene(), action('MR. HOLLIS (60s) waits.'), ...say('MRS. HOLLIS', 'Yes?')]))).toEqual([[DESCRIBED, 'MR. HOLLIS'], [SPEAKS, 'MRS. HOLLIS']]);
+  });
+
   it('lists someone who never speaks, and leaves out a profile the script does not use', () => {
     const profiles = [{ name: 'Rosa' }, { name: 'Unused' }] as CharacterProfile[];
     const table = build([scene(), action('The door opens. Rosa is there.')], { characterProfiles: profiles });
@@ -82,12 +92,13 @@ describe('the First Ten Pages report', () => {
     it('is the first reply that refuses', () => {
       const table = talk('No. Not this time.');
       expect(table.rows.at(-1)).toEqual(['1', '1', CONFLICT, 'TOM, MAYA', 'No. Not this time.']);
-      expect(table.summary).toContain('First sign of conflict: page 1');
-      for (const line of ['Don’t touch that.', 'You can\'t make me.', 'Get out!', '“Never.”']) expect(guessed(talk(line))).toEqual(['TOM, MAYA']);
+      expect(table.summary).toContain('Possible first conflict: page 1');
+      for (const line of ['Don’t touch that.', 'You can\'t make me.', 'Get out!', '“Never.”', 'No, it’s my boat.', 'No, no, no.', 'No!', 'Let me go!', 'Stop it.', 'I won’t sign.', 'Get out of my way.']) expect(guessed(talk(line))).toEqual(['TOM, MAYA']);
     });
 
     it('is not an agreeable no, a word that starts like one, or a line that answers nobody', () => {
-      for (const line of ['No problem.', 'No, thanks.', 'Nobody told me.', 'Don’t worry.', 'Never mind.', 'Now?']) expect(guessed(talk(line))).toEqual([]);
+      for (const line of ['No problem.', 'No, thanks.', 'Nobody told me.', 'Don’t worry.', 'Never mind.', 'Now?', 'No one’s here.', 'No need.', 'No, I’m fine.', 'No, no, it’s okay.', 'No. Thank you.', 'No?',
+        'Let me go get my coat.', 'Never better.', 'Stop by any time.', 'Don’t get up.', 'I won’t be long.', 'You can’t miss it.', 'What the hell is that?']) expect(guessed(talk(line))).toEqual([]);
       expect(guessed(build([scene(), ...say('MAYA', 'No.')]))).toEqual([]);
       expect(guessed(build([scene(), ...say('MAYA', 'Hi.'), action('She waits.'), ...say('MAYA', 'No.')]))).toEqual([]);
       expect(guessed(build([scene(), ...say('MAYA', 'Hi.'), scene('EXT. ROAD - DAY'), ...say('TOM', 'No.')]))).toEqual([]);
@@ -104,12 +115,35 @@ describe('the First Ten Pages report', () => {
       expect(guessed(build([scene(), action('He fights back tears. She shoots him a look.')]))).toEqual([]);
     });
 
+    describe('in the action', () => {
+      const found = (text: string) => guessed(build([scene(), action('MAYA (30) and TOM BAKER (40) wait.'), action(text)])).length > 0;
+      it('is something done to a person', () => {
+        for (const text of ['She slaps him.', 'She punches Tom.', 'He SHOVES MAYA into the wall.', 'He shoves her against the door.', 'She punches the guard twice.',
+          'He slaps her face.', 'They argue.', 'He yells at the driver.', 'She points a gun at Tom.', 'He shoots at Baker.', 'He storms out.']) expect([text, found(text)]).toEqual([text, true]);
+      });
+      it('is not the same verb done to a thing', () => {
+        for (const text of ['She punches in the code.', 'He shoves the letter in his pocket.', 'He slaps the alarm clock off.', 'He shoves her suitcase into the car.',
+          'She slaps Tom’s sandwich together.', 'She attacks her dinner.', 'A storm threatens.', 'He wrestles with the lock.', 'He yells at the TV.', 'They fight back tears.',
+          'She pulls a knife from the block.', 'He slaps the driver door.', 'She shoots Tom a look.']) expect([text, found(text)]).toEqual([text, false]);
+      });
+      it('does not hide the conflict that follows', () => {
+        const table = build([scene(), action('He shoves the letter in his pocket.'), ...say('MAYA', 'Give it to me.'), ...say('TOM', 'No one’s here.'), ...say('MAYA', 'Come on.'), ...say('TOM', 'No. It’s mine.')]);
+        expect(table.rows.filter((row) => row[2] === CONFLICT)).toEqual([['1', '1', CONFLICT, 'TOM, MAYA', 'No. It’s mine.']]);
+      });
+    });
+
+    it('passes over an omitted scene that was marked', () => {
+      const tested = (who: string) => ({ sceneDetails: { tests: { [who]: ['want'] } } });
+      const table = build([scene('OMITTED', { omitted: true, ...tested('MAYA') }), scene('INT. BANK - DAY', tested('TOM'))]);
+      expect(table.rows).toEqual([['1', '2', TESTS, 'TOM', 'INT. BANK - DAY']]);
+    });
+
     it('lists the first scene marked as testing a character beside the guess', () => {
       const table = build([
         scene(), action('Rain.'), scene('INT. BANK - DAY', { sceneDetails: { tests: { MAYA: ['want'] } } }), scene('INT. CAR - DAY', { sceneDetails: { tests: { TOM: ['need'] } } }),
       ]);
       expect(table.rows).toEqual([['1', '2', TESTS, 'MAYA', 'INT. BANK - DAY']]);
-      expect(table.summary).toContain('First sign of conflict: page 1');
+      expect(table.summary).toContain('Possible first conflict: page 1');
     });
 
     it('is not guessed in another language, and says so', () => {

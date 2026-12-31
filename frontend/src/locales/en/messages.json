@@ -350,7 +350,7 @@
       "description": "Who the opening introduces and how, the first sign of conflict, and how much of it is dialogue",
       "introduced": "Characters introduced: {{introduced}} of {{characters}}",
       "dialogue": "Dialogue: {{share}} of the words",
-      "conflictOn": "First sign of conflict: page {{page}}",
+      "conflictOn": "Possible first conflict: page {{page}}",
       "noConflict": "No sign of conflict found",
       "about": "Characters are found by their cues, their profiles, and names in capitals with an age. The dialogue share compares spoken words with description, leaving out headings, cues and parentheticals.",
       "guess": "A possible conflict is a guess: the first reply that refuses, or the first action that reads like a fight or a threat. Mark the scenes that test a character in {{path}}, and the first of them is listed here too.",

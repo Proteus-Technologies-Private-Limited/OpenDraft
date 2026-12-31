@@ -365,7 +365,7 @@
       "description": "Qui l’ouverture présente et comment, le premier signe de conflit et la part de dialogue",
       "introduced": "Personnages présentés : {{introduced}} sur {{characters}}",
       "dialogue": "Dialogue : {{share}} des mots",
-      "conflictOn": "Premier signe de conflit : page {{page}}",
+      "conflictOn": "Premier conflit possible : page {{page}}",
       "noConflict": "Aucun signe de conflit trouvé",
       "about": "Les personnages sont repérés par leurs répliques, leurs fiches et les noms en capitales suivis d’un âge. La part de dialogue compare les mots prononcés à la description, sans les intitulés, les noms de personnages ni les didascalies.",
       "guess": "Le conflit possible est une supposition : la première réponse qui refuse, ou la première action qui ressemble à une bagarre ou à une menace. Marquez dans {{path}} les scènes qui mettent un personnage à l’épreuve, et la première figurera aussi ici.",

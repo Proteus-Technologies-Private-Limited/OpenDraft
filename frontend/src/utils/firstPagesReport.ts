@@ -12,6 +12,7 @@ import type { JSONContent } from '@tiptap/react';
 import type { ReportTable } from '../plugins/registry';
 import { characterMatcher, collectReportScenes, knownCharacters, sceneAtNode, type ReportInput } from './scriptReports';
 import { characterNamesInCue, INTRODUCED, lineAt } from './clearanceReport';
+import { PERSON_TITLES } from './clearanceWords';
 import { CONTAINERS } from './elementReports';
 import { readSceneDetails, SCENE_DETAILS_ATTR } from './sceneDetails';
 import { elementTimeline, type TimingOptions } from './scriptTiming';
@@ -85,7 +86,20 @@ function estimatedPages(doc: JSONContent, timing: TimingOptions): number[] {
 }
 
 const wordsIn = (name: string) => new Set(name.toUpperCase().split(/[^\p{L}\p{M}\p{N}'’]+/u).filter(Boolean));
+/** A name's title and the rest of it: "MRS. HOLLIS" is a MRS and HOLLIS. A title alone ("DETECTIVE") is the name. */
+function titleOf(name: string): { title: string; rest: Set<string> } {
+  const [first, ...rest] = wordsIn(name);
+  return rest.length && PERSON_TITLES.has(first.toLowerCase()) ? { title: first, rest: new Set(rest) } : { title: '', rest: wordsIn(name) };
+}
 const holds = (outer: Set<string>, inner: Set<string>) => inner.size > 0 && [...inner].every((word) => outer.has(word));
+
+/** Whether two names can be one person's: one has all the words of the other, titles aside unless they differ (MR. and MRS. HOLLIS). */
+function sameName(a: string, b: string): boolean {
+  const within = (x: Set<string>, y: Set<string>) => holds(x, y) || holds(y, x);
+  if (within(wordsIn(a), wordsIn(b))) return true;
+  const [one, other] = [titleOf(a), titleOf(b)];
+  return !(one.title && other.title) && within(one.rest, other.rest);
+}
 
 /**
  * Every character by the name they speak under, with the other names the script
@@ -101,8 +115,7 @@ function charactersOf(input: ReportInput, passages: Passage[]): Map<string, Set<
   const out = new Map([...speakers].map((name) => [name, new Set([name])]));
   for (const name of [...cues].flatMap((cue) => characterNamesInCue(cue, cues))) {
     if (speakers.has(name)) continue;
-    const words = wordsIn(name);
-    const same = [...speakers].filter((speaker) => holds(words, wordsIn(speaker)) || holds(wordsIn(speaker), words));
+    const same = [...speakers].filter((speaker) => sameName(speaker, name));
     // "MAN" could be either of MAN #1 and MAN #2, so it stays a character of its own.
     if (same.length === 1) out.get(same[0])!.add(name);
     else out.set(name, new Set([name]));
@@ -110,19 +123,58 @@ function charactersOf(input: ReportInput, passages: Passage[]): Map<string, Set<
   return out;
 }
 
-/** How a speech that pushes back starts, in English. */
+/**
+ * How a speech that pushes back starts, in English. The first match is the one
+ * listed, so a harmless line hides the real conflict: a phrase that is as often
+ * friendly is left out, or has to be followed by what makes it a refusal.
+ */
+const STOPS = '(?=\\s*(?:[.!,;:…—–-]|$))';
+const HARMLESS = "(?:thanks|thank you|please|really|not at all|of course|go ahead|you['’]?re right|(?:i|it|that|we|you|he|she|they|everything)(?:['’](?:m|s|re)| am| is| are) (?:just |all |quite |really |perfectly )?(?:fine|good|great|okay|ok|all ?right|alright|right|sorry))";
 const REFUSES = new RegExp("^[\\s\"“'‘(—–-]*(?:"
-  + "no(?![\\p{L}\\p{N}'’])(?!,? (?:problem|worries|thanks|thank you|idea|doubt|kidding|way))"
-  + "|nope\\b|never(?! mind)\\b|absolutely not\\b|like hell\\b|over my dead body\\b|forget it\\b|not a chance\\b"
-  + "|don['’]t(?! worry| mention)\\b|stop\\b|shut up\\b|get (?:out|off|away|lost)\\b|back off\\b|let (?:me|go|him|her) (?:go|of)\\b|leave (?:me|him|her|us|them) alone\\b"
-  + "|you can['’]t\\b|you (?:lied|liar)\\b|liar\\b|bullshit\\b|how dare\\b|what the (?:hell|fuck)\\b"
-  + "|i (?:won['’]t|refuse|told you)\\b|i['’]m not (?:going|doing|leaving|letting|asking)\\b|that['’]s (?:not true|a lie|not fair)\\b)", 'iu');
+  + `no${STOPS}(?!(?:[\\s,.!…—–-]+no${STOPS})*[\\s,.!…—–-]+${HARMLESS}\\b)`
+  + "|no you (?:don|can|won|aren|didn)['’]t\\b"
+  + `|n(?:ope|ever)${STOPS}(?!(?:[\\s,.!…—–-]+)${HARMLESS}\\b)|absolutely not\\b|like hell\\b|over my dead body\\b|forget it\\b|not a chance\\b`
+  + "|don['’]t(?! (?:worry|mention|forget|know|think so|get up|be (?:sorry|silly|shy|late)|tell me)\\b)\\b"
+  + `|stop(?:${STOPS}| (?:it|that|this|him|her|them|\\p{L}+ing)\\b)`
+  + `|shut up\\b|get (?:out|off|away)(?:${STOPS}| (?:of|from|me|him|her|them)\\b| my (?:land|property|boat|car|house))|get lost\\b|back off\\b`
+  + `|let (?:me|us|him|her|them) go${STOPS}|let go of\\b|leave (?:me|him|her|us|them) alone\\b`
+  + "|you can['’]t(?! (?:miss|go wrong)\\b)\\b|you (?:lied|liar)\\b|liar\\b|bullshit\\b|how dare\\b|what the (?:hell|fuck) (?:are|do|did|is wrong)\\b"
+  + "|i (?:refuse|told you)\\b|i won['’]t(?! (?:be|tell|keep you|forget|let you down|bite)\\b)\\b"
+  + "|i['’]m not (?:going(?! to lie\\b)|doing(?! (?:anything|much)\\b)|leaving|letting|asking)\\b|that['’]s (?:not true|a lie|not fair)\\b)", 'iu');
 
-/** Action that is a fight, a threat or a chase, in English. */
-const FIGHTS = new RegExp('\\b(?:slaps|punches|shoves|stabs|strangles|tackles|attacks|ambush(?:es)?|threatens|argu(?:es?|ing)|wrestles?'
-  + '|fight(?:s|ing)?(?! (?:back )?(?:the |her |his |their )?(?:tears|sleep|smile|yawn|laugh|urge))'
-  + '|shoots (?:at|him|her|them)(?! an? )|(?:screams?|yells?|shouts?|snarls?|lunges?) at'
-  + '|(?:points?|aims?|raises?|pulls?|draws?) (?:a|an|the|his|her|their) (?:gun|pistol|revolver|rifle|shotgun|knife|weapon)|storms out)\\b', 'iu');
+const PEOPLE = 'man|woman|boy|girl|kid|child|teenager|guy|cop|officer|guard|soldier|driver|stranger|attacker|intruder|thief|burglar|prisoner|brother|sister|father|mother|husband|wife|son|daughter';
+
+/**
+ * Finds action that is a fight, a threat or a chase, in English. The verbs all
+ * have harmless uses ("punches in the code", "shoves the letter in his
+ * pocket"), so they count only when done to a person: "him", one of the
+ * script's characters by name, or someone the description calls a person.
+ */
+function fightFinder(names: Iterable<string>): (text: string) => { start: number; end: number } | null {
+  // "Her" and "the driver" can also belong to the thing after them: "her suitcase", "the driver door".
+  const alone = '(?=\\s*(?:[.,;:!?…—–-]|$)|\\s+(?:in|into|against|off|out|away|back|down|aside|across|on|onto|over|through|to|toward|towards|with|from|under|behind|until|as|and|again|hard|once|twice)\\b)';
+  const forms = [...new Set([...names].flatMap((name) => {
+    const words = name.split(/\s+/);
+    return [name, words[0], words[words.length - 1]];
+  }))].filter((form) => /\p{L}{2}/u.test(form) && !PERSON_TITLES.has(form.toLowerCase().replace(/\.$/, '')))
+    .sort((a, b) => b.length - a.length).map((form) => form.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  const named = forms.length ? `|(?<name>${forms.join('|')})(?![\\p{L}\\p{N}]|['’]s\\b)` : '';
+  const person = `(?:him(?![\\p{L}\\p{N}])|each other\\b|one another\\b|her${alone}|(?:his|her|their|\\p{L}+['’]s) (?:face|jaw|nose|throat)\\b`
+    + `|(?:the|a|an|his|her|their|another) (?:\\p{L}+ )?(?:${PEOPLE})${alone}${named})`;
+  const fights = new RegExp('(?:^|[^\\p{L}\\p{N}])(?:'
+    + `(?:slaps|punches|shoves|stabs|strangles|tackles|attacks|ambushes|threatens|wrestles(?: with)?|fights(?: with| off)?|argu(?:es|ing) with|fighting(?: with| off)?|chases(?: after)?|shoots|(?:screams|yells|shouts|snarls|lunges|shoots) at) ${person}(?! (?:\\p{L}+ )?an? (?:\\p{L}+ )?(?:look|glance|smile|grin|wink|glare)\\b)`
+    + '|(?:they|and \\p{L}+) (?:argue|fight|struggle|wrestle)\\b(?! (?:back|for|to|with|over|the|their|through)\\b)'
+    + '|(?:points|aims|raises|levels) (?:a|an|the|his|her|their) (?:gun|pistol|revolver|rifle|shotgun|knife|weapon)\\b'
+    + '|(?:pulls|draws) (?:a|his|her|their) (?:gun|pistol|revolver|rifle|shotgun|weapon)\\b|storms out\\b)', 'giu');
+  return (text) => {
+    for (const m of text.matchAll(fights)) {
+      // Verbs are matched in any case; a name only as one, so "the guard" is not GUARD and "will" is not WILL.
+      if (m.groups?.name && !/^\p{Lu}/u.test(m.groups.name)) continue;
+      return { start: m.index, end: m.index + m[0].length };
+    }
+    return null;
+  };
+}
 
 interface Moment {
   at: number;
@@ -146,7 +198,8 @@ export function firstPagesReport(given: ReportInput): ReportTable {
   const speakersOf = new Map([...cues].map((cue) => [cue, new Set(characterNamesInCue(cue, cues))]));
   let characters = 0;
   let introduced = 0;
-  for (const [who, names] of charactersOf(input, passages)) {
+  const cast = charactersOf(input, passages);
+  for (const [who, names] of cast) {
     const matchers = [...names].map(characterMatcher);
     const described = passages.findIndex((p) => !p.spoken && matchers.some((named) => named(p.text)));
     const speaks = passages.findIndex((p) => speakersOf.get(p.cue)?.has(who));
@@ -163,18 +216,21 @@ export function firstPagesReport(given: ReportInput): ReportTable {
 
   // The writer's own mark, and what reads like conflict: the first of each.
   const marked = scenes.flatMap((scene) => {
-    if (!inside(scene.nodeIndex)) return [];
-    const { tests } = readSceneDetails(input.doc.content?.[scene.nodeIndex]?.attrs?.[SCENE_DETAILS_ATTR]);
+    const attrs = input.doc.content?.[scene.nodeIndex]?.attrs;
+    // An omitted scene keeps its details, but nobody reads it.
+    if (!inside(scene.nodeIndex) || attrs?.omitted === true) return [];
+    const { tests } = readSceneDetails(attrs?.[SCENE_DETAILS_ATTR]);
     const tested = Object.entries(tests ?? {}).filter(([, kinds]) => kinds.length).map(([name]) => name);
     return tested.length ? [{ at: scene.nodeIndex, kind: 'tests' as const, who: tested.join(', '), text: scene.heading }] : [];
   })[0];
   const english = !input.language || /^en\b/i.test(input.language);
   const conflicts: Moment[] = marked ? [marked] : [];
   if (english) {
+    const findFight = fightFinder([...cast.values()].flatMap((names) => [...names]));
     for (const { text, at, spoken, cue, answers } of opening) {
-      const fight = spoken ? null : FIGHTS.exec(text);
+      const fight = spoken ? null : findFight(text);
       if (!fight && !(answers && REFUSES.test(text))) continue;
-      conflicts.push({ at, kind: 'conflict', who: spoken ? `${cue}, ${answers}` : '', text: fight ? lineAt(text, fight.index, fight.index + fight[0].length) : text });
+      conflicts.push({ at, kind: 'conflict', who: spoken ? `${cue}, ${answers}` : '', text: fight ? lineAt(text, fight.start, fight.end) : text });
       break;
     }
   }
