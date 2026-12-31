@@ -4,12 +4,12 @@ import { normalizePluginData } from '../utils/pluginData';
 import { usePluginDataStore } from '../stores/pluginDataStore';
 import { ModalOverlay } from './ModalOverlay';
 import type { JSONContent } from '@tiptap/react';
+import { spellChecker } from '../editor/spellchecker';
 import { withoutSuggestionsJSON } from '../editor/suggestions';
 import { templateForSavedContent } from '../stores/formattingTemplateStore';
 import { INDUSTRY_STANDARD_TEMPLATE } from '../stores/industryStandardTemplate';
 import { withPrintedTargets } from '../utils/branches';
 import { targetStyleOf } from '../utils/branchTargetStyle';
-import { spellChecker } from '../editor/spellchecker';
 import { DEFAULT_SCRIPT_PROFILE } from '../utils/scriptProfile';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
@@ -921,12 +921,12 @@ const ProjectView: React.FC = () => {
 
   const handleCreateScript = () => {
     if (!projectId || !project) return;
+    spellChecker.beginDocument();
     // Set project context but no script — Save will trigger Save As dialog
     const projStore = useProjectStore.getState();
     projStore.setCurrentProject(project);
     projStore.setCurrentScriptId(null);
     projStore.setScripts([]);
-    spellChecker.beginDocument();
     const edStore = useEditorStore.getState();
     edStore.setDocumentTitle('Untitled Screenplay' /* i18n-ignore: stored as the document title */);
     edStore.setBeats([]);
@@ -941,6 +941,7 @@ const ProjectView: React.FC = () => {
     edStore.setPromptBook(null);
     edStore.setDistribution(null);
     edStore.setRights(null);
+    edStore.setLineNotes(null);
     edStore.setSelfCheck([]);
     edStore.setProductionContacts([]);
     edStore.setHouseStyle(null);

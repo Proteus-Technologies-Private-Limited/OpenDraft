@@ -10,10 +10,16 @@ export async function copyText(text: string): Promise<void> {
   textarea.value = text;
   textarea.style.position = 'fixed';
   textarea.style.opacity = '0';
-  document.body.appendChild(textarea);
+  // An open dialog takes the focus back from anything outside it, and only a focused field is copied.
+  const focused = document.activeElement;
+  const host = [...document.querySelectorAll('[aria-modal="true"]')].pop() ?? document.body;
+  host.appendChild(textarea);
+  textarea.focus({ preventScroll: true });
   textarea.select();
-  document.execCommand('copy');
-  document.body.removeChild(textarea);
+  const copied = document.execCommand('copy');
+  textarea.remove();
+  if (focused instanceof HTMLElement) focused.focus({ preventScroll: true });
+  if (!copied) throw new Error('The browser did not copy the text');
 }
 
 /** Copy formatted text with a plain version beside it, and say which of them was copied. */

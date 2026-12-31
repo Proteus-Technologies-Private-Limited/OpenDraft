@@ -8,6 +8,7 @@ import { applyCharacterRename, findCharacterRenameMatches } from '../editor/char
 import { renameCharacterInScript } from '../utils/sceneDetails';
 import { characterFieldIds } from '../utils/sceneStatus';
 import { renameInBudget } from '../utils/budget';
+import { renameInLineNotes } from '../utils/lineNotes';
 import { renameInShootLog } from '../utils/shootLog';
 import { renameInBaseline } from '../utils/scheduleBaseline';
 import { openScriptSnapshots } from '../utils/sceneSnapshots';
@@ -119,6 +120,9 @@ const RenameCharacterDialog: React.FC<RenameCharacterDialogProps> = ({ editor, n
         const scheduled = renameInBaseline(scheduleBaseline, name, targetKey, scenesBefore, openScriptSnapshots(editor.getJSON()));
         if (scheduled !== scheduleBaseline) setScheduleBaseline(scheduled);
       }
+      const { lineNotes, setLineNotes } = useEditorStore.getState();
+      const renamedNotes = renameInLineNotes(lineNotes, name, targetKey);
+      if (renamedNotes !== lineNotes) setLineNotes(renamedNotes);
       const { promptBook, setPromptBook } = useEditorStore.getState();
       const prompted = renameInPromptBook(promptBook, name, targetKey);
       if (prompted !== promptBook) setPromptBook(prompted);

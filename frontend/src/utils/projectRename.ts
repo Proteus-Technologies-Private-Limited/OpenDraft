@@ -23,6 +23,7 @@ import { characterNameInBlock, isAllLower, wholeWordMatches } from '../editor/ch
 import { renameCharacterData, type CharacterData } from '../stores/editorStore';
 import { renamedCharacterAttr } from './sceneDetails';
 import { normalizeBudget, renameInBudget } from './budget';
+import { normalizeLineNotes, renameInLineNotes } from './lineNotes';
 import { normalizeShootLog, renameInShootLog } from './shootLog';
 import { normalizeScheduleBaseline, renameInBaseline } from './scheduleBaseline';
 import { sceneSnapshots } from './sceneSnapshots';
@@ -263,6 +264,12 @@ function renameCharacterDetails(content: Record<string, unknown>, next: Record<s
   const renamedBook = renameInPromptBook(promptBook, from, to);
   if (renamedBook !== promptBook) {
     next._promptBook = renamedBook;
+    changed++;
+  }
+  const lineNotes = normalizeLineNotes(content._lineNotes);
+  const renamedNotes = renameInLineNotes(lineNotes, from, to);
+  if (renamedNotes !== lineNotes) {
+    next._lineNotes = renamedNotes;
     changed++;
   }
   // The Story Bible's links to the character follow it, as a rename in the open script does.

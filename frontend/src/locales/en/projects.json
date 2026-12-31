@@ -502,7 +502,8 @@
       "_currentDraft": "Current draft",
       "_revisionHistory": "Revision history",
       "_titlePage": "Title page",
-      "setting": "Script setting"
+      "setting": "Script setting",
+      "_lineNotes": "Line note"
     }
   },
   "syncIssues": {

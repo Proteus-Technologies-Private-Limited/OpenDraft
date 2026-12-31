@@ -33,6 +33,8 @@ import { hasMusicCues, musicCueSheetReport, type MusicCueSheet } from './musicCu
 import { isStageFormat, type PromptBook } from './promptBook';
 import { blockingReport, cueSheetParts, cueSheetReport } from './promptBookReports';
 import type { Distribution } from './distribution';
+import type { LineNotes } from './lineNotes';
+import { lineNotesParts, lineNotesReport } from './lineNotesReport';
 import { distributionLogReport, distributionReport } from './distributionReport';
 import { ownEpisodeDays, type SeriesScript } from './seriesBudget';
 import { formatNumber } from '../i18n/format';
@@ -101,6 +103,8 @@ export interface ReportInput {
   promptBook?: PromptBook | null;
   /** Who was sent which draft; absent or null reads as nobody. */
   distribution?: Distribution | null;
+  /** What actors got wrong in rehearsal; absent or null reads as none. */
+  lineNotes?: LineNotes | null;
   /** The open script's id in its project, and the project's other episodes, whose schedules can have its scenes. */
   scriptId?: string;
   otherEpisodes?: SeriesScript[];
@@ -114,7 +118,7 @@ export interface ReportInput {
   title?: string;
   /** The language the script is written in, when it is known (readingLanguage in utils/documentLanguage). */
   language?: string | null;
-  /** The printed page each top-level node starts on, for the clearance list, the costly scenes, the environmental impact, the first ten pages and the prompt book. */
+  /** The printed page each top-level node starts on, for the clearance list, the costly scenes, the environmental impact, the first ten pages, the prompt book and line notes. */
   pages?: string[];
   /** The two characters whose voices are compared; absent for the two with the most to say. */
   voicePair?: readonly string[];
@@ -886,6 +890,7 @@ export const BUILT_IN_REPORTS: BuiltInReport[] = [
   { id: 'day-out-of-days', get label() { return t('messages:reports.dayOutOfDays.label'); }, get description() { return t('messages:reports.dayOutOfDays.description'); }, build: dayOutOfDaysReport },
   { id: 'schedule-conflicts', get label() { return t('messages:reports.conflicts.label'); }, get description() { return t('messages:reports.conflicts.description'); }, build: conflictsReport },
   { id: 'take-log', get label() { return t('tools:shootLog.takeLog'); }, get description() { return t('tools:shootLog.takeLogDescription'); }, build: (input) => takeLogReport(input), parts: (input) => takeLogParts(input) },
+  { id: 'line-notes', get label() { return t('tools:lineNotes.title'); }, get description() { return t('tools:lineNotes.reportDescription'); }, build: (input) => lineNotesReport(input), parts: (input) => lineNotesParts(input), printedPages: true },
   { id: 'cue-sheet', get label() { return t('tools:promptBook.cueSheet'); }, get description() { return t('tools:promptBook.cueSheetDescription'); }, build: (input) => cueSheetReport(input), parts: (input) => cueSheetParts(input), printedPages: true,
     appliesTo: (_doc, template) => isStageFormat(template) },
   { id: 'blocking', get label() { return t('tools:promptBook.blocking'); }, get description() { return t('tools:promptBook.blockingDescription'); }, build: (input) => blockingReport(input), printedPages: true,

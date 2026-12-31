@@ -51,6 +51,7 @@ const ReportsToolPanel: React.FC<Props> = ({ loaded, onError }) => {
         musicCueSheet: loaded.musicCueSheet,
         promptBook: loaded.promptBook,
         distribution: loaded.distribution,
+        lineNotes: loaded.lineNotes,
         plotlines: loaded.plotlines,
         sceneFieldSetup: loaded.sceneFieldSetup,
         title: loaded.title,

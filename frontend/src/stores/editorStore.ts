@@ -23,6 +23,7 @@ import { normalizeMusicCueSheet, type MusicCueSheet } from '../utils/musicCueShe
 import { normalizePromptBook, type PromptBook } from '../utils/promptBook';
 import { normalizeBoards, type VisualBoard } from '../utils/visualBoards';
 import { normalizeDistribution, type Distribution } from '../utils/distribution';
+import { normalizeLineNotes, type LineNotes } from '../utils/lineNotes';
 import { storedRights, type RightsRecord } from '../utils/rightsRecord';
 import { readSelfChecks, type SelfCheckDraft } from '../utils/selfCheck';
 import { normalizeContacts, type ProductionContact } from '../utils/productionContacts';
@@ -1161,6 +1162,9 @@ interface EditorState {
   /** What the script is based on and which rights are sold (utils/rightsRecord); null while there is nothing in it. */
   rights: RightsRecord | null;
   setRights: (rights: unknown) => void;
+  /** What actors got wrong in rehearsal (utils/lineNotes); null until a line note is taken. */
+  lineNotes: LineNotes | null;
+  setLineNotes: (notes: unknown) => void;
   /** The writer's answers to the self-check, a set per draft (utils/selfCheck). */
   selfCheck: SelfCheckDraft[];
   setSelfCheck: (drafts: unknown) => void;
@@ -1990,6 +1994,8 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
   setDistribution: (distribution) => set({ distribution: normalizeDistribution(distribution) }),
   rights: null,
   setRights: (rights) => set({ rights: storedRights(rights) }),
+  lineNotes: null,
+  setLineNotes: (notes) => set({ lineNotes: normalizeLineNotes(notes) }),
   selfCheck: [],
   setSelfCheck: (drafts) => set({ selfCheck: readSelfChecks(drafts) }),
   productionContacts: [],

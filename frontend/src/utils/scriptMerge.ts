@@ -32,6 +32,7 @@ import { prepareReviewSave, restoreReviewContent, REVIEW_SNAPSHOT_KEY } from './
 import { jsonBlockText } from './nodeText';
 import { PLUGIN_DATA_KEY } from './pluginData';
 import { DISTRIBUTION_KEY, DISTRIBUTION_PEOPLE_KEY, DISTRIBUTION_SENDS_KEY, distributionCopies } from './distributionMerge';
+import { LINE_NOTES_KEY, lineNotesCopies } from './lineNotesMerge';
 import { alignDrafts, DRAFT_BLOCKS_KEY, openDraftIn } from './draftTree';
 
 export type ScriptContent = Record<string, unknown>;
@@ -568,6 +569,13 @@ function mergeMetadata(
       if (people.length || sends.length) out[key] = { people, sends, ...(lists.includeInExports ? { includeInExports: true } : {}) };
       continue;
     }
+    if (key === LINE_NOTES_KEY && !same(dv, cv)) {
+      const copies = lineNotesCopies(bv, dv, cv, twoWay);
+      const notes = mergeRecords(key, copies.base as unknown as Rec[] | undefined,
+        copies.device as unknown as Rec[], copies.cloud as unknown as Rec[], twoWay, conflicts);
+      if (notes.length) out[key] = { notes, includeInExports: copies.includeInExports };
+      continue;
+    }
     // The lines the stored drafts share. One side may have dropped a line the
     // other side's drafts still use, so both sides' lines are kept.
     if (key === DRAFT_BLOCKS_KEY) { out[key] = { ...(cv as object | undefined), ...(dv as object | undefined) }; continue; }
@@ -662,6 +670,8 @@ export function applyMerge(result: ScriptMergeResult, choices: Record<string, Me
       metadata[key] = chosenItems(value);
     } else if (key === DISTRIBUTION_KEY && isPlainObject(value)) {
       metadata[key] = { ...value, people: chosenItems(value.people as unknown[]), sends: chosenItems(value.sends as unknown[]) };
+    } else if (key === LINE_NOTES_KEY && isPlainObject(value)) {
+      metadata[key] = { ...value, notes: chosenItems(value.notes as unknown[]) };
     } else if (KEYED_MAPS.has(key) && isPlainObject(value)) {
       const entries: Record<string, unknown> = {};
       for (const [id, item] of Object.entries(value)) {

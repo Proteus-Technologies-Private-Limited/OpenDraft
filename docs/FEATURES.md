@@ -54,6 +54,7 @@ A complete list of features in OpenDraft.
 - **Dialogue Tuner** -- Every line one character speaks, in order and with the line before for context, editable in place and playable in Table Read
 - **Casting / Reference Images** -- Attach headshots or reference images to characters
 - **Table Read** -- Hear the script read aloud with a voice per character, matched to the gender, age, accent and tone on their profile, and a live, word-by-word preview; device voices, free on-device Kokoro, or Gemini, OpenAI, ElevenLabs, Azure or your own speech server, with named voice presets per character
+- **Line Notes** -- Mark what actors call for, drop, add, change or jump in an off-book rehearsal, down to the word, then give each actor only their own notes as a PDF, as text, or everyone's as a .zip; seen by the script's owner only
 
 ## Project Management
 

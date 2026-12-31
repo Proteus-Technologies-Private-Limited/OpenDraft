@@ -502,7 +502,8 @@
       "_currentDraft": "मौजूदा ड्राफ़्ट",
       "_revisionHistory": "रिविज़न इतिहास",
       "_titlePage": "टाइटल पेज",
-      "setting": "स्क्रिप्ट सेटिंग"
+      "setting": "स्क्रिप्ट सेटिंग",
+      "_lineNotes": "संवाद नोट"
     }
   },
   "syncIssues": {

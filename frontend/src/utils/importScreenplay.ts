@@ -235,6 +235,7 @@ export function resetStoresForImport(): void {
   store.setPromptBook(null);
   store.setDistribution(null);
   store.setRights(null);
+  store.setLineNotes(null);
   store.setSelfCheck([]);
   store.setProductionContacts([]);
   store.setHouseStyle(null);

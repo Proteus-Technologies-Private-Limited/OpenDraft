@@ -89,6 +89,7 @@ export function hydrateEditorStoresFromContent(
   store.setPromptBook(c._promptBook);
   store.setDistribution(c._distribution);
   store.setRights(c._rights);
+  store.setLineNotes(c._lineNotes);
   store.setSelfCheck(c._selfCheck);
   store.setVisualBoards(parseAttr(c._visualBoards, []));
   store.setProductionContacts(parseAttr(c._productionContacts, []));

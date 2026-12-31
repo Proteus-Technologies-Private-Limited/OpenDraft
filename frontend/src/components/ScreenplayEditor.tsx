@@ -3659,6 +3659,7 @@ const ScreenplayEditor: React.FC = () => {
     store.setPromptBook(null);
     store.setDistribution(null);
     store.setRights(null);
+    store.setLineNotes(null);
     store.setSelfCheck([]);
     store.setVisualBoards([]);
     store.setProductionContacts([]);
@@ -4252,6 +4253,7 @@ const ScreenplayEditor: React.FC = () => {
         state.productionContacts === prev.productionContacts &&
         state.distribution === prev.distribution &&
         state.rights === prev.rights &&
+        state.lineNotes === prev.lineNotes &&
         state.selfCheck === prev.selfCheck &&
         state.sceneFieldSetup === prev.sceneFieldSetup &&
         state.savedSceneFilters === prev.savedSceneFilters &&
@@ -4785,6 +4787,7 @@ const ScreenplayEditor: React.FC = () => {
           store.setPromptBook(null);
           store.setDistribution(null);
           store.setRights(null);
+          store.setLineNotes(null);
           store.setSelfCheck([]);
           store.setVisualBoards([]);
           store.setProductionContacts([]);
@@ -4836,6 +4839,7 @@ const ScreenplayEditor: React.FC = () => {
             store.setPromptBook(c._promptBook);
             store.setDistribution(c._distribution);
             store.setRights(c._rights);
+            store.setLineNotes(c._lineNotes);
             store.setSelfCheck(c._selfCheck);
             store.setVisualBoards(parseAttr(c._visualBoards));
             store.setProductionContacts(parseAttr(c._productionContacts));
@@ -5494,6 +5498,7 @@ const ScreenplayEditor: React.FC = () => {
         store.setPromptBook(null);
         store.setDistribution(null);
         store.setRights(null);
+        store.setLineNotes(null);
         store.setSelfCheck([]);
         store.setVisualBoards([]);
         store.setProductionContacts([]);
@@ -5548,6 +5553,7 @@ const ScreenplayEditor: React.FC = () => {
           store.setPromptBook(c._promptBook);
           store.setDistribution(c._distribution);
           store.setRights(c._rights);
+          store.setLineNotes(c._lineNotes);
           store.setSelfCheck(c._selfCheck);
           store.setVisualBoards(parseAttr2(c._visualBoards));
           store.setProductionContacts(parseAttr2(c._productionContacts));

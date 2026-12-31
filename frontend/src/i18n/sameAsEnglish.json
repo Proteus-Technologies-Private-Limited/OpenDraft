@@ -71,7 +71,8 @@
     "tools:budget.subtotal",
     "templates:system.scriptment.name",
     "messages:reports.actorScene.actor",
-    "messages:reports.actorScene.columns.actor"
+    "messages:reports.actorScene.columns.actor",
+    "tools:lineNotes.actor"
   ],
   "fr": [
     "a11y:colors.indigo",

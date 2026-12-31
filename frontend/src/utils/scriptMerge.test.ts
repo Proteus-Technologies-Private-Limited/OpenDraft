@@ -327,3 +327,46 @@ describe('the distribution list', () => {
     expect(autoMerge(withList([person('ana')], []), base, withList([person('ana')], []))).not.toHaveProperty('_distribution');
   });
 });
+
+describe('line notes', () => {
+  const note = (id: string, over = {}) => ({
+    id, date: '2026-12-10', kind: 'swapped', character: 'ANNA', text: 'Morning to you.', words: { from: 0, to: 1 },
+    before: '', nth: 0, scene: 'INT. KITCHEN - DAY', page: '1', ...over,
+  });
+  const withNotes = (notes: object[], includeInExports = false) =>
+    doc(base.content as JSONContent[], { _lineNotes: { notes, includeInExports } });
+  type Notes = { notes: Array<{ id: string }>; includeInExports: boolean };
+  const notesOf = (content: ScriptContent | null) => content!._lineNotes as Notes;
+  const ids = (content: ScriptContent | null) => notesOf(content).notes.map((n) => n.id).sort();
+
+  it('keeps the notes taken on both devices, and drops the one removed', () => {
+    expect(ids(autoMerge(withNotes([note('a'), note('b')]),
+      withNotes([note('a'), note('b'), note('tablet')]), withNotes([note('a'), note('laptop')])))).toEqual(['a', 'laptop', 'tablet']);
+    // The first notes of a script, taken on both.
+    expect(ids(autoMerge(base, withNotes([note('tablet')]), withNotes([note('laptop')])))).toEqual(['laptop', 'tablet']);
+  });
+
+  it('takes different details of one note from each side', () => {
+    const merged = autoMerge(withNotes([note('a')]), withNotes([note('a', { said: 'Evening' })]), withNotes([note('a', { comment: 'Again.' })]));
+    expect(notesOf(merged).notes).toEqual([note('a', { said: 'Evening', comment: 'Again.' })]);
+  });
+
+  it('asks only about a detail both sides changed, or a note changed here and removed there', () => {
+    const start = withNotes([note('a'), note('b')]);
+    const result = mergeScripts(start, withNotes([note('a', { said: 'Evening' }), note('b', { said: 'Hi' }), note('c')]), withNotes([note('a', { said: 'Night' })]));
+    expect(result.conflicts).toMatchObject([
+      { key: '_lineNotes', itemId: 'a', label: 'Morning to you.' }, { key: '_lineNotes', itemId: 'b', cloud: undefined },
+    ]);
+    const [a, b] = result.conflicts.map((c) => c.id);
+    expect(notesOf(applyMerge(result, { [a]: 'cloud', [b]: 'cloud' })).notes).toEqual([note('a', { said: 'Night' }), note('c')]);
+    expect(notesOf(applyMerge(result, { [a]: 'device', [b]: 'device' })).notes)
+      .toEqual([note('a', { said: 'Evening' }), note('b', { said: 'Hi' }), note('c')]);
+  });
+
+  it('keeps everything when no common copy is known, out of exports unless both include them', () => {
+    const merged = applyMerge(mergeScripts(null, withNotes([note('a', { said: 'Evening' }), note('b')], true), withNotes([note('a'), note('c')])), {});
+    expect(ids(merged)).toEqual(['a', 'b', 'c']);
+    expect(notesOf(merged).notes).toContainEqual(note('a', { said: 'Evening' }));
+    expect(notesOf(merged).includeInExports).toBe(false);
+  });
+});
