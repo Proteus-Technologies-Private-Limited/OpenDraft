@@ -69,8 +69,46 @@ describe('environmental impact', () => {
     ['Rain hammers the roof.', 'Rain* | '], ['It is raining. The rain gets worse.', 'Rain* | '], ['Snow falls.', 'Snow* | '],
     ['The car explodes. Flames everywhere.', ' | Explosion*, Fire*'], ['The house is on fire.', ' | Fire*'], ['A fire crackles.', ' | Fire*'],
     ['Rain-slick streets. She folds her rain coat by the snow globe.', ''], ['He fires the gun. The fire alarm rings by the fireplace.', ''],
+    // What a fire does, or stands alone.
+    ['Fire engulfs the barn.', ' | Fire*'], ['Fire spreads across the ceiling.', ' | Fire*'], ['A small fire burns in a barrel.', ' | Fire*'], ['Fires burn everywhere.', ' | Fire*'],
+    ['Smoke. Fire. Screams.', ' | Fire*'], ['They warm their hands by an open fire.', ' | Fire*'], ['A wall of fire blocks the road.', ' | Fire*'], ['The barn burns down.', ' | Fire*'],
+    ['The car blows up.', ' | Explosion*'], ['She blows up the old bridge.', ' | Explosion*'], ['The van explodes into flames.', ' | Explosion*, Fire*'],
+    ['A bomb explodes in the square.', ' | Explosion*'], ['The boiler finally explodes.', ' | Explosion*'],
+    ['The barn is burning.', ' | Fire*'], ['A house fire lights the sky.', ' | Fire*'], ['Fire burning in the hearth.', ' | Fire*'],
+    // People, jobs, tools, guns and candles.
+    ['Marcus explodes through the door.', ''], ['Dad blows up at Mike.', ''], ['Dad blows up.', ''], ['He blows up the photo.', ''], ['She suddenly explodes.', ''], ['He grabs the fire axe.', ''],
+    ['The fire captain nods.', ''], ['The soldiers hold their fire.', ''], ['Candle flames flicker.', ''], ['The soldiers open fire. Machine gun fire rakes the wall.', ''],
+    ['The guards fire. A man fires twice. The old gun fires.', ''], ['They fire at the car, caught in the line of fire.', ''], ['An explosion of laughter.', ''], ['Her eyes ablaze.', ''],
+    ['The candle burns down.', ''], ['Fire! He pulls the trigger.', ''], ['She plays with fire.', ''],
+    ['The archers fire burning arrows.', ''], ['Her phone explodes with notifications.', ''], ['Bullets rain down on them.', ''],
     ['The room explodes with laughter.', ''], ['She blows up a balloon.', ''], ['There is fire in her eyes, the fire in her eyes.', ''],
   ])('finds weather and fire in "%s"', (line, expected) => { expect(found(line)).toBe(expected); });
+
+  it('looks for an address only in the part of a heading that names the place', () => {
+    const travels = (...headings: string[]) => environmentReport({ ...input(headings.map((h) => heading(h))), part: 'travel' }).rows.map((row) => row[1]);
+    const far = ['EXT. DESERT ROAD - DAY', 'EXT. MOUNTAIN ROAD - DAY', 'EXT. ISLAND - BEACH HOUSE - DAY', 'INT. YACHT - BAR - DAY', "INT. SHIP'S BAR - DAY", 'EXT. MOUNTAIN CABIN - DAY'];
+    expect(travels(...far)).toEqual(far);
+    expect(travels('EXT. OCEAN AVENUE - DAY', 'EXT. SEA ROAD - DAY', 'EXT. BOAT HOUSE - DAY', 'INT. DESERT INN - BAR - DAY', 'EXT. MOUNTAIN STREET - HOUSE - DAY')).toEqual([]);
+  });
+
+  it('does not sort a tag by a word that means something else in it', () => {
+    const names = ['Fire escape jump', 'Hail of bullets', 'Machine gun fire', 'Car fire', 'Hailstorm rig', 'Hail'];
+    const tags = names.map((name, i) => tag(String(i), 'special-effects', name));
+    expect(list(input([heading('INT. ROOM - DAY'), block('action', ...names.flatMap((name, i) => [tagged(name, String(i)), ' '])), heading('INT. ROOM - DAY')], tags)))
+      .toEqual(['1:  |  | Hailstorm rig, Hail | Car fire |  | ']);
+  });
+
+  it('does not take a toy or a colour for an aircraft', () => {
+    const craft = (line: string) => list(input([heading('INT. ROOM - DAY'), block('action', line), heading('INT. ROOM - DAY')]));
+    expect(craft('She throws a paper airplane. A jet black limousine waits by the toy boat.')).toEqual([]);
+    expect(craft('A jet lands.')).toEqual(['1: Jet* |  |  |  |  | ']);
+  });
+
+  it.each([
+    ['RAIN', 'Rain explodes.'], ['MARCUS', 'Marcus explodes.'], ['MARCUS', 'Marcus blows up.'],
+  ])('knows %s is a person in "%s"', (name, line) => {
+    expect(list(input([heading('INT. ROOM - DAY'), block('action', line), block('character', name), block('dialogue', 'What?'), heading('INT. ROOM - DAY')]))).toEqual([]);
+  });
 
   it('leaves out people called Rain, dialogue, and what is tagged or turned down', () => {
     const scene = (...lines: JSONContent[]) => [heading('INT. ROOM - DAY'), ...lines, heading('INT. ROOM - DAY')];

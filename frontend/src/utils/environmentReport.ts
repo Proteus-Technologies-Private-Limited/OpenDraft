@@ -25,28 +25,89 @@ const CRAFT = /\b(?:helicopters?|choppers?|(?:private |fighter )?jets?(?! ski)|(
 const REMOTE = /\b(?:mountains?|mountainside|mountaintop|summit|cliffs?|islands?|glacier|desert|jungle|rain ?forest|ocean|sea|swamp|canyon|volcano|tundra|arctic|antarctica|wilderness)\b/i;
 /** What makes a name with one of those words an ordinary address: OCEAN AVENUE, BOAT HOUSE. */
 const ADDRESS = /\b(?:avenue|ave|street|st|road|rd|drive|boulevard|blvd|lane|house|shop|store|yard|terminal|club|hotel|motel|inn|bar|restaurant|diner|cafe|café|school|hospital)\b/i;
+/** A road that runs through such a place, and a room of a boat: DESERT ROAD, SHIP'S BAR. */
+const NOT_ADDRESS = /\b(?:(?:mountain|cliff|island|desert|jungle|rain ?forest|swamp|tundra|arctic|wilderness) (?:road|rd)|(?:yacht|boat|ship|ferry|plane|jet|submarine)['’]s \w+)\b/gi;
 
-/** Weather and fire in an English description, each under the name it is listed by. */
-const WORDS: ReadonlyArray<{ kind: 'weather' | 'fire'; name: string; pattern: RegExp }> = [
-  { kind: 'weather', name: 'Rain', pattern: /\b(?:rain(?:s|ing|storms?|fall)?|downpours?|drizzl(?:e|es|ing)|thunderstorms?)\b(?!-|\s+(?:check|coats?|boots?|jackets?|gear|gutters?|forests?|barrels?|of|bullets|blows|punches|kisses)\b)/giu },
+/** Whether one part of a heading names something `words` looks for: ISLAND in "ISLAND - BEACH HOUSE". */
+const namesPlace = (location: string, words: RegExp) => location.split(/\s*[–—,]+\s*|\s+[-/]+\s*|\s*[-/]+\s+/)
+  .some((part) => words.test(part) && !ADDRESS.test(part.replace(NOT_ADDRESS, '')));
+
+const any = (...words: string[]) => `(?:${words.join('|')})`;
+/** "Fire" before one of these is a thing or a job, not a blaze. */
+const FIRE_THINGS = `fires?(?:-|\\s+${any('alarms?', 'ants?', 'axes?', 'bells?', 'blankets?', 'brigades?', 'buckets?', 'captains?', 'chiefs?', 'codes?', 'crews?', 'curtains?',
+  'departments?', 'doors?', 'drills?', 'engines?', 'escapes?', 'exits?', 'extinguishers?', 'fighters?', 'hazards?', 'hoses?', 'hydrants?', 'houses?', 'inspectors?',
+  'irons?', 'lanes?', 'marshals?', 'pits?', 'poles?', 'pokers?', 'safety', 'sales?', 'stairs?', 'stations?', 'trucks?', 'wardens?')}\\b)`;
+/** Shooting: "machine gun fire". */
+const GUNS = any('gun', 'guns', 'rifle', 'pistol', 'cannon', 'artillery', 'mortar', 'sniper', 'enemy', 'covering', 'suppressing', 'return', 'friendly', 'hostile');
+/** What a fire can be called without it being anything else. */
+const FIRE_LOOKS = any('small', 'big', 'huge', 'little', 'large', 'low', 'roaring', 'raging', 'crackling', 'blazing', 'dying', 'log', 'wood', 'coal', 'electrical', 'kitchen', 'forest',
+  'brush', 'trash', 'barrel', 'oil', 'grease', 'warm', 'fierce', 'massive', 'enormous', 'burning', 'distant', 'growing', 'spreading', 'smoldering', 'smouldering', 'glowing', 'cooking',
+  'house', 'car', 'building', 'barn', 'cabin', 'engine');
+/** What only a fire does: "Fire engulfs the barn." */
+const FIRE_ACTS = any('engulf', 'spread', 'burn', 'rage', 'roar', 'crackle', 'lick', 'consume', 'sweep', 'climb', 'erupt', 'blaze', 'leap', 'glow', 'flicker', 'race', 'rise',
+  'devour', 'swallow', 'dance', 'surround', 'billow', 'destroy', 'gut', 'light');
+const FEELINGS = any('laughter', 'applause', 'cheers', 'tears', 'anger', 'rage', 'joy', 'fury', 'excitement', 'giggles', 'song', 'colou?r', 'light', 'energy',
+  'activity', 'notifications', 'questions', 'noise');
+/** Big things that are blown up on purpose. A photo or a balloon is not one. */
+const TARGETS = any('cars?', 'trucks?', 'vans?', 'bus', 'buses', 'trains?', 'planes?', 'helicopters?', 'boats?', 'ships?', 'tanks?', 'bridges?', 'buildings?', 'houses?', 'warehouses?',
+  'barns?', 'depots?', 'factory', 'station', 'dams?', 'towers?', 'walls?', 'gates?', 'doors?', 'safe', 'vault', 'bunkers?', 'base', 'lab', 'laboratory');
+/** People who burst out or lose their temper; characters with lines are known by name. */
+const PERSON = /\b(?:I|he|she|they|we|you|who|dad|daddy|mom|mum|mother|father|brother|sister|wife|husband|boss|coach|man|men|woman|women|boy|girl|kid|guy|crowd|audience|fans|team)$/i;
+const ADVERB = /\s+(?:\w+ly|then|just|almost)$/i;
+
+interface WordRule {
+  kind: 'weather' | 'fire';
+  name: string;
+  pattern: RegExp;
+  /** What must not stand just before the match. */
+  notAfter?: RegExp;
+  /** Whether a person doing it means something else: "Marcus explodes." */
+  notPeople?: boolean;
+}
+
+/**
+ * Weather and fire in an English description, each under the name it is listed
+ * by. The words before a match are checked apart from the pattern: older
+ * Safari cannot read a lookbehind.
+ */
+const WORDS: readonly WordRule[] = [
+  { kind: 'weather', name: 'Rain', pattern: /\b(?:rain(?:s|ing|storms?|fall)?|downpours?|drizzl(?:e|es|ing)|thunderstorms?)\b(?!-|\s+(?:check|coats?|boots?|jackets?|gear|gutters?|forests?|barrels?|of|bullets|blows|punches|kisses)\b)/giu,
+    notAfter: /\b(?:tears|bullets|arrows|debris|blows|punches|sparks|embers|ash|glass|shells|bombs|missiles|rocks|petals|confetti|money)\s+$/i },
   { kind: 'weather', name: 'Snow', pattern: /\b(?:snow(?:s|ing|falls?|storms?|flakes?|drifts?)?|blizzards?|sleet)\b(?!-(?:capped|white)|\s+(?:globes?|cones?|white|leopards?|tires?|boots?)\b)/giu },
-  { kind: 'fire', name: 'Explosion', pattern: /\b(?:explosions?|explod(?:es?|ed|ing)(?!\s+(?:in|into|with)\s+(?:laughter|applause|cheers|tears|anger|rage|joy|fury)\b)|detonat(?:es|ed|ion)|blows up(?!\s+(?:a|an|the|another)\s+(?:\w+\s+)?balloons?)|fireballs?)\b/giu },
+  { kind: 'fire', name: 'Explosion', pattern: new RegExp(`\\b(?:explosions?(?!\\s+of\\s+${FEELINGS}\\b)|detonat(?:es|ed|ion)|fireballs?)\\b`, 'giu') },
+  {
+    kind: 'fire', name: 'Explosion', notPeople: true,
+    pattern: new RegExp(`\\bexplod(?:es?|ed|ing)\\b(?!\\s+(?:through|past|at|towards?|out of|onto|(?:in|with)\\s+${FEELINGS}\\b`
+      + `|into(?!\\s+(?:a\\s+)?(?:\\w+\\s+)?(?:flames?|fire|fireball|ball|pieces|fragments|shards|splinters|dust|smithereens)\\b))\\b)`, 'giu'),
+  },
+  { kind: 'fire', name: 'Explosion', notPeople: true, pattern: /\b(?:blows|blew|blowing) up(?=\s*(?:[.,;:!?…–—-]|$)|\s+(?:and|as|behind|before|in (?:a|flames))\b)/giu },
+  { kind: 'fire', name: 'Explosion', pattern: new RegExp(`\\b(?:blows?|blew|blowing) up\\s+(?:(?:a|an|the|his|her|their|another|that|this)\\s+)?(?:\\w+\\s+)?${TARGETS}\\b`, 'giu') },
+  { kind: 'fire', name: 'Fire', pattern: /\b(?:on fire|(?:catch|catches|caught|catching) fire|sets? fire to|inferno|bonfires?|campfires?|wildfires?)\b/giu },
+  { kind: 'fire', name: 'Fire', pattern: new RegExp(`\\b(?:burning ${TARGETS}|${TARGETS} (?:is|are) burning)\\b`, 'giu') },
+  { kind: 'fire', name: 'Fire', pattern: /\bflames\b(?!\s+of\s+(?:the\s+)?(?:candles?|passion)\b)/giu, notAfter: /\b(?:candle|candles|candle['’]s|candles['’]|stove|burner|gas|lighter|match|old)\s+$/i },
+  { kind: 'fire', name: 'Fire', pattern: /\bablaze\b/giu, notAfter: /\beyes\s+$/i },
+  { kind: 'fire', name: 'Fire', pattern: /\bburn(?:s|ed|ing)? down\b/giu, notAfter: /\b(?:candles?|cigarettes?|cigar|match)\s+$/i },
+  // The fire itself, by what stands before it, what it does, or a sentence that opens with it.
   {
     kind: 'fire', name: 'Fire',
-    pattern: /\b(?:on fire|(?:catch|catches|caught|catching) fire|sets? fire to|flames|ablaze|inferno|bonfires?|campfires?|wildfires?|burn(?:s|ed|ing)? down|(?:a|the|their|roaring|raging|crackling) fire(?!-|\s+(?:alarms?|brigade|chief|crews?|department|doors?|drill|engines?|escapes?|exits?|extinguishers?|fighters?|hoses?|hydrants?|house|marshal|pit|stations?|trucks?|in (?:his|her|their) (?:eyes?|belly|heart))\b))\b/giu,
+    pattern: new RegExp(`\\b(?:(?:a|an|the|another|this|that|two|three|several)\\s+(?:(?:${FIRE_LOOKS}|open)\\s+)*|(?:by|around|beside|near)\\s+(?:his|her|their)\\s+|${FIRE_LOOKS}\\s+`
+      + `|(?:wall|ball|ring|sea|curtain|column|river|sheet|tongues?|pillar|jets?|streams?)\\s+of\\s+)(?!${FIRE_THINGS})fires?\\b(?!\\s+in\\s+(?:his|her|their|my|your)\\s+(?:eyes?|belly|heart|soul|voice)\\b)`, 'giu'),
   },
+  { kind: 'fire', name: 'Fire', pattern: new RegExp(`\\bfires?\\s+(?:\\w+ly\\s+)?${FIRE_ACTS}(?:s|es|d|ed|ing(?=\\s*[.,]|\\s+(?:in|on|across|through|up|along|behind|around|everywhere)\\b))?\\b`, 'giu'), notAfter: new RegExp(`\\b(?:${GUNS}|to|men|soldiers|they|we)\\s+$`, 'i') },
+  { kind: 'fire', name: 'Fire', pattern: /\bfires?(?=\s*[,.]|\s+(?:everywhere|all around|and smoke)\b)/giu, notAfter: /[^.!?…\s]["”’)]*\s*$/ },
 ];
 /** The tag categories an effect can be filed under, and the words that say which kind a tag is; its name is about nothing else, so "Fire" alone will do. */
 const EFFECT_CATEGORIES = new Set(['special-effects', 'mechanical-fx', 'vfx', 'stunts']);
-const WEATHER_TAG = /\b(?:rain\w*|downpour|drizzle|thunderstorm|storm|snow\w*|blizzard|sleet|hail)\b/i;
+const WEATHER_TAG = /\b(?:rain\w*|downpour|drizzle|thunderstorm|storm|snow\w*|blizzard|sleet|hail(?:storm)?)\b(?!\s+of\b)/i;
 const FIRE_TAG = /\b(?:fires?|fireballs?|flames?|burn(?:s|ing)?|ablaze|bonfires?|campfires?|inferno|explo\w+|detonat\w+|blast|blows? up|pyro\w*)\b/i;
+const NOT_FIRE_TAG = new RegExp(`\\b(?:${FIRE_THINGS}|${GUNS}\\s+fire\\b)`, 'gi');
 
 function impactKind({ categoryId, name, text = '' }: { categoryId: string; name: string; text?: string }): Kind | undefined {
   const words = `${name} ${text}`;
   if (categoryId === 'extras') return 'crowds';
   if (categoryId === 'vehicles') return CRAFT.test(words) ? 'travel' : undefined;
   if (!EFFECT_CATEGORIES.has(categoryId)) return undefined;
-  if (FIRE_TAG.test(words)) return 'fire';
+  if (FIRE_TAG.test(words.replace(NOT_FIRE_TAG, ' '))) return 'fire';
   return WEATHER_TAG.test(words) ? 'weather' : undefined;
 }
 
@@ -68,15 +129,19 @@ export function untaggedImpact(doc: PMNode, suggestions: readonly TagSuggestion[
     if (!DESCRIPTION.has(node.type.name) || (node.type.name === 'avPara' && parent?.attrs.side === 'audio')) return false;
     // One character for each position, so a match can be found in the document again.
     const text = node.textBetween(0, node.content.size, '', ' ');
-    for (const { name, pattern } of WORDS) {
+    for (const { name, pattern, notAfter, notPeople } of WORDS) {
       for (const match of text.matchAll(pattern)) {
         const from = pos + 1 + match.index;
         const to = from + match[0].length;
         // A tagged word is the writer's to name; the tag speaks for it.
         const tagged = doc.type.schema.marks.productionTag && doc.rangeHasMark(from, to, doc.type.schema.marks.productionTag);
-        // Rain and Blaze can be people.
-        const person = /^\p{Lu}/u.test(match[0]) && names.has(cueName(match[0]));
-        if (tagged || person || turnedDown.some((m) => m.from < to && m.to > from)) continue;
+        // Rain can be a person, and a person can explode.
+        const isPerson = (word: string) => /^\p{Lu}/u.test(word) && names.has(cueName(word));
+        const before = text.slice(0, match.index);
+        const subject = before.trimEnd().replace(ADVERB, '');
+        if (isPerson(match[0]) || notAfter?.test(before)
+          || (notPeople && (PERSON.test(subject) || isPerson(/[\p{L}\p{M}'’-]+$/u.exec(subject)?.[0] ?? '')))) continue;
+        if (tagged || turnedDown.some((m) => m.from < to && m.to > from)) continue;
         items.push({ categoryId: 'special-effects', name, nodeIndex: doc.resolve(from).index(0) });
       }
     }
@@ -91,7 +156,7 @@ function scenesWithImpact(input: ReportInput) {
     const location = scene.location || scene.heading;
     const outside = /EXT/.test(scene.prefix);
     // "MONTAGE - HELICOPTERS" is no place to go to.
-    if (place && /INT|EXT/.test(scene.prefix) && !ADDRESS.test(location) && (CRAFT.test(location) || (outside && REMOTE.test(location)))) {
+    if (place && /INT|EXT/.test(scene.prefix) && (namesPlace(location, CRAFT) || (outside && namesPlace(location, REMOTE)))) {
       reasons.set('travel', [...new Set([place, ...(reasons.get('travel') ?? [])])]);
     }
     // "Rain*" adds nothing beside a tag called "Rain machine".
