@@ -1,11 +1,11 @@
 {
-  "version": "e237f61fc15ab32f",
+  "version": "a3bea8d0e512f413",
   "pages": [
     {
       "slug": "index.html",
       "title": "Home",
       "section": "Getting Started",
-      "hash": "51fcb61953723b81"
+      "hash": "44313ee25e8759b6"
     },
     {
       "slug": "getting-started.html",
@@ -137,7 +137,7 @@
       "slug": "projects.html",
       "title": "Managing Projects",
       "section": "Projects & Files",
-      "hash": "4bf3933cf5f0fc10"
+      "hash": "a87527aba96cced8"
     },
     {
       "slug": "version-history.html",
@@ -155,13 +155,13 @@
       "slug": "import-export.html",
       "title": "Import & Export",
       "section": "Projects & Files",
-      "hash": "8937555163647fd6"
+      "hash": "c316fd694cde24f6"
     },
     {
       "slug": "format-compatibility.html",
       "title": "Format Compatibility",
       "section": "Projects & Files",
-      "hash": "7669f8f56bcd349d"
+      "hash": "156e2464f8630ee3"
     },
     {
       "slug": "collaboration.html",

@@ -3817,8 +3817,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
     {
       icon: <FaFileImport />, label: t('menu:file.import'),
       children: [
-        // Every format the picker takes, so Highland, WriterDuet and Celtx
-        // are found here rather than guessed at.
+        // Every format the picker takes, so Highland, WriterDuet, Celtx and
+        // StudioBinder are found here rather than guessed at.
         { icon: <FaFileCode />, label: t('menu:file.scriptFile'), action: fileCommand('import-script'), disabled: isCollabGuest },
         { icon: <FaFileWord />, label: 'Microsoft Word (.docx)…', action: fileCommand('import-docx'), disabled: isCollabGuest }, // i18n-ignore: format / brand name
         { separator: true, label: '' },
@@ -5932,6 +5932,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 <li><strong>Fuller Script Coverage</strong> &mdash; <em>File &rarr; Export &rarr; Submissions and Pitch &rarr; Script Coverage&hellip;</em> now has Weak Consider and Strong Consider, a score from 1 to 10, the budget level and comparable titles. Choose <em>Edit Areas</em> to rename, add or remove what you rate, and keep your own set for every new report. Reports you already wrote open as they were.</li>
                 <li><strong>Writing Group</strong> &mdash; In a writing group? The new <em>Writing Group</em> tab in <em>File &rarr; Versions &rarr; Share a Reader Copy&hellip;</em> plans the meetings, and shows whose pages are due, who is over the page cap and who still owes notes. Members who leave notes on your reader copy are ticked off for you.</li>
                 <li><strong>Prompt Book</strong> &mdash; Run the show from your script. In a stage play or musical, <em>Tools &rarr; Analytics &rarr; Prompt Book&hellip;</em> puts numbered light, sound and scenery cues on the words they are called on, with their standbys and the actors&rsquo; moves. They follow the words when the script is revised. Print a cue sheet for the whole show, or a prompt copy with everything in the margin.</li>
+                <li><strong>Import From StudioBinder</strong> &mdash; Open a script exported from StudioBinder as a <code>.sbx</code> file, with its elements, scene numbers and dual dialogue. Choose it in <em>File &rarr; Import &rarr; Script File</em>.</li>
               </ul>
               <div className="about-subsection-title">v2.21.0</div>
               <ul className="about-list">

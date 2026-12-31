@@ -154,7 +154,7 @@
     "newScript": "പുതിയ സ്ക്രിപ്റ്റ്",
     "newWindow": "പുതിയ വിൻഡോ",
     "import": "ഇമ്പോർട്ട്",
-    "scriptFile": "സ്ക്രിപ്റ്റ് ഫയൽ (Final Draft, Fountain, Fade In, PDF, Highland, WriterDuet, Celtx, Scrivener, OpenDraft)…",
+    "scriptFile": "സ്ക്രിപ്റ്റ് ഫയൽ (Final Draft, Fountain, Fade In, PDF, Highland, WriterDuet, Celtx, StudioBinder, Scrivener, OpenDraft)…",
     "avDocument": "AV ഡോക്യുമെന്റ് (.yaml / .xlsx / .csv)…",
     "notesFromPdf": "അടയാളപ്പെടുത്തിയ PDF-ൽ നിന്നുള്ള കുറിപ്പുകൾ (.pdf / .fdf / .xfdf)…",
     "notesFromLetter": "കത്തിൽ നിന്നുള്ള കുറിപ്പുകൾ…",
