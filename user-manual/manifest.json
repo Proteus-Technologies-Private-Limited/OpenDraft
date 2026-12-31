@@ -1,5 +1,5 @@
 {
-  "version": "5c3b4470add7af0d",
+  "version": "a163c9d80390d036",
   "pages": [
     {
       "slug": "index.html",
@@ -101,7 +101,7 @@
       "slug": "script-statistics.html",
       "title": "Script Statistics & Timing",
       "section": "Analysis",
-      "hash": "7fbf585d9b522d46"
+      "hash": "dd922e03be633b18"
     },
     {
       "slug": "table-read.html",

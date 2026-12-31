@@ -99,9 +99,10 @@ const SEARCH_STEPS = 20000;
 
 /**
  * The parts shared out between as few actors as the search finds, in the
- * order the actors first come on. `units` are parts already given to one actor.
+ * order the actors first come on. `units` are parts already given to one actor;
+ * no plan can use fewer than `atLeast` actors, so the search stops there.
  */
-export function shareParts(units: string[][], clashes: (a: string, b: string) => boolean): string[][] {
+export function shareParts(units: string[][], clashes: (a: string, b: string) => boolean, atLeast = 1): string[][] {
   const n = units.length;
   const clash = units.map((a, i) => units.map((b, j) => i !== j && a.some((x) => b.some((y) => clashes(x, y)))));
   const degree = clash.map((row) => row.filter(Boolean).length);
@@ -110,7 +111,7 @@ export function shareParts(units: string[][], clashes: (a: string, b: string) =>
   let bestCount = n;
   let steps = 0;
   const place = (placed: number, used: number) => {
-    if (used >= bestCount || steps++ > SEARCH_STEPS) return;
+    if (used >= bestCount || bestCount <= atLeast || steps++ > SEARCH_STEPS) return;
     if (placed === n) {
       best = [...actor];
       bestCount = used;
@@ -206,7 +207,7 @@ function readChart(input: ReportInput): Reading {
   };
   return {
     input, play, busy, need, clash, pages: input.pageSpans ?? estimatedPages(input),
-    actors: shareParts(castUnits(play), (a, b) => clash(a, b) !== null),
+    actors: shareParts(castUnits(play), (a, b) => clash(a, b) !== null, mostAtOnce(play)),
   };
 }
 

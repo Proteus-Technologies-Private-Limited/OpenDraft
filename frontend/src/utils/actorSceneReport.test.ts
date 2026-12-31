@@ -48,14 +48,50 @@ describe('who is on stage', () => {
     ['MARY kisses TOM and exits.', '', 'MARY'],
     ['As TOM exits, MARY enters.', 'MARY', 'TOM'],
     ['MARY, laughing, runs off.', '', 'MARY'],
-    ['TOM flies off. SUE dances away, left.', '', 'TOM SUE'],
+    ['TOM flies off. SUE dances out, left.', '', 'TOM SUE'],
     ['MRS. BELL enters.', 'MRS. BELL', ''],
     ['TOM comes back in from the garden.', 'TOM', ''],
     ['MARY leaves the letter on the table.', '', ''],
     ['MARY moves to the exit.', '', ''],
     ['TOM starts to leave.', '', ''],
     ['SUE returns the book to TOM.', '', ''],
-    ['MARY\'s coat falls. She exits.', '', 'SPEAKER'],
+    ['MARY enters, looks around and exits.', 'MARY', 'MARY'],
+    ['TOM exits. He leaves.', '', 'TOM'],
+    ['SUE stands. She exits.', '', 'SUE'],
+    ['Exits.', '', 'SPEAKER'],
+    ['MARY, the cook, exits.', '', 'MARY'],
+    ['TOM nods to SUE, exits.', '', 'TOM'],
+    ['TOM runs off with SUE.', '', 'TOM SUE'],
+    ['MARY leaves the room.', '', 'MARY'],
+    // Something or someone the script does not know goes.
+    ['The light goes out.', '', ''],
+    ['The phone goes off.', '', ''],
+    ['The maid exits.', '', ''],
+    ['Exit the maid.', '', ''],
+    ['Exeunt the lords.', '', ''],
+    ['MARY looks up as the light goes out.', '', ''],
+    ['TOM listens, the light flickers and goes out.', '', ''],
+    ['They watch as the light goes out.', '', ''],
+    ['MARY sees the guests leave.', '', ''],
+    // Who "she" is cannot be told.
+    ['TOM hands SUE the book. She exits.', '', ''],
+    ['MARY\'s coat falls on TOM. She exits.', '', ''],
+    ['She exits.', '', ''],
+    ['TOM sits. As she exits, MARY waves.', '', ''],
+    ['TOM stands, MARY kisses SUE and exits.', '', ''],
+    // Not exits.
+    ['MARY leaves her purse on the table.', '', ''],
+    ['MARY leaves the house keys.', '', ''],
+    ['TOM walks away from the window.', '', ''],
+    ['MARY comes out, wiping her hands.', '', ''],
+    ['TOM steps out from behind the door.', '', ''],
+    ['TOM exits. TOM sits.', '', ''],
+    ['TOM exits and returns with tea.', 'TOM', ''],
+    // Not entrances.
+    ['SUE returns to her chair.', '', ''],
+    ['TOM entertains the guests.', '', ''],
+    ['TOM enters the code.', '', ''],
+    ['SUE appears to sleep.', '', ''],
   ])('reads %j', (direction, enters, exits) => {
     const doc = play('>SCENE 1', '@MARY: A.', '@TOM: A.', '@SUE: A.', '@MRS. BELL: A.', '@SPEAKER: A.', direction, 'The clock strikes.');
     const enterDoc = play('>SCENE 1', '@SPEAKER: A.', 'The clock strikes.', direction, '@MARY: A.', '@TOM: A.', '@SUE: A.', '@MRS. BELL: A.');
@@ -70,13 +106,28 @@ describe('who is on stage', () => {
     expect(on(play(...say, 'Exeunt.', 'The lights fade.'))).toEqual({ MARY: '0-7', TOM: '0-7', SUE: '0-7' });
     expect(on(play(...say, 'Exeunt all but MARY.', 'The lights fade.'))).toEqual({ MARY: '0-8', TOM: '0-7', SUE: '0-7' });
     expect(on(play(...say, 'Exeunt TOM and SUE.', 'The lights fade.'))).toEqual({ MARY: '0-8', TOM: '0-7', SUE: '0-7' });
+    // The others are not whoever it was just about.
+    expect(on(play(...say, 'MARY stays. The others exit.', 'The lights fade.'))).toEqual({ MARY: '0-8', TOM: '0-7', SUE: '0-7' });
+    expect(on(play(...say, 'Exeunt. Enter TOM.', 'The lights fade.'))).toEqual({ MARY: '0-7', TOM: '0-8', SUE: '0-7' });
     // Which two of the three is not said, so nobody is let go.
     expect(on(play(...say, 'They exit.', 'The lights fade.'))).toEqual({ MARY: '0-8', TOM: '0-8', SUE: '0-8' });
   });
 
   it('reads a move inside a speech as its speaker\'s, once the speech is over', () => {
-    expect(on(play('>SCENE 1', '@MARY: Hi.', '@TOM: (entering) Hi.', '@TOM: (exiting) Bye.', '@MARY: Bye. (She exits.)', 'Dark.')))
+    expect(on(play('>SCENE 1', '@MARY: Hi.', '@TOM: (entering) Hi.', '@TOM: (exiting) Bye.', '@MARY: Bye. (Exits.)', 'Dark.')))
       .toEqual({ MARY: '0-10', TOM: '3-8' });
+  });
+
+  it('lets nobody go for a "she" in a speech, who may be the speaker or not', () => {
+    expect(on(play('>SCENE 1', '@MARY: Hi.', '@TOM: Go on, then. (She exits.)', 'She leaves.', 'Dark.'))).toEqual({ MARY: '0-6', TOM: '0-6' });
+  });
+
+  it('puts someone back who is named again after an exit', () => {
+    const say = ['>SCENE 1', '@TOM: A.', '@MARY: A.'];
+    expect(on(play(...say, 'TOM goes out.', 'TOM sits.', 'Dark.')).TOM).toBe('0-7');
+    // Looked after or spoken of, or back later by an entrance, they did go.
+    expect(on(play(...say, 'TOM goes out.', 'MARY stares after TOM.', 'Dark.')).TOM).toBe('0-5');
+    expect(on(play(...say, 'TOM goes out.', 'MARY hears TOM.', 'TOM enters.', 'Dark.')).TOM).toBe('0-5 7-8');
   });
 
   it('keeps someone who speaks after their exit with no way back', () => {
@@ -206,6 +257,15 @@ describe('doubling and quick changes', () => {
     const pairs = new Set(['ab', 'bc', 'cd']);
     const cast = shareParts([['a'], ['d'], ['b'], ['c']], (x, y) => pairs.has(x + y) || pairs.has(y + x));
     expect(cast).toHaveLength(2);
+  });
+
+  it('stops at the most on stage at once, which no plan can beat', () => {
+    let asked = 0;
+    const units = Array.from({ length: 12 }, (_, i) => [`P${i}`]);
+    expect(shareParts(units, () => { asked++; return false; }, 1)).toHaveLength(1);
+    expect(asked).toBe(132);
+    // Fewer than it is told is possible is not looked for once that is reached.
+    expect(shareParts([['a'], ['d'], ['b'], ['c']], (x, y) => ['ab', 'bc', 'cd'].some((p) => p.includes(x) && p.includes(y)), 2)).toHaveLength(2);
   });
 
   it('stays quick with a big company', () => {

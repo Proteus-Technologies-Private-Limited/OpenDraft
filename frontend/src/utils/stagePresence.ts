@@ -117,12 +117,13 @@ function nameResolver(cues: ReadonlySet<string>): (name: string) => string {
   };
 }
 
-interface Found { name: string; start: number; end: number }
+/** `owned`: only as in "MARY's coat", which does not put MARY there. */
+interface Found { name: string; start: number; end: number; owned: boolean }
 type Finder = (text: string) => Found[];
 
 const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-/** Every part named in a direction, longest names first so SOLDIER is not found in SOLDIER 1. "MARY's coat" does not name MARY. */
+/** Every part named in a direction, longest names first so SOLDIER is not found in SOLDIER 1. */
 function nameFinder(names: Iterable<string>): Finder {
   const matchers = [...names].sort((a, b) => b.length - a.length).map((name) => {
     const plain = withoutThe(name);
@@ -137,7 +138,7 @@ function nameFinder(names: Iterable<string>): Finder {
       for (const m of [...rest.matchAll(at)]) {
         const start = m.index + m[1].length;
         const end = m.index + m[0].length;
-        if (!m[3]) found.push({ name, start, end });
+        found.push({ name, start, end, owned: !!m[3] });
         rest = rest.slice(0, start) + ' '.repeat(end - start) + rest.slice(end);
       }
     }
@@ -147,26 +148,51 @@ function nameFinder(names: Iterable<string>): Finder {
 
 // ── Directions ──────────────────────────────────────────────────────────────
 
-const MOVES = 'comes?|coming|goes|going|walks?|walking|runs?|running|rush(?:es|ing)?|storms?|storming|strides?|hurr(?:y|ies|ying)|staggers?|staggering|stumbles?|stumbling|creeps?|creeping|wanders?|wandering|marches|dash(?:es|ing)?|slips?|bursts?|bursting|steps?|fl(?:y|ies|ying)|sneaks?|climbs?|crawls?|drifts?|limps?|dances?|tiptoes?|trudges?';
-const ENDS = '(?=\\s*(?:[,.;:!?)\\]]|$)|\\s+(?:with|from|through|by|at|and|to|carrying|wearing|as|after|followed|left|right|upstage|downstage)\\b)';
+/** Ways of moving that take someone on ("in") or off ("out"); "comes out" and "goes in" could be either, so they are neither. */
+const MOVES = 'walks?|walking|runs?|running|rush(?:es|ing)?|storms?|storming|strides?|hurr(?:y|ies|ying)|staggers?|staggering|stumbles?|stumbling|creeps?|creeping|wanders?|wandering|marches|dash(?:es|ing)?|slips?|fl(?:y|ies|ying)|sneaks?|drifts?|limps?|dances?|tiptoes?|trudges?';
+const PLACE = '(?:room|house|stage|shop|office|bar|kitchen|building|hall)';
+const FOLLOWED = 'with|through|by|at|and|carrying|wearing|as|after|followed|left|right|upstage|downstage';
+const STOPS = '\\s*(?:[,.;:!?)\\]]|$)';
+/** What can come after an entrance, and after an exit: "walks out from behind the door" is no exit, "appears to sleep" no entrance. */
+const ENTERED = `(?=${STOPS}|\\s+(?:${FOLLOWED}|from)\\b)`;
+const LEFT = `(?=${STOPS}|\\s+(?:${FOLLOWED}|to)\\b)`;
 const VERB = new RegExp([
-  '\\b(?<enter>(?:re-?)?enter(?:s|ing)?',
-  `(?:${MOVES})\\s+(?:back\\s+)?(?:in|on(?:[\\s-]?stage)?|into the room)${ENDS}`,
-  `(?:returns?|returning|arrives?|arriving|appears?|appearing)(?:${ENDS}|(?=\\s+(?:in|on)\\b)))`,
+  '\\b(?<enter>(?:re-?)?enter(?:s|ing)?\\b',
+  `(?:comes?|coming|steps?|bursts?|bursting|${MOVES})\\s+(?:back\\s+)?(?:in|on(?:[\\s-]?stage)?|into the room)${ENTERED}`,
+  `(?:returns?|returning|arrives?|arriving|appears?|appearing)(?:${ENTERED}|(?=\\s+(?:in|on)\\b)))`,
 ].join('|') + '|' + [
-  '\\b(?<exit>exeunt|exit(?:s|ed|ing)?',
-  `(?:${MOVES})\\s+(?:back\\s+)?(?:out|off(?:[\\s-]?stage)?|away)${ENDS}`,
-  `(?:leaves?|leaving|disappears?|vanish(?:es)?)(?:${ENDS}|(?=\\s+(?:the (?:room|house|stage|shop|office|bar|kitchen)|him|her|them|together|quickly|slowly)\\b)))`,
+  '\\b(?<exit>exeunt\\b|exit(?:s|ed|ing)?\\b',
+  `(?:goes|going|${MOVES})\\s+(?:back\\s+)?(?:out|off(?:[\\s-]?stage)?)${LEFT}`,
+  `runs?\\s+away${LEFT}`,
+  `(?:leaves?|leaving)(?:${LEFT}|(?=\\s+(?:the ${PLACE}|him|her|them|together|quickly|slowly)${STOPS}))`,
+  `(?:disappears?|vanish(?:es)?)${LEFT})`,
 ].join('|'), 'giu');
 /** Before a verb: it is a noun ("the exit"), or it does not happen ("starts to exit", "never leaves"). */
 const NOT_A_MOVE = /\b(?:the|an?|his|her|their|to|not|never|almost|nearly|cannot|can['’]t|won['’]t|doesn['’]t|don['’]t|emergency|fire)\s+$/i;
+/** After "enter" or "exit": something other than a room ("enters the code"), or someone the script does not know ("Exit the maid", "Exit Maid"). */
+const OF_SOMETHING = new RegExp(`^\\s+(?:the|an?|his|her|their|its|two|three|some|several)\\s+(?!${PLACE}\\b)`, 'i');
+const OF_A_STRANGER = /^\s+(?!(?:Stage|Left|Right|Upstage|Downstage|All|Omnes|Both|Everyone|Everybody)\b)\p{Lu}\p{L}+/u;
 const EVERYONE = /\b(?:all|everyone|everybody|omnes|both|they|others)\b/i;
 const PAIR = /\b(?:both|they)\b/i;
 const ALL_OF_THEM = /\b(?:all|everyone|everybody|omnes|others)\b/i;
 /** Straight after the verb: "Exit all", "exits, followed by the others". */
 const EVERYONE_AFTER = /^\s*(?:all|omnes|both|everyone|everybody)\b|^\s*,?\s*(?:with|followed by)\s+(?:all|everyone|(?:all\s+)?the\s+others)\b/i;
 const EXCEPT = /\b(?:but|except(?: for)?|save(?: for)?)\b/i;
-const PRONOUN = /\b(?:he|she|they)\b/i;
+const ADVERBS = '[\\s,()"“”]*(?:(?:\\p{L}+ly|then|now|also|both|and|but)\\b[\\s,()"“”]*)*';
+/** A verb with nobody before it: "Exits.", "(then exiting)". */
+const NO_SUBJECT = new RegExp(`^${ADVERBS}$`, 'iu');
+/** "She exits", with nothing else that could be doing it. */
+const PRONOUN = new RegExp(`^${ADVERBS}(?:he|she)\\b(?:${ADVERBS}|[^,]*\\band\\s+(?:\\p{L}+ly\\s+)?)$`, 'iu');
+/** Between a name and its verb: nothing much, a remark ("MARY, the cook, exits"), or what they do first ("kisses TOM and exits"). */
+const BESIDE = /^[\s,]*(?:\p{L}+ly|then|both|all|now|also)?[\s,]*$/iu;
+const REMARK = /^\s*(?:,[^,]*,|\([^)]*\))\s*(?:\p{L}+ly\s+)?$/iu;
+const AND_THEN = /(?:,|\)|\b(?:and|then|but))\s*(?:(?:\p{L}+ly|then)\s+)?$/iu;
+/** Someone or something else starts to do it: "looks up as the light flickers and goes out". */
+const ANOTHER_SUBJECT = /\b(?:as|while|when|until)\b|(?:,|\band)\s+(?:the|an?|his|her|their|its|he|she|they|it|some(?:one|body|thing))\s+\p{L}+/iu;
+/** Before a name that is not doing anything: "to TOM, exiting". */
+const TOWARDS = /\b(?:to|at|for|after|of|with|by|behind|beside|near|from|past|towards?|over|without|about)\s+(?:the\s+)?$/i;
+/** Before the name of someone who need not be there: "stares after TOM", "a photo of TOM". */
+const ABSENT = /\b(?:after|for|of|about|without)\s+(?:the\s+)?$/i;
 /** Between two names that do the same thing. */
 const JOINED = /^\s*(?:,|and|&|,\s*and|with|,?\s*followed by|,?\s*then|\/)?\s*(?:the|a|an)?\s*$/i;
 /** After an entrance or exit, the names that go along. */
@@ -180,19 +206,37 @@ export interface Moves {
   /** It was "they" or "both" who go, which is everyone only when two are there. */
   pair?: boolean;
   named: Set<string>;
+  /** Of those, the ones only spoken of as people who need not be there: "stares after TOM". */
+  absent: Set<string>;
 }
 
-/**
- * The entrances and exits in a direction. `speaker` is who an "(exiting)"
- * in a speech is about; `last` is who "She exits." is about.
- */
-export function readMoves(text: string, find: Finder, speaker = '', last = ''): Moves {
-  const moves: Moves = { enter: new Set(), exit: new Set(), named: new Set() };
-  let about = last;
+/** Who a move with no name can be about. */
+export interface Context {
+  /** Who "Exits." and "(exiting)" are about: the speaker, or the last person met. */
+  self?: string;
+  /** Who "She exits." is about: the one person in the direction before; nobody when it could be two. */
+  pronoun?: string;
+}
+
+/** The one person a text names, or '' when it names none or several. */
+const onlyName = (names: readonly Found[]): string => (new Set(names.map((n) => n.name)).size === 1 ? names[0].name : '');
+
+/** The entrances and exits in a direction. Whoever it is not sure about goes nowhere. */
+export function readMoves(text: string, find: Finder, { self = '', pronoun = '' }: Context = {}): Moves {
+  const moves: Moves = { enter: new Set(), exit: new Set(), named: new Set(), absent: new Set() };
+  // Seen again after going, so they are back or had not gone.
+  const stay = (name: string) => { moves.exit.delete(name); moves.allBut?.add(name); };
   for (const sentence of sentencesOf(text)) {
-    const names = find(sentence);
-    for (const { name } of names) moves.named.add(name);
-    // The names in a run that belong together, reading on from the first.
+    const all = find(sentence);
+    const names = all.filter((n) => !n.owned);
+    const before = (n: Found) => sentence.slice(0, n.start);
+    const moved = new Set<string>();
+    const move = (leaving: boolean, name: string) => {
+      moved.add(name);
+      if (leaving) moves.exit.add(name);
+      else { moves.enter.add(name); stay(name); }
+    };
+    // The names in a run that belong together, reading on from the first, or back from the last.
     const runFrom = (list: Found[]) => {
       let n = list.length ? 1 : 0;
       while (n && n < list.length && JOINED.test(sentence.slice(list[n - 1].end, list[n].start))) n++;
@@ -203,60 +247,100 @@ export function readMoves(text: string, find: Finder, speaker = '', last = ''): 
       while (i > 0 && JOINED.test(sentence.slice(list[i - 1].end, list[i].start))) i--;
       return list.slice(Math.max(0, i));
     };
-    const verbs = [...sentence.matchAll(VERB)].filter((m) => !NOT_A_MOVE.test(sentence.slice(0, m.index)));
+    const verbs = [...sentence.matchAll(VERB)].filter((m) => {
+      if (NOT_A_MOVE.test(sentence.slice(0, m.index))) return false;
+      const end = m.index + m[0].length;
+      if (!/^(?:re-?)?(?:enter|exit|exeunt)/i.test(m[0])) return true;
+      const rest = sentence.slice(end);
+      const next = names.find((n) => n.start >= end);
+      if (next && /^\s+(?:the\s+|an?\s+)?$/i.test(sentence.slice(end, next.start))) return true;
+      return !OF_SOMETHING.test(rest) && !OF_A_STRANGER.test(rest);
+    });
     let taken = 0;
+    let doer: string[] = [];
     verbs.forEach((verb, v) => {
       const end = verb.index + verb[0].length;
       const next = verbs[v + 1]?.index ?? sentence.length;
       const leaving = !!verb.groups?.exit;
-      const target = leaving ? moves.exit : moves.enter;
-      const before = names.filter((n) => n.start >= taken && n.end <= verb.index);
+      const ahead = names.filter((n) => n.start >= taken && n.end <= verb.index);
       const after = names.filter((n) => n.start >= end && n.end <= next);
       const lead = sentence.slice(taken, verb.index);
+      const rest = sentence.slice(end, next);
+      const first = taken === 0;
       taken = end;
 
-      const rest = sentence.slice(end, next);
-      const everyone = before.length
-        ? EXCEPT.test(lead) && EVERYONE.test(lead)
-        : EVERYONE.test(lead) || EVERYONE_AFTER.test(rest) || /^exeunt$/i.test(verb[0]);
-      if (leaving && everyone) {
+      if (leaving) {
         const kept = EXCEPT.exec(sentence);
-        // "Exeunt MARY and TOM" names who goes.
-        const going = kept || EVERYONE.test(lead) || EVERYONE_AFTER.test(rest) ? [] : runFrom(after);
-        if (going.length) for (const n of going) target.add(n.name);
-        else {
-          moves.allBut = new Set(kept ? names.filter((n) => n.start > kept.index).map((n) => n.name) : []);
+        const word = [...lead.matchAll(new RegExp(EVERYONE, 'gi'))].pop();
+        const theyGo = !!word && (kept ? kept.index < verb.index : !ahead.length && doesIt(lead.slice(word.index + word[0].length)));
+        if (theyGo || (!ahead.length && (EVERYONE_AFTER.test(rest) || /^exeunt$/i.test(verb[0])))) {
+          // "Exeunt MARY and TOM" names who goes.
+          const going = kept || theyGo || EVERYONE_AFTER.test(rest) ? [] : runFrom(after);
+          if (going.length) { for (const n of going) move(true, n.name); return; }
+          const spared = new Set(kept ? names.filter((n) => n.start > kept.index).map((n) => n.name) : []);
+          if (/\b(?:others|rest)\b/i.test(lead + rest) && !kept) {
+            // The others are everyone but whoever it has been about.
+            for (const name of [...moves.named, ...names.map((n) => n.name), self, pronoun]) if (name) spared.add(name);
+            if (!spared.size) return;
+          }
+          moves.allBut = spared;
           moves.pair = PAIR.test(lead + rest) && !ALL_OF_THEM.test(lead + rest);
+          return;
         }
-        return;
       }
-      let who: Found[] = [];
-      if (before.length) {
-        const own = runTo(before);
-        const next = /^[\s,]*(?:\p{L}+ly|then|both|now|also)?[\s,]*$/iu.test(sentence.slice(own[own.length - 1].end, verb.index));
-        // "MARY kisses TOM and exits" is MARY; "TOM watches MARY exit" is MARY.
-        who = next || !/(?:s|ing)\b/i.test(verb[0]) ? own : runFrom(before);
-      } else if (!PRONOUN.test(lead)) {
+
+      const until = (n: Found) => sentence.slice(n.end, verb.index);
+      let who: string[] = [];
+      const towards = (n: Found) => TOWARDS.test(before(n)) && /,/.test(until(n));
+      const subjects = ahead.filter((n) => !towards(n));
+      if (subjects.length) {
+        const own = runTo(subjects);
+        const head = runFrom(subjects);
+        const between = until(own[own.length - 1]);
+        // "TOM watches MARY exit" is MARY.
+        if (own[own.length - 1] === ahead[ahead.length - 1] && (BESIDE.test(between) || REMARK.test(between))) who = own.map((n) => n.name);
+        else {
+          // "MARY kisses TOM and exits" is MARY, unless someone else has started doing something.
+          const someoneElse = ahead.some((n) => !head.includes(n) && /(?:,|\band)\s*(?:the\s+)?$/i.test(before(n)) && /^\s+\p{Ll}+s\b/u.test(sentence.slice(n.end)));
+          if (!someoneElse && doesIt(until(head[head.length - 1]))) who = head.map((n) => n.name);
+        }
+      } else if (NO_SUBJECT.test(lead) || (ahead.length && /,\s*$/.test(lead))) {
         // "Enter MARY and TOM", "Exit, with the tray, MARY".
-        const first = runFrom(after);
-        if (first.length && /^(?:re-?)?(?:enter|exit)s?$/i.test(verb[0])) {
-          who = first;
-          taken = first[first.length - 1].end;
-        }
+        const named = first && /^(?:re-?)?(?:enter|exit)s?$/i.test(verb[0]) ? runFrom(after) : [];
+        if (named.length) {
+          who = named.map((n) => n.name);
+          taken = named[named.length - 1].end;
+        } else who = !first && doer.length ? doer : [self];
+      } else if (!first && /^\s*(?:,|and\b|then\b)\s*(?:and\s+|then\s+)?\p{Ll}+s\s/u.test(lead) && doesIt(lead)) {
+        // "MARY enters, looks around and exits."
+        who = doer;
+      } else if (PRONOUN.test(lead) && !all.length) {
+        who = [pronoun];
       }
-      if (!who.length) {
-        const someone = speaker || about;
-        if (someone) target.add(someone);
+      who = who.filter(Boolean);
+      for (const name of who) move(leaving, name);
+      const along = after.filter((n) => !who.includes(n.name));
+      if (who.length && along.length && ALONG.test(rest.slice(0, along[0].start - end))) {
+        for (const n of runFrom(along)) { move(leaving, n.name); who.push(n.name); }
       }
-      for (const n of who) target.add(n.name);
-      const along = after.filter((n) => !who.includes(n));
-      if (along.length && ALONG.test(rest.slice(0, along[0].start - end))) {
-        for (const n of runFrom(along)) target.add(n.name);
-      }
+      doer = who;
     });
-    if (names.length) about = names[0].name;
+    for (const n of names) {
+      if (ABSENT.test(before(n))) { if (!moves.named.has(n.name)) moves.absent.add(n.name); } else {
+        moves.absent.delete(n.name);
+        if (!moved.has(n.name)) stay(n.name);
+      }
+      moves.named.add(n.name);
+    }
+    if (all.length) self = pronoun = onlyName(all);
+    else if (/\b(?:the|an?)\s+\p{L}+\s+\p{Ll}+s\b/u.test(sentence)) pronoun = '';
   }
   return moves;
+}
+
+/** Whether a verb after this text is still done by whoever came before it. */
+function doesIt(between: string): boolean {
+  return BESIDE.test(between) || REMARK.test(between) || (AND_THEN.test(between) && !ANOTHER_SUBJECT.test(between));
 }
 
 // ── The play ────────────────────────────────────────────────────────────────
@@ -275,7 +359,7 @@ interface Moment {
   text: string;
 }
 
-interface Happening { kind: 'enter' | 'exit' | 'speak' | 'heard' | 'named'; at: number }
+interface Happening { kind: 'enter' | 'exit' | 'speak' | 'heard' | 'named' | 'absent'; at: number }
 
 const inBrackets = (text: string) => (text.match(/\([^)]*\)|\[[^\]]*\]/g) ?? []).join('\n');
 
@@ -427,12 +511,12 @@ function placeScene(scene: StageScene, moments: Moment[], tagged: Set<string>, {
     partOf(name);
   };
   const onNow = new Set<string>();
-  let last = '';
+  let context: Context = {};
   for (const moment of moments) {
     const speaker = moment.cue?.names[0] ?? '';
     const moves: Moves = readsDirections
-      ? readMoves(moment.text, find, moment.cue?.names.length === 1 ? speaker : '', last)
-      : { enter: new Set(), exit: new Set(), named: new Set(find(moment.text).map((n) => n.name)) };
+      ? readMoves(moment.text, find, moment.cue ? { self: moment.cue.names.length === 1 ? speaker : '' } : context)
+      : { enter: new Set(), exit: new Set(), absent: new Set(), named: new Set(find(moment.text).filter((n) => !n.owned).map((n) => n.name)) };
     for (const name of moves.enter) { add(name, 'enter', moment.at); onNow.add(name); }
     for (const name of moment.cue?.names ?? []) {
       // Someone who comes in while speaking is on from there.
@@ -441,24 +525,29 @@ function placeScene(scene: StageScene, moments: Moment[], tagged: Set<string>, {
     }
     for (const name of moves.named) {
       if (moves.enter.has(name) || moves.exit.has(name) || moment.cue?.names.includes(name)) continue;
-      add(name, 'named', moment.at);
-      onNow.add(name);
+      add(name, moves.absent.has(name) ? 'absent' : 'named', moment.at);
+      if (!moves.absent.has(name)) onNow.add(name);
     }
     const gone = new Set(moves.exit);
     if (moves.allBut && !(moves.pair && onNow.size > 2)) for (const name of onNow) if (!moves.allBut.has(name)) gone.add(name);
     // They go once the speech is over.
     for (const name of gone) { add(name, 'exit', moment.to); onNow.delete(name); }
-    if (speaker) last = speaker;
-    else if (moves.named.size) last = [...moves.named][0];
+    // After a speech, "She exits." can be anyone who was listening.
+    if (moment.cue) context = { self: moment.cue.names.length === 1 ? speaker : '' };
+    else {
+      const about = onlyName(find(moment.text));
+      if (about) context = { self: about, pronoun: about };
+      else if (moment.text.trim()) context = {};
+    }
   }
 
   for (const [name, list] of happenings) {
     // A name alone does not say when they came, and a later entrance or line does.
-    const first = list.find((h) => h.kind !== 'named');
+    const first = list.find((h) => h.kind !== 'named' && h.kind !== 'absent');
     const stretches: Stretch[] = [];
     let since: number | null = first?.kind === 'enter' || first?.kind === 'heard' ? null : scene.from;
     let heard: number | null = null;
-    for (const { kind, at } of list) {
+    list.forEach(({ kind, at }, i) => {
       if (kind === 'enter') since ??= at;
       else if (kind === 'heard') heard = at;
       else if (kind === 'exit') {
@@ -467,8 +556,12 @@ function placeScene(scene: StageScene, moments: Moment[], tagged: Set<string>, {
       } else if (kind === 'speak' && since === null) {
         // Speaking with no entrance: they came on after calling from off stage, or had not gone after all.
         since = heard ?? stretches.pop()?.from ?? scene.from;
+      } else if (kind === 'named' && since === null && heard === null && stretches.length) {
+        // Named again, so they had not gone after all, unless they come back on later.
+        const next = list.slice(i).find((h) => h.kind !== 'named' && h.kind !== 'absent');
+        if (next?.kind !== 'enter') since = stretches.pop()!.from;
       }
-    }
+    });
     if (since !== null) stretches.push({ from: since, to: scene.to });
     partOf(name).on.push(...stretches);
   }
