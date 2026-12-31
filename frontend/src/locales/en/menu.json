@@ -306,7 +306,8 @@
     "writingSuggestions": "Writing Suggestions…",
     "grammarSpellingSettings": "Grammar & Spelling Settings…",
     "sceneVersions": "Scene Versions…",
-    "sceneVersionsTip": "List the scenes that have other versions, switch between them and copy the list"
+    "sceneVersionsTip": "List the scenes that have other versions, switch between them and copy the list",
+    "choiceSettings": "Choice Settings…"
   },
   "format": {
     "format": "Format",
@@ -539,6 +540,8 @@
     "thesaurus": "Thesaurus…",
     "uploadCheck": "Check Before Upload…",
     "uploadCheckTip": "Compare the script with the page limits and format rules of The Black List and three contests",
+    "branchMap": "Branch Map…",
+    "branchMapTip": "See where every choice leads, find loose ends, and play the story through",
     "selfCheck": "Self-Check…",
     "selfCheckTip": "Answer the questions a reader is likely to ask before you send the script out, and compare your answers draft by draft"
   },

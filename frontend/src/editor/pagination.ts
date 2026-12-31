@@ -20,6 +20,8 @@ import { findTitlePageRegion, titlePageNodeInfo } from '../utils/titlePageRegion
 import { customTitleBlockLines } from '../utils/customTitlePage';
 import { useFormattingTemplateStore } from '../stores/formattingTemplateStore';
 import { isNonPrintingType } from '../utils/nonPrinting';
+import { branchTargets, withTarget } from '../utils/branches';
+import { activeTargetStyle } from '../utils/branchTargetStyle';
 import { laysItselfOut, templateBreakApplies, withLayoutBreaks } from '../utils/pageBreaks';
 import { actScenesByPage, pageOfFromBreaks, usesActScenePage, type ActScene } from '../utils/actScenePages';
 import { lockedPageLabels, lockedPageOf, startPages, startsLockedPage, type PageAnchor } from '../utils/lockedPages';
@@ -701,6 +703,7 @@ function computeBreaksUnlabelled(
   const titleWidth = layout.pageWidth - layout.leftMargin - layout.rightMargin;
   let isFirst = true;
   let hasFragments = false;
+  const targets = branchTargets(doc, activeTargetStyle());
   doc.forEach((node, offset, index) => {
     const typeName = node.type.name;
     const customTitle = node.attrs.tpCustom === true
@@ -731,7 +734,8 @@ function computeBreaksUnlabelled(
     // character grid; a superscript one overhangs and occupies none. Either way
     // the placeholder count matches exactly what the PDF will wrap, which is
     // what keeps the page count on screen equal to the page count in the file.
-    const rawText = node.textContent || '';
+    // Where a choice leads is printed after it (utils/branches).
+    const rawText = withTarget(node.textContent || '', targets.get(offset));
     // A first-line indent is measured as leading spaces; offsets into the
     // measured text step back over them to reach the paragraph's own.
     const indent = firstLineColumns(hints, elementId, scale);
@@ -1406,7 +1410,8 @@ export function computeSceneLengths(
   // A speech beside its name shares the name's lines (utils/speechBeside).
   const beside = new Map(besidePlacements(doc, hints, scale).map((b) => [b.index, b.nameLines]));
 
-  doc.forEach((node, _offset, index) => {
+  const targets = branchTargets(doc, activeTargetStyle());
+  doc.forEach((node, offset, index) => {
     const typeName = node.type.name;
     const elementId = getElementId(node);
     const cpl = charsPerLineFor(hints, typeName, elementId, scale);
@@ -1419,7 +1424,7 @@ export function computeSceneLengths(
     // custom element gets its own spacing here too.
     const ownLines = nonPrinting
       ? 0
-      : getTextLines(withFirstLineIndent(node.textContent || '', firstLineColumns(hints, elementId, scale)), cpl)
+      : getTextLines(withFirstLineIndent(withTarget(node.textContent || '', targets.get(offset)), firstLineColumns(hints, elementId, scale)), cpl)
         * lineMultiplierFor(hints, typeName, elementId);
     const nameLines = beside.get(index);
     const textLines = nameLines === undefined ? ownLines : Math.max(nameLines, ownLines);
@@ -1477,10 +1482,11 @@ export function computePageBlocks(
 
   // Collect top-level nodes
   const nodes: { typeName: string; text: string; offset: number; lineMul: number; indent: number; cpl: number }[] = [];
+  const targets = branchTargets(doc, activeTargetStyle());
   doc.forEach((node, offset) => {
     nodes.push({
       typeName: node.type.name,
-      text: node.textContent || '',
+      text: withTarget(node.textContent || '', targets.get(offset)),
       offset,
       lineMul: lineMultiplierFor(hints, node.type.name, getElementId(node)),
       indent: firstLineColumns(hints, getElementId(node), scale),

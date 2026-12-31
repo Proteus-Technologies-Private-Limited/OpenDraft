@@ -311,7 +311,8 @@
     "writingSuggestions": "Sugestões de escrita…",
     "grammarSpellingSettings": "Configurações de gramática e ortografia…",
     "sceneVersions": "Versões de cena…",
-    "sceneVersionsTip": "Lista as cenas que têm outras versões, alterna entre elas e copia a lista"
+    "sceneVersionsTip": "Lista as cenas que têm outras versões, alterna entre elas e copia a lista",
+    "choiceSettings": "Configurações da escolha…"
   },
   "format": {
     "format": "Formatar",
@@ -544,6 +545,8 @@
     "thesaurus": "Dicionário de sinônimos…",
     "uploadCheck": "Verificar antes de enviar…",
     "uploadCheckTip": "Comparar o roteiro com os limites de páginas e as regras de formato de The Black List e de três concursos",
+    "branchMap": "Mapa de ramificações…",
+    "branchMapTip": "Veja aonde leva cada escolha, encontre pontas soltas e percorra a história",
     "selfCheck": "Autoavaliação…",
     "selfCheckTip": "Responda às perguntas que um leitor provavelmente fará antes de enviar o roteiro e compare suas respostas de um tratamento para outro"
   },

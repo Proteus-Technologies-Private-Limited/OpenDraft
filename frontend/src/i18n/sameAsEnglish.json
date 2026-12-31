@@ -326,6 +326,7 @@
     "story:room.date",
     "story:room.notes",
     "tools:rights.note",
+    "story:branches.condition",
     "tools:playCheck.measures.pages",
     "templates:system.scriptment.name",
     "templates:system.scriptment.prose",

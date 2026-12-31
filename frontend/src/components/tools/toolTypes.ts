@@ -17,6 +17,9 @@ import {
   templateForSavedContent,
 } from '../../stores/formattingTemplateStore';
 import type { FormattingTemplate } from '../../stores/formattingTypes';
+import { INDUSTRY_STANDARD_TEMPLATE } from '../../stores/industryStandardTemplate';
+import { withPrintedTargets } from '../../utils/branches';
+import { targetStyleOf } from '../../utils/branchTargetStyle';
 import { hydrateEditorStoresFromContent } from '../../utils/hydrateStores';
 import {
   extensionOf,
@@ -67,6 +70,14 @@ export interface LoadedScript {
   sourceName: string;
   /** Original uploaded PDF bytes when the source file was a `.pdf`, so watermarking stamps original pages directly. */
   sourcePdfBytes: Uint8Array | null;
+}
+
+/**
+ * The script as files and paper have it, with where each choice leads in words
+ * (utils/branches). `doc` keeps the links, for opening it in the editor.
+ */
+export function printedDoc({ doc, template, sceneNumbersVisible }: Pick<LoadedScript, 'doc' | 'template' | 'sceneNumbersVisible'>): JSONContent {
+  return withPrintedTargets(doc, targetStyleOf(template ?? INDUSTRY_STANDARD_TEMPLATE, sceneNumbersVisible));
 }
 
 function parseArray<T>(value: unknown, fallback: T[]): T[] {

@@ -16,7 +16,7 @@ import { isNonPrintingType } from './nonPrinting';
 import { getLineSpacing, fdxSpacing, lineSpacingResolver } from './lineSpacing';
 import { noteBlockText } from './noteContent';
 import type { FootnotePlan } from './footnotes';
-import { TEXT_MESSAGE_ID, type FormattingElementRule, type FormattingTemplate } from '../stores/formattingTypes';
+import { FORMAT_ELEMENT_LABELS, type FormattingElementRule, type FormattingTemplate } from '../stores/formattingTypes';
 import { DEFAULT_TITLE_PAGE_CREDIT } from './titlePageBlocks';
 import { titlePageAttrsCarryData } from './titlePageRegion';
 import { readCustomTitleFields } from './customTitlePage';
@@ -47,12 +47,12 @@ const NODE_TO_FDX: Record<string, string> = {
 
 /** Resolve the FDX paragraph Type for a Tiptap node.
  *  customElement nodes use their customTypeId to look up an FDX-equivalent name.
- *  A text message in a format that has the element switched off has no
- *  ElementSettings to point at, so it goes out as Action. */
-function resolveFdxExportType(node: JSONContent, textMessages: boolean): string {
+ *  A text message, choice, jump or ending in a format that has the element
+ *  switched off has no ElementSettings to point at, so it goes out as Action. */
+function resolveFdxExportType(node: JSONContent, isDefined: (id: string) => boolean): string {
   if (node.type === 'customElement') {
     const cid = (node.attrs as { customTypeId?: string } | undefined)?.customTypeId;
-    if (cid === TEXT_MESSAGE_ID && !textMessages) return NODE_TO_FDX.action;
+    if (cid && cid in FORMAT_ELEMENT_LABELS && !isDefined(cid)) return NODE_TO_FDX.action;
     if (cid && CUSTOM_TYPE_TO_FDX[cid]) return CUSTOM_TYPE_TO_FDX[cid];
     return 'General';
   }
@@ -280,22 +280,23 @@ function buildElementSettings(
 }
 
 /**
- * Final Draft's definition of the Text Message element, from the template's
- * rule. Its own element types are the only ones Final Draft knows without
- * being told, so a script that uses this one has to bring it along.
+ * Final Draft's definition of one of OpenDraft's own elements (Text Message,
+ * Choice…), from the template's rule. Its own element types are the only ones
+ * Final Draft knows without being told, so a script that uses another has to
+ * bring it along.
  */
-function textMessageSettings(rule: FormattingElementRule, lm: number, ri: number, font: string, size: string, spacing: string): string {
+function formatElementSettings(rule: FormattingElementRule, lm: number, ri: number, font: string, size: string, spacing: string): string {
   const [standardLeft, standardRight] = [1.50, 7.50];
   const style = [rule.bold && 'Bold', rule.italic && 'Italic', rule.underline && 'Underline', rule.textTransform === 'uppercase' && 'AllCaps'].filter(Boolean).join('+');
-  return `  <ElementSettings Type="${CUSTOM_TYPE_TO_FDX[TEXT_MESSAGE_ID]}">
+  return `  <ElementSettings Type="${CUSTOM_TYPE_TO_FDX[rule.id]}">
     <FontSpec AdornmentStyle="0" Background="#FFFFFFFFFFFF" Color="#000000000000" Font="${esc(font)}" RevisionID="0" Size="${esc(size)}" Style="${style}"/>
     <ParagraphSpec Alignment="${ALIGNMENT_TO_FDX[rule.textAlign] ?? 'Left'}" FirstIndent="0.00" Leading="Regular" LeftIndent="${(lm + rule.leftIndent - standardLeft).toFixed(2)}" RightIndent="${(ri + rule.rightIndent - standardRight).toFixed(2)}" SpaceBefore="${rule.marginTop}" Spacing="${spacing}" StartsNewPage="No"/>
-    <Behavior PaginateAs="Action" ReturnKey="${CUSTOM_TYPE_TO_FDX[TEXT_MESSAGE_ID]}" Shortcut="0"/>
+    <Behavior PaginateAs="Action" ReturnKey="${CUSTOM_TYPE_TO_FDX[rule.id]}" Shortcut="0"/>
   </ElementSettings>`;
 }
 
-const hasTextMessage = (node: JSONContent): boolean =>
-  (node.type === 'customElement' && node.attrs?.customTypeId === TEXT_MESSAGE_ID) || (node.content ?? []).some(hasTextMessage);
+const hasCustomElement = (node: JSONContent, id: string): boolean =>
+  (node.type === 'customElement' && node.attrs?.customTypeId === id) || (node.content ?? []).some((child) => hasCustomElement(child, id));
 
 interface MarkInfo { type: string; attrs?: Record<string, unknown>; }
 
@@ -458,11 +459,12 @@ export function exportFDX(doc: JSONContent, _title: string = 'Untitled', charact
   lines.push(buildElementSettings(leftIndent, rightIndent, docFont, docFontSize,
     (elementId) => fdxSpacing(lineSpacing.multiplierOf({ type: elementId })),
     (elementId) => firstLineIndentIn(options.template ?? activeTemplate(), elementId)));
-  const messageRule = (options.template ?? activeTemplate())?.rules?.[TEXT_MESSAGE_ID];
-  const textMessages = !!messageRule?.enabled;
-  if (textMessages && hasTextMessage(doc)) {
-    lines.push(textMessageSettings(messageRule, leftIndent, rightIndent, docFont, docFontSize,
-      fdxSpacing(lineSpacing.multiplierOf({ type: 'customElement', attrs: { customTypeId: TEXT_MESSAGE_ID } }))));
+  const templateRules = (options.template ?? activeTemplate())?.rules;
+  const isDefined = (id: string) => !!templateRules?.[id]?.enabled;
+  for (const id of Object.keys(FORMAT_ELEMENT_LABELS)) {
+    if (!templateRules || !isDefined(id) || !hasCustomElement(doc, id)) continue;
+    lines.push(formatElementSettings(templateRules[id], leftIndent, rightIndent, docFont, docFontSize,
+      fdxSpacing(lineSpacing.multiplierOf({ type: 'customElement', attrs: { customTypeId: id } }))));
   }
   lines.push('');
 
@@ -607,7 +609,7 @@ export function exportFDX(doc: JSONContent, _title: string = 'Untitled', charact
 
   // Helper: emit a single Paragraph element
   const emitParagraph = (node: JSONContent, indent: string, noteTexts: readonly string[] = []) => {
-    const fdxType = resolveFdxExportType(node, textMessages);
+    const fdxType = resolveFdxExportType(node, isDefined);
     const paraAttrs: string[] = [`Type="${fdxType}"`];
 
     // Hidden numbers are not printed numbers. Locked ones are kept on the
@@ -790,7 +792,7 @@ export function exportFDX(doc: JSONContent, _title: string = 'Untitled', charact
                 // Character instead of one more line of General. The four AV
                 // paragraph types have no FDX equivalent and stay General,
                 // which is what this export has always degraded them to.
-                const fdxType = resolveFdxExportType(para, textMessages);
+                const fdxType = resolveFdxExportType(para, isDefined);
                 const cellBookmark = bookmarkOf(para);
                 const bookmarkAttr = cellBookmark ? ` Bookmark="${esc(cellBookmark)}"` : '';
                 lines.push(`    <Paragraph Type="${esc(fdxType)}"${bookmarkAttr} data-av-side="${esc(side)}" data-av-row-id="${esc(rowId)}" data-av-style="${esc(para.type || 'avPara')}"><Text>${esc(text)}</Text></Paragraph>`);

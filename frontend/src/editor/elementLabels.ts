@@ -7,7 +7,9 @@
 import { t } from '../i18n';
 import { findRevisionColor } from './revisionColors';
 import { ELEMENT_LABELS } from '../stores/editorStore';
-import { ELEMENT_DESCRIPTIONS, TEXT_MESSAGE_ID, TEXT_MESSAGE_LABEL } from '../stores/formattingTypes';
+import {
+  CHOICE_ID, CHOICE_LABEL, ELEMENT_DESCRIPTIONS, ENDING_ID, ENDING_LABEL, GO_TO_ID, GO_TO_LABEL, TEXT_MESSAGE_ID, TEXT_MESSAGE_LABEL,
+} from '../stores/formattingTypes';
 
 /** Translated label for a built-in element id; the English constant for anything else. */
 export function elementLabel(id: string, fallback?: string): string {
@@ -32,6 +34,12 @@ export function elementLabel(id: string, fallback?: string): string {
       // A template can rename it, as it can any element of its own.
       case TEXT_MESSAGE_ID:
         return !fallback || fallback === TEXT_MESSAGE_LABEL || fallback === id ? t('editor:elements.textMessage') : fallback;
+      case CHOICE_ID:
+        return !fallback || fallback === CHOICE_LABEL || fallback === id ? t('editor:elements.choice') : fallback;
+      case GO_TO_ID:
+        return !fallback || fallback === GO_TO_LABEL || fallback === id ? t('editor:elements.goTo') : fallback;
+      case ENDING_ID:
+        return !fallback || fallback === ENDING_LABEL || fallback === id ? t('editor:elements.ending') : fallback;
       default: return fallback ?? ELEMENT_LABELS[id] ?? id;
     }
   } catch (err) {
@@ -58,6 +66,9 @@ export function elementDescription(id: string): string | undefined {
       case 'note': return t('editor:elementDescriptions.note');
       case 'avBlock': return t('editor:elementDescriptions.avBlock');
       case TEXT_MESSAGE_ID: return t('editor:elementDescriptions.textMessage');
+      case CHOICE_ID: return t('editor:elementDescriptions.choice');
+      case GO_TO_ID: return t('editor:elementDescriptions.goTo');
+      case ENDING_ID: return t('editor:elementDescriptions.ending');
       default: return ELEMENT_DESCRIPTIONS[id];
     }
   } catch (err) {
@@ -119,6 +130,8 @@ export function templatePlaceholder(raw: string): string {
       case 'Text...': return t('editor:placeholders.general');
       case 'Lyrics...': return t('editor:placeholders.lyrics');
       case 'NAME: Message...': return t('editor:placeholders.textMessage');
+      case 'What the player can choose...': return t('editor:placeholders.choice');
+      case 'Go to...': return t('editor:placeholders.goTo');
       case 'Cast...': return t('editor:placeholders.castList');
       case 'Body text...': return t('editor:placeholders.bodyText');
       case 'Prose...': return t('editor:placeholders.prose');

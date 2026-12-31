@@ -311,7 +311,8 @@
     "writingSuggestions": "Suggestions d’écriture…",
     "grammarSpellingSettings": "Réglages de grammaire et d’orthographe…",
     "sceneVersions": "Versions de scène…",
-    "sceneVersionsTip": "Lister les scènes qui ont d’autres versions, passer de l’une à l’autre et copier la liste"
+    "sceneVersionsTip": "Lister les scènes qui ont d’autres versions, passer de l’une à l’autre et copier la liste",
+    "choiceSettings": "Réglages du choix…"
   },
   "format": {
     "format": "Format",
@@ -544,6 +545,8 @@
     "thesaurus": "Dictionnaire des synonymes…",
     "uploadCheck": "Vérifier avant l’envoi…",
     "uploadCheckTip": "Comparer le scénario aux limites de pages et aux règles de format de The Black List et de trois concours",
+    "branchMap": "Carte des embranchements…",
+    "branchMapTip": "Voir où mène chaque choix, trouver les fils laissés en suspens et parcourir l’histoire",
     "selfCheck": "Autoévaluation…",
     "selfCheckTip": "Répondre aux questions qu’un lecteur se posera sans doute avant d’envoyer le scénario, et comparer vos réponses d’une version à l’autre"
   },

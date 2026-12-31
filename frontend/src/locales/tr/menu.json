@@ -306,7 +306,8 @@
     "writingSuggestions": "Yazım önerileri…",
     "grammarSpellingSettings": "Dil bilgisi ve yazım ayarları…",
     "sceneVersions": "Sahne sürümleri…",
-    "sceneVersionsTip": "Başka sürümü olan sahneleri listeler, aralarında geçiş yapar ve listeyi kopyalar"
+    "sceneVersionsTip": "Başka sürümü olan sahneleri listeler, aralarında geçiş yapar ve listeyi kopyalar",
+    "choiceSettings": "Seçim ayarları…"
   },
   "format": {
     "format": "Biçim",
@@ -539,6 +540,8 @@
     "thesaurus": "Eş Anlamlılar Sözlüğü…",
     "uploadCheck": "Yüklemeden Önce Denetle…",
     "uploadCheckTip": "Senaryoyu The Black List’in ve üç yarışmanın sayfa sınırları ve biçim kurallarıyla karşılaştır",
+    "branchMap": "Dal haritası…",
+    "branchMapTip": "Her seçimin nereye götürdüğünü görün, açık uçları bulun ve hikâyeyi baştan sona oynayın",
     "selfCheck": "Öz Değerlendirme…",
     "selfCheckTip": "Senaryoyu göndermeden önce bir okurun sorması olası soruları yanıtlayın ve yanıtlarınızı taslak taslak karşılaştırın"
   },

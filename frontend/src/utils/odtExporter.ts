@@ -25,8 +25,7 @@ import { readColumnConfig } from '../editor/extensions/AvBlock';
 import { resolveHeaderFooter, printedPageNumber } from '../stores/editorStore';
 import type { PageLayout, HeaderFooterContent } from '../stores/editorStore';
 import { elementIdOf, getForceBreakIds, jsonStartsOwnPage, printingIdBefore, withLayoutBreaks } from './pageBreaks';
-import { TEXT_MESSAGE_ID } from '../stores/formattingTypes';
-import { templateColumns, type ElementColumns } from './speechBeside';
+import { OWN_COLUMN_IDS, templateColumns, type ElementColumns } from './speechBeside';
 import { getSpaceBefore } from './elementSpacing';
 import { getLineSpacing } from './lineSpacing';
 import { sanitizeExportFilename } from './exportFilename';
@@ -221,7 +220,7 @@ function elementRuns(node: JSONContent, printStyle: PrintStyleOf): Run[] {
 
 /** The named style each element type is written with. */
 function elementStyleXml(type: string, layout: PageLayout, printStyle: PrintStyleOf, columns: ElementColumns | null): string {
-  const [left, right] = (type === TEXT_MESSAGE_ID ? columns?.[type] : undefined) ?? FD_INDENTS[type] ?? FD_INDENTS.general;
+  const [left, right] = (OWN_COLUMN_IDS.has(type) ? columns?.[type] : undefined) ?? FD_INDENTS[type] ?? FD_INDENTS.general;
   return `<style:style style:name="${styleId(STYLE_NAMES[type])}" style:display-name="${escapeXml(STYLE_NAMES[type])}" `
     + 'style:family="paragraph" style:parent-style-name="Standard" style:class="text">'
     + `<style:paragraph-properties fo:margin-left="${inches(left - layout.leftMargin)}" `

@@ -14,7 +14,7 @@ import {
   type DraftKind, type DraftTree,
 } from '../utils/draftTree';
 import { matchedLines, matchingHeight, type Column } from '../utils/linkedScroll';
-import { jsonBlockText } from '../utils/nodeText';
+import { jsonBlockText, textBlocks } from '../utils/nodeText';
 import { relativeTime } from '../utils/relativeTime';
 import { computeScriptDiff, type ScriptDiffResult, type WordDiff } from '../utils/scriptDiff';
 import { ModalOverlay } from './ModalOverlay';
@@ -52,13 +52,6 @@ function lineMarks(before: ScriptDiffResult | undefined, after: ScriptDiffResult
     else if (block.type === 'moved') marks.set(block.newIndex, { kind: 'moved', side: 'b' });
   }
   return marks;
-}
-
-/** The text lines of a block: itself, or each line inside a container such as
- *  dual dialogue, an AV row or the title page. */
-function textBlocks(block: JSONContent): JSONContent[] {
-  const inner = (block.content ?? []).filter((child) => child.type !== 'text' && child.type !== 'hardBreak');
-  return inner.some((child) => Array.isArray(child.content)) ? inner.flatMap(textBlocks) : [block];
 }
 
 function countWords(doc: JSONContent): number {

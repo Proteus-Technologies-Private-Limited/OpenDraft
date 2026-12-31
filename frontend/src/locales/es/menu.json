@@ -311,7 +311,8 @@
     "writingSuggestions": "Sugerencias de redacción…",
     "grammarSpellingSettings": "Ajustes de gramática y ortografía…",
     "sceneVersions": "Versiones de escena…",
-    "sceneVersionsTip": "Lista las escenas que tienen otras versiones, cambia entre ellas y copia la lista"
+    "sceneVersionsTip": "Lista las escenas que tienen otras versiones, cambia entre ellas y copia la lista",
+    "choiceSettings": "Ajustes de la opción…"
   },
   "format": {
     "format": "Formato",
@@ -544,6 +545,8 @@
     "thesaurus": "Diccionario de sinónimos…",
     "uploadCheck": "Revisar antes de subir…",
     "uploadCheckTip": "Comparar el guion con los límites de páginas y las normas de formato de The Black List y tres concursos",
+    "branchMap": "Mapa de ramas…",
+    "branchMapTip": "Mira adónde lleva cada opción, encuentra cabos sueltos y recorre la historia",
     "selfCheck": "Autoevaluación…",
     "selfCheckTip": "Responde a las preguntas que probablemente se hará un lector antes de enviar el guion y compara tus respuestas borrador a borrador"
   },

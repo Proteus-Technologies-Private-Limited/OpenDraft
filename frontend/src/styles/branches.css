@@ -1,0 +1,87 @@
+/* Choices and branches of an interactive script (utils/branches): the choice's
+   settings and the branch map. The marks on the page itself are in
+   screenplay.css, beside the episode markers. */
+.dialog-box.choice-dialog { width: min(520px, calc(100vw - 24px)); max-width: none; }
+.choice-body { display: flex; flex-direction: column; gap: 14px; overflow-y: auto; font-size: 13px; color: var(--fd-text); }
+.choice-body p { margin: 0; }
+.choice-text { font-family: var(--screenplay-font, 'Courier Prime', monospace); font-size: 15px; font-weight: 700; overflow-wrap: anywhere; }
+.choice-field { display: flex; flex-direction: column; gap: 5px; }
+.choice-hint { font-size: 12px; line-height: 1.4; color: var(--fd-text-muted); }
+.choice-conditions { min-width: 0; margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.choice-conditions legend { padding: 0 0 5px; }
+.choice-condition { display: flex; gap: 6px; align-items: center; width: 100%; }
+.choice-condition .props-input { flex: 1; min-width: 0; box-sizing: border-box; }
+.choice-condition .sp-select { flex: 0 0 auto; width: auto; }
+.choice-remove, .choice-add { border: 0; border-radius: 4px; background: none; cursor: pointer; font: inherit; }
+.choice-remove { flex: none; width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; color: var(--fd-text-muted); }
+.choice-remove:hover { background: var(--fd-menu-hover); color: var(--fd-text); }
+.choice-add { padding: 4px 0; color: var(--fd-accent); }
+
+.dialog-box.branches-dialog { width: min(1120px, calc(100vw - 24px)); max-width: none; height: min(760px, calc(var(--vv-height, 100dvh) - 48px)); }
+.branches-dialog > .dialog-body { flex: 1; }
+.branch-map-body { flex: 1; min-height: 0; display: flex; }
+.branch-map { flex: 1; min-width: 0; overflow: auto; background: var(--fd-navigator-bg); }
+.branch-map-sheet { position: relative; }
+.branch-map-sheet svg { position: absolute; inset: 0; }
+.branch-line { fill: none; stroke: var(--fd-text-muted); stroke-width: 1.5; }
+.branch-line.back { stroke-dasharray: 5 4; }
+.branch-line.lit { stroke: var(--fd-accent); stroke-width: 2.5; }
+.branch-arrow { fill: var(--fd-text-muted); }
+.branch-arrow-lit { fill: var(--fd-accent); }
+.branch-map-loose { position: absolute; left: 20px; font-size: 12px; color: var(--fd-text-muted); }
+.branch-box {
+  position: absolute; box-sizing: border-box; padding: 6px 10px; display: flex; flex-direction: column; justify-content: center; gap: 1px;
+  background: var(--fd-dropdown-bg); color: var(--fd-text); border: 1px solid var(--fd-text-muted); border-radius: 6px;
+  font: inherit; font-size: 12px; line-height: 1.25; text-align: start; cursor: pointer;
+}
+.branch-box:hover { background: var(--fd-menu-hover); }
+.branch-box[aria-pressed='true'] { border: 2px solid var(--fd-accent); padding: 5px 9px; }
+.branch-box.ending { border-radius: 22px; }
+.branch-box.unreached { border-style: dashed; }
+.branch-box-heading { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.branch-box-tags { font-size: 11px; color: var(--fd-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.branch-box.loose .branch-box-tags { color: var(--fd-error-text); }
+.branch-side { width: 270px; flex: none; box-sizing: border-box; overflow-y: auto; padding: 14px 16px; border-inline-start: 1px solid var(--fd-border); font-size: 13px; color: var(--fd-text); }
+.branch-side h3 { margin: 0 0 10px; font-size: 14px; overflow-wrap: anywhere; }
+.branch-side h4 { margin: 16px 0 4px; font-size: 12px; color: var(--fd-text-muted); }
+.branch-side p { margin: 4px 0; }
+.branch-side ul { list-style: none; margin: 0; padding: 0; }
+.branch-side li { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 5px 0; overflow-wrap: anywhere; }
+.branch-side small { color: var(--fd-text-muted); }
+.branch-link { padding: 0; border: 0; background: none; font: inherit; color: var(--fd-accent); text-align: start; cursor: pointer; }
+.branch-link:hover { text-decoration: underline; }
+
+.branch-checks { flex: 1; min-height: 0; overflow-y: auto; padding: 12px 20px; font-size: 13px; color: var(--fd-text); }
+.branch-checks ul { list-style: none; margin: 0; padding: 0; }
+.branch-checks li button {
+  width: 100%; display: flex; flex-direction: column; gap: 2px; padding: 9px 8px; border: 0; border-top: 1px solid var(--fd-border);
+  background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; overflow-wrap: anywhere;
+}
+.branch-checks li button:hover { background: var(--fd-menu-hover); }
+
+.branch-play { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.branch-play-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 16px; border-bottom: 1px solid var(--fd-border); }
+.branch-play-bar .dialog-btn { height: auto; min-height: 30px; padding: 4px 12px; font-size: 13px; }
+.branch-play-bar .dialog-btn:disabled { opacity: .45; cursor: default; }
+.branch-play-true { flex: 1 1 200px; font-size: 12px; color: var(--fd-text-muted); overflow-wrap: anywhere; }
+.branch-play-page { flex: 1; min-height: 0; overflow-y: auto; outline: none; }
+.branch-play-script {
+  padding: 8px clamp(16px, 8%, 90px) 24px; background: #fff; color: #222;
+  font-family: 'Courier Prime', 'Courier New', Courier, monospace; font-size: 15px; line-height: 1.3;
+}
+.branch-play-next { max-width: 560px; margin: 0 auto; padding: 18px 16px 28px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: var(--fd-text); }
+.branch-play-next p { margin: 0; text-align: center; }
+.branch-play-next small { display: block; margin-top: 3px; color: var(--fd-text-muted); }
+.branch-play-choice {
+  width: 100%; min-height: 42px; padding: 9px 14px; border: 1px solid var(--fd-text-muted); border-radius: 6px;
+  background: var(--fd-toolbar-bg); color: var(--fd-text); font: inherit; font-size: 14px; cursor: pointer; overflow-wrap: anywhere;
+}
+.branch-play-choice:hover:not(:disabled) { background: var(--fd-menu-hover); border-color: var(--fd-accent); }
+.branch-play-choice:disabled { opacity: .55; cursor: default; border-style: dashed; }
+.branch-play-next .branch-play-ending { font-size: 18px; font-weight: 700; }
+
+@media (max-width: 700px) {
+  .dialog-box.branches-dialog { height: calc(var(--vv-height, 100dvh) - 16px); max-height: none; }
+  .branch-map-body { flex-direction: column; }
+  .branch-side { width: auto; max-height: 42%; border-inline-start: 0; border-top: 1px solid var(--fd-border); }
+}
