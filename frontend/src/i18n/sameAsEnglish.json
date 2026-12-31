@@ -331,7 +331,8 @@
     "messages:reports.firstPages.columns.page",
     "messages:reports.actorScene.place",
     "messages:reports.actorScene.columns.page",
-    "messages:reports.actorScene.columns.pages"
+    "messages:reports.actorScene.columns.pages",
+    "tools:promptBook.page"
   ],
   "pt": [
     "addons:assistant.settings.addressExamples",
@@ -453,7 +454,8 @@
     "toolbar:fontPicker.group.cjk",
     "tools:goals.sprint.title",
     "tools:sides.modes.sides",
-    "templates:system.scriptment.name"
+    "templates:system.scriptment.name",
+    "tools:promptBook.department.video"
   ],
   "hi": [
     "common:altText.short",

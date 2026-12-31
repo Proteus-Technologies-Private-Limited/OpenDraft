@@ -48,6 +48,7 @@ const ReportsToolPanel: React.FC<Props> = ({ loaded, onError }) => {
         productionContacts: loaded.productionContacts,
         budget: loaded.budget,
         shootLog: loaded.shootLog,
+        promptBook: loaded.promptBook,
         distribution: loaded.distribution,
         plotlines: loaded.plotlines,
         sceneFieldSetup: loaded.sceneFieldSetup,

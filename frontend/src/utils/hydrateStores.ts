@@ -84,6 +84,7 @@ export function hydrateEditorStoresFromContent(
   store.setShootingSchedule(parseAttr(c._shootingSchedule, []));
   store.setBudget(c._budget);
   store.setShootLog(c._shootLog);
+  store.setPromptBook(c._promptBook);
   store.setDistribution(c._distribution);
   store.setRights(c._rights);
   store.setSelfCheck(c._selfCheck);

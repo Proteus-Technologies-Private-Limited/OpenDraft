@@ -38,9 +38,6 @@ import WriterSplitDialog from './WriterSplitDialog';
 import { canEditScript } from '../utils/storyboardUpload';
 import { useWriterContributions } from '../hooks/useWriterContributions';
 
-/** The reports that name printed pages. */
-const PAGED_REPORTS = new Set(['clearance', 'costly-scenes', 'first-pages', 'actor-scene']);
-
 interface Props {
   editor: Editor | null;
   isCollabGuest?: boolean;
@@ -74,7 +71,7 @@ const ReportsDialog: React.FC<Props> = ({ editor, isCollabGuest = false, onClose
         const healthOptions = r.id === 'script-health'
           ? healthOptionsForFormat(template.rules, s.sceneNumbersVisible, s.notes, scriptLengthFor(template, s.scriptPageCount)) : undefined;
         // Their pages are the printed script's, so they read the script as it prints.
-        const printed = PAGED_REPORTS.has(r.id) && editorDoc ? withoutSuggestionsJSON(doc) : null;
+        const printed = r.printedPages && editorDoc ? withoutSuggestionsJSON(doc) : null;
         const printedDoc = printed && editorDoc ? editorDoc.type.schema.nodeFromJSON(printed) : null;
         return {
           doc: printed ?? doc,
@@ -99,6 +96,7 @@ const ReportsDialog: React.FC<Props> = ({ editor, isCollabGuest = false, onClose
           productionContacts: s.productionContacts,
           budget: s.budget,
           shootLog: s.shootLog,
+          promptBook: s.promptBook,
           distribution: s.distribution,
           plotlines: s.plotlines,
           sceneFieldSetup,

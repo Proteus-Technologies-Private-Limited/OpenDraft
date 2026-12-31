@@ -209,6 +209,7 @@ import { ELEMENT_SHORTCUT_TYPES } from '../utils/elementShortcuts';
 import { commandForSpec, type ShortcutCommandId } from '../utils/keyboardShortcuts';
 import { computeContdChanges, type ContdBlock } from '../editor/contdAuto';
 import { useBackupScheduler } from '../hooks/useBackupScheduler';
+import { usePromptBookPlaces } from '../hooks/usePromptBookPlaces';
 import { useRecoverySnapshot } from '../hooks/useRecoverySnapshot';
 import { useOpenDocumentGuard } from '../hooks/useOpenDocumentGuard';
 /** Formats Save can write back, so a file opened from the OS can stay attached. */
@@ -3649,6 +3650,7 @@ const ScreenplayEditor: React.FC = () => {
     store.setShootingSchedule([]);
     store.setBudget(null);
     store.setShootLog(null);
+    store.setPromptBook(null);
     store.setDistribution(null);
     store.setRights(null);
     store.setSelfCheck([]);
@@ -3957,6 +3959,7 @@ const ScreenplayEditor: React.FC = () => {
     isPaused: recoveryPromptOpen || recoveryPending,
     hasEdits: () => (editor ? hasEditsSinceLoad(editor) : false),
   });
+  usePromptBookPlaces(editor, !isCollabGuest && !isHistoryMode, scriptSwitchingRef);
 
   useEffect(() => {
     if (!editor || !currentProject || !currentScriptId || isCollabGuest || !autoSaveLibrary) return;
@@ -4236,6 +4239,7 @@ const ScreenplayEditor: React.FC = () => {
         state.shootingSchedule === prev.shootingSchedule &&
         state.budget === prev.budget &&
         state.shootLog === prev.shootLog &&
+        state.promptBook === prev.promptBook &&
         state.visualBoards === prev.visualBoards &&
         state.productionContacts === prev.productionContacts &&
         state.distribution === prev.distribution &&
@@ -4768,6 +4772,7 @@ const ScreenplayEditor: React.FC = () => {
           store.setShootingSchedule([]);
           store.setBudget(null);
           store.setShootLog(null);
+          store.setPromptBook(null);
           store.setDistribution(null);
           store.setRights(null);
           store.setSelfCheck([]);
@@ -4816,6 +4821,7 @@ const ScreenplayEditor: React.FC = () => {
             store.setShootingSchedule(parseAttr(c._shootingSchedule));
             store.setBudget(c._budget);
             store.setShootLog(c._shootLog);
+            store.setPromptBook(c._promptBook);
             store.setDistribution(c._distribution);
             store.setRights(c._rights);
             store.setSelfCheck(c._selfCheck);
@@ -5469,6 +5475,7 @@ const ScreenplayEditor: React.FC = () => {
         store.setShootingSchedule([]);
         store.setBudget(null);
         store.setShootLog(null);
+        store.setPromptBook(null);
         store.setDistribution(null);
         store.setRights(null);
         store.setSelfCheck([]);
@@ -5520,6 +5527,7 @@ const ScreenplayEditor: React.FC = () => {
           store.setShootingSchedule(parseAttr2(c._shootingSchedule));
           store.setBudget(c._budget);
           store.setShootLog(c._shootLog);
+          store.setPromptBook(c._promptBook);
           store.setDistribution(c._distribution);
           store.setRights(c._rights);
           store.setSelfCheck(c._selfCheck);

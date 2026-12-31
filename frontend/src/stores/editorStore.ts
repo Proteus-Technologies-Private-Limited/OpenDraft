@@ -18,6 +18,7 @@ import type { DraftTree } from '../utils/draftTree';
 import { normalizeSchedule, type ShootDay } from '../utils/shootingSchedule';
 import { normalizeBudget, type Budget } from '../utils/budget';
 import { normalizeShootLog, type ShootLog } from '../utils/shootLog';
+import { normalizePromptBook, type PromptBook } from '../utils/promptBook';
 import { normalizeBoards, type VisualBoard } from '../utils/visualBoards';
 import { normalizeDistribution, type Distribution } from '../utils/distribution';
 import { storedRights, type RightsRecord } from '../utils/rightsRecord';
@@ -1140,6 +1141,9 @@ interface EditorState {
   /** The script supervisor's setups, takes and days (utils/shootLog); null until something is logged. */
   shootLog: ShootLog | null;
   setShootLog: (log: unknown) => void;
+  /** The stage manager's cues and blocking (utils/promptBook); null until something is added. */
+  promptBook: PromptBook | null;
+  setPromptBook: (book: unknown) => void;
   /** Mind maps and mood boards (utils/visualBoards). */
   visualBoards: VisualBoard[];
   setVisualBoards: (boards: unknown) => void;
@@ -1966,6 +1970,8 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
   setBudget: (budget) => set({ budget: normalizeBudget(budget) }),
   shootLog: null,
   setShootLog: (log) => set({ shootLog: normalizeShootLog(log) }),
+  promptBook: null,
+  setPromptBook: (book) => set({ promptBook: normalizePromptBook(book) }),
   visualBoards: [],
   setVisualBoards: (boards) => set({ visualBoards: normalizeBoards(boards) }),
   distribution: null,

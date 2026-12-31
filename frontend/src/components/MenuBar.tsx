@@ -155,6 +155,7 @@ import DocumentOpenElsewhereDialog from './DocumentOpenElsewhereDialog';
  */
 const HouseStyleDialog = lazy(() => import('./HouseStyleDialog'));
 const SelfCheckDialog = lazy(() => import('./SelfCheckDialog'));
+const PromptBookDialog = lazy(() => import('./PromptBookDialog'));
 const DistributionDialog = lazy(() => import('./DistributionDialog'));
 
 const IN_PLACE_EDITABLE_EXTENSIONS = ['odraft', 'fdx', 'fountain', 'fadein', 'osf', 'txt'];
@@ -331,6 +332,7 @@ import { nextRevisionColor, pickerColors, revisionSequenceFor } from '../editor/
 import RevisionSettingsDialog from './RevisionSettingsDialog';
 import RevisionCoverSheetDialog from './RevisionCoverSheetDialog';
 import ShootingScheduleDialog from './ShootingScheduleDialog';
+import { isStageFormat } from '../utils/promptBook';
 import BudgetDialog from './BudgetDialog';
 import ReaderCopiesDialog from './ReaderCopiesDialog';
 import ReportsDialog from './ReportsDialog';
@@ -374,6 +376,7 @@ import { anonymousLayout } from '../utils/submissionPackage';
 import PdfExportDialog, { type PdfExportChoice } from './PdfExportDialog';
 import { sceneHeadings, sceneRangeDocument, sceneSelectionDocument } from '../utils/pdfSceneExport';
 import { withStructureBands } from '../utils/structureBands';
+import { withPromptNotes } from '../utils/promptCopyPdf';
 import { buildFrontPages } from '../utils/frontPages';
 import { activeTimingOptions } from '../utils/scriptTiming';
 import { sceneUidOf } from '../utils/beatScenes';
@@ -1637,6 +1640,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const BeforeUploadDialog = uploadScript?.template.scriptTypeGroup === 'Stage' ? PlayCheckDialog : UploadCheckDialog;
   const [dubbing, setDubbing] = useState<JSONContent | null>(null);
   const [scriptHealthOpen, setScriptHealthOpen] = useState(false);
+  const [promptBookOpen, setPromptBookOpen] = useState(false);
+  const hasPromptBook = useEditorStore((s) => s.promptBook !== null);
   const [pdfSecurityOpen, setPdfSecurityOpen] = useState(false);
   const [distributionOpen, setDistributionOpen] = useState(false);
   /** The people on the distribution list that copies are being made for, and what is being sent. */
@@ -2417,6 +2422,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     store.setShootingSchedule([]);
     store.setBudget(null);
     store.setShootLog(null);
+    store.setPromptBook(null);
     store.setDistribution(null);
     store.setRights(null);
     store.setSelfCheck([]);
@@ -3046,7 +3052,10 @@ const MenuBar: React.FC<MenuBarProps> = ({
     try {
       const exported = exportJSON(editor);
       // Bands come from the whole script, so a range that starts mid-act keeps its act's colour.
-      const json = choice.structureBands ? { ...exported, content: withStructureBands(exported.content ?? []) } : exported;
+      const banded = choice.structureBands ? { ...exported, content: withStructureBands(exported.content ?? []) } : exported;
+      const promptBook = choice.promptCopy ? useEditorStore.getState().promptBook : null;
+      // So do the places of cues, which are found among the whole script's lines.
+      const json = promptBook ? withPromptNotes(banded, promptBook) : banded;
       const chosen = choice.mode === 'pick'
         ? sceneSelectionDocument(json, {
           scenes: choice.selectedScenes,
@@ -3085,6 +3094,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
         textColors: choice.textColors,
         structureBands: choice.structureBands,
         linedSetups: choice.linedScript ? useEditorStore.getState().shootLog?.setups : null,
+        promptBook,
         highlightCharacters: choice.highlightCharacters,
         pageColors: choice.pageColors,
         contentCredentials: choice.contentCredentials,
@@ -3133,6 +3143,17 @@ const MenuBar: React.FC<MenuBarProps> = ({
       includeTitlePage: false,
       pageLabels: null,
       linedSetups: useEditorStore.getState().shootLog?.setups,
+    });
+    if (warning) showToast(warning, 'error');
+  }, [editor, documentTitle, pageLayout, pdfOptions]);
+
+  /** Tools → Prompt Book → Prompt copy: the script with its cues and blocking beside it. */
+  const handleExportPromptCopy = useCallback(async () => {
+    if (!editor) return;
+    const doc = exportJSON(editor);
+    const warning = await exportPDF(doc, `${documentTitle || 'Untitled'} - Prompt Copy`, pageLayout, {
+      ...pdfOptions(doc),
+      promptBook: useEditorStore.getState().promptBook,
     });
     if (warning) showToast(warning, 'error');
   }, [editor, documentTitle, pageLayout, pdfOptions]);
@@ -4807,6 +4828,11 @@ const MenuBar: React.FC<MenuBarProps> = ({
               title: t('menu:tools.shootingScheduleTip'),
               disabled: !editor || isCollabGuest,
             },
+            ...(isStageFormat(activeTemplate) || hasPromptBook ? [{
+              icon: <FaTheaterMasks />, label: t('menu:tools.promptBook'), action: () => setPromptBookOpen(true),
+              title: t('menu:tools.promptBookTip'),
+              disabled: !editor || isCollabGuest,
+            }] : []),
             {
               icon: <FaCoins />, label: t('menu:tools.budget'), action: () => setBudgetOpen(true),
               title: t('menu:tools.budgetTip'),
@@ -5905,6 +5931,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 <li><strong>Check Your Script Before You Send It</strong> &mdash; Before you send a script out, answer the questions a reader is likely to ask about its concept, plot, characters, voice and craft. <em>Tools &rarr; Analytics &rarr; Self-Check&hellip;</em> asks 25 of them. Answer <em>Yes</em>, <em>Not yet</em> or <em>Doesn&rsquo;t apply</em>, add a note, link the scenes that show it, and compare your answers with the last draft&rsquo;s. There is no score, and only you see your answers.</li>
                 <li><strong>Fuller Script Coverage</strong> &mdash; <em>File &rarr; Export &rarr; Submissions and Pitch &rarr; Script Coverage&hellip;</em> now has Weak Consider and Strong Consider, a score from 1 to 10, the budget level and comparable titles. Choose <em>Edit Areas</em> to rename, add or remove what you rate, and keep your own set for every new report. Reports you already wrote open as they were.</li>
                 <li><strong>Writing Group</strong> &mdash; In a writing group? The new <em>Writing Group</em> tab in <em>File &rarr; Versions &rarr; Share a Reader Copy&hellip;</em> plans the meetings, and shows whose pages are due, who is over the page cap and who still owes notes. Members who leave notes on your reader copy are ticked off for you.</li>
+                <li><strong>Prompt Book</strong> &mdash; Run the show from your script. In a stage play or musical, <em>Tools &rarr; Analytics &rarr; Prompt Book&hellip;</em> puts numbered light, sound and scenery cues on the words they are called on, with their standbys and the actors&rsquo; moves. They follow the words when the script is revised. Print a cue sheet for the whole show, or a prompt copy with everything in the margin.</li>
               </ul>
               <div className="about-subsection-title">v2.21.0</div>
               <ul className="about-list">
@@ -6685,6 +6712,9 @@ const MenuBar: React.FC<MenuBarProps> = ({
     )}
     {scheduleOpen && editor && (
       <ShootingScheduleDialog editor={editor} onExportLined={handleExportLined} onClose={() => setScheduleOpen(false)} />
+    )}
+    {promptBookOpen && editor && (
+      <Suspense fallback={null}><PromptBookDialog editor={editor} onExportCopy={handleExportPromptCopy} onClose={() => setPromptBookOpen(false)} /></Suspense>
     )}
     {storyExport && (
       <StoryExportDialog editor={editor} kind={storyExport} onClose={() => setStoryExport(null)} />
