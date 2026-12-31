@@ -97,6 +97,15 @@ export function newArea(areas: readonly RatedArea[]): RatedArea {
   return { id: `area${Math.max(0, ...used) + 1}`, name: '' };
 }
 
+/**
+ * The form with these areas instead of the ones it had. A removed area takes
+ * its rating with it, so a new one that gets the same id starts unrated.
+ */
+export function withAreas(coverage: Coverage, areas: RatedArea[]): Coverage {
+  const kept = areas.flatMap(({ id }) => (coverage.ratings[id] ? [[id, coverage.ratings[id]] as const] : []));
+  return { ...coverage, areas, ratings: Object.fromEntries(kept) };
+}
+
 const AREAS_STORAGE_KEY = 'opendraft:coverageAreas';
 
 /** The areas new reports start with on this device: the reader's own set, or the standard ones. */
@@ -147,7 +156,9 @@ export function readCoverage(raw: unknown): SavedCoverage | null {
 /**
  * The form to open: the script's own details under whatever the reader
  * changed. `starting` is the areas a new report gets; a kept report that names
- * no areas has the standard ones, whatever this device starts new ones with.
+ * no areas has the standard ones, whatever this device starts new ones with,
+ * and one without comparable titles has none, whatever the project says: it
+ * may have been kept before the report had them.
  */
 export function openCoverage(
   filled: Partial<Record<CoverageField, string>>, saved: SavedCoverage | null, starting: readonly RatedArea[] = standardAreas(),
@@ -155,6 +166,7 @@ export function openCoverage(
   const fields = Object.fromEntries(FIELDS.map((field) => [field, saved?.[field] ?? filled[field] ?? ''])) as Record<CoverageField, string>;
   return {
     ...fields,
+    ...(saved ? { comparables: saved.comparables ?? '' } : {}),
     ratings: { ...saved?.ratings },
     scriptVerdict: saved?.scriptVerdict ?? null,
     writerVerdict: saved?.writerVerdict ?? null,
@@ -169,7 +181,7 @@ export function openCoverage(
  * What to keep of the form, or undefined when the reader has not started: the
  * fields that differ from what was filled in. The date is kept once there is
  * anything to date, so coverage opened again next month still says when it
- * was written.
+ * was written. So are the comparable titles, as openCoverage reads them.
  */
 export function coverageToKeep(
   coverage: Coverage, filled: Partial<Record<CoverageField, string>>, starting: readonly RatedArea[] = standardAreas(),
@@ -181,7 +193,7 @@ export function coverageToKeep(
   if (!changed.length && !Object.keys(ratings).length && !scriptVerdict && !writerVerdict && !score && !budget
     && characters && sameAreas(areas, starting)) return undefined;
   return {
-    ...Object.fromEntries([...new Set([...changed, 'date' as const])].map((field) => [field, coverage[field]])),
+    ...Object.fromEntries([...new Set([...changed, 'date' as const, ...(coverage.comparables ? ['comparables' as const] : [])])].map((field) => [field, coverage[field]])),
     ratings, scriptVerdict, writerVerdict, characters,
     ...(score ? { score } : {}),
     ...(budget ? { budget } : {}),

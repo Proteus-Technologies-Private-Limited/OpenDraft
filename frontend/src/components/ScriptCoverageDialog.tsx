@@ -26,7 +26,7 @@ import { templateName } from '../utils/templateLabels';
 import {
   COVERAGE_BUDGETS, COVERAGE_DETAILS, COVERAGE_KEY, COVERAGE_RATINGS, COVERAGE_SCORES, COVERAGE_VERDICTS, MAX_AREAS, MAX_AREA_NAME,
   areaLabel, coverageDate, coverageReport, coverageToKeep, newArea, openCoverage, readCoverage, sameAreas, setStartingAreas,
-  standardAreas, startingAreas,
+  standardAreas, startingAreas, withAreas,
   type Coverage, type CoverageDetail, type CoverageField, type CoverageLabels, type CoverageText, type CoverageVerdict,
   type RatedArea,
 } from '../utils/scriptCoverage';
@@ -115,7 +115,7 @@ const CoverageForm: React.FC<Props & { filled: Partial<Record<CoverageField, str
     keep(empty);
   };
 
-  const setAreas = (areas: RatedArea[]) => set({ areas });
+  const setAreas = (areas: RatedArea[]) => setCoverage((prev) => withAreas(prev, areas));
   const addArea = () => {
     const area = newArea(coverage.areas);
     added.current = area.id;

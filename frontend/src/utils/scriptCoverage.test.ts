@@ -9,7 +9,7 @@ const testWindow = globalThis.window as unknown as Record<string, unknown> | und
 if (testWindow && typeof testWindow.atob !== 'function') { testWindow.atob = atob; testWindow.btoa = btoa; }
 
 const {
-  COVERAGE_AREAS, MAX_AREAS, coverageDate, coverageReport, coverageToKeep, newArea, openCoverage, parseCoverageDate, readAreas, readCoverage, standardAreas,
+  COVERAGE_AREAS, MAX_AREAS, coverageDate, coverageReport, coverageToKeep, newArea, openCoverage, parseCoverageDate, readAreas, readCoverage, standardAreas, withAreas,
 } = await import('./scriptCoverage');
 const { coverageDocx, coveragePdf } = await import('./scriptCoverageExport');
 const { extractPdfPages } = await import('./pdfImport');
@@ -110,6 +110,28 @@ describe('the score, the budget and the areas', () => {
     expect(coverageToKeep(form, filled, own)).toBeUndefined();
     expect(coverageToKeep({ ...form, score: 3 }, filled, own)).toMatchObject({ score: 3, areas: own });
     expect(coverageToKeep({ ...form, areas: standardAreas() }, filled, own)).toBeDefined();
+  });
+
+  it('gives a new area no rating, even under the id of one that was removed', () => {
+    const form = { ...openCoverage(filled, null), areas: own, ratings: { premise: 'fair', area1: 'good' } as const };
+    for (const left of [own.slice(0, 2), standardAreas()]) {
+      const without = withAreas(form, left);
+      expect(without.ratings).toEqual({ premise: 'fair' });
+      const area = newArea(without.areas);
+      expect(area.id).toBe('area1');
+      expect(withAreas(without, [...without.areas, area]).ratings).not.toHaveProperty('area1');
+    }
+  });
+
+  it('adds no comparable titles to a report kept without them, and keeps the ones a new report starts with', () => {
+    const project = { ...filled, comparables: 'Contact' };
+    const old = openCoverage(project, readCoverage(older));
+    expect(old.comparables).toBe('');
+    expect(openCoverage(project, readCoverage(coverageToKeep(old, project))).comparables).toBe('');
+    const started = { ...openCoverage(project, null), score: 5 };
+    expect(started.comparables).toBe('Contact');
+    expect(coverageToKeep(openCoverage(project, null), project)).toBeUndefined();
+    expect(openCoverage(project, readCoverage(coverageToKeep(started, project))).comparables).toBe('Contact');
   });
 
   it('drops an area that was never named, and the rating of one that was removed', () => {
