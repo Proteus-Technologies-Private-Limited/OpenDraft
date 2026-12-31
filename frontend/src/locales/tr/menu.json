@@ -202,6 +202,8 @@
     "exportSubmissionTip": "Okuma kopyası olarak senaryo, tek sayfalık özet ve tanıtım mektubu, tek bir ZIP’te",
     "exportPitch": "Sunum Dosyası…",
     "exportPitchTip": "Proje, göndermek ya da sunmak için birkaç yatay sayfada: logline, hikâye, fotoğraflarıyla karakterler ve yazar",
+    "exportPitchScript": "Sesli Okunacak Sunum…",
+    "exportPitchScriptTip": "Sunumun slaytları gösterilirken söylenecekler: kim ne söylüyor, slayt ne zaman değişiyor, ne kadar sürüyor",
     "exportCoverage": "Senaryo Değerlendirme Raporu…",
     "exportCoverageTip": "Senaryo için okur raporu: logline, özet, yorumlar, puan tablosu ve Ret, Değerlendir ya da Tavsiye et kararı",
     "subtitlesSrt": "Altyazı (.srt)",
@@ -477,6 +479,8 @@
     "reportsTip": "Sahne, karakter, mekân, oyuncu ve döküm raporları; CSV veya PDF olarak",
     "shootingSchedule": "Çekim planı…",
     "shootingScheduleTip": "Sahneleri çekim sırasına göre çekim günlerine yerleştirin, sayfa sekizlikleriyle; planı CSV veya PDF olarak dışa aktarın",
+    "promptBook": "Reji Defteri…",
+    "promptBookTip": "Işık, ses ve dekor işaretlerini ve oyuncuların hareketlerini sözlerin yanına koyun ve işaret listesi yazdırın",
     "budget": "Bütçe Özeti…",
     "budgetTip": "Yapımın maliyetini çekim programındaki günlerle hesap hesap çıkarın ve özeti CSV veya PDF olarak dışa aktarın",
     "systemSettings": "Sistem ayarları…",
@@ -513,6 +517,8 @@
     "ideaInbox": "Fikir Kutusu…",
     "ideaInboxTip": "Bu proje için fikirler yazın, sonra bir sahneye yerleştirin",
     "nameIdeas": "Karakter Adı Fikirleri…",
+    "rewritePractice": "Yeniden Yazma Alıştırması…",
+    "rewritePracticeTip": "Bir sahne için ipuçları yazın, sahneyi gizleyin, ipuçlarından yeniden yazın ve karşılaştırın",
     "storyboard": "Hikâye panosu…",
     "storyboardTip": "Her sahne ve çekim için kareler",
     "removeElements": "Öğeleri kaldır…",
@@ -523,11 +529,15 @@
     "houseStyleTip": "Senaryoyu kendi stil tercihlerinize ve kelime listenize göre denetleyin",
     "characterArcs": "Karakter yayları…",
     "characterArcsTip": "Her karakterin her sahnedeki durumu, tablo hâlinde",
+    "playCheckTip": "Oyunu bir tiyatronun ya da yarışmanın çağrısındaki sınırlarla karşılaştırır",
+    "studyPractice": "İnceleme ve alıştırma",
     "storyBible": "Hikâye kılavuzu…",
     "storyBibleTip": "Eşyalar, mekânlar, kurallar ve evren bilgisi; birbirine ve karakterlere bağlı",
     "thesaurus": "Eş Anlamlılar Sözlüğü…",
     "uploadCheck": "Yüklemeden Önce Denetle…",
-    "uploadCheckTip": "Senaryoyu The Black List’in ve üç yarışmanın sayfa sınırları ve biçim kurallarıyla karşılaştır"
+    "uploadCheckTip": "Senaryoyu The Black List’in ve üç yarışmanın sayfa sınırları ve biçim kurallarıyla karşılaştır",
+    "selfCheck": "Öz Değerlendirme…",
+    "selfCheckTip": "Senaryoyu göndermeden önce bir okurun sorması olası soruları yanıtlayın ve yanıtlarınızı taslak taslak karşılaştırın"
   },
   "palette": {
     "nothing": "“{{query}}” ile eşleşen komut yok"

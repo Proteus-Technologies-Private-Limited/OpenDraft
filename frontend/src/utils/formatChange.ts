@@ -17,6 +17,9 @@ import { resolveTemplateConflicts } from './templateConflicts';
 import type { TemplateConflicts } from './templateConflicts';
 import { insertActBreaks, scriptScenes } from './actStructure';
 import type { ActOutline, ActPlanEntry, ScriptScenes } from './actStructure';
+import { scriptmentToScript } from './scriptment';
+import type { ScriptmentPlan } from './scriptment';
+import { resolveFootnotes, useEditorStore } from '../stores/editorStore';
 import { activeTimingOptions, computeSceneTiming } from './scriptTiming';
 
 interface FormatState {
@@ -33,10 +36,15 @@ export interface FormatChangeRequest {
   conflicts: TemplateConflicts | null;
   /** Act breaks to add afterwards, or null for none. */
   acts: { plan: ActPlanEntry[]; outline: ActOutline } | null;
+  /** What becomes of a scriptment's prose and run-on speech, or absent to leave them. */
+  scriptment?: ScriptmentPlan | null;
+  /** Whether notes that do not print go into Final Draft files, or absent to leave the script's setting. */
+  notesInFdx?: boolean;
 }
 
 export type FormatChangeResult =
-  | { ok: true; actsAdded: boolean; undo: () => UndoOutcome }
+  /** `scriptmentFailed`: the format changed, but the prose is as it was. */
+  | { ok: true; actsAdded: boolean; scriptmentFailed: boolean; undo: () => UndoOutcome }
   | { ok: false; reason: 'invalidDocumentTemplate' };
 
 /**
@@ -74,6 +82,14 @@ function sameScript(current: PMNode, after: PMNode): boolean {
   let shared = false;
   current.forEach((node) => { if (kept.has(node)) shared = true; });
   return shared;
+}
+
+const notesGoInFdx = () => !!resolveFootnotes(useEditorStore.getState().pageLayout).nonPrintingInFdx;
+function setNotesGoInFdx(include: boolean) {
+  const { pageLayout, setPageLayout } = useEditorStore.getState();
+  if (notesGoInFdx() === include) return;
+  const footnotes = { ...resolveFootnotes(pageLayout), nonPrintingInFdx: include };
+  setPageLayout({ ...pageLayout, footnotes: resolveFootnotes({ ...pageLayout, footnotes }) });
 }
 
 function restoreFormat(state: FormatState) {
@@ -123,6 +139,21 @@ export function applyFormatChange(editor: Editor | null, request: FormatChangeRe
     }
   }
 
+  // Last: the act plan counts top-level lines, and this adds some.
+  let scriptmentFailed = false;
+  if (live && request.scriptment) {
+    try {
+      scriptmentToScript(live, request.scriptment);
+    } catch (err) {
+      console.error('[formatChange] could not turn the scriptment into script elements', err);
+      scriptmentFailed = true;
+    }
+  }
+
+  const notesInFdxBefore = notesGoInFdx();
+  if (request.notesInFdx !== undefined && !scriptmentFailed) setNotesGoInFdx(request.notesInFdx);
+  const notesInFdxAfter = notesGoInFdx();
+
   const docAfter: PMNode | null = live ? live.state.doc : null;
   const formatAfter = captureFormat();
   let used = false;
@@ -135,14 +166,20 @@ export function applyFormatChange(editor: Editor | null, request: FormatChangeRe
     if (!sameFormatState(captureFormat(), formatAfter)) return 'stale';
     if (live && (live.isDestroyed || (docAfter && !sameScript(live.state.doc, docAfter)))) return 'stale';
     restoreFormat(previousFormat);
-    if (!live || !docBefore || !docAfter || docAfter.eq(docBefore)) return 'full';
+    // Unless the writer has changed it again since.
+    const restoreNotesInFdx = () => { if (notesGoInFdx() === notesInFdxAfter) setNotesGoInFdx(notesInFdxBefore); };
+    if (!live || !docBefore || !docAfter || docAfter.eq(docBefore)) {
+      restoreNotesInFdx();
+      return 'full';
+    }
     // Only when the script is exactly as the change left it: undoing over the
     // writer's later typing would throw that typing away.
     if (!live.state.doc.eq(docAfter)) return 'formatOnly';
     replaceDoc(live, docBefore);
+    restoreNotesInFdx();
     return 'full';
   };
-  return { ok: true, actsAdded, undo };
+  return { ok: true, actsAdded, scriptmentFailed, undo };
 }
 
 /**

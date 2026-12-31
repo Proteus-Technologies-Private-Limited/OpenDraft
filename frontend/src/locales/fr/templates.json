@@ -84,6 +84,12 @@
       "description": "Micro-série pour écrans de téléphone : de nombreux épisodes d’une à trois minutes dans un seul scénario, chacun sous un titre ÉPISODE centré, avec les éléments de scénario en dessous.",
       "tagline": "Micro-série, épisodes de 1 à 3 minutes",
       "episode": "Épisode"
+    },
+    "scriptment": {
+      "name": "Scriptment",
+      "description": "Mi-traitement, mi-scénario : l’histoire en prose sous des en-têtes de scène, avec du dialogue là où vous l’avez déjà. Changez de format quand vous êtes prêt à écrire les pages.",
+      "tagline": "Plan en prose avec dialogues, prêt à devenir un scénario",
+      "prose": "Prose"
     }
   },
   "group": {
@@ -92,7 +98,8 @@
     "audio": "Audio",
     "comics": "BD",
     "av": "AV",
-    "prose": "Prose"
+    "prose": "Prose",
+    "outline": "Plan"
   },
   "picker": {
     "title": "Choisir un format de scénario",
@@ -375,5 +382,14 @@
     "created": "Modèle créé. « {{apply}} » l’utilise dans ce scénario, et « {{makeDefault}} » l’utilise pour les nouveaux.",
     "nothing": "Aucune scène ni aucun acte trouvé dans {{file}} : il n’y a pas de mise en page à lire.",
     "failed": "Impossible de lire {{file}}. {{message}}"
+  },
+  "scriptment": {
+    "speechTitle": "Dialogue dans la prose",
+    "speechDesc": "Les lignes comme « MAYA : Où étais-tu ? » deviennent un nom de personnage et un dialogue. Décochez un nom pour laisser ses lignes telles quelles.",
+    "speechNone": "Aucune ligne comme « MAYA : Où étais-tu ? » n’a été trouvée dans la prose. Le dialogue déjà placé sous un nom de personnage ne change pas.",
+    "proseTitle": "Le reste de la prose",
+    "proseAction": "La garder en Action, pour en faire des pages de scénario",
+    "proseNote": "La transformer en notes non imprimées, pour réécrire les scènes à côté",
+    "failed": "Le format est maintenant {{name}}, mais la prose n’a pas pu être transformée en pages de scénario. Votre texte n’a pas changé."
   }
 }

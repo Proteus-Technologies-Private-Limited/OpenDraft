@@ -43,6 +43,21 @@ def test_a_submission_keeps_its_representation_buyer_and_deal():
     assert {key: saved[key] for key in entry} == entry
 
 
+def test_a_contest_keeps_its_deadlines_fees_and_reminder():
+    deadlines = [
+        {"id": "1", "name": "Early", "date": "2027-01-15", "fee": "$45"},
+        {"id": "2", "name": "Late", "date": "2027-03-01", "fee": "$70"},
+    ]
+    saved = ProjectProperties.model_validate({"submissions": [
+        {"id": "e", "status": "planned", "deadlines": deadlines, "remind_days": 14},
+        {"id": "f", "status": "planned", "deadlines": deadlines, "remind_days": None},
+        {"id": "g", "status": "sent"},
+    ]}).model_dump()["submissions"]
+    assert saved[0]["deadlines"] == deadlines
+    # No reminder stays none; a log kept before deadlines gets the usual week.
+    assert [entry["remind_days"] for entry in saved] == [14, None, 7]
+
+
 def test_people_a_project_is_shared_with_do_not_get_the_log_or_the_representation(tmp_path, monkeypatch):
     private = {
         "submissions": [{"id": "a", "buyer": "Harbour Studios", "deal": "option"}],

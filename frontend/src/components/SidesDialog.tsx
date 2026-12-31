@@ -21,7 +21,11 @@ import type { PdfPageSelection } from '../utils/pdfExporter';
 import {
   sceneRanges, scenesWithCharacter, speakingCharacters, buildPageSelection, type PageChoice,
 } from '../utils/pageSelection';
+import { useFormattingTemplateStore } from '../stores/formattingTemplateStore';
+import { isForTheScreen } from '../utils/actionLinesInput';
+import { activeTimingOptions } from '../utils/scriptTiming';
 import CharacterHighlightPicker from './CharacterHighlightPicker';
+import SelfTapeLimitCheck from './SelfTapeLimitCheck';
 
 /** What the dialog was opened for: its main button. */
 export type SidesIntent = 'export' | 'print';
@@ -43,6 +47,9 @@ const SidesDialog: React.FC<Props> = ({ doc, intent = 'export', onExport, onPrin
   const { t } = useTranslation(['tools', 'common']);
   const tags = useEditorStore((s) => s.tags);
   const tagCategories = useEditorStore((s) => s.tagCategories);
+  const pageLayout = useEditorStore((s) => s.pageLayout);
+  const template = useFormattingTemplateStore((s) => s.getActiveTemplate());
+  const timing = useMemo(() => (isForTheScreen(template) ? activeTimingOptions(pageLayout) : null), [pageLayout, template]);
   const scenes = useMemo(() => sceneRanges(doc), [doc]);
   const characters = useMemo(() => speakingCharacters(doc), [doc]);
   const locations = useMemo(() => [...new Set(scenes.map((s) => s.location).filter(Boolean))].sort(), [scenes]);
@@ -201,6 +208,7 @@ const SidesDialog: React.FC<Props> = ({ doc, intent = 'export', onExport, onPrin
                 <input type="checkbox" checked={crossOut} onChange={(e) => setCrossOut(e.target.checked)} />
                 <span>{t('sides.crossOut')}</span>
               </label>
+              {timing && <SelfTapeLimitCheck doc={doc} scenes={chosen} timing={timing} rowClass="sides-row" helpClass="sides-help" />}
             </>
           )}
 
