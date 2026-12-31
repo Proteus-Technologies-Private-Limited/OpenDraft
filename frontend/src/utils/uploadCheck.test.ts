@@ -232,6 +232,8 @@ describe('contest rules', () => {
       { titlePage: false, layout: { ...DEFAULT_PAGE_LAYOUT, headerContent: { left: '', center: '', right } } });
     expect(findAt(nicholl, headed('Lee / {title} / {page}'), 'writerHeader')?.level).toBe('fix');
     expect(findAt(nicholl, headed('Leeds / {page}'), 'writerHeader')).toBeUndefined();
+    // A separator with nothing beside it names nobody.
+    expect(findAt(nicholl, headed('/ {title}'), 'writerHeader')).toBeUndefined();
   });
 
   it('finds the writer in the script, by whole names only', () => {

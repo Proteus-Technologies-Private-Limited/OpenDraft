@@ -2,8 +2,7 @@
  * What stays behind when a script leaves as a file: the budget when the writer
  * leaves it out, the distribution list, rights record and line notes unless the
  * writer includes them, and the self-check and the lock on the script's words
- * always. Backups, and a file the writer
- * opened and saves back to, keep them all.
+ * always. Backups, and a file the writer opened and saves back to, keep them all.
  */
 import { keepsBudgetPrivate, withoutPrivateBudget } from './budget';
 import { exportedPluginData, hasPluginData, normalizePluginData, PLUGIN_DATA_KEY, WORDS_LOCK_KEY } from './pluginData';

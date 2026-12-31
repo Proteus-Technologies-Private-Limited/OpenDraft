@@ -19,7 +19,7 @@ import { titlePageAuthor } from './pdfDocumentInfo';
 import { speakingCharacters } from './playSubmission';
 import { computeSceneTiming } from './scriptTiming';
 import type { UploadFinding, UploadScript } from './uploadCheck';
-import { bandWithoutWriter, isContactLine, nameFinder, namesInStory, writerNames, type Writer } from './writerNames';
+import { bandNamesWriter, bandWithoutWriter, isContactLine, nameFinder, namesInStory, writerNames, type Writer } from './writerNames';
 
 export const PLAY_MEASURES = ['minutes', 'pages', 'actors', 'synopsis'] as const;
 export type PlayMeasure = (typeof PLAY_MEASURES)[number];
@@ -168,9 +168,7 @@ function nameFindings(script: UploadScript, json: JSONContent, writer: Writer, r
   const { headerContent, footerContent } = resolveHeaderFooter(layout);
   const bands = [headerContent, footerContent].flatMap(({ left, center, right }) => [left, center, right])
     .map((text) => text.replace(/\{title\}/g, script.title));
-  // Only the words count: taking a band apart can also drop a separator with nothing beside it.
-  const words = (text: string) => text.replace(/[^\p{L}\p{N}]+/gu, '');
-  if (bands.some((text) => words(bandWithoutWriter(text, writer)) !== words(text))) found.push({ id: 'writerHeader', level: 'fix', pages: [] });
+  if (bands.some((text) => bandNamesWriter(text, bandWithoutWriter(text, writer)))) found.push({ id: 'writerHeader', level: 'fix', pages: [] });
 
   const inStory = nameFinder(namesInStory(writer));
   const pages = new Set<number>();

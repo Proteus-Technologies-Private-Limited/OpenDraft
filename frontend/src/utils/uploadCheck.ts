@@ -27,7 +27,7 @@ import { startPages } from './lockedPages';
 import { isNonPrintingType } from './nonPrinting';
 import { anonymousLayout } from './submissionPackage';
 import { blindWriter } from './blindCopy';
-import { isContactLine, nameFinder, namesInStory, writersIn, type Writer } from './writerNames';
+import { bandNamesWriter, isContactLine, nameFinder, namesInStory, writersIn, type Writer } from './writerNames';
 
 export const UPLOAD_KINDS = ['feature', 'short', 'oneHour', 'halfHour', 'multiCam'] as const;
 export type UploadKind = (typeof UPLOAD_KINDS)[number];
@@ -337,7 +337,7 @@ function writerFindings(script: UploadScript, pageOf: readonly number[]): Pick<U
     return [headerContent, footerContent].flatMap(({ left, center, right }) => [left, center, right]);
   };
   const blind = bands(anonymousLayout(layout, writer));
-  if (bands(layout).some((text, slot) => text !== blind[slot])) found.push({ id: 'writerHeader', pages: [] });
+  if (bands(layout).some((text, slot) => bandNamesWriter(text, blind[slot]))) found.push({ id: 'writerHeader', pages: [] });
 
   // A writer known by one name, such as Prince, is left out here: a character may well share it.
   const single = new Set(writersIn(writer.author).filter((name) => !name.includes(' ') && !UNSPACED_NAME.test(name)));

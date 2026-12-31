@@ -17,6 +17,7 @@ import {
 } from '../utils/branches';
 import { sceneLabel } from '../utils/branchesReport';
 import { BlockTracker } from '../utils/followBlocks';
+import { refusedByWordsLock } from '../utils/wordsLock';
 import '../styles/branches.css';
 
 const NEW = 'new';
@@ -72,6 +73,9 @@ const ChoiceDialog: React.FC<Props> = ({ editor, pos, suggesting, onClose }) => 
   const [sets, setSets] = useState<Condition[]>(opened.branch.sets);
 
   const save = () => {
+    // These change the script's words, not only the link: stay open, so what was entered isn't lost.
+    const rewords = to === NEW || (!!opened.typed && !!to && to !== GONE);
+    if (rewords && refusedByWordsLock()) return;
     places.update(editor.state.doc);
     const at = places.now(pos);
     const line = at === null ? null : branchLineAt(editor.state.doc, at);
