@@ -35,6 +35,7 @@ import { becomesScript, runOnSpeakers } from '../utils/scriptment';
 import type { ProseBecomes } from '../utils/scriptment';
 import ScriptmentSection from './ScriptmentSection';
 import { applyFormatChange, scenesForActs } from '../utils/formatChange';
+import { refusedByWordsLock } from '../utils/wordsLock';
 
 interface FormatChangeDialogProps {
   editor: Editor;
@@ -197,6 +198,8 @@ const FormatChangeDialog: React.FC<FormatChangeDialogProps> = ({
   const toName = templateName(to);
 
   const handleConfirm = () => {
+    // The format alone leaves the words as they are; these don't.
+    if (((conflicts.hasConflicts && fixConflicts) || (actsOffered && addActs) || rewrites) && refusedByWordsLock()) return;
     const result = applyFormatChange(editor, {
       template: to,
       isDocumentTemplate,

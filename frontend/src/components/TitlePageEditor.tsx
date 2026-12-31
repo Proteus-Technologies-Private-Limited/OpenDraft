@@ -22,6 +22,7 @@ import { editableAltText, exportAlt, readAltText } from '../utils/altText';
 import { showToast } from './Toast';
 import Select from './Select';
 import { confirmAction } from '../utils/confirmAction';
+import { refusedByWordsLock } from '../utils/wordsLock';
 
 /** Small image thumbnail for the title-page preview/list. Shares the editor
  *  NodeView's resolver, so scratch-backed images work here too. */
@@ -249,7 +250,7 @@ const TitlePageEditor: React.FC<Props> = ({ editor, onClose }) => {
 
   const handleApply = async () => {
     try {
-      if (imagePending || (custom && customOverflow)) return;
+      if (imagePending || (custom && customOverflow) || refusedByWordsLock()) return;
       if (!custom && initial.custom && !(await confirmAction(t('titlePage.standardConfirm')))) return;
       const current = titlePageNodes(editor);
       if (current.length !== initial.nodes.length || current.some((node, index) => !node.eq(initial.nodes[index]))) {

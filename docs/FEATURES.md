@@ -122,6 +122,7 @@ A complete list of features in OpenDraft.
 
 - **Character Name Ideas** -- Names to choose from by gender, country and first letters, from 5,000 common female and male first names and 5,000 common surnames from 134 countries, with surnames matched to the first name's country
 - **Shorten Script** -- Find the lines a script can lose without changing its margins: extra spaces between words, closed up in one undoable step, and paragraphs that end in a word or two, to trim yourself, with the page count before and after
+- **Script Study** -- Tools → Study & Practice → Script Study takes a finished script apart scene by scene: what happens, sequence, plot point, plotlines, character changes and theme, then the script as a whole. The words can be locked meanwhile, for everyone in a live session. Saves as PDF or Word
 - **Rewrite Practice** -- Tools → Study & Practice → Rewrite Practice hides a scene and has you rewrite it from your own short hints, in order or shuffled, then compares the two. It works on a copy, so the script is never changed
 - **Search & Replace** -- Find and replace across your screenplay, or only in one kind of element (dialogue, action, scene headings…) and only in one character's lines
 - **Spell Check** -- Built-in spell checker with custom dictionary support

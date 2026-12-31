@@ -30,7 +30,8 @@ import { useEditorStore, DEFAULT_PAGE_LAYOUT, type GeneralNote, type NoteInfo, t
 import { normalizeRevisionSettings, revisionSequenceFor } from '../editor/revisionColors';
 import { normalizeScriptProfile } from '../utils/scriptProfile';
 import { currentPluginData, usePluginDataStore, type PluginDocumentData } from '../stores/pluginDataStore';
-import { normalizePluginData } from '../utils/pluginData';
+import { normalizePluginData, WORDS_LOCK_KEY } from '../utils/pluginData';
+import { announceWordsLock, hasWordsLock } from '../utils/wordsLock';
 import { draftTreeMetadata, readDraftTree, type DraftTree } from '../utils/draftTree';
 import {
   addedNoteIds,
@@ -814,7 +815,9 @@ function applyPluginMapToStore() {
 function pluginMapObserver(event: Y.YMapEvent<string>) {
   if (event.transaction.local) return;
   try {
+    const wasLocked = hasWordsLock(currentPluginData());
     applyPluginMapToStore();
+    if (event.keysChanged.has(WORDS_LOCK_KEY) && hasWordsLock(currentPluginData()) !== wasLocked) announceWordsLock(currentPluginData());
   } catch (err) {
     console.warn('[collabSync] could not apply plugin data from a collaborator', err);
   }
@@ -886,6 +889,7 @@ function mergeLegacyPluginData(adopt = false) {
 /** A guest joining: take the shared plugin data, by plugin or (from an older host) whole. */
 function adoptSharedPluginData() {
   try {
+    const lock = JSON.stringify(currentPluginData()[WORDS_LOCK_KEY]);
     if (pluginMap && pluginMap.size > 0) {
       applyPluginMapToStore();
       const legacy = readLegacyPluginData();
@@ -893,6 +897,9 @@ function adoptSharedPluginData() {
     } else {
       mergeLegacyPluginData(true);
     }
+    // Joining a script that is already locked, but not each time the connection comes back.
+    const now = currentPluginData();
+    if (hasWordsLock(now) && JSON.stringify(now[WORDS_LOCK_KEY]) !== lock) announceWordsLock(now);
   } catch (err) {
     console.warn('[collabSync] could not apply the shared plugin data', err);
   }

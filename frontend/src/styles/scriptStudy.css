@@ -1,4 +1,4 @@
-/* Tools → Script Study: the scenes, the chosen one's words, and what the reader notes about it. */
+/* Tools → Study & Practice → Script Study: the scenes, the chosen one's words, and what the reader notes about it. */
 .dialog-box.study-dialog { width: min(1240px, 96vw); max-width: none; height: min(860px, 92vh); display: flex; flex-direction: column; }
 .dialog-body.study-body { flex: 1; display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow: hidden; }
 .study-check { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: var(--fd-text); }

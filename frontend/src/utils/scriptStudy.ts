@@ -1,14 +1,13 @@
 /**
- * Tools → Script Study…: a script taken apart to see how it works, scene by
+ * Tools → Study & Practice → Script Study…: a script taken apart to see how it works, scene by
  * scene: what happens, the sequence and plotlines each scene is in, where the
  * story turns, how the characters change and what the scene says about the
  * theme.
  *
  * What is noted about a scene is kept on its heading, most of it where the
  * Outline, the Story Timeline and Character Arcs already keep theirs. What is
- * noted about the whole script, and whether its words are locked against
- * changes while it is studied (editor/extensions/StudyLock), is in the
- * script's document data.
+ * noted about the whole script is in the script's document data. Its words can
+ * be locked meanwhile (utils/wordsLock).
  */
 import type { JSONContent } from '@tiptap/react';
 import type { CharacterProfile } from '../stores/editorStore';
@@ -29,17 +28,13 @@ export const STUDY_KEY = 'opendraft.scriptStudy';
 export const STUDY_TEXTS = ['firstRead', 'change', 'themes', 'style'] as const;
 export type StudyText = (typeof STUDY_TEXTS)[number];
 
-export interface ScriptStudy extends Partial<Record<StudyText, string>> {
-  /** The script's words can't be changed. */
-  locked?: true;
-}
+export type ScriptStudy = Partial<Record<StudyText, string>>;
 
 /** Whatever the script holds under STUDY_KEY, with anything unreadable left out. */
 export function readStudy(raw: unknown): ScriptStudy {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
   const value = raw as Record<string, unknown>;
   const study: ScriptStudy = {};
-  if (value.locked === true) study.locked = true;
   for (const field of STUDY_TEXTS) {
     const text = value[field];
     if (typeof text === 'string' && text.trim()) study[field] = text;

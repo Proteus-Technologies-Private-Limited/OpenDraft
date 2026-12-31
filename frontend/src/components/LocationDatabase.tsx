@@ -39,6 +39,7 @@ import LocationMapView from './LocationMapView';
 import Select from './Select';
 import { confirmAction } from '../utils/confirmAction';
 import { PanelPopoutButton } from './PanelPopout';
+import { refusedByWordsLock } from '../utils/wordsLock';
 
 interface Props {
   editor: Editor | null;
@@ -329,6 +330,7 @@ const LocationDatabase: React.FC<Props> = ({ editor, style }) => {
     if (!renaming) return;
     const canonical = normalizeLocationName(renaming.name);
     if (!canonical || canonical === loc.name) { setRenaming(null); return; }
+    if (renaming.headings && refusedByWordsLock()) return;
     const oldName = loc.name;
     if (!(await save(loc.id, { name: canonical }))) return;
     if (renaming.headings) {

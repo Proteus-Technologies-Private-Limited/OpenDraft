@@ -1,5 +1,5 @@
 /**
- * Tools → Script Study…
+ * Tools → Study & Practice → Script Study…
  *
  * A script taken apart scene by scene, its words on one side and what a reader
  * works out about them on the other, then the script as a whole. The study is
@@ -24,6 +24,7 @@ import { findSceneByUid, linkableScenes } from '../utils/beatScenes';
 import { singleLine, topLevelPos } from '../utils/nodeText';
 import { scriptLanguage } from '../utils/pdfDocumentInfo';
 import { printedPages } from '../utils/printedPages';
+import { setWordsLocked, useWordsLocked, useWordsLockStore } from '../utils/wordsLock';
 import { withArc, withStudyNote, type SceneDetails } from '../utils/sceneDetails';
 import { newSequence, sceneSequenceTransaction, type SequenceInfo } from '../utils/sceneSequences';
 import { formatEighths } from '../utils/scriptReports';
@@ -49,7 +50,7 @@ const TURNS = ['opening', 'start', 'commit', 'middle', 'lowest', 'showdown', 'en
 const clean = (name: string) => singleLine(name).replace(/\s+/g, ' ').trim();
 
 const ScriptStudyDialog: React.FC<Props> = ({ editor, exportDoc, onClose }) => {
-  const { t, i18n } = useTranslation(['story', 'common', 'dialogs']);
+  const { t, i18n } = useTranslation(['story', 'common', 'dialogs', 'editor']);
   const id = useId();
   const pageLayout = useEditorStore((s) => s.pageLayout);
   const plotlines = useEditorStore((s) => s.plotlines);
@@ -57,6 +58,8 @@ const ScriptStudyDialog: React.FC<Props> = ({ editor, exportDoc, onClose }) => {
   const suggesting = useSuggestModeStore((s) => s.suggesting);
   const editable = useEditorSelector(editor, (ed) => ed.isEditable, false, 'editability', Object.is);
   const canEdit = editable && !suggesting;
+  const locked = useWordsLocked();
+  const guest = useWordsLockStore((s) => s.guest);
   const saved = usePluginDataStore((s) => s.data[STUDY_KEY]);
   const study = useMemo(() => readStudy(saved), [saved]);
 
@@ -228,7 +231,7 @@ const ScriptStudyDialog: React.FC<Props> = ({ editor, exportDoc, onClose }) => {
   );
 
   const sceneFields = current && (
-    <div className="study-fields" key={`${chosen.times}-${chosen.uid !== null && held < 0}`} onFocus={() => { if (canEdit) hold(); }}>
+    <div className="study-fields" key={`${chosen.times}-${chosen.uid !== null && held < 0}`} onInput={() => { if (canEdit) hold(); }}>
       {field('happens', t('scriptStudy.happens'), (
         <DraftText id={`${id}-happens`} multiline rows={3} value={current.synopsis} disabled={!canEdit} placeholder={t('scriptStudy.happensHint')}
           onCommit={(v) => writeHeading((pos) => editor.state.tr.setNodeAttribute(pos, 'synopsis', v.trim()).setMeta('addToHistory', false))} />
@@ -291,10 +294,10 @@ const ScriptStudyDialog: React.FC<Props> = ({ editor, exportDoc, onClose }) => {
           {!editable && <p className="story-tool-note">{t('storyTools.readOnly')}</p>}
           {editable && suggesting && <p className="story-tool-note">{t('storyTools.suggesting')}</p>}
           <label className="study-check">
-            <input type="checkbox" checked={!!study.locked} disabled={!canEdit} aria-describedby={`${id}-lock`}
-              onChange={(e) => keep({ locked: e.target.checked || undefined })} />
+            <input type="checkbox" checked={locked} disabled={!editable || guest} aria-describedby={`${id}-lock`}
+              onChange={(e) => setWordsLocked(e.target.checked)} />
             <span>{t('scriptStudy.lock')}</span>
-            <span className="study-lock-hint" id={`${id}-lock`}>{t('scriptStudy.lockHint')}</span>
+            <span className="study-lock-hint" id={`${id}-lock`}>{guest ? t('editor:wordsLock.hostOnly') : t('scriptStudy.lockHint')}</span>
           </label>
           <StoryPanelTabs value={tab} onChange={setTab} label={t('scriptStudy.title')}
             tabs={[{ id: 'scenes', label: t('scriptStudy.sceneByScene') }, { id: 'whole', label: t('scriptStudy.whole') }]} />

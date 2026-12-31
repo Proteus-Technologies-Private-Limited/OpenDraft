@@ -13,6 +13,7 @@ import type { JSONContent } from '@tiptap/react';
 import { parseFountain } from './fountainParser';
 import { pasteFailureMessage, readNativeText } from './clipboardCommands';
 import { t } from '../i18n';
+import { refusedByWordsLock, wordsLocked } from './wordsLock';
 
 /**
  * How a Fountain paste should land at the caret.
@@ -112,6 +113,8 @@ export function insertFountainText(editor: Editor, text: string): 'inserted' | '
   const plan = planFountainInsert(text);
   if (!plan) return 'empty';
 
+  if (refusedByWordsLock()) return 'refused';
+
   // Inline content needs a textblock to go into. Anything else — a node
   // selection on an image, a gap cursor between blocks — has no caret inside
   // an element to insert at, so the blocks are the only form that can land.
@@ -146,6 +149,7 @@ export interface PasteFountainResult {
  * instead of telling them to tap the Paste prompt iOS was showing them.
  */
 export async function pasteAsFountain(editor: Editor): Promise<PasteFountainResult> {
+  if (wordsLocked()) return { ok: false, error: t('editor:wordsLock.locked') };
   let text: string;
   try {
     text = await navigator.clipboard.readText();

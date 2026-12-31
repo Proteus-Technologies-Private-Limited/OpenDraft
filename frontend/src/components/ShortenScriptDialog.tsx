@@ -16,6 +16,7 @@ import { activeTemplateHints } from '../editor/pagination';
 import {
   closeUpSpacesIn, DEFAULT_SHORT_LINE_CHARS, EXTRA_SPACES, findShortenings, type ShortenFinding, type ShortenResult,
 } from '../utils/shortenScript';
+import { refusedByWordsLock } from '../utils/wordsLock';
 
 const PREVIEW_LIMIT = 300;
 const EXCERPT_CHARS = 120;
@@ -97,7 +98,7 @@ export default function ShortenScriptDialog({ editor, onClose }: { editor: Edito
   };
 
   const closeUp = (findings: ShortenFinding[]) => {
-    if (!editor || editor.isDestroyed || !canCloseUp) return;
+    if (!editor || editor.isDestroyed || !canCloseUp || refusedByWordsLock()) return;
     const current = findings.filter((f) => nodeOf(f)?.textContent === f.lastLine);
     const tr = editor.state.tr;
     const removed = closeUpSpacesIn(editor.state.doc, current.map((f) => f.index), (from, to) => { tr.delete(from, to); });

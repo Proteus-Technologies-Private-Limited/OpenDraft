@@ -199,8 +199,15 @@
     "lineBreak": "Un saut de ligne à l’intérieur d’un élément ne peut pas être suggéré : appuyez plutôt sur Entrée pour une nouvelle ligne.",
     "alternates": "Les versions d’une ligne ou d’une scène ne peuvent pas être ajoutées ou changées pendant les suggestions. Désactivez Outils → Suggérer des modifications pour le faire.",
     "formatConflict": "Cette sélection a déjà une suggestion de mise en forme de quelqu’un d’autre. Examinez-la avant de modifier le même style.",
-    "formatting": "Cette mise en forme ne peut pas encore être suggérée. Le gras, l’italique, le souligné, le barré, l’indice et l’exposant sont pris en charge.",
-    "studyLock": "Le texte de ce scénario est verrouillé pour l’étude. Pour le modifier, cliquez sur « Texte verrouillé » dans la barre d’état."
+    "formatting": "Cette mise en forme ne peut pas encore être suggérée. Le gras, l’italique, le souligné, le barré, l’indice et l’exposant sont pris en charge."
+  },
+  "wordsLock": {
+    "locked": "Le texte de ce scénario est verrouillé pour l’étude.",
+    "unlock": "Déverrouiller",
+    "byHost": "L’hôte a verrouillé le texte.",
+    "lockedBy": "{{name}} a verrouillé le texte.",
+    "unlocked": "L’hôte a déverrouillé le texte.",
+    "hostOnly": "Dans une session en direct, seul l’hôte peut verrouiller ou déverrouiller le texte."
   },
   "toast": {
     "changedOutsideOpened": "{{name}} a été modifié en dehors d’OpenDraft – cette version a été ouverte.",

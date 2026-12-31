@@ -53,9 +53,9 @@ describe('script study', () => {
   });
 
   it('keeps only what was written, and nothing at all for an untouched study', () => {
-    expect(readStudy({ locked: 'yes', firstRead: '  ', themes: 'Greed', other: 1 })).toEqual({ themes: 'Greed' });
-    expect(studyToKeep({ locked: undefined, style: ' ' })).toBeUndefined();
-    expect(studyToKeep({ locked: true })).toEqual({ locked: true });
+    expect(readStudy({ firstRead: '  ', themes: 'Greed', other: 1 })).toEqual({ themes: 'Greed' });
+    expect(studyToKeep({ change: undefined, style: ' ' })).toBeUndefined();
+    expect(studyToKeep({ style: 'Terse' })).toEqual({ style: 'Terse' });
     expect(readStudy('x')).toEqual({});
   });
 

@@ -199,8 +199,15 @@
     "lineBreak": "Não é possível sugerir uma quebra de linha dentro de um elemento — pressione Enter para criar uma nova linha.",
     "alternates": "Versões de uma fala ou cena não podem ser adicionadas nem alternadas durante as sugestões. Desative Ferramentas → Sugerir alterações para fazer isso.",
     "formatConflict": "Esta seleção já tem uma sugestão de formatação de outra pessoa. Revise-a antes de alterar o mesmo estilo.",
-    "formatting": "Esta formatação ainda não pode ser sugerida. Há suporte para negrito, itálico, sublinhado, tachado, subscrito e sobrescrito.",
-    "studyLock": "O texto deste roteiro está bloqueado para estudo. Para editá-lo, clique em “Texto bloqueado” na barra de status."
+    "formatting": "Esta formatação ainda não pode ser sugerida. Há suporte para negrito, itálico, sublinhado, tachado, subscrito e sobrescrito."
+  },
+  "wordsLock": {
+    "locked": "O texto deste roteiro está bloqueado para estudo.",
+    "unlock": "Desbloquear",
+    "byHost": "O anfitrião bloqueou o texto.",
+    "lockedBy": "{{name}} bloqueou o texto.",
+    "unlocked": "O anfitrião desbloqueou o texto.",
+    "hostOnly": "Em uma sessão ao vivo, só o anfitrião pode bloquear ou desbloquear o texto."
   },
   "toast": {
     "changedOutsideOpened": "{{name}} foi alterado fora do OpenDraft — essa versão foi aberta.",

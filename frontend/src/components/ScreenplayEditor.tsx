@@ -56,7 +56,7 @@ import {
   AvBlock, AvRow, AvCell, AvPara, AvShot, AvDirection, AvGraphic, AvImage, AvKeymap, AvCueDecorations,
   StartsNewPage, Bookmark, EpisodeMarkers, Alternates, Suggestions,
 } from '../editor/extensions';
-import { readStudy, STUDY_KEY } from '../utils/scriptStudy';
+import { hasWordsLock, sayWordsLocked, useWordsLockStore, wordsLocked } from '../utils/wordsLock';
 import { StudyLock } from '../editor/extensions/StudyLock';
 import { ElementNumbers, ELEMENT_NUMBERS_REFRESH } from '../editor/extensions/ElementNumbers';
 import { FocusMode, FOCUS_MODE_REFRESH } from '../editor/extensions/FocusMode';
@@ -254,16 +254,6 @@ type CowriteEntry = { host: CowriteHost } | CowriteGuest;
 /** The role an invite carries, as the editor understands it; anything unknown is an editor's, as before. */
 function collabRoleOf(role: unknown): CollabRole {
   return role === 'viewer' || role === 'suggester' ? role : 'editor';
-}
-
-/** Whether the open script's words are locked while it is studied (Script Study). */
-const studyLocked = () => readStudy(usePluginDataStore.getState().data[STUDY_KEY]).locked === true;
-let lockedToastAt = 0;
-function sayWordsLocked() {
-  const now = Date.now();
-  if (now - lockedToastAt < 8000) return;
-  lockedToastAt = now;
-  showToast(tg('editor:blocked.studyLock'), 'info');
 }
 
 /** Said once in a while, not on every keystroke, when a suggester tries what a suggestion cannot carry. */
@@ -2354,7 +2344,10 @@ const ScreenplayEditor: React.FC = () => {
             // shifts down one line rather than breaking to the next page.
             if (currentType === 'titlePage') {
               const atStartTp = $from.parentOffset === 0;
+              const unsplitTp = editor.state.doc;
               editor.chain().splitBlock().run();
+              // Refused, as while the words are locked: the line below is still the one it was.
+              if (editor.state.doc === unsplitTp) return true;
               const s2 = editor.state;
               const np = s2.selection.$from;
               if (np.depth > 0) {
@@ -2739,7 +2732,7 @@ const ScreenplayEditor: React.FC = () => {
         allowFormatting: () => useSuggestModeStore.getState().formatSuggesting,
         dropHousekeeping: () => useSuggestModeStore.getState().locked,
       }),
-      StudyLock.configure({ isLocked: studyLocked, onBlocked: sayWordsLocked }),
+      StudyLock.configure({ isLocked: wordsLocked, onBlocked: sayWordsLocked }),
       LockedPages,
       FootnoteMarkerExtension,
       PaginationExtension,
@@ -3275,6 +3268,7 @@ const ScreenplayEditor: React.FC = () => {
     const contdMarker = contdText.trim() || "(CONT'D)";
 
     const updateContd = () => {
+      if (wordsLocked()) return;
       const { doc } = editor.state;
 
       // Collect every top-level block. `nodeSize` travels with each one so the
@@ -3314,9 +3308,14 @@ const ScreenplayEditor: React.FC = () => {
     };
 
     editor.on('update', debouncedUpdate);
+    // What was held back while the words were locked.
+    const unsubscribeLock = usePluginDataStore.subscribe((now, before) => {
+      if (hasWordsLock(before.data) && !hasWordsLock(now.data)) debouncedUpdate();
+    });
     setTimeout(updateContd, 500);
     return () => {
       editor.off('update', debouncedUpdate);
+      unsubscribeLock();
       if (timeout) clearTimeout(timeout);
     };
   }, [editor, characterContd, contdText]);
@@ -3746,6 +3745,11 @@ const ScreenplayEditor: React.FC = () => {
   // guard the auto-save would overwrite the old script with empty metadata.
   const scriptSwitchingRef = useRef(false);
   const isCollabGuest = collabMode && !isCollabHost;
+  // Only the host locks and unlocks the words in a live session (utils/wordsLock).
+  useEffect(() => {
+    useWordsLockStore.setState({ guest: isCollabGuest });
+    return () => useWordsLockStore.setState({ guest: false });
+  }, [isCollabGuest]);
   const captureWritingSave = useWritingReview(editor, !isCollabGuest && !isHistoryMode);
 
   // Subscribed (not getState) so a rename is reflected in the next snapshot's

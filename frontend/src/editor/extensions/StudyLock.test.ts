@@ -1,9 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 import { EditorState, type Plugin, type Transaction } from '@tiptap/pm/state';
 import { history, undo } from '@tiptap/pm/history';
+import * as Y from 'yjs';
 import { block, doc, testSchema } from '../../test/screenplaySchema';
 import { newSequence, sceneSequenceTransaction } from '../../utils/sceneSequences';
-import { StudyLock } from './StudyLock';
+import { suggestTransaction } from '../suggestions';
+import { guardLockedUndo, StudyLock } from './StudyLock';
 
 function script() {
   let locked = false;
@@ -72,5 +74,61 @@ describe('a script locked for study', () => {
     expect(s.state.doc.textContent).toBe('!Another script.');
     s.run((tr) => tr.insertText('?', 1).setMeta('addToHistory', false));
     expect(s.state.doc.textContent).toBe('!Another script.');
+  });
+
+  it('refuses a suggested change, and still takes a highlight on suggested words', () => {
+    const s = script();
+    const suggest = (edit: (tr: Transaction) => Transaction) => s.apply(
+      suggestTransaction(s.state, edit(s.state.tr), { by: 'Ben', uid: null, onBlocked: () => {} }));
+    suggest((tr) => tr.insertText('Cold. ', s.actionAt() + 1));
+    s.lock();
+    const before = s.state.doc;
+    suggest((tr) => tr.delete(1, 4));
+    suggest((tr) => tr.insertText('x', 3));
+    suggest((tr) => tr.setNodeMarkup(s.actionAt(), testSchema.nodes.dialogue));
+    expect(s.state.doc.eq(before)).toBe(true);
+    expect(s.onBlocked).toHaveBeenCalledTimes(3);
+    const at = s.actionAt() + 1;
+    s.run((tr) => tr.addMark(at + 1, at + 3, testSchema.marks.highlight.create({ color: '#ff0' })));
+    expect(s.state.doc.rangeHasMark(at + 1, at + 3, testSchema.marks.highlight)).toBe(true);
+  });
+
+  it('keeps the editor from reporting a refused edit as made', () => {
+    const s = script();
+    s.lock();
+    const typed = s.state.tr.insertText('x', 3);
+    s.apply(typed);
+    expect(typed.getMeta('preventUpdate')).toBe(true);
+    const note = s.state.tr.setNodeAttribute(0, 'synopsis', 'Ana waits.');
+    s.apply(note);
+    expect(note.getMeta('preventUpdate')).toBeUndefined();
+  });
+
+  it('refuses the app’s own housekeeping without a message', () => {
+    const s = script();
+    s.lock();
+    s.run((tr) => tr.insertText('x', 3).setMeta('addToHistory', false));
+    expect(s.state.doc.firstChild!.textContent).toBe('INT. BANK - DAY');
+    expect(s.onBlocked).not.toHaveBeenCalled();
+  });
+
+  it('refuses undo and redo in a live session until unlocked', () => {
+    const text = new Y.Doc().getText('t');
+    const manager = new Y.UndoManager(text);
+    let locked = true;
+    const onBlocked = vi.fn();
+    text.insert(0, 'Marble.');
+    const restore = guardLockedUndo(manager, { isLocked: () => locked, onBlocked });
+    manager.undo();
+    manager.redo();
+    expect(text.toString()).toBe('Marble.');
+    expect(onBlocked).toHaveBeenCalledTimes(2);
+    locked = false;
+    manager.undo();
+    expect(text.toString()).toBe('');
+    locked = true;
+    restore();
+    manager.redo();
+    expect(text.toString()).toBe('Marble.');
   });
 });

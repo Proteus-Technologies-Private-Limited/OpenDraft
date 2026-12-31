@@ -29,6 +29,7 @@ const step = (name) => console.log(`ok - ${name}`);
 
 async function open() {
   await page.getByText('Tools', { exact: true }).first().click();
+  await page.getByText('Study & Practice', { exact: true }).last().hover();
   await page.getByText('Script Study…').last().click();
   await dialog.waitFor();
 }
@@ -60,6 +61,11 @@ try {
 
   await open();
   assert.equal(await dialog.locator('.study-scene').count(), 3);
+  const untouched = await heading(0);
+  await dialog.getByLabel('What happens').focus();
+  await dialog.getByLabel('Theme', { exact: true }).focus();
+  assert.deepEqual(await heading(0), untouched);
+  step('going into a field changes nothing in the script');
   await dialog.getByLabel('What happens').fill('Mara’s lamp fails and she tries to fix it alone.');
   await dialog.getByLabel('Sequence', { exact: true }).fill('The lamp goes out');
   await dialog.getByLabel('Plot point').fill('Opening');
@@ -125,6 +131,39 @@ try {
   await shot('words-locked');
   step('typing changes nothing while the words are locked, and says why');
 
+  // A second MARA line would now be given a (CONT'D), which the lock holds back.
+  const quiet = await page.evaluate(async () => {
+    const { editor } = document.querySelector('.ProseMirror');
+    let updates = 0;
+    const count = () => { updates++; };
+    editor.on('update', count);
+    editor.view.dispatch(editor.state.tr.insertText('x', 3));
+    await new Promise((done) => { setTimeout(done, 2500); });
+    editor.off('update', count);
+    return updates;
+  });
+  assert.equal(quiet, 0);
+  step('a refused edit is not reported as made, once or over and over');
+
+  await page.locator('.ProseMirror p, .ProseMirror div').filter({ hasText: /^MARA/ }).last().click({ button: 'right' });
+  await page.locator('.ctx-has-sub').filter({ hasText: /^Character/ }).hover();
+  await page.getByText('Rename Character...').click();
+  const rename = page.locator('.dialog-box').filter({ has: page.locator('#rename-char-input') });
+  await rename.locator('#rename-char-input').fill('NORA');
+  await rename.getByRole('button', { name: 'Rename', exact: true }).click();
+  await page.getByText('locked for study').first().waitFor();
+  assert.ok(await rename.isVisible());
+  assert.equal(await text(), locked);
+  await rename.getByRole('button', { name: 'Cancel' }).click();
+  step('renaming a character stops before it changes anything');
+
+  await page.getByRole('button', { name: 'Unlock', exact: true }).first().click();
+  assert.equal(await pill.count(), 0);
+  step('the message unlocks them');
+  await open();
+  await lock.check();
+  await close();
+
   await pill.click();
   await page.keyboard.press('Escape');
   await page.evaluate(() => document.querySelector('.ProseMirror').editor.commands.focus(3));
@@ -154,6 +193,23 @@ try {
   await page.waitForFunction(() => !document.querySelector('.ProseMirror')?.textContent.includes('Rain on the glass'));
   assert.equal(await pill.count(), 0);
   step('a new script opens over a locked one, and is not locked');
+
+  await page.evaluate(() => {
+    const line = (field, t) => ({ type: 'titlePage', attrs: { field }, content: [{ type: 'text', text: t }] });
+    document.querySelector('.ProseMirror').editor.commands.setContent({ type: 'doc', content: [
+      line('title', 'THE LAMP'), line('author', 'Ana'), { type: 'action', content: [{ type: 'text', text: 'Rain.' }] },
+    ] }, { emitUpdate: true });
+  });
+  await open();
+  await lock.check();
+  await close();
+  const wholeDoc = () => page.evaluate(() => JSON.stringify(document.querySelector('.ProseMirror').editor.getJSON()));
+  const titled = await wholeDoc();
+  // The start of the line under the title.
+  await page.evaluate(() => document.querySelector('.ProseMirror').editor.commands.focus(11));
+  await page.keyboard.press('Enter');
+  assert.equal(await wholeDoc(), titled);
+  step('Enter on a locked title page changes nothing');
 } catch (err) {
   await page.screenshot({ path: '/tmp/script-study-e2e.png' });
   console.error(err);

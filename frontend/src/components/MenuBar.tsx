@@ -411,6 +411,7 @@ import { omitSceneTransaction, sceneOmittedAt } from '../editor/omitScene';
 import { elementDescription, revisionColorLabel } from '../editor/elementLabels';
 import { templateElementLabel } from '../utils/templateLabels';
 import { useEditorSelector, useEditorTransactions } from '../hooks/useEditorTransactions';
+import { refusedByWordsLock } from '../utils/wordsLock';
 
 /** What Fade In carries beyond the text: Revision Mode's colour and marks,
  *  and how scenes are numbered. */
@@ -2957,7 +2958,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   /** Tools → Production → Omit Scene: the scene at the cursor becomes an
    *  OMITTED heading that keeps its locked number. */
   const handleOmitScene = useCallback(() => {
-    if (!editor) return;
+    if (!editor || refusedByWordsLock()) return;
     try {
       const pos = editor.state.selection.from;
       if (sceneOmittedAt(editor.state, pos)) {
