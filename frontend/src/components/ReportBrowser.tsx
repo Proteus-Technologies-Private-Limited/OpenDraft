@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { ModalOverlay } from './ModalOverlay';
 import type { ReportTable } from '../plugins/registry';
 import type { ReportPart } from '../utils/scriptReports';
+import { AmountsHiddenNote, HideAmountsButton } from './BudgetAmounts';
 import { ReportTableView } from './ReportTableView';
 import { saveReport } from '../utils/reportExport';
 import { showToast } from './Toast';
@@ -154,6 +155,7 @@ const ReportBrowser: React.FC<Props> = ({ title, choices, initial, sourceTitle, 
             {ready && (
               <>
                 {table.summary && <p className="reports-summary">{table.summary}</p>}
+                {table.money && <div className="budget-amounts"><HideAmountsButton /><AmountsHiddenNote /></div>}
                 <ReportTableView table={table} />
                 {!!table.notes?.length && (
                   <div className="reports-notes">{table.notes.map((note, i) => <p key={i}>{note}</p>)}</div>

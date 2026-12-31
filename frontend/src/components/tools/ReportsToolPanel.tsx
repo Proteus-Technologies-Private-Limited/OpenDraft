@@ -4,6 +4,8 @@ import { FaDownload } from 'react-icons/fa';
 import type { ReportTable } from '../../plugins/registry';
 import { saveReport } from '../../utils/reportExport';
 import { isFigure, reportCellText, reportsFor } from '../../utils/scriptReports';
+import { useBudgetAmountsStore } from '../../stores/budgetAmountsStore';
+import { AmountsHiddenNote, HideAmountsButton } from '../BudgetAmounts';
 import { DEFAULT_TIMING_OPTIONS } from '../../utils/scriptTiming';
 import { normalizePluginData } from '../../utils/pluginData';
 import { STORY_BIBLE_KEY, readStoryBible } from '../../utils/storyBible';
@@ -26,6 +28,7 @@ const ReportsToolPanel: React.FC<Props> = ({ loaded, onError }) => {
   );
   const [selectedId, setSelectedId] = useState(availableReports[0]?.id ?? 'scenes');
   const [busy, setBusy] = useState<'csv' | 'pdf' | null>(null);
+  const hideMoney = useBudgetAmountsStore((s) => s.hidden);
 
   const table: ReportTable | null = useMemo(() => {
     const report = availableReports.find((r) => r.id === selectedId) ?? availableReports[0];
@@ -115,6 +118,7 @@ const ReportsToolPanel: React.FC<Props> = ({ loaded, onError }) => {
       {table && (
         <div style={{ marginTop: 16 }}>
           {table.summary && <p className="od-tools-muted">{table.summary}</p>}
+          {table.money && <div className="budget-amounts"><HideAmountsButton /><AmountsHiddenNote /></div>}
           {table.rows.length === 0 ? (
             <p className="od-tools-muted">{t('tools:reports.empty')}</p>
           ) : (
@@ -134,7 +138,7 @@ const ReportsToolPanel: React.FC<Props> = ({ loaded, onError }) => {
                   <tbody>
                     {table.rows.slice(0, PREVIEW_ROWS).map((row, rIdx) => (
                       <tr key={rIdx}>
-                        {row.map((cell, cIdx) => <td key={cIdx} className={isFigure(table, cell) ? 'report-figure' : undefined}>{reportCellText(table, cell)}</td>)}
+                        {row.map((cell, cIdx) => <td key={cIdx} className={isFigure(table, cell) ? 'report-figure' : undefined}>{reportCellText(table, cell, hideMoney)}</td>)}
                       </tr>
                     ))}
                   </tbody>
