@@ -52,6 +52,8 @@ const ElementKeys = Extension.create({
     return {
       Enter: ({ editor }) => {
         const { $from } = editor.state.selection;
+        // Everything selected: the cursor is in the page itself, not in a line of it.
+        if (!$from.parent.isTextblock) return false;
         const current = currentElement(editor);
         const { state, view } = editor;
         // A blank line that isn't description becomes it; one that is gets another below.

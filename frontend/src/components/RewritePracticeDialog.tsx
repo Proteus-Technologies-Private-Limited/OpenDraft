@@ -1,5 +1,5 @@
 /**
- * Tools → Rewrite Practice…: note hints for a scene, hide it, rewrite it from
+ * Tools → Study & Practice → Rewrite Practice…: note hints for a scene, hide it, rewrite it from
  * the hints and compare (utils/rewritePractice). The scene is a copy; nothing
  * here writes to the script's text.
  */
@@ -14,17 +14,19 @@ import Select from './Select';
 import { formatDate } from '../i18n/format';
 import { pluginRegistry } from '../plugins/registry';
 import { usePluginDataStore } from '../stores/pluginDataStore';
+import { useSuggestModeStore } from '../stores/suggestModeStore';
 import { linkableScenes } from '../utils/beatScenes';
 import { confirmAction } from '../utils/confirmAction';
 import {
-  PRACTICE_KEY, blankRewrite, canPractise, comparisonDoc, copyScene, hasRewrite, hintLines, moveHint, newPractice, readPractices, shuffledOrder,
-  withHints, withPractice, withoutPractice, type RewritePractice,
+  PRACTICE_KEY, blankRewrite, canPractise, comparisonDoc, copyScene, hasRewrite, hintLines, holdsPractice, moveHint, newPractice, readPractices,
+  shuffledOrder, withHints, withPractice, withoutPractice, type RewritePractice,
 } from '../utils/rewritePractice';
+import { canEditScript } from '../utils/storyboardUpload';
 import { uuid } from '../utils/uuid';
 import '../styles/rewritePractice.css';
 
-/** How long typing rests before it is kept in the script. */
-const SAVE_AFTER_MS = 500;
+/** How long typing rests before it is kept in the script. Leaving a field keeps it at once. */
+const SAVE_AFTER_MS = 5000;
 
 interface Props {
   editor: Editor;
@@ -38,18 +40,30 @@ const RewritePracticeDialog: React.FC<Props> = ({ editor, onClose }) => {
   const { t } = useTranslation(['tools', 'common']);
   const [practice, setPractice] = useState<RewritePractice | null>(null);
   const [comparing, setComparing] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState<string | null>(null); // '' when there is no more to say than that it wasn't kept
 
   // What is waiting to be kept in the script, and the timer it waits on.
   const pending = useRef<RewritePractice | null>(null);
+  // The practice as the script last had it.
+  const kept = useRef<RewritePractice | null>(null);
+  // The script this window works on: which editor, and which load of the document data.
+  const script = useRef({ editor, loads: usePluginDataStore.getState().loads });
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const save = useCallback(() => {
     clearTimeout(timer.current);
+    // Another script is open: this one's scene and rewrite don't belong in it.
+    if (usePluginDataStore.getState().loads !== script.current.loads) pending.current = null;
     if (!pending.current) return true;
+    // Someone who may only read or suggest doesn't write into the script's data either.
+    if (!canEditScript(script.current.editor)) {
+      setError('');
+      return false;
+    }
     try {
       pluginRegistry.setDocumentData(PRACTICE_KEY, withPractice(saved(), pending.current));
+      kept.current = pending.current;
       pending.current = null;
-      setError('');
+      setError(null);
       return true;
     } catch (err) {
       console.error('[practice] could not keep the practice in the script', err);
@@ -58,6 +72,26 @@ const RewritePracticeDialog: React.FC<Props> = ({ editor, onClose }) => {
     }
   }, []);
   useEffect(() => () => { save(); }, [save]);
+
+  // Closes when the script is replaced, by a file opened from outside the app
+  // or a host moving to another script. Saving a new script for the first time
+  // loads it again too, with this practice in it, and that leaves the window open.
+  const closeNow = useRef(onClose);
+  useEffect(() => { closeNow.current = onClose; }, [onClose]);
+  useEffect(() => {
+    if (editor === script.current.editor) return;
+    pending.current = null;
+    closeNow.current();
+  }, [editor]);
+  useEffect(() => usePluginDataStore.subscribe(({ data, loads }) => {
+    if (loads === script.current.loads) return;
+    if (kept.current && holdsPractice(data[PRACTICE_KEY], kept.current)) {
+      script.current.loads = loads;
+      return;
+    }
+    pending.current = null;
+    closeNow.current();
+  }), []);
 
   const change = useCallback((update: (current: RewritePractice) => RewritePractice) => {
     setPractice((current) => current && update(current));
@@ -75,11 +109,13 @@ const RewritePracticeDialog: React.FC<Props> = ({ editor, onClose }) => {
   const open = (next: RewritePractice) => {
     // Nothing to keep until something changes, so a new one opened by mistake leaves no trace.
     lastKept.current = next;
+    kept.current = readPractices(saved()).some((p) => p.id === next.id) ? next : null;
     setComparing(false);
     setPractice(next);
   };
   const backToList = () => {
     if (!save()) return;
+    kept.current = null;
     setPractice(null);
     setComparing(false);
   };
@@ -98,11 +134,11 @@ const RewritePracticeDialog: React.FC<Props> = ({ editor, onClose }) => {
   return (
     <ModalOverlay className="dialog-overlay practice-overlay" onClick={() => { void close(); }}>
       <div className={`dialog-box practice-dialog${practice ? ' practice-open' : ''}`} role="dialog" aria-modal="true" aria-labelledby="practice-title"
-        onClick={(e) => e.stopPropagation()}>
+        onClick={(e) => e.stopPropagation()} onBlur={save}>
         <div className="dialog-header" id="practice-title">
           {practice ? t('practice.titleScene', { scene: sceneName(practice) }) : t('practice.title')}
         </div>
-        {error && <p className="dialog-error practice-error" role="alert">{t('practice.notSaved', { message: error })}</p>}
+        {error !== null && <p className="dialog-error practice-error" role="alert">{t('practice.notSaved', { message: error })}</p>}
         {!practice ? <PracticeList editor={editor} onOpen={open} />
           : !practice.hidden ? <Hints practice={practice} onHints={(value) => change((p) => withHints(p, value))} />
             : comparing ? <Comparison practice={practice} />
@@ -145,9 +181,12 @@ const PracticeList: React.FC<{ editor: Editor; onOpen: (practice: RewritePractic
   const scene = scenes[picked];
   const blocks = useMemo(() => (scene ? copyScene(doc, scene) : []), [doc, scene]);
   const ready = canPractise(blocks);
+  const suggesting = useSuggestModeStore((s) => s.suggesting);
 
   const remove = async (practice: RewritePractice) => {
+    const { loads } = usePluginDataStore.getState();
     if (!(await confirmAction(t('practice.deleteConfirm', { scene: sceneName(practice) })))) return;
+    if (!canEditScript(editor) || usePluginDataStore.getState().loads !== loads) return;
     pluginRegistry.setDocumentData(PRACTICE_KEY, withoutPractice(saved(), practice.id));
   };
   const state = (practice: RewritePractice) => (hasRewrite(practice) ? t('practice.state.rewrite')
@@ -156,12 +195,13 @@ const PracticeList: React.FC<{ editor: Editor; onOpen: (practice: RewritePractic
   return (
     <div className="dialog-body practice-list">
       <p className="practice-help">{t('practice.intro')}</p>
+      <p className="practice-help">{t('practice.shared')}</p>
       {scenes.length === 0 ? <p role="status">{t('practice.noScenes')}</p> : (
         <div className="practice-start">
           <Select aria-label={t('practice.scene')} value={picked} onChange={(e) => setPicked(Number(e.target.value))}>
             {scenes.map((s) => <option key={s.pos} value={s.index}>{sceneName(s)}</option>)}
           </Select>
-          <button className="dialog-primary" disabled={!ready} onClick={() => onOpen(newPractice(uuid(), scene, blocks, new Date()))}>
+          <button className="dialog-primary" disabled={!ready || suggesting} onClick={() => onOpen(newPractice(uuid(), scene, blocks, new Date()))}>
             {t('practice.start')}
           </button>
         </div>
@@ -184,7 +224,7 @@ const PracticeList: React.FC<{ editor: Editor; onOpen: (practice: RewritePractic
                 <td>{Number.isNaN(Date.parse(practice.started)) ? '' : formatDate(new Date(practice.started), { dateStyle: 'medium' })}</td>
                 <td>{state(practice)}</td>
                 <td>
-                  <button type="button" className="dialog-btn" aria-label={t('practice.deleteOne', { scene: sceneName(practice) })}
+                  <button type="button" className="dialog-btn" disabled={suggesting} aria-label={t('practice.deleteOne', { scene: sceneName(practice) })}
                     onClick={() => { void remove(practice); }}>{t('common:delete')}</button>
                 </td>
               </tr>

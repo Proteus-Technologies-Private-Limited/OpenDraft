@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { block, doc, marked, pmDoc, BR } from '../test/screenplaySchema';
 import { linkableScenes } from './beatScenes';
 import {
-  blankRewrite, canPractise, comparisonDoc, copyScene, hasRewrite, hintLines, moveHint, newPractice, practiceBlocks, readPractices,
+  blankRewrite, canPractise, comparisonDoc, copyScene, hasRewrite, hintLines, holdsPractice, moveHint, newPractice, practiceBlocks, readPractices,
   shuffledOrder, withHints, withPractice, withoutPractice,
 } from './rewritePractice';
 import { computeScriptDiff } from './scriptDiff';
@@ -115,6 +115,14 @@ describe('keeping practices in the script', () => {
     const raw = [practice(), practice({ id: 'p2' })];
     expect(withoutPractice(raw, 'p1')!.map((p) => p.id)).toEqual(['p2']);
     expect(withoutPractice([practice()], 'p1')).toBeUndefined();
+  });
+
+  it('knows the script a practice came from by the practice in it', () => {
+    const kept = practice({ hints: 'a\nb' });
+    const file = JSON.parse(JSON.stringify([practice({ id: 'p2' }), kept]));
+    expect(holdsPractice(file, kept)).toBe(true);
+    expect(holdsPractice(file, { ...kept, hints: 'a' })).toBe(false);
+    expect(holdsPractice(undefined, kept)).toBe(false);
   });
 
   it('leaves out what it cannot use and repairs an order that does not fit', () => {

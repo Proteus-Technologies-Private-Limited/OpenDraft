@@ -1919,6 +1919,7 @@
     "title": "Exercice de réécriture",
     "titleScene": "Exercice de réécriture : {{scene}}",
     "intro": "Apprenez comment une scène fonctionne en la reconstruisant. Écrivez un court indice pour chaque chose qui s’y passe, masquez la scène, réécrivez-la à partir de vos indices, puis comparez. Vous travaillez sur une copie : la scène de votre scénario ne change jamais.",
+    "shared": "Vos indices et vos réécritures sont conservés dans le scénario. Toute personne avec qui vous partagez le fichier du scénario ou une session en direct les reçoit aussi.",
     "scene": "Scène",
     "start": "Écrire les indices",
     "started": "Début",

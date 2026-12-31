@@ -1877,6 +1877,7 @@
     "title": "Rewrite Practice",
     "titleScene": "Rewrite Practice: {{scene}}",
     "intro": "Learn how a scene works by rebuilding it. Write a short hint for each thing that happens, hide the scene, rewrite it from your hints, then compare. You practice on a copy: the scene in your script never changes.",
+    "shared": "Your hints and rewrites are kept in the script. Anyone you share the script file or a live session with gets them too.",
     "scene": "Scene",
     "start": "Write hints",
     "started": "Started",

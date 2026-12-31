@@ -1,7 +1,10 @@
 /* Rewrite Practice (components/RewritePracticeDialog). */
 
-/* Solid, so the script behind it can't give the hidden scene away. */
-.dialog-overlay.practice-overlay { z-index: 3500; background: var(--fd-bg); }
+/* Solid, so the script behind it can't give the hidden scene away. The panels
+   that float above dialogs on a small screen name and describe scenes, so
+   everything behind is hidden as well. */
+.dialog-overlay.practice-overlay { background: var(--fd-bg); }
+.practice-overlay ~ .editor-layout { visibility: hidden; }
 .dialog-box.practice-dialog { width: min(760px, 96vw); max-width: none; }
 .dialog-box.practice-dialog.practice-open { width: min(1240px, 96vw); height: calc(var(--vv-height, 100dvh) - 48px); }
 .practice-dialog .dialog-actions { flex-wrap: wrap; }

@@ -222,7 +222,7 @@ import {
   FaBookmark,
   FaKeyboard,
   FaBullseye,
-  FaInbox, FaPenFancy, FaUserTag,
+  FaGraduationCap, FaInbox, FaPenFancy, FaUserTag,
   FaImages,
   FaFilter,
   FaCompressAlt,
@@ -4697,12 +4697,17 @@ const MenuBar: React.FC<MenuBarProps> = ({
           // The inbox belongs to the project, and to its owner.
           disabled: !editor || !currentProject || !!currentProject.shared || isCollabGuest,
         },
-        {
-          icon: <FaPenFancy />, label: t('menu:tools.rewritePractice'), title: t('menu:tools.rewritePracticeTip'), action: () => setPracticeOpen(true),
-          disabled: !editor?.isEditable,
-        },
         { icon: <FaUserTag />, label: t('menu:tools.nameIdeas'), action: () => setNameIdeasOpen(true), disabled: !editor },
         { icon: <FaChartLine />, label: t('menu:tools.characterArcs'), title: t('menu:tools.characterArcsTip'), action: () => setArcsOpen(true), disabled: !editor },
+        {
+          icon: <FaGraduationCap />, label: t('menu:tools.studyPractice'),
+          children: [
+            {
+              icon: <FaPenFancy />, label: t('menu:tools.rewritePractice'), title: t('menu:tools.rewritePracticeTip'), action: () => setPracticeOpen(true),
+              disabled: !editor?.isEditable || suggesting,
+            },
+          ],
+        },
         { icon: <FaBook />, label: t('menu:tools.storyBible'), title: t('menu:tools.storyBibleTip'), action: () => setBibleOpen(true), disabled: !editor },
         { icon: <FaImages />, label: t('menu:tools.storyboard'), title: t('menu:tools.storyboardTip'), action: () => setStoryboardOpen(true), disabled: !editor },
         { icon: <FaFilter />, label: t('menu:tools.removeElements'), title: t('menu:tools.removeElementsTip'), action: () => setRemoveElementsOpen(true), disabled: !editor },
@@ -5835,7 +5840,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 <li><strong>Check Before You Upload</strong> &mdash; <em>Tools &rarr; Analytics &rarr; Check Before Upload&hellip;</em> compares a feature or a TV pilot with the rules The Black List publishes: page limits, Courier 12, margins, double-spaced dialogue for multi-camera, and the length of the tag. It lists what to fix and what to check yourself.</li>
                 <li><strong>Notes on Budget Lines</strong> &mdash; Click the note icon at the end of any line of the <em>Budget Top Sheet</em> to say whose quote it is, what the rate includes or what is still to be agreed. Notes stay out of what you export until you tick <em>Include the notes</em>, beside <em>Every line</em>.</li>
                 <li><strong>Rights and Source Material</strong> &mdash; Keep a record of what your script is based on and who gave permission, whether it is about real people, and the editions, translations and adaptations you have sold, with their territories and dates. <em>File &rarr; Export &rarr; Submissions and Pitch &rarr; Rights and Source Material&hellip;</em> points out an agreement that has ended or is about to, and saves the record as a PDF.</li>
-                <li><strong>Rewrite Practice</strong> &mdash; Learn how a scene works by rebuilding it. <em>Tools &rarr; Rewrite Practice&hellip;</em> shows you a scene while you note a short hint for each thing that happens, hides it while you rewrite it from the hints, then compares the two. Shuffle the hints to practice structure. You work on a copy, so the scene in your script never changes.</li>
+                <li><strong>Rewrite Practice</strong> &mdash; Learn how a scene works by rebuilding it. <em>Tools &rarr; Study &amp; Practice &rarr; Rewrite Practice&hellip;</em> shows you a scene while you note a short hint for each thing that happens, hides it while you rewrite it from the hints, then compares the two. Shuffle the hints to practice structure. You work on a copy, so the scene in your script never changes.</li>
               </ul>
               <div className="about-subsection-title">v2.21.0</div>
               <ul className="about-list">
@@ -6510,6 +6515,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
         </div>
       </ModalOverlay>
     )}
+    {/* The first dialog in the page, so any other, such as Save As, opens in front of it. */}
+    {practiceOpen && editor && <RewritePracticeDialog editor={editor} onClose={() => setPracticeOpen(false)} />}
     {removeFormattingOpen && editor && <RemoveFormattingDialog editor={editor} onClose={() => setRemoveFormattingOpen(false)} />}
     {textLanguageOpen && editor && <TextLanguageDialog editor={editor} onClose={() => setTextLanguageOpen(false)} />}
     {manualOpen && <UserManualDialog onClose={() => setManualOpen(false)} />}
@@ -6621,7 +6628,6 @@ const MenuBar: React.FC<MenuBarProps> = ({
     {ideaInboxOpen && editor && currentProject && (
       <IdeaInboxDialog editor={editor} projectId={currentProject.id} scriptId={currentScriptId} onClose={() => setIdeaInboxOpen(false)} />
     )}
-    {practiceOpen && editor && <RewritePracticeDialog editor={editor} onClose={() => setPracticeOpen(false)} />}
     {nameIdeasOpen && <NameIdeasDialog editor={editor} onClose={() => setNameIdeasOpen(false)} />}
     {arcsOpen && <CharacterArcsDialog editor={editor} onClose={() => setArcsOpen(false)} />}
     {(bibleOpen || bibleEntryAsked !== null) && (

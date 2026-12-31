@@ -1877,6 +1877,7 @@
     "title": "Yeniden Yazma Alıştırması",
     "titleScene": "Yeniden Yazma Alıştırması: {{scene}}",
     "intro": "Bir sahnenin nasıl işlediğini onu yeniden kurarak öğrenin. Olan her şey için kısa bir ipucu yazın, sahneyi gizleyin, ipuçlarınızdan yeniden yazın ve karşılaştırın. Bir kopya üzerinde çalışırsınız: senaryonuzdaki sahne hiç değişmez.",
+    "shared": "İpuçlarınız ve yeniden yazdıklarınız senaryoda saklanır. Senaryo dosyasını veya canlı oturumu paylaştığınız herkes bunları da alır.",
     "scene": "Sahne",
     "start": "İpuçlarını yaz",
     "started": "Başlangıç",

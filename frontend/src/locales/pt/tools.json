@@ -1919,6 +1919,7 @@
     "title": "Prática de reescrita",
     "titleScene": "Prática de reescrita: {{scene}}",
     "intro": "Aprenda como uma cena funciona reconstruindo-a. Escreva uma pista curta para cada coisa que acontece, oculte a cena, reescreva-a a partir das suas pistas e compare. Você pratica em uma cópia: a cena do seu roteiro nunca muda.",
+    "shared": "Suas pistas e reescritas ficam guardadas no roteiro. Quem receber o arquivo do roteiro ou participar de uma sessão ao vivo também as terá.",
     "scene": "Cena",
     "start": "Escrever pistas",
     "started": "Início",

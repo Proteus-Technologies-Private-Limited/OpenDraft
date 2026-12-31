@@ -1919,6 +1919,7 @@
     "title": "Práctica de reescritura",
     "titleScene": "Práctica de reescritura: {{scene}}",
     "intro": "Aprende cómo funciona una escena reconstruyéndola. Escribe una pista breve por cada cosa que ocurre, oculta la escena, reescríbela a partir de tus pistas y compara. Practicas con una copia: la escena de tu guion nunca cambia.",
+    "shared": "Tus pistas y reescrituras se guardan en el guion. Quien reciba el archivo del guion o participe en una sesión en vivo también las tendrá.",
     "scene": "Escena",
     "start": "Escribir pistas",
     "started": "Inicio",

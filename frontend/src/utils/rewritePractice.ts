@@ -172,6 +172,12 @@ export function readPractices(raw: unknown): RewritePractice[] {
 export const withPractice = (raw: unknown, practice: RewritePractice): RewritePractice[] =>
   [practice, ...readPractices(raw).filter((p) => p.id !== practice.id)];
 
+/** Whether the script holds this practice exactly as it was last kept, so it is still the script the practice came from. */
+export const holdsPractice = (raw: unknown, practice: RewritePractice): boolean => {
+  const held = readPractices(raw).find((p) => p.id === practice.id);
+  return !!held && JSON.stringify(held) === JSON.stringify(readPractices([practice])[0]);
+};
+
 /** The saved practices without one; undefined, which clears the entry, when it was the last. */
 export function withoutPractice(raw: unknown, id: string): RewritePractice[] | undefined {
   const left = readPractices(raw).filter((p) => p.id !== id);
