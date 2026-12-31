@@ -7,7 +7,8 @@ import { writerLanguage } from './documentLanguage';
 import type { PluginDocumentData } from '../stores/pluginDataStore';
 import type { JSONContent } from '@tiptap/react';
 import type { CharacterProfile, TagCategory, TagItem, BeatInfo, BeatColumn, PageLayout } from '../stores/editorStore';
-import { resolveHeaderFooter } from '../stores/editorStore';
+import { resolveFootnotes, resolveHeaderFooter } from '../stores/editorStore';
+import { t } from '../i18n';
 import { CUSTOM_TYPE_TO_FDX } from './fdxParser';
 import { jsonBlockText } from './nodeText';
 import { sanitizeExportFilename } from './exportFilename';
@@ -705,6 +706,25 @@ export function exportFDX(doc: JSONContent, _title: string = 'Untitled', charact
     ), -1)
     : -1;
 
+  // A Note has no paragraph of its own in Final Draft that stays off the page,
+  // so when the writer wants them in the file each goes in as a script note on
+  // the line above it, or the first line of the script when nothing is above. A
+  // Section only names what follows it and is left out.
+  const notesWanted = resolveFootnotes(pageLayout).nonPrintingInFdx;
+  const noteBlocks = new Map<number, string[]>();
+  const carriesNotes = (node: JSONContent) => !isNonPrintingType(node.type)
+    && !['screenplayImage', 'titlePage', 'dualDialogue', 'avBlock'].includes(node.type ?? '');
+  const looseNotes: string[] = [];
+  let noteHolder = doc.content?.findIndex(carriesNotes) ?? -1;
+  doc.content?.forEach((node, index) => {
+    if (carriesNotes(node)) noteHolder = index;
+    if (!notesWanted || node.type !== 'note') return;
+    const text = jsonBlockText(node).trim();
+    if (!text) return;
+    if (noteHolder < 0) looseNotes.push(text);
+    else noteBlocks.set(noteHolder, [...(noteBlocks.get(noteHolder) ?? []), text]);
+  });
+
   if (doc.content) {
     for (let srcIndex = 0; srcIndex < doc.content.length; srcIndex++) {
       const node = doc.content[srcIndex];
@@ -723,10 +743,10 @@ export function exportFDX(doc: JSONContent, _title: string = 'Untitled', charact
           noteTexts.push(`${e.entryLabel}. ${e.title ? `${e.title} — ` : ''}${body}`.trim());
         }
       }
+      noteTexts.push(...(noteBlocks.get(srcIndex) ?? []));
       // FDX has no representation for inserted images — skip them.
-      // Fountain's non-printing structure has no Final Draft equivalent that
-      // stays off the page — a Paragraph of any type prints — so it is left out
-      // rather than smuggled in as Action.
+      // A Paragraph of any type prints, so Sections and Notes are not written as
+      // one: notes are on the lines that carry them (noteBlocks above).
       if (isNonPrintingType(node.type)) continue;
       if (node.type === 'screenplayImage') continue;
       // The title page has already been written to <TitlePage><Content>, which
@@ -782,6 +802,7 @@ export function exportFDX(doc: JSONContent, _title: string = 'Untitled', charact
         emitParagraph(node, '    ', noteTexts);
       }
     }
+    if (looseNotes.length) emitParagraph({ type: 'action' }, '    ', looseNotes);
   }
 
   lines.push('  </Content>');
@@ -851,9 +872,19 @@ export function exportFDX(doc: JSONContent, _title: string = 'Untitled', charact
   return lines.join('\n');
 }
 
-export async function downloadFDX(doc: JSONContent, title: string = 'Untitled', characterProfiles?: CharacterProfile[], tagCategories?: TagCategory[], tags?: TagItem[], beats?: BeatInfo[], beatColumns?: BeatColumn[], pageLayout?: PageLayout, documentFont?: FDXDocumentFont, footnotes?: FootnotePlan | null, revisions?: FDXRevisionState, options: FDXExportOptions = {}) {
+/** What to tell the writer when an .fdx leaves out this script's Note lines, or null when it leaves out none. */
+export function notesLeftOutOfFdx(doc: JSONContent | Record<string, unknown>, pageLayout?: PageLayout): string | null {
+  if (resolveFootnotes(pageLayout).nonPrintingInFdx) return null;
+  if (!(doc as JSONContent).content?.some((node) => node.type === 'note' && jsonBlockText(node).trim())) return null;
+  return t('format:footnote.nonPrintingLeftOut', {
+    element: t('editor:elements.note'), menu: t('menu:format.footnotesEndnotes').replace(/…$/, ''),
+  });
+}
+
+/** Resolves to false when the writer cancelled the save. */
+export async function downloadFDX(doc: JSONContent, title: string = 'Untitled', characterProfiles?: CharacterProfile[], tagCategories?: TagCategory[], tags?: TagItem[], beats?: BeatInfo[], beatColumns?: BeatColumn[], pageLayout?: PageLayout, documentFont?: FDXDocumentFont, footnotes?: FootnotePlan | null, revisions?: FDXRevisionState, options: FDXExportOptions = {}): Promise<boolean> {
   const xml = exportFDX(doc, title, characterProfiles, tagCategories, tags, beats, beatColumns, pageLayout, documentFont, footnotes, revisions, options);
   const filename = `${sanitizeExportFilename(title)}.fdx`;
   const { saveFile } = await import('./fileOps');
-  await saveFile(xml, filename, [{ name: 'Final Draft', extensions: ['fdx'] }]);
+  return saveFile(xml, filename, [{ name: 'Final Draft', extensions: ['fdx'] }]);
 }

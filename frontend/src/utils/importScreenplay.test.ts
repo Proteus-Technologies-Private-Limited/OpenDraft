@@ -12,7 +12,9 @@ import {
   importAccept,
   SCREENPLAY_IMPORT_EXTENSIONS,
 } from './importScreenplay';
-import { useEditorStore } from '../stores/editorStore';
+import { DEFAULT_FOOTNOTES, DEFAULT_PAGE_LAYOUT, resolveFootnotes, useEditorStore } from '../stores/editorStore';
+import { exportFDX, notesLeftOutOfFdx } from './fdxExporter';
+import { hydrateEditorStoresFromContent } from './hydrateStores';
 import { pluginRegistry } from '../plugins/registry';
 import { useFormattingTemplateStore } from '../stores/formattingTemplateStore';
 import type { FormattingTemplate } from '../stores/formattingTypes';
@@ -397,6 +399,38 @@ describe('parseScreenplayImport', () => {
       await parseScreenplayImport('Good.fountain', 'INT. LAB - NIGHT');
 
       expect(useEditorStore.getState().scenes).toEqual([]);
+    });
+  });
+
+  describe('private notes in Final Draft files, chosen for the script before', () => {
+    const chosen = () => useEditorStore.getState().setPageLayout({
+      ...DEFAULT_PAGE_LAYOUT, leftMargin: 2, footnotes: { ...DEFAULT_FOOTNOTES, startAt: 5, nonPrintingInFdx: true },
+    });
+    afterEach(() => useEditorStore.getState().setPageLayout(DEFAULT_PAGE_LAYOUT));
+
+    it('is off for an imported Fountain file, which keeps the margins', async () => {
+      chosen();
+      const { doc } = await parseScreenplayImport('Next.fountain', 'INT. LAB - NIGHT\n\nShe waits.\n\n[[a private note]]\n');
+      const { pageLayout } = useEditorStore.getState();
+      expect(resolveFootnotes(pageLayout)).toEqual({ ...DEFAULT_FOOTNOTES, startAt: 5 });
+      expect(pageLayout.leftMargin).toBe(2);
+
+      const fdx = exportFDX(doc, 'Next', undefined, undefined, undefined, undefined, undefined, pageLayout);
+      expect(fdx).not.toContain('a private note');
+      expect(notesLeftOutOfFdx(doc, pageLayout)).toContain('were left out');
+    });
+
+    it('is off for a saved script that brings no page layout, and as saved for one that does', () => {
+      chosen();
+      hydrateEditorStoresFromContent({ type: 'doc', content: [], _notes: [] });
+      expect(useEditorStore.getState().pageLayout.footnotes).not.toHaveProperty('nonPrintingInFdx');
+      expect(useEditorStore.getState().pageLayout.leftMargin).toBe(2);
+
+      chosen();
+      const saved = useEditorStore.getState().pageLayout;
+      resetStoresForImport();
+      hydrateEditorStoresFromContent({ type: 'doc', content: [], _notes: [], _pageLayout: saved });
+      expect(resolveFootnotes(useEditorStore.getState().pageLayout).nonPrintingInFdx).toBe(true);
     });
   });
 

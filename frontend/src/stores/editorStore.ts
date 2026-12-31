@@ -432,6 +432,11 @@ export interface FootnoteSettings {
   numbering: 'continuous' | 'restartEachPage';
   /** Whether printed notes reach the PDF, Word and Final Draft exports. */
   includeInExports: boolean;
+  /** Whether Note lines, which never print, go into .fdx files as script notes.
+   *  Its own choice, whatever the printed notes do: these can be private.
+   *  Only kept when on: an older version sharing the script refuses a page
+   *  layout with a setting it does not know. */
+  nonPrintingInFdx?: boolean;
 }
 
 export const DEFAULT_FOOTNOTES: FootnoteSettings = {
@@ -459,6 +464,7 @@ export function resolveFootnotes(layout: PageLayout | undefined): FootnoteSettin
   if (f.placement === 'endnote' || f.numbering !== 'restartEachPage') f.numbering = 'continuous';
   f.enabled = f.enabled === true;
   f.includeInExports = f.includeInExports !== false;
+  if (f.nonPrintingInFdx !== true) delete f.nonPrintingInFdx;
   return f;
 }
 

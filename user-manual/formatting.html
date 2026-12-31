@@ -280,7 +280,7 @@
     </ul>
 
     <h3 id="changing-format">Changing a Script&rsquo;s Format</h3>
-    <p>A format changes how your script looks: indents, spacing, capitals, page breaks and the runtime estimate. It never rewrites your text. To switch, open <strong>Format &gt; Formatting Template&hellip;</strong>, choose a format and click <strong>Apply</strong>.</p>
+    <p>A format changes how your script looks: indents, spacing, capitals, page breaks and the runtime estimate. It never rewrites your text, except that a <a href="#scriptment">scriptment</a> can be turned into script pages on the way. To switch, open <strong>Format &gt; Formatting Template&hellip;</strong>, choose a format and click <strong>Apply</strong>.</p>
     <ul>
       <li><strong>An empty script</strong> takes the new format straight away, along with the format&rsquo;s starting outline (for example TEASER, ACT ONE and TAG in a 1-Hour TV Drama).</li>
       <li><strong>A script with pages</strong> asks first. The confirmation lists what will change for the elements your script contains, such as <em>Scene Heading: blank lines before 2 &rarr; 1</em> or <em>Each New Act starts on a new page</em>. If nothing on the page will move, it says so. Some formats differ from each other mostly in their act structure: a 1-Hour TV Drama has the same layout as a Film Screenplay.</li>
@@ -485,6 +485,22 @@
       <li><strong>Animation</strong> &mdash; an animated episode of 11 or 22 minutes, on the screenplay page written fuller for the people who draw and score it. See <a href="#animation">Animation Scripts</a>.</li>
       <li><strong>Vertical Series</strong> &mdash; micro drama for phone screens: dozens of one- to three-minute episodes in one script. Each episode opens with an <strong>Episode</strong> heading (centred, bold, underlined caps: EPISODE 1, EPISODE 2&hellip;) and screenplay elements below. Enter after the heading goes to a Scene Heading, but an episode can carry straight on from the last scene: press Tab for Action instead. Episodes do not start a new page. <span id="episode-markers"></span>To plan where viewers are held, right-click a line and choose <strong>Mark as Hook</strong>, for an opening beat or a cliffhanger, or right-click anywhere in an episode and choose <strong>Paywall Before This Episode</strong>; both are also in <strong>Edit &gt; Episode Markers</strong>. A script has one paywall, so choosing another episode moves it. The badges in the left margin (a bolt for a hook, a padlock for the paywall) never print, and the <a href="script-statistics.html#episodes">Episodes report</a> lists them all. The markers are kept in the script and in <code>.odraft</code> files, not in Final Draft, Fade In or Fountain files, and an older version of OpenDraft drops them when it saves.</li>
     </ul>
+
+    <h3 id="scriptment">Scriptments</h3>
+
+    <p>A scriptment is part treatment, part script: the story in prose, scene by scene, with dialogue wherever you already have it. To start one, tick <em>Scriptment</em> (listed under <em>Outline</em>) in <strong>Format &gt; Script Format Preferences&hellip;</strong> and choose it in the format picker when you create a new script; a new script opens with a short sample scene to write over.</p>
+    <ul>
+      <li><strong>Scene Heading</strong> &mdash; as in a screenplay, so the Scenes navigator, index cards and outline work from the start.</li>
+      <li><strong>Prose</strong> &mdash; what happens, at whatever length you like. Press <strong>Enter</strong> for the next paragraph.</li>
+      <li><strong>Dialogue</strong> &mdash; write a line into the prose as a paragraph of its own, <code>MAYA: Where were you?</code>, or press <strong>Tab</strong> after a paragraph for a character name with the dialogue under it. After the dialogue, <strong>Enter</strong> goes back to the prose and <strong>Tab</strong> starts the next speaker.</li>
+    </ul>
+
+    <p><strong>Turning it into a script.</strong> Choose the format you want in <strong>Format &gt; Formatting Template&hellip;</strong> and click <strong>Apply</strong>. Before anything changes, you are asked about two things:</p>
+    <ul>
+      <li><strong>Dialogue in the prose.</strong> Lines such as <code>MAYA (quietly): Where were you?</code> become a character name, a parenthetical and dialogue. The names found are listed with the number of lines each has; untick one to leave its lines alone. Names are found in capitals, or in any letters once the script has that character. <code>SUPER:</code>, <code>CUT TO:</code> and similar directions are not taken for names. Dialogue inside a sentence (<em>Maya asks, &ldquo;Where were you?&rdquo;</em>) stays in the prose.</li>
+      <li><strong>The rest of the prose.</strong> Keep it as Action and edit it into script pages, or turn it into notes, which stay beside the scenes on screen and do not print, and write each scene fresh. A Fountain export carries them as Fountain notes; PDF, Word and Fade In files leave them out. Final Draft files leave them out too unless you tick <em>Include notes that do not print in Final Draft files</em>, which appears when you choose notes here and is also in the <a href="script-notes.html#footnote-settings">footnote settings</a>.</li>
+    </ul>
+    <p>You can undo the change from the message that appears afterwards. To keep the scriptment as well, save it as a draft first in <strong>File &gt; Versions &gt; <a href="version-history.html#drafts">Drafts&hellip;</a></strong>. The two choices are not offered while you are suggesting changes. A paragraph with <em>alternates</em> stays as it is.</p>
 
     <h3 id="manuscript">Manuscripts (Novels and Prose)</h3>
 

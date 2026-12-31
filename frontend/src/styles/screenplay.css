@@ -14989,7 +14989,8 @@ del.suggestion-delete {
   font-size: 14px;
   color: var(--fd-text);
 }
-.template-conflict-checkbox input[type="checkbox"] {
+.template-conflict-checkbox input[type="checkbox"],
+.template-conflict-checkbox input[type="radio"] {
   margin-top: 3px;
   flex-shrink: 0;
 }
@@ -15042,6 +15043,11 @@ del.suggestion-delete {
 }
 .format-change-toggle { margin: 4px 0 10px; }
 .format-change-undo-note { margin: 4px 0 0; }
+.scriptment-speakers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
 .act-structure-editor {
   display: flex;
   flex-direction: column;

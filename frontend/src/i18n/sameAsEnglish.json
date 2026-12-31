@@ -67,7 +67,8 @@
     "tools:statistics.timing.total",
     "tools:budget.total",
     "tools:budget.sectionTotal",
-    "tools:budget.subtotal"
+    "tools:budget.subtotal",
+    "templates:system.scriptment.name"
   ],
   "fr": [
     "a11y:colors.indigo",
@@ -322,7 +323,9 @@
     "story:room.date",
     "story:room.notes",
     "tools:rights.note",
-    "tools:playCheck.measures.pages"
+    "tools:playCheck.measures.pages",
+    "templates:system.scriptment.name",
+    "templates:system.scriptment.prose"
   ],
   "pt": [
     "addons:assistant.settings.addressExamples",
@@ -411,7 +414,8 @@
     "tools:budget.subtotal",
     "tools:budget.namedPercent",
     "tools:shootLog.take",
-    "tools:shootLog.takes"
+    "tools:shootLog.takes",
+    "templates:system.scriptment.name"
   ],
   "tr": [
     "addons:assistant.settings.addressExamples",
@@ -441,7 +445,8 @@
     "templates:system.podcast.name",
     "toolbar:fontPicker.group.cjk",
     "tools:goals.sprint.title",
-    "tools:sides.modes.sides"
+    "tools:sides.modes.sides",
+    "templates:system.scriptment.name"
   ],
   "hi": [
     "common:altText.short",

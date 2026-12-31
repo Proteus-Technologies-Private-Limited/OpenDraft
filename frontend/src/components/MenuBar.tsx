@@ -65,7 +65,7 @@ import type { Editor as TiptapEditor } from '@tiptap/react';
  */
 // The title page's word count is brought up to date first: in a shared session it is not rewritten as people type.
 const exportJSON = (editor: TiptapEditor) => withoutSuggestionsJSON(titlePageWordCountJSON(editor.state));
-import { downloadFDX } from '../utils/fdxExporter';
+import { downloadFDX, notesLeftOutOfFdx } from '../utils/fdxExporter';
 import { downloadFountain } from '../utils/fountainExporter';
 import { exportFadeIn } from '../utils/osfExporter';
 import {
@@ -820,6 +820,16 @@ const MenuBar: React.FC<MenuBarProps> = ({
     [editor, buildSaveContent],
   );
 
+  /** Files this window has already said it leaves Note lines out of: a save is too frequent to say it each time. */
+  const toldNotesLeftOut = useRef(new Set<string>());
+  const tellNotesLeftOut = useCallback((path: string, content: Record<string, unknown> | null | undefined) => {
+    if (!content || toldNotesLeftOut.current.has(path)) return;
+    const leftOut = notesLeftOutOfFdx(content, useEditorStore.getState().pageLayout);
+    if (!leftOut) return;
+    toldNotesLeftOut.current.add(path);
+    showToast(leftOut, 'info');
+  }, []);
+
   /**
    * Write the open document back over the file it was opened from.
    *
@@ -856,6 +866,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
       const savedPayload = buildSaveContent();
       if (savedPayload) onDocumentSaved?.(JSON.stringify(savedPayload));
       clearRecoverySnapshot();
+      if (!auto && origin.format === 'fdx') tellNotesLeftOut(origin.bookmark, savedPayload);
       return true;
     } catch (err) {
       if (err instanceof ExternalSaveCancelled) { setSaveStatus('unsaved'); return false; }
@@ -870,7 +881,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
       }
       return false;
     }
-  }, [editor, serializeForOrigin, buildSaveContent, onDocumentSaved, captureWritingSave]);
+  }, [editor, serializeForOrigin, buildSaveContent, onDocumentSaved, captureWritingSave, tellNotesLeftOut]);
 
   // ── Save current editor content to backend ──
   const {
@@ -922,6 +933,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
         showToast(externalScreenplay(fileStatus.path)
           ? t('menu:toasts.savedNotToFileReview', { name, error: fileStatus.error })
           : t('menu:toasts.savedNotToFileRetry', { name, error: fileStatus.error }), 'error');
+      } else if (fileStatus?.state === 'synced' && extensionOfPath(fileStatus.path) === 'fdx') {
+        tellNotesLeftOut(fileStatus.path, content);
       }
       // The user's real copy now holds this text, so there is nothing left to
       // recover. Cleared here too, not only by the snapshot hook, so the copy is
@@ -948,7 +961,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
       reportSaveError(err, 'manual-save');
     }
     return saved;
-  }, [editor, currentProject, currentScriptId, buildSaveContent, setSaveAsOpen, saveInPlace, onDocumentSaved, captureWritingSave]);
+  }, [editor, currentProject, currentScriptId, buildSaveContent, setSaveAsOpen, saveInPlace, onDocumentSaved, captureWritingSave, tellNotesLeftOut]);
 
   /**
    * Leave the editor for another screen of the app.
@@ -2647,11 +2660,14 @@ const MenuBar: React.FC<MenuBarProps> = ({
     if (!editor) return;
     try {
       const s = useEditorStore.getState();
-      await downloadFDX(exportJSON(editor), documentTitle, s.characterProfiles, s.tagCategories, s.tags, s.beats, s.beatColumns, s.pageLayout,
+      const json = exportJSON(editor);
+      const saved = await downloadFDX(json, documentTitle, s.characterProfiles, s.tagCategories, s.tags, s.beats, s.beatColumns, s.pageLayout,
         { family: s.fontFamily, size: s.fontSize },
-        buildExportFootnotePlan(exportJSON(editor), s.pageLayout, s.notes, s.generalNotes),
+        buildExportFootnotePlan(json, s.pageLayout, s.notes, s.generalNotes),
         { mode: s.revisionMode, color: s.revisionColor, settings: s.revisionSettings },
           { sceneNumbersVisible: s.sceneNumbersVisible, elementNumbersVisible: s.elementNumbersVisible, pluginData: usePluginDataStore.getState().data });
+      const leftOut = saved ? notesLeftOutOfFdx(json, s.pageLayout) : null;
+      if (leftOut) showToast(leftOut, 'info');
     } catch (err) {
       console.error('FDX export failed:', err);
       showToast(t('menu:toasts.exportFailed', { message: err instanceof Error ? err.message : String(err) }), 'error');
@@ -5851,6 +5867,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 <li><strong>Plan the Inner and Outer Journey</strong> &mdash; In the Beat Board&rsquo;s <em>Templates&hellip;</em>, <em>Inner and Outer Journey</em> lays out eight sequences, with the hook and the lock, and puts how your hero changes inside at the top of each act. A last column asks what each character is for.</li>
                 <li><strong>Page Limits for Self-Tape Sides</strong> &mdash; When you make sides for a self-taped audition, <em>Sides &amp; Selected Pages</em> can now tell you if they run over SAG-AFTRA&rsquo;s page limit. Choose the first self-tape, a low budget one or a later one under <em>Self-tape page limit</em>.</li>
                 <li><strong>Check a Play Against a Call for Plays</strong> &mdash; With a play open, <em>Tools &rarr; Analytics &rarr; Check Before Upload&hellip;</em> compares it with what a theatre or contest asks for. Type in the limits its call gives for running time, pages, actors and the length of the synopsis, and say whether it wants a character page or a script without your name.</li>
+                <li><strong>Scriptment: a Prose Outline With Dialogue</strong> &mdash; Tell the story in prose under scene headings and put in the dialogue you already have, on a line such as <em>MAYA: Where were you?</em> or under a character name. When you are ready for pages, choose a script format in <em>Format &rarr; Formatting Template&hellip;</em>: those lines become dialogue, and the prose becomes action or notes that do not print. Turn the format on in <em>Format &rarr; Script Format Preferences&hellip;</em>.</li>
               </ul>
               <div className="about-subsection-title">v2.21.0</div>
               <ul className="about-list">
