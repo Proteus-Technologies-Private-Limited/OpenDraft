@@ -228,6 +228,7 @@ export function resetStoresForImport(): void {
   store.setPlotlines([]);
   store.setSavedSceneFilters([]);
   store.setShootingSchedule([]);
+  store.setScheduleBaseline(null);
   store.setBudget(null);
   store.setShootLog(null);
   store.setPromptBook(null);

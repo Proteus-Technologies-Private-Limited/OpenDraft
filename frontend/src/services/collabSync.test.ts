@@ -172,6 +172,14 @@ describe('collaborating on notes', () => {
     expect(useEditorStore.getState().selfCheck).toEqual([]);
   });
 
+  it('drops a guest\'s own schedule record when the host keeps none', () => {
+    peer.getMap<string>('metadata').set('shootingSchedule', '[]');
+    useEditorStore.getState().setScheduleBaseline({ takenAt: 'T0', scenes: [] });
+    exchange();
+    startCollabSync(mine, false);
+    expect(useEditorStore.getState().scheduleBaseline).toBeNull();
+  });
+
   it('forgets old deletions when a session starts', () => {
     const tombs = mine.getMap<string>('noteTombstones');
     tombs.set('old', new Date(Date.now() - NOTE_TOMBSTONE_TTL_MS - 1000).toISOString());

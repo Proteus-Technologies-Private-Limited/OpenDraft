@@ -18,6 +18,7 @@ import type { DraftTree } from '../utils/draftTree';
 import { normalizeSchedule, type ShootDay } from '../utils/shootingSchedule';
 import { normalizeBudget, type Budget } from '../utils/budget';
 import { normalizeShootLog, type ShootLog } from '../utils/shootLog';
+import { normalizeScheduleBaseline, type ScheduleBaseline } from '../utils/scheduleBaseline';
 import { normalizePromptBook, type PromptBook } from '../utils/promptBook';
 import { normalizeBoards, type VisualBoard } from '../utils/visualBoards';
 import { normalizeDistribution, type Distribution } from '../utils/distribution';
@@ -1135,6 +1136,9 @@ interface EditorState {
   /** Shoot days in order, each with its scenes (utils/shootingSchedule). */
   shootingSchedule: ShootDay[];
   setShootingSchedule: (days: unknown) => void;
+  /** The scenes as they read when they were scheduled (utils/scheduleBaseline); null until one is. */
+  scheduleBaseline: ScheduleBaseline | null;
+  setScheduleBaseline: (baseline: unknown) => void;
   /** The production budget (utils/budget); null until the writer starts one. */
   budget: Budget | null;
   setBudget: (budget: unknown) => void;
@@ -1966,6 +1970,8 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
   setPlotlines: (plotlines) => set({ plotlines: normalizePlotlines(plotlines) }),
   shootingSchedule: [],
   setShootingSchedule: (days) => set({ shootingSchedule: normalizeSchedule(days) }),
+  scheduleBaseline: null,
+  setScheduleBaseline: (baseline) => set({ scheduleBaseline: normalizeScheduleBaseline(baseline) }),
   budget: null,
   setBudget: (budget) => set({ budget: normalizeBudget(budget) }),
   shootLog: null,

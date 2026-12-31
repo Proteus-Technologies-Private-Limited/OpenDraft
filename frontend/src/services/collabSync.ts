@@ -52,6 +52,7 @@ const SYNC_KEYS = [
   'beatColumns',
   'plotlines',
   'shootingSchedule',
+  'scheduleBaseline',
   'budget',
   'shootLog',
   'promptBook',
@@ -156,6 +157,7 @@ export function startCollabSync(
       metaMap!.set('beatColumns', JSON.stringify(store.beatColumns));
       metaMap!.set('plotlines', JSON.stringify(store.plotlines));
       metaMap!.set('shootingSchedule', JSON.stringify(store.shootingSchedule));
+      metaMap!.set('scheduleBaseline', JSON.stringify(store.scheduleBaseline));
       metaMap!.set('budget', JSON.stringify(store.budget));
       metaMap!.set('shootLog', JSON.stringify(store.shootLog));
       metaMap!.set('promptBook', JSON.stringify(store.promptBook));
@@ -297,6 +299,7 @@ function takeSnapshot(): Record<SyncKey, string> {
     beatColumns: JSON.stringify(s.beatColumns),
     plotlines: JSON.stringify(s.plotlines),
     shootingSchedule: JSON.stringify(s.shootingSchedule),
+    scheduleBaseline: JSON.stringify(s.scheduleBaseline),
     budget: JSON.stringify(s.budget),
     shootLog: JSON.stringify(s.shootLog),
     promptBook: JSON.stringify(s.promptBook),
@@ -569,6 +572,14 @@ function applyYjsToStore() {
     const sch = metaMap.get('shootingSchedule');
     if (sch) {
       try { store.setShootingSchedule(JSON.parse(sch)); } catch { /* ignore */ }
+    }
+
+    const scheduled = metaMap.get('scheduleBaseline');
+    if (scheduled) {
+      try { store.setScheduleBaseline(JSON.parse(scheduled)); } catch { /* ignore */ }
+    } else if (sch) {
+      // Hosted by a version that keeps none: ours is of the script open before.
+      store.setScheduleBaseline(null);
     }
 
     const bud = metaMap.get('budget');
