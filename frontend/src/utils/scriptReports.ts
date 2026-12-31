@@ -40,6 +40,8 @@ import { elementReport, textReport } from './elementReports';
 import { repeatedPhrasesReport, wordUsageReport } from './wordUsage';
 import { episodesReport } from './episodesReport';
 import { hasEpisodeMarkers, isEpisodeFormat } from './episodeMarkers';
+import { branchesReport } from './branchesReport';
+import { hasBranches, isInteractiveFormat } from './branches';
 import type { FormattingTemplate } from '../stores/formattingTypes';
 import { omittedScenesReport } from './sceneLists';
 import { characterArcsReport, wantAndNeedReport } from './characterArcs';
@@ -877,6 +879,8 @@ export const BUILT_IN_REPORTS: BuiltInReport[] = [
     appliesTo: (doc, template) => template.id === MUSICAL_ID || collectMusicalNumbers(doc).length > 0 },
   { id: 'episodes', get label() { return t('messages:reports.episodes.label'); }, get description() { return t('messages:reports.episodes.description'); }, build: (input) => episodesReport(input),
     appliesTo: (doc, template) => isEpisodeFormat(template) || hasEpisodeMarkers(doc) },
+  { id: 'branches', get label() { return t('story:branches.report.label'); }, get description() { return t('story:branches.report.description'); }, build: (input) => branchesReport(input),
+    appliesTo: (doc, template) => isInteractiveFormat(template) || hasBranches(doc) },
   { id: 'elements', get label() { return t('messages:reports.elements.label'); }, get description() { return t('messages:reports.elements.description'); }, build: elementReport },
   { id: 'text', get label() { return t('messages:reports.text.label'); }, get description() { return t('messages:reports.text.description'); }, build: textReport },
   { id: 'notes', get label() { return t('messages:reports.notes.label'); }, get description() { return t('messages:reports.notes.description'); }, build: (input) => buildNotesReport(input, false) },

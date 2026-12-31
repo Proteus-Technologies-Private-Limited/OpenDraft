@@ -5,6 +5,10 @@ import { usePluginDataStore } from '../stores/pluginDataStore';
 import { ModalOverlay } from './ModalOverlay';
 import type { JSONContent } from '@tiptap/react';
 import { withoutSuggestionsJSON } from '../editor/suggestions';
+import { templateForSavedContent } from '../stores/formattingTemplateStore';
+import { INDUSTRY_STANDARD_TEMPLATE } from '../stores/industryStandardTemplate';
+import { withPrintedTargets } from '../utils/branches';
+import { targetStyleOf } from '../utils/branchTargetStyle';
 import { DEFAULT_SCRIPT_PROFILE } from '../utils/scriptProfile';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
@@ -1128,7 +1132,8 @@ const ProjectView: React.FC = () => {
         if (format === 'fountain') {
           // Pending suggestions stay out of every file but .odraft (editor/suggestions).
           const content = { ...saved, ...(withoutSuggestionsJSON(saved as JSONContent) as Record<string, unknown>) };
-          await downloadFountain(content as JSONContent, resp.meta.title || 'Untitled', { // i18n-ignore: becomes the exported file's name
+          const targets = targetStyleOf(templateForSavedContent(content) ?? INDUSTRY_STANDARD_TEMPLATE, content._sceneNumbersVisible === true);
+          await downloadFountain(withPrintedTargets(content as JSONContent, targets), resp.meta.title || 'Untitled', { // i18n-ignore: becomes the exported file's name
             revisionSettings: readRevisionState(content).revisionSettings,
             sceneNumbersVisible: content._sceneNumbersVisible === true,
             pluginData: normalizePluginData(content._pluginData),

@@ -20,6 +20,7 @@ import { ONE_HOUR_DRAMA_TEMPLATE, ONE_HOUR_DRAMA_ID } from './templates/oneHourD
 import { ANIMATION_TEMPLATE, ANIMATION_ID } from './templates/animationTemplate';
 import { HALF_HOUR_SINGLE_CAM_TEMPLATE, HALF_HOUR_SINGLE_CAM_ID } from './templates/halfHourSingleCamTemplate';
 import { VERTICAL_SERIES_TEMPLATE, VERTICAL_SERIES_ID } from './templates/verticalSeriesTemplate';
+import { INTERACTIVE_TEMPLATE, INTERACTIVE_ID } from './templates/interactiveTemplate';
 import { STAGE_PLAY_TEMPLATE, STAGE_PLAY_ID } from './templates/stagePlayTemplate';
 import { STAGE_PLAY_UK_TEMPLATE, STAGE_PLAY_UK_ID } from './templates/stagePlayUkTemplate';
 import { MUSICAL_TEMPLATE, MUSICAL_ID } from './templates/musicalTemplate';
@@ -54,6 +55,7 @@ export const SYSTEM_TEMPLATES: Record<string, FormattingTemplate> = {
   [AV_SCRIPT_ID]: AV_SCRIPT_TEMPLATE,
   [MANUSCRIPT_ID]: MANUSCRIPT_TEMPLATE,
   [SHORT_STORY_ID]: SHORT_STORY_TEMPLATE,
+  [INTERACTIVE_ID]: INTERACTIVE_TEMPLATE,
 };
 
 /** Works in older WebViews as well as current browsers. */
@@ -80,6 +82,7 @@ export const SYSTEM_TEMPLATE_LIST: FormattingTemplate[] = [
   AV_SCRIPT_TEMPLATE,
   MANUSCRIPT_TEMPLATE,
   SHORT_STORY_TEMPLATE,
+  INTERACTIVE_TEMPLATE,
 ];
 
 interface FormattingTemplateState {

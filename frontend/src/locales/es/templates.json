@@ -84,6 +84,11 @@
       "description": "Microdrama para pantallas de móvil: muchos episodios de uno a tres minutos en un solo guion, cada uno bajo un encabezado EPISODIO centrado, con elementos de guion debajo.",
       "tagline": "Microdrama, episodios de 1 a 3 minutos",
       "episode": "Episodio"
+    },
+    "interactive": {
+      "name": "Guion interactivo",
+      "description": "Guiones ramificados para juegos, cine interactivo y audio: elementos de guion con opciones enlazadas a las escenas a las que llevan, un mapa de ramas y finales.",
+      "tagline": "Juegos y cine interactivo, con opciones enlazadas"
     }
   },
   "group": {
@@ -92,7 +97,8 @@
     "audio": "Audio",
     "comics": "Cómics",
     "av": "AV",
-    "prose": "Prosa"
+    "prose": "Prosa",
+    "interactive": "Interactivo"
   },
   "picker": {
     "title": "Elegir formato de guion",

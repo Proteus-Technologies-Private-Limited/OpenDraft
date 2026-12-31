@@ -24,6 +24,7 @@ export { CustomElement } from './CustomElement';
 export { StartsNewPage, selectionStartsNewPage, PAGE_BREAKABLE_TYPES } from './StartsNewPage';
 export { Bookmark, bookmarkPluginKey } from './Bookmark';
 export { EpisodeMarkers } from './EpisodeMarkers';
+export { Branches } from './Branches';
 export { Alternates } from './Alternates';
 export { Suggestions, SuggestionInsert, SuggestionDelete, SuggestionFormat, suggestionsPluginKey } from './Suggestions';
 export { AvBlock, AvRow, AvCell, AvPara, AvShot, AvDirection, AvGraphic, AvImage, AvKeymap, AvCueDecorations, AvBlockExtensions } from './AvBlock';

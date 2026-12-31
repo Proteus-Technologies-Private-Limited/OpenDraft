@@ -84,6 +84,11 @@
       "description": "Micro drama for phone screens: many one- to three-minute episodes in one script, each under a centred EPISODE heading, with screenplay elements below.",
       "tagline": "Micro drama, episodes of 1 to 3 minutes",
       "episode": "Episode"
+    },
+    "interactive": {
+      "name": "Interactive Script",
+      "description": "Branching scripts for games, interactive film and audio: screenplay elements with choices linked to the scenes they lead to, a branch map, and endings.",
+      "tagline": "Games and interactive film, with linked choices"
     }
   },
   "group": {
@@ -92,7 +97,8 @@
     "audio": "Audio",
     "comics": "Comics",
     "av": "AV",
-    "prose": "Prose"
+    "prose": "Prose",
+    "interactive": "Interactive"
   },
   "picker": {
     "title": "Choose script format",

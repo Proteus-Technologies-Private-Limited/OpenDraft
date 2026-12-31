@@ -84,6 +84,11 @@
       "description": "Microdrama para telas de celular: muitos episódios de um a três minutos em um só roteiro, cada um sob um título EPISÓDIO centralizado, com elementos de roteiro abaixo.",
       "tagline": "Microdrama, episódios de 1 a 3 minutos",
       "episode": "Episódio"
+    },
+    "interactive": {
+      "name": "Roteiro interativo",
+      "description": "Roteiros ramificados para jogos, filmes interativos e áudio: elementos de roteiro com escolhas ligadas às cenas a que levam, um mapa de ramificações e finais.",
+      "tagline": "Jogos e filmes interativos, com escolhas ligadas"
     }
   },
   "group": {
@@ -92,7 +97,8 @@
     "audio": "Áudio",
     "comics": "Quadrinhos",
     "av": "AV",
-    "prose": "Prosa"
+    "prose": "Prosa",
+    "interactive": "Interativo"
   },
   "picker": {
     "title": "Escolher formato de roteiro",

@@ -301,7 +301,8 @@
     "writingSuggestions": "Writing Suggestions…",
     "grammarSpellingSettings": "Grammar & Spelling Settings…",
     "sceneVersions": "Scene Versions…",
-    "sceneVersionsTip": "List the scenes that have other versions, switch between them and copy the list"
+    "sceneVersionsTip": "List the scenes that have other versions, switch between them and copy the list",
+    "choiceSettings": "Choice Settings…"
   },
   "format": {
     "format": "Format",
@@ -527,7 +528,9 @@
     "storyBibleTip": "Props, places, rules and lore, linked to each other and to the characters",
     "thesaurus": "Thesaurus…",
     "uploadCheck": "Check Before Upload…",
-    "uploadCheckTip": "Compare the script with The Black List’s page limits and format rules"
+    "uploadCheckTip": "Compare the script with The Black List’s page limits and format rules",
+    "branchMap": "Branch Map…",
+    "branchMapTip": "See where every choice leads, find loose ends, and play the story through"
   },
   "palette": {
     "nothing": "No command matches “{{query}}”"

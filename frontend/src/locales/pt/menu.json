@@ -306,7 +306,8 @@
     "writingSuggestions": "Sugestões de escrita…",
     "grammarSpellingSettings": "Configurações de gramática e ortografia…",
     "sceneVersions": "Versões de cena…",
-    "sceneVersionsTip": "Lista as cenas que têm outras versões, alterna entre elas e copia a lista"
+    "sceneVersionsTip": "Lista as cenas que têm outras versões, alterna entre elas e copia a lista",
+    "choiceSettings": "Configurações da escolha…"
   },
   "format": {
     "format": "Formatar",
@@ -532,7 +533,9 @@
     "storyBibleTip": "Objetos, lugares, regras e lore, ligados entre si e aos personagens",
     "thesaurus": "Dicionário de sinônimos…",
     "uploadCheck": "Verificar antes de enviar…",
-    "uploadCheckTip": "Compara o roteiro com os limites de páginas e as regras de formato de The Black List"
+    "uploadCheckTip": "Compara o roteiro com os limites de páginas e as regras de formato de The Black List",
+    "branchMap": "Mapa de ramificações…",
+    "branchMapTip": "Veja aonde leva cada escolha, encontre pontas soltas e percorra a história"
   },
   "palette": {
     "nothing": "Nenhum comando corresponde a “{{query}}”"

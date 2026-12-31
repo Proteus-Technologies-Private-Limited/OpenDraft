@@ -486,6 +486,36 @@
       <li><strong>Vertical Series</strong> &mdash; micro drama for phone screens: dozens of one- to three-minute episodes in one script. Each episode opens with an <strong>Episode</strong> heading (centred, bold, underlined caps: EPISODE 1, EPISODE 2&hellip;) and screenplay elements below. Enter after the heading goes to a Scene Heading, but an episode can carry straight on from the last scene: press Tab for Action instead. Episodes do not start a new page. <span id="episode-markers"></span>To plan where viewers are held, right-click a line and choose <strong>Mark as Hook</strong>, for an opening beat or a cliffhanger, or right-click anywhere in an episode and choose <strong>Paywall Before This Episode</strong>; both are also in <strong>Edit &gt; Episode Markers</strong>. A script has one paywall, so choosing another episode moves it. The badges in the left margin (a bolt for a hook, a padlock for the paywall) never print, and the <a href="script-statistics.html#episodes">Episodes report</a> lists them all. The markers are kept in the script and in <code>.odraft</code> files, not in Final Draft, Fade In or Fountain files, and an older version of OpenDraft drops them when it saves.</li>
     </ul>
 
+    <h3 id="interactive">Interactive Scripts</h3>
+
+    <p>The built-in <strong>Interactive Script</strong> format is for games, interactive film and any other story where the audience decides what happens next. To start one, tick <em>Interactive Script</em> in <strong>Format &gt; Script Format Preferences&hellip;</strong> and choose it in the format picker when you create a new script. It is the screenplay page with three more elements:</p>
+    <ul>
+      <li><strong>Choice</strong> &mdash; something the player can choose. Press <strong>Enter</strong> for the next one: choices under one another are offered together. <strong>Tab</strong> goes back to Action.</li>
+      <li><strong>Go To</strong> &mdash; sends the story to another scene without asking. It needs no words of its own.</li>
+      <li><strong>Ending</strong> &mdash; the name of one of the ways the story can end.</li>
+    </ul>
+    <p>A scene with none of these runs on into the scene below it, as in any other script.</p>
+
+    <h4 id="choice-settings">Linking a choice to a scene</h4>
+    <p>Click the button in the margin beside a Choice or a Go To, or put the cursor on the line and choose <strong>Edit &gt; Choice Settings&hellip;</strong>. Under <strong>Goes to</strong>, pick a scene, or <strong>New scene&hellip;</strong> to add one at the end of the script and link to it at once. <strong>The lines below the choices</strong> carries on in the same scene, for a choice that only changes a detail. The destination is then written after the choice, such as <code>Open the door -&gt; INT. CELLAR - NIGHT</code>. It follows the scene when you rename or move it, and clicking it takes you there. An orange button means the line is not linked, or its scene has been deleted.</p>
+    <p>A <strong>condition</strong> is anything the story should remember, in your own words, such as <em>has the key</em>. One choice can make it true, and another can be offered only when it is, or only when it is not. Nothing is true at the start. Conditions are not printed.</p>
+
+    <h4 id="branch-map">The branch map</h4>
+    <p><strong>Tools &gt; Branch Map&hellip;</strong> shows the whole story at once:</p>
+    <ul>
+      <li><strong>Map</strong> &mdash; every scene as a box, with arrows for the ways between them. Click a box to see its ways in and out. Scenes nothing leads to are at the bottom.</li>
+      <li><strong>Check</strong> &mdash; choices that are not linked, scenes and lines nobody can reach, conditions that nothing makes true, and places where the story goes round in circles or stops without an Ending. Click one to go to it.</li>
+      <li><strong>Play Through</strong> &mdash; read the script as a player would, choosing as you go, with the conditions that are true shown at the top. <strong>Back</strong> undoes your last choice.</li>
+    </ul>
+    <p>The <a href="script-statistics.html#choices-and-branches">Choices and Branches</a> report lists every choice with its conditions and destination, for a designer or programmer to work from.</p>
+
+    <div class="callout callout-info">
+      <span class="callout-icon">&#8505;&#65039;</span>
+      <div class="callout-content">
+        <p><strong>Good to know:</strong> Only OpenDraft&rsquo;s own file keeps the links and the conditions. Print, PDF, Word, Final Draft and Fountain exports write each destination after its choice as text, and a script you import from one of those needs its choices linked again. If you work directly in a Final Draft, Fountain or Fade In file, save a copy as <code>.odraft</code> to keep them. Links cannot be changed while <strong>Suggest Changes</strong> is on, and reader copies show the choices without their destinations.</p>
+      </div>
+    </div>
+
     <h3 id="manuscript">Manuscripts (Novels and Prose)</h3>
 
     <p>The built-in <strong>Manuscript</strong> format is for novels and other books, set out in standard manuscript format: the one agents and publishers ask for in a submission. To start one, tick <em>Manuscript</em> (listed under <em>Prose</em>) in <strong>Format &gt; Script Format Preferences&hellip;</strong> and choose it in the format picker when you create a new script; a new script opens with a short sample chapter to write over.</p>

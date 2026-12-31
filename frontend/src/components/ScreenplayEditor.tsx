@@ -54,13 +54,14 @@ import {
   FormatOverride, CustomElement, DualDialogue, DualDialogueColumn,
   TitlePage,
   AvBlock, AvRow, AvCell, AvPara, AvShot, AvDirection, AvGraphic, AvImage, AvKeymap, AvCueDecorations,
-  StartsNewPage, Bookmark, EpisodeMarkers, Alternates, Suggestions,
+  StartsNewPage, Bookmark, EpisodeMarkers, Branches, Alternates, Suggestions,
 } from '../editor/extensions';
 import { ElementNumbers, ELEMENT_NUMBERS_REFRESH } from '../editor/extensions/ElementNumbers';
 import { FocusMode, FOCUS_MODE_REFRESH } from '../editor/extensions/FocusMode';
 import { SceneFolding } from '../editor/extensions/SceneFolding';
 import { onBrowserFullscreenExit, setAppFullscreen } from '../services/fullscreen';
 import { getElementNumberingRules } from '../utils/elementNumbers';
+import { activeTargetStyle } from '../utils/branchTargetStyle';
 import { registerAvCellPicker, isInAvCell, AV_BASE_CELL_ELEMENT_IDS } from '../editor/extensions/AvBlock';
 import { avCellElementRules } from '../utils/avCellElements';
 import { isBlankBlock, previousSiblingBlock, blankLineTypeFor } from '../editor/blankLine';
@@ -2719,6 +2720,7 @@ const ScreenplayEditor: React.FC = () => {
       StartsNewPage,
       Bookmark,
       EpisodeMarkers,
+      Branches.configure({ getStyle: activeTargetStyle }),
       SceneFolding.configure({ onFoldedChange: setScenesFolded, onFoldsChange: () => scheduleMeasureOverlaysRef.current() }),
       FocusMode.configure({
         getConfig: () => {

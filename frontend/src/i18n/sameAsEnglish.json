@@ -321,7 +321,8 @@
     "story:storyBible.question.report.question",
     "story:room.date",
     "story:room.notes",
-    "tools:rights.note"
+    "tools:rights.note",
+    "story:branches.condition"
   ],
   "pt": [
     "addons:assistant.settings.addressExamples",

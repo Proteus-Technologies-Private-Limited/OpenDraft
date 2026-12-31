@@ -301,7 +301,8 @@
     "writingSuggestions": "Yazım önerileri…",
     "grammarSpellingSettings": "Dil bilgisi ve yazım ayarları…",
     "sceneVersions": "Sahne sürümleri…",
-    "sceneVersionsTip": "Başka sürümü olan sahneleri listeler, aralarında geçiş yapar ve listeyi kopyalar"
+    "sceneVersionsTip": "Başka sürümü olan sahneleri listeler, aralarında geçiş yapar ve listeyi kopyalar",
+    "choiceSettings": "Seçim ayarları…"
   },
   "format": {
     "format": "Biçim",
@@ -527,7 +528,9 @@
     "storyBibleTip": "Eşyalar, mekânlar, kurallar ve evren bilgisi; birbirine ve karakterlere bağlı",
     "thesaurus": "Eş Anlamlılar Sözlüğü…",
     "uploadCheck": "Yüklemeden Önce Denetle…",
-    "uploadCheckTip": "Senaryoyu The Black List sayfa sınırları ve biçim kurallarıyla karşılaştırır"
+    "uploadCheckTip": "Senaryoyu The Black List sayfa sınırları ve biçim kurallarıyla karşılaştırır",
+    "branchMap": "Dal haritası…",
+    "branchMapTip": "Her seçimin nereye götürdüğünü görün, açık uçları bulun ve hikâyeyi baştan sona oynayın"
   },
   "palette": {
     "nothing": "“{{query}}” ile eşleşen komut yok"

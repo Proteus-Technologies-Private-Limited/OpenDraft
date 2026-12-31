@@ -46,6 +46,13 @@ export function jsonBlockText(node: JSONContent | null | undefined): string {
   return out;
 }
 
+/** The text lines of a block: itself, or each line inside a container such as
+ *  dual dialogue, an AV row or the title page. */
+export function textBlocks(block: JSONContent): JSONContent[] {
+  const inner = (block.content ?? []).filter((child) => child.type !== 'text' && child.type !== BREAK_TYPE);
+  return inner.some((child) => Array.isArray(child.content)) ? inner.flatMap(textBlocks) : [block];
+}
+
 /** The block's text split into the lines the hard breaks divide it into. */
 export function jsonBlockLines(node: JSONContent | null | undefined): string[] {
   return jsonBlockText(node).split('\n');

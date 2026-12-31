@@ -23,6 +23,7 @@ A complete list of features in OpenDraft.
 - **BBC radio formats** -- BBC Radio Drama (Scene Style) and BBC Radio Sitcom (Cue Style): A4, numbered speeches beside the character name, F/X, GRAMS and ATMOS cues
 - **Comic Book format** -- Full comic and graphic novel scripts: pages spelled out (PAGE ONE), panels numbered on each page, captions and balloons lettered across the page
 - **Hook and paywall markers** -- In a Vertical Series, mark the lines that hook the viewer and the episode the paywall comes before; the Episodes report lists every episode's running time, hooks and free or paid side
+- **Interactive Script format** -- Branching scripts for games and interactive film: choices, jumps and endings linked to their scenes, with conditions the story remembers, a branch map, checks for loose ends and scenes nobody can reach, and a play-through
 - **Alternates** -- Keep other versions of a line of dialogue or action, or of a whole scene, beside it and switch between them; only the version showing prints and exports. During a live collaboration session the version shown stays editable, but adding, switching or deleting versions waits until the session ends (or you leave it), so two people switching at once cannot duplicate text
 - **Distraction-free writing** -- Clean, focused interface with minimal chrome
 - **Speed View** -- The page layout without page breaks: one continuous sheet for drafting, while pagination, page count and every export stay unchanged (View → Layout → Speed)

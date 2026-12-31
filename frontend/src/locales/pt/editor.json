@@ -16,7 +16,10 @@
     "castList": "Elenco",
     "section": "Seção (escaleta)",
     "note": "Nota (não impressa)",
-    "titlePage": "Página de rosto"
+    "titlePage": "Página de rosto",
+    "choice": "Escolha",
+    "goTo": "Ir para",
+    "ending": "Final"
   },
   "elementDescriptions": {
     "general": "Texto em largura total, sem formatação de roteiro, e o recuo que você digitar é mantido. Para tudo o que não se encaixa em outro elemento — registros na tela, itens de arquivo, anotações.",
@@ -32,7 +35,10 @@
     "sceneHeading": "Onde e quando uma cena acontece — INT./EXT., locação, hora do dia.",
     "section": "Um título de escaleta, do # Section do Fountain. Só estrutura: aparece no navegador, mas nunca na página impressa. Use Novo ato para uma quebra de ato que o leitor deva ver.",
     "note": "Um comentário para você mesmo, mantido no arquivo e deixado de fora da página impressa.",
-    "avBlock": "Um corpo de Áudio/Vídeo em duas colunas — Vídeo à esquerda, Áudio à direita, uma linha por plano. Usado em comerciais, vídeos corporativos e documentários."
+    "avBlock": "Um corpo de Áudio/Vídeo em duas colunas — Vídeo à esquerda, Áudio à direita, uma linha por plano. Usado em comerciais, vídeos corporativos e documentários.",
+    "choice": "Algo que o jogador pode escolher, ligado à cena a que leva",
+    "goTo": "Leva a história a outra cena sem perguntar",
+    "ending": "Uma das formas como a história pode terminar, com seu nome"
   },
   "spellCheck": {
     "noSuggestions": "Sem sugestões",
@@ -290,7 +296,9 @@
     "panelDescription": "O que o artista desenha neste quadro...",
     "castEntry": "NOME, idade. Descrição.",
     "setting": "Cenário: onde a cena acontece",
-    "atRise": "Ao abrir o pano: quem está em cena, fazendo o quê"
+    "atRise": "Ao abrir o pano: quem está em cena, fazendo o quê",
+    "choice": "O que o jogador pode escolher...",
+    "goTo": "Ir para..."
   },
   "collab": {
     "joining": "Entrando na sessão de colaboração...",

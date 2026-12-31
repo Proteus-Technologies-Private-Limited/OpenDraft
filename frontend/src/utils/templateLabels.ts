@@ -109,6 +109,11 @@ const SYSTEM_TEXT: Record<string, SystemText> = {
     description: () => t('templates:system.shortStory.description'),
     tagline: () => t('templates:system.shortStory.tagline'),
   },
+  __interactive__: {
+    name: () => t('templates:system.interactive.name'),
+    description: () => t('templates:system.interactive.description'),
+    tagline: () => t('templates:system.interactive.tagline'),
+  },
 };
 
 /** The stored (English) label of each element a built-in format renames, as its rules have it. */
@@ -123,6 +128,7 @@ const GROUP_TEXT: Record<string, () => string> = {
   Comics: () => t('templates:group.comics'),
   AV: () => t('templates:group.av'),
   Prose: () => t('templates:group.prose'),
+  Interactive: () => t('templates:group.interactive'),
 };
 
 function systemText(tpl: Pick<FormattingTemplate, 'id' | 'category'>): SystemText | null {

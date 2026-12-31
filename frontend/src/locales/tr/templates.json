@@ -84,6 +84,11 @@
       "description": "Telefon ekranları için mikro dizi: tek senaryoda bir ila üç dakikalık çok sayıda bölüm, her biri ortalanmış BÖLÜM başlığının altında, altında senaryo öğeleri.",
       "tagline": "Mikro dizi, 1 ila 3 dakikalık bölümler",
       "episode": "Bölüm"
+    },
+    "interactive": {
+      "name": "Etkileşimli senaryo",
+      "description": "Oyunlar, etkileşimli film ve ses için dallanan senaryolar: götürdükleri sahnelere bağlı seçimlerle senaryo öğeleri, dal haritası ve sonlar.",
+      "tagline": "Oyunlar ve etkileşimli film, bağlı seçimlerle"
     }
   },
   "group": {
@@ -92,7 +97,8 @@
     "audio": "Ses",
     "comics": "Çizgi roman",
     "av": "AV",
-    "prose": "Düzyazı"
+    "prose": "Düzyazı",
+    "interactive": "Etkileşimli"
   },
   "picker": {
     "title": "Senaryo biçimini seçin",

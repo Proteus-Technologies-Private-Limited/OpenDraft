@@ -84,6 +84,11 @@
       "description": "Micro-série pour écrans de téléphone : de nombreux épisodes d’une à trois minutes dans un seul scénario, chacun sous un titre ÉPISODE centré, avec les éléments de scénario en dessous.",
       "tagline": "Micro-série, épisodes de 1 à 3 minutes",
       "episode": "Épisode"
+    },
+    "interactive": {
+      "name": "Scénario interactif",
+      "description": "Scénarios à embranchements pour le jeu, le film interactif et l’audio : éléments de scénario avec des choix reliés aux scènes où ils mènent, une carte des embranchements et des fins.",
+      "tagline": "Jeux et films interactifs, avec des choix reliés"
     }
   },
   "group": {
@@ -92,7 +97,8 @@
     "audio": "Audio",
     "comics": "BD",
     "av": "AV",
-    "prose": "Prose"
+    "prose": "Prose",
+    "interactive": "Interactif"
   },
   "picker": {
     "title": "Choisir un format de scénario",
