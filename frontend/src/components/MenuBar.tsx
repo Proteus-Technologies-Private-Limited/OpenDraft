@@ -370,6 +370,7 @@ import { confirmTargetName } from '../utils/deleteConfirm';
 import PdfExportDialog, { type PdfExportChoice } from './PdfExportDialog';
 import { sceneHeadings, sceneRangeDocument, sceneSelectionDocument } from '../utils/pdfSceneExport';
 import { withStructureBands } from '../utils/structureBands';
+import { withPromptNotes } from '../utils/promptCopyPdf';
 import { buildFrontPages } from '../utils/frontPages';
 import { activeTimingOptions } from '../utils/scriptTiming';
 import { sceneUidOf } from '../utils/beatScenes';
@@ -3021,7 +3022,10 @@ const MenuBar: React.FC<MenuBarProps> = ({
     try {
       const exported = exportJSON(editor);
       // Bands come from the whole script, so a range that starts mid-act keeps its act's colour.
-      const json = choice.structureBands ? { ...exported, content: withStructureBands(exported.content ?? []) } : exported;
+      const banded = choice.structureBands ? { ...exported, content: withStructureBands(exported.content ?? []) } : exported;
+      const promptBook = choice.promptCopy ? useEditorStore.getState().promptBook : null;
+      // So do the places of cues, which are found among the whole script's lines.
+      const json = promptBook ? withPromptNotes(banded, promptBook) : banded;
       const doc = choice.mode === 'pick'
         ? sceneSelectionDocument(json, {
           scenes: choice.selectedScenes,
@@ -3054,7 +3058,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
         textColors: choice.textColors,
         structureBands: choice.structureBands,
         linedSetups: choice.linedScript ? useEditorStore.getState().shootLog?.setups : null,
-        promptBook: choice.promptCopy ? useEditorStore.getState().promptBook : null,
+        promptBook,
         highlightCharacters: choice.highlightCharacters,
         pageColors: choice.pageColors,
         contentCredentials: choice.contentCredentials,

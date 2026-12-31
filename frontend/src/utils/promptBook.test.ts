@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { JSONContent } from '@tiptap/react';
 import {
   EMPTY_BOOK, calledOn, cueLabel, cueProblems, findPlace, marksOf, nextNumber, normalizePromptBook, numberBetween, placeAt, promptScript,
-  renameInPromptBook, renumbered, stepPlace, type Cue, type Department, type PromptBook,
+  refreshPlaces, renameInPromptBook, renumbered, stepPlace, type Cue, type Department, type PromptBook,
 } from './promptBook';
 import { blockingReport, cueSheetParts, cueSheetReport } from './promptBookReports';
 import { reportsFor } from './scriptReports';
@@ -60,6 +60,25 @@ describe('a place in the words', () => {
     const cut = edited((c) => { c.splice(3, 2); });
     expect(findPlace(placeAt(script, 4, 9), cut)?.check).toBe(true);
     expect(findPlace(placeAt(script, 4, 9), promptScript(doc([])))).toBeNull();
+  });
+
+  it('is a guess when the only line left with its words is among others', () => {
+    const cut = edited((c) => c.splice(11, 2));
+    expect(findPlace(placeAt(script, 12, 0), cut)).toEqual({ line: 6, word: 0, check: true });
+    expect(findPlace(placeAt(script, 6, 0), cut)).toEqual({ line: 6, word: 0, check: false });
+  });
+
+  it('is kept up to date while it is certain, so a later guess lands near it', () => {
+    const at = book([cue('a', '1', 4, 9, 'light', { standby: placeAt(script, 2, 0) })]);
+    const added = Array.from({ length: 30 }, (_, i) => block('action', `Rain ${i}.`));
+    const longer = edited((c) => c.splice(1, 0, ...added));
+    const fresh = refreshPlaces(at, longer);
+    expect([fresh.cues[0].at.line.index, fresh.cues[0].standby!.line.index]).toEqual([34, 32]);
+    expect(refreshPlaces(fresh, longer)).toBe(fresh);
+    const cut = edited((c) => c.splice(1, 4, ...added));
+    expect(findPlace(at.cues[0].at, cut)).toMatchObject({ line: 4, check: true });
+    expect(findPlace(fresh.cues[0].at, cut)).toMatchObject({ line: 34, check: true });
+    expect(refreshPlaces(fresh, cut)).toBe(fresh);
   });
 
   it('works in a play with no scene headings', () => {

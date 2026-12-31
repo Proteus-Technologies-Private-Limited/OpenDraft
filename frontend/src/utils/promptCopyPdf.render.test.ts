@@ -7,7 +7,8 @@ import { describe, expect, it } from 'vitest';
 import type { JSONContent } from '@tiptap/react';
 import { DEFAULT_PAGE_LAYOUT } from '../stores/editorStore';
 import { EMPTY_BOOK, placeAt, promptScript, type Cue, type PromptBook } from './promptBook';
-import { PROMPT_COPY_SCALE, spreadDown, wordSpot } from './promptCopyPdf';
+import { sceneSelectionDocument } from './pdfSceneExport';
+import { PROMPT_COPY_SCALE, spreadDown, withPromptNotes, wordSpot } from './promptCopyPdf';
 
 /** jsPDF binds atob/btoa off `window` at module load — see exportFonts.integration.test.ts. */
 const testWindow = globalThis.window as unknown as Record<string, unknown> | undefined;
@@ -28,9 +29,9 @@ const script = promptScript(doc);
 const cue = (number: string, line: number, more: Partial<Cue> = {}): Cue =>
   ({ id: number, number, department: 'light', text: `Look ${number}`, at: placeAt(script, line, 0), ...more });
 
-async function pages(promptBook: PromptBook | null, content = doc) {
+async function pages(promptBook: PromptBook | null, content = doc, showRevisionMarks = true) {
   const { renderPDF } = await import('./pdfExporter');
-  const { bytes, warning } = await renderPDF(content, 'Test', DEFAULT_PAGE_LAYOUT, { promptBook, tagged: false });
+  const { bytes, warning } = await renderPDF(content, 'Test', DEFAULT_PAGE_LAYOUT, { promptBook, tagged: false, showRevisionMarks });
   const { getDocument } = await import('pdfjs-dist/legacy/build/pdf.mjs');
   const pdf = await getDocument({ data: new Uint8Array(bytes), verbosity: 0 }).promise;
   const out: Array<Array<{ str: string; x: number; size: number }>> = [];
@@ -59,6 +60,33 @@ describe('the prompt copy', () => {
     const { pages: copy, warning } = await pages({ ...EMPTY_BOOK, cues: [cue('1', 2)] }, rewritten);
     expect(copy[0].map((i) => i.str)).toContain('LX 1?');
     expect(warning).toContain('1');
+  });
+
+  it('prints only the cues of the scenes picked, found in the whole script', async () => {
+    const play: JSONContent = { type: 'doc', content: ['1', '2', '3'].flatMap((n) => [
+      block('sceneHeading', `SCENE ${n}`), block('action', `Room ${n}.`), block('character', 'TOM'), block('dialogue', 'Yes.'), block('action', `Dark ${n}.`),
+    ]) };
+    const whole = promptScript(play);
+    const at = (number: string, line: number): Cue => ({ ...cue(number, 0), at: placeAt(whole, line, 0) });
+    const book = { ...EMPTY_BOOK, cues: [at('1', 1), at('2', 3), at('3', 6), at('4', 8), at('5', 13)] };
+    for (const oneScenePerPage of [false, true]) {
+      const { pages: copy, warning } = await pages(book, sceneSelectionDocument(withPromptNotes(play, book), { scenes: [1, 2], oneScenePerPage }));
+      expect(copy.flat().map((i) => i.str).filter((s) => s.startsWith('LX'))).toEqual(['LX 3', 'LX 4', 'LX 5']);
+      expect(warning).toBeUndefined();
+    }
+    const empty = { ...EMPTY_BOOK, cues: [at('1', 1)] };
+    const { pages: none } = await pages(empty, sceneSelectionDocument(withPromptNotes(play, empty), { scenes: [2], oneScenePerPage: false }));
+    expect(none.flat().map((i) => i.str).join(' ')).not.toContain('LX');
+  });
+
+  it('starts the notes clear of the revision marks', async () => {
+    const revised = { ...doc, content: doc.content!.map((n, i) => (i === 2 ? { ...n, attrs: { revised: 'Blue' } } : n)) };
+    const book = { ...EMPTY_BOOK, cues: [cue('1', 2)] };
+    const x = (page: Array<{ str: string; x: number }>, text: string) => page.find((i) => i.str === text)!.x;
+    const [page] = (await pages(book, revised)).pages;
+    expect(x(page, 'LX 1')).toBeGreaterThan(x(page, '*') + 7);
+    const [plain] = (await pages(book, revised, false)).pages;
+    expect(x(plain, 'LX 1')).toBeLessThan(x(page, 'LX 1'));
   });
 
   it('leaves the script as it was without a cue', async () => {

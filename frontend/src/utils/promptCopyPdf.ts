@@ -25,8 +25,23 @@ export interface MarginNote {
   check: boolean;
 }
 
+const NOTES_ATTR = 'promptNotes';
+
+/**
+ * The script with each block's notes stamped on it. Done to the whole script
+ * before scenes are picked out of it, so that places are found among all its
+ * lines, and a cue of a scene that is left out is left out with it.
+ */
+export function withPromptNotes(doc: JSONContent, book: PromptBook | null): JSONContent {
+  const notes = marginNotes(book, doc);
+  return { ...doc, content: (doc.content ?? []).map((block, i) => ({ ...block, attrs: { ...block.attrs, [NOTES_ATTR]: notes.filter((n) => n.srcIndex === i) } })) };
+}
+
+/** The notes for these pages: those withPromptNotes stamped, or the book's own when this is the whole script. */
 export function marginNotes(book: PromptBook | null | undefined, doc: JSONContent): MarginNote[] {
   if (!hasMarks(book)) return [];
+  const stamped = (doc.content ?? []).map((block) => block.attrs?.[NOTES_ATTR] as MarginNote[] | undefined);
+  if (stamped.some(Boolean)) return stamped.flatMap((notes, srcIndex) => (notes ?? []).map((note) => ({ ...note, srcIndex })));
   const script = promptScript(doc);
   const label = (m: Mark) => {
     if (m.kind === 'move') return '';
@@ -103,6 +118,7 @@ export function spreadDown(wanted: readonly number[], heights: readonly number[]
 /** Shrink a finished page and write its notes beside it. `spots` are the page's own. */
 export function drawPromptPage(
   pdf: jsPDF, sheet: number, notes: ReadonlyArray<{ note: MarginNote; spot: WordSpot }>,
+  /** `textRight` is where the notes may start: the end of the script's lines, and of their revision marks. */
   page: { width: number; height: number; textRight: number }, text: MarginText, tag: (draw: () => void) => void,
 ): void {
   const pages = (pdf as unknown as { internal: { pages: string[][] } }).internal.pages;

@@ -85,7 +85,7 @@ import type { FrontPage } from './frontPages';
 import { drawFrontPages } from './frontPagesPdf';
 import { drawLinedScript } from './linedScriptPdf';
 import { drawPromptPage, marginNotes, wordSpot } from './promptCopyPdf';
-import type { PromptBook } from './promptBook';
+import { hasMarks, type PromptBook } from './promptBook';
 import { tramlines, type Setup, type Tramline } from './shootLog';
 
 // --- Constants matching pagination.ts ---
@@ -1288,6 +1288,7 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
   // From the script as written: a number at the start of a line is not among the words a setup keeps.
   const setupLines = options?.linedSetups?.length ? tramlines(unnumbered, options.linedSetups) : [];
   for (const line of setupLines) drawn.push({ text: line.slate, bold: true });
+  const promptCopy = hasMarks(options?.promptBook);
   const promptNotes = marginNotes(options?.promptBook, unnumbered);
   for (const note of promptNotes) drawn.push({ text: note.label, bold: true, sans: true }, { text: note.text, sans: true });
   const watermark = options?.watermark?.text?.trim() ? options.watermark : null;
@@ -1336,7 +1337,7 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
    * kept when a page selection needs it — to know which sheets hold the
    * selected elements, and what on them to cross out.
    */
-  const placements: Placement[] | null = options?.pageSelection || options?.structureBands || setupLines.length || promptNotes.length ? [] : null;
+  const placements: Placement[] | null = options?.pageSelection || options?.structureBands || setupLines.length || promptCopy ? [] : null;
   /** The sheet each top-level block starts on, for locked page labels, and the one it ends on, for bookmarks. */
   const firstSheet = new Map<number, number>();
   const lastSheet = new Map<number, number>();
@@ -2460,12 +2461,15 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
     }
   }
 
-  if (promptNotes.length && placements) {
+  if (promptCopy && placements) {
     const spots = promptNotes.flatMap((note) => {
       const spot = wordSpot(note, placements);
       return spot ? [{ note, spot }] : [];
     });
-    const page = { width: pageWidthPt, height: pageHeightPt, textRight: pageWidthPt - layout.rightMargin * PTS_PER_INCH };
+    const marks = [null, ...new Set([...sheetColors.values()].flatMap((colors) => [...colors]))].map((color) => revisionMarkFor(options?.revisionSettings ?? null, color));
+    pdf.setFontSize(FONT_PT);
+    const marksRight = revisionMarkX && sheetRevisions.size ? revisionMarkX.x + Math.max(...marks.map((mark) => measurePlain(pdf, mark, fonts, { bold: true }))) : 0;
+    const page = { width: pageWidthPt, height: pageHeightPt, textRight: Math.max(pageWidthPt - layout.rightMargin * PTS_PER_INCH, marksRight) };
     // In a sans face: small type in the script's own Courier would be hard to read, and is set on a fixed cell.
     const pieces = (text: string) => drawnPieces(text, 'Arial', fonts);
     const text = {

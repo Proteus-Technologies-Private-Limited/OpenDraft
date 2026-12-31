@@ -174,7 +174,7 @@ export const placeAt = (script: PromptScript, line: number, word: number): Place
 export interface Found {
   line: number;
   word: number;
-  /** Its words were rewritten or cut, or could now be one of several, so this is a guess. */
+  /** Its words were rewritten or cut, stand among other lines, or could now be one of several, so this is a guess. */
   check: boolean;
 }
 
@@ -183,8 +183,7 @@ export function findPlace(place: Place, script: PromptScript): Found | null {
   const { lines, byWords } = script;
   if (lines.length === 0) return null;
   const same = byWords.get(wordsOf(place.line.text)) ?? [];
-  // Unlike in one scene, words found once in the whole script can only be these.
-  const found = same.length === 1 ? { index: same[0], check: false } : bestLine(place.line, lines, same);
+  const found = bestLine(place.line, lines, same);
   if (found) return { line: found.index, word: Math.min(place.word, lineWords(lines[found.index].text).length - 1), check: found.check };
   // Rewritten: the line that now stands where it stood, between the same two.
   let line = Math.min(place.line.index, lines.length - 1);
@@ -202,6 +201,27 @@ export function findPlace(place: Place, script: PromptScript): Found | null {
   if (between && at.length === 1 && before.filter((w) => w === word).length === 1) return { line, word: at[0], check: false };
   const nearest = at.sort((a, b) => Math.abs(a - place.word) - Math.abs(b - place.word))[0];
   return { line, word: nearest ?? Math.min(place.word, now.length - 1), check: true };
+}
+
+/**
+ * The book with every place that is certain kept as the script reads now, so a
+ * later guess starts from where the line last was and not from where it was
+ * when the cue was set. Guesses are left alone; the same book when nothing moved.
+ */
+export function refreshPlaces(book: PromptBook, script: PromptScript): PromptBook {
+  let changed = false;
+  const fresh = (place: Place): Place => {
+    const found = findPlace(place, script);
+    if (!found || found.check) return place;
+    const now = placeAt(script, found.line, found.word);
+    const { index, text, before, after } = place.line;
+    if (now.word === place.word && now.line.index === index && now.line.text === text && now.line.before === before && now.line.after === after) return place;
+    changed = true;
+    return now;
+  };
+  const cues = book.cues.map((c) => ({ ...c, at: fresh(c.at), ...(c.standby ? { standby: fresh(c.standby) } : {}) }));
+  const moves = book.moves.map((m) => ({ ...m, at: fresh(m.at) }));
+  return changed ? { ...book, cues, moves } : book;
 }
 
 /** The word a number of words on, or back, from a place, over the ends of lines; the same place at the script's own ends. */

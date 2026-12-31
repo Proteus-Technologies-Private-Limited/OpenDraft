@@ -208,6 +208,7 @@ import { ELEMENT_SHORTCUT_TYPES } from '../utils/elementShortcuts';
 import { commandForSpec, type ShortcutCommandId } from '../utils/keyboardShortcuts';
 import { computeContdChanges, type ContdBlock } from '../editor/contdAuto';
 import { useBackupScheduler } from '../hooks/useBackupScheduler';
+import { usePromptBookPlaces } from '../hooks/usePromptBookPlaces';
 import { useRecoverySnapshot } from '../hooks/useRecoverySnapshot';
 import { useOpenDocumentGuard } from '../hooks/useOpenDocumentGuard';
 /** Formats Save can write back, so a file opened from the OS can stay attached. */
@@ -3973,6 +3974,7 @@ const ScreenplayEditor: React.FC = () => {
     isPaused: recoveryPromptOpen || recoveryPending,
     hasEdits: () => (editor ? hasEditsSinceLoad(editor) : false),
   });
+  usePromptBookPlaces(editor, !isCollabGuest && !isHistoryMode, scriptSwitchingRef);
 
   useEffect(() => {
     if (!editor || !currentProject || !currentScriptId || isCollabGuest || !autoSaveLibrary) return;
