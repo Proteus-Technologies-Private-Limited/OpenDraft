@@ -45,6 +45,7 @@ import { omittedScenesReport } from './sceneLists';
 import { characterArcsReport, wantAndNeedReport } from './characterArcs';
 import type { Plotline } from './plotlines';
 import { plotlineBalanceReport } from './plotlineBalanceReport';
+import { characterVoicesReport } from './characterVoicesReport';
 import { bechdelReport } from './bechdelReport';
 import { firstAppearancesReport, representationReport } from './representationReports';
 import { collectMusicalNumbers } from './musicalNumbers';
@@ -101,6 +102,8 @@ export interface ReportInput {
   language?: string | null;
   /** The printed page each top-level node starts on, for the clearance list. */
   pages?: string[];
+  /** The two characters whose voices are compared; absent for the two with the most to say. */
+  voicePair?: readonly string[];
   /** Which of the report's parts to build (BuiltInReport.parts); absent for all of it. */
   part?: string;
 }
@@ -178,7 +181,7 @@ export interface ReportScene {
   seconds: number;
 }
 
-const countWords = (text: string) => text.trim().split(/\s+/).filter(Boolean).length;
+export const countWords = (text: string) => text.trim().split(/\s+/).filter(Boolean).length;
 
 /** Every tag id marked in a node's text. */
 export function collectTagIds(node: JSONContent, out: Set<string>): void {
@@ -472,7 +475,7 @@ const WORD_NAMES = new Set([
 ]);
 
 /** Abbreviations whose full stop does not end a sentence: "Mr. Maya waves." */
-const ABBREVIATION = /(?:^|[^\p{L}])(?:Mr|Mrs|Ms|Mx|Dr|St|Jr|Sr|Prof|Rev|Capt|Lt|Sgt|Col|Gen|Det|Insp)\.["“”'‘’()[\]\s]*$/u;
+export const ABBREVIATION = /(?:^|[^\p{L}])(?:Mr|Mrs|Ms|Mx|Dr|St|Jr|Sr|Prof|Rev|Capt|Lt|Sgt|Col|Gen|Det|Insp)\.["“”'‘’()[\]\s]*$/u;
 /** Text before a word that starts a sentence: nothing, or an end of sentence, then quotes and brackets. */
 const SENTENCE_START = /(?:^|[.!?…:;\n])["“”'‘’()[\]\s]*$/u;
 
@@ -838,6 +841,7 @@ export const BUILT_IN_REPORTS: BuiltInReport[] = [
   } },
   { id: 'scenes', get label() { return t('messages:reports.scenes.label'); }, get description() { return t('messages:reports.scenes.description'); }, build: sceneReport },
   { id: 'characters', get label() { return t('messages:reports.characters.label'); }, get description() { return t('messages:reports.characters.description'); }, build: characterReport },
+  { id: 'character-voices', get label() { return t('messages:reports.characterVoices.label'); }, get description() { return t('messages:reports.characterVoices.description'); }, build: (input) => characterVoicesReport(input) },
   { id: 'character-arcs', get label() { return t('messages:reports.characterArcs.label'); }, get description() { return t('messages:reports.characterArcs.description'); }, build: (input) => characterArcsReport(input) },
   { id: 'plotlines', get label() { return t('messages:reports.plotlines.label'); }, get description() { return t('messages:reports.plotlines.description'); }, build: (input) => plotlineBalanceReport(input) },
   { id: 'want-and-need', get label() { return t('story:characters.desire.title'); }, get description() { return t('messages:reports.wantAndNeed.description'); }, build: (input) => wantAndNeedReport(input) },

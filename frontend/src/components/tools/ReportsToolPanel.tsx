@@ -11,6 +11,7 @@ import { normalizePluginData } from '../../utils/pluginData';
 import { STORY_BIBLE_KEY, readStoryBible } from '../../utils/storyBible';
 import { knowledgeScenes } from '../../utils/storyKnowledge';
 import { readingLanguage, savedLanguage } from '../../utils/documentLanguage';
+import VoicePairPicker from '../VoicePairPicker';
 import type { LoadedScript } from './toolTypes';
 
 interface Props {
@@ -27,6 +28,7 @@ const ReportsToolPanel: React.FC<Props> = ({ loaded, onError }) => {
     [loaded],
   );
   const [selectedId, setSelectedId] = useState(availableReports[0]?.id ?? 'scenes');
+  const [voices, setVoices] = useState<string[]>();
   const [busy, setBusy] = useState<'csv' | 'pdf' | null>(null);
   const hideMoney = useBudgetAmountsStore((s) => s.hidden);
 
@@ -50,6 +52,7 @@ const ReportsToolPanel: React.FC<Props> = ({ loaded, onError }) => {
         plotlines: loaded.plotlines,
         sceneFieldSetup: loaded.sceneFieldSetup,
         title: loaded.title,
+        voicePair: voices,
         language: readingLanguage(loaded.doc, savedLanguage(loaded.payload ?? {})),
         knowledge: [{
           entries: readStoryBible(normalizePluginData(loaded.payload?._pluginData)[STORY_BIBLE_KEY]),
@@ -60,7 +63,7 @@ const ReportsToolPanel: React.FC<Props> = ({ loaded, onError }) => {
       console.warn('[reports] failed building report:', err);
       return null;
     }
-  }, [availableReports, loaded, selectedId]);
+  }, [availableReports, loaded, selectedId, voices]);
 
   const handleExport = async (kind: 'csv' | 'pdf') => {
     if (!table) return;
@@ -117,6 +120,7 @@ const ReportsToolPanel: React.FC<Props> = ({ loaded, onError }) => {
 
       {table && (
         <div style={{ marginTop: 16 }}>
+          {selectedId === 'character-voices' && <VoicePairPicker doc={loaded.doc} value={voices} onChange={setVoices} />}
           {table.summary && <p className="od-tools-muted">{table.summary}</p>}
           {table.money && <div className="budget-amounts"><HideAmountsButton /><AmountsHiddenNote /></div>}
           {table.rows.length === 0 ? (

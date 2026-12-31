@@ -223,6 +223,22 @@
         "sceneNumbers": "Scene Numbers"
       }
     },
+    "characterVoices": {
+      "label": "Character Voices",
+      "description": "Two characters’ lines side by side, with sentence length and the words only one of them uses",
+      "columns": {
+        "compared": "Compared"
+      },
+      "perSpeech": "Words per speech",
+      "perSentence": "Words per sentence",
+      "longest": "Longest sentence, in words",
+      "onlyWords": "Words only this character uses",
+      "beforeScenes": "Before the first scene",
+      "first": "First character",
+      "second": "Second character",
+      "empty": "Two characters need dialogue before their voices can be compared.",
+      "note": "The number after a word is how often it is said, and + at the end counts the words not listed. Names of characters are left out. The more a character says, the more words only they use, so the fairest comparison is between two who say about as much."
+    },
     "locations": {
       "label": "Location Report",
       "description": "Each location, how often it is used and for how many pages",

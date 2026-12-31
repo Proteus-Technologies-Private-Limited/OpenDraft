@@ -3809,6 +3809,10 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
   font: inherit; padding: 4px 6px; border-radius: 4px; max-width: 100%;
   border: 1px solid var(--fd-border); background: var(--fd-input-bg); color: var(--fd-text);
 }
+/* Character Voices: the two compared, over their lines. */
+.voice-pair { display: flex; flex-wrap: wrap; gap: 0 16px; }
+.voice-pair ~ .reports-table-wrap td, .voice-pair ~ .od-tools-table-wrap td { white-space: pre-line; overflow-wrap: anywhere; vertical-align: top; }
+.voice-pair ~ .reports-table-wrap td:not(:first-child) { min-width: 180px; }
 .reports-list, .reports-preview { min-height: 0; overflow: auto; }
 .reports-list li, .reports-preview > * { flex-shrink: 0; }
 .reports-preview { flex: 1; min-width: 0; display: flex; flex-direction: column; }

@@ -238,6 +238,22 @@
         "sceneNumbers": "Números de escena"
       }
     },
+    "characterVoices": {
+      "label": "Voces de los personajes",
+      "description": "Los diálogos de dos personajes lado a lado, con la longitud de las frases y las palabras que solo usa uno de ellos",
+      "columns": {
+        "compared": "Comparación"
+      },
+      "perSpeech": "Palabras por intervención",
+      "perSentence": "Palabras por frase",
+      "longest": "Frase más larga, en palabras",
+      "onlyWords": "Palabras que solo usa este personaje",
+      "beforeScenes": "Antes de la primera escena",
+      "first": "Primer personaje",
+      "second": "Segundo personaje",
+      "empty": "Dos personajes necesitan diálogo para poder comparar sus voces.",
+      "note": "El número que sigue a una palabra indica cuántas veces se dice, y el + del final cuenta las palabras que no aparecen en la lista. Los nombres de los personajes no se incluyen. Cuanto más habla un personaje, más palabras usa solo él, así que la comparación más justa es entre dos que hablen más o menos lo mismo."
+    },
     "locations": {
       "label": "Informe de localizaciones",
       "description": "Cada localización, con qué frecuencia se usa y cuántas páginas ocupa",
