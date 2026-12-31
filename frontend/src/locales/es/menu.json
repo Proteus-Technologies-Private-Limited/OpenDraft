@@ -258,6 +258,8 @@
     "serialChaptersTip": "Copia este manuscrito capítulo a capítulo a un sitio que publica por entregas",
     "exportDubbing": "Lista de diálogos y paquete de doblaje…",
     "exportDubbingTip": "Cada línea con códigos de tiempo, un glosario de nombres y un guion para grabar, para subtitulado y doblaje",
+    "exportPostScript": "Guion de posproducción…",
+    "exportPostScriptTip": "El episodio terminado en una tabla de Word para una cadena: tiempos, hablantes, texto en pantalla, diálogo y sonidos",
     "bookDetails": "Datos del libro (ONIX, JSON-LD)…",
     "bookDetailsTip": "Edita el ISBN, la serie, los temas y la descripción del libro, y expórtalos para tiendas y sitios web",
     "kdpAi": "Preguntas de KDP sobre IA…",

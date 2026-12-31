@@ -253,6 +253,8 @@
     "serialChaptersTip": "Bu metni bölüm bölüm yayımlayan bir siteye birer bölüm hâlinde kopyalayın",
     "exportDubbing": "Diyalog Listesi ve Dublaj Paketi…",
     "exportDubbingTip": "Altyazı ve dublaj için zaman kodlu her replik, bir ad sözlüğü ve kayıt metni",
+    "exportPostScript": "Post Prodüksiyon Senaryosu…",
+    "exportPostScriptTip": "Yayıncı için Word tablosunda bitmiş bölüm: süreler, konuşanlar, ekrandaki metin, diyaloglar ve sesler",
     "bookDetails": "Kitap Bilgileri (ONIX, JSON-LD)…",
     "bookDetailsTip": "Kitabın ISBN'ini, dizisini, konularını ve açıklamasını düzenleyin; mağazalar ve web siteleri için dışa aktarın",
     "kdpAi": "KDP Yapay Zekâ Soruları…",

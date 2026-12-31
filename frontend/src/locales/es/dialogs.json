@@ -530,6 +530,26 @@
     "overlap": "Al mismo tiempo que {{name}}",
     "inLanguage": "En {{language}}"
   },
+  "postScript": {
+    "title": "Guion de posproducción",
+    "intro": "El episodio terminado como documento de Word, en la tabla que pide una cadena: el tiempo, quién habla y qué se ve en pantalla, y después el texto, con los sonidos entre paréntesis. Los tiempos se estiman a partir del guion, así que compruébalos con el programa terminado.",
+    "programme": "Programa",
+    "episode": "Temporada y episodio",
+    "episodeExample": "Temporada 1, episodio 1",
+    "productionId": "ID de producción",
+    "startHint": "Horas:minutos:segundos. Muchas cadenas empiezan en 10:00:00.",
+    "runningTimeHint": "Lo que dura el programa terminado. Los tiempos se ajustan a esa duración. Déjalo vacío para usar la estimación del guion.",
+    "sceneTimes": "Tiempos de las escenas",
+    "sceneTimesHint": "Escribe dónde empieza de verdad una escena y las líneas de antes y de después se ajustan a ese tiempo. Borra un tiempo para volver a la estimación.",
+    "timeInvalid": "Escribe el tiempo como horas:minutos:segundos, por ejemplo 10:00:00.",
+    "headings": "Incluir encabezados de escena y cortes de acto",
+    "failed": "No se pudo guardar el guion de posproducción: {{message}}",
+    "save": "Guardar Word (.docx)…",
+    "starts": "Empieza el programa",
+    "ends": "Termina el programa",
+    "check": "Los tiempos se estiman a partir del guion. Compruébalos con el programa terminado.",
+    "details": "Rótulos y hablantes"
+  },
   "podcast": {
     "title": "Capítulos y transcripción del pódcast",
     "intro": "Los tiempos se estiman a partir del guion. Cuando el episodio esté grabado, escribe los que conozcas y el resto se ajustará entre ellos.",

@@ -99,6 +99,7 @@
     "dialogs:pdfNotes.kind.other",
     "dialogs:pdfNotes.page",
     "dialogs:podcast.opening",
+    "dialogs:postScript.programme",
     "dialogs:readerCopies.feedbackCount_other",
     "dialogs:sceneList.version",
     "dialogs:submission.field.genre",

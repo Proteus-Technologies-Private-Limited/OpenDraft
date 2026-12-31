@@ -530,6 +530,26 @@
     "overlap": "En même temps que {{name}}",
     "inLanguage": "En {{language}}"
   },
+  "postScript": {
+    "title": "Script de postproduction",
+    "intro": "L’épisode terminé sous forme de document Word, dans le tableau que demande un diffuseur : le temps, qui parle et ce qui s’affiche à l’écran, puis les paroles, avec les sons entre parenthèses. Les temps sont estimés d’après le scénario ; vérifiez-les sur le programme terminé.",
+    "programme": "Programme",
+    "episode": "Saison et épisode",
+    "episodeExample": "Saison 1, épisode 1",
+    "productionId": "Numéro de production",
+    "startHint": "Heures:minutes:secondes. Beaucoup de diffuseurs commencent à 10:00:00.",
+    "runningTimeHint": "La durée du programme terminé. Les temps sont ajustés à cette durée. Laissez vide pour utiliser l’estimation du scénario.",
+    "sceneTimes": "Temps des scènes",
+    "sceneTimesHint": "Indiquez où une scène commence réellement : les répliques qui la précèdent et la suivent s’y ajustent. Effacez un temps pour revenir à l’estimation.",
+    "timeInvalid": "Écrivez le temps sous la forme heures:minutes:secondes, par exemple 10:00:00.",
+    "headings": "Inclure les en-têtes de scène et les coupures d’acte",
+    "failed": "Impossible d’enregistrer le script de postproduction : {{message}}",
+    "save": "Enregistrer en Word (.docx)…",
+    "starts": "Début du programme",
+    "ends": "Fin du programme",
+    "check": "Les temps sont estimés d’après le scénario. Vérifiez-les sur le programme terminé.",
+    "details": "Textes à l’écran et intervenants"
+  },
   "podcast": {
     "title": "Chapitres et transcription du podcast",
     "intro": "Les temps sont estimés d’après le script. Une fois l’épisode enregistré, saisissez ceux que vous connaissez : les autres s’ajustent entre eux.",

@@ -253,6 +253,8 @@
     "serialChaptersTip": "Copy this manuscript one chapter at a time to a site that publishes in instalments",
     "exportDubbing": "Dialogue List and Dubbing Pack…",
     "exportDubbingTip": "Every line with timecodes, a glossary of names and a script to record from, for subtitling and dubbing",
+    "exportPostScript": "Post-Production Script…",
+    "exportPostScriptTip": "The finished episode in a Word grid for a broadcaster: times, speakers, text on screen, dialogue and sounds",
     "bookDetails": "Book Details (ONIX, JSON-LD)…",
     "bookDetailsTip": "Edit the book's ISBN, series, subjects and description, and export them for shops and websites",
     "kdpAi": "KDP AI Questions…",

@@ -265,7 +265,7 @@ export function soundLine(text: string): string {
 }
 
 /** Every character's cue name, and each word of it, so a name in capitals in action is not taken for a sound. */
-function characterNames(content: JSONContent[]): Set<string> {
+export function characterNames(content: JSONContent[]): Set<string> {
   const names = new Set<string>();
   const add = (text: string) => {
     const name = cueName(text);
@@ -403,7 +403,7 @@ function isThing(before: string | undefined, run: string[], next: string | undef
 }
 
 /** The sound lines one non-speech element gives, sharing its time. */
-function soundSpeeches(node: JSONContent, start: number, seconds: number, names: Set<string>): Speech[] {
+export function soundSpeeches(node: JSONContent, start: number, seconds: number, names: Set<string>): Speech[] {
   const text = jsonBlockText(node).replace(/\s+/g, ' ').trim();
   if (!text) return [];
   const id = node.type === 'customElement' ? String(node.attrs?.customTypeId ?? '') : node.type ?? '';

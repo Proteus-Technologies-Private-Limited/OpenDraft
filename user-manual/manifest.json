@@ -1,11 +1,11 @@
 {
-  "version": "0628433bd6664058",
+  "version": "f77d1db4e36971d1",
   "pages": [
     {
       "slug": "index.html",
       "title": "Home",
       "section": "Getting Started",
-      "hash": "9e4b1cf05dbcf804"
+      "hash": "8bd1036f86f4fa71"
     },
     {
       "slug": "getting-started.html",
@@ -155,7 +155,7 @@
       "slug": "import-export.html",
       "title": "Import & Export",
       "section": "Projects & Files",
-      "hash": "711504967ef647b1"
+      "hash": "e8582865b65911f5"
     },
     {
       "slug": "format-compatibility.html",

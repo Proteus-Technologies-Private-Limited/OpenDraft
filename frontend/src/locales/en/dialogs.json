@@ -525,6 +525,26 @@
     "overlap": "At the same time as {{name}}",
     "inLanguage": "In {{language}}"
   },
+  "postScript": {
+    "title": "Post-Production Script",
+    "intro": "The finished episode as a Word document, in the grid a broadcaster asks for: the time, who speaks and what is on screen, then the words, with sounds in brackets. Times are estimated from the script, so check them against the finished programme.",
+    "programme": "Programme",
+    "episode": "Series and episode",
+    "episodeExample": "Series 1, Episode 1",
+    "productionId": "Production ID",
+    "startHint": "Hours:minutes:seconds. Many broadcasters start at 10:00:00.",
+    "runningTimeHint": "How long the finished programme runs. The times are stretched to fit it. Leave it empty to use the script’s estimate.",
+    "sceneTimes": "Scene times",
+    "sceneTimesHint": "Type where a scene really starts, and the lines on both sides of it are fitted to that. Clear a time to go back to the estimate.",
+    "timeInvalid": "Write the time as hours:minutes:seconds, such as 10:00:00.",
+    "headings": "Include scene headings and act breaks",
+    "failed": "Could not save the post-production script: {{message}}",
+    "save": "Save Word (.docx)…",
+    "starts": "Programme starts",
+    "ends": "Programme ends",
+    "check": "Times are estimated from the script. Check them against the finished programme.",
+    "details": "Captions and speakers"
+  },
   "podcast": {
     "title": "Podcast Chapters and Transcript",
     "intro": "Times are estimated from the script. When the episode is recorded, type the times you know and the rest are fitted between them.",
