@@ -124,19 +124,22 @@ export function planRound(group: WritingGroup, start: string): WritingGroup {
   return { ...group, meetings: [...group.meetings, ...added] };
 }
 
-/** Pages marked as sent ask everyone else in the group for notes; taken back, they ask nobody. */
+/**
+ * Pages marked as sent ask everyone else in the group for notes. Taken back,
+ * they ask nobody (`owing`), but who was asked and who gave notes is kept, so
+ * marking them as sent again brings it back.
+ */
 export function markSent(group: WritingGroup, turn: GroupTurn, sent: boolean): GroupTurn {
   if (sent === turn.sent) return turn;
-  return sent
-    ? { ...turn, sent, readers: group.members.map((m) => m.id).filter((id) => id !== turn.writer) }
-    : { ...turn, sent, copy: '', readers: [], given: [], heard: [] };
+  if (!sent || turn.readers.length > 0) return { ...turn, sent };
+  return { ...turn, sent, readers: group.members.map((m) => m.id).filter((id) => id !== turn.writer) };
 }
 
 export function setGiven(turn: GroupTurn, reader: string, given: boolean): GroupTurn {
   return { ...turn, given: given ? [...new Set([...turn.given, reader])] : turn.given.filter((id) => id !== reader) };
 }
 
-export const owing = (turn: GroupTurn): string[] => turn.readers.filter((id) => !turn.given.includes(id));
+export const owing = (turn: GroupTurn): string[] => (!turn.sent ? [] : turn.readers.filter((id) => !turn.given.includes(id)));
 
 /** Over, with every page sent and every note given. */
 export const isFinished = (meeting: GroupMeeting, today: string): boolean =>
@@ -160,7 +163,7 @@ export function owedNotes(group: WritingGroup): Array<{ reader: string; owed: Ar
 
 /** How often a member was asked for notes, and gave them. */
 export function noteTally(group: WritingGroup, id: string): { asked: number; given: number } {
-  const turns = group.meetings.flatMap((m) => m.turns).filter((turn) => turn.readers.includes(id));
+  const turns = group.meetings.flatMap((m) => m.turns).filter((turn) => turn.sent && turn.readers.includes(id));
   return { asked: turns.length, given: turns.filter((turn) => turn.given.includes(id)).length };
 }
 
@@ -188,6 +191,44 @@ export const editTurn = (group: WritingGroup, meetingId: string, writer: string,
   meetings: group.meetings.map((m) => (m.id !== meetingId ? m
     : { ...m, turns: m.turns.map((turn) => (turn.writer === writer ? edit(turn) : turn)) })),
 });
+
+/** `now` with the item `id` names in `before` back in its old place, unless it is there already. */
+function putBack<T>(now: T[], before: readonly T[], idOf: (item: T) => string, id: string): T[] {
+  const place = before.findIndex((item) => idOf(item) === id);
+  if (place < 0 || now.some((item) => idOf(item) === id)) return now;
+  const ahead = new Set(before.slice(0, place).map(idOf));
+  const at = now.filter((item) => ahead.has(idOf(item))).length;
+  return [...now.slice(0, at), before[place], ...now.slice(at)];
+}
+
+/** Undo a member's removal: they, their turns and their places among the readers come back, and later changes stay. */
+export function restoreMember(now: WritingGroup, before: WritingGroup, id: string): WritingGroup {
+  const same = (item: string) => item;
+  return {
+    ...now,
+    members: putBack(now.members, before.members, (m) => m.id, id),
+    me: now.me || (before.me === id ? id : ''),
+    meetings: now.meetings.map((meeting) => {
+      const old = before.meetings.find((m) => m.id === meeting.id);
+      if (!old) return meeting;
+      const turns = meeting.turns.map((turn) => {
+        const was = old.turns.find((x) => x.writer === turn.writer);
+        return !was ? turn : {
+          ...turn,
+          readers: putBack(turn.readers, was.readers, same, id),
+          given: putBack(turn.given, was.given, same, id),
+          // On another reader copy they have yet to be heard from.
+          heard: turn.copy === was.copy ? putBack(turn.heard, was.heard, same, id) : turn.heard,
+        };
+      });
+      return { ...meeting, turns: putBack(turns, old.turns, (turn) => turn.writer, id) };
+    }),
+  };
+}
+
+/** Undo a meeting's deletion, and keep later changes. */
+export const restoreMeeting = (now: WritingGroup, before: WritingGroup, id: string): WritingGroup =>
+  ({ ...now, meetings: putBack(now.meetings, before.meetings, (m) => m.id, id) });
 
 export const memberName = (group: WritingGroup, id: string): string => group.members.find((m) => m.id === id)?.name ?? '';
 

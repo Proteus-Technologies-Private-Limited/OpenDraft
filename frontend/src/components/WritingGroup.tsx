@@ -17,7 +17,7 @@ import { dayLabel, dayOf } from '../utils/roomNotes';
 import { uuid } from '../utils/uuid';
 import {
   duePages, editTurn, GROUP_LIMITS, hearFrom, isFinished, markSent, memberName, memberNamed, newTurn, nextMeetingDate,
-  noteTally, overCap, owedNotes, owing, pagesDue, planRound, rotaText, setGiven,
+  noteTally, overCap, owedNotes, owing, pagesDue, planRound, restoreMeeting, restoreMember, rotaText, setGiven,
   type GroupMeeting, type GroupTurn, type WritingGroup as Group,
 } from '../utils/writingGroup';
 import Select from './Select';
@@ -58,9 +58,10 @@ const WritingGroup: React.FC<Props> = ({ copies, scriptId }) => {
   };
 
   /** Save something that takes part of the rota away, and offer it back. */
-  const removing = (message: string, apply: (group: Group) => Group) => {
-    const { group: before } = useWritingGroupStore.getState();
-    if (save(apply)) showToast(message, 'info', { label: t('menu:edit.undo'), run: () => { save(() => before); } });
+  const removing = (message: string, apply: (group: Group) => Group, restore: (now: Group, before: Group) => Group) => {
+    let before = group;
+    if (!save((g) => { before = g; return apply(g); })) return;
+    showToast(message, 'info', { label: t('menu:edit.undo'), run: () => { save((now) => restore(now, before)); } });
   };
 
   // Look for new notes on every linked copy somebody still owes notes on.
@@ -132,7 +133,8 @@ const WritingGroup: React.FC<Props> = ({ copies, scriptId }) => {
             </button>
             {open && (
               <MeetingForm group={group} meeting={meeting} copies={copies} scriptId={scriptId} others={others} save={save}
-                onDelete={() => removing(t('writingGroup.meetingDeleted'), (g) => ({ ...g, meetings: g.meetings.filter((m) => m.id !== meeting.id) }))} />
+                onDelete={() => removing(t('writingGroup.meetingDeleted'),
+                  (g) => ({ ...g, meetings: g.meetings.filter((m) => m.id !== meeting.id) }), (now, before) => restoreMeeting(now, before, meeting.id))} />
             )}
           </li>
         );
@@ -220,7 +222,8 @@ const WritingGroup: React.FC<Props> = ({ copies, scriptId }) => {
                 }} />
                 {tally.asked > 0 && <span className="sp-note">{t('writingGroup.tally', tally)}</span>}
                 <button type="button" className="sp-icon-btn" title={t('story:sceneStatus.remove', { name: member.name })} aria-label={t('story:sceneStatus.remove', { name: member.name })}
-                  onClick={() => removing(t('writingGroup.removed', { name: member.name }), (g) => ({ ...g, members: g.members.filter((m) => m.id !== member.id) }))}>
+                  onClick={() => removing(t('writingGroup.removed', { name: member.name }),
+                    (g) => ({ ...g, members: g.members.filter((m) => m.id !== member.id) }), (now, before) => restoreMember(now, before, member.id))}>
                   &times;
                 </button>
               </li>
@@ -298,7 +301,7 @@ const MeetingForm: React.FC<{
     onTurn(turn.writer, (now, g) => ({
       ...(token ? markSent(g, now, true) : now),
       copy: token,
-      heard: [],
+      heard: token === now.copy ? now.heard : [],
       pages: now.pages || (ofOpenScript ? pageCount : 0),
     }));
   };
@@ -314,7 +317,9 @@ const MeetingForm: React.FC<{
       </div>
       {meeting.turns.map((turn) => {
         const writer = memberName(group, turn.writer);
-        const unknown = others[turn.copy] ?? [];
+        // Pages taken back keep their copy and notes for when they are sent again, but show neither.
+        const copy = turn.sent ? turn.copy : '';
+        const unknown = others[copy] ?? [];
         return (
           <fieldset key={turn.writer} className="writing-group-turn">
             <legend>{writer}</legend>
@@ -337,7 +342,7 @@ const MeetingForm: React.FC<{
             {turn.writer === group.me && copies && (copies.length > 0 || turn.copy) && (
               <div className="room-step">
                 <label className="writing-group-field" htmlFor={`${ids}-copy`}>{t('writingGroup.copyLabel')}
-                  <Select id={`${ids}-copy`} className="sp-select" value={turn.copy} onChange={(e) => link(turn, e.target.value)}>
+                  <Select id={`${ids}-copy`} className="sp-select" value={copy} onChange={(e) => link(turn, e.target.value)}>
                     <option value="">{t('common:none')}</option>
                     {turn.copy && !copies.some((c) => c.token === turn.copy) && <option value={turn.copy}>{t('writingGroup.copyGone')}</option>}
                     {copies.filter((c) => !c.revoked_at || c.token === turn.copy).map((c) => (
@@ -348,7 +353,7 @@ const MeetingForm: React.FC<{
               </div>
             )}
             {turn.writer === group.me && !(copies && copies.length > 0) && !turn.copy && <p className="sp-note">{t('writingGroup.copyHint')}</p>}
-            {turn.readers.length > 0 && (
+            {turn.sent && turn.readers.length > 0 && (
               <fieldset className="room-episodes">
                 <legend>{t('writingGroup.gave')}</legend>
                 {turn.readers.map((reader) => (

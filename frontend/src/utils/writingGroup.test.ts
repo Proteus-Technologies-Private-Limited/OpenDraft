@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   addDays, duePages, editTurn, hearFrom, isFinished, markSent, memberNamed, nextMeetingDate, normalizeGroup, noteTally,
-  overCap, owedNotes, planRound, rotaText, setGiven, type WritingGroup,
+  overCap, owedNotes, planRound, restoreMeeting, restoreMember, rotaText, setGiven, type WritingGroup,
 } from './writingGroup';
 
 const members = [{ id: 'a', name: 'Ana Reyes' }, { id: 'b', name: 'Ben' }, { id: 'c', name: 'Chidi' }];
@@ -76,6 +76,62 @@ describe('pages and notes', () => {
     expect(left.me).toBe('');
     expect(left.meetings[0].turns).toHaveLength(1);
     expect(left.meetings[0].turns[0].readers).toEqual(['c']);
+  });
+});
+
+describe('pages marked as sent by mistake, or not', () => {
+  it('asks nobody while they are taken back, and keeps who gave notes', () => {
+    const sent = send(planRound({ ...group, me: 'a' }, '2027-01-12'), 0, 'a');
+    const ticked = editTurn(sent, sent.meetings[0].id, 'a', (turn) => ({ ...setGiven(turn, 'c', true), copy: 'tok', heard: ['b'], pages: 9 }));
+    const back = normalizeGroup(editTurn(ticked, ticked.meetings[0].id, 'a', (turn) => markSent(ticked, turn, false)));
+    expect(owedNotes(back)).toEqual([]);
+    expect(noteTally(back, 'c')).toEqual({ asked: 0, given: 0 });
+    expect(rotaText(back, (token) => token)).not.toContain('tok');
+    expect(duePages(back)[0].writers).toEqual(['a', 'b']);
+    expect(send(back, 0, 'a')).toEqual(ticked);
+  });
+});
+
+describe('undoing a removal', () => {
+  const without = (g: WritingGroup, id: string) => normalizeGroup({ ...g, members: g.members.filter((m) => m.id !== id) });
+  const dee = { id: 'd', name: 'Dee' };
+  let before: WritingGroup;
+  beforeEach(() => {
+    const sent = send(planRound({ ...group, me: 'b' }, '2027-01-12'), 0, 'a');
+    before = editTurn(sent, sent.meetings[0].id, 'a', (turn) => ({ ...setGiven(setGiven(turn, 'b', true), 'c', true), copy: 'tok', heard: ['b'] }));
+  });
+
+  it('puts a member back exactly as they were when nothing else changed', () => {
+    expect(normalizeGroup(restoreMember(without(before, 'b'), before, 'b'))).toEqual(before);
+  });
+
+  it('keeps what changed since the member was removed', () => {
+    const left = without(before, 'b');
+    let now = normalizeGroup({ ...left, me: 'c', pageCap: 25, members: [...left.members.map((m) => (m.id === 'a' ? { ...m, name: 'Ana R.' } : m)), dee] });
+    now = editTurn(now, now.meetings[0].id, 'a', (turn) => ({ ...setGiven(turn, 'c', false), pages: 12 }));
+    now = planRound({ ...now, meetings: now.meetings.slice(0, 1) }, '2027-03-02');
+    const undone = normalizeGroup(restoreMember(now, before, 'b'));
+    expect(undone.members.map((m) => m.name)).toEqual(['Ana R.', 'Ben', 'Chidi', 'Dee']);
+    expect([undone.me, undone.pageCap]).toEqual(['c', 25]);
+    expect(undone.meetings.slice(1)).toEqual(now.meetings.slice(1));
+    expect(undone.meetings[0].turns.map((turn) => turn.writer)).toEqual(['a', 'b']);
+    expect(undone.meetings[0].turns[0]).toEqual({ writer: 'a', sent: true, pages: 12, copy: 'tok', readers: ['b', 'c'], given: ['b'], heard: ['b'] });
+  });
+
+  it('looks for a member again on a reader copy chosen since', () => {
+    const now = editTurn(without(before, 'b'), before.meetings[0].id, 'a', (turn) => ({ ...turn, copy: 'new' }));
+    expect(restoreMember(now, before, 'b').meetings[0].turns[0].heard).toEqual([]);
+  });
+
+  it('puts a deleted meeting back and keeps what changed since', () => {
+    const [first, second] = before.meetings;
+    const left = without({ ...before, meetings: [second] }, 'c');
+    const now = { ...left, members: [...left.members, dee], meetings: [{ ...second, date: '2027-01-26' }] };
+    const undone = normalizeGroup(restoreMeeting(now, before, first.id));
+    expect(undone.members.map((m) => m.id)).toEqual(['a', 'b', 'd']);
+    expect(undone.meetings.map((m) => m.date)).toEqual(['2027-01-12', '2027-01-26']);
+    // Chidi has left since, so the meeting comes back without them.
+    expect(undone.meetings[0].turns[0]).toEqual({ ...first.turns[0], readers: ['b'], given: ['b'] });
   });
 });
 
