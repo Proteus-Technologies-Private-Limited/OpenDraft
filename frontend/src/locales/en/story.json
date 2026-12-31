@@ -1093,6 +1093,10 @@
       "snowflake": {
         "name": "The Snowflake Method",
         "hint": "Randy Ingermanson’s ten steps: one sentence grows into a full plan, then a draft."
+      },
+      "innerOuter": {
+        "name": "Inner and Outer Journey",
+        "hint": "Eight sequences, the hero’s four inner stages beside them, and what each character is for. After Scott Myers."
       }
     },
     "column": {
@@ -1112,7 +1116,8 @@
       "idea": "The Idea",
       "snowSummary": "Sum It Up",
       "snowExpand": "Expand It",
-      "snowScenes": "Scenes"
+      "snowScenes": "Scenes",
+      "cast": "Characters"
     },
     "beat": {
       "setup": {
@@ -1393,6 +1398,50 @@
       "snowDraft": {
         "title": "First Draft",
         "text": "Write it, scene by scene."
+      },
+      "innerDivided": {
+        "title": "Inside: Divided",
+        "text": "What does the hero show the world, and what do they hide, even from themselves?"
+      },
+      "innerApart": {
+        "title": "Inside: Coming Apart",
+        "text": "Which old beliefs and habits stop working, and what shows through the cracks?"
+      },
+      "innerTogether": {
+        "title": "Inside: Coming Together",
+        "text": "What do they start to trust in themselves, and who helps them?"
+      },
+      "innerWhole": {
+        "title": "Inside: Whole",
+        "text": "What do they do in the climax that they could not have done at the start?"
+      },
+      "hook": {
+        "title": "The Hook",
+        "text": "The event at the end of sequence 1 that pulls the hero into the story."
+      },
+      "lock": {
+        "title": "The Lock",
+        "text": "The hero commits, or is forced in. From here there is no going back."
+      },
+      "roleOpponent": {
+        "title": "Opponent",
+        "text": "Who or what stands against the hero, and which of the hero’s flaws do they bring out?"
+      },
+      "roleBond": {
+        "title": "Closest Bond",
+        "text": "Who is the hero closest to, and what does that person open up in them?"
+      },
+      "roleGuide": {
+        "title": "Guide",
+        "text": "Who knows something the hero has to learn, and how do they teach it?"
+      },
+      "roleWildCard": {
+        "title": "Wild Card",
+        "text": "Who keeps testing the hero, an ally one moment and a threat the next?"
+      },
+      "roleHero": {
+        "title": "Main Character",
+        "text": "What do they want, and what do they need without knowing it?"
       }
     },
     "added": "Added {{name}} to the board."

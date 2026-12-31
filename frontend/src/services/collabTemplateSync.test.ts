@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
 import { startCollabSync, stopCollabSync } from './collabSync';
 import { useFormattingTemplateStore, applyDocumentTemplate } from '../stores/formattingTemplateStore';
-import { useEditorStore, DEFAULT_PAGE_LAYOUT } from '../stores/editorStore';
+import { useEditorStore, resolveFootnotes, DEFAULT_PAGE_LAYOUT } from '../stores/editorStore';
 import { INDUSTRY_STANDARD_TEMPLATE } from '../stores/industryStandardTemplate';
 import type { FormattingTemplate } from '../stores/formattingTypes';
 const format = (name = 'Incoming'): FormattingTemplate => ({
@@ -66,6 +66,15 @@ describe('collaboration document format', () => {
       'LINE ',
     );
     expect(shared._pageLayout).toEqual(DEFAULT_PAGE_LAYOUT);
+  });
+  it('shares whether notes that do not print go into Final Draft files, and only once that is on', () => {
+    // An older version refuses the whole packet for a footnote setting it does not know.
+    expect(resolveFootnotes(DEFAULT_PAGE_LAYOUT)).not.toHaveProperty('nonPrintingInFdx');
+    const on = { ...DEFAULT_PAGE_LAYOUT, footnotes: { ...resolveFootnotes(DEFAULT_PAGE_LAYOUT), nonPrintingInFdx: true } };
+    peer.getMap<string>('metadata').set('documentFormat', JSON.stringify({ ...JSON.parse(packet(null)), _pageLayout: on }));
+    exchange();
+    startCollabSync(mine, false);
+    expect(resolveFootnotes(useEditorStore.getState().pageLayout).nonPrintingInFdx).toBe(true);
   });
   it('shares whether scenes are lettered, and leaves it alone for a packet without it', () => {
     useEditorStore.getState().setSceneLetters(true);

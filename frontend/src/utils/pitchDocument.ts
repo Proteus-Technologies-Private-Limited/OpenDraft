@@ -11,6 +11,7 @@
 import type { jsPDF } from 'jspdf';
 import type { JSONContent } from '@tiptap/react';
 import type { CharacterProfile } from '../stores/editorStore';
+import { CHARACTERS_PER_PAGE } from './pitchChoices';
 import { SERIES_FIELDS, type SeriesPitch } from './seriesPitch';
 import type { SubmissionDetails } from './submissionPackage';
 import { computeCharacterDialogue } from './scriptStatistics';
@@ -252,9 +253,9 @@ export async function pitchDocumentPdf(content: PitchContent, text: PitchText, l
     const cardW = (usable - CARD_GAP) / 2;
     const cardH = (bottom - MARGIN - 52 - CARD_GAP) / 2;
     characters.forEach((c, i) => {
-      if (i % 4 === 0) heading(text.characters);
+      if (i % CHARACTERS_PER_PAGE === 0) heading(text.characters);
       const x = MARGIN + (i % 2) * (cardW + CARD_GAP);
-      const top = MARGIN + 52 + Math.floor((i % 4) / 2) * (cardH + CARD_GAP);
+      const top = MARGIN + 52 + Math.floor((i % CHARACTERS_PER_PAGE) / 2) * (cardH + CARD_GAP);
       let tx = x;
       if (withPictures) {
         pdf.setDrawColor(200);

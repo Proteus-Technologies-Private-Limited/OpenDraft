@@ -1111,6 +1111,10 @@
       "snowflake": {
         "name": "El método del copo de nieve",
         "hint": "Los diez pasos de Randy Ingermanson: una frase crece hasta ser un plan completo y luego un borrador."
+      },
+      "innerOuter": {
+        "name": "Viaje interior y exterior",
+        "hint": "Ocho secuencias, las cuatro etapas interiores del héroe junto a ellas y para qué sirve cada personaje. A partir de Scott Myers."
       }
     },
     "column": {
@@ -1130,7 +1134,8 @@
       "idea": "La idea",
       "snowSummary": "Resumir",
       "snowExpand": "Ampliar",
-      "snowScenes": "Escenas"
+      "snowScenes": "Escenas",
+      "cast": "Personajes"
     },
     "beat": {
       "setup": {
@@ -1411,6 +1416,50 @@
       "snowDraft": {
         "title": "Primer borrador",
         "text": "Escríbelo, escena por escena."
+      },
+      "innerDivided": {
+        "title": "Por dentro: dividido",
+        "text": "¿Qué muestra el héroe al mundo y qué oculta, incluso a sí mismo?"
+      },
+      "innerApart": {
+        "title": "Por dentro: se desmorona",
+        "text": "¿Qué viejas creencias y costumbres dejan de funcionar, y qué asoma por las grietas?"
+      },
+      "innerTogether": {
+        "title": "Por dentro: se rehace",
+        "text": "¿En qué empieza a confiar de sí mismo y quién lo ayuda?"
+      },
+      "innerWhole": {
+        "title": "Por dentro: completo",
+        "text": "¿Qué hace en el clímax que no habría podido hacer al principio?"
+      },
+      "hook": {
+        "title": "El gancho",
+        "text": "El suceso al final de la secuencia 1 que mete al héroe en la historia."
+      },
+      "lock": {
+        "title": "Sin vuelta atrás",
+        "text": "El héroe se compromete o se ve obligado. Desde aquí no puede retroceder."
+      },
+      "roleOpponent": {
+        "title": "Oponente",
+        "text": "¿Quién o qué se opone al héroe y qué defecto suyo saca a la luz?"
+      },
+      "roleBond": {
+        "title": "Vínculo más cercano",
+        "text": "¿A quién está más unido el héroe y qué despierta en él esa persona?"
+      },
+      "roleGuide": {
+        "title": "Guía",
+        "text": "¿Quién sabe algo que el héroe debe aprender y cómo se lo enseña?"
+      },
+      "roleWildCard": {
+        "title": "Comodín",
+        "text": "¿Quién pone a prueba al héroe una y otra vez, aliado un momento y amenaza al siguiente?"
+      },
+      "roleHero": {
+        "title": "Protagonista",
+        "text": "¿Qué quiere y qué necesita sin saberlo?"
       }
     },
     "added": "Se añadió {{name}} al tablero."

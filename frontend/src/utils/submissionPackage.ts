@@ -30,6 +30,7 @@ import { findTitlePageRegion, titlePageAttrsCarryData, titlePageNodeInfo } from 
 import { jsonBlockText } from './nodeText';
 import { blankLine, generalLine } from './storyExport';
 import { sanitizeExportFilename } from './exportFilename';
+import { bandWithoutWriter, isContactLine, namesInStory, namesWriter, type Writer } from './writerNames';
 import { t } from '../i18n';
 
 export interface SubmissionDetails {
@@ -159,29 +160,14 @@ function rebalance(nodes: JSONContent[], at: number, delta: number, custom: bool
 }
 
 /**
- * What names the writer, to look for on a page, in lower case: their name and
- * each line of their contact details (a short one, like an initial, would
- * match too much and is left out).
- */
-export function writerNames(details: Pick<SubmissionDetails, 'author' | 'contact'>): string[] {
-  return [details.author, ...details.contact.split('\n')]
-    .map((name) => name.trim().toLowerCase())
-    .filter((name) => name.length > 2);
-}
-
-const namesWriter = (text: string, names: readonly string[]) => {
-  const lower = text.toLowerCase();
-  return names.some((name) => lower.includes(name));
-};
-
-/**
  * The title page without the writer: the writer's own fields, and any other
  * line that names them — a note, a line typed on a designed page, a source
  * "based on" their own work — become blank lines, so the rest of the page
  * stays where it was. The source of the story is kept when it names someone
  * else.
  */
-function anonymousPage(page: JSONContent[], titleNode: JSONContent | null, custom: boolean, names: readonly string[]): JSONContent[] {
+function anonymousPage(page: JSONContent[], titleNode: JSONContent | null, custom: boolean, writer: Writer): JSONContent[] {
+  const names = namesInStory(writer);
   const basedOn = str(titleNode?.attrs?.tpBasedOn);
   return page.flatMap((node): JSONContent[] => {
     if (node === titleNode) {
@@ -200,7 +186,9 @@ function anonymousPage(page: JSONContent[], titleNode: JSONContent | null, custo
       }
       return blankLines(lineCount(node), custom);
     }
-    return text.trim() && namesWriter(text, names) ? blankLines(lineCount(node), custom) : [node];
+    // A title may share a word with their address: "London" is no one's contact line there.
+    const theirs = namesWriter(text, names) || (fieldOf(node) !== 'title' && isContactLine(text, writer));
+    return text.trim() && theirs ? blankLines(lineCount(node), custom) : [node];
   });
 }
 
@@ -263,7 +251,7 @@ function contactPage(page: JSONContent[], titleNode: JSONContent | null, contact
  */
 export function submissionScript(
   doc: JSONContent,
-  options: { anonymous: boolean; contact: string | null; writerNames?: readonly string[] },
+  options: { anonymous: boolean; contact: string | null; writer?: Writer },
   layout: PageLayout,
 ): JSONContent {
   if (!options.anonymous && options.contact === null) return doc;
@@ -276,26 +264,27 @@ export function submissionScript(
   const titleNode = titleNodeOf({ content: page });
   const custom = page.some((node) => node.attrs?.tpCustom === true);
   // The writer as the package's details give them, and as the title page itself does.
-  const names = [
-    ...(options.writerNames ?? []),
-    ...writerNames({ author: str(titleNode?.attrs?.tpWrittenBy), contact: str(titleNode?.attrs?.tpContact) }),
-  ];
+  const lines = (...values: (string | undefined)[]) => values.filter(Boolean).join('\n');
+  const writer: Writer = {
+    author: lines(options.writer?.author, str(titleNode?.attrs?.tpWrittenBy)),
+    contact: lines(options.writer?.contact, str(titleNode?.attrs?.tpContact)),
+  };
   const changed = options.anonymous
-    ? anonymousPage(page, titleNode, custom, names)
+    ? anonymousPage(page, titleNode, custom, writer)
     : contactPage(page, titleNode, options.contact ?? '', custom, layout);
   return { ...doc, content: [...changed, ...nodes.slice(region.length)] };
 }
 
 const BAND_SLOTS = ['left', 'center', 'right'] as const;
 
-/** The page layout with any header or footer text that names the writer left out. */
+/**
+ * The page layout with the writer left out of its header and footer. What else
+ * a slot prints stays: "Doe / {title} / {page}" keeps its title and page.
+ */
 export function anonymousLayout(layout: PageLayout, details: Pick<SubmissionDetails, 'author' | 'contact'>): PageLayout {
-  const names = writerNames(details);
   const clean = (band: HeaderFooterContent): HeaderFooterContent => ({
     ...band,
-    ...Object.fromEntries(BAND_SLOTS
-      .filter((slot) => names.some((name) => band[slot].toLowerCase().includes(name)))
-      .map((slot) => [slot, ''])),
+    ...Object.fromEntries(BAND_SLOTS.map((slot) => [slot, bandWithoutWriter(band[slot], details)])),
   });
   const { headerContent, footerContent } = resolveHeaderFooter(layout);
   return { ...layout, headerContent: clean(headerContent), footerContent: clean(footerContent) };
