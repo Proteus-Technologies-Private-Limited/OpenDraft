@@ -1,5 +1,5 @@
 {
-  "version": "f3b1d1d349186d01",
+  "version": "57503a773215b143",
   "pages": [
     {
       "slug": "index.html",
@@ -41,7 +41,7 @@
       "slug": "find-replace.html",
       "title": "Find & Replace",
       "section": "Writing",
-      "hash": "d5d79fdbc7c97037"
+      "hash": "052e7a52150a38ad"
     },
     {
       "slug": "spell-check.html",

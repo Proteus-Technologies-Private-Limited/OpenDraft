@@ -66,6 +66,7 @@ import SeriesReportsDialog from './SeriesReportsDialog';
 import WritersGuideDialog from './WritersGuideDialog';
 import { episodeScripts } from '../utils/seriesReports';
 import ProjectFindDialog from './ProjectFindDialog';
+import { useProjectFindStore } from '../stores/projectFindStore';
 import SeriesBibleDialog from './SeriesBibleDialog';
 import { useSeriesBibleStore } from '../stores/seriesBibleStore';
 import { renameBibleCharacter } from '../utils/storyBible';
@@ -993,7 +994,9 @@ const ProjectView: React.FC = () => {
         showToast(translate('projects:view.sharedTreatment'), 'info');
         return;
       }
-      void openLiveScript(projectId, scriptId, navigate);
+      void openLiveScript(projectId, scriptId, navigate).then((joined) => {
+        if (!joined) useProjectFindStore.getState().dropLanding(scriptId);
+      });
       return;
     }
     if (script?.format === 'treatment') {
@@ -1858,7 +1861,10 @@ const ProjectView: React.FC = () => {
           listScripts={() => projectApi.listScripts(projectId)}
           // As the script would open, unsent edits included, without settling or syncing anything.
           readScript={(scriptId) => (isCloud ? offlineCloud.getScript(projectId, scriptId, { checkLive: false }) : api.getScript(projectId, scriptId))}
-          onOpen={(script) => navigateToScript(script.id)}
+          onOpen={(script, landing) => {
+            useProjectFindStore.getState().setLanding(landing);
+            navigateToScript(script.id);
+          }}
           onClose={() => setFindOpen(false)}
         />
       )}

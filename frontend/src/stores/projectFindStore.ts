@@ -23,9 +23,12 @@ interface ProjectFindState {
   queries: Record<string, FindQuery>;
   setQuery: (projectId: string, query: FindQuery) => void;
   landing: FindLanding | null;
-  /** How many scripts have been loaded; loading one again counts. */
+  /** The script last loaded, and how many have been; loading one again counts. */
+  loaded: string | null;
   loads: number;
   setLanding: (landing: FindLanding | null) => void;
+  /** The hit's script could not be opened. */
+  dropLanding: (scriptId: string) => void;
   /** A script has loaded. Another one than the hit's means that opening it was called off. */
   scriptLoaded: (scriptId: string) => void;
 }
@@ -36,9 +39,12 @@ export const useProjectFindStore = create<ProjectFindState>((set) => ({
   queries: {},
   setQuery: (projectId, query) => set((s) => ({ queries: { ...s.queries, [projectId]: query } })),
   landing: null,
+  loaded: null,
   loads: 0,
   setLanding: (landing) => set({ landing }),
+  dropLanding: (scriptId) => set((s) => (s.landing?.scriptId === scriptId && !s.landing.ready ? { landing: null } : {})),
   scriptLoaded: (scriptId) => set((s) => ({
+    loaded: scriptId,
     loads: s.loads + 1,
     landing: s.landing?.scriptId === scriptId ? { ...s.landing, ready: true } : null,
   })),

@@ -402,7 +402,8 @@
     "intro": "Bu projedeki tüm senaryolarda bulmak için bir sözcük veya ifade yazın. Senaryoyu o noktada açmak için bir sonuç seçin.",
     "listFailed": "Projenin senaryoları listelenemedi. Bu pencereyi kapatıp yeniden deneyin.",
     "summary": "Eşleşme: {{matches}} · Senaryo: {{scripts}}",
-    "showAll": "Tümünü göster ({{total}})"
+    "showAll": "Tümünü göster ({{total}})",
+    "moveEveryone": "Canlı bir oturuma ev sahipliği yapıyorsunuz. “{{title}}” açılırsa oturumdaki herkes sizinle birlikte o senaryoya geçer."
   },
   "search": {
     "title": "Bul ve değiştir",

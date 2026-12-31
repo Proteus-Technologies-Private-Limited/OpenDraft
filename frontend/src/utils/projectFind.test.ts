@@ -82,6 +82,22 @@ describe('landing on a hit in a script changed since', () => {
     store.scriptLoaded('ep5');
     expect(useProjectFindStore.getState().landing).toBeNull();
   });
+
+  it('is dropped when its script could not be opened, unless it is there already', () => {
+    const store = useProjectFindStore.getState();
+    const landing = { ...ask('harbour'), index: 0, text: 'x', offset: 0, scriptId: 'ep2', ready: false };
+    store.setLanding(landing);
+    store.dropLanding('ep3');
+    expect(useProjectFindStore.getState().landing).not.toBeNull();
+    store.dropLanding('ep2');
+    expect(useProjectFindStore.getState().landing).toBeNull();
+    store.setLanding(landing);
+    store.scriptLoaded('ep2');
+    store.dropLanding('ep2');
+    expect(useProjectFindStore.getState().landing?.ready).toBe(true);
+    expect(useProjectFindStore.getState().loaded).toBe('ep2');
+    store.setLanding(null);
+  });
 });
 
 describe('matching', () => {

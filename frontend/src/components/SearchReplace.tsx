@@ -152,6 +152,10 @@ const SearchReplace: React.FC<SearchReplaceProps> = ({ editor, onFindInProject }
   // of its file), which drops the highlights and the place.
   const loads = useProjectFindStore((s) => s.loads);
   useEffect(() => {
+    // Another script with the panel left open: the hit is not in it.
+    const { loaded } = useProjectFindStore.getState();
+    if (target.current?.scriptId !== loaded) target.current = null;
+    if (shown.current?.scriptId !== loaded) shown.current = null;
     if (!shown.current || target.current) return;
     target.current = shown.current;
     setLanded((n) => n + 1);
