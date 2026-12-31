@@ -384,6 +384,13 @@
     "noTags": "No hay etiquetas de producción",
     "twoUp": "Dos páginas por hoja (horizontal)"
   },
+  "projectFind": {
+    "title": "Buscar en todos los guiones",
+    "intro": "Escribe una palabra o frase para buscarla en todos los guiones de este proyecto. Elige un resultado para abrir su guion en ese punto.",
+    "listFailed": "No se pudo obtener la lista de guiones del proyecto. Cierra esta ventana e inténtalo de nuevo.",
+    "summary": "Coincidencias: {{matches}} · Guiones: {{scripts}}",
+    "showAll": "Mostrar los {{total}}"
+  },
   "search": {
     "title": "Buscar y reemplazar",
     "close": "Cerrar buscar y reemplazar",

@@ -370,6 +370,13 @@
     "noTags": "No production tags",
     "twoUp": "Two pages per sheet (landscape)"
   },
+  "projectFind": {
+    "title": "Find in Every Script",
+    "intro": "Type a word or phrase to find it in every script in this project. Choose a result to open its script there.",
+    "listFailed": "The project’s scripts could not be listed. Close this and try again.",
+    "summary": "Matches: {{matches}} · Scripts: {{scripts}}",
+    "showAll": "Show all {{total}}"
+  },
   "search": {
     "title": "Find & Replace",
     "close": "Close find and replace",

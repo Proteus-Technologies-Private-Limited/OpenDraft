@@ -384,6 +384,13 @@
     "noTags": "Nenhuma tag de produção",
     "twoUp": "Duas páginas por folha (paisagem)"
   },
+  "projectFind": {
+    "title": "Localizar em todos os roteiros",
+    "intro": "Digite uma palavra ou frase para localizá-la em todos os roteiros deste projeto. Escolha um resultado para abrir o roteiro nesse ponto.",
+    "listFailed": "Não foi possível listar os roteiros do projeto. Feche esta janela e tente de novo.",
+    "summary": "Ocorrências: {{matches}} · Roteiros: {{scripts}}",
+    "showAll": "Mostrar todas as {{total}}"
+  },
   "search": {
     "title": "Localizar e substituir",
     "close": "Fechar localizar e substituir",

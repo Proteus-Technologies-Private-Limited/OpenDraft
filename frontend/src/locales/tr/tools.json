@@ -370,6 +370,13 @@
     "noTags": "Yapım etiketi yok",
     "twoUp": "Kâğıt başına iki sayfa (yatay)"
   },
+  "projectFind": {
+    "title": "Tüm Senaryolarda Bul",
+    "intro": "Bu projedeki tüm senaryolarda bulmak için bir sözcük veya ifade yazın. Senaryoyu o noktada açmak için bir sonuç seçin.",
+    "listFailed": "Projenin senaryoları listelenemedi. Bu pencereyi kapatıp yeniden deneyin.",
+    "summary": "Eşleşme: {{matches}} · Senaryo: {{scripts}}",
+    "showAll": "Tümünü göster ({{total}})"
+  },
   "search": {
     "title": "Bul ve değiştir",
     "close": "Bul ve değiştir'i kapat",

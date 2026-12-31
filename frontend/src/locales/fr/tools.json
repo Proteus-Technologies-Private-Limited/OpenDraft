@@ -384,6 +384,13 @@
     "noTags": "Aucune balise de production",
     "twoUp": "Deux pages par feuille (paysage)"
   },
+  "projectFind": {
+    "title": "Rechercher dans tous les scripts",
+    "intro": "Saisissez un mot ou une expression pour le rechercher dans tous les scripts de ce projet. Choisissez un résultat pour ouvrir son script à cet endroit.",
+    "listFailed": "Impossible de lister les scripts du projet. Fermez cette fenêtre et réessayez.",
+    "summary": "Résultats : {{matches}} · Scripts : {{scripts}}",
+    "showAll": "Afficher les {{total}}"
+  },
   "search": {
     "title": "Rechercher et remplacer",
     "close": "Fermer la recherche et le remplacement",

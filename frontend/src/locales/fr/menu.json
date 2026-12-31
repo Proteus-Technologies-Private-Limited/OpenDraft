@@ -282,6 +282,7 @@
     "selectAll": "Tout sélectionner",
     "handwriting": "Écriture manuscrite…",
     "findReplace": "Rechercher et remplacer…",
+    "findInEveryScript": "Rechercher dans tous les scripts…",
     "goToPage": "Aller à la page…",
     "addBookmark": "Ajouter un signet…",
     "paragraphHistory": "Historique du paragraphe…",

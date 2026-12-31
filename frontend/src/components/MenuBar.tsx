@@ -22,6 +22,7 @@ import type { JSONContent } from '@tiptap/core';
 import { useEditorStore, DEFAULT_PAGE_LAYOUT, printedPageNumber, resolveHeaderFooter, useEditorFields } from '../stores/editorStore';
 import { activeTemplateHints, computeBreaks } from '../editor/pagination';
 import type { DocumentOrigin } from '../stores/editorStore';
+import { useProjectFindStore } from '../stores/projectFindStore';
 import { useProjectStore } from '../stores/projectStore';
 import { useAssetStore } from '../stores/assetStore';
 import { api } from '../services/api';
@@ -4183,6 +4184,10 @@ const MenuBar: React.FC<MenuBarProps> = ({
           }]
           : []),
         { icon: <FaSearch />, label: t('menu:edit.findReplace'), shortcut: keyFor('find'), action: () => setSearchOpen(true) },
+        ...(currentProject && currentScriptId && !isCollabGuest ? [{
+          icon: <FaSearch />, label: t('menu:edit.findInEveryScript'),
+          action: () => useProjectFindStore.getState().setOpen(true), disabled: !editor,
+        }] : []),
         { icon: <FaHashtag />, label: t('menu:edit.goToPage'), shortcut: keyFor('go-to-page'), action: () => setGoToPageOpen(true) },
         { icon: <FaBookmark />, label: t('menu:edit.addBookmark'), action: () => { if (editor) editBookmarkAtSelection(editor); }, disabled: !editor },
         ...episodeMarkerItems(),
@@ -5791,6 +5796,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
               {/* i18n-ignore-start: release notes stay English in phase 1 */}
               <div className="about-subsection-title">v2.22.0</div>
               <ul className="about-list">
+                <li><strong>Find in Every Script</strong> &mdash; Search the words of every script in a project at once. <em>Edit &rarr; Find in Every Script&hellip;</em> lists each match with its episode, scene and speaker; click one and its script opens there. It is in the <em>Project</em> menu inside a project too. <em>Whole Word</em> in Find &amp; Replace now also works in languages with accents or their own alphabet.</li>
                 <li><strong>Network Standards</strong> &mdash; Say where your TV script is meant to air, on <em>Broadcast</em>, <em>Basic cable</em> or <em>Premium cable and streaming</em>, and <em>Script Health</em> points out the language, nudity and graphic violence that such a network usually cuts. Choose it under <em>Network standards</em> in <em>Tools &rarr; Analytics &rarr; Script Health</em>. It is for scripts in English and runs on your device.</li>
                 <li><strong>Setups That Pay Off in Another Episode</strong> &mdash; Plant something in one episode and pay it off in another. When a note is a payoff, its menu now also lists the setups in the project&rsquo;s other scripts. Script Health and the Story Timeline count the link from both sides, and <em>Setups and Payoffs</em> in <em>Series Reports</em> lists every setup in the series, where it pays off, and the ones that never do.</li>
                 <li><strong>Close One Panel, Keep the Rest</strong> &mdash; When the Navigator&rsquo;s panels are spread out, side by side or on both sides, the close button closes only the panel it is on. Turning <em>View &rarr; Panels &rarr; Navigator</em> off and on brings them all back.</li>

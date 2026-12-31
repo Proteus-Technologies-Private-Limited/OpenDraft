@@ -294,6 +294,8 @@ import {
   binaryImportExtensions,
 } from '../utils/importScreenplay';
 import { stashSessionDoc, takeSessionDoc, clearSessionDoc } from '../utils/sessionDoc';
+import ProjectFindDialog from './ProjectFindDialog';
+import { useProjectFindStore } from '../stores/projectFindStore';
 import SaveAsDialog from './SaveAsDialog';
 import TitlePageEditor from './TitlePageEditor';
 import MoresContdsDialog from './MoresContdsDialog';
@@ -4916,6 +4918,7 @@ const ScreenplayEditor: React.FC = () => {
         useEditorStore.getState().setSaveStatus('idle');
         lastSavedJsonRef.current = '';
         requestAnimationFrame(() => updateScenes());
+        if (!isHistoryMode) useProjectFindStore.getState().scriptLoaded(urlScriptId);
         // What was just opened is what is saved. Take that as the baseline once
         // the editor has settled (plugins may still adjust the document this
         // frame), so opening, reloading or restoring a script with no edits
@@ -5599,6 +5602,7 @@ const ScreenplayEditor: React.FC = () => {
         }
         setDocumentTitle(scriptTitle);
         requestAnimationFrame(() => updateScenes());
+        useProjectFindStore.getState().scriptLoaded(scriptId);
         // Back the newly opened script up right away rather than leaving it
         // unprotected until the next interval tick.
         useBackupStatusStore.getState().noteDocumentOpened();
@@ -5635,6 +5639,30 @@ const ScreenplayEditor: React.FC = () => {
     },
     [guardOpen, openScriptInThisWindow, setOpenFileOpen],
   );
+
+  // Find in Every Script, over the open script: a hit in it is gone to as it
+  // is; one in another script opens that script first, as File › Open does.
+  const projectFindOpen = useProjectFindStore((s) => s.open);
+  const canFindInProject = !isHistoryMode && !isCollabGuest && !!currentProject && !!currentScriptId;
+  const handleOpenFoundScript = (script: import('../services/api').ScriptMeta) => {
+    if (!currentProject) return;
+    if (script.id === currentScriptId) {
+      useProjectFindStore.getState().scriptLoaded(script.id);
+      return;
+    }
+    const project = currentProject;
+    void leaveEditorScreen(() => {
+      if (!collabMode && opensLive(project.id, script)) {
+        void openLiveScript(project.id, script.id, navigate);
+        return;
+      }
+      void handleOpenFile(project.id, project, script.id, script.title, isCloudScript(project.id, script.id) ? 'cloud' : 'local');
+    });
+  };
+  // A live script's text comes with its session, not from the loads above.
+  useEffect(() => {
+    if (collabMode && currentScriptId && collabConnectionState === 'synced') useProjectFindStore.getState().scriptLoaded(currentScriptId);
+  }, [collabMode, collabConnectionState, currentScriptId]);
 
   // File › Open's links to Manage Projects. Through the leave guard, like the
   // menu's own Manage Projects…, so unsaved work is saved or asked about first.
@@ -7129,7 +7157,26 @@ const ScreenplayEditor: React.FC = () => {
           {FOCUS_STRIP_ITEMS.map((id) => <StatusItem key={id} id={id} editor={editor} lead={false} />)}
         </div>
       )}
-      {!isHistoryMode && <SearchReplace editor={editor} />}
+      {!isHistoryMode && (
+        <SearchReplace
+          editor={editor}
+          onFindInProject={canFindInProject ? (query) => {
+            const find = useProjectFindStore.getState();
+            if (query.term) find.setQuery(currentProject.id, query);
+            find.setOpen(true);
+          } : undefined}
+        />
+      )}
+      {canFindInProject && projectFindOpen && editor && (
+        <ProjectFindDialog
+          projectId={currentProject.id}
+          listScripts={() => projectApi.listScripts(currentProject.id)}
+          readScript={(id) => scriptApi.getScript(currentProject.id, id, { checkLive: false })}
+          openScript={{ id: currentScriptId, read: () => editor.getJSON() }}
+          onOpen={handleOpenFoundScript}
+          onClose={() => useProjectFindStore.getState().setOpen(false)}
+        />
+      )}
       {!isHistoryMode && <GoToPage editor={editor} onGoToPage={handleGoToPage} />}
       <ZoomPanel />
       {!isHistoryMode && pickerState.visible && (

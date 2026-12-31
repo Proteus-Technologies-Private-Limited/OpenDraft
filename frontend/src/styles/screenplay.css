@@ -17868,6 +17868,25 @@ html.foldable.fold-laptop .fold-panel-dock { top: var(--fold-laptop-panel-top, c
 .project-rename-context ins { text-decoration: none; font-weight: 700; margin-inline-start: 4px; color: var(--fd-accent); }
 .project-rename-dialog .dialog-actions button:disabled { opacity: .45; cursor: not-allowed; }
 
+/* Find in Every Script (components/ProjectFindDialog). */
+.search-every-script { margin-top: 10px; padding: 0; background: none; border: none; color: var(--fd-accent); font-size: 12px; cursor: pointer; text-align: start; }
+.search-every-script:hover { text-decoration: underline; }
+.project-find-dialog { width: min(760px, 96vw); max-width: none; max-height: 90vh; display: flex; flex-direction: column; }
+.project-find-body { min-height: 0; display: flex; flex-direction: column; gap: 10px; overflow: auto; }
+.project-find-body .search-options { margin: 0; }
+.project-find-note { margin: 0; font-size: 13px; color: var(--fd-text-muted); }
+.project-find-results { border: 1px solid var(--fd-border); border-radius: 6px; overflow: auto; min-height: 120px; max-height: 55vh; }
+.project-find-results section + section { border-top: 1px solid var(--fd-border); }
+.project-find-results h3 { position: sticky; top: 0; margin: 0; padding: 8px 10px; display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--fd-text); background: var(--fd-dialog-bg); }
+.project-find-results h3 span { font-size: 11px; font-weight: 400; color: var(--fd-text-muted); }
+.project-find-results ul { list-style: none; margin: 0; padding: 0 0 6px; }
+.project-find-hit { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 6px 10px; border: none; background: none; color: var(--fd-text); text-align: start; cursor: pointer; }
+.project-find-hit:hover, .project-find-hit:focus-visible { background: var(--fd-menu-hover); }
+.project-find-where { font-size: 11px; color: var(--fd-text-muted); overflow-wrap: anywhere; }
+.project-find-text { font-family: 'Courier Prime', 'Courier New', monospace; font-size: 13px; overflow-wrap: anywhere; }
+.project-find-text mark { background: #fde68a; color: #000; border-radius: 1px; }
+.project-find-more { margin: 0 10px 8px; padding: 0; background: none; border: none; color: var(--fd-accent); font-size: 12px; cursor: pointer; }
+
 /* File → Export → Book */
 .book-export-dialog .pdf-export-body { gap: 12px; }
 .book-export-text { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
