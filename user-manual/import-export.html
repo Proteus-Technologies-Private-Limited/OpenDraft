@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Import &amp; Export - OpenDraft User Manual</title>
-  <meta name="description" content="Import &amp; Export in OpenDraft, the free screenwriting app: work with Final Draft, Fountain, Fade In, Highland, WriterDuet, Celtx, Scrivener, PDF, RTF and plain text formats.">
+  <meta name="description" content="Import &amp; Export in OpenDraft, the free screenwriting app: work with Final Draft, Fountain, Fade In, Highland, WriterDuet, Celtx, StudioBinder, Scrivener, PDF, RTF and plain text formats.">
   <link rel="canonical" href="https://open-draft.com/user-manual/import-export.html">
   <link rel="stylesheet" href="style.css">
   <link rel="icon" href="../images/OpenDraft.png">
@@ -106,7 +106,7 @@
     </div>
 
     <h1>Import &amp; Export</h1>
-    <p class="page-subtitle">Work with Final Draft, Fountain, Fade In, Highland, WriterDuet, Celtx, Scrivener, PDF, RTF and plain text formats.</p>
+    <p class="page-subtitle">Work with Final Draft, Fountain, Fade In, Highland, WriterDuet, Celtx, StudioBinder, Scrivener, PDF, RTF and plain text formats.</p>
 
     <h2 id="import">Importing Scripts</h2>
 
@@ -177,6 +177,16 @@
       <li>Bold, italic and underline</li>
     </ul>
     <p>A Celtx project can hold several scripts; the first one is imported and you are told the others were skipped. Storyboards, catalog items and breakdowns are not imported. The current Celtx web app saves to the cloud rather than to <code>.celtx</code> files &mdash; export Final Draft or PDF from it and import that.</p>
+
+    <h3 id="import-studiobinder">StudioBinder (.sbx)</h3>
+    <p>Open a <code>.sbx</code> script file exported from <a href="https://www.studiobinder.com/" target="_blank" rel="noopener">StudioBinder</a>. Imported:</p>
+    <ul>
+      <li>Scene headings, action, character, parenthetical, dialogue, transition, shot, general text and acts</li>
+      <li>Dual dialogue, page breaks and omitted scenes</li>
+      <li>Scene numbers, when they are in order &mdash; production numbering such as 12A is shown and locked</li>
+      <li>Bold, italic and underline</li>
+    </ul>
+    <p>The file has no title page, so add one with <strong>Format &gt; Title Page</strong>. StudioBinder does not publish its file format, so compare the imported script with the original, especially dual dialogue. An element type OpenDraft does not recognise comes in as Action, and you are told which.</p>
 
     <h3 id="import-scrivener">Scrivener (.scriv)</h3>
     <p>Import a <a href="https://www.literatureandlatte.com/scrivener/overview" target="_blank" rel="noopener">Scrivener</a> 2 or 3 project. The script is what Scrivener would compile: the documents in the <strong>Draft</strong> folder, in binder order, leaving out any with <em>Include in Compile</em> turned off. Research, notes, snapshots and the trash are not imported.</p>
