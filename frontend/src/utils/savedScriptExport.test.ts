@@ -84,6 +84,21 @@ describe('a saved script’s own settings', () => {
     expect(String(data)).toMatch(/<ElementSettings Type="Action">[\s\S]*?Spacing="2"/);
   });
 
+  it('writes notes that do not print only when the script says so, and otherwise tells the writer', async () => {
+    const content = doc(scene('INT. A - DAY'), { type: 'note', content: [{ type: 'text', text: 'Private thought.' }] });
+    const older = await exportSavedScript(meta('s1', 'Own'), content, 'fdx');
+    expect(String(older.data)).not.toContain('Private thought.');
+    expect(older.notice).toContain('were left out');
+    const { notices } = await batchExport([meta('s1', 'Own')], { formats: ['fdx'], readingCopy: false, watermark: '' }, {
+      readScript: async () => ({ meta: meta('s1', 'Own'), content }),
+    });
+    expect(notices).toEqual([`Own: ${older.notice}`]);
+
+    const on = await exportSavedScript(meta('s1', 'Own'), { ...content, _pageLayout: { footnotes: { nonPrintingInFdx: true } } }, 'fdx');
+    expect(String(on.data)).toContain('Private thought.');
+    expect(on.notice).toBeUndefined();
+  });
+
   it('prints the labels of locked pages, as the editor would', async () => {
     const content = {
       ...doc(scene('INT. A - DAY', { lockedPage: '12' }), action('One.'), scene('INT. B - DAY'), action('Two.'), scene('INT. C - DAY', { lockedPage: '13' })),
@@ -127,6 +142,13 @@ describe('a saved script’s own settings', () => {
     }, 'odraft')).data)).content;
     expect(await exported(false)).not.toHaveProperty('_distribution');
     expect(await exported(true)).toHaveProperty('_distribution');
+  });
+
+  it('leaves the self-check out of every file', async () => {
+    const content = { ...doc(scene('INT. A - DAY')), _selfCheck: [{ id: 'd1', name: 'Draft 1', entries: { hook: { note: 'secret' } } }] };
+    for (const format of ['odraft', 'fdx'] as const) {
+      expect(String((await exportSavedScript(meta('s1', 'Pilot'), content, format)).data)).not.toContain('secret');
+    }
   });
 
   it('leaves the budget out of an .odraft file only when the writer asked', async () => {

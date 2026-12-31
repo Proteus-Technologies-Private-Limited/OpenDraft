@@ -157,6 +157,21 @@ describe('collaborating on notes', () => {
     expect(useEditorStore.getState().rights).toBeNull();
   });
 
+  it('never shares the self-check, and takes a guest\'s own away', () => {
+    const answers = (note: string) => [{ id: 'd1', name: 'Draft 1', date: '2026-12-30', entries: { hook: { note } } }];
+    const store = useEditorStore.getState();
+    store.setSelfCheck(answers('secret one'));
+    hostWith([]);
+    store.setSelfCheck(answers('secret two'));
+    store.setGeneralNotes([general('new')]);
+    expect(useEditorStore.getState().selfCheck[0].entries.hook.note).toBe('secret two');
+    const sent = JSON.stringify([...mine.share.keys()].map((name) => mine.getMap(name).toJSON()));
+    expect(sent).toContain('new');
+    expect(sent).not.toContain('secret');
+    startCollabSync(mine, false);
+    expect(useEditorStore.getState().selfCheck).toEqual([]);
+  });
+
   it('forgets old deletions when a session starts', () => {
     const tombs = mine.getMap<string>('noteTombstones');
     tombs.set('old', new Date(Date.now() - NOTE_TOMBSTONE_TTL_MS - 1000).toISOString());

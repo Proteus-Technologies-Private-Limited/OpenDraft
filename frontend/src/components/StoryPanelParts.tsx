@@ -176,6 +176,23 @@ export const DraftText: React.FC<DraftTextProps> = ({
   );
 };
 
+/** A day that is saved once it is whole: typing a year passes through the years 2, 20 and 202. */
+export const DayInput: React.FC<{ value: string; label?: string; onCommit: (day: string) => void }> = ({ value, label, onCommit }) => {
+  const [typed, setTyped] = useState<string | null>(null);
+  const commit = (day: string) => { if (day !== value) onCommit(day); };
+  return (
+    <input type="date" className="sp-input room-date" value={typed ?? value} aria-label={label}
+      onChange={(e) => {
+        setTyped(e.target.value);
+        if (e.target.value >= '1900') commit(e.target.value);
+      }}
+      onBlur={() => {
+        if (typed !== null) commit(typed);
+        setTyped(null);
+      }} />
+  );
+};
+
 export interface CompletenessField { label: string; filled: boolean }
 
 /** How much of a profile is filled in, as a ring with the list of fields on hover. */

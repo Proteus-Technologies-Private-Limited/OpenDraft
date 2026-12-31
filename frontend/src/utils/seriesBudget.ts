@@ -130,6 +130,7 @@ function seriesTable(episodes: readonly Episode[], budgets: readonly EpisodeBudg
       ...(currencies.length > 1 ? [t('projects:seriesReports.budget.mixed')] : []),
     ].join(' · '),
     numberFormat: { minimumFractionDigits: digits, maximumFractionDigits: digits },
+    money: [],
   };
 }
 
@@ -140,7 +141,7 @@ const sameAccount = (a: BudgetAccount, b: BudgetAccount) => a.section === b.sect
 /** Every account with lines in any episode, by its total in each: the series' top sheet. */
 export function seriesBudgetReport(episodes: Episode[]): ReportTable {
   const budgets = episodeBudgets(episodes);
-  const { oneCurrency, sum, summary, numberFormat } = seriesTable(episodes, budgets);
+  const { oneCurrency, sum, summary, numberFormat, money } = seriesTable(episodes, budgets);
   const row = (code: string, name: string, perEpisode: Array<number | ''>) =>
     [code, name, ...(oneCurrency ? [sum(perEpisode.map(Number))] : []), ...perEpisode];
   const rows: ReportTable['rows'] = [];
@@ -182,6 +183,7 @@ export function seriesBudgetReport(episodes: Episode[]): ReportTable {
     ],
     rows,
     numberFormat,
+    money,
     repeatColumns: oneCurrency ? 3 : 2,
   };
 }
@@ -189,7 +191,7 @@ export function seriesBudgetReport(episodes: Episode[]): ReportTable {
 /** A row for each episode with a budget: its four parts, contingency and total, closing on the series. */
 export function episodeBudgetsReport(episodes: Episode[]): ReportTable {
   const budgets = episodeBudgets(episodes);
-  const { oneCurrency, sum, summary, numberFormat } = seriesTable(episodes, budgets);
+  const { oneCurrency, sum, summary, numberFormat, money } = seriesTable(episodes, budgets);
   const credit = hasCredit(budgets);
   const figures = budgets.map(({ totals }) => [...totals.sections.map((s) => s.total), totals.contingency, totals.total,
     ...(credit ? [totals.credit === 0 ? 0 : -totals.credit, totals.net] : [])]);
@@ -207,5 +209,6 @@ export function episodeBudgetsReport(episodes: Episode[]): ReportTable {
     ],
     rows,
     numberFormat,
+    money,
   };
 }

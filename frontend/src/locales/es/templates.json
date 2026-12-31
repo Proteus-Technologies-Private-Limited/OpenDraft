@@ -84,6 +84,12 @@
       "description": "Microdrama para pantallas de móvil: muchos episodios de uno a tres minutos en un solo guion, cada uno bajo un encabezado EPISODIO centrado, con elementos de guion debajo.",
       "tagline": "Microdrama, episodios de 1 a 3 minutos",
       "episode": "Episodio"
+    },
+    "scriptment": {
+      "name": "Scriptment",
+      "description": "Mitad tratamiento, mitad guion: la historia en prosa bajo encabezados de escena, con diálogo donde ya lo tengas. Cambia el formato cuando quieras escribir las páginas.",
+      "tagline": "Escaleta en prosa con diálogo, lista para convertirse en guion",
+      "prose": "Prosa"
     }
   },
   "group": {
@@ -92,7 +98,8 @@
     "audio": "Audio",
     "comics": "Cómics",
     "av": "AV",
-    "prose": "Prosa"
+    "prose": "Prosa",
+    "outline": "Escaleta"
   },
   "picker": {
     "title": "Elegir formato de guion",
@@ -375,5 +382,14 @@
     "created": "Plantilla creada. «{{apply}}» la usa en este guion y «{{makeDefault}}» empieza los guiones nuevos con ella.",
     "nothing": "No se encontraron escenas ni actos en {{file}}, así que no hay estructura que leer.",
     "failed": "No se pudo leer {{file}}. {{message}}"
+  },
+  "scriptment": {
+    "speechTitle": "Diálogo dentro de la prosa",
+    "speechDesc": "Las líneas como «MAYA: ¿Dónde estabas?» pasan a ser un nombre de personaje y un diálogo. Desmarca un nombre para dejar sus líneas como están.",
+    "speechNone": "No se han encontrado líneas como «MAYA: ¿Dónde estabas?» en la prosa. El diálogo que ya está bajo un nombre de personaje se queda como está.",
+    "proseTitle": "El resto de la prosa",
+    "proseAction": "Mantenerla como Acción, para convertirla en páginas de guion",
+    "proseNote": "Convertirla en notas que no se imprimen, para escribir las escenas de nuevo junto a ella",
+    "failed": "El formato ha cambiado a {{name}}, pero la prosa no se ha podido convertir en páginas de guion. Tu texto está como estaba."
   }
 }

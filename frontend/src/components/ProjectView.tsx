@@ -60,7 +60,7 @@ import { ensureTemplatesLoaded, useFormattingTemplateStore, usesSeriesFormat } f
 import { useSeasonStore } from '../stores/seasonStore';
 import { readSeason } from '../utils/seasonBoard';
 import SubmissionTracker from './SubmissionTracker';
-import { followUpDue } from '../utils/submissionTracker';
+import { deadlineDue, followUpDue } from '../utils/submissionTracker';
 import { useRoomNotesStore } from '../stores/roomNotesStore';
 import SeriesReportsDialog from './SeriesReportsDialog';
 import WritersGuideDialog from './WritersGuideDialog';
@@ -626,6 +626,11 @@ const ProjectView: React.FC = () => {
   const followUpWeeks = useSettingsStore((s) => s.followUpWeeks);
   const followUpsDue = (project?.properties.submissions ?? [])
     .filter((entry) => followUpDue(entry, new Date(), followUpWeeks) !== null).length;
+  const deadlinesDue = (project?.properties.submissions ?? []).filter((entry) => deadlineDue(entry, new Date())).length;
+  const submissionsDue = [
+    ...(deadlinesDue > 0 ? [t('tracker.deadlines.due', { count: deadlinesDue })] : []),
+    ...(followUpsDue > 0 ? [t('tracker.followUp.tabDue', { count: followUpsDue })] : []),
+  ].join(' · ');
   const [loading, setLoading] = useState(true);
 
   const [showProperties, setShowProperties] = useState(false);
@@ -923,8 +928,10 @@ const ProjectView: React.FC = () => {
     edStore.setScheduleBaseline(null);
     edStore.setBudget(null);
     edStore.setShootLog(null);
+    edStore.setPromptBook(null);
     edStore.setDistribution(null);
     edStore.setRights(null);
+    edStore.setSelfCheck([]);
     edStore.setProductionContacts([]);
     edStore.setHouseStyle(null);
     edStore.setSceneFieldSetup(null);
@@ -1136,12 +1143,13 @@ const ProjectView: React.FC = () => {
           });
         } else {
           const kind = format as SavedExportFormat;
-          const { data, warning } = await exportSavedScript(resp.meta, saved, kind);
+          const { data, warning, notice } = await exportSavedScript(resp.meta, saved, kind);
           const [name] = uniqueFileNames([resp.meta.title], SAVED_EXPORT_EXTENSIONS[kind]);
           const { saveFile } = await import('../utils/fileOps');
           const savedFile = await saveFile(data, name, [{ name: format.toUpperCase(), extensions: [SAVED_EXPORT_EXTENSIONS[kind]] }]);
           if (warning) showToast(warning, 'error');
           if (!savedFile) return;
+          if (notice) showToast(notice, 'info');
         }
         showToast(translate('projects:view.exportedAs', { format: format.toUpperCase() }), 'success');
       } catch (err) {
@@ -1437,9 +1445,9 @@ const ProjectView: React.FC = () => {
           >
             {t(`view.tab.${tab}`)}
             {tab === 'assets' && assetDecisions > 0 && <span className="sync-issues-badge">{assetDecisions}</span>}
-            {tab === 'submissions' && followUpsDue > 0 && (
-              <span className="sync-issues-badge" title={t('tracker.followUp.tabDue', { count: followUpsDue })} aria-label={t('tracker.followUp.tabDue', { count: followUpsDue })}>
-                {followUpsDue}
+            {tab === 'submissions' && submissionsDue && (
+              <span className="sync-issues-badge" title={submissionsDue} aria-label={submissionsDue}>
+                {followUpsDue + deadlinesDue}
               </span>
             )}
           </button>

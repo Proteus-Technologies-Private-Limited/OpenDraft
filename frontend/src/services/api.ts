@@ -166,6 +166,16 @@ export interface SubmissionUpdate {
   kind?: 'followUp' | SubmissionDeal;
 }
 
+/** One of a contest's closing dates, and what it costs to enter by then. */
+export interface SubmissionDeadline {
+  id: string;
+  /** What the contest calls it, such as Early or Late. */
+  name: string;
+  date: string;
+  /** As the writer typed it, with its currency. */
+  fee: string;
+}
+
 export interface SubmissionEntry {
   id: string;
   date: string;
@@ -181,6 +191,10 @@ export interface SubmissionEntry {
   deal?: SubmissionDeal | '';
   /** Each change of status, oldest first. Absent in logs kept before the tracker. */
   history?: SubmissionUpdate[];
+  /** A contest's closing dates, in the order they were added. */
+  deadlines?: SubmissionDeadline[];
+  /** Days before each closing date to remind the writer; null for no reminder, absent for the usual number. */
+  remind_days?: number | null;
 }
 
 /** An idea in the project's inbox, and where it is filed (utils/ideaInbox). */

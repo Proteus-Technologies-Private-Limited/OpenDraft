@@ -68,6 +68,7 @@ const BatchExportDialog: React.FC<Props> = ({ projectName, scripts, readScript, 
       const { saveFile } = await import('../utils/fileOps');
       const saved = await saveFile(result.zip, name, [{ name: 'ZIP', extensions: ['zip'] }]);
       for (const warning of result.warnings) showToast(warning, 'error');
+      if (saved) for (const notice of result.notices) showToast(notice, 'info');
       if (saved) showToast(t('batchExport.saved', { name }), 'success');
     } catch (err) {
       console.error('[batch export] failed', err);
