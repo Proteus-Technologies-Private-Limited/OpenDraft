@@ -1872,5 +1872,51 @@
       "tagOk": "The tag is no longer than {{max}} pages.",
       "laterEpisode": "This looks like a later episode: “{{text}}”. {{site}} takes pilots only."
     }
+  },
+  "playCheck": {
+    "title": "Check Against a Call for Plays",
+    "intro": "Type in what the theatre or contest asks for. Leave a box empty if its call does not say. Nothing leaves this device.",
+    "atLeast": "At least",
+    "atMost": "At most",
+    "thisPlay": "This play",
+    "measures": {
+      "minutes": "Running time (minutes)",
+      "pages": "Pages",
+      "actors": "Actors",
+      "synopsis": "Synopsis (words)"
+    },
+    "figures": "The running time is an estimate, at about a minute a page. Type in the real time if you have timed a reading, and the number of actors if some play more than one part. Pages leave out the title page and the character page.",
+    "characterPage": "The call asks for a character page",
+    "name": "Your name",
+    "names": {
+      "any": "The call does not say",
+      "titlePage": "Only on the title page",
+      "nowhere": "Nowhere in the script"
+    },
+    "clear": "Clear the Limits",
+    "empty": "Type in a limit to check the play against it.",
+    "ready": "Nothing here goes against the call.",
+    "needsFixing": "The play does not meet the call as it is.",
+    "limits": "A call can ask for things this cannot see, such as a theme, where the play has been staged, or a file name without your name. Read it through before you send the play.",
+    "range": {
+      "between": "{{min}} to {{max}}",
+      "atLeast": "{{min}} or more",
+      "atMost": "{{max}} or fewer"
+    },
+    "findings": {
+      "minutes": "Running time in minutes: about {{value}}. The call’s limit: {{range}}.",
+      "pages": "Pages: {{value}}. The call’s limit: {{range}}.",
+      "actors": "Actors: {{value}}. The call’s limit: {{range}}.",
+      "synopsis": "Words in the synopsis: {{value}}. The call’s limit: {{range}}.",
+      "noSynopsis": "The project has no synopsis. Write one in its Project Properties.",
+      "characterPage": "The script has a character page.",
+      "noCharacterPage": "The script has no character page. List the characters before the first scene, using the Cast List element.",
+      "exampleCharacterPage": "The character page still has the example names.",
+      "nameOk": "Your name was not found anywhere the call rules out.",
+      "writerUnknown": "Your name is not in the project or on the title page, so OpenDraft cannot look for it.",
+      "writerTitlePage": "The title page names you or gives your contact details. The Submission Package can leave them out: choose Anonymous there.",
+      "writerHeader": "The header or footer names you.",
+      "writerScript": "Your name or contact details are in the script itself."
+    }
   }
 }

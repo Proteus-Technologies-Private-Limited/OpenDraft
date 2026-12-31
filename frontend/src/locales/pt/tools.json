@@ -1914,5 +1914,51 @@
       "tagOk": "O tag não passa de {{max}} páginas.",
       "laterEpisode": "Parece um episódio posterior: “{{text}}”. {{site}} só aceita pilotos."
     }
+  },
+  "playCheck": {
+    "title": "Comparar com uma chamada de peças",
+    "intro": "Digite o que o teatro ou o concurso pede. Deixe um campo vazio se a chamada não disser. Nada sai deste dispositivo.",
+    "atLeast": "No mínimo",
+    "atMost": "No máximo",
+    "thisPlay": "Esta peça",
+    "measures": {
+      "minutes": "Duração (minutos)",
+      "pages": "Páginas",
+      "actors": "Atores",
+      "synopsis": "Sinopse (palavras)"
+    },
+    "figures": "A duração é uma estimativa, de cerca de um minuto por página. Digite o tempo real se você cronometrou uma leitura, e o número de atores se alguém faz mais de um papel. As páginas não incluem a folha de rosto nem a página de personagens.",
+    "characterPage": "A chamada pede uma página de personagens",
+    "name": "Seu nome",
+    "names": {
+      "any": "A chamada não diz",
+      "titlePage": "Só na folha de rosto",
+      "nowhere": "Em nenhum lugar do texto"
+    },
+    "clear": "Limpar os limites",
+    "empty": "Digite um limite para comparar a peça com ele.",
+    "ready": "Nada aqui contraria a chamada.",
+    "needsFixing": "A peça não atende à chamada como está.",
+    "limits": "Uma chamada pode pedir coisas que não aparecem aqui, como um tema, onde a peça já foi encenada ou um nome de arquivo sem o seu nome. Leia-a inteira antes de enviar a peça.",
+    "range": {
+      "between": "de {{min}} a {{max}}",
+      "atLeast": "{{min}} ou mais",
+      "atMost": "{{max}} ou menos"
+    },
+    "findings": {
+      "minutes": "Duração em minutos: cerca de {{value}}. Limite da chamada: {{range}}.",
+      "pages": "Páginas: {{value}}. Limite da chamada: {{range}}.",
+      "actors": "Atores: {{value}}. Limite da chamada: {{range}}.",
+      "synopsis": "Palavras da sinopse: {{value}}. Limite da chamada: {{range}}.",
+      "noSynopsis": "O projeto não tem sinopse. Escreva uma em Propriedades do projeto.",
+      "characterPage": "O texto tem uma página de personagens.",
+      "noCharacterPage": "O texto não tem página de personagens. Liste-os antes da primeira cena com o elemento Elenco.",
+      "exampleCharacterPage": "A página de personagens ainda tem os nomes de exemplo.",
+      "nameOk": "Seu nome não aparece em nenhum lugar que a chamada exclua.",
+      "writerUnknown": "Seu nome não está no projeto nem na folha de rosto, então o OpenDraft não pode procurá-lo.",
+      "writerTitlePage": "A folha de rosto traz seu nome ou seus contatos. O pacote de envio pode omiti-los: escolha Anônimo nele.",
+      "writerHeader": "O cabeçalho ou o rodapé traz seu nome.",
+      "writerScript": "Seu nome ou seus contatos estão no próprio texto."
+    }
   }
 }

@@ -1872,5 +1872,51 @@
       "tagOk": "Tag en fazla {{max}} sayfa.",
       "laterEpisode": "Bu, sonraki bölümlerden birine benziyor: “{{text}}”. {{site}} yalnızca pilot kabul eder."
     }
+  },
+  "playCheck": {
+    "title": "Oyun Çağrısıyla Karşılaştır",
+    "intro": "Tiyatronun ya da yarışmanın istediklerini yazın. Çağrıda belirtilmeyen kutuyu boş bırakın. Hiçbir şey bu cihazdan çıkmaz.",
+    "atLeast": "En az",
+    "atMost": "En çok",
+    "thisPlay": "Bu oyun",
+    "measures": {
+      "minutes": "Süre (dakika)",
+      "pages": "Sayfa",
+      "actors": "Oyuncu",
+      "synopsis": "Özet (kelime)"
+    },
+    "figures": "Süre, sayfa başına yaklaşık bir dakikalık bir tahmindir. Bir okumada süre tuttuysanız gerçek süreyi, bazı oyuncular birden çok rol oynuyorsa oyuncu sayısını yazın. Kapak sayfası ve karakter sayfası sayılmaz.",
+    "characterPage": "Çağrı bir karakter sayfası istiyor",
+    "name": "Adınız",
+    "names": {
+      "any": "Çağrıda belirtilmiyor",
+      "titlePage": "Yalnızca kapak sayfasında",
+      "nowhere": "Metnin hiçbir yerinde"
+    },
+    "clear": "Sınırları Temizle",
+    "empty": "Oyunu karşılaştırmak için bir sınır yazın.",
+    "ready": "Burada çağrıya aykırı bir şey yok.",
+    "needsFixing": "Oyun bu hâliyle çağrıya uymuyor.",
+    "limits": "Çağrı, burada görülemeyen şeyler de isteyebilir: bir tema, oyunun nerede sahnelendiği ya da adınızı içermeyen bir dosya adı. Oyunu göndermeden önce çağrının tamamını okuyun.",
+    "range": {
+      "between": "{{min}} ile {{max}} arası",
+      "atLeast": "{{min}} veya daha çok",
+      "atMost": "{{max}} veya daha az"
+    },
+    "findings": {
+      "minutes": "Dakika olarak süre: yaklaşık {{value}}. Çağrının sınırı: {{range}}.",
+      "pages": "Sayfa: {{value}}. Çağrının sınırı: {{range}}.",
+      "actors": "Oyuncu: {{value}}. Çağrının sınırı: {{range}}.",
+      "synopsis": "Özetteki kelime sayısı: {{value}}. Çağrının sınırı: {{range}}.",
+      "noSynopsis": "Projenin özeti yok. “Proje özellikleri” penceresinde bir özet yazın.",
+      "characterPage": "Metinde karakter sayfası var.",
+      "noCharacterPage": "Metinde karakter sayfası yok. Karakterleri ilk sahneden önce, “Oyuncu listesi” ögesiyle sıralayın.",
+      "exampleCharacterPage": "Karakter sayfasında hâlâ örnek adlar var.",
+      "nameOk": "Adınız, çağrının istemediği hiçbir yerde bulunmadı.",
+      "writerUnknown": "Adınız projede ya da kapak sayfasında olmadığı için OpenDraft onu arayamıyor.",
+      "writerTitlePage": "Kapak sayfasında adınız ya da iletişim bilgileriniz var. Gönderim paketi bunları çıkarabilir: orada Anonim seçeneğini seçin.",
+      "writerHeader": "Üst bilgide ya da alt bilgide adınız var.",
+      "writerScript": "Adınız ya da iletişim bilgileriniz metnin içinde geçiyor."
+    }
   }
 }

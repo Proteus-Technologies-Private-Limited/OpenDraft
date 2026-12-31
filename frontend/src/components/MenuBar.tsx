@@ -347,6 +347,7 @@ import { pageEndBlocks } from '../utils/novelSubmission';
 import PitchDocumentDialog from './PitchDocumentDialog';
 import ScriptCoverageDialog from './ScriptCoverageDialog';
 import UploadCheckDialog from './UploadCheckDialog';
+import PlayCheckDialog from './PlayCheckDialog';
 import type { UploadScript } from '../utils/uploadCheck';
 import DubbingPackDialog from './DubbingPackDialog';
 import ScriptHealthDialog from './ScriptHealthDialog';
@@ -1611,6 +1612,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [pitch, setPitch] = useState<{ doc: JSONContent; pages: number } | null>(null);
   const [coverage, setCoverage] = useState<{ doc: JSONContent; pages: number; canKeep: boolean } | null>(null);
   const [uploadScript, setUploadScript] = useState<UploadScript | null>(null);
+  /** A play is checked against a theatre's call; any other script against the sites' rules. */
+  const BeforeUploadDialog = uploadScript?.template.scriptTypeGroup === 'Stage' ? PlayCheckDialog : UploadCheckDialog;
   const [dubbing, setDubbing] = useState<JSONContent | null>(null);
   const [scriptHealthOpen, setScriptHealthOpen] = useState(false);
   const [pdfSecurityOpen, setPdfSecurityOpen] = useState(false);
@@ -4709,7 +4712,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
             { icon: <FaClipboardCheck />, label: t('tools:scriptHealth.title'), action: () => setScriptHealthOpen(true), disabled: !editor },
             {
               icon: <FaCheckDouble />, label: t('menu:tools.uploadCheck'),
-              title: t('menu:tools.uploadCheckTip'),
+              title: t(activeTemplate.scriptTypeGroup === 'Stage' ? 'menu:tools.uploadCheckPlayTip' : 'menu:tools.uploadCheckTip'),
               action: () => {
                 if (!editor) return;
                 // The script as the PDF will have it: without suggestions, and with its printed notes.
@@ -5829,6 +5832,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 <li><strong>Check Before You Upload</strong> &mdash; <em>Tools &rarr; Analytics &rarr; Check Before Upload&hellip;</em> compares a feature or a TV pilot with the rules The Black List publishes: page limits, Courier 12, margins, double-spaced dialogue for multi-camera, and the length of the tag. It lists what to fix and what to check yourself.</li>
                 <li><strong>Notes on Budget Lines</strong> &mdash; Click the note icon at the end of any line of the <em>Budget Top Sheet</em> to say whose quote it is, what the rate includes or what is still to be agreed. Notes stay out of what you export until you tick <em>Include the notes</em>, beside <em>Every line</em>.</li>
                 <li><strong>Rights and Source Material</strong> &mdash; Keep a record of what your script is based on and who gave permission, whether it is about real people, and the editions, translations and adaptations you have sold, with their territories and dates. <em>File &rarr; Export &rarr; Submissions and Pitch &rarr; Rights and Source Material&hellip;</em> points out an agreement that has ended or is about to, and saves the record as a PDF.</li>
+                <li><strong>Check a Play Against a Call for Plays</strong> &mdash; With a play open, <em>Tools &rarr; Analytics &rarr; Check Before Upload&hellip;</em> compares it with what a theatre or contest asks for. Type in the limits its call gives for running time, pages, actors and the length of the synopsis, and say whether it wants a character page or a script without your name.</li>
               </ul>
               <div className="about-subsection-title">v2.21.0</div>
               <ul className="about-list">
@@ -6639,7 +6643,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     {pitch && <PitchDocumentDialog doc={pitch.doc} pages={pitch.pages} onClose={() => setPitch(null)} />}
     {coverage && <ScriptCoverageDialog {...coverage} onClose={() => setCoverage(null)} />}
     {uploadScript && (
-      <UploadCheckDialog
+      <BeforeUploadDialog
         script={uploadScript}
         onExport={() => { setUploadScript(null); handleExportPDF(); }}
         onClose={() => setUploadScript(null)}

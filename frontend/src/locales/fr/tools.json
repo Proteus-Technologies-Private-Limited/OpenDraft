@@ -1914,5 +1914,51 @@
       "tagOk": "Le tag ne dépasse pas {{max}} pages.",
       "laterEpisode": "Cela ressemble à un épisode ultérieur : « {{text}} ». {{site}} n’accepte que les pilotes."
     }
+  },
+  "playCheck": {
+    "title": "Comparer à un appel à textes",
+    "intro": "Saisissez ce que demande le théâtre ou le concours. Laissez une case vide si l’appel ne le précise pas. Rien ne quitte cet appareil.",
+    "atLeast": "Au moins",
+    "atMost": "Au plus",
+    "thisPlay": "Cette pièce",
+    "measures": {
+      "minutes": "Durée (minutes)",
+      "pages": "Pages",
+      "actors": "Interprètes",
+      "synopsis": "Synopsis (mots)"
+    },
+    "figures": "La durée est une estimation, à environ une minute par page. Saisissez la durée réelle si vous avez chronométré une lecture, et le nombre d’interprètes si certains jouent plusieurs rôles. Les pages ne comptent ni la page de titre ni la page des personnages.",
+    "characterPage": "L’appel demande une page des personnages",
+    "name": "Votre nom",
+    "names": {
+      "any": "L’appel ne le précise pas",
+      "titlePage": "Seulement sur la page de titre",
+      "nowhere": "Nulle part dans le texte"
+    },
+    "clear": "Effacer les limites",
+    "empty": "Saisissez une limite pour y comparer la pièce.",
+    "ready": "Rien ici n’est contraire à l’appel.",
+    "needsFixing": "La pièce ne répond pas à l’appel en l’état.",
+    "limits": "Un appel peut demander des choses invisibles ici, comme un thème, les lieux où la pièce a été jouée ou un nom de fichier sans votre nom. Relisez-le en entier avant d’envoyer la pièce.",
+    "range": {
+      "between": "de {{min}} à {{max}}",
+      "atLeast": "{{min}} ou plus",
+      "atMost": "{{max}} ou moins"
+    },
+    "findings": {
+      "minutes": "Durée en minutes : environ {{value}}. Limite de l’appel : {{range}}.",
+      "pages": "Pages : {{value}}. Limite de l’appel : {{range}}.",
+      "actors": "Interprètes : {{value}}. Limite de l’appel : {{range}}.",
+      "synopsis": "Mots du synopsis : {{value}}. Limite de l’appel : {{range}}.",
+      "noSynopsis": "Le projet n’a pas de synopsis. Écrivez-en un dans Propriétés du projet.",
+      "characterPage": "Le texte a une page des personnages.",
+      "noCharacterPage": "Le texte n’a pas de page des personnages. Listez-les avant la première scène avec l’élément Distribution.",
+      "exampleCharacterPage": "La page des personnages contient encore les noms d’exemple.",
+      "nameOk": "Votre nom n’apparaît nulle part où l’appel l’exclut.",
+      "writerUnknown": "Votre nom n’est ni dans le projet ni sur la page de titre : OpenDraft ne peut donc pas le chercher.",
+      "writerTitlePage": "La page de titre donne votre nom ou vos coordonnées. Le dossier d’envoi peut les omettre : choisissez-y Anonyme.",
+      "writerHeader": "L’en-tête ou le pied de page donne votre nom.",
+      "writerScript": "Votre nom ou vos coordonnées figurent dans le texte même."
+    }
   }
 }

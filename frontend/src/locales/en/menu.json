@@ -527,6 +527,7 @@
     "storyBibleTip": "Props, places, rules and lore, linked to each other and to the characters",
     "thesaurus": "Thesaurus…",
     "uploadCheck": "Check Before Upload…",
+    "uploadCheckPlayTip": "Compare the play with the limits in a theatre’s or contest’s call for plays",
     "uploadCheckTip": "Compare the script with The Black List’s page limits and format rules"
   },
   "palette": {
