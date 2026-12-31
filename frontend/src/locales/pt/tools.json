@@ -411,6 +411,14 @@
       "help": "Conta só as cenas escolhidas, não o restante das páginas delas."
     }
   },
+  "projectFind": {
+    "title": "Localizar em todos os roteiros",
+    "intro": "Digite uma palavra ou frase para localizá-la em todos os roteiros deste projeto. Escolha um resultado para abrir o roteiro nesse ponto.",
+    "listFailed": "Não foi possível listar os roteiros do projeto. Feche esta janela e tente de novo.",
+    "summary": "Ocorrências: {{matches}} · Roteiros: {{scripts}}",
+    "showAll": "Mostrar todas as {{total}}",
+    "moveEveryone": "Você é o anfitrião de uma sessão ao vivo. Abrir “{{title}}” leva todas as pessoas da sessão para esse roteiro com você."
+  },
   "search": {
     "title": "Localizar e substituir",
     "close": "Fechar localizar e substituir",

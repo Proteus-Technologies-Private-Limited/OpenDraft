@@ -1,5 +1,5 @@
 {
-  "version": "6bd12b10bc616946",
+  "version": "817e4339daac09a2",
   "pages": [
     {
       "slug": "index.html",
@@ -41,7 +41,7 @@
       "slug": "find-replace.html",
       "title": "Find & Replace",
       "section": "Writing",
-      "hash": "879eb6ed4e7ca95e"
+      "hash": "052e7a52150a38ad"
     },
     {
       "slug": "spell-check.html",
@@ -137,7 +137,7 @@
       "slug": "projects.html",
       "title": "Managing Projects",
       "section": "Projects & Files",
-      "hash": "a87527aba96cced8"
+      "hash": "d76724e64bfda726"
     },
     {
       "slug": "version-history.html",

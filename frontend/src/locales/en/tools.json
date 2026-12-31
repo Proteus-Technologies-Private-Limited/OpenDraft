@@ -397,6 +397,14 @@
       "help": "Counts the chosen scenes only, not the rest of their pages."
     }
   },
+  "projectFind": {
+    "title": "Find in Every Script",
+    "intro": "Type a word or phrase to find it in every script in this project. Choose a result to open its script there.",
+    "listFailed": "The project’s scripts could not be listed. Close this and try again.",
+    "summary": "Matches: {{matches}} · Scripts: {{scripts}}",
+    "showAll": "Show all {{total}}",
+    "moveEveryone": "You are hosting a live session. Opening “{{title}}” moves everyone in the session to that script with you."
+  },
   "search": {
     "title": "Find & Replace",
     "close": "Close find and replace",

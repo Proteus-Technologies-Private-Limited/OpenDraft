@@ -411,6 +411,14 @@
       "help": "Cuenta solo las escenas elegidas, no el resto de sus páginas."
     }
   },
+  "projectFind": {
+    "title": "Buscar en todos los guiones",
+    "intro": "Escribe una palabra o frase para buscarla en todos los guiones de este proyecto. Elige un resultado para abrir su guion en ese punto.",
+    "listFailed": "No se pudo obtener la lista de guiones del proyecto. Cierra esta ventana e inténtalo de nuevo.",
+    "summary": "Coincidencias: {{matches}} · Guiones: {{scripts}}",
+    "showAll": "Mostrar los {{total}}",
+    "moveEveryone": "Eres el anfitrión de una sesión en vivo. Al abrir «{{title}}», todas las personas de la sesión pasarán contigo a ese guion."
+  },
   "search": {
     "title": "Buscar y reemplazar",
     "close": "Cerrar buscar y reemplazar",

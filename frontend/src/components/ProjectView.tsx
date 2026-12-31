@@ -10,7 +10,7 @@ import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
 import { compareText, formatDate as formatDateLocale, formatNumber } from '../i18n/format';
 import { t as translate } from '../i18n';
-import { FaFolder, FaExclamationTriangle, FaUserFriends, FaExchangeAlt, FaChartBar, FaFileArchive, FaFileExport, FaInfoCircle, FaLink, FaHdd, FaFileAlt, FaFileImport, FaThList, FaThLarge, FaBook, FaBookOpen } from 'react-icons/fa';
+import { FaFolder, FaExclamationTriangle, FaUserFriends, FaExchangeAlt, FaChartBar, FaFileArchive, FaFileExport, FaInfoCircle, FaLink, FaHdd, FaFileAlt, FaFileImport, FaThList, FaThLarge, FaBook, FaBookOpen, FaSearch } from 'react-icons/fa';
 import {
   DndContext,
   closestCenter,
@@ -65,6 +65,8 @@ import { useRoomNotesStore } from '../stores/roomNotesStore';
 import SeriesReportsDialog from './SeriesReportsDialog';
 import WritersGuideDialog from './WritersGuideDialog';
 import { episodeScripts } from '../utils/seriesReports';
+import ProjectFindDialog from './ProjectFindDialog';
+import { useProjectFindStore } from '../stores/projectFindStore';
 import SeriesBibleDialog from './SeriesBibleDialog';
 import { useSeriesBibleStore } from '../stores/seriesBibleStore';
 import { renameBibleCharacter } from '../utils/storyBible';
@@ -887,6 +889,7 @@ const ProjectView: React.FC = () => {
   const roomSessions = useRoomNotesStore((s) => (s.projectId === projectId && s.ready ? s.sessions : null));
   const hasRoomNotes = !sharedProject && (roomSessions ?? project?.properties?.room_notes ?? []).length > 0;
   const readEpisode = React.useCallback((scriptId: string) => client.getScript(projectId!, scriptId), [client, projectId]);
+  const [findOpen, setFindOpen] = useState(false);
   // Rename a character or location in every script (ProjectRenameDialog). Treatments have no cues or headings.
   const [renameOpen, setRenameOpen] = useState(false);
   const renameScripts = React.useMemo(() => allSortedScripts.filter((s) => s.format !== 'treatment'), [allSortedScripts]);
@@ -992,7 +995,9 @@ const ProjectView: React.FC = () => {
         showToast(translate('projects:view.sharedTreatment'), 'info');
         return;
       }
-      void openLiveScript(projectId, scriptId, navigate);
+      void openLiveScript(projectId, scriptId, navigate).then((joined) => {
+        if (!joined) useProjectFindStore.getState().dropLanding(scriptId);
+      });
       return;
     }
     if (script?.format === 'treatment') {
@@ -1265,6 +1270,12 @@ const ProjectView: React.FC = () => {
       disabled: !project,
     }] : []),
     { separator: true, label: '' },
+    ...(seriesEpisodes.length > 0 ? [{
+      icon: <FaSearch />,
+      label: translate('menu:edit.findInEveryScript'),
+      action: () => setFindOpen(true),
+      disabled: loading,
+    }] : []),
     ...(!sharedProject && renameScripts.length > 0 ? [{
       icon: <FaExchangeAlt />,
       label: translate('menu:file.renameAcrossScripts'),
@@ -1842,6 +1853,20 @@ const ProjectView: React.FC = () => {
             navigate(`/project/${projectId}/edit/${scriptId}`, { state: { from: `/project/${projectId}` } });
           }}
           onClose={() => setBatchImport(null)}
+        />
+      )}
+
+      {findOpen && projectId && (
+        <ProjectFindDialog
+          projectId={projectId}
+          listScripts={() => projectApi.listScripts(projectId)}
+          // As the script would open, unsent edits included, without settling or syncing anything.
+          readScript={(scriptId) => (isCloud ? offlineCloud.getScript(projectId, scriptId, { checkLive: false }) : api.getScript(projectId, scriptId))}
+          onOpen={(script, landing) => {
+            useProjectFindStore.getState().setLanding(landing);
+            navigateToScript(script.id);
+          }}
+          onClose={() => setFindOpen(false)}
         />
       )}
 

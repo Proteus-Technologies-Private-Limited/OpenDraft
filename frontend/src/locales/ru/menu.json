@@ -291,6 +291,7 @@
     "selectAll": "Выделить всё",
     "handwriting": "Рукописный ввод…",
     "findReplace": "Найти и заменить…",
+    "findInEveryScript": "Найти во всех сценариях…",
     "goToPage": "Перейти к странице…",
     "addBookmark": "Добавить закладку…",
     "paragraphHistory": "История абзаца…",
