@@ -90,7 +90,8 @@ function scenesWithImpact(input: ReportInput) {
     const place = placeOf(scene);
     const location = scene.location || scene.heading;
     const outside = /EXT/.test(scene.prefix);
-    if (!ADDRESS.test(location) && (CRAFT.test(location) || (outside && REMOTE.test(location)))) {
+    // "MONTAGE - HELICOPTERS" is no place to go to.
+    if (place && /INT|EXT/.test(scene.prefix) && !ADDRESS.test(location) && (CRAFT.test(location) || (outside && REMOTE.test(location)))) {
       reasons.set('travel', [...new Set([place, ...(reasons.get('travel') ?? [])])]);
     }
     // "Rain*" adds nothing beside a tag called "Rain machine".

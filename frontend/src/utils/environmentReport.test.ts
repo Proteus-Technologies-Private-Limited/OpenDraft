@@ -60,6 +60,11 @@ describe('environmental impact', () => {
     ]);
   });
 
+  it('reads a night in another language, and takes no place from a slug line', () => {
+    expect(list(input([heading('EXT. ISLAND – NUIT'), heading('MONTAGE - HELICOPTERS'), heading('LATER'), heading('EXT. ISLAND - CONTINUOUS')])))
+      .toEqual(['1: ISLAND | NUIT |  |  |  | ', '4: ISLAND | NUIT |  |  |  | ']);
+  });
+
   it.each([
     ['Rain hammers the roof.', 'Rain* | '], ['It is raining. The rain gets worse.', 'Rain* | '], ['Snow falls.', 'Snow* | '],
     ['The car explodes. Flames everywhere.', ' | Explosion*, Fire*'], ['The house is on fire.', ' | Fire*'], ['A fire crackles.', ' | Fire*'],
