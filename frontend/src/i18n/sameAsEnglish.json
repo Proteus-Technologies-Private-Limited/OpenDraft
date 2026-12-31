@@ -321,7 +321,8 @@
     "story:storyBible.question.report.question",
     "story:room.date",
     "story:room.notes",
-    "tools:rights.note"
+    "tools:rights.note",
+    "tools:playCheck.measures.pages"
   ],
   "pt": [
     "addons:assistant.settings.addressExamples",

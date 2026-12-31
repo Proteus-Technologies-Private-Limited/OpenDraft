@@ -348,6 +348,7 @@ import PitchDocumentDialog from './PitchDocumentDialog';
 import PitchScriptDialog from './PitchScriptDialog';
 import ScriptCoverageDialog from './ScriptCoverageDialog';
 import UploadCheckDialog from './UploadCheckDialog';
+import PlayCheckDialog from './PlayCheckDialog';
 import type { UploadScript } from '../utils/uploadCheck';
 import DubbingPackDialog from './DubbingPackDialog';
 import ScriptHealthDialog from './ScriptHealthDialog';
@@ -1613,6 +1614,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [pitchScript, setPitchScript] = useState<{ doc: JSONContent; pages: number; canKeep: boolean } | null>(null);
   const [coverage, setCoverage] = useState<{ doc: JSONContent; pages: number; canKeep: boolean } | null>(null);
   const [uploadScript, setUploadScript] = useState<UploadScript | null>(null);
+  /** A play is checked against a theatre's call; any other script against the sites' rules. */
+  const BeforeUploadDialog = uploadScript?.template.scriptTypeGroup === 'Stage' ? PlayCheckDialog : UploadCheckDialog;
   const [dubbing, setDubbing] = useState<JSONContent | null>(null);
   const [scriptHealthOpen, setScriptHealthOpen] = useState(false);
   const [pdfSecurityOpen, setPdfSecurityOpen] = useState(false);
@@ -4721,7 +4724,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
             { icon: <FaClipboardCheck />, label: t('tools:scriptHealth.title'), action: () => setScriptHealthOpen(true), disabled: !editor },
             {
               icon: <FaCheckDouble />, label: t('menu:tools.uploadCheck'),
-              title: t('menu:tools.uploadCheckTip'),
+              title: t(activeTemplate.scriptTypeGroup === 'Stage' ? 'menu:tools.playCheckTip' : 'menu:tools.uploadCheckTip'),
               action: () => {
                 if (!editor) return;
                 // The script as the PDF will have it: without suggestions, and with its printed notes.
@@ -5847,6 +5850,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 <li><strong>Compare Two Characters&rsquo; Voices</strong> &mdash; Do your characters sound alike? The <em>Character Voices</em> report in <em>Tools &rarr; Analytics &rarr; Reports&hellip;</em> puts any two side by side: how long their sentences are, the words only one of them uses, and all their lines scene by scene.</li>
                 <li><strong>Plan the Inner and Outer Journey</strong> &mdash; In the Beat Board&rsquo;s <em>Templates&hellip;</em>, <em>Inner and Outer Journey</em> lays out eight sequences, with the hook and the lock, and puts how your hero changes inside at the top of each act. A last column asks what each character is for.</li>
                 <li><strong>Page Limits for Self-Tape Sides</strong> &mdash; When you make sides for a self-taped audition, <em>Sides &amp; Selected Pages</em> can now tell you if they run over SAG-AFTRA&rsquo;s page limit. Choose the first self-tape, a low budget one or a later one under <em>Self-tape page limit</em>.</li>
+                <li><strong>Check a Play Against a Call for Plays</strong> &mdash; With a play open, <em>Tools &rarr; Analytics &rarr; Check Before Upload&hellip;</em> compares it with what a theatre or contest asks for. Type in the limits its call gives for running time, pages, actors and the length of the synopsis, and say whether it wants a character page or a script without your name.</li>
               </ul>
               <div className="about-subsection-title">v2.21.0</div>
               <ul className="about-list">
@@ -6658,7 +6662,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     {pitchScript && <PitchScriptDialog {...pitchScript} onClose={() => setPitchScript(null)} />}
     {coverage && <ScriptCoverageDialog {...coverage} onClose={() => setCoverage(null)} />}
     {uploadScript && (
-      <UploadCheckDialog
+      <BeforeUploadDialog
         script={uploadScript}
         onExport={() => { setUploadScript(null); handleExportPDF(); }}
         onClose={() => setUploadScript(null)}

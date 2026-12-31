@@ -1934,5 +1934,51 @@
       "tagOk": "El tag no pasa de {{max}} páginas.",
       "laterEpisode": "Parece un episodio posterior: “{{text}}”. {{site}} solo acepta pilotos."
     }
+  },
+  "playCheck": {
+    "title": "Comparar con una convocatoria de obras",
+    "intro": "Escribe lo que pide el teatro o el concurso. Deja una casilla vacía si la convocatoria no lo dice. Nada sale de este dispositivo.",
+    "atLeast": "Mínimo",
+    "atMost": "Máximo",
+    "thisPlay": "Esta obra",
+    "measures": {
+      "minutes": "Duración (minutos)",
+      "pages": "Páginas",
+      "actors": "Intérpretes",
+      "synopsis": "Sinopsis (palabras)"
+    },
+    "figures": "La duración es una estimación, de más o menos un minuto por página. Escribe el tiempo real si has cronometrado una lectura, y el número de intérpretes si alguien hace más de un papel. Las páginas no incluyen la portada ni la página de personajes.",
+    "characterPage": "La convocatoria pide una página de personajes",
+    "name": "Tu nombre",
+    "names": {
+      "any": "La convocatoria no lo dice",
+      "titlePage": "Solo en la portada",
+      "nowhere": "En ninguna parte del guion"
+    },
+    "clear": "Borrar los límites",
+    "empty": "Escribe un límite para comparar la obra con él.",
+    "ready": "Nada de esto incumple la convocatoria.",
+    "needsFixing": "La obra no cumple la convocatoria tal como está.",
+    "limits": "Una convocatoria puede pedir cosas que aquí no se ven, como un tema, dónde se ha representado la obra o un nombre de archivo sin tu nombre. Léela entera antes de enviar la obra.",
+    "range": {
+      "between": "de {{min}} a {{max}}",
+      "atLeast": "{{min}} o más",
+      "atMost": "{{max}} o menos"
+    },
+    "findings": {
+      "minutes": "Duración en minutos: unos {{value}}. Límite de la convocatoria: {{range}}.",
+      "pages": "Páginas: {{value}}. Límite de la convocatoria: {{range}}.",
+      "actors": "Intérpretes: {{value}}. Límite de la convocatoria: {{range}}.",
+      "synopsis": "Palabras de la sinopsis: {{value}}. Límite de la convocatoria: {{range}}.",
+      "noSynopsis": "El proyecto no tiene sinopsis. Escríbela en Propiedades del proyecto.",
+      "characterPage": "El guion tiene una página de personajes.",
+      "noCharacterPage": "El guion no tiene página de personajes. Enuméralos antes de la primera escena con el elemento Reparto.",
+      "exampleCharacterPage": "La página de personajes aún tiene los nombres de ejemplo.",
+      "nameOk": "Tu nombre no aparece en ningún sitio que la convocatoria excluya.",
+      "writerUnknown": "Tu nombre no está en el proyecto ni en la portada, así que OpenDraft no puede buscarlo.",
+      "writerTitlePage": "La portada muestra tu nombre o tus datos de contacto. El paquete de envío puede omitirlos: elige Anónimo allí.",
+      "writerHeader": "El encabezado o el pie de página muestra tu nombre.",
+      "writerScript": "Tu nombre o tus datos de contacto están en el propio guion."
+    }
   }
 }

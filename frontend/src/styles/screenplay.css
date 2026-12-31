@@ -17934,6 +17934,11 @@ html.foldable.fold-laptop .fold-panel-dock { top: var(--fold-laptop-panel-top, c
 .print-check-group.fix h3 { color: var(--fd-error-text); }
 .print-check-group ul { margin: 0; padding-inline-start: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 1.45; color: var(--fd-text); }
 .print-check-pages { display: block; font-size: 13px; color: var(--fd-text-muted); }
+.play-check-limits { width: 100%; border-collapse: collapse; font-size: 14px; color: var(--fd-text); }
+.play-check-limits th { font-weight: 400; text-align: start; color: var(--fd-text-muted); }
+.play-check-limits th, .play-check-limits td { padding-block: 3px; padding-inline: 0 8px; }
+.play-check-limits .props-input { width: 100%; min-width: 0; box-sizing: border-box; }
+.play-check-limits td { width: 19%; }
 @media (max-width: 520px) {
   .book-details-dialog .pdf-export-field { flex-direction: column; align-items: stretch; gap: 4px; }
   .book-details-dialog .pdf-export-field > span { flex: none; }
