@@ -32,7 +32,7 @@ import { parseHighland } from './highlandParser';
 import { parseWriterDuet, parseWriterDuetTemplate } from './writerDuetParser';
 import { parseCeltx } from './celtxParser';
 import { parseDocx } from './docxImporter';
-import { hydrateEditorStoresFromContent } from './hydrateStores';
+import { forgetNotesInFdx, hydrateEditorStoresFromContent } from './hydrateStores';
 import { restoreRevisionState } from './revisionState';
 import { useEditorStore, DEFAULT_TAG_CATEGORIES } from '../stores/editorStore';
 import { pluginRegistry, type PluginImporter } from '../plugins/registry';
@@ -228,8 +228,10 @@ export function resetStoresForImport(): void {
   store.setBudget(null);
   store.setShootLog(null);
   store.setMusicCueSheet(null);
+  store.setPromptBook(null);
   store.setDistribution(null);
   store.setRights(null);
+  store.setSelfCheck([]);
   store.setProductionContacts([]);
   store.setHouseStyle(null);
   store.setSceneFieldSetup(null);
@@ -239,6 +241,7 @@ export function resetStoresForImport(): void {
   store.setBeatArrangeMode('auto');
   store.setNotes([]);
   store.setGeneralNotes([]);
+  forgetNotesInFdx();
   store.setTags([]);
   store.setTagCategories([...DEFAULT_TAG_CATEGORIES]);
   store.setCharacterProfiles([]);

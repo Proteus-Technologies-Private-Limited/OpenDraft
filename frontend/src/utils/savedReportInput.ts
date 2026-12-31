@@ -6,6 +6,7 @@ import { savedTimingOptions } from './scriptTiming';
 import { normalizeBudget } from './budget';
 import { normalizeShootLog } from './shootLog';
 import { normalizeMusicCueSheet } from './musicCueSheet';
+import { normalizePromptBook } from './promptBook';
 import { normalizeSchedule } from './shootingSchedule';
 
 /** A value saved as such, or as JSON text, as some storage writes it. */
@@ -31,5 +32,6 @@ export function savedReportInput(content: Record<string, unknown> | null | undef
     budget: normalizeBudget(savedValue(saved._budget)),
     shootLog: normalizeShootLog(saved._shootLog),
     musicCueSheet: normalizeMusicCueSheet(saved._musicCueSheet),
+    promptBook: normalizePromptBook(saved._promptBook),
   };
 }

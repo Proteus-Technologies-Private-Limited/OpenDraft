@@ -132,3 +132,19 @@
 .reader-page-header .reader-page-notice { margin-top: 8px; font-weight: 600; }
 .reader-page-footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--fd-border, rgba(0, 0, 0, 0.1)); text-align: center; font-size: 13px; color: var(--fd-text-muted); }
 .reader-page-footer a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+
+/* The writing group's rota, the dialog's second tab (components/WritingGroup.tsx). */
+.writing-group-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: 12px; color: var(--fd-text-muted); }
+.writing-group-rules { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px 16px; align-items: end; }
+.writing-group .writing-group-turn { margin: 10px 0 0; padding: 6px 10px 10px; border: 1px solid var(--fd-border); border-radius: 6px; min-width: 0; }
+.writing-group .room-step .room-what { flex-basis: 120px; }
+.writing-group .writing-group-day { align-items: flex-end; }
+.writing-group-day > .sp-note { padding-bottom: 8px; }
+.writing-group-turn > legend { padding: 0 4px; font-weight: 600; font-size: 13px; }
+.writing-group-tick { display: flex; align-items: center; gap: 6px; }
+.writing-group-turn .writing-group-field { flex-direction: row; align-items: center; gap: 8px; }
+.writing-group-turn .writing-group-number { width: 64px; }
+.writing-group .writing-group-add { flex: 0 1 200px; min-width: 0; }
+@media (pointer: coarse) {
+  .writing-group-tick, .writing-group .sp-select { min-height: 44px; }
+}

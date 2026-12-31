@@ -1,0 +1,70 @@
+/* Rewrite Practice (components/RewritePracticeDialog). */
+
+/* Solid, so the script behind it can't give the hidden scene away. The panels
+   that float above dialogs on a small screen name and describe scenes, so
+   everything behind is hidden as well. */
+.dialog-overlay.practice-overlay { background: var(--fd-bg); }
+.practice-overlay ~ .editor-layout { visibility: hidden; }
+.dialog-box.practice-dialog { width: min(760px, 96vw); max-width: none; }
+.dialog-box.practice-dialog.practice-open { width: min(1240px, 96vw); height: calc(var(--vv-height, 100dvh) - 48px); }
+.practice-dialog .dialog-actions { flex-wrap: wrap; }
+.practice-dialog .dialog-actions .practice-back { margin-inline-end: auto; }
+.practice-dialog button:disabled { opacity: .45; cursor: not-allowed; }
+.practice-error { margin: 12px 20px 0; }
+.practice-help { margin: 0; font-size: 13px; line-height: 1.5; color: var(--fd-text-muted); }
+
+.practice-list { display: flex; flex-direction: column; gap: 14px; }
+.practice-start { display: flex; flex-wrap: wrap; gap: 10px; }
+.practice-start > :first-child { flex: 1 1 260px; min-width: 0; }
+.practice-go { padding: 0; border: 0; background: none; color: var(--fd-accent); font: inherit; text-align: start; cursor: pointer; }
+.practice-go:hover { text-decoration: underline; }
+.practice-start .dialog-primary { height: 34px; padding: 0 18px; border: 1px solid; border-radius: 4px; font-size: 14px; cursor: pointer; }
+
+.practice-columns { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 20px; min-height: 0; overflow: hidden; }
+.practice-columns.practice-rewriting { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+.practice-columns.practice-reading { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.practice-columns > section { display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow-y: auto; }
+.practice-columns h3 { margin: 0; font-size: 13px; color: var(--fd-text); }
+.practice-columns .props-textarea { flex: 1; min-height: 180px; resize: none; font-size: 15px; line-height: 1.6; }
+
+.practice-hint-list { margin: 0; padding-inline-start: 28px; font-size: 15px; line-height: 1.5; color: var(--fd-text); }
+.practice-hint-list li { padding: 4px 0; }
+.practice-hint { display: flex; align-items: flex-start; gap: 8px; }
+.practice-hint > span:first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.practice-move { display: flex; flex: none; gap: 4px; }
+.practice-move .dialog-btn { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 28px; min-width: 0; min-height: 0; padding: 0; }
+.practice-shuffle { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* The page: the script's elements at reading size, laid out by share of the
+   width because the page's own indents are in inches. */
+.practice-page { display: flex; flex-direction: column; gap: 8px; flex: 1; min-height: 0; }
+.practice-element { display: flex; flex: none; }
+.practice-paper {
+  flex: 1; min-height: 180px; overflow-y: auto; border: 1px solid var(--fd-border); border-radius: 4px;
+  background: var(--page-paper, white); color: var(--page-ink, #000);
+}
+.practice-paper .ProseMirror {
+  box-sizing: border-box; min-height: 100%; padding: 20px 24px; outline: none;
+  font-family: var(--screenplay-font, 'Courier New', Courier, monospace); font-size: 16px;
+}
+.practice-paper:focus-within { border-color: var(--fd-accent); }
+.practice-paper .screenplay-element { margin: 1em 0 0; padding: 0; min-height: 1.3em; line-height: 1.3; }
+.practice-paper .screenplay-element:first-child { margin-top: 0; }
+.practice-paper :is(.character, .transition, .shot) { text-transform: uppercase; }
+.practice-paper .screenplay-element.character { margin-inline-start: 34%; }
+.practice-paper .screenplay-element.parenthetical { margin: 0 22% 0 26%; }
+.practice-paper .screenplay-element.dialogue { margin: 0 16%; }
+.practice-paper .screenplay-element.transition { text-align: end; }
+
+.practice-comparison { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.practice-comparison .script-diff-view { flex: 1; height: auto; min-height: 0; }
+.practice-order { flex: none; max-height: 40%; overflow-y: auto; padding: 10px 18px; border-bottom: 1px solid var(--fd-border); font-size: 13px; }
+.practice-order summary { cursor: pointer; }
+.practice-order .practice-moved td { font-weight: 600; }
+
+@media (max-width: 760px) {
+  .dialog-box.practice-dialog.practice-open { max-height: none; }
+  .practice-columns, .practice-columns.practice-rewriting, .practice-columns.practice-reading { display: flex; flex-direction: column; overflow-y: auto; }
+  .practice-columns > section { flex: none; overflow: visible; }
+  .practice-paper { min-height: 240px; max-height: 60vh; }
+}

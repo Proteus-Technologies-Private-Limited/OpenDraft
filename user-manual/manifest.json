@@ -1,11 +1,11 @@
 {
-  "version": "07e834cfad46e9fb",
+  "version": "6cf8cce5a2bf0dd9",
   "pages": [
     {
       "slug": "index.html",
       "title": "Home",
       "section": "Getting Started",
-      "hash": "d6211b583965dd8f"
+      "hash": "fe6aea2420c3cd99"
     },
     {
       "slug": "getting-started.html",
@@ -23,13 +23,13 @@
       "slug": "writing-screenplay.html",
       "title": "Writing Your Screenplay",
       "section": "Writing",
-      "hash": "f4fdfd4edf42459a"
+      "hash": "6ddea113ffc9b3b1"
     },
     {
       "slug": "formatting.html",
       "title": "Formatting",
       "section": "Writing",
-      "hash": "2874c8ee01851208"
+      "hash": "9a362e3f11b26b5a"
     },
     {
       "slug": "title-page.html",
@@ -71,7 +71,7 @@
       "slug": "beat-board.html",
       "title": "Beat Board",
       "section": "Story Planning",
-      "hash": "9cad94986c039a96"
+      "hash": "734282ffc0ee578d"
     },
     {
       "slug": "outline.html",
@@ -83,13 +83,13 @@
       "slug": "characters.html",
       "title": "Character Profiles",
       "section": "Characters & Notes",
-      "hash": "fbdea14b262f39f8"
+      "hash": "96c15493d7d32e36"
     },
     {
       "slug": "script-notes.html",
       "title": "Script Notes",
       "section": "Characters & Notes",
-      "hash": "5a0c915e7a67d1e7"
+      "hash": "fa2b1df4450be818"
     },
     {
       "slug": "sidekick.html",
@@ -101,7 +101,7 @@
       "slug": "script-statistics.html",
       "title": "Script Statistics & Timing",
       "section": "Analysis",
-      "hash": "fc512f7d0221d81a"
+      "hash": "831097d6c39b1cce"
     },
     {
       "slug": "table-read.html",
@@ -137,7 +137,7 @@
       "slug": "projects.html",
       "title": "Managing Projects",
       "section": "Projects & Files",
-      "hash": "207c2d3f88fd23a4"
+      "hash": "4bf3933cf5f0fc10"
     },
     {
       "slug": "version-history.html",
@@ -155,19 +155,19 @@
       "slug": "import-export.html",
       "title": "Import & Export",
       "section": "Projects & Files",
-      "hash": "711504967ef647b1"
+      "hash": "8937555163647fd6"
     },
     {
       "slug": "format-compatibility.html",
       "title": "Format Compatibility",
       "section": "Projects & Files",
-      "hash": "c81de9b7834851fc"
+      "hash": "7669f8f56bcd349d"
     },
     {
       "slug": "collaboration.html",
       "title": "Real-Time Collaboration",
       "section": "Collaboration",
-      "hash": "6e73cc2c22b2281a"
+      "hash": "3377b3f902bf1d97"
     },
     {
       "slug": "themes.html",

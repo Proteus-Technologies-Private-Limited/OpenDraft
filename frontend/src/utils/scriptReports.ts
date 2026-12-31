@@ -25,11 +25,13 @@ import { readSceneDetails, SCENE_DETAILS_ATTR } from './sceneDetails';
 import { calendarDays, layOutSchedule, unitKey, type ScheduledDay, type ScheduleScene, type ShootDay } from './shootingSchedule';
 import { scheduleConflictsReport } from './scheduleConflicts';
 import type { ProductionContact } from './productionContacts';
-import { budgetDetail, startingBudget, topSheet, type Budget } from './budget';
+import { budgetDetail, HIDDEN_AMOUNT, startingBudget, topSheet, type Budget } from './budget';
 import { cashFlowTable } from './budgetCashFlow';
 import type { ShootLog } from './shootLog';
 import { takeLogParts, takeLogReport } from './shootLogReports';
 import { hasMusicCues, musicCueSheetReport, type MusicCueSheet } from './musicCueSheet';
+import { isStageFormat, type PromptBook } from './promptBook';
+import { blockingReport, cueSheetParts, cueSheetReport } from './promptBookReports';
 import type { Distribution } from './distribution';
 import { distributionLogReport, distributionReport } from './distributionReport';
 import { ownEpisodeDays, type SeriesScript } from './seriesBudget';
@@ -46,6 +48,7 @@ import { omittedScenesReport } from './sceneLists';
 import { characterArcsReport, wantAndNeedReport } from './characterArcs';
 import type { Plotline } from './plotlines';
 import { plotlineBalanceReport } from './plotlineBalanceReport';
+import { characterVoicesReport } from './characterVoicesReport';
 import { bechdelReport } from './bechdelReport';
 import { firstAppearancesReport, representationReport } from './representationReports';
 import { collectMusicalNumbers } from './musicalNumbers';
@@ -53,7 +56,11 @@ import { MUSICAL_ID } from '../stores/templates/musicalTemplate';
 import { sceneStatusReport } from './sceneStatusReport';
 import { writerSplitParts, writerSplitReport } from './writerSplit';
 import { intimacyStuntReport } from './intimacyStuntReport';
+import { firstPagesReport } from './firstPagesReport';
 import { clearanceParts, clearanceReport } from './clearanceReport';
+import { costlyScenesParts, costlyScenesReport, type UntaggedItem } from './costlyScenesReport';
+import { actorSceneParts, actorSceneReport } from './actorSceneReport';
+import type { PageSpans } from './printedPages';
 import { contentNotesReport } from './contentNotesReport';
 import { departmentBreakdownReport, departmentsWithItems } from './departmentBreakdown';
 import { toneMeetingParts, toneMeetingReport } from './toneMeetingReport';
@@ -87,6 +94,8 @@ export interface ReportInput {
   shootLog?: ShootLog | null;
   /** The music in the finished programme; absent or null reads as none. */
   musicCueSheet?: MusicCueSheet | null;
+  /** The stage manager's cues and blocking; absent or null reads as none. */
+  promptBook?: PromptBook | null;
   /** Who was sent which draft; absent or null reads as nobody. */
   distribution?: Distribution | null;
   /** The open script's id in its project, and the project's other episodes, whose schedules can have its scenes. */
@@ -102,8 +111,18 @@ export interface ReportInput {
   title?: string;
   /** The language the script is written in, when it is known (readingLanguage in utils/documentLanguage). */
   language?: string | null;
-  /** The printed page each top-level node starts on, for the clearance list. */
+  /** The printed page each top-level node starts on, for the clearance list, the costly scenes, the first ten pages and the prompt book. */
   pages?: string[];
+  /** The two characters whose voices are compared; absent for the two with the most to say. */
+  voicePair?: readonly string[];
+  /** What the description has that is not tagged yet, for the costly scenes. Absent reads as not looked for. */
+  untagged?: UntaggedItem[];
+  /** The same pages counted from 1, whatever number is printed on them. */
+  pageOrder?: number[];
+  /** The pages each top-level node runs over, for the actor and scene chart. Absent, it estimates them. */
+  pageSpans?: PageSpans;
+  /** How long an actor needs to change, in seconds (utils/actorSceneReport). */
+  changeTime?: number;
   /** Which of the report's parts to build (BuiltInReport.parts); absent for all of it. */
   part?: string;
 }
@@ -145,8 +164,12 @@ export interface BuiltInReport {
   build: (input: ReportInput) => ReportTable;
   /** The parts the report can be narrowed to, for this script. */
   parts?: (input: ReportInput) => ReportPart[];
+  /** What its list of parts calls the report itself, when it is not simply all of them. */
+  whole?: string;
   /** Whether the report fits this script; left out, it always does. */
   appliesTo?: (doc: JSONContent, template: ReportTemplate) => boolean;
+  /** Set when the report names pages: it reads the script as it prints, with ReportInput.pages (pageSpans for the actor and scene chart). */
+  printedPages?: boolean;
 }
 
 
@@ -181,7 +204,7 @@ export interface ReportScene {
   seconds: number;
 }
 
-const countWords = (text: string) => text.trim().split(/\s+/).filter(Boolean).length;
+export const countWords = (text: string) => text.trim().split(/\s+/).filter(Boolean).length;
 
 /** Every tag id marked in a node's text. */
 export function collectTagIds(node: JSONContent, out: Set<string>): void {
@@ -475,7 +498,7 @@ const WORD_NAMES = new Set([
 ]);
 
 /** Abbreviations whose full stop does not end a sentence: "Mr. Maya waves." */
-const ABBREVIATION = /(?:^|[^\p{L}])(?:Mr|Mrs|Ms|Mx|Dr|St|Jr|Sr|Prof|Rev|Capt|Lt|Sgt|Col|Gen|Det|Insp)\.["“”'‘’()[\]\s]*$/u;
+export const ABBREVIATION = /(?:^|[^\p{L}])(?:Mr|Mrs|Ms|Mx|Dr|St|Jr|Sr|Prof|Rev|Capt|Lt|Sgt|Col|Gen|Det|Insp)\.["“”'‘’()[\]\s]*$/u;
 /** Text before a word that starts a sentence: nothing, or an end of sentence, then quotes and brackets. */
 const SENTENCE_START = /(?:^|[.!?…:;\n])["“”'‘’()[\]\s]*$/u;
 
@@ -819,7 +842,8 @@ export function healthFindingMessage(finding: HealthFinding): string {
   // Past the target but inside what contests accept is the lighter warning.
   const level = length && length.looseMaxPages !== undefined ? lengthLevel(length, length.pages) : 'ok';
   const suffix = level === 'loose' ? 'Loose' : level === 'beyond' ? 'Beyond' : '';
-  return t(`tools:scriptHealth.${finding.check}${suffix}` as `tools:scriptHealth.${HealthFinding['check']}`, { reference: finding.reference, total: finding.total, names: finding.names && formatList(finding.names), images: finding.images, ...length });
+  return t(`tools:scriptHealth.${finding.check}${suffix}` as `tools:scriptHealth.${HealthFinding['check']}`, { reference: finding.reference, total: finding.total, names: finding.names && formatList(finding.names), images: finding.images,
+    lines: finding.lines, pages: finding.pages !== undefined && formatNumber(finding.pages), ...length });
 }
 
 export function scriptHealthReport(findings: readonly HealthFinding[], dialogueChecks = true): ReportTable {
@@ -841,6 +865,7 @@ export const BUILT_IN_REPORTS: BuiltInReport[] = [
   } },
   { id: 'scenes', get label() { return t('messages:reports.scenes.label'); }, get description() { return t('messages:reports.scenes.description'); }, build: sceneReport },
   { id: 'characters', get label() { return t('messages:reports.characters.label'); }, get description() { return t('messages:reports.characters.description'); }, build: characterReport },
+  { id: 'character-voices', get label() { return t('messages:reports.characterVoices.label'); }, get description() { return t('messages:reports.characterVoices.description'); }, build: (input) => characterVoicesReport(input) },
   { id: 'character-arcs', get label() { return t('messages:reports.characterArcs.label'); }, get description() { return t('messages:reports.characterArcs.description'); }, build: (input) => characterArcsReport(input) },
   { id: 'plotlines', get label() { return t('messages:reports.plotlines.label'); }, get description() { return t('messages:reports.plotlines.description'); }, build: (input) => plotlineBalanceReport(input) },
   { id: 'want-and-need', get label() { return t('story:characters.desire.title'); }, get description() { return t('messages:reports.wantAndNeed.description'); }, build: (input) => wantAndNeedReport(input) },
@@ -848,12 +873,20 @@ export const BUILT_IN_REPORTS: BuiltInReport[] = [
   { id: 'story-questions', get label() { return t('story:storyBible.question.report.label'); }, get description() { return t('story:storyBible.question.report.description'); }, build: (input) => questionsReport(input.knowledge ?? []) },
   { id: 'locations', get label() { return t('messages:reports.locations.label'); }, get description() { return t('messages:reports.locations.description'); }, build: locationReport },
   { id: 'cast', get label() { return t('messages:reports.cast.label'); }, get description() { return t('messages:reports.cast.description'); }, build: castReport },
+  { id: 'actor-scene', get label() { return t('messages:reports.actorScene.label'); }, get description() { return t('messages:reports.actorScene.description'); }, build: (input) => actorSceneReport(input), printedPages: true,
+    parts: () => actorSceneParts(), get whole() { return t('messages:reports.actorScene.everyPage'); }, appliesTo: (_doc, template) => template.scriptTypeGroup === 'Stage' },
   { id: 'representation', get label() { return t('messages:reports.representation.label'); }, get description() { return t('messages:reports.representation.description'); }, build: (input) => representationReport(input) },
   { id: 'first-appearances', get label() { return t('messages:reports.firstAppearances.label'); }, get description() { return t('messages:reports.firstAppearances.description'); }, build: (input) => firstAppearancesReport(input) },
+  { id: 'first-pages', get label() { return t('messages:reports.firstPages.label'); }, get description() { return t('messages:reports.firstPages.description'); }, build: (input) => firstPagesReport(input), printedPages: true,
+    appliesTo: (_doc, template) => template.rules.character?.enabled !== false },
   { id: 'schedule', get label() { return t('messages:reports.schedule.label'); }, get description() { return t('messages:reports.schedule.description'); }, build: scheduleReport },
   { id: 'day-out-of-days', get label() { return t('messages:reports.dayOutOfDays.label'); }, get description() { return t('messages:reports.dayOutOfDays.description'); }, build: dayOutOfDaysReport },
   { id: 'schedule-conflicts', get label() { return t('messages:reports.conflicts.label'); }, get description() { return t('messages:reports.conflicts.description'); }, build: conflictsReport },
   { id: 'take-log', get label() { return t('tools:shootLog.takeLog'); }, get description() { return t('tools:shootLog.takeLogDescription'); }, build: (input) => takeLogReport(input), parts: (input) => takeLogParts(input) },
+  { id: 'cue-sheet', get label() { return t('tools:promptBook.cueSheet'); }, get description() { return t('tools:promptBook.cueSheetDescription'); }, build: (input) => cueSheetReport(input), parts: (input) => cueSheetParts(input), printedPages: true,
+    appliesTo: (_doc, template) => isStageFormat(template) },
+  { id: 'blocking', get label() { return t('tools:promptBook.blocking'); }, get description() { return t('tools:promptBook.blockingDescription'); }, build: (input) => blockingReport(input), printedPages: true,
+    appliesTo: (_doc, template) => isStageFormat(template) },
   { id: 'budget', get label() { return t('tools:budget.title'); }, get description() { return t('tools:budget.reportDescription'); }, build: (input) => topSheet(input.budget ?? startingBudget(), daysOf(input)) },
   { id: 'budget-detail', get label() { return t('tools:budget.detailTitle'); }, get description() { return t('tools:budget.detailDescription'); }, build: (input) => budgetDetail(input.budget ?? startingBudget(), daysOf(input)) },
   {
@@ -868,6 +901,8 @@ export const BUILT_IN_REPORTS: BuiltInReport[] = [
   { id: 'clearance', get label() { return t('messages:reports.clearance.label'); }, get description() { return t('messages:reports.clearance.description'); }, build: (input) => clearanceReport(input), parts: (input) => clearanceParts(input) },
   { id: 'music-cue-sheet', get label() { return t('tools:musicCues.sheet'); }, get description() { return t('tools:musicCues.about'); }, build: (input) => musicCueSheetReport(input.musicCueSheet ?? null),
     appliesTo: (_doc, template) => hasMusicCues(template) },
+  { id: 'costly-scenes', get label() { return t('messages:reports.costlyScenes.label'); }, get description() { return t('messages:reports.costlyScenes.description'); }, build: (input) => costlyScenesReport(input), parts: (input) => costlyScenesParts(input), printedPages: true },
+  { id: 'clearance', get label() { return t('messages:reports.clearance.label'); }, get description() { return t('messages:reports.clearance.description'); }, build: (input) => clearanceReport(input), parts: (input) => clearanceParts(input), printedPages: true },
   { id: 'scene-status', get label() { return t('messages:reports.sceneStatus.label'); }, get description() { return t('messages:reports.sceneStatus.description'); }, build: (input) => sceneStatusReport(input) },
   { id: 'writer-split', get label() { return t('story:writerSplit.title'); }, get description() { return t('messages:reports.writerSplit.description'); }, build: (input) => writerSplitReport(input), parts: (input) => writerSplitParts(input) },
   { id: 'tone-meeting', get label() { return t('messages:reports.toneMeeting.label'); }, get description() { return t('messages:reports.toneMeeting.description'); }, build: (input) => toneMeetingReport(input), parts: (input) => toneMeetingParts(input) },
@@ -939,9 +974,13 @@ function drawReportImage(pdf: import('jspdf').jsPDF, picture: ReportPicture | nu
 /** Whether a cell is a figure of a table that formats its numbers. */
 export const isFigure = (table: ReportTable, value: string | number): value is number => !!table.numberFormat && typeof value === 'number';
 
-/** A cell as the preview and the PDF show it. */
-export function reportCellText(table: ReportTable, value: string | number): string {
-  return isFigure(table, value) ? formatNumber(value, table.numberFormat) : String(value ?? '');
+/** A cell as the preview shows it, without its money while the writer hides amounts. */
+export function reportCellText(table: ReportTable, value: string | number, hideMoney = false): string {
+  const hide = hideMoney && !!table.money;
+  if (isFigure(table, value)) return hide ? HIDDEN_AMOUNT : formatNumber(value, table.numberFormat);
+  const text = String(value ?? '');
+  // Longest first: "$5" is also the start of "$500".
+  return hide ? [...table.money!].sort((a, b) => b.length - a.length).reduce((s, amount) => s.replaceAll(amount, HIDDEN_AMOUNT), text) : text;
 }
 
 /**

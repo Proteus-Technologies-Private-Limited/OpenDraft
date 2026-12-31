@@ -55,6 +55,7 @@ const SYNC_KEYS = [
   'budget',
   'shootLog',
   'musicCueSheet',
+  'promptBook',
   'visualBoards',
   'productionContacts',
   'sceneFieldSetup',
@@ -159,6 +160,7 @@ export function startCollabSync(
       metaMap!.set('budget', JSON.stringify(store.budget));
       metaMap!.set('shootLog', JSON.stringify(store.shootLog));
       metaMap!.set('musicCueSheet', JSON.stringify(store.musicCueSheet));
+      metaMap!.set('promptBook', JSON.stringify(store.promptBook));
       metaMap!.set('visualBoards', JSON.stringify(store.visualBoards));
       metaMap!.set('productionContacts', JSON.stringify(store.productionContacts));
       metaMap!.set('sceneFieldSetup', JSON.stringify(store.sceneFieldSetup));
@@ -180,10 +182,12 @@ export function startCollabSync(
     lastRemoteIds = { notes: noteListIds(store.notes), generalNotes: noteListIds(store.generalNotes) };
   } else {
     adoptNextNotes = { notes: true, generalNotes: true };
-    // The host's distribution list and rights record are never shared (they hold people's
-    // email addresses and contract terms), and this guest's own belong to the script they had open before.
+    // The host's distribution list, rights record and self-check are never shared (they hold
+    // people's email addresses, contract terms and private notes), and this guest's own belong
+    // to the script they had open before.
     useEditorStore.getState().setDistribution(null);
     useEditorStore.getState().setRights(null);
+    useEditorStore.getState().setSelfCheck([]);
   }
 
   // ── 2. Yjs → Store: observe changes from other collaborators ──
@@ -298,6 +302,7 @@ function takeSnapshot(): Record<SyncKey, string> {
     budget: JSON.stringify(s.budget),
     shootLog: JSON.stringify(s.shootLog),
     musicCueSheet: JSON.stringify(s.musicCueSheet),
+    promptBook: JSON.stringify(s.promptBook),
     visualBoards: JSON.stringify(s.visualBoards),
     productionContacts: JSON.stringify(s.productionContacts),
     sceneFieldSetup: JSON.stringify(s.sceneFieldSetup),
@@ -584,6 +589,11 @@ function applyYjsToStore() {
       try { store.setMusicCueSheet(JSON.parse(music)); } catch { /* ignore */ }
     }
 
+    const prompts = metaMap.get('promptBook');
+    if (prompts) {
+      try { store.setPromptBook(JSON.parse(prompts)); } catch { /* ignore */ }
+    }
+
     const vb = metaMap.get('visualBoards');
     if (vb) {
       try { store.setVisualBoards(JSON.parse(vb)); } catch { /* ignore */ }
@@ -775,7 +785,7 @@ function seedPluginData() {
 function setPluginDataFromYjs(next: PluginDocumentData) {
   fromYjs = true;
   try {
-    usePluginDataStore.getState().setAll(next);
+    usePluginDataStore.getState().syncAll(next);
   } finally {
     fromYjs = false;
   }

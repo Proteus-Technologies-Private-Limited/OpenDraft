@@ -9,6 +9,9 @@
  * expiry and stop sharing it. A copy can open with the draft's stage and the
  * writer's questions, so readers know which notes would help.
  *
+ * A second tab keeps the rota of the writer's group (WritingGroup), whose notes
+ * come back on these copies.
+ *
  * Plugin slot `reader-copy-row` is drawn under each copy, with `{ copy, refresh }`.
  * When a plugin's gate refuses the writer with a 403 and a `detail.message`,
  * that message is shown in place of the generic failure.
@@ -26,6 +29,8 @@ import {
 } from '../services/readerCopies';
 import { cloudCounterpart, supportsDeviceSync } from '../services/deviceProjectSync';
 import { PluginSlot } from './PluginSlot';
+import { StoryPanelTabs } from './StoryPanelParts';
+import WritingGroup from './WritingGroup';
 import { useEditorStore } from '../stores/editorStore';
 import { useProjectStore } from '../stores/projectStore';
 import { addedFeedbackIds, addFeedbackNotes } from '../utils/readerFeedbackNotes';
@@ -119,6 +124,7 @@ const ReaderCopiesDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({
   const generalNotes = useEditorStore((s) => s.generalNotes);
   const inNotes = useMemo(() => addedFeedbackIds([...notes, ...generalNotes]), [notes, generalNotes]);
   const [copies, setCopies] = useState<ReaderCopySummary[] | 'failed' | null>(null);
+  const [tab, setTab] = useState<'copies' | 'group'>('copies');
   const [thisScript, setThisScript] = useState(Boolean(scriptId));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -328,9 +334,12 @@ const ReaderCopiesDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({
       <div className="dialog-box reader-copies" role="dialog" aria-modal="true" aria-labelledby="reader-copies-title"
         onClick={(e) => e.stopPropagation()} onKeyDown={(e) => { if (e.key === 'Escape') onClose(); }}>
         <div className="dialog-header" id="reader-copies-title">{t('readerCopies.title')}</div>
+        <StoryPanelTabs value={tab} onChange={setTab} label={t('readerCopies.title')}
+          tabs={[{ id: 'copies', label: t('readerCopies.title') }, { id: 'group', label: t('writingGroup.title') }]} />
         <div className="dialog-body">
-          <p className="reader-copies-intro">{t('readerCopies.intro')}</p>
-          {!signedIn ? (
+          {tab === 'copies' && <p className="reader-copies-intro">{t('readerCopies.intro')}</p>}
+          {tab === 'group' ? <WritingGroup copies={signedIn && Array.isArray(copies) ? copies : null} scriptId={scriptId} />
+          : !signedIn ? (
             <>
               <p>{t('readerCopies.signIn')}</p>
               <button type="button" className="dialog-btn dialog-btn-primary"

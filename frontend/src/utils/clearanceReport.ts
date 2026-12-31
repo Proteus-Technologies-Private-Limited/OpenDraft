@@ -216,7 +216,7 @@ const QUOTED = /["“]([^"“”\n]{2,80})["”]/gu;
 const LINE_MAX = 160;
 
 /** The sentence around a position, cut to a readable length around it. */
-function lineAt(text: string, start: number, end: number): string {
+export function lineAt(text: string, start: number, end: number): string {
   let from = 0;
   for (const m of text.slice(0, start).matchAll(/[.!?…]["”’)]*\s+|\n/gu)) {
     const after = m.index + m[0].length;
@@ -246,13 +246,13 @@ function titleLike(quoted: string): boolean {
 /** How a description introduces someone who may never speak: "MARGARET HOLLIS (60s)", "DEV PATEL, 40,". */
 const AGE = "(?:(?:early|mid|late)[ -]+)?(?:\\d{1,3}(?:['’]?s)?(?![\\p{L}\\p{N}])|teens?|twenties|thirties|forties|fifties|sixties|seventies|eighties|nineties)";
 const NAME_IN_CAPS = "\\p{Lu}[\\p{Lu}\\p{M}'’.-]+(?:[^\\S\\n]+[\"“]?\\p{Lu}[\\p{Lu}\\p{M}'’.-]*[\"”]?){0,4}";
-const INTRODUCED = new RegExp(`(^|[^\\p{L}\\p{N}])(${NAME_IN_CAPS})[^\\S\\n]*(?:\\([^)\\n]{0,40}?${AGE}[^)\\n]*\\)|,[^\\S\\n]*${AGE})`, 'gu');
+export const INTRODUCED = new RegExp(`(^|[^\\p{L}\\p{N}])(${NAME_IN_CAPS})[^\\S\\n]*(?:\\([^)\\n]{0,40}?${AGE}[^)\\n]*\\)|,[^\\S\\n]*${AGE})`, 'gu');
 
 /** Before a name, the same character at another age: "YOUNG EDWARD". */
 const AGES = new Set(['young', 'younger', 'old', 'older', 'teen', 'teenage', 'adult', 'little', 'baby', 'elderly']);
 
 /** A cue's name without what is in brackets after it, and each name of a cue two share: "EDWARD AND WILL". */
-function cueNames(cue: string, all: ReadonlySet<string>): string[] {
+export function characterNamesInCue(cue: string, all: ReadonlySet<string>): string[] {
   return cue.replace(/\s*\([^)]*\)?\s*$/, '').split(/\s+(?:AND|&)\s+|\s*\/\s*/).map((name) => {
     const [first, ...rest] = name.trim().split(/\s+/);
     return AGES.has(plain(first)) && all.has(rest.join(' ')) ? rest.join(' ') : name.trim();
@@ -290,7 +290,7 @@ function findClearances(input: ReportInput, scenes: ReportScene[]): Found {
   }
   // Every way the script writes a character, by their name.
   const writtenAs = new Map<string, string[]>();
-  for (const cue of cues) for (const name of cueNames(cue, cues)) writtenAs.set(name, [...(writtenAs.get(name) ?? []), cue]);
+  for (const cue of cues) for (const name of characterNamesInCue(cue, cues)) writtenAs.set(name, [...(writtenAs.get(name) ?? []), cue]);
   const cast = [...writtenAs.keys()];
   const unnamedParts = english ? cast.filter((name) => isGeneric(name, GENERIC_PARTS)) : [];
   const parts = cast.filter((name) => !unnamedParts.includes(name));

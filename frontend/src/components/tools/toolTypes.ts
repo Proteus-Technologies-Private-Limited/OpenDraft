@@ -37,6 +37,7 @@ import { normalizeContacts, type ProductionContact } from '../../utils/productio
 import { normalizeBudget, type Budget } from '../../utils/budget';
 import { normalizeShootLog, type ShootLog } from '../../utils/shootLog';
 import { normalizeMusicCueSheet, type MusicCueSheet } from '../../utils/musicCueSheet';
+import { normalizePromptBook, type PromptBook } from '../../utils/promptBook';
 import { normalizeDistribution, type Distribution } from '../../utils/distribution';
 import { normalizePlotlines, type Plotline } from '../../utils/plotlines';
 
@@ -55,6 +56,7 @@ export interface LoadedScript {
   budget: Budget | null;
   shootLog: ShootLog | null;
   musicCueSheet: MusicCueSheet | null;
+  promptBook: PromptBook | null;
   distribution: Distribution | null;
   plotlines: Plotline[];
   sceneFieldSetup: SceneFieldSetup | null;
@@ -126,6 +128,7 @@ function buildLoadedScriptFromImport(
     budget: normalizeBudget(payload._budget),
     shootLog: normalizeShootLog(payload._shootLog),
     musicCueSheet: normalizeMusicCueSheet(payload._musicCueSheet),
+    promptBook: normalizePromptBook(payload._promptBook),
     distribution: normalizeDistribution(payload._distribution),
     plotlines: normalizePlotlines(parseArray<unknown>(payload._plotlines, [])),
     sceneFieldSetup: normalizeSceneFieldSetup(payload._sceneFields),
@@ -182,6 +185,7 @@ export async function loadScriptFromFile(file: File, options: LoadScriptOptions 
         budget: null,
         shootLog: null,
         musicCueSheet: null,
+        promptBook: null,
         distribution: null,
         plotlines: [],
         sceneFieldSetup: null,
@@ -232,6 +236,7 @@ export function sampleToLoadedScript(
     budget: null,
     shootLog: null,
     musicCueSheet: null,
+    promptBook: null,
     distribution: null,
     plotlines: [],
     sceneFieldSetup: null,

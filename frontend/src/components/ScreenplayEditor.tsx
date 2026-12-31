@@ -71,6 +71,7 @@ import Superscript from '@tiptap/extension-superscript';
 import { PastedHighlight } from '../editor/extensions/PastedHighlight';
 import { SmartPunctuation } from '../editor/extensions/SmartPunctuation';
 import { AutoParentheses } from '../editor/extensions/AutoParentheses';
+import { DEFAULT_NEXT_TYPE } from '../editor/nextElement';
 import { tabToElement } from '../editor/tabToElement';
 import { useFormattingTemplateStore, subscribeActiveTemplate } from '../stores/formattingTemplateStore';
 import { generateTemplateCss, generatePlaceholderLocaleCss, generateLineSpacingCss, generateFirstLineIndentCss, generateSpeechBesideCss, injectTemplateCss } from '../utils/templateCss';
@@ -208,6 +209,7 @@ import { ELEMENT_SHORTCUT_TYPES } from '../utils/elementShortcuts';
 import { commandForSpec, type ShortcutCommandId } from '../utils/keyboardShortcuts';
 import { computeContdChanges, type ContdBlock } from '../editor/contdAuto';
 import { useBackupScheduler } from '../hooks/useBackupScheduler';
+import { usePromptBookPlaces } from '../hooks/usePromptBookPlaces';
 import { useRecoverySnapshot } from '../hooks/useRecoverySnapshot';
 import { useOpenDocumentGuard } from '../hooks/useOpenDocumentGuard';
 /** Formats Save can write back, so a file opened from the OS can stay attached. */
@@ -397,23 +399,6 @@ const COLLAB_COLORS = [
 function randomCollabColor() {
   return COLLAB_COLORS[Math.floor(Math.random() * COLLAB_COLORS.length)];
 }
-
-// Default next element type when pressing Enter
-const DEFAULT_NEXT_TYPE: Record<string, string> = {
-  sceneHeading: 'action',
-  action: 'action',
-  character: 'dialogue',
-  dialogue: 'dialogue',
-  parenthetical: 'dialogue',
-  transition: 'sceneHeading',
-  general: 'general',
-  shot: 'action',
-  newAct: 'sceneHeading',
-  endOfAct: 'newAct',
-  lyrics: 'lyrics',
-  showEpisode: 'action',
-  castList: 'castList',
-};
 
 const ALL_ELEMENT_TYPES: ElementType[] = [
   'sceneHeading', 'action', 'character', 'dialogue', 'parenthetical',
@@ -3666,8 +3651,10 @@ const ScreenplayEditor: React.FC = () => {
     store.setBudget(null);
     store.setShootLog(null);
     store.setMusicCueSheet(null);
+    store.setPromptBook(null);
     store.setDistribution(null);
     store.setRights(null);
+    store.setSelfCheck([]);
     store.setVisualBoards([]);
     store.setProductionContacts([]);
     store.setHouseStyle(null);
@@ -3973,6 +3960,7 @@ const ScreenplayEditor: React.FC = () => {
     isPaused: recoveryPromptOpen || recoveryPending,
     hasEdits: () => (editor ? hasEditsSinceLoad(editor) : false),
   });
+  usePromptBookPlaces(editor, !isCollabGuest && !isHistoryMode, scriptSwitchingRef);
 
   useEffect(() => {
     if (!editor || !currentProject || !currentScriptId || isCollabGuest || !autoSaveLibrary) return;
@@ -4253,10 +4241,12 @@ const ScreenplayEditor: React.FC = () => {
         state.budget === prev.budget &&
         state.shootLog === prev.shootLog &&
         state.musicCueSheet === prev.musicCueSheet &&
+        state.promptBook === prev.promptBook &&
         state.visualBoards === prev.visualBoards &&
         state.productionContacts === prev.productionContacts &&
         state.distribution === prev.distribution &&
         state.rights === prev.rights &&
+        state.selfCheck === prev.selfCheck &&
         state.sceneFieldSetup === prev.sceneFieldSetup &&
         state.savedSceneFilters === prev.savedSceneFilters &&
         state.dismissedTagSuggestions === prev.dismissedTagSuggestions &&
@@ -4785,8 +4775,10 @@ const ScreenplayEditor: React.FC = () => {
           store.setBudget(null);
           store.setShootLog(null);
           store.setMusicCueSheet(null);
+          store.setPromptBook(null);
           store.setDistribution(null);
           store.setRights(null);
+          store.setSelfCheck([]);
           store.setVisualBoards([]);
           store.setProductionContacts([]);
           store.setHouseStyle(null);
@@ -4833,8 +4825,10 @@ const ScreenplayEditor: React.FC = () => {
             store.setBudget(c._budget);
             store.setShootLog(c._shootLog);
             store.setMusicCueSheet(c._musicCueSheet);
+            store.setPromptBook(c._promptBook);
             store.setDistribution(c._distribution);
             store.setRights(c._rights);
+            store.setSelfCheck(c._selfCheck);
             store.setVisualBoards(parseAttr(c._visualBoards));
             store.setProductionContacts(parseAttr(c._productionContacts));
             store.setSceneFieldSetup(c._sceneFields ?? null);
@@ -5486,8 +5480,10 @@ const ScreenplayEditor: React.FC = () => {
         store.setBudget(null);
         store.setShootLog(null);
         store.setMusicCueSheet(null);
+        store.setPromptBook(null);
         store.setDistribution(null);
         store.setRights(null);
+        store.setSelfCheck([]);
         store.setVisualBoards([]);
         store.setProductionContacts([]);
         store.setHouseStyle(null);
@@ -5537,8 +5533,10 @@ const ScreenplayEditor: React.FC = () => {
           store.setBudget(c._budget);
           store.setShootLog(c._shootLog);
           store.setMusicCueSheet(c._musicCueSheet);
+          store.setPromptBook(c._promptBook);
           store.setDistribution(c._distribution);
           store.setRights(c._rights);
+          store.setSelfCheck(c._selfCheck);
           store.setVisualBoards(parseAttr2(c._visualBoards));
           store.setProductionContacts(parseAttr2(c._productionContacts));
           store.setHouseStyle(c._houseStyle);

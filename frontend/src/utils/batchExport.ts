@@ -27,6 +27,8 @@ export interface BatchExportResult {
   failed: BatchExportFailure[];
   /** What the exporter noted about the scripts it wrote. */
   warnings: string[];
+  /** What was left out of them by choice. */
+  notices: string[];
   /** Files written. */
   written: number;
 }
@@ -49,6 +51,7 @@ export async function batchExport(
   const zip = new JSZip();
   const failed: BatchExportFailure[] = [];
   const warnings: string[] = [];
+  const notices: string[] = [];
   let written = 0;
   for (const [i, meta] of scripts.entries()) {
     const message = (err: unknown) => (err instanceof Error ? err.message : String(err));
@@ -64,6 +67,7 @@ export async function batchExport(
         const file = await exportScript(response!.meta ?? meta, response!.content ?? { type: 'doc', content: [] }, format, { readingCopy, watermark });
         zip.file(names.get(format)![i], file.data);
         if (file.warning) warnings.push(`${meta.title}: ${file.warning}`);
+        if (file.notice) notices.push(`${meta.title}: ${file.notice}`);
         written++;
       } catch (err) {
         console.error('[batch export] could not export', meta.title, format, err);
@@ -72,7 +76,7 @@ export async function batchExport(
     }
     onProgress?.(i + 1, scripts.length);
   }
-  return { zip: await zip.generateAsync({ type: 'uint8array' }), failed, warnings, written };
+  return { zip: await zip.generateAsync({ type: 'uint8array' }), failed, warnings, notices, written };
 }
 
 /**

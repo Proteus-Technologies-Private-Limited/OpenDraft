@@ -43,6 +43,19 @@ function parseAttr<T>(value: unknown, fallback: T): T {
 }
 
 /**
+ * Whether private notes go into .fdx files is decided script by script, so a
+ * script that brings no page layout must not inherit the last one's answer.
+ * The margins and headers kept beside it do carry over.
+ */
+export function forgetNotesInFdx(): void {
+  const { pageLayout, setPageLayout } = useEditorStore.getState();
+  if (!pageLayout.footnotes?.nonPrintingInFdx) return;
+  const footnotes = { ...pageLayout.footnotes };
+  delete footnotes.nonPrintingInFdx;
+  setPageLayout({ ...pageLayout, footnotes });
+}
+
+/**
  * Apply an imported payload's metadata to the stores.
  *
  * Returns false and leaves metadata unchanged when the payload carries none —
@@ -72,8 +85,10 @@ export function hydrateEditorStoresFromContent(
   store.setBudget(c._budget);
   store.setShootLog(c._shootLog);
   store.setMusicCueSheet(c._musicCueSheet);
+  store.setPromptBook(c._promptBook);
   store.setDistribution(c._distribution);
   store.setRights(c._rights);
+  store.setSelfCheck(c._selfCheck);
   store.setVisualBoards(parseAttr(c._visualBoards, []));
   store.setProductionContacts(parseAttr(c._productionContacts, []));
   store.setSceneFieldSetup(c._sceneFields ?? null);
@@ -97,6 +112,8 @@ export function hydrateEditorStoresFromContent(
   store.setElementNumbersVisible(c._elementNumbersVisible !== false);
   if (c._pageLayout !== undefined) {
     store.setPageLayout(parseAttr(c._pageLayout, DEFAULT_PAGE_LAYOUT));
+  } else {
+    forgetNotesInFdx();
   }
   store.setSceneHeadingSpaceBefore(resolveSceneHeadingSpaceBefore(content));
   restoreRevisionState(content);
