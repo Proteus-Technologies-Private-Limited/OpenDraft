@@ -3665,6 +3665,7 @@ const ScreenplayEditor: React.FC = () => {
     store.setShootingSchedule([]);
     store.setBudget(null);
     store.setShootLog(null);
+    store.setPromptBook(null);
     store.setDistribution(null);
     store.setRights(null);
     store.setVisualBoards([]);
@@ -4251,6 +4252,7 @@ const ScreenplayEditor: React.FC = () => {
         state.shootingSchedule === prev.shootingSchedule &&
         state.budget === prev.budget &&
         state.shootLog === prev.shootLog &&
+        state.promptBook === prev.promptBook &&
         state.visualBoards === prev.visualBoards &&
         state.productionContacts === prev.productionContacts &&
         state.distribution === prev.distribution &&
@@ -4782,6 +4784,7 @@ const ScreenplayEditor: React.FC = () => {
           store.setShootingSchedule([]);
           store.setBudget(null);
           store.setShootLog(null);
+          store.setPromptBook(null);
           store.setDistribution(null);
           store.setRights(null);
           store.setVisualBoards([]);
@@ -4829,6 +4832,7 @@ const ScreenplayEditor: React.FC = () => {
             store.setShootingSchedule(parseAttr(c._shootingSchedule));
             store.setBudget(c._budget);
             store.setShootLog(c._shootLog);
+            store.setPromptBook(c._promptBook);
             store.setDistribution(c._distribution);
             store.setRights(c._rights);
             store.setVisualBoards(parseAttr(c._visualBoards));
@@ -5481,6 +5485,7 @@ const ScreenplayEditor: React.FC = () => {
         store.setShootingSchedule([]);
         store.setBudget(null);
         store.setShootLog(null);
+        store.setPromptBook(null);
         store.setDistribution(null);
         store.setRights(null);
         store.setVisualBoards([]);
@@ -5531,6 +5536,7 @@ const ScreenplayEditor: React.FC = () => {
           store.setShootingSchedule(parseAttr2(c._shootingSchedule));
           store.setBudget(c._budget);
           store.setShootLog(c._shootLog);
+          store.setPromptBook(c._promptBook);
           store.setDistribution(c._distribution);
           store.setRights(c._rights);
           store.setVisualBoards(parseAttr2(c._visualBoards));

@@ -304,6 +304,7 @@
     "tools:kdpAi.images",
     "tools:narration.pause",
     "tools:pdfSecurity.protection",
+    "tools:promptBook.page",
     "tools:renameCharacter.mentionCount_other",
     "tools:serial.site",
     "tools:sides.modes.sides",
@@ -438,6 +439,7 @@
     "templates:system.podcast.name",
     "toolbar:fontPicker.group.cjk",
     "tools:goals.sprint.title",
+    "tools:promptBook.department.video",
     "tools:sides.modes.sides"
   ],
   "hi": [

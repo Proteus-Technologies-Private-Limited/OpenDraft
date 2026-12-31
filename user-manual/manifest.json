@@ -1,11 +1,11 @@
 {
-  "version": "0628433bd6664058",
+  "version": "230c7b236f0c13a7",
   "pages": [
     {
       "slug": "index.html",
       "title": "Home",
       "section": "Getting Started",
-      "hash": "9e4b1cf05dbcf804"
+      "hash": "253eba7825594f87"
     },
     {
       "slug": "getting-started.html",
@@ -29,7 +29,7 @@
       "slug": "formatting.html",
       "title": "Formatting",
       "section": "Writing",
-      "hash": "2874c8ee01851208"
+      "hash": "0924b59bc16ff59a"
     },
     {
       "slug": "title-page.html",
@@ -101,7 +101,7 @@
       "slug": "script-statistics.html",
       "title": "Script Statistics & Timing",
       "section": "Analysis",
-      "hash": "854c988d025eabaa"
+      "hash": "141354aea43330ed"
     },
     {
       "slug": "table-read.html",

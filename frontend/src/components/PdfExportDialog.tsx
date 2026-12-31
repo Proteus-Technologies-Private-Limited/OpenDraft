@@ -9,6 +9,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ModalOverlay } from './ModalOverlay';
 import { useTranslation } from 'react-i18next';
+import { hasMarks } from '../utils/promptBook';
 import { useEditorStore } from '../stores/editorStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import Select from './Select';
@@ -40,6 +41,8 @@ export interface PdfExportChoice {
   frontPages: FrontPageChoice;
   /** The setups logged on set, as lines down the script (utils/shootLog). */
   linedScript: boolean;
+  /** A prompt copy: the cues and blocking beside smaller pages (utils/promptCopyPdf). */
+  promptCopy: boolean;
   /** Only the first this many pages (an excerpt); null for every page. */
   firstPages: number | null;
   /** Characters whose lines are highlighted, in the order chosen. */
@@ -92,6 +95,8 @@ const PdfExportDialog: React.FC<Props> = ({ scenes, characters, onClose, onExpor
   const [frontPages, setFrontPages] = useState<FrontPageChoice>({ cast: false, sets: false, revisions: false });
   const hasSetups = useEditorStore((s) => !!s.shootLog?.setups.length);
   const [linedScript, setLinedScript] = useState(false);
+  const hasPrompts = useEditorStore((s) => hasMarks(s.promptBook));
+  const [promptCopy, setPromptCopy] = useState(false);
   const [watermark, setWatermark] = useState(false);
   // i18n-ignore: watermark text is written into the PDF, so it stays as it always was
   const [watermarkText, setWatermarkText] = useState('CONFIDENTIAL');
@@ -190,6 +195,7 @@ const PdfExportDialog: React.FC<Props> = ({ scenes, characters, onClose, onExpor
       structureBands,
       frontPages,
       linedScript,
+      promptCopy,
       firstPages: firstPagesOnly ? firstPageCount : null,
       highlightCharacters,
       largePrint,
@@ -314,6 +320,12 @@ const PdfExportDialog: React.FC<Props> = ({ scenes, characters, onClose, onExpor
               <label className="pdf-export-check">
                 <input type="checkbox" checked={linedScript} onChange={(e) => setLinedScript(e.target.checked)} />
                 <span>{t('shootLog.pdfOption')}</span>
+              </label>
+            )}
+            {hasPrompts && (
+              <label className="pdf-export-check">
+                <input type="checkbox" checked={promptCopy} onChange={(e) => setPromptCopy(e.target.checked)} />
+                <span>{t('promptBook.pdfOption')}</span>
               </label>
             )}
             <label className="pdf-export-check" title={t('largePrint.help')}>

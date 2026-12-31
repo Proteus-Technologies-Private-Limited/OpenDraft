@@ -29,6 +29,8 @@ import { budgetDetail, startingBudget, topSheet, type Budget } from './budget';
 import { cashFlowTable } from './budgetCashFlow';
 import type { ShootLog } from './shootLog';
 import { takeLogParts, takeLogReport } from './shootLogReports';
+import { isStageFormat, type PromptBook } from './promptBook';
+import { blockingReport, cueSheetParts, cueSheetReport } from './promptBookReports';
 import type { Distribution } from './distribution';
 import { distributionLogReport, distributionReport } from './distributionReport';
 import { ownEpisodeDays, type SeriesScript } from './seriesBudget';
@@ -84,6 +86,8 @@ export interface ReportInput {
   budget?: Budget | null;
   /** The setups and takes logged on set; absent or null reads as none. */
   shootLog?: ShootLog | null;
+  /** The stage manager's cues and blocking; absent or null reads as none. */
+  promptBook?: PromptBook | null;
   /** Who was sent which draft; absent or null reads as nobody. */
   distribution?: Distribution | null;
   /** The open script's id in its project, and the project's other episodes, whose schedules can have its scenes. */
@@ -99,7 +103,7 @@ export interface ReportInput {
   title?: string;
   /** The language the script is written in, when it is known (readingLanguage in utils/documentLanguage). */
   language?: string | null;
-  /** The printed page each top-level node starts on, for the clearance list. */
+  /** The printed page each top-level node starts on, for the clearance list and the prompt book. */
   pages?: string[];
   /** Which of the report's parts to build (BuiltInReport.parts); absent for all of it. */
   part?: string;
@@ -144,6 +148,8 @@ export interface BuiltInReport {
   parts?: (input: ReportInput) => ReportPart[];
   /** Whether the report fits this script; left out, it always does. */
   appliesTo?: (doc: JSONContent, template: ReportTemplate) => boolean;
+  /** Set when the report names pages: it reads the script as it prints, with ReportInput.pages. */
+  printedPages?: boolean;
 }
 
 
@@ -851,6 +857,10 @@ export const BUILT_IN_REPORTS: BuiltInReport[] = [
   { id: 'day-out-of-days', get label() { return t('messages:reports.dayOutOfDays.label'); }, get description() { return t('messages:reports.dayOutOfDays.description'); }, build: dayOutOfDaysReport },
   { id: 'schedule-conflicts', get label() { return t('messages:reports.conflicts.label'); }, get description() { return t('messages:reports.conflicts.description'); }, build: conflictsReport },
   { id: 'take-log', get label() { return t('tools:shootLog.takeLog'); }, get description() { return t('tools:shootLog.takeLogDescription'); }, build: (input) => takeLogReport(input), parts: (input) => takeLogParts(input) },
+  { id: 'cue-sheet', get label() { return t('tools:promptBook.cueSheet'); }, get description() { return t('tools:promptBook.cueSheetDescription'); }, build: (input) => cueSheetReport(input), parts: (input) => cueSheetParts(input), printedPages: true,
+    appliesTo: (_doc, template) => isStageFormat(template) },
+  { id: 'blocking', get label() { return t('tools:promptBook.blocking'); }, get description() { return t('tools:promptBook.blockingDescription'); }, build: (input) => blockingReport(input), printedPages: true,
+    appliesTo: (_doc, template) => isStageFormat(template) },
   { id: 'budget', get label() { return t('tools:budget.title'); }, get description() { return t('tools:budget.reportDescription'); }, build: (input) => topSheet(input.budget ?? startingBudget(), daysOf(input)) },
   { id: 'budget-detail', get label() { return t('tools:budget.detailTitle'); }, get description() { return t('tools:budget.detailDescription'); }, build: (input) => budgetDetail(input.budget ?? startingBudget(), daysOf(input)) },
   {
@@ -862,7 +872,7 @@ export const BUILT_IN_REPORTS: BuiltInReport[] = [
   { id: 'breakdown', get label() { return t('messages:reports.breakdown.label'); }, get description() { return t('messages:reports.breakdown.description'); }, build: tagBreakdownReport },
   { id: 'departments', get label() { return t('messages:reports.departments.label'); }, get description() { return t('messages:reports.departments.description'); }, build: (input) => departmentBreakdownReport(input), parts: (input) => departmentsWithItems(input) },
   { id: 'intimacy-stunts', get label() { return t('messages:reports.intimacyStunts.label'); }, get description() { return t('messages:reports.intimacyStunts.description'); }, build: (input) => intimacyStuntReport(input) },
-  { id: 'clearance', get label() { return t('messages:reports.clearance.label'); }, get description() { return t('messages:reports.clearance.description'); }, build: (input) => clearanceReport(input), parts: (input) => clearanceParts(input) },
+  { id: 'clearance', get label() { return t('messages:reports.clearance.label'); }, get description() { return t('messages:reports.clearance.description'); }, build: (input) => clearanceReport(input), parts: (input) => clearanceParts(input), printedPages: true },
   { id: 'scene-status', get label() { return t('messages:reports.sceneStatus.label'); }, get description() { return t('messages:reports.sceneStatus.description'); }, build: (input) => sceneStatusReport(input) },
   { id: 'writer-split', get label() { return t('story:writerSplit.title'); }, get description() { return t('messages:reports.writerSplit.description'); }, build: (input) => writerSplitReport(input), parts: (input) => writerSplitParts(input) },
   { id: 'tone-meeting', get label() { return t('messages:reports.toneMeeting.label'); }, get description() { return t('messages:reports.toneMeeting.description'); }, build: (input) => toneMeetingReport(input), parts: (input) => toneMeetingParts(input) },
@@ -891,7 +901,7 @@ export function reportsFor(doc: JSONContent, template: ReportTemplate | string):
 }
 
 /** The format a report list is chosen for; a bare id has no rules to go by. */
-export type ReportTemplate = Pick<FormattingTemplate, 'id' | 'rules'>;
+export type ReportTemplate = Pick<FormattingTemplate, 'id' | 'rules' | 'scriptTypeGroup'>;
 
 // ── Output ──────────────────────────────────────────────────────────────────
 

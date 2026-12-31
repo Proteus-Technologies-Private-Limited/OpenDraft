@@ -154,6 +154,7 @@ import DocumentOpenElsewhereDialog from './DocumentOpenElsewhereDialog';
  * could not honour.
  */
 const HouseStyleDialog = lazy(() => import('./HouseStyleDialog'));
+const PromptBookDialog = lazy(() => import('./PromptBookDialog'));
 const DistributionDialog = lazy(() => import('./DistributionDialog'));
 
 const IN_PLACE_EDITABLE_EXTENSIONS = ['odraft', 'fdx', 'fountain', 'fadein', 'osf', 'txt'];
@@ -330,6 +331,7 @@ import { nextRevisionColor, pickerColors, revisionSequenceFor } from '../editor/
 import RevisionSettingsDialog from './RevisionSettingsDialog';
 import RevisionCoverSheetDialog from './RevisionCoverSheetDialog';
 import ShootingScheduleDialog from './ShootingScheduleDialog';
+import { isStageFormat } from '../utils/promptBook';
 import BudgetDialog from './BudgetDialog';
 import ReaderCopiesDialog from './ReaderCopiesDialog';
 import ReportsDialog from './ReportsDialog';
@@ -1613,6 +1615,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const [uploadScript, setUploadScript] = useState<UploadScript | null>(null);
   const [dubbing, setDubbing] = useState<JSONContent | null>(null);
   const [scriptHealthOpen, setScriptHealthOpen] = useState(false);
+  const [promptBookOpen, setPromptBookOpen] = useState(false);
+  const hasPromptBook = useEditorStore((s) => s.promptBook !== null);
   const [pdfSecurityOpen, setPdfSecurityOpen] = useState(false);
   const [distributionOpen, setDistributionOpen] = useState(false);
   /** The people on the distribution list that copies are being made for, and what is being sent. */
@@ -2392,6 +2396,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     store.setShootingSchedule([]);
     store.setBudget(null);
     store.setShootLog(null);
+    store.setPromptBook(null);
     store.setDistribution(null);
     store.setRights(null);
     store.setProductionContacts([]);
@@ -3049,6 +3054,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
         textColors: choice.textColors,
         structureBands: choice.structureBands,
         linedSetups: choice.linedScript ? useEditorStore.getState().shootLog?.setups : null,
+        promptBook: choice.promptCopy ? useEditorStore.getState().promptBook : null,
         highlightCharacters: choice.highlightCharacters,
         pageColors: choice.pageColors,
         contentCredentials: choice.contentCredentials,
@@ -3094,6 +3100,17 @@ const MenuBar: React.FC<MenuBarProps> = ({
       includeTitlePage: false,
       pageLabels: null,
       linedSetups: useEditorStore.getState().shootLog?.setups,
+    });
+    if (warning) showToast(warning, 'error');
+  }, [editor, documentTitle, pageLayout, pdfOptions]);
+
+  /** Tools → Prompt Book → Prompt copy: the script with its cues and blocking beside it. */
+  const handleExportPromptCopy = useCallback(async () => {
+    if (!editor) return;
+    const doc = exportJSON(editor);
+    const warning = await exportPDF(doc, `${documentTitle || 'Untitled'} - Prompt Copy`, pageLayout, {
+      ...pdfOptions(doc),
+      promptBook: useEditorStore.getState().promptBook,
     });
     if (warning) showToast(warning, 'error');
   }, [editor, documentTitle, pageLayout, pdfOptions]);
@@ -4748,6 +4765,11 @@ const MenuBar: React.FC<MenuBarProps> = ({
               title: t('menu:tools.shootingScheduleTip'),
               disabled: !editor || isCollabGuest,
             },
+            ...(isStageFormat(activeTemplate) || hasPromptBook ? [{
+              icon: <FaTheaterMasks />, label: t('menu:tools.promptBook'), action: () => setPromptBookOpen(true),
+              title: t('menu:tools.promptBookTip'),
+              disabled: !editor || isCollabGuest,
+            }] : []),
             {
               icon: <FaCoins />, label: t('menu:tools.budget'), action: () => setBudgetOpen(true),
               title: t('menu:tools.budgetTip'),
@@ -5829,6 +5851,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 <li><strong>Check Before You Upload</strong> &mdash; <em>Tools &rarr; Analytics &rarr; Check Before Upload&hellip;</em> compares a feature or a TV pilot with the rules The Black List publishes: page limits, Courier 12, margins, double-spaced dialogue for multi-camera, and the length of the tag. It lists what to fix and what to check yourself.</li>
                 <li><strong>Notes on Budget Lines</strong> &mdash; Click the note icon at the end of any line of the <em>Budget Top Sheet</em> to say whose quote it is, what the rate includes or what is still to be agreed. Notes stay out of what you export until you tick <em>Include the notes</em>, beside <em>Every line</em>.</li>
                 <li><strong>Rights and Source Material</strong> &mdash; Keep a record of what your script is based on and who gave permission, whether it is about real people, and the editions, translations and adaptations you have sold, with their territories and dates. <em>File &rarr; Export &rarr; Submissions and Pitch &rarr; Rights and Source Material&hellip;</em> points out an agreement that has ended or is about to, and saves the record as a PDF.</li>
+                <li><strong>Prompt Book</strong> &mdash; Run the show from your script. In a stage play or musical, <em>Tools &rarr; Analytics &rarr; Prompt Book&hellip;</em> puts numbered light, sound and scenery cues on the words they are called on, with their standbys and the actors&rsquo; moves. They follow the words when the script is revised. Print a cue sheet for the whole show, or a prompt copy with everything in the margin.</li>
               </ul>
               <div className="about-subsection-title">v2.21.0</div>
               <ul className="about-list">
@@ -6607,6 +6630,9 @@ const MenuBar: React.FC<MenuBarProps> = ({
     )}
     {scheduleOpen && editor && (
       <ShootingScheduleDialog editor={editor} onExportLined={handleExportLined} onClose={() => setScheduleOpen(false)} />
+    )}
+    {promptBookOpen && editor && (
+      <Suspense fallback={null}><PromptBookDialog editor={editor} onExportCopy={handleExportPromptCopy} onClose={() => setPromptBookOpen(false)} /></Suspense>
     )}
     {storyExport && (
       <StoryExportDialog editor={editor} kind={storyExport} onClose={() => setStoryExport(null)} />

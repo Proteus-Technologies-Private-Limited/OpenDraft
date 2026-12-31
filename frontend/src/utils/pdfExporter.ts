@@ -84,6 +84,8 @@ import {
 import type { FrontPage } from './frontPages';
 import { drawFrontPages } from './frontPagesPdf';
 import { drawLinedScript } from './linedScriptPdf';
+import { drawPromptPage, marginNotes, wordSpot } from './promptCopyPdf';
+import type { PromptBook } from './promptBook';
 import { tramlines, type Setup, type Tramline } from './shootLog';
 
 // --- Constants matching pagination.ts ---
@@ -824,6 +826,11 @@ export interface PDFExportOptions {
   frontPages?: readonly FrontPage[] | null;
   /** The setups to line the script with (utils/linedScriptPdf). Absent or empty draws none. */
   linedSetups?: readonly Setup[] | null;
+  /**
+   * Make a prompt copy: the pages a little smaller, with this book's cues and
+   * moves beside them (utils/promptCopyPdf). Absent or empty leaves them as they are.
+   */
+  promptBook?: PromptBook | null;
 }
 
 export interface PdfPageSelection {
@@ -901,6 +908,12 @@ function fallbackWarning(fallbacks: UnicodeFallbacks): string | undefined {
   }
 
   return parts.length > 0 ? parts.join(' ') : undefined;
+}
+
+/** The cues and moves whose place on the PDF is a guess, for the stage manager to check. */
+function marksWarning(notes: ReturnType<typeof marginNotes>): string | undefined {
+  const count = notes.filter((note) => note.check).length;
+  return count > 0 ? t('tools:promptBook.checkPlaces', { count }) : undefined;
 }
 
 /** The setups whose lines on the PDF are a guess, by slate, for the writer to check. */
@@ -1275,6 +1288,8 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
   // From the script as written: a number at the start of a line is not among the words a setup keeps.
   const setupLines = options?.linedSetups?.length ? tramlines(unnumbered, options.linedSetups) : [];
   for (const line of setupLines) drawn.push({ text: line.slate, bold: true });
+  const promptNotes = marginNotes(options?.promptBook, unnumbered);
+  for (const note of promptNotes) drawn.push({ text: note.label, bold: true, sans: true }, { text: note.text, sans: true });
   const watermark = options?.watermark?.text?.trim() ? options.watermark : null;
   if (watermark) drawn.push({ text: watermark.text.trim(), bold: watermark.style !== 'footer' });
   drawn.push(
@@ -1321,14 +1336,14 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
    * kept when a page selection needs it — to know which sheets hold the
    * selected elements, and what on them to cross out.
    */
-  const placements: Placement[] | null = options?.pageSelection || options?.structureBands || setupLines.length ? [] : null;
+  const placements: Placement[] | null = options?.pageSelection || options?.structureBands || setupLines.length || promptNotes.length ? [] : null;
   /** The sheet each top-level block starts on, for locked page labels, and the one it ends on, for bookmarks. */
   const firstSheet = new Map<number, number>();
   const lastSheet = new Map<number, number>();
-  const place = (srcIndex: number, top: number, bottom: number): void => {
+  const place = (srcIndex: number, top: number, bottom: number, lines?: PlacedLine[]): void => {
     if (!firstSheet.has(srcIndex)) firstSheet.set(srcIndex, pageNumber);
     lastSheet.set(srcIndex, pageNumber);
-    placements?.push({ srcIndex, sheet: pageNumber, top, bottom });
+    placements?.push({ srcIndex, sheet: pageNumber, top, bottom, ...(lines?.length ? { lines } : {}) });
   };
 
   /** Told to the writer with the file when part of the title page was left off. */
@@ -2082,9 +2097,10 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
       }
       const dIndents = indentsOf(dNode.typeName, elementKey(dNode));
       if (withSpaceBefore) currentY += part.sbPt;
+      const partLines: PlacedLine[] | undefined = promptNotes.length ? [] : undefined;
       tag(roleOf(dNode), () => renderElement(
         pdf, part.wrapped, dIndents[0] * PTS_PER_INCH, dIndents[1] * PTS_PER_INCH,
-        currentY, printStyle(elementKey(dNode)).align, fonts, revisionMarkX, part.lineHeightPt,
+        currentY, printStyle(elementKey(dNode)).align, fonts, revisionMarkX, part.lineHeightPt, partLines,
       ), tagOptions(dNode));
       const partLead = (part.lineHeightPt - LINE_HEIGHT_PT) / 2;
       const partNumber = elementNumberOf(dNode);
@@ -2092,7 +2108,7 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
       // A heading kept with the one before it — the scene after an OMITTED —
       // is drawn here, and is numbered like any other.
       drawSceneNumbers(dNode, currentY + partLead);
-      place(dNode.srcIndex, currentY, currentY + part.textPt);
+      place(dNode.srcIndex, currentY, currentY + part.textPt, partLines);
       currentY += part.textPt;
     };
 
@@ -2268,13 +2284,14 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
     }
 
     // Render the element
-    tag(roleOf(node), () => renderElement(pdf, wrappedLines, leftPt, rightPt, currentY, printStyle(styleKey).align, fonts, revisionMarkX, lineHeightPt), tagOptions(node));
+    const placedLines: PlacedLine[] | undefined = promptNotes.length ? [] : undefined;
+    tag(roleOf(node), () => renderElement(pdf, wrappedLines, leftPt, rightPt, currentY, printStyle(styleKey).align, fonts, revisionMarkX, lineHeightPt, placedLines), tagOptions(node));
     const number = elementNumberOf(node);
     if (number) drawElementNumber(pdf, number, leftPt, currentY + leadPt, fonts);
 
     drawSceneNumbers(node, currentY + leadPt);
 
-    place(node.srcIndex, currentY, currentY + elementHeightPt);
+    place(node.srcIndex, currentY, currentY + elementHeightPt, placedLines);
     currentY += elementHeightPt;
     isFirstElement = false;
 
@@ -2443,6 +2460,26 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
     }
   }
 
+  if (promptNotes.length && placements) {
+    const spots = promptNotes.flatMap((note) => {
+      const spot = wordSpot(note, placements);
+      return spot ? [{ note, spot }] : [];
+    });
+    const page = { width: pageWidthPt, height: pageHeightPt, textRight: pageWidthPt - layout.rightMargin * PTS_PER_INCH };
+    // In a sans face: small type in the script's own Courier would be hard to read, and is set on a fixed cell.
+    const pieces = (text: string) => drawnPieces(text, 'Arial', fonts);
+    const text = {
+      measure: (words: string, bold: boolean, size: number) => { pdf.setFontSize(size); return measurePieces(pdf, pieces(words), bold, false); },
+      draw: (words: string, x: number, y: number, bold: boolean, size: number) => { pdf.setFontSize(size); drawPieces(pdf, pieces(words), x, y, bold, false); },
+    };
+    // Every page, so they all match and there is room to write by hand on the rest.
+    for (let sheet = titleSheets + 1; sheet <= totalSheets; sheet++) {
+      if (keep && !keep.has(sheet)) continue;
+      drawPromptPage(pdf, sheet, spots.filter((s) => s.spot.sheet === sheet), page, text, (draw) => tag('Note', draw));
+    }
+    pdf.setFontSize(FONT_PT);
+  }
+
   if (watermark) {
     for (let sheet = 1; sheet <= totalSheets; sheet++) {
       if (keep && !keep.has(sheet)) continue;
@@ -2487,7 +2524,7 @@ async function renderPDFAtScale(doc: JSONContent, title: string, layout: PageLay
   return {
     bytes: new Uint8Array(pdf.output('arraybuffer')),
     filename,
-    warning: [fallbackWarning(fonts.fallbacks), titlePageWarning, setupsWarning(setupLines)].filter(Boolean).join(' ') || undefined,
+    warning: [fallbackWarning(fonts.fallbacks), titlePageWarning, setupsWarning(setupLines), marksWarning(promptNotes)].filter(Boolean).join(' ') || undefined,
     revisedPages,
   };
 }
@@ -2629,6 +2666,8 @@ function renderElement(
   revisionMarkX: RevisionMarker | null = null,
   /** The element's line pitch (utils/lineSpacing); 12pt at standard spacing. */
   lineHeightPt: number = LINE_HEIGHT_PT,
+  /** Filled in with where each line was drawn. */
+  placed?: PlacedLine[],
 ): void {
   const isCentered = align === 'center';
   const isRightAligned = align === 'right';
@@ -2648,18 +2687,14 @@ function renderElement(
     // A line all in Courier is on the grid. Rounding lets it hold one cell more
     // than a narrow column measures, and it prints as it always has.
     const squeeze = onGrid(lineRuns, fonts) ? 1 : lineSqueeze(totalWidth, maxWidthPt);
+    const lineX = squeeze < 1 ? leftPt : isCentered ? leftPt + (maxWidthPt - totalWidth) / 2 : isRightAligned ? rightPt - totalWidth : leftPt;
+    placed?.push({ text: lineRuns.map((run) => run.text).join(''), x: lineX, width: totalWidth * squeeze, y });
     if (squeeze < 1) {
       // Wider than its column: drawn narrower from the column's left edge, so
       // it fills the column exactly whatever the alignment.
       drawSqueezed(pdf, squeeze, leftPt, () => renderLine(pdf, lineRuns, leftPt, y, fonts));
-    } else if (isCentered) {
-      const centerX = leftPt + (maxWidthPt - totalWidth) / 2;
-      renderLine(pdf, lineRuns, centerX, y, fonts);
-    } else if (isRightAligned) {
-      const rightX = rightPt - totalWidth;
-      renderLine(pdf, lineRuns, rightX, y, fonts);
     } else {
-      renderLine(pdf, lineRuns, leftPt, y, fonts);
+      renderLine(pdf, lineRuns, lineX, y, fonts);
     }
     drawRevisionMark(pdf, lineRuns, y, fonts, revisionMarkX);
   }
@@ -2715,6 +2750,9 @@ function drawRevisionMark(
   marker.onMark(color);
 }
 
+/** One line of an element as drawn, on its baseline. */
+export interface PlacedLine { text: string; x: number; width: number; y: number }
+
 /** One element as drawn: the sheet it landed on and the band of it it covers. */
 export interface Placement {
   srcIndex: number;
@@ -2723,6 +2761,8 @@ export interface Placement {
   bottom: number;
   /** The row of an AV table, which is placed row by row. */
   row?: number;
+  /** Its lines on that sheet; only kept for a prompt copy, and not for a dual dialogue or a table. */
+  lines?: PlacedLine[];
 }
 
 /** The sheets holding at least one selected element. The title page never is one. */

@@ -63,7 +63,7 @@ const ReportsDialog: React.FC<Props> = ({ editor, isCollabGuest = false, onClose
         const healthOptions = r.id === 'script-health'
           ? healthOptionsForFormat(template.rules, s.sceneNumbersVisible, s.notes, scriptLengthFor(template, s.scriptPageCount)) : undefined;
         // Its pages are the printed script's, so it reads the script as it prints.
-        const printed = r.id === 'clearance' && editorDoc ? withoutSuggestionsJSON(doc) : null;
+        const printed = r.printedPages && editorDoc ? withoutSuggestionsJSON(doc) : null;
         return {
           doc: printed ?? doc,
           ...(printed && editorDoc ? { pages: printedPages(editorDoc.type.schema.nodeFromJSON(printed), s.pageLayout), language: readingLanguage(printed) } : {}),
@@ -80,6 +80,7 @@ const ReportsDialog: React.FC<Props> = ({ editor, isCollabGuest = false, onClose
           productionContacts: s.productionContacts,
           budget: s.budget,
           shootLog: s.shootLog,
+          promptBook: s.promptBook,
           distribution: s.distribution,
           plotlines: s.plotlines,
           sceneFieldSetup,
