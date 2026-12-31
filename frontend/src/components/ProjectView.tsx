@@ -920,6 +920,7 @@ const ProjectView: React.FC = () => {
     edStore.setPlotlines([]);
     edStore.setSavedSceneFilters([]);
     edStore.setShootingSchedule([]);
+    edStore.setScheduleBaseline(null);
     edStore.setBudget(null);
     edStore.setShootLog(null);
     edStore.setDistribution(null);

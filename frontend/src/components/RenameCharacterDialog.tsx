@@ -9,6 +9,7 @@ import { renameCharacterInScript } from '../utils/sceneDetails';
 import { characterFieldIds } from '../utils/sceneStatus';
 import { renameInBudget } from '../utils/budget';
 import { renameInShootLog } from '../utils/shootLog';
+import { renameInBaseline } from '../utils/scheduleBaseline';
 import { showToast } from './Toast';
 import { usePluginDataStore } from '../stores/pluginDataStore';
 import { pluginRegistry } from '../plugins/registry';
@@ -110,6 +111,9 @@ const RenameCharacterDialog: React.FC<RenameCharacterDialogProps> = ({ editor, n
       const { shootLog, setShootLog } = useEditorStore.getState();
       const logged = renameInShootLog(shootLog, name, targetKey);
       if (logged !== shootLog) setShootLog(logged);
+      const { scheduleBaseline, setScheduleBaseline } = useEditorStore.getState();
+      const scheduled = renameInBaseline(scheduleBaseline, name, targetKey);
+      if (scheduled !== scheduleBaseline) setScheduleBaseline(scheduled);
     }
     const cueCount = matches.cues.length;
     const details = [

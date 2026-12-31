@@ -69,6 +69,7 @@ export function hydrateEditorStoresFromContent(
   store.setBeatColumns(parseAttr(c._beatColumns, []));
   store.setPlotlines(parseAttr(c._plotlines, []));
   store.setShootingSchedule(parseAttr(c._shootingSchedule, []));
+  store.setScheduleBaseline(c._scheduleBaseline);
   store.setBudget(c._budget);
   store.setShootLog(c._shootLog);
   store.setDistribution(c._distribution);

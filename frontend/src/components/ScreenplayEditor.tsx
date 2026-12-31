@@ -3663,6 +3663,7 @@ const ScreenplayEditor: React.FC = () => {
     store.setPlotlines([]);
     store.setSavedSceneFilters([]);
     store.setShootingSchedule([]);
+    store.setScheduleBaseline(null);
     store.setBudget(null);
     store.setShootLog(null);
     store.setDistribution(null);
@@ -4249,6 +4250,7 @@ const ScreenplayEditor: React.FC = () => {
         state.beatColumns === prev.beatColumns &&
         state.plotlines === prev.plotlines &&
         state.shootingSchedule === prev.shootingSchedule &&
+        state.scheduleBaseline === prev.scheduleBaseline &&
         state.budget === prev.budget &&
         state.shootLog === prev.shootLog &&
         state.visualBoards === prev.visualBoards &&
@@ -4780,6 +4782,7 @@ const ScreenplayEditor: React.FC = () => {
           store.setPlotlines([]);
           store.setSavedSceneFilters([]);
           store.setShootingSchedule([]);
+          store.setScheduleBaseline(null);
           store.setBudget(null);
           store.setShootLog(null);
           store.setDistribution(null);
@@ -4827,6 +4830,7 @@ const ScreenplayEditor: React.FC = () => {
             store.setBeatColumns(beatColsArr as import('../stores/editorStore').BeatColumn[]);
             store.setPlotlines(parseAttr(c._plotlines) as import('../utils/plotlines').Plotline[]);
             store.setShootingSchedule(parseAttr(c._shootingSchedule));
+            store.setScheduleBaseline(c._scheduleBaseline);
             store.setBudget(c._budget);
             store.setShootLog(c._shootLog);
             store.setDistribution(c._distribution);
@@ -5479,6 +5483,7 @@ const ScreenplayEditor: React.FC = () => {
         store.setPlotlines([]);
         store.setSavedSceneFilters([]);
         store.setShootingSchedule([]);
+        store.setScheduleBaseline(null);
         store.setBudget(null);
         store.setShootLog(null);
         store.setDistribution(null);
@@ -5529,6 +5534,7 @@ const ScreenplayEditor: React.FC = () => {
           store.setBeatColumns(beatCols2 as import('../stores/editorStore').BeatColumn[]);
           store.setPlotlines(parseAttr2(c._plotlines) as import('../utils/plotlines').Plotline[]);
           store.setShootingSchedule(parseAttr2(c._shootingSchedule));
+          store.setScheduleBaseline(c._scheduleBaseline);
           store.setBudget(c._budget);
           store.setShootLog(c._shootLog);
           store.setDistribution(c._distribution);

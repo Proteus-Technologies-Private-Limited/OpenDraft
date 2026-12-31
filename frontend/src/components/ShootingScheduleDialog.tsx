@@ -8,7 +8,8 @@
  * or a meal between them. A day can be a second unit's, and one unit can be
  * shown and exported alone; scenes of the project's other episodes can be put
  * on the days beside the script's own (utils/scheduleEpisodes). A day someone
- * cannot work says so (utils/scheduleConflicts). Each day opens a call sheet (CallSheetDialog)
+ * cannot work says so (utils/scheduleConflicts), and What Changed lists what a
+ * new draft changes for the days (ScheduleChangesDialog). Each day opens a call sheet (CallSheetDialog)
  * and, once it is shot, the script supervisor's log (ShootLogDialog). The
  * schedule is saved with the script and exports, like a report, as CSV for a
  * scheduling program or as a PDF to hand round.
@@ -45,6 +46,10 @@ import { castOrder } from '../utils/callSheet';
 import { charactersAway, scheduleConflicts } from '../utils/scheduleConflicts';
 import { characterKey } from '../utils/nodeText';
 import ScheduleConflictList from './ScheduleConflictList';
+import ScheduleChangesDialog from './ScheduleChangesDialog';
+import { baselineAfter } from '../utils/scheduleBaseline';
+import { sceneSnapshots } from '../utils/sceneSnapshots';
+import { changeSummary, scheduleChanges } from '../utils/scheduleChanges';
 import '../styles/shootingSchedule.css';
 
 /** What is being dragged: a strip on a day, or a scene of this script or of another episode not yet on one. */
@@ -85,6 +90,8 @@ const ShootingScheduleDialog: React.FC<{ editor: Editor; /** Save these scenes a
   const { t } = useTranslation(['tools', 'common']);
   const days = useEditorStore((s) => s.shootingSchedule);
   const setDays = useEditorStore((s) => s.setShootingSchedule);
+  const baseline = useEditorStore((s) => s.scheduleBaseline);
+  const setBaseline = useEditorStore((s) => s.setScheduleBaseline);
   const contacts = useEditorStore((s) => s.productionContacts);
   const documentTitle = useEditorStore((s) => s.documentTitle);
   const doc = useSettledEditorDoc(editor);
@@ -93,6 +100,7 @@ const ShootingScheduleDialog: React.FC<{ editor: Editor; /** Save these scenes a
   const [over, setOver] = useState<Drop | null>(null);
   const [callSheetDay, setCallSheetDay] = useState<string | null>(null);
   const [logDay, setLogDay] = useState<string | null>(null);
+  const [changesOpen, setChangesOpen] = useState(false);
   const [castCrewOpen, setCastCrewOpen] = useState(false);
   const projectId = useProjectStore((s) => s.currentProject?.id);
   const scriptId = useProjectStore((s) => s.currentScriptId);
@@ -112,7 +120,18 @@ const ShootingScheduleDialog: React.FC<{ editor: Editor; /** Save these scenes a
       timing: activeTimingOptions(s.pageLayout),
     });
   }, [doc]);
+  const hasBaseline = !!baseline;
+  const snapshots = useMemo(() => {
+    if (!doc || !hasBaseline) return null;
+    const s = useEditorStore.getState();
+    return sceneSnapshots({
+      doc: docJSON(doc), characterProfiles: s.characterProfiles, tags: s.tags, tagCategories: s.tagCategories,
+      timing: activeTimingOptions(s.pageLayout),
+    });
+  }, [doc, hasBaseline]);
   const layout = useMemo(() => layOutSchedule(days, scenes), [days, scenes]);
+  const changed = useMemo(() => (baseline && snapshots
+    ? changeSummary(scheduleChanges(baseline.scenes, snapshots, layout.days, useEditorStore.getState().tagCategories, true)) : ''), [baseline, snapshots, layout.days]);
   // By the day's id: the list can show one unit's days, while a person's other day can be another unit's.
   const conflicts = useMemo(() => {
     const found = scheduleConflicts(layout.days, contacts);
@@ -168,7 +187,14 @@ const ShootingScheduleDialog: React.FC<{ editor: Editor; /** Save these scenes a
       setSource((now) => (now === id ? '' : now));
     }
   };
-  const update = (next: ShootDay[]) => { if (next !== days) setDays(next); };
+  const update = (next: ShootDay[]) => {
+    if (next === days) return;
+    // Read from the editor: the scene just placed may have been given its id a moment ago.
+    const now = () => sceneSnapshots({ ...reportInput(), doc: docJSON(editor.state.doc) });
+    const kept = baselineAfter(baseline, useEditorStore.getState().shootingSchedule, next, now);
+    if (kept !== baseline) setBaseline(kept);
+    setDays(next);
+  };
   /** A day as a place to put a scene, naming anyone in the scene who cannot work then. */
   const dayOption = (d: ScheduledDay, scene?: ScheduleScene) => {
     const dates = away.get(d.day.id);
@@ -309,6 +335,13 @@ const ShootingScheduleDialog: React.FC<{ editor: Editor; /** Save these scenes a
           <p className="schedule-conflict-count" role="status">
             {conflictCount > 0 && t('schedule.conflicts.summary', { number: conflictCount })}
           </p>
+          {/* Not while the list lags the editor: a scene just placed would read as typed again until its new id is here. */}
+          {changed && days.length > 0 && doc === editor.state.doc && (
+            <p className="schedule-changed" role="status">
+              {t('scheduleChanges.notice', { changes: changed })}{' '}
+              <button type="button" className="schedule-link" onClick={() => setChangesOpen(true)}>{t('scheduleChanges.see')}</button>
+            </p>
+          )}
           {units.length > 1 && (
             <label className="schedule-filter">
               <span>{t('reports.show')}</span>
@@ -445,6 +478,7 @@ const ShootingScheduleDialog: React.FC<{ editor: Editor; /** Save these scenes a
           <button type="button" className="dialog-btn" disabled={busy || !doc} onClick={() => void exportAs('csv')}>{t('reports.exportCsv')}</button>
           <button type="button" className="dialog-btn" disabled={busy || !doc} onClick={() => void exportAs('pdf')}>{t('reports.exportPdf')}</button>
           <button type="button" className="dialog-btn" onClick={() => setCastCrewOpen(true)}>{t('castCrew.open')}</button>
+          <button type="button" className="dialog-btn" disabled={!doc || days.length === 0} onClick={() => setChangesOpen(true)}>{t('scheduleChanges.open')}</button>
           <div style={{ flex: 1 }} />
           <button type="button" className="dialog-btn dialog-btn-primary" onClick={onClose}>{t('common:close')}</button>
         </div>
@@ -457,6 +491,7 @@ const ShootingScheduleDialog: React.FC<{ editor: Editor; /** Save these scenes a
       <ShootLogDialog days={layout.days} dayId={logDay} doc={docJSON(doc)} scenes={scenes} sceneIdFor={(scene) => uidFor(scene, scenes.indexOf(scene))}
         reportInput={reportInput} onExportLined={onExportLined} onClose={() => setLogDay(null)} />
     )}
+    {changesOpen && doc && <ScheduleChangesDialog days={layout.days} input={{ ...reportInput(), doc: docJSON(editor.state.doc) }} onClose={() => setChangesOpen(false)} />}
     {castCrewOpen && <CastCrewDialog characters={characters} onClose={() => setCastCrewOpen(false)} />}
     </>
   );

@@ -2390,6 +2390,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     store.setPlotlines([]);
     store.setSavedSceneFilters([]);
     store.setShootingSchedule([]);
+    store.setScheduleBaseline(null);
     store.setBudget(null);
     store.setShootLog(null);
     store.setDistribution(null);
@@ -5829,6 +5830,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 <li><strong>Check Before You Upload</strong> &mdash; <em>Tools &rarr; Analytics &rarr; Check Before Upload&hellip;</em> compares a feature or a TV pilot with the rules The Black List publishes: page limits, Courier 12, margins, double-spaced dialogue for multi-camera, and the length of the tag. It lists what to fix and what to check yourself.</li>
                 <li><strong>Notes on Budget Lines</strong> &mdash; Click the note icon at the end of any line of the <em>Budget Top Sheet</em> to say whose quote it is, what the rate includes or what is still to be agreed. Notes stay out of what you export until you tick <em>Include the notes</em>, beside <em>Every line</em>.</li>
                 <li><strong>Rights and Source Material</strong> &mdash; Keep a record of what your script is based on and who gave permission, whether it is about real people, and the editions, translations and adaptations you have sold, with their territories and dates. <em>File &rarr; Export &rarr; Submissions and Pitch &rarr; Rights and Source Material&hellip;</em> points out an agreement that has ended or is about to, and saves the record as a PDF.</li>
+                <li><strong>What a New Draft Changes for the Shoot</strong> &mdash; When the script is revised after you scheduled it, <em>Tools &rarr; Analytics &rarr; Shooting Schedule&hellip;</em> says so, and <em>What Changed&hellip;</em> lists the scenes, cast, tagged items and shoot days affected. You can also open a new draft as a file and see what it would change before you use it.</li>
               </ul>
               <div className="about-subsection-title">v2.21.0</div>
               <ul className="about-list">

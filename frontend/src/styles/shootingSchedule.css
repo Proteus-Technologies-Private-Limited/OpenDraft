@@ -136,3 +136,18 @@
   padding: 4px 10px; font-size: 12px; border-radius: 4px; cursor: pointer;
   border: 1px solid var(--fd-border); background: var(--fd-input-bg); color: var(--fd-text);
 }
+
+/* What a new draft changes (components/ScheduleChangesDialog.tsx). */
+.schedule-changed {
+  font-size: 13px; margin: 0 0 10px; padding: 6px 10px; border-radius: 3px; overflow-wrap: anywhere;
+  border-inline-start: 4px solid var(--fd-accent); background: var(--fd-overlay-subtle, rgba(127, 127, 127, 0.12));
+}
+.schedule-link { font: inherit; padding: 0; border: none; background: none; color: inherit; text-decoration: underline; cursor: pointer; }
+.dialog-box.schedule-changes { width: min(1100px, calc(100vw - 24px)); max-width: none; }
+.schedule-changes .dialog-body { max-height: min(72vh, 720px); overflow-y: auto; }
+.schedule-changes .dialog-footer { flex-wrap: wrap; gap: 8px; }
+.schedule-changes-sources { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin-bottom: 10px; }
+.schedule-changes-sources label { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: 12px; color: var(--fd-text-muted); }
+.schedule-changes-sources select { width: auto; max-width: min(420px, 100%); }
+.schedule-changes section { overflow-x: auto; }
+.schedule-changes h3 { font-size: 13px; margin: 14px 0 6px; }

@@ -42,6 +42,7 @@ export const SAVE_METADATA_KEYS = [
   '_beatArrangeMode',
   '_plotlines',
   '_shootingSchedule',
+  '_scheduleBaseline',
   '_budget',
   '_shootLog',
   '_visualBoards',
@@ -110,6 +111,7 @@ export function buildSaveContent(editor: Editor | null): Record<string, unknown>
     // saves exactly as before. Absent reads as none.
     ...(store.plotlines.length ? { _plotlines: store.plotlines } : {}),
     ...(store.shootingSchedule.length ? { _shootingSchedule: store.shootingSchedule } : {}),
+    ...(store.scheduleBaseline ? { _scheduleBaseline: store.scheduleBaseline } : {}),
     ...(store.budget ? { _budget: store.budget } : {}),
     ...(store.shootLog ? { _shootLog: store.shootLog } : {}),
     ...(store.visualBoards.length ? { _visualBoards: store.visualBoards } : {}),
