@@ -3,7 +3,7 @@ import JSZip from 'jszip';
 import type { JSONContent } from '@tiptap/react';
 import { dialogueEvents } from './dialogueList';
 import {
-  formatClock, parseClock, postProductionDocx, postProductionOutline, postProductionRows, postProductionTiming, readPostScriptSettings,
+  formatClock, hasHeadings, parseClock, postProductionDocx, postProductionOutline, postProductionRows, postProductionTiming, readPostScriptSettings,
   savedPostScript, type PostProductionOptions,
 } from './postProductionScript';
 import type { PodcastSettings } from './podcastExport';
@@ -66,11 +66,48 @@ describe('post-production script rows', () => {
     expect(details).not.toContain('ACT ONE');
   });
 
+  const column = (...content: JSONContent[]): JSONContent => ({ type: 'dualDialogueColumn', content });
+  const dual: JSONContent = { type: 'dualDialogue', content: [
+    column(el('character', 'ANA'), el('dialogue', 'Stop right there, Bo.'), el('parenthetical', '(louder)'), el('dialogue', 'Stop!')),
+    column(el('character', 'BO (O.S.)'), el('dialogue', 'I am going on.'), el('parenthetical', '(running)'), el('dialogue', 'Goodbye, Ana, goodbye!')),
+  ] };
+
+  /** A script on its own estimate. */
+  const estimatedRows = (d: JSONContent, opts = timing) => {
+    const own = postProductionOutline(d, opts);
+    const { at } = postProductionTiming(own, typed({ edits: own.chapters.map(() => ({})) }));
+    return postProductionRows(d, opts, { ...options, at, total: own.total });
+  };
+
+  it('puts dual dialogue in order of time and says who speaks over whom', () => {
+    // Slow enough for each line to start in a second of its own.
+    const rows = estimatedRows(doc(dual), { ...timing, pacingMultiplier: 10 });
+    const times = rows.map((r) => r.time);
+    expect([...times].sort()).toEqual(times);
+    expect(rows.slice(1, -1).map((r) => [r.detail, r.words])).toEqual([
+      ['ANA (AT THE SAME TIME AS BO)', 'Stop right there, Bo.'],
+      ['BO (O.S., AT THE SAME TIME AS ANA)', 'I am going on.'],
+      ['BO (O.S., AT THE SAME TIME AS ANA)', 'Goodbye, Ana, goodbye!'],
+      ['ANA (AT THE SAME TIME AS BO)', 'Stop!'],
+    ]);
+  });
+
+  it('leaves omitted scenes out of the grid, the scene times and the running time', () => {
+    const omitted = el('sceneHeading', 'OMITTED', { omitted: true });
+    const [act, ...rest] = script.content!;
+    const cut = doc(act, omitted, ...rest, omitted);
+    expect(postProductionRows(cut, timing, options)).toEqual(postProductionRows(script, timing, options));
+    expect(postProductionOutline(cut, timing)).toEqual(outline);
+    expect(hasHeadings(doc(omitted, el('action', 'Rain.')))).toBe(false);
+  });
+
   it('starts at the given time and never runs backwards', () => {
     const times = postProductionRows(script, timing, options).map((r) => r.time);
     expect(times[0]).toBe('10:00:00');
     expect(times.at(-1)).toBe(formatClock(36000 + outline.total));
     expect([...times].sort()).toEqual(times);
+    const both = estimatedRows(doc(...script.content!, dual)).map((r) => r.time);
+    expect([...both].sort()).toEqual(both);
   });
 
   it('fits the times to the running time and to a scene start that was typed', () => {
@@ -118,6 +155,9 @@ describe('post-production script rows', () => {
       row('0:10', el('avDirection', 'SFX: RAIN'), el('character', 'HOST'), el('avPara', 'Welcome.')),
       row(null, el('avPara', 'And goodbye.')),
     ] });
+    // A heading between AV blocks is not listed, so there is nothing to choose.
+    expect(hasHeadings(doc(el('sceneHeading', 'INT. STUDIO - DAY'), ...av.content!))).toBe(false);
+    expect(hasHeadings(script)).toBe(true);
     expect(postProductionRows(av, timing, options).slice(1, -1).map((r) => [r.time, r.detail, r.words])).toEqual([
       ['10:00:00', '', '(RAIN)'],
       ['10:00:00', 'HOST', 'Welcome.'],

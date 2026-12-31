@@ -21,9 +21,9 @@
 import type { JSONContent } from '@tiptap/react';
 import i18n from 'i18next';
 import { t } from '../i18n';
-import { extractAvBodies } from './avDocument';
+import { extractAvBodies, hasAvContent } from './avDocument';
 import { hasRtl } from './bidi';
-import { dialogueEvents, type DialogueEvent } from './dialogueList';
+import { HEADING, dialogueEvents, type DialogueEvent } from './dialogueList';
 import { runFont } from './docxScriptFonts';
 import { languageName } from './languageNames';
 import {
@@ -70,6 +70,16 @@ export function parseClock(text: string): number | null {
   return frames === null ? null : frames / CLOCK.nominal;
 }
 
+// ── The finished episode ─────────────────────────────────────────────────────
+
+/** The script without its omitted scenes, whose headings only keep their numbers: they are not in the programme and take no time in it. */
+const withoutOmitted = (doc: JSONContent): JSONContent => (
+  { ...doc, content: (doc.content ?? []).filter((node) => node.attrs?.omitted !== true) });
+
+/** Whether there are scene headings or act breaks to list. An AV script is listed by its rows alone. */
+export const hasHeadings = (doc: JSONContent): boolean => !hasAvContent(doc)
+  && (withoutOmitted(doc).content ?? []).some((node) => HEADING.has(node.type ?? ''));
+
 // ── What the writer typed ───────────────────────────────────────────────────
 
 /** The script's document-data key for what the writer typed. */
@@ -91,7 +101,7 @@ export function postProductionOutline(doc: JSONContent, timing?: TimingOptions):
   const bodies = extractAvBodies(doc);
   return bodies.length > 0
     ? { chapters: [], total: bodies.reduce((sum, body) => sum + body.totalSeconds, 0) }
-    : episodeOutline(doc, timing);
+    : episodeOutline(withoutOmitted(doc), timing);
 }
 
 export function readPostScriptSettings(raw: unknown, outline: EpisodeOutline, title: string): PostScriptSettings {
@@ -129,8 +139,12 @@ export function postProductionTiming(outline: EpisodeOutline, clock: PodcastSett
 
 // ── The grid ────────────────────────────────────────────────────────────────
 
-export const postProductionEvents = (doc: JSONContent, timing: TimingOptions | undefined, headings: boolean): DialogueEvent[] =>
-  dialogueEvents(doc, timing, { sounds: true, headings });
+/** The lines as they play. Dual dialogue is listed a column at a time, so its two speakers are put in order of time. */
+export function postProductionEvents(doc: JSONContent, timing: TimingOptions | undefined, headings: boolean): DialogueEvent[] {
+  const events = dialogueEvents(withoutOmitted(doc), timing, { sounds: true, headings });
+  // An AV script's rows are in the order they were written, and some have no time.
+  return hasAvContent(doc) ? events : events.sort((a, b) => a.start! - b.start!);
+}
 
 /** "MAYA (V.O., IN SPANISH)": the speaker, and how the line is heard. */
 function speakerDetail(event: DialogueEvent, scriptLanguage: string | null): string {

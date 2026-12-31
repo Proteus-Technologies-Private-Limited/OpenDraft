@@ -14,8 +14,8 @@ import { pluginRegistry } from '../plugins/registry';
 import { useEditorStore } from '../stores/editorStore';
 import { documentLanguage } from '../utils/documentLanguage';
 import {
-  DEFAULT_START, POST_SCRIPT_FIELDS, POST_SCRIPT_KEY, formatClock, postProductionEvents, postProductionOutline, postProductionTiming,
-  readPostScriptSettings, savePostProductionScript, savedPostScript, type PostScriptField,
+  DEFAULT_START, POST_SCRIPT_FIELDS, POST_SCRIPT_KEY, formatClock, hasHeadings, postProductionEvents, postProductionOutline,
+  postProductionTiming, readPostScriptSettings, savePostProductionScript, savedPostScript, type PostScriptField,
 } from '../utils/postProductionScript';
 import type { PodcastSettings, TimeProblem } from '../utils/podcastExport';
 import { activeTimingOptions } from '../utils/scriptTiming';
@@ -41,7 +41,6 @@ const PostProductionDialog: React.FC<Props> = ({ doc, onClose }) => {
   const { fields, clock } = settings;
   const fitted = useMemo(() => postProductionTiming(outline, clock), [outline, clock]);
   const untimed = events.filter((e) => e.start === null).length;
-  const hasHeadings = (doc.content ?? []).some((n) => ['sceneHeading', 'newAct', 'endOfAct'].includes(n.type ?? ''));
   const labels: Record<PostScriptField, string> = {
     programme: t('postScript.programme'), episode: t('postScript.episode'),
     productionId: t('postScript.productionId'), company: t('projects:properties.field.productionCompany'),
@@ -138,7 +137,7 @@ const PostProductionDialog: React.FC<Props> = ({ doc, onClose }) => {
               </ol>
             </>
           )}
-          {hasHeadings && (
+          {hasHeadings(doc) && (
             <label className="submission-check">
               <input type="checkbox" checked={headings} onChange={(e) => setHeadings(e.target.checked)} />
               <span>{t('postScript.headings')}</span>

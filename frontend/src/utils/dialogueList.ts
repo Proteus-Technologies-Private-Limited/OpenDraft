@@ -36,7 +36,7 @@ export interface DialogueEvent {
   text: string;
   /** What a translator needs to know: the cue's extension, the direction, a song, another voice over it. */
   notes: string[];
-  /** The part of `notes` about how the line is heard, not how it is played: "V.O.", "Sung". */
+  /** The part of `notes` about how the line is heard, not how it is played: "V.O.", "Sung", another voice over it. */
   heard: string[];
   /** The language the line is marked as, when it has one of its own. */
   language: string | null;
@@ -82,7 +82,7 @@ function lineLanguage(node: JSONContent): string | null {
   return tags.size === 1 ? [...tags][0] : null;
 }
 
-const HEADING = new Set(['sceneHeading', 'newAct', 'endOfAct']);
+export const HEADING = new Set(['sceneHeading', 'newAct', 'endOfAct']);
 
 /** An event with nobody speaking. */
 const silentEvent = (text: string, scene: string, start: number | null, end: number | null): DialogueEvent => ({
@@ -223,7 +223,9 @@ function dualEvents(node: JSONContent, scene: string, start: number, seconds: nu
   const speakers = columns.map((events) => events[0]?.speaker ?? '');
   return columns.flatMap((events, i) => {
     const others = speakers.filter((name, j) => j !== i && name).join(', ');
-    return others ? events.map((e) => ({ ...e, notes: [...e.notes, t('dialogs:dubbing.overlap', { name: others })] })) : events;
+    if (!others) return events;
+    const overlap = t('dialogs:dubbing.overlap', { name: others });
+    return events.map((e) => ({ ...e, notes: [...e.notes, overlap], heard: [...e.heard, overlap] }));
   });
 }
 
