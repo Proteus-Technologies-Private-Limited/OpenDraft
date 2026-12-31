@@ -1914,5 +1914,44 @@
       "tagOk": "El tag no pasa de {{max}} páginas.",
       "laterEpisode": "Parece un episodio posterior: “{{text}}”. {{site}} solo acepta pilotos."
     }
+  },
+  "lineNotes": {
+    "title": "Notas de texto",
+    "open": "Notas de texto",
+    "openTitle": "Marca lo que los actores piden, omiten, añaden o cambian en el ensayo y da a cada uno solo sus notas",
+    "take": "Tomar notas",
+    "give": "Entregar notas",
+    "rehearsal": "Ensayo",
+    "actor": "Actor",
+    "hint": "Elige una línea y luego lo que pasó. Para anotar solo una parte, elige antes la primera y la última palabra.",
+    "words": "Palabras de la línea",
+    "said": "Lo que se dijo",
+    "asWritten": "Línea tal como está escrita",
+    "kind": {
+      "called": "Pidió la línea",
+      "dropped": "Omitió",
+      "added": "Añadió",
+      "swapped": "Dijo otra cosa",
+      "jumped": "Se adelantó",
+      "order": "En otro orden"
+    },
+    "about": "{{kind}}: “{{words}}”",
+    "added": "Añadió “{{said}}”",
+    "addedAfter": "Añadió “{{said}}” después de “{{words}}”",
+    "saidFor": "Dijo “{{said}}” en lugar de “{{words}}”",
+    "saidInstead": "Dijo “{{said}}”",
+    "earlier": "También anotado: {{dates}}",
+    "changed": "Esta línea ha cambiado en el guion desde entonces",
+    "count": "Notas: {{number}}",
+    "empty": "Aún no hay notas de texto. Tómalas en Notas de texto, dentro de Herramientas > Ensayar diálogos.",
+    "noLines": "Este guion no tiene diálogos sobre los que tomar notas.",
+    "castHint": "Cada actor recibe solo sus propias notas, de todos los papeles que interpreta. Quién interpreta a quién se indica en Reparto y equipo.",
+    "copy": "Copiar como texto",
+    "copyFailed": "No se pudieron copiar las notas. Guarda el PDF en su lugar.",
+    "pdf": "Guardar PDF",
+    "zip": "PDF para cada actor (.zip)",
+    "include": "Incluir las notas de texto en los archivos de OpenDraft y los ZIP de proyecto exportados",
+    "live": "Las notas de texto no están disponibles mientras un guion se edita en una sesión en vivo. Son para cada actor por separado, así que no se envían a todos los participantes de la sesión.",
+    "reportDescription": "Lo que los actores pidieron, omitieron, añadieron o cambiaron en el ensayo, de un actor o de todos."
   }
 }

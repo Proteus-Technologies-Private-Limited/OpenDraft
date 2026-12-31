@@ -154,6 +154,7 @@ import DocumentOpenElsewhereDialog from './DocumentOpenElsewhereDialog';
  * could not honour.
  */
 const HouseStyleDialog = lazy(() => import('./HouseStyleDialog'));
+const LineNotesDialog = lazy(() => import('./LineNotesDialog'));
 const DistributionDialog = lazy(() => import('./DistributionDialog'));
 
 const IN_PLACE_EDITABLE_EXTENSIONS = ['odraft', 'fdx', 'fountain', 'fadein', 'osf', 'txt'];
@@ -558,6 +559,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const commandKeys = useMemo(() => resolvedShortcuts(shortcutOverrides), [shortcutOverrides]);
   const keyFor = (id: ShortcutCommandId): string | undefined => formatShortcut(commandKeys[id]) || undefined;
   const tableReadOpen = useTableReadStore((s) => s.open);
+  const lineNotesOpen = useTableReadStore((s) => s.lineNotesOpen);
+  const closeLineNotes = () => useTableReadStore.getState().patch({ lineNotesOpen: false });
   const navigatorShown = useNavigatorShown();
   const {
     indexCardsOpen,
@@ -2394,6 +2397,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     store.setShootLog(null);
     store.setDistribution(null);
     store.setRights(null);
+    store.setLineNotes(null);
     store.setProductionContacts([]);
     store.setHouseStyle(null);
     store.setSceneFieldSetup(null);
@@ -5791,6 +5795,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
               {/* i18n-ignore-start: release notes stay English in phase 1 */}
               <div className="about-subsection-title">v2.22.0</div>
               <ul className="about-list">
+                <li><strong>Line Notes for Actors</strong> &mdash; When actors are off book, open <em>Tools &rarr; Run Lines</em> and choose <em>Line notes</em>. Follow the script as they speak and mark each line they call for, drop, add to, change or jump ahead from, down to the word. Then give each actor only their own notes, as a PDF, as text to paste into a message, or as one PDF for each actor in a .zip. A line noted at an earlier rehearsal says so.</li>
                 <li><strong>Network Standards</strong> &mdash; Say where your TV script is meant to air, on <em>Broadcast</em>, <em>Basic cable</em> or <em>Premium cable and streaming</em>, and <em>Script Health</em> points out the language, nudity and graphic violence that such a network usually cuts. Choose it under <em>Network standards</em> in <em>Tools &rarr; Analytics &rarr; Script Health</em>. It is for scripts in English and runs on your device.</li>
                 <li><strong>Setups That Pay Off in Another Episode</strong> &mdash; Plant something in one episode and pay it off in another. When a note is a payoff, its menu now also lists the setups in the project&rsquo;s other scripts. Script Health and the Story Timeline count the link from both sides, and <em>Setups and Payoffs</em> in <em>Series Reports</em> lists every setup in the series, where it pays off, and the ones that never do.</li>
                 <li><strong>Close One Panel, Keep the Rest</strong> &mdash; When the Navigator&rsquo;s panels are spread out, side by side or on both sides, the close button closes only the panel it is on. Turning <em>View &rarr; Panels &rarr; Navigator</em> off and on brings them all back.</li>
@@ -6648,6 +6653,13 @@ const MenuBar: React.FC<MenuBarProps> = ({
     {dubbing && <DubbingPackDialog doc={dubbing} onClose={() => setDubbing(null)} />}
     {reportsOpen && (
       <ReportsDialog editor={editor} isCollabGuest={isCollabGuest} onClose={() => setReportsOpen(false)} />
+    )}
+    {lineNotesOpen && editor && (
+      <Suspense fallback={null}>
+        {isCollabGuest
+          ? <LiveUnavailable title={t('tools:lineNotes.title')} reason={t('tools:lineNotes.live')} onClose={closeLineNotes} />
+          : <LineNotesDialog editor={editor} onClose={closeLineNotes} />}
+      </Suspense>
     )}
     {distributionOpen && (
       <Suspense fallback={null}>

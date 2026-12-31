@@ -1914,5 +1914,44 @@
       "tagOk": "O tag não passa de {{max}} páginas.",
       "laterEpisode": "Parece um episódio posterior: “{{text}}”. {{site}} só aceita pilotos."
     }
+  },
+  "lineNotes": {
+    "title": "Notas de texto",
+    "open": "Notas de texto",
+    "openTitle": "Marque o que os atores pedem, omitem, acrescentam ou trocam no ensaio e dê a cada um só as suas notas",
+    "take": "Tomar notas",
+    "give": "Entregar notas",
+    "rehearsal": "Ensaio",
+    "actor": "Ator",
+    "hint": "Escolha uma fala e depois o que aconteceu. Para anotar só uma parte, escolha antes a primeira e a última palavra.",
+    "words": "Palavras da fala",
+    "said": "O que foi dito",
+    "asWritten": "Fala como está escrita",
+    "kind": {
+      "called": "Pediu a fala",
+      "dropped": "Omitiu",
+      "added": "Acrescentou",
+      "swapped": "Disse outra coisa",
+      "jumped": "Pulou adiante",
+      "order": "Fora de ordem"
+    },
+    "about": "{{kind}}: “{{words}}”",
+    "added": "Acrescentou “{{said}}”",
+    "addedAfter": "Acrescentou “{{said}}” depois de “{{words}}”",
+    "saidFor": "Disse “{{said}}” em vez de “{{words}}”",
+    "saidInstead": "Disse “{{said}}”",
+    "earlier": "Também anotado: {{dates}}",
+    "changed": "Esta fala mudou no roteiro desde então",
+    "count": "Notas: {{number}}",
+    "empty": "Ainda não há notas de texto. Tome-as em Notas de texto, dentro de Ferramentas > Ensaiar falas.",
+    "noLines": "Este roteiro não tem diálogos para anotar.",
+    "castHint": "Cada ator recebe só as próprias notas, de todos os papéis que faz. Quem interpreta quem vem de Elenco e equipe.",
+    "copy": "Copiar como texto",
+    "copyFailed": "Não foi possível copiar as notas. Salve o PDF em vez disso.",
+    "pdf": "Salvar PDF",
+    "zip": "PDF para cada ator (.zip)",
+    "include": "Incluir as notas de texto nos arquivos do OpenDraft e nos ZIPs de projeto exportados",
+    "live": "As notas de texto não estão disponíveis enquanto um roteiro é editado em uma sessão ao vivo. Elas são para um ator de cada vez, por isso não são enviadas a todos na sessão.",
+    "reportDescription": "O que os atores pediram, omitiram, acrescentaram ou trocaram no ensaio, de um ator ou de todos."
   }
 }

@@ -61,13 +61,14 @@
     "toolbar:fontPicker.group.cjk",
     "tools:authorship.hoursMinutes",
     "tools:authorship.minutes",
+    "tools:budget.sectionTotal",
+    "tools:budget.subtotal",
+    "tools:budget.total",
     "tools:goals.sprint.title",
+    "tools:lineNotes.actor",
     "tools:sides.modes.sides",
     "tools:statistics.scenes.interiorExterior",
-    "tools:statistics.timing.total",
-    "tools:budget.total",
-    "tools:budget.sectionTotal",
-    "tools:budget.subtotal"
+    "tools:statistics.timing.total"
   ],
   "fr": [
     "a11y:colors.indigo",

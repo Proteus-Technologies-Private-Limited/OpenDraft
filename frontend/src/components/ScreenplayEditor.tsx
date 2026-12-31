@@ -3667,6 +3667,7 @@ const ScreenplayEditor: React.FC = () => {
     store.setShootLog(null);
     store.setDistribution(null);
     store.setRights(null);
+    store.setLineNotes(null);
     store.setVisualBoards([]);
     store.setProductionContacts([]);
     store.setHouseStyle(null);
@@ -4255,6 +4256,7 @@ const ScreenplayEditor: React.FC = () => {
         state.productionContacts === prev.productionContacts &&
         state.distribution === prev.distribution &&
         state.rights === prev.rights &&
+        state.lineNotes === prev.lineNotes &&
         state.sceneFieldSetup === prev.sceneFieldSetup &&
         state.savedSceneFilters === prev.savedSceneFilters &&
         state.dismissedTagSuggestions === prev.dismissedTagSuggestions &&
@@ -4784,6 +4786,7 @@ const ScreenplayEditor: React.FC = () => {
           store.setShootLog(null);
           store.setDistribution(null);
           store.setRights(null);
+          store.setLineNotes(null);
           store.setVisualBoards([]);
           store.setProductionContacts([]);
           store.setHouseStyle(null);
@@ -4831,6 +4834,7 @@ const ScreenplayEditor: React.FC = () => {
             store.setShootLog(c._shootLog);
             store.setDistribution(c._distribution);
             store.setRights(c._rights);
+            store.setLineNotes(c._lineNotes);
             store.setVisualBoards(parseAttr(c._visualBoards));
             store.setProductionContacts(parseAttr(c._productionContacts));
             store.setSceneFieldSetup(c._sceneFields ?? null);
@@ -5483,6 +5487,7 @@ const ScreenplayEditor: React.FC = () => {
         store.setShootLog(null);
         store.setDistribution(null);
         store.setRights(null);
+        store.setLineNotes(null);
         store.setVisualBoards([]);
         store.setProductionContacts([]);
         store.setHouseStyle(null);
@@ -5533,6 +5538,7 @@ const ScreenplayEditor: React.FC = () => {
           store.setShootLog(c._shootLog);
           store.setDistribution(c._distribution);
           store.setRights(c._rights);
+          store.setLineNotes(c._lineNotes);
           store.setVisualBoards(parseAttr2(c._visualBoards));
           store.setProductionContacts(parseAttr2(c._productionContacts));
           store.setHouseStyle(c._houseStyle);

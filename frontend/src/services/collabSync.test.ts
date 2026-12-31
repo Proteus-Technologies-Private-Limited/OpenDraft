@@ -143,6 +143,18 @@ describe('collaborating on notes', () => {
     expect(useEditorStore.getState().distribution).toBeNull();
   });
 
+  it('never shares line notes, and takes a guest\'s own away', () => {
+    const store = useEditorStore.getState();
+    store.setLineNotes({ notes: [{ date: '2026-12-10', kind: 'called', character: 'FREDDY', text: 'Charing Cross.' }] });
+    hostWith([]);
+    store.setGeneralNotes([general('new')]);
+    const sent = JSON.stringify([...mine.share.keys()].map((name) => mine.getMap(name).toJSON()));
+    expect(sent).toContain('new');
+    expect(sent).not.toContain('Charing');
+    startCollabSync(mine, false);
+    expect(useEditorStore.getState().lineNotes).toBeNull();
+  });
+
   it('never shares the rights record, and takes a guest\'s own away', () => {
     const store = useEditorStore.getState();
     store.setRights({ sales: [{ right: 'print', buyer: 'Verlag Eins' }] });

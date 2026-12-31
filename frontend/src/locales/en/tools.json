@@ -1872,5 +1872,44 @@
       "tagOk": "The tag is no longer than {{max}} pages.",
       "laterEpisode": "This looks like a later episode: “{{text}}”. {{site}} takes pilots only."
     }
+  },
+  "lineNotes": {
+    "title": "Line Notes",
+    "open": "Line notes",
+    "openTitle": "Mark what actors call for, drop, add or change in rehearsal, then give each their own notes",
+    "take": "Take notes",
+    "give": "Give notes",
+    "rehearsal": "Rehearsal",
+    "actor": "Actor",
+    "hint": "Choose a line, then what happened. To note part of it, choose the first and last word before that.",
+    "words": "Words of the line",
+    "said": "What was said",
+    "asWritten": "Line as written",
+    "kind": {
+      "called": "Called for the line",
+      "dropped": "Dropped",
+      "added": "Added",
+      "swapped": "Said something else",
+      "jumped": "Jumped ahead",
+      "order": "Out of order"
+    },
+    "about": "{{kind}}: “{{words}}”",
+    "added": "Added “{{said}}”",
+    "addedAfter": "Added “{{said}}” after “{{words}}”",
+    "saidFor": "Said “{{said}}” for “{{words}}”",
+    "saidInstead": "Said “{{said}}”",
+    "earlier": "Also noted: {{dates}}",
+    "changed": "This line has changed in the script since",
+    "count": "Notes: {{number}}",
+    "empty": "No line notes yet. Take them from Line notes in Tools > Run Lines.",
+    "noLines": "This script has no dialogue to take notes on.",
+    "castHint": "Each actor gets only their own notes, for every part they play. Who plays whom comes from Cast & Crew.",
+    "copy": "Copy as text",
+    "copyFailed": "The notes could not be copied. Save the PDF instead.",
+    "pdf": "Save PDF",
+    "zip": "PDF for each actor (.zip)",
+    "include": "Include line notes in exported OpenDraft files and project ZIPs",
+    "live": "Line notes aren’t available while a script is edited in a live session. They are meant for one actor at a time, so they aren’t sent to everyone in the session.",
+    "reportDescription": "What actors called for, dropped, added or changed in rehearsal, for one actor or everyone."
   }
 }

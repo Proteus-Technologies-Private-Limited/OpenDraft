@@ -1872,5 +1872,44 @@
       "tagOk": "Tag en fazla {{max}} sayfa.",
       "laterEpisode": "Bu, sonraki bölümlerden birine benziyor: “{{text}}”. {{site}} yalnızca pilot kabul eder."
     }
+  },
+  "lineNotes": {
+    "title": "Replik Notları",
+    "open": "Replik notları",
+    "openTitle": "Oyuncuların provada sorduğu, atladığı, eklediği veya değiştirdiği yerleri işaretleyin, sonra herkese yalnızca kendi notlarını verin",
+    "take": "Not al",
+    "give": "Notları ver",
+    "rehearsal": "Prova",
+    "actor": "Oyuncu",
+    "hint": "Bir replik seçin, sonra ne olduğunu seçin. Yalnızca bir bölümünü not etmek için önce ilk ve son sözcüğü seçin.",
+    "words": "Repliğin sözcükleri",
+    "said": "Söylenen",
+    "asWritten": "Yazıldığı haliyle replik",
+    "kind": {
+      "called": "Repliği sordu",
+      "dropped": "Atladı",
+      "added": "Ekledi",
+      "swapped": "Başka bir şey söyledi",
+      "jumped": "İleri atladı",
+      "order": "Sırası karıştı"
+    },
+    "about": "{{kind}}: “{{words}}”",
+    "added": "“{{said}}” ekledi",
+    "addedAfter": "“{{words}}” sonrasına “{{said}}” ekledi",
+    "saidFor": "“{{words}}” yerine “{{said}}” dedi",
+    "saidInstead": "“{{said}}” dedi",
+    "earlier": "Daha önce de not edildi: {{dates}}",
+    "changed": "Bu replik o zamandan beri senaryoda değişti",
+    "count": "Not: {{number}}",
+    "empty": "Henüz replik notu yok. Araçlar > Replik Çalış içindeki Replik notları ile alın.",
+    "noLines": "Bu senaryoda not alınacak diyalog yok.",
+    "castHint": "Her oyuncu, oynadığı tüm roller için yalnızca kendi notlarını alır. Kimin kimi oynadığı Oyuncular ve ekip bölümünden gelir.",
+    "copy": "Metin olarak kopyala",
+    "copyFailed": "Notlar kopyalanamadı. Bunun yerine PDF’yi kaydedin.",
+    "pdf": "PDF kaydet",
+    "zip": "Her oyuncu için PDF (.zip)",
+    "include": "Replik notlarını dışa aktarılan OpenDraft dosyalarına ve proje ZIP’lerine ekle",
+    "live": "Bir senaryo canlı oturumda düzenlenirken replik notları kullanılamaz. Her not yalnızca bir oyuncu içindir, bu yüzden oturumdaki herkese gönderilmez.",
+    "reportDescription": "Oyuncuların provada sorduğu, atladığı, eklediği veya değiştirdiği yerler; tek oyuncu veya herkes için."
   }
 }

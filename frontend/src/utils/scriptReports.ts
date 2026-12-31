@@ -30,6 +30,8 @@ import { cashFlowTable } from './budgetCashFlow';
 import type { ShootLog } from './shootLog';
 import { takeLogParts, takeLogReport } from './shootLogReports';
 import type { Distribution } from './distribution';
+import type { LineNotes } from './lineNotes';
+import { lineNotesParts, lineNotesReport } from './lineNotesReport';
 import { distributionLogReport, distributionReport } from './distributionReport';
 import { ownEpisodeDays, type SeriesScript } from './seriesBudget';
 import { formatNumber } from '../i18n/format';
@@ -86,6 +88,8 @@ export interface ReportInput {
   shootLog?: ShootLog | null;
   /** Who was sent which draft; absent or null reads as nobody. */
   distribution?: Distribution | null;
+  /** What actors got wrong in rehearsal; absent or null reads as none. */
+  lineNotes?: LineNotes | null;
   /** The open script's id in its project, and the project's other episodes, whose schedules can have its scenes. */
   scriptId?: string;
   otherEpisodes?: SeriesScript[];
@@ -99,7 +103,7 @@ export interface ReportInput {
   title?: string;
   /** The language the script is written in, when it is known (readingLanguage in utils/documentLanguage). */
   language?: string | null;
-  /** The printed page each top-level node starts on, for the clearance list. */
+  /** The printed page each top-level node starts on, for the clearance list and line notes. */
   pages?: string[];
   /** Which of the report's parts to build (BuiltInReport.parts); absent for all of it. */
   part?: string;
@@ -851,6 +855,7 @@ export const BUILT_IN_REPORTS: BuiltInReport[] = [
   { id: 'day-out-of-days', get label() { return t('messages:reports.dayOutOfDays.label'); }, get description() { return t('messages:reports.dayOutOfDays.description'); }, build: dayOutOfDaysReport },
   { id: 'schedule-conflicts', get label() { return t('messages:reports.conflicts.label'); }, get description() { return t('messages:reports.conflicts.description'); }, build: conflictsReport },
   { id: 'take-log', get label() { return t('tools:shootLog.takeLog'); }, get description() { return t('tools:shootLog.takeLogDescription'); }, build: (input) => takeLogReport(input), parts: (input) => takeLogParts(input) },
+  { id: 'line-notes', get label() { return t('tools:lineNotes.title'); }, get description() { return t('tools:lineNotes.reportDescription'); }, build: (input) => lineNotesReport(input), parts: (input) => lineNotesParts(input) },
   { id: 'budget', get label() { return t('tools:budget.title'); }, get description() { return t('tools:budget.reportDescription'); }, build: (input) => topSheet(input.budget ?? startingBudget(), daysOf(input)) },
   { id: 'budget-detail', get label() { return t('tools:budget.detailTitle'); }, get description() { return t('tools:budget.detailDescription'); }, build: (input) => budgetDetail(input.budget ?? startingBudget(), daysOf(input)) },
   {

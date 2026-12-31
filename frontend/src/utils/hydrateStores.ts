@@ -73,6 +73,7 @@ export function hydrateEditorStoresFromContent(
   store.setShootLog(c._shootLog);
   store.setDistribution(c._distribution);
   store.setRights(c._rights);
+  store.setLineNotes(c._lineNotes);
   store.setVisualBoards(parseAttr(c._visualBoards, []));
   store.setProductionContacts(parseAttr(c._productionContacts, []));
   store.setSceneFieldSetup(c._sceneFields ?? null);

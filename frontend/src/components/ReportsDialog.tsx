@@ -63,7 +63,7 @@ const ReportsDialog: React.FC<Props> = ({ editor, isCollabGuest = false, onClose
         const healthOptions = r.id === 'script-health'
           ? healthOptionsForFormat(template.rules, s.sceneNumbersVisible, s.notes, scriptLengthFor(template, s.scriptPageCount)) : undefined;
         // Its pages are the printed script's, so it reads the script as it prints.
-        const printed = r.id === 'clearance' && editorDoc ? withoutSuggestionsJSON(doc) : null;
+        const printed = (r.id === 'clearance' || r.id === 'line-notes') && editorDoc ? withoutSuggestionsJSON(doc) : null;
         return {
           doc: printed ?? doc,
           ...(printed && editorDoc ? { pages: printedPages(editorDoc.type.schema.nodeFromJSON(printed), s.pageLayout), language: readingLanguage(printed) } : {}),
@@ -81,6 +81,7 @@ const ReportsDialog: React.FC<Props> = ({ editor, isCollabGuest = false, onClose
           budget: s.budget,
           shootLog: s.shootLog,
           distribution: s.distribution,
+          lineNotes: s.lineNotes,
           plotlines: s.plotlines,
           sceneFieldSetup,
           knowledge: [
@@ -104,6 +105,7 @@ const ReportsDialog: React.FC<Props> = ({ editor, isCollabGuest = false, onClose
           const asked = input(part);
           // Not shared in a live session, so an empty table would read as nobody being on the list.
           if (isCollabGuest && r.id.startsWith('distribution')) return { ...r.build(asked), summary: t('distribution.live') };
+          if (isCollabGuest && r.id === 'line-notes') return { ...r.build(asked), summary: t('lineNotes.live') };
           if (!asked.budget || !r.id.startsWith('budget')) return r.build(asked);
           // Another episode's schedule can have this script's scenes on it.
           const { scriptId, scripts, unread } = await readOtherEpisodes();
