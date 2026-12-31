@@ -62,8 +62,7 @@ export function namesInStory(writer: Writer): string[] {
 export function nameFinder(names: readonly string[]): (text: string) => boolean {
   // No lookbehind: the oldest Safari the app runs in cannot read it.
   const patterns = names.map((name) => {
-    const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    return new RegExp(UNSPACED.test(name) ? escaped : `(?:^|[^\\p{L}\\p{M}\\p{N}])${escaped}(?![\\p{L}\\p{M}\\p{N}])`, 'iu');
+    return new RegExp(UNSPACED.test(name) ? escaped(name) : `(?:^|[^\\p{L}\\p{M}\\p{N}])${escaped(name)}(?![\\p{L}\\p{M}\\p{N}])`, 'iu');
   });
   return (text) => {
     if (patterns.length === 0 || !text) return false;
@@ -77,27 +76,98 @@ export const namesWriter = (text: string, names: readonly string[]): boolean => 
 
 /** What a running head or a file name puts between its parts: "Doe / TITLE / 3", "Title - Jane Doe". */
 const BETWEEN_PARTS = /(\s+[-\u2013\u2014\u2022\u00b7]\s+|\s*[/|]\s*)/;
+/** {title}, {page} and the other fields a header can print. */
+const FIELD = /\{[\w-]+\}/g;
 
-const pageFields = (text: string) => (text.match(/\{[\w-]*page[\w-]*\}/gi) ?? []).join(' ');
+const escaped = (name: string) => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const bare = (text: string) => plain(text.replace(FIELD, ' ')).replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+const sameText = (a: string, b: string) => bare(a).toLowerCase() === bare(b).toLowerCase();
 
-/** `text` without the parts that hold one of `names`; a part's page number stays. */
-export function withoutWriter(text: string, names: readonly string[]): string {
-  if (!namesWriter(text, names)) return text;
-  // A web address has the separators in it, and cannot be taken apart.
-  if (namesWriter(text, names.filter((name) => BETWEEN_PARTS.test(name)))) return pageFields(text);
+/** `text` in its parts, each changed by `change`; one left empty goes, with the separator before it. */
+function changeParts(text: string, change: (part: string) => string): string {
   const pieces = text.split(BETWEEN_PARTS);
   let out = '';
   for (let i = 0; i < pieces.length; i += 2) {
-    const part = namesWriter(pieces[i], names) ? pageFields(pieces[i]) : pieces[i];
+    const part = change(pieces[i]);
     if (part.trim()) out += (out ? pieces[i - 1] : '') + part;
   }
   return out;
 }
 
-/** A header or footer slot without the writer. A running head often has the surname alone. */
+/** The names that can only be the writer's, wherever they stand: full names, and what reaches them. */
+const sureNames = (writer: Writer) => namesInStory(writer)
+  .filter((name) => name.includes(' ') || UNSPACED.test(name) || REACHES_WRITER.test(name));
+
+/**
+ * Whether a line is one of the writer's contact lines and nothing else.
+ * "London" may be their address; "London Calling" is not.
+ */
+export const isContactLine = (text: string, writer: Writer): boolean =>
+  !!bare(text) && writer.contact.split('\n').some((line) => sameText(line, text));
+
+/** Whether a part of a running head is only a surname, or a writer's single name: "Doe", "J. Doe", "by Ng". */
+function isSurname(text: string, writer: Writer): boolean {
+  const part = bare(text);
+  return writersIn(writer.author).some((name) => {
+    const surname = name.split(' ').filter((word) => !SUFFIX.test(word)).pop() ?? '';
+    return surname.length > 1
+      && new RegExp(`^(?:by )?(?:(?:mr|mrs|ms|mx|dr)\\.? )?(?:\\p{L}\\. ?|\\p{L} )*${escaped(surname)}(?:'s)?$`, 'iu').test(part);
+  });
+}
+
+/** `text` with each of `names` taken out, and the "by" before it. */
+function takeOut(text: string, names: readonly string[]): string {
+  let out = plain(text);
+  for (const name of [...names].sort((a, b) => b.length - a.length)) {
+    const pattern = UNSPACED.test(name)
+      ? new RegExp(`()${escaped(name)}`, 'giu')
+      : new RegExp(`(^|[^\\p{L}\\p{M}\\p{N}])(?:(?:(?:written|screenplay|teleplay|story) )?by )?${escaped(name)}(?:'s)?(?:,? (?:jr|sr|ii|iii|iv)\\b\\.?)?(?![\\p{L}\\p{M}\\p{N}])`, 'giu');
+    // Twice: two names side by side share the space between them.
+    out = out.replace(pattern, '$1').replace(pattern, '$1');
+  }
+  return out;
+}
+
+/** A header part once names have come out of it: no loose "and" or "()", and nothing at all when only fields or numbers are left. */
+function tidy(part: string): string {
+  const out = part.replace(/\(\s*\)/g, ' ').replace(/\s+/g, ' ')
+    .replace(/^[\s,;:&+]+|[\s,;:&+]+$/g, '').replace(/^(?:and|with) | (?:and|with|by)$/gi, '').trim();
+  return /\p{L}/u.test(out.replace(FIELD, '').replace(/^(?:and|with|by)$/i, '')) ? out : (out.match(FIELD) ?? []).join(' ');
+}
+
+/**
+ * A header or footer slot without the writer. Only the name goes: "{title} by
+ * Jane Doe" keeps its title. A word that may mean something else, such as a
+ * surname or the city in their address, goes only as a part of its own:
+ * "King / {page}", but not "KING OF THE HILL".
+ */
 export function bandWithoutWriter(text: string, writer: Writer): string {
-  const surnames = writersIn(writer.author)
-    .map((name) => name.split(' ').filter((word) => !SUFFIX.test(word)).pop() ?? '')
-    .filter(longEnough);
-  return withoutWriter(text, [...writerNames(writer), ...surnames]);
+  const names = sureNames(writer);
+  // A web address has the separators in it, so it goes before the parts are told apart.
+  const inOne = names.filter((name) => BETWEEN_PARTS.test(name));
+  const whole = namesWriter(text, inOne) ? tidy(takeOut(text, inOne)) : text;
+  return changeParts(whole, (part) => {
+    const left = namesWriter(part, names) ? tidy(takeOut(part, names)) : part;
+    return isSurname(left, writer) || isContactLine(left, writer) ? (left.match(FIELD) ?? []).join(' ') : left;
+  });
+}
+
+/**
+ * A script's title without the writer's credit: "Harbour - Jane Doe" and
+ * "Harbour by Jane Doe" give "Harbour". A name inside the title stays, since
+ * without it the title would be another one: namesWriter says if one is left.
+ */
+export function titleWithoutWriter(title: string, writer: Writer): string {
+  const names = new Set(writersIn(writer.author).map((name) => name.toLowerCase()));
+  const reach = writerNames(writer).filter((name) => REACHES_WRITER.test(name));
+  const onlyWriters = (text: string) => {
+    const found = writersIn(text);
+    return found.length > 0 && found.every((name) => names.has(name.toLowerCase()));
+  };
+  return changeParts(title, (part) => {
+    // Before the whole part: "Harbour by Jane Doe" would otherwise read as a credit.
+    const credit = /^(.*\S)\s+by\s+(.+)$/i.exec(part);
+    if (credit && onlyWriters(credit[2])) return credit[1].replace(/(?:^|\s+)(?:written|screenplay|teleplay|story)$/i, '');
+    return onlyWriters(part) || reach.some((line) => sameText(line, part)) ? '' : part;
+  }).trim();
 }

@@ -9,11 +9,15 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ModalOverlay } from './ModalOverlay';
 import { useTranslation } from 'react-i18next';
+import type { JSONContent } from '@tiptap/react';
 import { useEditorStore } from '../stores/editorStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import Select from './Select';
 import CharacterHighlightPicker from './CharacterHighlightPicker';
 import ContentCredentialsOption from './ContentCredentialsOption';
+import BlindCopyOption from './BlindCopyOption';
+import type { Writer } from '../utils/writerNames';
+import { sceneRangeDocument, sceneSelectionDocument } from '../utils/pdfSceneExport';
 import { isPdfPageColors, type PdfPageColors } from '../utils/pdfScreenColors';
 import type { AiStatement } from '../utils/contentCredentials';
 import type { FrontPageChoice } from '../utils/frontPages';
@@ -50,12 +54,16 @@ export interface PdfExportChoice {
   pageColors: PdfPageColors;
   /** Sign the file (utils/contentCredentials), saying this about AI; null leaves it unsigned. */
   contentCredentials: AiStatement | null;
+  /** Leave this writer out of the title page, header, footer, file name and properties (utils/blindCopy); null for an ordinary copy. */
+  blindCopy: Writer | null;
 }
 
 /** What a Black List excerpt runs to, and the number the field opens on. */
 const DEFAULT_FIRST_PAGES = 100;
 
 interface Props {
+  /** The document being exported, to look for the writer's name in. */
+  doc: JSONContent;
   /**
    * The scene headings of the document being exported, captured from the same
    * JSON the exporter will lay out. A pending suggested heading is not in it,
@@ -68,7 +76,7 @@ interface Props {
   onExport: (choice: PdfExportChoice) => void;
 }
 
-const PdfExportDialog: React.FC<Props> = ({ scenes, characters, onClose, onExport }) => {
+const PdfExportDialog: React.FC<Props> = ({ doc, scenes, characters, onClose, onExport }) => {
   const { t } = useTranslation(['tools', 'common']);
   const includeTitlePageInOutput = useEditorStore((s) => s.includeTitlePageInOutput);
   const sceneNumbersVisible = useEditorStore((s) => s.sceneNumbersVisible);
@@ -108,6 +116,23 @@ const PdfExportDialog: React.FC<Props> = ({ scenes, characters, onClose, onExpor
   const [highlightCharacters, setHighlightCharacters] = useState<string[]>([]);
   const [pageColors, setPageColors] = useState<PdfPageColors>('paper');
   const [contentCredentials, setContentCredentials] = useState<AiStatement | null>(null);
+
+  const [blind, setBlind] = useState(false);
+  /** Who a blind copy leaves out, once the project and the title page have been read. */
+  const [writer, setWriter] = useState<Writer | null>(null);
+  /** The scenes a blind copy will hold, and where each is in the script. */
+  const blindScenes = useMemo(() => {
+    if (!blind) return null;
+    const indices = mode === 'pick'
+      ? [...picked].sort((a, b) => a - b)
+      : Array.from({ length: toIndex - fromIndex + 1 }, (_, i) => fromIndex + i);
+    return {
+      indices,
+      doc: mode === 'pick'
+        ? sceneSelectionDocument(doc, { scenes: indices, oneScenePerPage: false })
+        : sceneRangeDocument(doc, { from: fromIndex, to: toIndex, oneScenePerPage: false }),
+    };
+  }, [blind, mode, picked, fromIndex, toIndex, doc]);
 
   const options = useMemo(() => scenes.map((heading, index) => ({
     value: String(index),
@@ -195,6 +220,7 @@ const PdfExportDialog: React.FC<Props> = ({ scenes, characters, onClose, onExpor
       largePrint,
       pageColors,
       contentCredentials,
+      blindCopy: blind ? writer : null,
     });
   };
 
@@ -328,7 +354,24 @@ const PdfExportDialog: React.FC<Props> = ({ scenes, characters, onClose, onExpor
               <input type="checkbox" checked={firstPagesOnly} onChange={(e) => setFirstPagesOnly(e.target.checked)} />
               <span>{t('pdfExport.firstPages')}</span>
             </label>
+            <label className="pdf-export-check">
+              <input type="checkbox" checked={blind} onChange={(e) => setBlind(e.target.checked)} />
+              <span>{t('pdfExport.blind.option')}</span>
+            </label>
           </div>
+
+          {blindScenes && (
+            <BlindCopyOption
+              doc={doc}
+              exported={blindScenes.doc}
+              sceneLabel={(index) => options[blindScenes.indices[index]]?.label ?? ''}
+              includeTitlePage={includeTitlePage}
+              watermark={watermark ? watermarkText : ''}
+              signed={contentCredentials !== null}
+              writer={writer}
+              onChange={setWriter}
+            />
+          )}
 
           {frontPageOptions.length > 0 && (
             <div className="pdf-export-front" role="group" aria-labelledby="pdf-export-front-title" aria-describedby="pdf-export-front-hint">
@@ -397,7 +440,7 @@ const PdfExportDialog: React.FC<Props> = ({ scenes, characters, onClose, onExpor
         </div>
         <div className="dialog-actions">
           <button onClick={onClose}>{t('common:cancel')}</button>
-          <button className="dialog-primary" onClick={exportNow} disabled={nothingPicked || (watermark && !watermarkText.trim()) || firstPagesInvalid}>
+          <button className="dialog-primary" onClick={exportNow} disabled={nothingPicked || (watermark && !watermarkText.trim()) || firstPagesInvalid || (blind && !writer)}>
             {t('pdfExport.export')}
           </button>
         </div>
