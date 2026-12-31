@@ -1,11 +1,11 @@
 {
-  "version": "f73b0b922793d6fa",
+  "version": "d97413488cced160",
   "pages": [
     {
       "slug": "index.html",
       "title": "Home",
       "section": "Getting Started",
-      "hash": "a826551f2d6d8323"
+      "hash": "7fce39bac7b1eb05"
     },
     {
       "slug": "getting-started.html",
@@ -167,7 +167,7 @@
       "slug": "collaboration.html",
       "title": "Real-Time Collaboration",
       "section": "Collaboration",
-      "hash": "6e73cc2c22b2281a"
+      "hash": "3377b3f902bf1d97"
     },
     {
       "slug": "themes.html",
