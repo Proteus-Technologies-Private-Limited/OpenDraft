@@ -514,11 +514,12 @@
       "_drafts": "Version de travail",
       "_distributionPeople": "Personne de la liste de diffusion",
       "_distributionSends": "Envoi de la liste de diffusion",
-      "_lineNotes": "Note de texte",
+      "_selfCheck": "Autoévaluation",
       "_currentDraft": "Version de travail actuelle",
       "_revisionHistory": "Historique des révisions",
       "_titlePage": "Page de titre",
-      "setting": "Réglage du scénario"
+      "setting": "Réglage du scénario",
+      "_lineNotes": "Note de texte"
     }
   },
   "syncIssues": {
@@ -692,6 +693,7 @@
     },
     "labelled": "{{label}} : {{value}}",
     "status": {
+      "planned": "À présenter",
       "sent": "Envoyé",
       "considering": "À l’étude",
       "requested": "Scénario demandé",
@@ -716,6 +718,23 @@
       "greeting": "Bonjour {{name}},",
       "greetingBlank": "Bonjour,",
       "tabDue": "À relancer : {{count}}"
+    },
+    "contest": "Concours",
+    "addContest": "+ Ajouter un concours",
+    "deadlines": {
+      "title": "Dates limites du concours",
+      "add": "+ Ajouter une date limite",
+      "name": "Échéance",
+      "namePlaceholder": "p. ex. Anticipée",
+      "date": "Date de clôture",
+      "fee": "Frais d’inscription",
+      "remove": "Supprimer la date limite",
+      "remind": "Nombre de jours avant chaque clôture pour vous le rappeler",
+      "noReminder": "Aucun rappel",
+      "closes": "Clôture le {{date}}",
+      "closed": "Clos le {{date}}",
+      "due": "Clôture proche : {{count}}",
+      "planned": "À présenter : {{count}}"
     }
   },
   "season": {

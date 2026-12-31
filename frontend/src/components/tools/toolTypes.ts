@@ -37,6 +37,7 @@ import { normalizeContacts, type ProductionContact } from '../../utils/productio
 import { normalizeBudget, type Budget } from '../../utils/budget';
 import { normalizeShootLog, type ShootLog } from '../../utils/shootLog';
 import { normalizeLineNotes, type LineNotes } from '../../utils/lineNotes';
+import { normalizePromptBook, type PromptBook } from '../../utils/promptBook';
 import { normalizeDistribution, type Distribution } from '../../utils/distribution';
 import { normalizePlotlines, type Plotline } from '../../utils/plotlines';
 
@@ -54,6 +55,7 @@ export interface LoadedScript {
   productionContacts: ProductionContact[];
   budget: Budget | null;
   shootLog: ShootLog | null;
+  promptBook: PromptBook | null;
   distribution: Distribution | null;
   lineNotes: LineNotes | null;
   plotlines: Plotline[];
@@ -125,6 +127,7 @@ function buildLoadedScriptFromImport(
     productionContacts: normalizeContacts(parseArray<unknown>(payload._productionContacts, [])),
     budget: normalizeBudget(payload._budget),
     shootLog: normalizeShootLog(payload._shootLog),
+    promptBook: normalizePromptBook(payload._promptBook),
     distribution: normalizeDistribution(payload._distribution),
     lineNotes: normalizeLineNotes(payload._lineNotes),
     plotlines: normalizePlotlines(parseArray<unknown>(payload._plotlines, [])),
@@ -181,6 +184,7 @@ export async function loadScriptFromFile(file: File, options: LoadScriptOptions 
         productionContacts: [],
         budget: null,
         shootLog: null,
+        promptBook: null,
         distribution: null,
         lineNotes: null,
         plotlines: [],
@@ -231,6 +235,7 @@ export function sampleToLoadedScript(
     productionContacts: [],
     budget: null,
     shootLog: null,
+    promptBook: null,
     distribution: null,
     lineNotes: null,
     plotlines: [],

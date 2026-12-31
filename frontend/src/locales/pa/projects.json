@@ -498,11 +498,12 @@
       "_drafts": "ਖਰੜਾ",
       "_distributionPeople": "ਵੰਡ ਸੂਚੀ ਦਾ ਵਿਅਕਤੀ",
       "_distributionSends": "ਵੰਡ ਸੂਚੀ ਦਾ ਇੰਦਰਾਜ",
-      "_lineNotes": "ਸੰਵਾਦ ਨੋਟ",
+      "_selfCheck": "ਸਵੈ-ਜਾਂਚ",
       "_currentDraft": "ਮੌਜੂਦਾ ਖਰੜਾ",
       "_revisionHistory": "ਰਿਵੀਜ਼ਨ ਇਤਿਹਾਸ",
       "_titlePage": "ਟਾਈਟਲ ਪੰਨਾ",
-      "setting": "ਸਕ੍ਰਿਪਟ ਸੈਟਿੰਗ"
+      "setting": "ਸਕ੍ਰਿਪਟ ਸੈਟਿੰਗ",
+      "_lineNotes": "ਸੰਵਾਦ ਨੋਟ"
     }
   },
   "syncIssues": {
@@ -669,6 +670,7 @@
     },
     "labelled": "{{label}}: {{value}}",
     "status": {
+      "planned": "ਭੇਜਣਾ ਬਾਕੀ",
       "sent": "ਭੇਜਿਆ",
       "considering": "ਵਿਚਾਰ ਅਧੀਨ",
       "requested": "ਸਕ੍ਰਿਪਟ ਮੰਗੀ",
@@ -693,6 +695,23 @@
       "greeting": "ਸਤ ਸ੍ਰੀ ਅਕਾਲ {{name}},",
       "greetingBlank": "ਸਤ ਸ੍ਰੀ ਅਕਾਲ,",
       "tabDue": "ਫਾਲੋ-ਅੱਪ ਬਾਕੀ: {{count}}"
+    },
+    "contest": "ਮੁਕਾਬਲਾ",
+    "addContest": "+ ਮੁਕਾਬਲਾ ਜੋੜੋ",
+    "deadlines": {
+      "title": "ਮੁਕਾਬਲੇ ਦੀਆਂ ਆਖ਼ਰੀ ਤਾਰੀਖ਼ਾਂ",
+      "add": "+ ਆਖ਼ਰੀ ਤਾਰੀਖ਼ ਜੋੜੋ",
+      "name": "ਮਿਆਦ",
+      "namePlaceholder": "ਜਿਵੇਂ ਅਗੇਤੀ",
+      "date": "ਬੰਦ ਹੋਣ ਦੀ ਤਾਰੀਖ਼",
+      "fee": "ਦਾਖ਼ਲਾ ਫ਼ੀਸ",
+      "remove": "ਆਖ਼ਰੀ ਤਾਰੀਖ਼ ਹਟਾਓ",
+      "remind": "ਹਰ ਆਖ਼ਰੀ ਤਾਰੀਖ਼ ਤੋਂ ਕਿੰਨੇ ਦਿਨ ਪਹਿਲਾਂ ਯਾਦ ਕਰਾਉਣਾ ਹੈ",
+      "noReminder": "ਕੋਈ ਯਾਦ-ਦਹਾਨੀ ਨਹੀਂ",
+      "closes": "{{date}} ਨੂੰ ਬੰਦ ਹੋਵੇਗਾ",
+      "closed": "{{date}} ਨੂੰ ਬੰਦ ਹੋਇਆ",
+      "due": "ਜਲਦੀ ਬੰਦ ਹੋਣਗੇ: {{count}}",
+      "planned": "ਭੇਜਣਾ ਬਾਕੀ: {{count}}"
     }
   },
   "season": {

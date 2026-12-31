@@ -498,11 +498,12 @@
       "_drafts": "مسودہ",
       "_distributionPeople": "تقسیم کی فہرست کا فرد",
       "_distributionSends": "تقسیم کی فہرست کا اندراج",
-      "_lineNotes": "مکالمے کا نوٹ",
+      "_selfCheck": "خود جائزہ",
       "_currentDraft": "موجودہ مسودہ",
       "_revisionHistory": "ریوژن ہسٹری",
       "_titlePage": "ٹائٹل پیج",
-      "setting": "اسکرپٹ کی ترتیب"
+      "setting": "اسکرپٹ کی ترتیب",
+      "_lineNotes": "مکالمے کا نوٹ"
     }
   },
   "syncIssues": {
@@ -669,6 +670,7 @@
     },
     "labelled": "{{label}}: {{value}}",
     "status": {
+      "planned": "بھیجنا باقی",
       "sent": "بھیجا گیا",
       "considering": "زیرِ غور",
       "requested": "اسکرپٹ مانگا",
@@ -693,6 +695,23 @@
       "greeting": "السلام علیکم {{name}}،",
       "greetingBlank": "السلام علیکم،",
       "tabDue": "پیروی باقی: {{count}}"
+    },
+    "contest": "مقابلہ",
+    "addContest": "+ مقابلہ شامل کریں",
+    "deadlines": {
+      "title": "مقابلے کی آخری تاریخیں",
+      "add": "+ آخری تاریخ شامل کریں",
+      "name": "میعاد",
+      "namePlaceholder": "مثلاً ابتدائی",
+      "date": "بند ہونے کی تاریخ",
+      "fee": "داخلہ فیس",
+      "remove": "میعاد ہٹائیں",
+      "remind": "ہر بار بند ہونے سے کتنے دن پہلے یاد دلایا جائے",
+      "noReminder": "کوئی یاد دہانی نہیں",
+      "closes": "{{date}} کو بند ہوگا",
+      "closed": "{{date}} کو بند ہو گیا",
+      "due": "جلد بند ہونے والے: {{count}}",
+      "planned": "بھیجنا باقی: {{count}}"
     }
   },
   "season": {

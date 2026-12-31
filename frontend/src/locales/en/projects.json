@@ -498,11 +498,12 @@
       "_drafts": "Draft",
       "_distributionPeople": "Distribution list person",
       "_distributionSends": "Distribution list send",
-      "_lineNotes": "Line note",
+      "_selfCheck": "Self-Check",
       "_currentDraft": "Current draft",
       "_revisionHistory": "Revision history",
       "_titlePage": "Title page",
-      "setting": "Script setting"
+      "setting": "Script setting",
+      "_lineNotes": "Line note"
     }
   },
   "syncIssues": {
@@ -669,6 +670,7 @@
     },
     "labelled": "{{label}}: {{value}}",
     "status": {
+      "planned": "To enter",
       "sent": "Sent",
       "considering": "Considering",
       "requested": "Requested the script",
@@ -693,6 +695,23 @@
       "greeting": "Hi {{name}},",
       "greetingBlank": "Hi,",
       "tabDue": "To follow up: {{count}}"
+    },
+    "contest": "Contest",
+    "addContest": "+ Add Contest",
+    "deadlines": {
+      "title": "Contest deadlines",
+      "add": "+ Add Deadline",
+      "name": "Deadline",
+      "namePlaceholder": "e.g. Early",
+      "date": "Closing date",
+      "fee": "Entry fee",
+      "remove": "Remove deadline",
+      "remind": "Days before each closing date to remind you",
+      "noReminder": "No reminder",
+      "closes": "Closes {{date}}",
+      "closed": "Closed {{date}}",
+      "due": "Closing soon: {{count}}",
+      "planned": "To enter: {{count}}"
     }
   },
   "season": {

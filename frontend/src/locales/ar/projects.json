@@ -562,11 +562,12 @@
       "_drafts": "مسودة",
       "_distributionPeople": "شخص في قائمة التوزيع",
       "_distributionSends": "إرسال في قائمة التوزيع",
-      "_lineNotes": "ملاحظة حوار",
+      "_selfCheck": "التقييم الذاتي",
       "_currentDraft": "المسودة الحالية",
       "_revisionHistory": "سجل المراجعات",
       "_titlePage": "صفحة العنوان",
-      "setting": "إعداد النص"
+      "setting": "إعداد النص",
+      "_lineNotes": "ملاحظة حوار"
     }
   },
   "syncIssues": {
@@ -761,6 +762,7 @@
     },
     "labelled": "{{label}}: {{value}}",
     "status": {
+      "planned": "للتقديم",
       "sent": "أُرسل",
       "considering": "قيد الدراسة",
       "requested": "طلبوا السيناريو",
@@ -785,6 +787,23 @@
       "greeting": "مرحبًا {{name}}،",
       "greetingBlank": "مرحبًا،",
       "tabDue": "للمتابعة: {{count}}"
+    },
+    "contest": "مسابقة",
+    "addContest": "+ إضافة مسابقة",
+    "deadlines": {
+      "title": "مواعيد المسابقة النهائية",
+      "add": "+ إضافة موعد نهائي",
+      "name": "الموعد النهائي",
+      "namePlaceholder": "مثل: مبكر",
+      "date": "تاريخ الإغلاق",
+      "fee": "رسم الاشتراك",
+      "remove": "إزالة الموعد النهائي",
+      "remind": "عدد الأيام قبل كل إغلاق لتذكيرك",
+      "noReminder": "بلا تذكير",
+      "closes": "يُغلق في {{date}}",
+      "closed": "أُغلق في {{date}}",
+      "due": "تُغلق قريبًا: {{count}}",
+      "planned": "للتقديم: {{count}}"
     }
   },
   "season": {

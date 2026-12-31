@@ -17,6 +17,7 @@ OWNER_ONLY_SCRIPT_FIELDS = frozenset({
     "_distribution",  # who was sent which draft, with their email addresses
     "_rights",  # what the script is based on and which rights are sold, which can hold contract terms
     "_lineNotes",  # what each actor got wrong in rehearsal, which only they are given
+    "_selfCheck",  # the writer's own answers and notes on each draft
 })
 
 

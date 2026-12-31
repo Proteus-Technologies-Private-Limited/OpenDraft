@@ -12,6 +12,7 @@
  * budget by week (utils/budgetCashFlow) and against another one
  * (utils/budgetCompare). Exports the view shown, or every line, as CSV or PDF;
  * the PDF can carry a watermark, one copy per recipient (PdfSecurityDialog).
+ * Amounts can be hidden on screen (stores/budgetAmountsStore); exports keep them.
  */
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -35,16 +36,18 @@ import { uuid } from '../utils/uuid';
 import { cashFlowTable } from '../utils/budgetCashFlow';
 import { compareBudgets } from '../utils/budgetCompare';
 import { lineAtRate, type RateItem } from '../utils/rateList';
+import { useBudgetAmountsStore, useMoneyText } from '../stores/budgetAmountsStore';
 import { useRateListStore } from '../stores/rateListStore';
 import {
   ACCOUNT_FRINGE, accountName, addAccount, addScriptLines, amountOrNone, BUDGET_CURRENCIES, BUDGET_PAID, BUDGET_UNITS, budgetDetail, budgetForScript,
-  budgetTotals, chargeLabel, convertBudget, exchangeText, followChoices, formatMoney, hasNotes, lineExchange, lineFringeIds, lineQuantity, linesToAdd,
+  budgetTotals, chargeLabel, convertBudget, exchangeText, followChoices, hasNotes, lineExchange, lineFringeIds, lineQuantity, linesToAdd,
   newBudgetLine, paidWhen, relabelBudget, sectionName, startingBudget, topSheet,
   type AccountTotal, type Budget, type BudgetAccount, type BudgetDays, type BudgetFollows, type BudgetIncentive, type BudgetLine,
   type BudgetPaid, type BudgetScript, type BudgetSourceKind, type BudgetUnit,
 } from '../utils/budget';
 import { BudgetCompare, type PickedBudget } from './BudgetCompare';
-import { CurrencyList, FringeList, IncentiveList, NumberBox, RateList, RatePicker } from './BudgetLists';
+import { AmountsHiddenNote, HideAmountsButton } from './BudgetAmounts';
+import { CurrencyList, FringeList, IncentiveList, LineNote, MoneyBox, NumberBox, RateList, RatePicker } from './BudgetLists';
 import PdfSecurityDialog, { type PdfSecurityRequest } from './PdfSecurityDialog';
 import { ReportTableView } from './ReportTableView';
 import '../styles/budget.css';
@@ -116,7 +119,9 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
   /** The table under the Cash flow and Compare views; null while there is nothing to compare with. */
   const table: ReportTable | null = view === 'cashFlow' ? cashFlowTable(budget, days)
     : view === 'compare' && other ? compareBudgets(budget, days, other) : null;
-  const money = (n: number) => formatMoney(n, budget.currency);
+  const hidden = useBudgetAmountsStore((s) => s.hidden);
+  const moneyText = useMoneyText();
+  const money = (n: number) => moneyText(n, budget.currency);
 
   const currencies = useMemo(() => {
     const codes = BUDGET_CURRENCIES.includes(budget.currency) ? BUDGET_CURRENCIES : [budget.currency, ...BUDGET_CURRENCIES];
@@ -273,16 +278,19 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
           </optgroup>
         </select>
         <span aria-hidden="true">×</span>
-        <NumberBox className="budget-rate" value={line.rate} label={t('budget.rate')} onChange={(rate) => change({ rate })} />
+        <MoneyBox className="budget-rate" value={line.rate} label={t('budget.rate')} onChange={(rate) => change({ rate })} />
         <span className="budget-figure">{money(total)}</span>
         {/* Pressing either must not take the focus from its box first: an empty box would close and open again. */}
-        <button type="button" className={`budget-remove budget-note-button${noteOpen ? ' budget-noted' : ''}`} aria-label={noteLabel} title={noteLabel}
+        <button type="button" className={`budget-remove budget-note-button${noteOpen ? ' budget-noted' : ''}`} aria-label={noteLabel}
+          title={hidden ? t('budget.showToChange') : noteLabel} disabled={hidden}
           onMouseDown={(e) => e.preventDefault()}
           onClick={(e) => {
             if (line.note) e.currentTarget.closest('li')?.querySelector('textarea')?.focus();
             else setNoting(noteOpen ? null : line.id);
           }}><FaStickyNote aria-hidden="true" /></button>
-        <button type="button" className="budget-remove budget-cap" aria-pressed={showCap} aria-label={t('budget.capLine')} title={t('budget.capLine')}
+        {/* While amounts are hidden a cap or a note can be neither read nor typed, so neither can be changed by a slip. */}
+        <button type="button" className="budget-remove budget-cap" aria-pressed={showCap} aria-label={t('budget.capLine')}
+          title={t(hidden ? 'budget.showToChange' : 'budget.capLine')} disabled={hidden}
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => {
             setCapping(showCap ? null : line.id);
@@ -299,7 +307,7 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
           {showCap && (
             <div className="budget-line-extras" onFocus={() => setCapping(line.id)} onBlur={() => setCapping(null)}>
               <label>{t('budget.lineCap')}
-                <NumberBox className="budget-limit" value={line.cap ?? 0} min={0} label={t('budget.lineCap')} autoFocus={capping === line.id}
+                <MoneyBox className="budget-limit" value={line.cap ?? 0} min={0} label={t('budget.lineCap')} autoFocus={capping === line.id}
                   onChange={(cap) => change({ cap: amountOrNone(cap) })} />
               </label>
             </div>
@@ -319,16 +327,8 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
             <button type="button" className="budget-link" onClick={() => setPicking({ accountId: account.id, lineId: line.id })}>{t('budget.useRate')}</button>
           )}
         </div>
-        {noteOpen && (
-          <textarea className="budget-line-note" rows={Math.min(5, (line.note ?? '').split('\n').length)} value={line.note ?? ''}
-            placeholder={t('budget.note')} aria-label={t('budget.note')} autoFocus={!line.note}
-            onFocus={() => setNoting(line.id)} onChange={(e) => change({ note: e.target.value })}
-            onBlur={(e) => {
-              setNoting(null);
-              // Clearing the box removes the note.
-              const note = e.target.value.trim() || undefined;
-              if (note !== line.note) change({ note });
-            }} />
+        {noteOpen && (!hidden || line.note) && (
+          <LineNote note={line.note} onFocus={() => setNoting(line.id)} onBlur={() => setNoting(null)} onChange={(note) => change({ note })} />
         )}
         {picking?.lineId === line.id && <RatePicker account={account} onPick={pickRate} onClose={() => setPicking(null)} />}
       </li>
@@ -371,7 +371,7 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
                 </select>
               </label>
               <label>{t('budget.limit')}
-                <NumberBox className="budget-limit" value={account.limit ?? 0} min={0} label={t('budget.limit')}
+                <MoneyBox className="budget-limit" value={account.limit ?? 0} min={0} label={t('budget.limit')}
                   onChange={(limit) => editAccount(account.id, (a) => ({ ...a, limit: amountOrNone(limit) }))} />
               </label>
               {fringes !== 0 && <span className="budget-figure">{money(fringes)}</span>}
@@ -422,10 +422,13 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
       <div className="dialog-box budget-dialog" role="dialog" aria-modal="true" aria-labelledby="budget-title"
         onClick={(e) => e.stopPropagation()} onKeyDown={(e) => { if (e.key === 'Escape') onClose(); }}>
         <div className="dialog-header" id="budget-title">{t('budget.title')}</div>
-        <div className="budget-views" role="group" aria-label={t('budget.title')}>
-          {VIEWS.map((v) => (
-            <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}>{t(`budget.view.${v}`)}</button>
-          ))}
+        <div className="budget-top">
+          <div className="budget-views" role="group" aria-label={t('budget.title')}>
+            {VIEWS.map((v) => (
+              <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}>{t(`budget.view.${v}`)}</button>
+            ))}
+          </div>
+          <div className="budget-amounts"><AmountsHiddenNote /><HideAmountsButton /></div>
         </div>
         <div className="dialog-body">
           {!others && reading.total > 0 && <p className="budget-intro" role="status">{t('projects:seriesReports.loading', reading)}</p>}
@@ -460,7 +463,7 @@ const BudgetDialog: React.FC<{ editor: Editor; onClose: () => void }> = ({ edito
                 onChange={(contingency) => edit({ contingency })} />
             </label>
             <label>{t('budget.limit')}
-              <NumberBox className="budget-limit" value={budget.limit ?? 0} min={0} label={t('budget.limit')}
+              <MoneyBox className="budget-limit" value={budget.limit ?? 0} min={0} label={t('budget.limit')}
                 onChange={(limit) => edit({ limit: amountOrNone(limit) })} />
             </label>
             {budgeted.length > 0 && (

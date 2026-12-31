@@ -22,6 +22,7 @@ import { personLine, sendLine } from '../utils/distributionReport';
 import type { LineNote } from '../utils/lineNotes';
 import { LINE_NOTES_KEY } from '../utils/lineNotesMerge';
 import { noteLine } from '../utils/lineNotesReport';
+import { selfCheckLine, type SelfCheckDraft } from '../utils/selfCheck';
 import {
   applyMerge, choicesFor, mergeScripts, outdatedMergeCopies, recordLabel,
   type ItemConflict, type MergeChoice, type MergeConflict, type MergeCopies, type MergeSegment, type ScriptContent,
@@ -110,6 +111,7 @@ function valuePreview(value: unknown, t: TFunction<'projects'>, key: string): st
   if (key === DISTRIBUTION_PEOPLE_KEY) return personLine(value as DistributionPerson);
   if (key === DISTRIBUTION_SENDS_KEY) return sendLine(value as DistributionSend);
   if (key === LINE_NOTES_KEY) return noteLine(value as LineNote);
+  if (key === '_selfCheck') return selfCheckLine(value as SelfCheckDraft);
   const label = recordLabel(value);
   if (label) return label;
   if (value === null || typeof value !== 'object') return String(value);

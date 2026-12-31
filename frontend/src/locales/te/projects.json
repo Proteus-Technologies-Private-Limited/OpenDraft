@@ -498,11 +498,12 @@
       "_drafts": "డ్రాఫ్ట్",
       "_distributionPeople": "పంపిణీ జాబితాలోని వ్యక్తి",
       "_distributionSends": "పంపిణీ జాబితాలోని నమోదు",
-      "_lineNotes": "సంభాషణ గమనిక",
+      "_selfCheck": "స్వీయ పరిశీలన",
       "_currentDraft": "ప్రస్తుత డ్రాఫ్ట్",
       "_revisionHistory": "రివిజన్ చరిత్ర",
       "_titlePage": "టైటిల్ పేజీ",
-      "setting": "స్క్రిప్ట్ సెట్టింగ్"
+      "setting": "స్క్రిప్ట్ సెట్టింగ్",
+      "_lineNotes": "సంభాషణ గమనిక"
     }
   },
   "syncIssues": {
@@ -669,6 +670,7 @@
     },
     "labelled": "{{label}}: {{value}}",
     "status": {
+      "planned": "పంపాల్సి ఉంది",
       "sent": "పంపబడింది",
       "considering": "పరిశీలనలో",
       "requested": "స్క్రిప్ట్ అడిగారు",
@@ -693,6 +695,23 @@
       "greeting": "నమస్కారం {{name}},",
       "greetingBlank": "నమస్కారం,",
       "tabDue": "ఫాలో-అప్ చేయాల్సినవి: {{count}}"
+    },
+    "contest": "పోటీ",
+    "addContest": "+ పోటీని జోడించు",
+    "deadlines": {
+      "title": "పోటీ చివరి తేదీలు",
+      "add": "+ చివరి తేదీని జోడించు",
+      "name": "గడువు",
+      "namePlaceholder": "ఉదా. ముందస్తు",
+      "date": "ముగింపు తేదీ",
+      "fee": "ప్రవేశ రుసుము",
+      "remove": "చివరి తేదీని తీసివేయి",
+      "remind": "ప్రతి చివరి తేదీకి ఎన్ని రోజుల ముందు గుర్తు చేయాలి",
+      "noReminder": "రిమైండర్ లేదు",
+      "closes": "{{date}}న ముగుస్తుంది",
+      "closed": "{{date}}న ముగిసింది",
+      "due": "త్వరలో ముగిసేవి: {{count}}",
+      "planned": "పంపాల్సినవి: {{count}}"
     }
   },
   "season": {

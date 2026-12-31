@@ -8,9 +8,10 @@ import { useTranslation } from 'react-i18next';
 import { FaTimes } from 'react-icons/fa';
 import { formatNumber } from '../i18n/format';
 import { useRateListStore } from '../stores/rateListStore';
+import { useBudgetAmountsStore, useMoneyText } from '../stores/budgetAmountsStore';
 import { confirmAction } from '../utils/confirmAction';
 import {
-  accountName, currenciesUsed, exchangeText, formatMoney, newBudgetFringe, newBudgetIncentive, removeCharge,
+  accountName, currenciesUsed, exchangeText, HIDDEN_AMOUNT, newBudgetFringe, newBudgetIncentive, removeCharge,
   type Budget, type BudgetAccount, type BudgetCurrency, type BudgetFringe, type BudgetIncentive, type IncentiveTotal,
 } from '../utils/budget';
 import { csvDelimiter, csvText, findRates, mergeRates, rateTable, readRates, type RateItem } from '../utils/rateList';
@@ -30,6 +31,42 @@ export const NumberBox: React.FC<{ value: number; label: string; min?: number; o
         onBlur={() => setTyped(null)} />
     );
   };
+
+/** A number box for an amount of money: covered, and not to be typed in, while amounts are hidden. */
+export const MoneyBox: React.FC<React.ComponentProps<typeof NumberBox>> = (props) => {
+  const { t } = useTranslation(['tools']);
+  const hidden = useBudgetAmountsStore((s) => s.hidden);
+  return hidden
+    ? <input type="text" readOnly className={props.className} aria-label={props.label} title={t('budget.showToChange')} value={HIDDEN_AMOUNT} />
+    : <NumberBox {...props} />;
+};
+
+interface LineNoteProps {
+  note: string | undefined;
+  onChange: (note: string | undefined) => void;
+  onFocus: () => void;
+  onBlur: () => void;
+}
+
+/** The note under a line. It can have amounts written in it, so it is covered with them, its length too. */
+export const LineNote: React.FC<LineNoteProps> = ({ note, onChange, onFocus, onBlur }) => {
+  const { t } = useTranslation(['tools']);
+  const hidden = useBudgetAmountsStore((s) => s.hidden);
+  if (hidden) {
+    return <input type="text" readOnly className="budget-line-note" aria-label={t('budget.note')} title={t('budget.showToChange')} value={HIDDEN_AMOUNT} />;
+  }
+  return (
+    <textarea className="budget-line-note" rows={Math.min(5, (note ?? '').split('\n').length)} value={note ?? ''}
+      placeholder={t('budget.note')} aria-label={t('budget.note')} autoFocus={!note}
+      onFocus={onFocus} onChange={(e) => onChange(e.target.value)}
+      onBlur={(e) => {
+        onBlur();
+        // Clearing the box removes the note.
+        const kept = e.target.value.trim() || undefined;
+        if (kept !== note) onChange(kept);
+      }} />
+  );
+};
 
 interface ListProps {
   budget: Budget;
@@ -61,7 +98,7 @@ export const FringeList: React.FC<ListProps> = ({ budget, onChange }) => {
               <NumberBox className="budget-count" value={f.percent} min={0} label={t('budget.fringeRate')} onChange={(percent) => editFringe(f.id, { percent })} />
             </label>
             <label>{t('budget.cutoff')}
-              <NumberBox className="budget-rate" value={f.cutoff} min={0} label={t('budget.cutoff')} onChange={(cutoff) => editFringe(f.id, { cutoff })} />
+              <MoneyBox className="budget-rate" value={f.cutoff} min={0} label={t('budget.cutoff')} onChange={(cutoff) => editFringe(f.id, { cutoff })} />
             </label>
             <RemoveButton name={f.name} index={i} onClick={() => onChange((b) => removeCharge(b, 'fringes', f.id))} />
           </li>
@@ -76,6 +113,7 @@ export const FringeList: React.FC<ListProps> = ({ budget, onChange }) => {
 
 export const IncentiveList: React.FC<ListProps & { totals: IncentiveTotal[] }> = ({ budget, totals, onChange }) => {
   const { t } = useTranslation(['tools']);
+  const money = useMoneyText();
   const edit = (id: string, patch: Partial<BudgetIncentive>) =>
     onChange((b) => ({ ...b, incentives: b.incentives.map((i) => (i.id === id ? { ...i, ...patch } : i)) }));
   return (
@@ -92,14 +130,14 @@ export const IncentiveList: React.FC<ListProps & { totals: IncentiveTotal[] }> =
               <NumberBox className="budget-count" value={x.percent} min={0} label={t('budget.fringeRate')} onChange={(percent) => edit(x.id, { percent })} />
             </label>
             <label>{t('budget.incentiveCap')}
-              <NumberBox className="budget-rate" value={x.cap} min={0} label={t('budget.incentiveCap')} onChange={(cap) => edit(x.id, { cap })} />
+              <MoneyBox className="budget-rate" value={x.cap} min={0} label={t('budget.incentiveCap')} onChange={(cap) => edit(x.id, { cap })} />
             </label>
             <RemoveButton name={x.name} index={i} onClick={() => onChange((b) => removeCharge(b, 'incentives', x.id))} />
             <div className="budget-line-extras">
               <label>
                 <input type="checkbox" checked={x.fringes} onChange={(e) => edit(x.id, { fringes: e.target.checked })} />{t('budget.incentiveFringes')}
               </label>
-              <span>{t('budget.incentiveResult', { qualifying: formatMoney(qualifying, budget.currency), amount: formatMoney(amount, budget.currency) })}</span>
+              <span>{t('budget.incentiveResult', { qualifying: money(qualifying, budget.currency), amount: money(amount, budget.currency) })}</span>
             </div>
           </li>
         ))}
@@ -213,6 +251,7 @@ const SHOWN_RATES = 40;
 export const RatePicker: React.FC<{ account: BudgetAccount; onPick: (item: RateItem) => void; onClose: () => void }> = ({ account, onPick, onClose }) => {
   const { t } = useTranslation(['tools', 'common']);
   const rates = useRateListStore((s) => s.rates);
+  const money = useMoneyText();
   const [search, setSearch] = useState('');
   const found = useMemo(() => findRates(rates, search, { code: account.code, name: accountName(account) }), [rates, search, account]);
   const label = t('budget.pickRate');
@@ -231,7 +270,7 @@ export const RatePicker: React.FC<{ account: BudgetAccount; onPick: (item: RateI
           <li key={i}>
             <button type="button" className="budget-account-head" onClick={() => onPick(r)}>
               <span className="budget-account-name">{r.name}{r.account && <span className="budget-note"> · {r.account}</span>}</span>
-              <span className="budget-figure">{[formatMoney(r.rate, r.currency), ...(r.unit ? [t(`budget.unit.${r.unit}`)] : [])].join(' · ')}</span>
+              <span className="budget-figure">{[money(r.rate, r.currency), ...(r.unit ? [t(`budget.unit.${r.unit}`)] : [])].join(' · ')}</span>
             </button>
           </li>
         ))}

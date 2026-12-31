@@ -10,6 +10,7 @@ import { characterFieldIds } from '../utils/sceneStatus';
 import { renameInBudget } from '../utils/budget';
 import { renameInLineNotes } from '../utils/lineNotes';
 import { renameInShootLog } from '../utils/shootLog';
+import { renameInPromptBook } from '../utils/promptBook';
 import { showToast } from './Toast';
 import { usePluginDataStore } from '../stores/pluginDataStore';
 import { pluginRegistry } from '../plugins/registry';
@@ -114,6 +115,9 @@ const RenameCharacterDialog: React.FC<RenameCharacterDialogProps> = ({ editor, n
       const { lineNotes, setLineNotes } = useEditorStore.getState();
       const renamedNotes = renameInLineNotes(lineNotes, name, targetKey);
       if (renamedNotes !== lineNotes) setLineNotes(renamedNotes);
+      const { promptBook, setPromptBook } = useEditorStore.getState();
+      const prompted = renameInPromptBook(promptBook, name, targetKey);
+      if (prompted !== promptBook) setPromptBook(prompted);
     }
     const cueCount = matches.cues.length;
     const details = [

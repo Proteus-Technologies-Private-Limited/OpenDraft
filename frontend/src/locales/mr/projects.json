@@ -498,11 +498,12 @@
       "_drafts": "मसुदा",
       "_distributionPeople": "वितरण यादीतील व्यक्ती",
       "_distributionSends": "वितरण यादीतील नोंद",
-      "_lineNotes": "संवाद नोंद",
+      "_selfCheck": "स्व-तपासणी",
       "_currentDraft": "सध्याचा मसुदा",
       "_revisionHistory": "रिव्हिजन इतिहास",
       "_titlePage": "शीर्षक पृष्ठ",
-      "setting": "पटकथा सेटिंग"
+      "setting": "पटकथा सेटिंग",
+      "_lineNotes": "संवाद नोंद"
     }
   },
   "syncIssues": {
@@ -669,6 +670,7 @@
     },
     "labelled": "{{label}}: {{value}}",
     "status": {
+      "planned": "पाठवायचे आहे",
       "sent": "पाठवले",
       "considering": "विचाराधीन",
       "requested": "स्क्रिप्ट मागितली",
@@ -693,6 +695,23 @@
       "greeting": "नमस्कार {{name}},",
       "greetingBlank": "नमस्कार,",
       "tabDue": "पाठपुरावा बाकी: {{count}}"
+    },
+    "contest": "स्पर्धा",
+    "addContest": "+ स्पर्धा जोडा",
+    "deadlines": {
+      "title": "स्पर्धेच्या अंतिम तारखा",
+      "add": "+ अंतिम तारीख जोडा",
+      "name": "मुदत",
+      "namePlaceholder": "उदा. लवकरची",
+      "date": "बंद होण्याची तारीख",
+      "fee": "प्रवेश शुल्क",
+      "remove": "अंतिम तारीख काढा",
+      "remind": "प्रत्येक अंतिम तारखेच्या किती दिवस आधी आठवण करून द्यावी",
+      "noReminder": "आठवण नाही",
+      "closes": "{{date}} रोजी बंद होईल",
+      "closed": "{{date}} रोजी बंद झाली",
+      "due": "लवकरच बंद होणार: {{count}}",
+      "planned": "पाठवायचे आहे: {{count}}"
     }
   },
   "season": {

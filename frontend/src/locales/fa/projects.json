@@ -498,11 +498,12 @@
       "_drafts": "پیش‌نویس",
       "_distributionPeople": "فرد در فهرست توزیع",
       "_distributionSends": "ارسال در فهرست توزیع",
-      "_lineNotes": "یادداشت دیالوگ",
+      "_selfCheck": "خودارزیابی",
       "_currentDraft": "پیش‌نویس فعلی",
       "_revisionHistory": "تاریخچهٔ بازنگری",
       "_titlePage": "صفحهٔ عنوان",
-      "setting": "تنظیم فیلم‌نامه"
+      "setting": "تنظیم فیلم‌نامه",
+      "_lineNotes": "یادداشت دیالوگ"
     }
   },
   "syncIssues": {
@@ -669,6 +670,7 @@
     },
     "labelled": "{{label}}: {{value}}",
     "status": {
+      "planned": "برای شرکت",
       "sent": "ارسال شد",
       "considering": "در حال بررسی",
       "requested": "فیلمنامه را خواستند",
@@ -693,6 +695,23 @@
       "greeting": "سلام {{name}}،",
       "greetingBlank": "سلام،",
       "tabDue": "برای پیگیری: {{count}}"
+    },
+    "contest": "مسابقه",
+    "addContest": "+ افزودن مسابقه",
+    "deadlines": {
+      "title": "مهلت‌های مسابقه",
+      "add": "+ افزودن مهلت",
+      "name": "مهلت",
+      "namePlaceholder": "مثلاً زودهنگام",
+      "date": "تاریخ پایان",
+      "fee": "هزینهٔ شرکت",
+      "remove": "برداشتن مهلت",
+      "remind": "چند روز پیش از هر پایان مهلت یادآوری شود",
+      "noReminder": "بدون یادآوری",
+      "closes": "پایان مهلت: {{date}}",
+      "closed": "مهلت تمام شد: {{date}}",
+      "due": "مهلت رو به پایان: {{count}}",
+      "planned": "برای شرکت: {{count}}"
     }
   },
   "season": {
