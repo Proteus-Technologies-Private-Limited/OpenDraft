@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { FaDownload } from 'react-icons/fa';
 import type { ReportTable } from '../../plugins/registry';
 import { saveReport } from '../../utils/reportExport';
-import { isFigure, reportCellText, reportsFor } from '../../utils/scriptReports';
+import { isFigure, reportsFor } from '../../utils/scriptReports';
 import { useBudgetAmountsStore } from '../../stores/budgetAmountsStore';
 import { AmountsHiddenNote, HideAmountsButton } from '../BudgetAmounts';
 import { DEFAULT_TIMING_OPTIONS } from '../../utils/scriptTiming';
@@ -11,6 +11,7 @@ import { normalizePluginData } from '../../utils/pluginData';
 import { STORY_BIBLE_KEY, readStoryBible } from '../../utils/storyBible';
 import { knowledgeScenes } from '../../utils/storyKnowledge';
 import { readingLanguage, savedLanguage } from '../../utils/documentLanguage';
+import { ReportCell } from '../ReportTableView';
 import VoicePairPicker from '../VoicePairPicker';
 import type { LoadedScript } from './toolTypes';
 
@@ -145,7 +146,7 @@ const ReportsToolPanel: React.FC<Props> = ({ loaded, onError }) => {
                   <tbody>
                     {table.rows.slice(0, PREVIEW_ROWS).map((row, rIdx) => (
                       <tr key={rIdx}>
-                        {row.map((cell, cIdx) => <td key={cIdx} className={isFigure(table, cell) ? 'report-figure' : undefined}>{reportCellText(table, cell, hideMoney)}</td>)}
+                        {row.map((cell, cIdx) => <td key={cIdx} className={isFigure(table, cell) ? 'report-figure' : undefined}><ReportCell table={table} value={cell} column={cIdx} hideMoney={hideMoney} /></td>)}
                       </tr>
                     ))}
                   </tbody>

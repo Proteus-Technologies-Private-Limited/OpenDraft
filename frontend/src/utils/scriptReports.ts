@@ -53,6 +53,7 @@ import { characterArcsReport, wantAndNeedReport } from './characterArcs';
 import type { Plotline } from './plotlines';
 import { plotlineBalanceReport } from './plotlineBalanceReport';
 import { characterVoicesReport } from './characterVoicesReport';
+import { chapterLengthsReport, dialogueTagsReport, isProse, sentenceRunsReport } from './manuscriptReports';
 import { bechdelReport } from './bechdelReport';
 import { firstAppearancesReport, representationReport } from './representationReports';
 import { collectMusicalNumbers } from './musicalNumbers';
@@ -870,6 +871,12 @@ export const BUILT_IN_REPORTS: BuiltInReport[] = [
     if (!input.healthFindings) throw new Error(t('tools:scriptHealth.requiresScript'));
     return scriptHealthReport(input.healthFindings, input.healthDialogueChecks);
   } },
+  { id: 'chapter-lengths', get label() { return t('messages:reports.chapterLengths.label'); }, get description() { return t('messages:reports.chapterLengths.description'); }, build: (input) => chapterLengthsReport(input), printedPages: true,
+    appliesTo: (_doc, template) => isProse(template) },
+  { id: 'sentence-runs', get label() { return t('messages:reports.sentenceRuns.label'); }, get description() { return t('messages:reports.sentenceRuns.description'); }, build: (input) => sentenceRunsReport(input), printedPages: true,
+    appliesTo: (_doc, template) => isProse(template) },
+  { id: 'dialogue-tags', get label() { return t('messages:reports.dialogueTags.label'); }, get description() { return t('messages:reports.dialogueTags.description'); }, build: (input) => dialogueTagsReport(input), printedPages: true,
+    appliesTo: (_doc, template) => isProse(template) },
   { id: 'scenes', get label() { return t('messages:reports.scenes.label'); }, get description() { return t('messages:reports.scenes.description'); }, build: sceneReport },
   { id: 'characters', get label() { return t('messages:reports.characters.label'); }, get description() { return t('messages:reports.characters.description'); }, build: characterReport },
   { id: 'character-voices', get label() { return t('messages:reports.characterVoices.label'); }, get description() { return t('messages:reports.characterVoices.description'); }, build: (input) => characterVoicesReport(input) },
@@ -950,6 +957,8 @@ export type ReportTemplate = Pick<FormattingTemplate, 'id' | 'rules' | 'scriptTy
 /** A report picture's box in the PDF, in points: 16:9, the shape of most frames. */
 const REPORT_IMAGE_W = 88;
 const REPORT_IMAGE_H = 49.5;
+/** What a cell with a bar keeps clear for its figure, in points. */
+const BAR_FIGURE = 40;
 
 type ReportPicture = { dataUrl: string; width: number; height: number };
 
@@ -985,6 +994,13 @@ function drawReportImage(pdf: import('jspdf').jsPDF, picture: ReportPicture | nu
 
 /** Whether a cell is a figure of a table that formats its numbers. */
 export const isFigure = (table: ReportTable, value: string | number): value is number => !!table.numberFormat && typeof value === 'number';
+
+/** How long a cell's bar is, from 0 to 1 of the longest; null for a cell without one. */
+export function barShare(table: ReportTable, value: string | number, column: number): number | null {
+  if (column !== table.barColumn || !isFigure(table, value)) return null;
+  const longest = table.rows.reduce((most, row) => (typeof row[column] === 'number' ? Math.max(most, row[column]) : most), 0);
+  return longest > 0 ? Math.max(0, value / longest) : 0;
+}
 
 /** A cell as the preview shows it, without its money while the writer hides amounts. */
 export function reportCellText(table: ReportTable, value: string | number, hideMoney = false): string {
@@ -1218,6 +1234,11 @@ export async function reportToPdf(
           let x = margin + imgW;
           cells.forEach((cell, i) => {
             const left = x;
+            const bar = first ? barShare(table, row[cols[i]], cols[i]) : null;
+            if (bar) {
+              pdf.setFillColor(150, 170, 200);
+              pdf.rect(left + pad, y + pad + 1, bar * Math.max(0, widths[i] - pad * 3 - BAR_FIGURE), fontSize - 0.5, 'F');
+            }
             tags.mark(cellElements[i], () => cell.slice(0, lines).forEach((line, k) => {
               const baseline = y + pad + fontSize + k * lineH;
               if (isFigure(table, row[cols[i]])) pdf.text(line, left + widths[i] - pad, baseline, { align: 'right' });

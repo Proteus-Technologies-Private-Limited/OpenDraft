@@ -280,6 +280,12 @@ export interface ReportTable {
    */
   numberFormat?: Intl.NumberFormatOptions;
   /**
+   * The column (from 0) whose figures have a bar beside them in the preview and
+   * the PDF, the largest one the longest, to compare the rows at a glance. Its
+   * cells have to be zero or more, and the table needs a `numberFormat`.
+   */
+  barColumn?: number;
+  /**
    * The figures are amounts of money, which the writer can hide on screen
    * (Hide amounts in the budget); an export always has them. Lists the amounts
    * written inside the table's text cells too, so they are hidden with the rest.

@@ -223,6 +223,46 @@
         "sceneNumbers": "Sahne numaraları"
       }
     },
+    "chapterLengths": {
+      "label": "Bölüm Uzunlukları",
+      "description": "Bölümler yan yana: sözcükler, sahneler ve her birinin ne kadarının diyalog olduğu",
+      "summary": "Bölümler: {{chapters}} · Sözcükler: {{words}} · Ortalama: {{average}}",
+      "columns": {
+        "part": "Kısım",
+        "chapter": "Bölüm",
+        "compared": "Ortalamaya Göre",
+        "dialogue": "Diyalog"
+      },
+      "untitled": "Bölüm başlığı yok",
+      "note": "Sözcük sayısına başlıklar ve sahne araları dahil değildir. Diyalog, tırnak içindeki ya da paragrafı açan bir çizgiden sonraki metindir."
+    },
+    "sentenceRuns": {
+      "label": "Aynı Uzunlukta Cümleler",
+      "description": "Hepsi yaklaşık aynı uzunlukta olan ve tekdüze gelebilen cümle dizileri",
+      "summary": "Diziler: {{runs}} · Diyalog dışındaki cümleler: {{sentences}} · Cümle başına ortalama sözcük: {{average}}",
+      "columns": {
+        "sentences": "Cümleler",
+        "lengths": "Her Birindeki Sözcük"
+      },
+      "note": "Bir dizi, uzunlukları en fazla {{spread}} sözcük farklı olan art arda {{least}} ya da daha çok cümledir. Diyalog içeren bir cümle, sahne arası ya da yeni bir bölüm diziyi bitirir."
+    },
+    "dialogueTags": {
+      "label": "Diyalog Etiketleri",
+      "description": "Dedi, fısıldadı, tısladı: her etiketin ne sıklıkta ve hangi zarflarla kullanıldığı",
+      "summary": "Diyaloglu paragraflar: {{speeches}} · Etiketli: {{tagged}} · “Said” ya da “asked”: etiketlerin {{plain}} kadarı · Zarflı: {{adverbs}}",
+      "columns": {
+        "tag": "Etiket",
+        "kind": "Tür",
+        "adverbs": "Zarflar",
+        "first": "İlk Kullanıldığı Yer",
+        "example": "Örnek"
+      },
+      "plain": "“Said” ya da “asked”",
+      "speaking": "Başka bir konuşma fiili",
+      "action": "Genellikle konuşma fiili değil",
+      "englishOnly": "Diyalog etiketleri yalnızca İngilizce yazılmış müsveddelerde bulunabilir.",
+      "note": "Etiketler yazılışlarına göre bulunur, bu yüzden örneklere bakın: birkaçı gözden kaçmış ya da başka bir şey olabilir."
+    },
     "characterVoices": {
       "label": "Karakterlerin Konuşma Tarzı",
       "description": "İki karakterin replikleri yan yana, cümle uzunlukları ve yalnızca birinin kullandığı kelimelerle birlikte",
