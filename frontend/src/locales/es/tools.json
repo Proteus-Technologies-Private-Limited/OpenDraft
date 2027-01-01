@@ -1705,7 +1705,7 @@
       "script": "Guion",
       "length": "Extensión actual",
       "lengthValue": "{{words}} palabras, {{pages}} páginas",
-      "fingerprint": "Huella del texto actual (SHA-256)",
+      "fingerprint": "SHA-256 del guion exportado como {{format}}",
       "firstSession": "Primera sesión registrada",
       "lastSession": "Última sesión registrada",
       "sessions": "Sesiones de escritura registradas",

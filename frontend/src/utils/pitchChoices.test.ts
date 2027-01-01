@@ -16,7 +16,7 @@ describe('what the Pitch Document prints', () => {
   it('is what the writer chose, in the order of the cast', () => {
     const choices = withCharacter(withCharacter({}, cast, 'Ed'), cast, 'Bo');
     expect(names(choices)).toEqual(['Ann', 'Cy', 'Di', 'Ed']);
-    expect(pitchesAsSeries(withSeries(choices, false, true), written, 'TV', undefined)).toBe(false);
+    expect(pitchesAsSeries(withSeries(choices, false, true), written, true, undefined)).toBe(false);
     expect(pitchesAsSeries(withSeries({}, true, false), blank, undefined, undefined)).toBe(true);
     expect(names({ characters: [] })).toEqual([]);
   });

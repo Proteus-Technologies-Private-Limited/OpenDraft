@@ -29,7 +29,7 @@ describe('the authorship record', () => {
     const tables = authorshipRecord(input);
     expect(tables).toHaveLength(6);
     const [summary, sessions, days, checkIns, authors, ai] = tables;
-    expect(summary.rows.some((r) => r[1] === sha256Hex(input.text))).toBe(true);
+    expect(summary.rows).toContainEqual(['SHA-256 of the script exported as Plain Text (.txt)', sha256Hex(input.text)]);
     expect(summary.rows.some((r) => r[1] === 'Night Train')).toBe(true);
     // Oldest first, whatever order they came in.
     expect(sessions.rows.map((r) => r[4])).toEqual([300, 120, 80]);

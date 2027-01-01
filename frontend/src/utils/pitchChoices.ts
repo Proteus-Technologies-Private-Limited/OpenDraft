@@ -29,7 +29,7 @@ export function readPitchChoices(raw: unknown): PitchChoices {
 }
 
 /** Whether the pitch has the series pages: as chosen, or as it starts out. */
-export const pitchesAsSeries = (choices: PitchChoices, ...start: [SeriesPitch, string | undefined, string | undefined]): boolean =>
+export const pitchesAsSeries = (choices: PitchChoices, ...start: [SeriesPitch, boolean | undefined, string | undefined]): boolean =>
   choices.series ?? startsAsSeries(...start);
 
 /** The characters the pitch shows: those chosen, or the first few. */

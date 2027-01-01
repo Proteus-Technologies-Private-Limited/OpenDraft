@@ -906,7 +906,6 @@ export const BUILT_IN_REPORTS: BuiltInReport[] = [
   { id: 'breakdown', get label() { return t('messages:reports.breakdown.label'); }, get description() { return t('messages:reports.breakdown.description'); }, build: tagBreakdownReport },
   { id: 'departments', get label() { return t('messages:reports.departments.label'); }, get description() { return t('messages:reports.departments.description'); }, build: (input) => departmentBreakdownReport(input), parts: (input) => departmentsWithItems(input) },
   { id: 'intimacy-stunts', get label() { return t('messages:reports.intimacyStunts.label'); }, get description() { return t('messages:reports.intimacyStunts.description'); }, build: (input) => intimacyStuntReport(input) },
-  { id: 'clearance', get label() { return t('messages:reports.clearance.label'); }, get description() { return t('messages:reports.clearance.description'); }, build: (input) => clearanceReport(input), parts: (input) => clearanceParts(input) },
   { id: 'music-cue-sheet', get label() { return t('tools:musicCues.sheet'); }, get description() { return t('tools:musicCues.about'); }, build: (input) => musicCueSheetReport(input.musicCueSheet ?? null),
     appliesTo: (_doc, template) => hasMusicCues(template) },
   { id: 'costly-scenes', get label() { return t('messages:reports.costlyScenes.label'); }, get description() { return t('messages:reports.costlyScenes.description'); }, build: (input) => costlyScenesReport(input), parts: (input) => costlyScenesParts(input), printedPages: true },
@@ -1074,7 +1073,8 @@ export async function reportToPdf(
     const natural = table.columns.map((col, c) => {
       if (shares) return shares[c];
       const header = repeat ? Math.max(...col.split(/\s+/).map(measure)) : measure(col);
-      const widest = Math.max(header, ...table.rows.slice(0, 200).map((r) => measure(pdfCellText(table, r[c]))));
+      let widest = header;
+      for (const value of new Set(table.rows.map((r) => pdfCellText(table, r[c])))) widest = Math.max(widest, measure(value));
       return Math.min(Math.max(widest + pad * 2 + (repeat ? 1 : 0), 36), textUsable * 0.4);
     });
     const sum = (cols: number[]) => cols.reduce((n, c) => n + natural[c], 0);

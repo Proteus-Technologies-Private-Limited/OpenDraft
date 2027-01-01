@@ -1663,7 +1663,7 @@
       "script": "اسکرپٹ",
       "length": "موجودہ طوالت",
       "lengthValue": "{{words}} الفاظ، {{pages}} صفحات",
-      "fingerprint": "موجودہ متن کا فنگر پرنٹ (SHA-256)",
+      "fingerprint": "{{format}} کے طور پر ایکسپورٹ کیے گئے اسکرپٹ کا SHA-256",
       "firstSession": "پہلا ریکارڈ شدہ سیشن",
       "lastSession": "آخری ریکارڈ شدہ سیشن",
       "sessions": "ریکارڈ شدہ لکھنے کے سیشنز",

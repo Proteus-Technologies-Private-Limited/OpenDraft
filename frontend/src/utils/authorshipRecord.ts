@@ -5,7 +5,7 @@
  * It is built from what OpenDraft already keeps: the writing sessions logged
  * on this device (stores/writingGoalsStore), the project's check-ins with
  * their version hashes, Who Wrote What (editor/authorship), and a SHA-256
- * fingerprint of the script's text as it stands. Nothing is sent anywhere and
+ * fingerprint of its plain text export, which anyone given that file can check. Nothing is sent anywhere and
  * nothing is judged: the record states what this device logged, and says that
  * it is the writer's own record, not proof of authorship.
  */
@@ -25,7 +25,7 @@ export interface CheckIn {
 
 export interface AuthorshipInput {
   scriptTitle: string;
-  /** The script's text, as counted and fingerprinted. */
+  /** The script as File → Export → Plain Text writes it, so the fingerprint is that file's. */
   text: string;
   words: number;
   pages: number;
@@ -91,7 +91,7 @@ export function authorshipRecord(input: AuthorshipInput): ReportTable[] {
     rows: [
       [t('tools:authorship.row.script'), input.scriptTitle || t('tools:authorship.untitled')],
       [t('tools:authorship.row.length'), t('tools:authorship.row.lengthValue', { words: formatNumber(input.words), pages: formatNumber(input.pages) })],
-      [t('tools:authorship.row.fingerprint'), sha256Hex(input.text)],
+      [t('tools:authorship.row.fingerprint', { format: t('menu:file.exportPlainText') }), sha256Hex(input.text)],
       [t('tools:authorship.row.firstSession'), sessions.length ? dateTime(new Date(sessions[0].start)) : none],
       [t('tools:authorship.row.lastSession'), sessions.length ? dateTime(new Date(sessions[sessions.length - 1].end)) : none],
       [t('tools:authorship.row.sessions'), formatNumber(sessions.length)],

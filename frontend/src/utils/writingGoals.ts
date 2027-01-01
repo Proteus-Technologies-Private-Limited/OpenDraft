@@ -378,7 +378,7 @@ export function presetRange(preset: RangePreset, today: Date): { from: string; t
 /** One stretch of writing in one script: counts that kept coming with no long pause. */
 export interface WritingSession {
   script: string;
-  /** Epoch ms of the first and the last count that added words or pages. */
+  /** Epoch ms of the first edit and of the last edit that was counted. */
   start: number;
   end: number;
   words: number;
@@ -393,19 +393,19 @@ export const SESSION_GAP_MS = 30 * 60_000;
 /** The log keeps the most recent sessions, across every script on the device. */
 export const MAX_SESSIONS = 5000;
 
-/** The log after `words` / `pages` were written in `script` at `now`. */
-export function logSession(log: WritingSession[], script: string, words: number, pages: number, now: number): WritingSession[] {
+/** The log after `words` / `pages` were written in `script` between `from` and `now`, the first and last edit counted. */
+export function logSession(log: WritingSession[], script: string, words: number, pages: number, now: number, from = now): WritingSession[] {
   // Every unsaved document shares one key, so their sessions would mix.
   if ((!words && !pages) || script === UNSAVED_SCRIPT) return log;
   for (let i = log.length - 1; i >= 0; i--) {
     const s = log[i];
     if (s.script !== script) continue;
-    if (now - s.end > SESSION_GAP_MS) break;
+    if (from - s.end > SESSION_GAP_MS) break;
     const next = log.slice();
     next[i] = { ...s, end: Math.max(s.end, now), words: s.words + words, pages: s.pages + pages };
     return next;
   }
-  const next = [...log, { script, start: now, end: now, words, pages }];
+  const next = [...log, { script, start: Math.min(from, now), end: now, words, pages }];
   return next.length > MAX_SESSIONS ? next.slice(next.length - MAX_SESSIONS) : next;
 }
 

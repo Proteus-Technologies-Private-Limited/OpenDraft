@@ -1,6 +1,5 @@
 import { restoreSceneNumbering } from '../utils/sceneNumbering';
 import ElementNumberDialog from './ElementNumberDialog';
-import { titlePageWordCountJSON } from '../editor/extensions/TitlePage';
 import { usePluginDataStore } from '../stores/pluginDataStore';
 import { mapElementNumberTarget, type ElementNumberTarget } from '../editor/elementNumberTarget';
 import { collectNumberedElements, elementNumberAt, elementNumbersPluginKey } from '../editor/extensions/ElementNumbers';
@@ -56,23 +55,12 @@ import { spellChecker } from '../editor/spellchecker';
 import { useSpellcheckLanguages } from '../hooks/useSpellcheckLanguages';
 import { t } from '../i18n';
 import { useSuggestModeStore } from '../stores/suggestModeStore';
-import { hasSuggestions, withoutSuggestionsJSON } from '../editor/suggestions';
-import { branchLineAt, docHasBranches, isInteractiveFormat, withPrintedTargets } from '../utils/branches';
-import { activeTargetStyle } from '../utils/branchTargetStyle';
+import { hasSuggestions } from '../editor/suggestions';
+import { branchLineAt, docHasBranches, isInteractiveFormat } from '../utils/branches';
 import { useBranchesStore } from '../stores/branchesStore';
 import BranchesDialog from './BranchesDialog';
 import ChoiceDialog from './ChoiceDialog';
-import type { Editor as TiptapEditor } from '@tiptap/react';
-
-/**
- * The script as it goes out of the app — files, print, sides, plugins: as it
- * stands before any pending suggestion, so nothing nobody has accepted reaches
- * paper (editor/suggestions).
- */
-// The title page's word count is brought up to date first: in a shared session it is not rewritten as people type.
-const scriptJSON = (editor: TiptapEditor) => withoutSuggestionsJSON(titlePageWordCountJSON(editor.state));
-// Where each choice leads is written out: only an .odraft can carry the link.
-const exportJSON = (editor: TiptapEditor) => withPrintedTargets(scriptJSON(editor), activeTargetStyle());
+import { exportJSON, openTextExportOptions, scriptJSON } from '../utils/exportDoc';
 import { downloadFDX, notesLeftOutOfFdx } from '../utils/fdxExporter';
 import { downloadFountain } from '../utils/fountainExporter';
 import { exportFadeIn } from '../utils/osfExporter';
@@ -2764,15 +2752,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const handleExportText = useCallback(async (kind: 'txt' | 'html') => {
     if (!editor) return;
     try {
-      const s = useEditorStore.getState();
       const { downloadTextExport } = await import('../utils/textExport');
-      await downloadTextExport(kind, exportJSON(editor), documentTitle, {
-        template: useFormattingTemplateStore.getState().getActiveTemplate(),
-        leftMargin: s.pageLayout.leftMargin,
-        pageBreaksBefore: s.pageLayout.pageBreaksBefore,
-        sceneNumbersVisible: s.sceneNumbersVisible,
-        sceneHeadingSpaceBefore: s.sceneHeadingSpaceBefore,
-      });
+      await downloadTextExport(kind, exportJSON(editor), documentTitle, openTextExportOptions());
     } catch (err) {
       console.error(`${kind} export failed:`, err);
       showToast(t('menu:toasts.exportFailed', { message: err instanceof Error ? err.message : String(err) }), 'error');
@@ -6007,6 +5988,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 <li><strong>Prompt Book</strong> &mdash; Run the show from your script. In a stage play or musical, <em>Tools &rarr; Analytics &rarr; Prompt Book&hellip;</em> puts numbered light, sound and scenery cues on the words they are called on, with their standbys and the actors&rsquo; moves. They follow the words when the script is revised. Print a cue sheet for the whole show, or a prompt copy with everything in the margin.</li>
                 <li><strong>Import From StudioBinder</strong> &mdash; Open a script exported from StudioBinder as a <code>.sbx</code> file, with its elements, scene numbers and dual dialogue. Choose it in <em>File &rarr; Import &rarr; Script File</em>.</li>
                 <li><strong>Post-Production Script</strong> &mdash; Broadcasters ask for one with a finished episode. <em>File &rarr; Export &rarr; Subtitles, Captions and Dubbing &rarr; Post-Production Script&hellip;</em> puts every line in a Word grid with its time and speaker, the sounds in brackets and the text on screen, with the production ID on every page. Type the finished running time, and where scenes really start, and the times are fitted to them.</li>
+                <li><strong>Also Fixed</strong> &mdash; Reference pictures of characters and locations show in the web version when you are signed in. A short burst of writing counts from your first keystroke, not as 0 minutes. The fingerprint in the <em>Authorship Record</em> matches the script&rsquo;s Plain Text export, so somebody else can check it. Long names far down a report are no longer squeezed in its PDF.</li>
               </ul>
               <div className="about-subsection-title">v2.21.0</div>
               <ul className="about-list">

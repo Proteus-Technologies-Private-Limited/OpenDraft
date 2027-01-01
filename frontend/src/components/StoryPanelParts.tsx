@@ -10,6 +10,7 @@ import { api } from '../services/api';
 import { useAssetStore } from '../stores/assetStore';
 import { showToast } from './Toast';
 import { hasTypedText } from '../utils/draftText';
+import AssetImage from './AssetImage';
 import { AssetImagePicker, ImageLightbox } from './ReferenceImages';
 import { PanelPopoutButton } from './PanelPopout';
 
@@ -254,7 +255,6 @@ export const ImageSlot: React.FC<ImageSlotProps> = ({ projectId, assetId, name, 
   const [viewing, setViewing] = useState(false);
   const [uploading, setUploading] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
-  const url = (id: string) => (projectId ? api.getAssetUrl(projectId, id) : '');
 
   const refresh = async () => {
     try {
@@ -304,7 +304,7 @@ export const ImageSlot: React.FC<ImageSlotProps> = ({ projectId, assetId, name, 
       {assetId ? (
         <>
           <button type="button" className="sp-image-thumb" onClick={() => setViewing(true)} title={name}>
-            <img src={url(assetId)} alt={name} loading="lazy" />
+            <AssetImage projectId={projectId} assetId={assetId} alt={name} loading="lazy" />
           </button>
           <button
             type="button"
@@ -332,12 +332,12 @@ export const ImageSlot: React.FC<ImageSlotProps> = ({ projectId, assetId, name, 
           assets={assets}
           linkedIds={assetId ? [assetId] : []}
           emptyText={t('characters.noImageAssets')}
-          getUrl={url}
+          projectId={projectId}
           onPick={(id) => { setPicking(false); onChange(id); }}
           onClose={() => setPicking(false)}
         />
       )}
-      {viewing && assetId && <ImageLightbox url={url(assetId)} name={name} onClose={() => setViewing(false)} />}
+      {viewing && assetId && <ImageLightbox projectId={projectId} assetId={assetId} name={name} onClose={() => setViewing(false)} />}
     </div>
   );
 };

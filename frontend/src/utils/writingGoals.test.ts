@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { useWritingGoalsStore } from '../stores/writingGoalsStore';
 import {
   applyCount, countWords, dayKey, draftPlan, DEFAULT_GOALS, goalFraction, heatmap, lastSevenDays, normalizeGoals, normalizeHistory,
   writingStreak, MAX_STEP, type ProgressState,
@@ -155,6 +156,25 @@ describe('the session log', () => {
     expect(log).toEqual([{ script: 's1', start: t0, end: t0 + 20 * 60_000, words: 100, pages: 1 }]);
     log = logSession(log, 's1', 10, 0, t0 + 20 * 60_000 + SESSION_GAP_MS + 1);
     expect(log).toHaveLength(2);
+  });
+
+  it('starts a session with its first edit, not with the count that follows it', () => {
+    const min = 60_000;
+    let log = logSession([], 's1', 40, 0, t0 + 5 * min, t0);
+    expect(log).toEqual([{ script: 's1', start: t0, end: t0 + 5 * min, words: 40, pages: 0 }]);
+    // The pause before the next edit decides, not how long the edits then went on.
+    log = logSession(log, 's1', 60, 0, t0 + 40 * min, t0 + 30 * min);
+    expect(log).toHaveLength(1);
+    log = logSession(log, 's1', 10, 0, t0 + 75 * min, t0 + 71 * min);
+    expect(log.map((s) => s.start)).toEqual([t0, t0 + 71 * min]);
+  });
+
+  it('logs when the writing was done, however late it is counted', () => {
+    const store = useWritingGoalsStore.getState;
+    useWritingGoalsStore.setState({ sessions: [], history: {}, baseline: { scriptKey: 's1', words: 10, pages: 1 } });
+    // The computer slept for three hours between the last edit and the count.
+    store().recordCount('s1', 30, 1, new Date(t0 + 180 * 60_000), { from: t0, to: t0 + 60_000 });
+    expect(store().sessions).toEqual([{ script: 's1', start: t0, end: t0 + 60_000, words: 20, pages: 0 }]);
   });
 
   it('keeps each script in its own sessions and ignores counts that add nothing', () => {

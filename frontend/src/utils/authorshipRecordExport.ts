@@ -6,6 +6,7 @@ import { useProjectStore } from '../stores/projectStore';
 import { useWritingGoalsStore } from '../stores/writingGoalsStore';
 import { authorsIn } from '../editor/authorship';
 import { authorshipRecord, type CheckIn } from './authorshipRecord';
+import { exportJSON, openTextExportOptions } from './exportDoc';
 import { saveTablesPdf } from './reportExport';
 import { countWords } from './writingGoals';
 import { aiWordsIn, readKdpAiUse } from './kdpAiUse';
@@ -27,11 +28,11 @@ export async function exportAuthorshipRecord(editor: Editor, now = new Date()): 
     checkIns = null;
   }
   const doc = editor.state.doc;
-  const text = doc.textBetween(0, doc.content.size, '\n', '\n');
+  const { exportPlainText } = await import('./textExport');
   const tables = authorshipRecord({
     scriptTitle: documentTitle,
-    text,
-    words: countWords(text),
+    text: exportPlainText(exportJSON(editor), openTextExportOptions()),
+    words: countWords(doc.textBetween(0, doc.content.size, '\n', '\n')),
     pages: pageCount,
     sessions: useWritingGoalsStore.getState().sessions.filter((s) => s.script === currentScriptId),
     checkIns,

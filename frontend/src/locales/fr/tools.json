@@ -1705,7 +1705,7 @@
       "script": "Script",
       "length": "Longueur actuelle",
       "lengthValue": "{{words}} mots, {{pages}} pages",
-      "fingerprint": "Empreinte du texte actuel (SHA-256)",
+      "fingerprint": "SHA-256 du script exporté en {{format}}",
       "firstSession": "Première session relevée",
       "lastSession": "Dernière session relevée",
       "sessions": "Sessions d’écriture relevées",

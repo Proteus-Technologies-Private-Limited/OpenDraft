@@ -1663,7 +1663,7 @@
       "script": "స్క్రిప్ట్",
       "length": "ప్రస్తుత నిడివి",
       "lengthValue": "{{words}} పదాలు, {{pages}} పేజీలు",
-      "fingerprint": "ప్రస్తుత పాఠ్యం ఫింగర్‌ప్రింట్ (SHA-256)",
+      "fingerprint": "{{format}} గా ఎగుమతి చేసిన స్క్రిప్ట్ SHA-256",
       "firstSession": "మొదట నమోదైన సెషన్",
       "lastSession": "చివరగా నమోదైన సెషన్",
       "sessions": "నమోదైన రాత సెషన్‌లు",

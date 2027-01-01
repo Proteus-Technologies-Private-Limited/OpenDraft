@@ -1705,7 +1705,7 @@
       "script": "Roteiro",
       "length": "Tamanho atual",
       "lengthValue": "{{words}} palavras, {{pages}} páginas",
-      "fingerprint": "Impressão digital do texto atual (SHA-256)",
+      "fingerprint": "SHA-256 do roteiro exportado como {{format}}",
       "firstSession": "Primeira sessão registrada",
       "lastSession": "Última sessão registrada",
       "sessions": "Sessões de escrita registradas",

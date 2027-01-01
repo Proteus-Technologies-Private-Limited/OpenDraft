@@ -1663,7 +1663,7 @@
       "script": "स्क्रिप्ट",
       "length": "अभी की लंबाई",
       "lengthValue": "{{words}} शब्द, {{pages}} पृष्ठ",
-      "fingerprint": "अभी के पाठ का फ़िंगरप्रिंट (SHA-256)",
+      "fingerprint": "{{format}} के रूप में एक्सपोर्ट की गई स्क्रिप्ट का SHA-256",
       "firstSession": "पहला दर्ज सत्र",
       "lastSession": "अंतिम दर्ज सत्र",
       "sessions": "दर्ज लेखन सत्र",

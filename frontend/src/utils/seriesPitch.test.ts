@@ -13,11 +13,12 @@ describe('series pitch', () => {
     expect(hasSeriesPitch(seriesPitchOf({ logline: 'A comet slows.' }))).toBe(false);
   });
 
-  it('starts out for a TV script, a series project or one already written, and not for a feature', () => {
+  it('starts out for a format meant for a series, a series project or one already written, and not for a feature', () => {
     const none = seriesPitchOf(null);
-    expect(startsAsSeries(none, 'TV', undefined)).toBe(true);
+    expect(startsAsSeries(none, true, undefined)).toBe(true);
     expect(startsAsSeries(none, undefined, 'Web Series')).toBe(true);
     expect(startsAsSeries(written, undefined, 'Feature Film')).toBe(true);
     expect(startsAsSeries(none, undefined, 'Feature Film')).toBe(false);
+    expect(startsAsSeries(none, false, undefined)).toBe(false);
   });
 });
