@@ -43,7 +43,8 @@ interface WritingGoalsState {
   sprint: Sprint | null;
   baseline: Baseline | null;
   /** Compare the script's current counts with the last ones and record what was written. */
-  recordCount: (scriptKey: string, words: number, pages: number, now?: Date) => void;
+  /** `typed` is when the first and last edit being counted were made (epoch ms); `now` when left out. */
+  recordCount: (scriptKey: string, words: number, pages: number, now?: Date, typed?: { from: number; to: number }) => void;
   /** With `breaks`, that many sprints in a row with a break after each but the last. */
   startSprint: (minutes: number, noBackspace: boolean, now?: number, breaks?: { minutes: number; rounds: number }) => void;
   /** Move on to the break or sprint that follows, or end after the last; returns what is running now. */
@@ -82,7 +83,7 @@ export const useWritingGoalsStore = create<WritingGoalsState>((set, get) => ({
   sprint: null,
   baseline: null,
 
-  recordCount: (scriptKey, words, pages, now = new Date()) => {
+  recordCount: (scriptKey, words, pages, now = new Date(), typed = { from: now.getTime(), to: now.getTime() }) => {
     const s = get();
     const prev = { history: s.history, session: s.session, sprint: s.sprint, baseline: s.baseline };
     const next = applyCount(prev, scriptKey, words, pages, dayKey(now));
@@ -93,7 +94,7 @@ export const useWritingGoalsStore = create<WritingGoalsState>((set, get) => ({
     }
     save(STORAGE_KEY_HISTORY, next.history);
     const sessions = logSession(
-      s.sessions, scriptKey, next.session.words - prev.session.words, next.session.pages - prev.session.pages, now.getTime(),
+      s.sessions, scriptKey, next.session.words - prev.session.words, next.session.pages - prev.session.pages, typed.to, typed.from,
     );
     if (sessions !== s.sessions) save(STORAGE_KEY_SESSIONS, sessions);
     set({ ...next, sessions });

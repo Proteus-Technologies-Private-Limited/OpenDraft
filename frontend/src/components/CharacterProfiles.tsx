@@ -31,6 +31,7 @@ import VoicePicker from './VoicePicker';
 import { withChosenVoice } from '../services/tts/voiceAssign';
 import { useTableReadStore } from '../stores/tableReadStore';
 import Select from './Select';
+import AssetImage from './AssetImage';
 import { AssetImagePicker, ImageLightbox, ReferenceImageGallery } from './ReferenceImages';
 import { useEditorDoc, useEditorSelector } from '../hooks/useEditorTransactions';
 import { useSuggestModeStore } from '../stores/suggestModeStore';
@@ -181,7 +182,7 @@ const CharacterProfiles: React.FC<CharacterProfilesProps> = ({ editor, projectId
 
   // Image picker state
   const [imagePickerFor, setImagePickerFor] = useState<string | null>(null);
-  const [lightboxImage, setLightboxImage] = useState<{ url: string; name: string } | null>(null);
+  const [lightboxImage, setLightboxImage] = useState<{ assetId: string; name: string } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const uploadTargetRef = useRef<string | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -555,8 +556,6 @@ const CharacterProfiles: React.FC<CharacterProfilesProps> = ({ editor, projectId
   ], [t]);
 
   // Image helpers
-  const getAssetUrl = useCallback((assetId: string) => api.getAssetUrl(projectId, assetId), [projectId]);
-
   const handleUploadImage = useCallback(async (charName: string, file: File) => {
     if (!projectId) return;
     setUploading(true);
@@ -689,7 +688,7 @@ const CharacterProfiles: React.FC<CharacterProfilesProps> = ({ editor, projectId
                   onClick={() => openCharacter(name)}
                 >
                   {image && projectId
-                    ? <img className="sp-avatar" src={getAssetUrl(image)} alt="" />
+                    ? <AssetImage className="sp-avatar" projectId={projectId} assetId={image} alt="" />
                     : <span className="sp-avatar" style={{ background: profile.color || '#999' }} aria-hidden="true">{initials(name)}</span>}
                   <span className="sp-row-main">
                     <span className="sp-row-name">{name}</span>
@@ -728,8 +727,8 @@ const CharacterProfiles: React.FC<CharacterProfilesProps> = ({ editor, projectId
             <ReferenceImageGallery
               imageIds={prof.images || []}
               name={name}
-              getUrl={getAssetUrl}
-              onOpen={(id) => setLightboxImage({ url: getAssetUrl(id), name })}
+              projectId={projectId}
+              onOpen={(id) => setLightboxImage({ assetId: id, name })}
               onSetPrimary={(id) => handleSetPrimaryImage(name, id)}
               onRemove={(id) => handleRemoveImage(name, id)}
               altTexts={prof.imageAlts}
@@ -1229,7 +1228,7 @@ const CharacterProfiles: React.FC<CharacterProfilesProps> = ({ editor, projectId
             <button type="button" className="sp-icon-btn" onClick={() => setCurrent(null)} title={t('characters.backToList')} aria-label={t('characters.backToList')}>&#8249;</button>
           )}
           {image && projectId
-            ? <img className="sp-avatar" style={{ width: 26, height: 26 }} src={getAssetUrl(image)} alt="" />
+            ? <AssetImage className="sp-avatar" style={{ width: 26, height: 26 }} projectId={projectId} assetId={image} alt="" />
             : <span className="sp-avatar" style={{ width: 26, height: 26, fontSize: 10, background: prof.color || '#999' }} aria-hidden="true">{initials(name)}</span>}
           <h2 className="sp-title sp-title-record">{name}</h2>
           <CompletenessRing fields={completenessFields(prof)} />
@@ -1339,14 +1338,14 @@ const CharacterProfiles: React.FC<CharacterProfilesProps> = ({ editor, projectId
           assets={assets}
           linkedIds={characterProfiles.find((p) => p.name === imagePickerFor)?.images || []}
           emptyText={t('characters.noImageAssets')}
-          getUrl={getAssetUrl}
+          projectId={projectId}
           onPick={(assetId) => handleAssociateAsset(imagePickerFor, assetId)}
           onClose={() => setImagePickerFor(null)}
         />
       )}
 
       {lightboxImage && (
-        <ImageLightbox url={lightboxImage.url} name={lightboxImage.name} onClose={() => setLightboxImage(null)} />
+        <ImageLightbox projectId={projectId} assetId={lightboxImage.assetId} name={lightboxImage.name} onClose={() => setLightboxImage(null)} />
       )}
 
       {pendingRemoveTrait && (

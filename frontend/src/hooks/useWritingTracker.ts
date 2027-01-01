@@ -15,6 +15,9 @@ import { t as translate } from '../i18n';
 /** How long after the last edit the script is counted. */
 const IDLE_MS = 3000;
 
+/** Epoch ms of the first and the last edit. */
+interface Typed { from: number; to: number }
+
 /** A change that arrived from a collaborator (y-prosemirror marks those). */
 function isRemote(tr: Transaction): boolean {
   const meta = tr.getMeta('y-sync$') as { isChangeOrigin?: boolean; isUndoRedoOperation?: boolean } | undefined;
@@ -24,18 +27,23 @@ function isRemote(tr: Transaction): boolean {
 export function useWritingTracker(editor: Editor | null, scriptKey: string, enabled: boolean): void {
   // Set when a collaborator changed the script since the last count.
   const remoteSeen = useRef(false);
+  // When the writer's first and last edits since the last count were made. The
+  // count itself can come much later: its timer waits while the computer sleeps.
+  const typed = useRef<Typed | null>(null);
 
   // Count what was written: a while after typing stops, compare the script's
   // totals with the last ones seen.
   useEffect(() => {
     if (!editor || !enabled) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const count = () => countScript(editor, scriptKey, remoteSeen);
+    const count = () => countScript(editor, scriptKey, remoteSeen, typed);
     const onUpdate = ({ transaction }: { transaction: Transaction }) => {
       if (isRemote(transaction)) remoteSeen.current = true;
+      else typed.current = { from: typed.current?.from ?? Date.now(), to: Date.now() };
       clearTimeout(timer);
       timer = setTimeout(count, IDLE_MS);
     };
+    typed.current = null;
     // The baseline for this script, once it has loaded.
     timer = setTimeout(count, IDLE_MS);
     editor.on('update', onUpdate);
@@ -54,7 +62,7 @@ export function useWritingTracker(editor: Editor | null, scriptKey: string, enab
       if (finished) return;
       finished = true;
       // Count the last few seconds before closing the sprint.
-      if (editor) countScript(editor, scriptKey, remoteSeen);
+      if (editor) countScript(editor, scriptKey, remoteSeen, typed);
       const store = useWritingGoalsStore.getState();
       const done = store.sprint;
       if (!done) return;
@@ -118,8 +126,10 @@ export function useWritingTracker(editor: Editor | null, scriptKey: string, enab
  * wrote in that time, their words are not the writer's: start again from here
  * instead of counting them.
  */
-function countScript(editor: Editor, scriptKey: string, remoteSeen: { current: boolean }): void {
+function countScript(editor: Editor, scriptKey: string, remoteSeen: { current: boolean }, typed: { current: Typed | null }): void {
   if (editor.isDestroyed) return;
+  const when = typed.current ?? undefined;
+  typed.current = null;
   const doc = editor.state.doc;
   const words = countWords(doc.textBetween(0, doc.content.size, ' ', ' '));
   const pages = useEditorStore.getState().pageCount;
@@ -128,5 +138,5 @@ function countScript(editor: Editor, scriptKey: string, remoteSeen: { current: b
     useWritingGoalsStore.setState({ baseline: { scriptKey, words, pages } });
     return;
   }
-  useWritingGoalsStore.getState().recordCount(scriptKey, words, pages);
+  useWritingGoalsStore.getState().recordCount(scriptKey, words, pages, new Date(), when);
 }

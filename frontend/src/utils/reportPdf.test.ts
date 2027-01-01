@@ -66,6 +66,14 @@ describe('a wide report as PDF', () => {
     expect(pages).toHaveLength(1);
   });
 
+  it('makes room for a long value far down the table', async () => {
+    const wide = 'Takes the lamp down the stairs and out to the harbour';
+    const long = 'The Lighthouse Keeper of Saint Andrew';
+    const rows = Array.from({ length: 260 }, (_, i) => [i + 1, i === 240 ? long : 'MAYA', wide, wide]);
+    const all = (await read({ title: 'Cast', columns: ['#', 'Name', 'Work', 'Notes'], rows })).flat().map((i) => i.str);
+    expect(all).toContain(long);
+  });
+
   it('ignores a negative or fractional number of columns to repeat', async () => {
     const plain = await read({ ...table, repeatColumns: undefined });
     expect(await read({ ...table, repeatColumns: -2 })).toEqual(plain);

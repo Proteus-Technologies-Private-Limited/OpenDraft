@@ -50,7 +50,7 @@ const PitchScriptDialog: React.FC<Props> = ({ doc, pages, canKeep, onClose }) =>
   const { t } = useTranslation('dialogs');
   const { details, properties } = useSubmissionDetails(doc);
   const profiles = useEditorStore((s) => s.characterProfiles);
-  const scriptTypeGroup = useFormattingTemplateStore((s) => s.getActiveTemplate().scriptTypeGroup);
+  const seriesFormat = useFormattingTemplateStore((s) => s.getActiveTemplate().forSeries);
   // What the Pitch Document prints, so the cues match its slides.
   const chosen = usePluginDataStore((s) => s.data[PITCH_CHOICES_KEY]);
   const draft = useMemo(() => {
@@ -61,7 +61,7 @@ const PitchScriptDialog: React.FC<Props> = ({ doc, pages, canKeep, onClose }) =>
       details,
       length: pages > 0 ? formatRuntime(computeSceneTiming(doc).totalSeconds) : '',
       characters: pitchedCharacters(choices, pitchCharacters(doc, profiles, () => null)),
-      series: pitchesAsSeries(choices, series, scriptTypeGroup, properties?.format) ? series : null,
+      series: pitchesAsSeries(choices, series, seriesFormat, properties?.format) ? series : null,
     }, {
       opening: (title) => t('pitchScript.opening', { title }),
       cover: t('pitchScript.cover'),
@@ -75,7 +75,7 @@ const PitchScriptDialog: React.FC<Props> = ({ doc, pages, canKeep, onClose }) =>
       },
       writer: t('submission.summary.bio'),
     });
-  }, [details, properties, doc, pages, profiles, scriptTypeGroup, chosen, t]);
+  }, [details, properties, doc, pages, profiles, seriesFormat, chosen, t]);
   // The form opens once, on the draft as it is then.
   return details && draft && (
     <PitchScriptForm canKeep={canKeep} onClose={onClose} draft={draft} title={details.title} author={details.author} />

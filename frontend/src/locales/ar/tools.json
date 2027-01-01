@@ -1834,7 +1834,7 @@
       "script": "النص",
       "length": "الطول الحالي",
       "lengthValue": "{{words}} كلمة، {{pages}} صفحة",
-      "fingerprint": "بصمة النص الحالي (SHA-256)",
+      "fingerprint": "بصمة SHA-256 للنص المصدَّر بصيغة {{format}}",
       "firstSession": "أول جلسة مسجلة",
       "lastSession": "آخر جلسة مسجلة",
       "sessions": "جلسات الكتابة المسجلة",

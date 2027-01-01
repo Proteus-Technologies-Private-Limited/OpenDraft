@@ -44,6 +44,11 @@ const tags = [
 const categories: TagCategory[] = [{ id: 'props', name: 'Props', color: '#000', isBuiltIn: true }];
 
 const input: ReportInput = { doc, characterProfiles: profiles, tags, tagCategories: categories, timing: DEFAULT_TIMING_OPTIONS };
+it('lists each report once', () => {
+  const ids = BUILT_IN_REPORTS.map((r) => r.id);
+  expect(ids).toEqual([...new Set(ids)]);
+});
+
 const report = (id: string) => BUILT_IN_REPORTS.find((r) => r.id === id)!.build(input);
 
 describe('collecting scenes', () => {

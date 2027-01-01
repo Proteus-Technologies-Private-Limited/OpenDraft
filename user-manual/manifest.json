@@ -1,11 +1,11 @@
 {
-  "version": "8a9493a960331556",
+  "version": "2eac8aad8bda485b",
   "pages": [
     {
       "slug": "index.html",
       "title": "Home",
       "section": "Getting Started",
-      "hash": "cc205fd445b4094c"
+      "hash": "ee20d98aac67dad4"
     },
     {
       "slug": "getting-started.html",
@@ -101,7 +101,7 @@
       "slug": "script-statistics.html",
       "title": "Script Statistics & Timing",
       "section": "Analysis",
-      "hash": "829881bd0d127c95"
+      "hash": "73fa9e1e61c97b54"
     },
     {
       "slug": "table-read.html",
@@ -155,7 +155,7 @@
       "slug": "import-export.html",
       "title": "Import & Export",
       "section": "Projects & Files",
-      "hash": "6c620074a442b61a"
+      "hash": "e6c4c8c853ceae3e"
     },
     {
       "slug": "format-compatibility.html",

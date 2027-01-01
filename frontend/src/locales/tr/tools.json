@@ -1666,7 +1666,7 @@
       "script": "Senaryo",
       "length": "Şu anki uzunluk",
       "lengthValue": "{{words}} sözcük, {{pages}} sayfa",
-      "fingerprint": "Şu anki metnin parmak izi (SHA-256)",
+      "fingerprint": "{{format}} olarak dışa aktarılan senaryonun SHA-256 değeri",
       "firstSession": "Kaydedilen ilk oturum",
       "lastSession": "Kaydedilen son oturum",
       "sessions": "Kaydedilen yazma oturumları",

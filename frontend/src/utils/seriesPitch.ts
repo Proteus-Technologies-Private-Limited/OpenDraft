@@ -51,9 +51,9 @@ export const hasSeriesPitch = (series: SeriesPitch) => SERIES_FIELDS.some((key) 
 /** Project types that are a series, as Project Properties stores them. */
 const SERIES_TYPES = new Set(['TV Pilot', 'TV Episode', 'Web Series']);
 
-/** Whether a pitch starts out as a series: its pages are written, or the script or the project is an episode. */
-export function startsAsSeries(series: SeriesPitch, scriptTypeGroup: string | undefined, projectType: string | undefined): boolean {
-  return hasSeriesPitch(series) || scriptTypeGroup === 'TV' || SERIES_TYPES.has(projectType ?? '');
+/** Whether a pitch starts out as a series: its pages are written, the script's format is for a series (FormattingTemplate.forSeries), or the project is one. */
+export function startsAsSeries(series: SeriesPitch, seriesFormat: boolean | undefined, projectType: string | undefined): boolean {
+  return hasSeriesPitch(series) || seriesFormat === true || SERIES_TYPES.has(projectType ?? '');
 }
 
 /**

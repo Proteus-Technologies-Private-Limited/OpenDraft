@@ -14,7 +14,7 @@ import type { Editor } from '@tiptap/react';
 import { useTranslation } from 'react-i18next';
 import { useEditorStore, type CharacterProfile } from '../stores/editorStore';
 import { useLocationStore } from '../stores/locationStore';
-import { api, type LocationEntry } from '../services/api';
+import type { LocationEntry } from '../services/api';
 import { useDelayedUnmount, useSwipeDismiss } from '../hooks/useTouch';
 import { useEditorDoc, useEditorSelector } from '../hooks/useEditorTransactions';
 import {
@@ -39,6 +39,7 @@ import ToneNotes from './ToneNotes';
 import { sceneFieldsInUse } from '../utils/sceneStatus';
 import Select from './Select';
 import { useImageSrc } from '../hooks/useImageSrc';
+import AssetImage from './AssetImage';
 import {
   SHOT_CHOICES, SHOT_DETAILS_ATTR, readShotDetails, shotChoiceLabel, shotDetailsAttr, withShotDetail,
   type ShotDetails, type ShotField,
@@ -394,7 +395,6 @@ const SceneDetailsPanel: React.FC<Props> = ({ editor, projectId, isCollabGuest =
     .filter((n) => n && !castNames.has(n))
     .sort();
   const brief = pluginBrief(scene, profiles, record);
-  const assetUrl = (id: string) => (projectId ? api.getAssetUrl(projectId, id) : '');
   const prev = briefs[scene.index - 1];
   const dated = dates[scene.index];
   const days = storyDayChoices(briefs.slice(0, scene.index).map((b) => b.details.storyDay), scene.details.storyDay);
@@ -411,7 +411,7 @@ const SceneDetailsPanel: React.FC<Props> = ({ editor, projectId, isCollabGuest =
     return (
       <div key={member.name} className="sp-cast">
         {avatar && projectId
-          ? <img className="sp-avatar" src={assetUrl(avatar)} alt="" />
+          ? <AssetImage className="sp-avatar" projectId={projectId} assetId={avatar} alt="" />
           : <span className="sp-avatar" style={{ background: prof?.color || '#6b7280' }} aria-hidden="true">{initials(member.name)}</span>}
         <div className="sp-cast-body">
           <div className="sp-cast-name-row">
@@ -446,7 +446,7 @@ const SceneDetailsPanel: React.FC<Props> = ({ editor, projectId, isCollabGuest =
             return (
               <div key={ref.costumeId} className={`sp-costume${costume ? '' : ' missing'}`}>
                 <span className="sp-costume-order">{i + 1}</span>
-                {costume?.imageAssetId && projectId && <img className="sp-costume-thumb" src={assetUrl(costume.imageAssetId)} alt="" />}
+                {costume?.imageAssetId && projectId && <AssetImage className="sp-costume-thumb" projectId={projectId} assetId={costume.imageAssetId} alt="" />}
                 <span className="sp-costume-name">{label}</span>
                 {i > 0 ? (
                   <DraftText
@@ -647,7 +647,7 @@ const SceneDetailsPanel: React.FC<Props> = ({ editor, projectId, isCollabGuest =
         <div className="sp-card">
           <div className="sp-loc-row">
             {locationThumb && projectId
-              ? <img className="sp-loc-thumb" src={assetUrl(locationThumb)} alt="" />
+              ? <AssetImage className="sp-loc-thumb" projectId={projectId} assetId={locationThumb} alt="" />
               : <span className="sp-loc-thumb empty" aria-hidden="true" />}
             <div className="sp-loc-main">
               {record

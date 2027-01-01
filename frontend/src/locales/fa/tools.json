@@ -1666,7 +1666,7 @@
       "script": "فیلمنامه",
       "length": "طول کنونی",
       "lengthValue": "{{words}} واژه، {{pages}} صفحه",
-      "fingerprint": "اثر انگشت متن کنونی (SHA-256)",
+      "fingerprint": "SHA-256 فیلمنامه در خروجی {{format}}",
       "firstSession": "نخستین جلسهٔ ثبت‌شده",
       "lastSession": "آخرین جلسهٔ ثبت‌شده",
       "sessions": "جلسه‌های نوشتن ثبت‌شده",

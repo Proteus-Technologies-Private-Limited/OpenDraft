@@ -54,6 +54,7 @@ import { elementLabel } from '../editor/elementLabels';
 import { PanelPopoutButton } from './PanelPopout';
 import { useEditorSelector } from '../hooks/useEditorTransactions';
 import { readAnnotationSelection } from '../utils/annotationSelection';
+import AssetImage from './AssetImage';
 import { addScriptNoteAtSelection } from '../utils/addScriptNote';
 import { linkableScenes } from '../utils/beatScenes';
 
@@ -199,10 +200,10 @@ export const NoteContentDisplay: React.FC<{
           const url = projectId
             ? api.getAssetUrl(projectId, asset.id)
             : '#';
-          if (isImg) {
+          if (isImg && projectId) {
             lineElements.push(
               <span key={j} className="note-asset-ref">
-                <img src={url} alt={asset.original_name} className="note-asset-thumb" loading="lazy" />
+                <AssetImage projectId={projectId} assetId={asset.id} alt={asset.original_name} className="note-asset-thumb" loading="lazy" />
                 <span className="note-asset-name">{part}</span>
               </span>,
             );

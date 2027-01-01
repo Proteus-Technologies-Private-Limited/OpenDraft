@@ -1666,7 +1666,7 @@
       "script": "Script",
       "length": "Length now",
       "lengthValue": "{{words}} words, {{pages}} pages",
-      "fingerprint": "Fingerprint of the text now (SHA-256)",
+      "fingerprint": "SHA-256 of the script exported as {{format}}",
       "firstSession": "First logged session",
       "lastSession": "Last logged session",
       "sessions": "Writing sessions logged",

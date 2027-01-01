@@ -1666,7 +1666,7 @@
       "script": "ಸ್ಕ್ರಿಪ್ಟ್",
       "length": "ಈಗಿನ ಉದ್ದ",
       "lengthValue": "{{words}} ಪದಗಳು, {{pages}} ಪುಟಗಳು",
-      "fingerprint": "ಈಗಿನ ಪಠ್ಯದ ಫಿಂಗರ್‌ಪ್ರಿಂಟ್ (SHA-256)",
+      "fingerprint": "{{format}} ಆಗಿ ಎಕ್ಸ್‌ಪೋರ್ಟ್ ಮಾಡಿದ ಸ್ಕ್ರಿಪ್ಟ್‌ನ SHA-256",
       "firstSession": "ಮೊದಲ ದಾಖಲಾದ ಅವಧಿ",
       "lastSession": "ಕೊನೆಯ ದಾಖಲಾದ ಅವಧಿ",
       "sessions": "ದಾಖಲಾದ ಬರವಣಿಗೆ ಅವಧಿಗಳು",

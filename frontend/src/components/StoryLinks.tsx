@@ -16,7 +16,6 @@ import type { Editor } from '@tiptap/react';
 import type { EditorView } from '@tiptap/pm/view';
 import { useTranslation } from 'react-i18next';
 import { storyLinksPluginKey } from '../editor/extensions/StoryLinks';
-import { api } from '../services/api';
 import { useEditorStore } from '../stores/editorStore';
 import { useProjectStore } from '../stores/projectStore';
 import { useStoryLinksStore } from '../stores/storyLinksStore';
@@ -28,6 +27,7 @@ import {
 } from '../utils/storyLinks';
 import { currentStoryNames, loadStoryNames, watchStoryNames } from '../utils/storyNames';
 import { goToPosition } from '../utils/storyPanels';
+import AssetImage from './AssetImage';
 import { characterRoleLabel } from './RelationshipMap';
 import { showToast } from './Toast';
 
@@ -317,7 +317,7 @@ const StoryLinkCard: React.FC<CardProps> = ({ editor, card, projectId, onClose, 
         return (
           <section key={d.id} className="story-link-card-ref">
             <div className="story-link-card-head">
-              {d.image && projectId && <img className="sp-avatar" src={api.getAssetUrl(projectId, d.image)} alt="" />}
+              {d.image && projectId && <AssetImage className="sp-avatar" projectId={projectId} assetId={d.image} alt="" />}
               <span className="story-link-card-kind">{[d.kind, ...d.facts].join(' · ')}</span>
               {d.openLabel && <button type="button" className="sp-link-btn" onClick={() => open(item)}>{d.openLabel}</button>}
             </div>
