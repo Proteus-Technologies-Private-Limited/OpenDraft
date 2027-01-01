@@ -44,6 +44,14 @@ that focus and draft content were not changed by a missed tap. It then waits
 for each Android key to arrive in the controlled field before sending another.
 These are key-injection checks, not IME composition or handwriting recognition.
 
+On a slow runner the emulator's launcher can hang while it starts. Android then
+puts an "isn't responding" dialog over the app, which takes every tap and key,
+so the keyboard never appears. Before tapping the pad, the driver looks for such
+a dialog, stops the app it belongs to, which closes it, and lists that app under
+`closedDialogs` in `report.json`. A field is tapped a second time only after a
+dialog was closed. A dialog about OpenDraft itself is never closed: it fails the
+test.
+
 ## Disposable test APKs
 
 `prepare.py` patches `src-tauri/gen/android` and rewrites the disposable checkout's

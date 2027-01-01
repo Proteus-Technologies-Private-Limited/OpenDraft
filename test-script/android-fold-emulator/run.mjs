@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { Cdp, displayInputPoint, flatFeature, imeShown, physicalDisplays, pngImage, rotationLock, supportedStates, waitFor, windowInputFrame } from './protocol.mjs';
+import { Cdp, displayInputPoint, flatFeature, imeShown, physicalDisplays, pngImage, rotationLock, showKeyboard, supportedStates, waitFor, windowInputFrame } from './protocol.mjs';
 import * as probes from './probes.mjs';
 import { keyboardPlacementChecks } from './keyboard.mjs';
 import { tableReadChecks } from './tableRead.mjs';
@@ -24,7 +24,7 @@ assert.equal(shell('getprop', 'ro.kernel.qemu'), '1', 'Refusing to clear app dat
 const build = JSON.parse(readFileSync(join(artifact, 'build.json'), 'utf8'));
 assert.equal(build.variant, variant);
 assert.equal(build.sha256, createHash('sha256').update(readFileSync(join(artifact, 'test-only.apk'))).digest('hex'), 'APK does not match staged evidence');
-const evidence = { build, serial, phases: [], status: 'running' };
+const evidence = { build, serial, phases: [], closedDialogs: [], status: 'running' };
 const clients = [];
 const forwards = [];
 let lastPid;
@@ -132,16 +132,19 @@ try {
   const point = await waitFor('keyboard-enabled writing field', () => main.client.evaluate(probes.prepareKeyboard));
   // WebView script focus alone does not reliably request Android's IME. Only
   // tap while it is hidden, so the tap cannot land on the overlay keyboard.
-  const dump = shell('dumpsys', 'window', '-a', 'windows');
-  writeFileSync(join(output, 'tap-window.txt'), dump);
-  const frame = windowInputFrame(dump, `${pkg}/${pkg}.MainActivity`);
-  evidence.inputWindow = frame;
-  if (!imeShown(shell('dumpsys', 'input_method'))) {
-    const tap = displayInputPoint(point, frame);
-    evidence.keyboardTap = { frame, point, ...tap };
+  const inputFrame = () => {
+    const dump = shell('dumpsys', 'window', '-a', 'windows');
+    writeFileSync(join(output, 'tap-window.txt'), dump);
+    evidence.inputWindow = windowInputFrame(dump, `${pkg}/${pkg}.MainActivity`);
+    return evidence.inputWindow;
+  };
+  await showKeyboard({ shell, pkg, closed: evidence.closedDialogs, tap: () => {
+    const current = inputFrame();
+    const tap = displayInputPoint(point, current);
+    evidence.keyboardTap = { frame: current, point, ...tap };
     shell('input', '-d', String(tap.displayId), 'tap', String(tap.x), String(tap.y));
-  }
-  await waitFor('actual Android soft keyboard', async () => imeShown(shell('dumpsys', 'input_method')));
+  } });
+  const frame = evidence.inputWindow ?? inputFrame();
   await waitFor('writing-pad caret restored after the native tap', () => main.client.evaluate(probes.finishKeyboardPreparation));
   // Android's bulk `input text` can outrun WebView key dispatch; acknowledge each
   // character in the real controlled field before sending the next key.
@@ -189,7 +192,7 @@ try {
   overrideState(evidence.states.closed.id);
   await phase('folded-back', main.client, s => s.native.confirmed && s.classes.includes('phone')
     && !s.classes.includes('fold-book') && !s.classes.includes('fold-laptop'));
-  evidence.keyboardPlacement = await keyboardPlacementChecks({ client: main.client, shell, capture, pkg });
+  evidence.keyboardPlacement = await keyboardPlacementChecks({ client: main.client, shell, capture, pkg, closed: evidence.closedDialogs });
   overrideState(evidence.states.open.id);
   await waitFor('open viewport for Table Read', () => main.client.evaluate(() => document.documentElement.classList.contains('wide')));
   evidence.tableRead = await tableReadChecks({ client: main.client, shell, startMain, capture });
