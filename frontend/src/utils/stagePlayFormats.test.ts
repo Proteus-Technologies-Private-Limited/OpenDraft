@@ -202,8 +202,8 @@ describe('the musical format', () => {
       },
     ));
     expect(numbers).toEqual([
-      { number: 1, act: 'ACT I', scene: 'SCENE 1', title: '#1 "MORNING"', singers: ['MARY'] },
-      { number: 2, act: 'ACT I', scene: 'SCENE 2', title: '#2 "TOGETHER"', singers: ['MARY', 'TOM'] },
+      { number: 1, act: 'ACT I', scene: 'SCENE 1', title: '#1 "MORNING"', nodeIndex: 2, singers: ['MARY'] },
+      { number: 2, act: 'ACT I', scene: 'SCENE 2', title: '#2 "TOGETHER"', nodeIndex: 8, singers: ['MARY', 'TOM'] },
     ]);
   });
 

@@ -68,4 +68,17 @@ describe('front pages in the PDF', () => {
   it('changes nothing when there are none', async () => {
     expect((await pages(BODY, { frontPages: [] })).text).toEqual((await pages(BODY, {})).text);
   });
+
+  it('say which printed page each block starts on, however many sheets come first', async () => {
+    const doc = { type: 'doc', content: [TITLE, ...BODY] };
+    const layout = { ...DEFAULT_PAGE_LAYOUT, startingPageNumber: 11 };
+    const { pageLabelOf } = await renderPDF(doc, 'Harbour', layout, {});
+    const { text } = await pages(doc.content, {});
+    expect(pageLabelOf!(0)).toBe('');
+    for (const room of [1, 20, 40]) {
+      const sheet = text.findIndex((page) => page.includes(`INT. ROOM ${room} -`));
+      expect(pageLabelOf!(1 + (room - 1) * 2)).toBe(String(sheet + 10));
+    }
+    expect((await renderPDF(doc, 'Harbour', layout, { frontPages: FRONT })).pageLabelOf!(79)).toBe(pageLabelOf!(79));
+  });
 });

@@ -1,11 +1,11 @@
 {
-  "version": "8b0eefe5ad772f59",
+  "version": "8a9493a960331556",
   "pages": [
     {
       "slug": "index.html",
       "title": "Home",
       "section": "Getting Started",
-      "hash": "1a67cf98ed269709"
+      "hash": "cc205fd445b4094c"
     },
     {
       "slug": "getting-started.html",
@@ -29,7 +29,7 @@
       "slug": "formatting.html",
       "title": "Formatting",
       "section": "Writing",
-      "hash": "723896e4f0a9ec7c"
+      "hash": "159687f340f08b09"
     },
     {
       "slug": "title-page.html",
@@ -83,7 +83,7 @@
       "slug": "characters.html",
       "title": "Character Profiles",
       "section": "Characters & Notes",
-      "hash": "2c6b0024630faf87"
+      "hash": "0bbee49ab3514b26"
     },
     {
       "slug": "script-notes.html",
@@ -101,7 +101,7 @@
       "slug": "script-statistics.html",
       "title": "Script Statistics & Timing",
       "section": "Analysis",
-      "hash": "d9975703954d9768"
+      "hash": "829881bd0d127c95"
     },
     {
       "slug": "table-read.html",
@@ -155,7 +155,7 @@
       "slug": "import-export.html",
       "title": "Import & Export",
       "section": "Projects & Files",
-      "hash": "8eac617ff1111b8f"
+      "hash": "6c620074a442b61a"
     },
     {
       "slug": "format-compatibility.html",

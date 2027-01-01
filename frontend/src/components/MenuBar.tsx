@@ -3149,6 +3149,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
           : null,
       });
       const store = useEditorStore.getState();
+      // Which page a song starts on, and which carry revisions, is known only once this file is laid out.
+      const laidOut = choice.frontPages.songs || choice.frontPages.revisions ? await renderPDF(doc, name, layout, options) : null;
       const frontPages = buildFrontPages(choice.frontPages, {
         doc,
         contacts: store.productionContacts,
@@ -3157,8 +3159,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
         timing: activeTimingOptions(pageLayout),
         headingWords: useSettingsStore.getState().smartTypeLists,
         revisionHistory: store.revisionHistory,
-        // Which pages carry revisions is known only once this file is laid out.
-        revisedPages: choice.frontPages.revisions ? (await renderPDF(doc, name, layout, options)).revisedPages ?? [] : [],
+        revisedPages: laidOut?.revisedPages ?? [],
+        pageLabelOf: laidOut?.pageLabelOf,
         language: menuI18n.language,
       });
       // A font that would not load leaves the script it was for blank on the
@@ -5959,6 +5961,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 <li><strong>Costly Scenes</strong> &mdash; See which scenes make a script look expensive to shoot. <em>Costly Scenes</em> in <em>Tools &rarr; Analytics &rarr; Reports&hellip;</em> lists them by page with the reasons: crowds, stunts, effects, vehicles, night exteriors and locations used only once. It goes by your tags, and also marks what is in the description but not tagged yet.</li>
                 <li><strong>Environmental Impact</strong> &mdash; Find the scenes likely to weigh most on the environment while there is still time to rewrite them. <em>Environmental Impact</em> in <em>Tools &rarr; Analytics &rarr; Reports&hellip;</em> lists them by page with the reasons: travel, night exteriors, rain and snow, fire, crowds and locations used only once, each with a way to cut its impact. It follows Ecoprod&rsquo;s guide for screenwriters and is there for scripts that are filmed.</li>
                 <li><strong>Your First Ten Pages</strong> &mdash; Readers judge a script by its opening. The new <em>First Ten Pages</em> report in <em>Tools &rarr; Analytics &rarr; Reports&hellip;</em> lists who those pages introduce and the words that do it, anyone who speaks before being described, the first sign of conflict, and how much is dialogue.</li>
+                <li><strong>Song List and Vocal Ranges for Musicals</strong> &mdash; Open a musical&rsquo;s script the way theatres expect. Tick <em>Musical numbers</em> in <em>File &rarr; Export &rarr; PDF</em> for a front page of songs by act, with who sings each one and the page it starts on. <em>Vocal ranges</em> adds a page with each singer&rsquo;s range, which you fill in on their character profile.</li>
                 <li><strong>Actor and Scene Chart</strong> &mdash; For stage plays and musicals, the new <em>Actor and Scene Chart</em> in <em>Tools &rarr; Analytics &rarr; Reports&hellip;</em> shows who is on stage on each page, which parts one actor can double, how many actors the play needs, and where there is too little time to change.</li>
                 <li><strong>Tell Readers What Notes You Want</strong> &mdash; A reader copy can open with how far along the draft is and your own questions, such as &ldquo;big picture only, please&rdquo;. Fill them in under <em>File &rarr; Versions &rarr; Share a Reader Copy&hellip;</em> before you make the link, or change them later with <em>Stage and questions&hellip;</em>.</li>
                 <li><strong>What a Character Wants and Needs</strong> &mdash; The Story tab of a character&rsquo;s profile has room for a <em>Want</em>, a <em>Need</em> and the <em>Contradiction</em> between them. Mark the scenes that test each one in <em>Tools &rarr; Character Arcs&hellip;</em>, in Scene Details or on the character&rsquo;s Scenes tab, and the profile and the new <em>Want and Need</em> report show which are never tested.</li>

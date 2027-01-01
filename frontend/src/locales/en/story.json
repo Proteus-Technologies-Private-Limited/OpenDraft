@@ -710,6 +710,7 @@
       "age": "Age",
       "birthDate": "Date of birth",
       "castingLine": "Think of them as",
+      "vocalRange": "Vocal range",
       "role": "Role",
       "backstory": "Backstory",
       "arc": "Character Arc",
@@ -729,6 +730,7 @@
       "gender": "e.g. Male",
       "age": "e.g. 30s",
       "castingLine": "e.g. Columbo with a law degree",
+      "vocalRange": "e.g. Mezzo, G3 to E5",
       "backstory": "Character history, motivations, secrets...",
       "arc": "How does this character change through the story...",
       "speechPatternShort": "Short sentences, formal tone...",
@@ -836,6 +838,7 @@
     "pronunciationHint": "Table Read says the name this way wherever it appears.",
     "birthDateHint": "A year is enough. Scenes with a date then show how old they are.",
     "castingLineHint": "Who to picture in the part. The Pitch Document prints it under the name.",
+    "vocalRangeHint": "Voice type, lowest note and highest note. The Vocal ranges page in Export PDF prints it.",
     "interview": {
       "help": "Add a set of questions, then answer them as the character would.",
       "add": "Add questions:",

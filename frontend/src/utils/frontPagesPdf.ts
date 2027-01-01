@@ -29,6 +29,13 @@ interface Line {
   heading?: boolean;
   value?: string;
   leader?: boolean;
+  number?: string;
+  page?: string;
+  center?: boolean;
+  /** Goes on from the line above, on the same sheet. */
+  joined?: boolean;
+  /** How far short of the right-hand edge `value` ends, to leave room for `page`. */
+  inset?: number;
 }
 
 /** Draw every page; returns how many sheets they took. The first goes on the sheet already open, and none is opened after the last. */
@@ -41,7 +48,11 @@ export function drawFrontPages(pages: readonly FrontPage[], title: string, area:
     const columns = page.columns.map((column): Array<Line | null> => [
       ...(column.heading ? [...wrap(column.heading, width, true, pen).map((text): Line => ({ text, bold: true, indent: 0, heading: true })), null] : []),
       // A bold row opens a group of its own.
-      ...column.rows.flatMap((row, i) => [...(row.bold && i > 0 ? [null] : []), ...rowLines(row, width, lineHeight, pen)]),
+      ...column.rows.flatMap((row, i) => {
+        if (row.center) return [...(i > 0 ? [null] : []), ...wrap(row.text, width, false, pen).map((text): Line => ({ text, bold: false, indent: 0, heading: true, center: true })), null];
+        if (row.page !== undefined) return songLines(row, column.rows, width, pen);
+        return [...(row.bold && i > 0 ? [null] : []), ...rowLines(row, width, lineHeight, pen)];
+      }),
     ]);
     const heads = [title.toUpperCase(), page.title.toUpperCase()].filter((s) => s.trim());
     for (let from = 0; from === 0 || columns.some((lines) => lines.length > from);) {
@@ -57,31 +68,44 @@ export function drawFrontPages(pages: readonly FrontPage[], title: string, area:
       });
       y += lineHeight * 2;
       const fits = Math.max(1, Math.floor((bottom - y) / lineHeight + 1e-6));
+      const shown = linesThatStay(columns, from, fits);
       columns.forEach((lines, i) => {
         const x = left + i * (width + gutter);
-        lines.slice(from, from + fits).forEach((line, n) => {
+        lines.slice(from, from + shown).forEach((line, n) => {
           if (line) drawLine(line, x, x + width, y + (n + 1) * lineHeight, pen);
         });
       });
-      from += fits;
+      from += shown;
     }
   }
   return sheets;
 }
 
+/** How many lines to put on a sheet: all that fit, without splitting a song or leaving an act's heading at the foot. */
+function linesThatStay(columns: ReadonlyArray<Array<Line | null>>, from: number, fits: number): number {
+  const [lines] = columns;
+  if (columns.length > 1 || lines.length <= from + fits) return fits;
+  let end = from + fits;
+  while (end > from && (lines[end]?.joined || (lines[end - 1] ?? lines[end - 2])?.center)) end--;
+  return end > from ? end - from : fits; // a song longer than a sheet has to be split
+}
+
 function drawLine(line: Line, left: number, right: number, y: number, pen: FrontPagePen): void {
-  const x = left + line.indent;
-  const { value } = line;
-  const valueX = value ? right - pen.measure(value, false) : right;
+  const x = line.center ? (left + right - pen.measure(line.text, line.bold)) / 2 : left + line.indent;
+  const { value, number, page } = line;
+  const valueEnd = right - (line.inset ?? 0);
+  const valueX = value ? valueEnd - pen.measure(value, false) : valueEnd;
   pen.tag(line.heading ? 'H2' : 'P', () => {
-    pen.draw(line.text, x, y, line.bold);
+    if (number) pen.draw(number, left, y, false);
+    if (line.text) pen.draw(line.text, x, y, line.bold);
     if (value) pen.draw(value, valueX, y, false);
+    if (page) pen.draw(page, right - pen.measure(page, false), y, false);
   });
-  if (!value || !line.leader) return;
+  if (!line.leader || (!value && !page)) return;
   // The dots stand on one grid from the right-hand edge, so they line up from row to row.
   const dot = pen.measure('.', false) * 2;
   const from = x + pen.measure(line.text, line.bold) + dot / 2;
-  for (let at = right - Math.ceil((right - valueX + dot) / dot) * dot; at >= from; at -= dot) pen.draw('.', at, y, false);
+  for (let at = valueEnd - Math.ceil((valueEnd - valueX + dot) / dot) * dot; at >= from; at -= dot) pen.draw('.', at, y, false);
 }
 
 /** A row as lines: on one when its two ends fit, otherwise the far end goes under it. */
@@ -98,6 +122,44 @@ function rowLines(row: FrontPageRow, width: number, lineHeight: number, pen: Fro
   const lines = wrap(row.text, room, bold, pen, room - under).map((text, i): Line => ({ text, bold, indent: i ? indent + under : indent }));
   if (row.value) lines.push(...wrap(row.value, room - under, false, pen).map((text): Line => ({ text, bold: false, indent: indent + under })));
   return lines;
+}
+
+/**
+ * A song: its number, title, singers and page. Singers who do not fit beside
+ * the title go on under each other at the right; when the title leaves them no
+ * room they start on the next line, and the page number goes down with them.
+ */
+function songLines(row: FrontPageRow, rows: readonly FrontPageRow[], width: number, pen: FrontPagePen): Line[] {
+  const widest = (texts: Array<string | undefined>) => Math.max(0, ...texts.map((text) => pen.measure(text ?? '', false)));
+  const gap = pen.measure('...', false);
+  const numbers = widest(rows.map((r) => r.number && `${r.number}.`));
+  const indent = numbers ? numbers + gap : 0;
+  const inset = widest(rows.map((r) => r.page)) + gap;
+  const room = width - indent - inset;
+  const titles = wrap(row.text, room, false, pen);
+  const singers = row.value ?? '';
+  const names = singers.split(', ').map((name, i, all) => (i < all.length - 1 ? `${name},` : name));
+  const beside = room - gap - pen.measure(titles[titles.length - 1] ?? '', false);
+  const shares = pen.measure(singers, false) <= beside || beside >= Math.max(room / 3, widest(names));
+  if (!shares) titles.push('');
+  // Under a title of its own line the dots start at the title's edge.
+  const across = shares ? beside : room - gap;
+  // A line is broken between singers, not inside a name.
+  const values: string[] = [];
+  for (const name of names) {
+    const joined = values.length ? `${values[values.length - 1]} ${name}` : name;
+    if (pen.measure(joined, false) <= across) values.splice(-1, 1, joined);
+    else values.push(...wrap(name, across, false, pen));
+  }
+  const last = titles.length - 1;
+  return [
+    ...titles.map((text, i): Line => ({
+      text, bold: false, indent, inset, joined: i > 0,
+      ...(i === 0 && row.number ? { number: `${row.number}.` } : {}),
+      ...(i === last ? { value: values[0] || undefined, leader: row.leader, page: row.page } : {}),
+    })),
+    ...values.slice(1).map((value): Line => ({ text: '', bold: false, indent, inset, value, joined: true })),
+  ];
 }
 
 /** Words onto lines no wider than `width` (`rest` after the first); a word too long for a line is broken. */

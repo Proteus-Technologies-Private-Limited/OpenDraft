@@ -710,6 +710,7 @@
       "age": "Yaş",
       "birthDate": "Doğum tarihi",
       "castingLine": "Şöyle hayal edin",
+      "vocalRange": "Ses aralığı",
       "role": "Rol",
       "backstory": "Geçmiş hikâye",
       "arc": "Karakter yayı",
@@ -729,6 +730,7 @@
       "gender": "örn. Erkek",
       "age": "örn. 30'lu yaşlar",
       "castingLine": "örn. hukuk diplomalı Komiser Kolombo",
+      "vocalRange": "örn. mezzo, G3 ile E5 arası",
       "backstory": "Karakterin geçmişi, motivasyonları, sırları...",
       "arc": "Bu karakter hikâye boyunca nasıl değişiyor...",
       "speechPatternShort": "Kısa cümleler, resmî ton...",
@@ -836,6 +838,7 @@
     "pronunciationHint": "Sesli Okuma adı geçtiği her yerde böyle söyler.",
     "birthDateHint": "Yıl yeterli. Tarihi olan sahneler o zaman yaşını gösterir.",
     "castingLineHint": "Rolde kimin hayal edileceği. Sunum Dosyası bunu adın altına basar.",
+    "vocalRangeHint": "Ses türü, en pes ve en tiz nota. PDF dışa aktarımındaki Ses aralıkları sayfasında basılır.",
     "interview": {
       "help": "Bir soru grubu ekleyin, sonra karakterin vereceği gibi yanıtlayın.",
       "add": "Soru ekle:",

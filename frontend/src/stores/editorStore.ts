@@ -878,6 +878,8 @@ export interface CharacterProfile {
   birthDate?: string;
   /** Who to picture in the part ("Columbo with a law degree"), for a pitch. Optional. */
   castingLine?: string;
+  /** Voice type and the lowest and highest notes they sing ("Mezzo, G3 to E5"), for a musical's front pages. Optional. */
+  vocalRange?: string;
 }
 
 /**
@@ -943,6 +945,7 @@ export function savedProfileFields(prof: Record<string, unknown>): Partial<Omit<
   const birthDate = cleanStoryDate(prof.birthDate);
   if (birthDate) fields.birthDate = birthDate;
   if (typeof prof.castingLine === 'string' && prof.castingLine.trim()) fields.castingLine = prof.castingLine.trim();
+  if (typeof prof.vocalRange === 'string' && prof.vocalRange.trim()) fields.vocalRange = prof.vocalRange.trim();
   const v = prof.voice;
   if (v && typeof v === 'object') {
     const voice: CharacterVoice = {};

@@ -19,7 +19,9 @@ import { useDelayedUnmount, useSwipeDismiss } from '../hooks/useTouch';
 import { useEditorStore, type CharacterProfile, type CharacterRelationship } from '../stores/editorStore';
 import { useProjectStore } from '../stores/projectStore';
 import { useLocationStore } from '../stores/locationStore';
-import { characterKey, singleLine } from '../utils/nodeText';
+import { characterKey, elementIdOf, singleLine } from '../utils/nodeText';
+import { useFormattingTemplateStore } from '../stores/formattingTemplateStore';
+import { MUSICAL_ID, SONG_TITLE_ID } from '../stores/templates/musicalTemplate';
 import { useAssetStore } from '../stores/assetStore';
 import { api } from '../services/api';
 import { showToast } from './Toast';
@@ -342,6 +344,12 @@ const CharacterProfiles: React.FC<CharacterProfilesProps> = ({ editor, projectId
   const { shouldRender, animationState } = useDelayedUnmount(characterProfilesOpen, 250);
   // Its lists are read off the document, so a selection that moves needs no render.
   const doc = useEditorDoc(editor, shouldRender);
+  const musicalFormat = useFormattingTemplateStore((s) => s.getActiveTemplate().id === MUSICAL_ID);
+  const isMusical = useMemo(() => {
+    let song = musicalFormat;
+    doc?.forEach((node) => { song ||= elementIdOf(node) === SONG_TITLE_ID; });
+    return song;
+  }, [doc, musicalFormat]);
   const suggesting = useSuggestModeStore((s) => s.suggesting);
   const canMark = useEditorSelector(shouldRender ? editor : null, (ed) => ed.isEditable, false, 'editability', Object.is) && !suggesting;
   const panelRef = useRef<HTMLDivElement>(null);
@@ -789,6 +797,14 @@ const CharacterProfiles: React.FC<CharacterProfilesProps> = ({ editor, projectId
             aria-describedby={`char-casting-${name}-hint`} onCommit={(v) => upsertCharacterProfile(name, { castingLine: v.trim() || undefined })} />
           <span className="sp-note" id={`char-casting-${name}-hint`}>{t('characters.castingLineHint')}</span>
         </div>
+        {(isMusical || prof.vocalRange) && (
+          <div className="sp-field">
+            <label className="sp-label" htmlFor={`char-vocal-${name}`}>{t('characters.field.vocalRange')}</label>
+            <DraftText id={`char-vocal-${name}`} value={prof.vocalRange ?? ''} placeholder={t('characters.placeholder.vocalRange')}
+              aria-describedby={`char-vocal-${name}-hint`} onCommit={(v) => upsertCharacterProfile(name, { vocalRange: v.trim() || undefined })} />
+            <span className="sp-note" id={`char-vocal-${name}-hint`}>{t('characters.vocalRangeHint')}</span>
+          </div>
+        )}
 
         <div className="sp-field">
           <div className="sp-sec">{t('characters.traits')}<small>{t('characters.traitsHelp')}</small></div>
