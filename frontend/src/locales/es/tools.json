@@ -290,13 +290,16 @@
     "frontPages": {
       "title": "Páginas iniciales",
       "cast": "Lista de reparto",
+      "songs": "Números musicales",
+      "ranges": "Tesituras vocales",
       "sets": "Lista de decorados",
       "revisions": "Historial de revisiones",
       "interiors": "Interiores",
       "exteriors": "Exteriores",
       "otherSets": "Otros decorados",
       "pages": "Páginas: {{pages}}",
-      "hint": "Se imprimen antes de la página 1 y sin numerar. Los actores salen de Reparto y equipo, en el Plan de rodaje."
+      "hint": "Se imprimen antes de la página 1 y sin numerar. Los actores salen de Reparto y equipo, en el Plan de rodaje.",
+      "rangesHint": "Las tesituras salen de los perfiles de los personajes."
     },
     "blind": {
       "option": "Copia ciega (sin el nombre del autor)",
@@ -1705,7 +1708,7 @@
       "script": "Guion",
       "length": "Extensión actual",
       "lengthValue": "{{words}} palabras, {{pages}} páginas",
-      "fingerprint": "Huella del texto actual (SHA-256)",
+      "fingerprint": "SHA-256 del guion exportado como {{format}}",
       "firstSession": "Primera sesión registrada",
       "lastSession": "Última sesión registrada",
       "sessions": "Sesiones de escritura registradas",

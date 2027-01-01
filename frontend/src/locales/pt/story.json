@@ -723,6 +723,7 @@
       "age": "Idade",
       "birthDate": "Data de nascimento",
       "castingLine": "Imagine como",
+      "vocalRange": "Extensão vocal",
       "role": "Papel",
       "backstory": "História pregressa",
       "arc": "Arco do personagem",
@@ -742,6 +743,7 @@
       "gender": "ex.: Masculino",
       "age": "ex.: 30 e poucos",
       "castingLine": "ex.: Columbo com diploma de direito",
+      "vocalRange": "ex.: mezzo, de G3 a E5",
       "backstory": "Histórico do personagem, motivações, segredos...",
       "arc": "Como este personagem muda ao longo da história...",
       "speechPatternShort": "Frases curtas, tom formal...",
@@ -852,6 +854,7 @@
     "pronunciationHint": "A Leitura em voz alta diz o nome assim onde quer que apareça.",
     "birthDateHint": "Basta o ano. As cenas com data passam a mostrar a idade.",
     "castingLineHint": "Quem imaginar no papel. O Documento de pitch imprime isso abaixo do nome.",
+    "vocalRangeHint": "Tipo de voz, nota mais grave e nota mais aguda. É impressa na página Extensões vocais ao exportar o PDF.",
     "interview": {
       "help": "Adicione um grupo de perguntas e responda como o personagem responderia.",
       "add": "Adicionar perguntas:",

@@ -58,6 +58,11 @@ describe('savedProfileFields', () => {
     expect('castingLine' in savedProfileFields({ name: 'A', castingLine: 5 })).toBe(false);
   });
 
+  it('keeps the vocal range, and adds none to a profile without one', () => {
+    expect(savedProfileFields({ name: 'A', vocalRange: ' Mezzo, G3 to E5 ' }).vocalRange).toBe('Mezzo, G3 to E5');
+    expect('vocalRange' in savedProfileFields({ name: 'A', vocalRange: ' ' })).toBe(false);
+  });
+
   it('defaults the text fields of an old profile to empty', () => {
     const f = savedProfileFields({ name: 'A', description: 5 });
     expect(f.description).toBe('');

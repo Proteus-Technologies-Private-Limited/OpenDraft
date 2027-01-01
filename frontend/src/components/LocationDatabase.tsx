@@ -33,6 +33,7 @@ import { collectSceneBriefs, costumesIn, type SceneBrief } from '../utils/sceneD
 import { linkableScenes, type LinkableScene } from '../utils/beatScenes';
 import { withSceneUid } from './ideaScenes';
 import { goToPosition, useNarrowPanel, writeSceneDetails, jumpToPanel } from '../utils/storyPanels';
+import AssetImage from './AssetImage';
 import { AssetImagePicker, ImageLightbox, ReferenceImageGallery } from './ReferenceImages';
 import { DraftText, ImageSlot, StoryPanelHeader, StoryPanelTabs } from './StoryPanelParts';
 import LocationMapView from './LocationMapView';
@@ -100,7 +101,7 @@ const LocationDatabase: React.FC<Props> = ({ editor, style }) => {
   /** Ids of the assets the project really has; null until they have been listed. */
   const [knownAssetIds, setKnownAssetIds] = useState<Set<string> | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
-  const [lightbox, setLightbox] = useState<{ url: string; name: string } | null>(null);
+  const [lightbox, setLightbox] = useState<{ assetId: string; name: string } | null>(null);
   const [uploading, setUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const uploadTargetRef = useRef<string | null>(null);
@@ -158,11 +159,6 @@ const LocationDatabase: React.FC<Props> = ({ editor, style }) => {
     setLightbox(null);
     if (locationDatabaseOpen && projectId) void refreshAssets();
   }, [locationDatabaseOpen, projectId, refreshAssets]);
-
-  const getAssetUrl = useCallback(
-    (assetId: string) => (projectId ? api.getAssetUrl(projectId, assetId) : ''),
-    [projectId],
-  );
 
   /** A location's images, without any whose asset has since been deleted from the project. */
   const imageIdsOf = useCallback(
@@ -447,7 +443,7 @@ const LocationDatabase: React.FC<Props> = ({ editor, style }) => {
               className={`sp-row${shown?.id === loc.id ? ' current' : ''}`}
               onClick={() => setSelectedId(loc.id)}
             >
-              {thumbId ? <img className="sp-row-thumb" src={getAssetUrl(thumbId)} alt="" loading="lazy" /> : <span className="sp-row-thumb empty" aria-hidden="true" />}
+              {thumbId && projectId ? <AssetImage className="sp-row-thumb" projectId={projectId} assetId={thumbId} alt="" loading="lazy" /> : <span className="sp-row-thumb empty" aria-hidden="true" />}
               <span className="sp-row-main">
                 <span className="sp-row-name">{loc.name}<span className={`sp-type sp-type-${loc.type}`}>{typeLabel(loc.type)}</span></span>
                 <span className="sp-row-sub">{loc.address || t('locations.noAddress')}</span>
@@ -474,8 +470,8 @@ const LocationDatabase: React.FC<Props> = ({ editor, style }) => {
             <ReferenceImageGallery
               imageIds={imageIds}
               name={loc.name}
-              getUrl={getAssetUrl}
-              onOpen={(assetId) => setLightbox({ url: getAssetUrl(assetId), name: loc.name })}
+              projectId={projectId ?? ''}
+              onOpen={(assetId) => setLightbox({ assetId, name: loc.name })}
               onSetPrimary={(assetId) => changeImages(loc.id, (ids) => [assetId, ...ids.filter((id) => id !== assetId)])}
               onRemove={(assetId) => changeImages(loc.id, (ids) => ids.filter((id) => id !== assetId))}
               altTexts={loc.imageAlts}
@@ -843,14 +839,14 @@ const LocationDatabase: React.FC<Props> = ({ editor, style }) => {
           assets={assets}
           linkedIds={imageIdsOf(shown)}
           emptyText={t('locations.noImageAssets')}
-          getUrl={getAssetUrl}
+          projectId={projectId ?? ''}
           onPick={(assetId) => { setPickerOpen(false); changeImages(shown.id, (ids) => (ids.includes(assetId) ? ids : [...ids, assetId])); }}
           onClose={() => setPickerOpen(false)}
         />
       )}
 
-      {lightbox && (
-        <ImageLightbox url={lightbox.url} name={lightbox.name} onClose={() => setLightbox(null)} />
+      {lightbox && projectId && (
+        <ImageLightbox projectId={projectId} assetId={lightbox.assetId} name={lightbox.name} onClose={() => setLightbox(null)} />
       )}
     </div>
   );

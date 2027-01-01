@@ -279,13 +279,16 @@
     "frontPages": {
       "title": "Front pages",
       "cast": "Cast list",
+      "songs": "Musical numbers",
+      "ranges": "Vocal ranges",
       "sets": "Set list",
       "revisions": "Revision history",
       "interiors": "Interiors",
       "exteriors": "Exteriors",
       "otherSets": "Other sets",
       "pages": "Pages: {{pages}}",
-      "hint": "Printed before page 1 and not numbered. Actors come from Cast & Crew in the Shooting Schedule."
+      "hint": "Printed before page 1 and not numbered. Actors come from Cast & Crew in the Shooting Schedule.",
+      "rangesHint": "Vocal ranges come from the character profiles."
     },
     "blind": {
       "option": "Blind copy (no writer’s name)",
@@ -1663,7 +1666,7 @@
       "script": "Script",
       "length": "Length now",
       "lengthValue": "{{words}} words, {{pages}} pages",
-      "fingerprint": "Fingerprint of the text now (SHA-256)",
+      "fingerprint": "SHA-256 of the script exported as {{format}}",
       "firstSession": "First logged session",
       "lastSession": "Last logged session",
       "sessions": "Writing sessions logged",

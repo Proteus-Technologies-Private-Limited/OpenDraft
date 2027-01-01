@@ -290,13 +290,16 @@
     "frontPages": {
       "title": "Páginas iniciais",
       "cast": "Lista de elenco",
+      "songs": "Números musicais",
+      "ranges": "Extensões vocais",
       "sets": "Lista de cenários",
       "revisions": "Histórico de revisões",
       "interiors": "Interiores",
       "exteriors": "Exteriores",
       "otherSets": "Outros cenários",
       "pages": "Páginas: {{pages}}",
-      "hint": "Impressas antes da página 1 e sem número. Os atores vêm de Elenco e equipe, no Plano de filmagem."
+      "hint": "Impressas antes da página 1 e sem número. Os atores vêm de Elenco e equipe, no Plano de filmagem.",
+      "rangesHint": "As extensões vocais vêm dos perfis dos personagens."
     },
     "blind": {
       "option": "Cópia cega (sem o nome do autor)",
@@ -1705,7 +1708,7 @@
       "script": "Roteiro",
       "length": "Tamanho atual",
       "lengthValue": "{{words}} palavras, {{pages}} páginas",
-      "fingerprint": "Impressão digital do texto atual (SHA-256)",
+      "fingerprint": "SHA-256 do roteiro exportado como {{format}}",
       "firstSession": "Primeira sessão registrada",
       "lastSession": "Última sessão registrada",
       "sessions": "Sessões de escrita registradas",

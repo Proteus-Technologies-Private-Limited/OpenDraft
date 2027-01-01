@@ -723,6 +723,7 @@
       "age": "Âge",
       "birthDate": "Date de naissance",
       "castingLine": "À imaginer comme",
+      "vocalRange": "Tessiture vocale",
       "role": "Rôle",
       "backstory": "Passé",
       "arc": "Arc du personnage",
@@ -742,6 +743,7 @@
       "gender": "p. ex. Homme",
       "age": "p. ex. trentaine",
       "castingLine": "p. ex. Columbo avec un diplôme de droit",
+      "vocalRange": "p. ex. mezzo, de G3 à E5",
       "backstory": "Histoire du personnage, motivations, secrets…",
       "arc": "Comment ce personnage change-t-il au fil de l’histoire…",
       "speechPatternShort": "Phrases courtes, ton formel…",
@@ -852,6 +854,7 @@
     "pronunciationHint": "La lecture à voix haute dit le nom ainsi partout où il apparaît.",
     "birthDateHint": "L’année suffit. Les scènes datées affichent alors son âge.",
     "castingLineHint": "Qui imaginer dans le rôle. Le Dossier de présentation l’imprime sous le nom.",
+    "vocalRangeHint": "Type de voix, note la plus grave et note la plus aiguë. Imprimée sur la page Tessitures vocales de l’export PDF.",
     "interview": {
       "help": "Ajoutez une série de questions, puis répondez comme le ferait le personnage.",
       "add": "Ajouter des questions :",

@@ -574,7 +574,7 @@ const VisualBoardsDialog: React.FC<Props> = ({ onClose, windowed = false, canPop
           assets={assets}
           linkedIds={board.items.flatMap((i) => (i.assetId ? [i.assetId] : []))}
           emptyText={t('boards.noImages')}
-          getUrl={(id) => api.getAssetUrl(projectId, id)}
+          projectId={projectId}
           onPick={(id) => placeImages([{ id, filename: assets.find((a) => a.id === id)?.filename }])}
           onClose={() => setPickerOpen(false)}
         />

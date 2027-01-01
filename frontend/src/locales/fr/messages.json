@@ -238,6 +238,46 @@
         "sceneNumbers": "Numéros de scène"
       }
     },
+    "chapterLengths": {
+      "label": "Longueur des chapitres",
+      "description": "Les chapitres côte à côte : mots, scènes et part de dialogue de chacun",
+      "summary": "Chapitres : {{chapters}} · Mots : {{words}} · Moyenne : {{average}}",
+      "columns": {
+        "part": "Partie",
+        "chapter": "Chapitre",
+        "compared": "Par rapport à la moyenne",
+        "dialogue": "Dialogue"
+      },
+      "untitled": "Sans titre de chapitre",
+      "note": "Les mots ne comprennent ni les titres ni les sauts de scène. Le dialogue est ce qui se trouve entre guillemets, ou après un tiret qui ouvre un paragraphe."
+    },
+    "sentenceRuns": {
+      "label": "Phrases de même longueur",
+      "description": "Suites de phrases qui ont presque toutes la même longueur et peuvent sembler monotones",
+      "summary": "Suites : {{runs}} · Phrases hors dialogue : {{sentences}} · Moyenne de mots par phrase : {{average}}",
+      "columns": {
+        "sentences": "Phrases",
+        "lengths": "Mots de chacune"
+      },
+      "note": "Une suite compte au moins {{least}} phrases consécutives dont la longueur ne varie pas de plus de {{spread}} mots. Une phrase avec du dialogue, un saut de scène ou un nouveau chapitre y met fin."
+    },
+    "dialogueTags": {
+      "label": "Incises de dialogue",
+      "description": "Dit, murmura, siffla : combien de fois chaque incise est employée, et avec quels adverbes",
+      "summary": "Paragraphes avec dialogue : {{speeches}} · Avec incise : {{tagged}} · « Said » ou « asked » : {{plain}} des incises · Avec adverbe : {{adverbs}}",
+      "columns": {
+        "tag": "Incise",
+        "kind": "Type",
+        "adverbs": "Adverbes",
+        "first": "Premier emploi",
+        "example": "Exemple"
+      },
+      "plain": "« Said » ou « asked »",
+      "speaking": "Autre verbe de parole",
+      "action": "Rarement un verbe de parole",
+      "englishOnly": "Les incises de dialogue ne peuvent être trouvées que dans les manuscrits écrits en anglais.",
+      "note": "Les incises sont repérées d’après leur formulation, vérifiez donc les exemples : certaines peuvent manquer ou être autre chose."
+    },
     "characterVoices": {
       "label": "Voix des personnages",
       "description": "Les répliques de deux personnages côte à côte, avec la longueur des phrases et les mots qu’un seul des deux emploie",

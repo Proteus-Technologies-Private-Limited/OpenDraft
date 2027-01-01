@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ReportTable } from '../plugins/registry';
-import { isFigure, reportCellText } from '../utils/scriptReports';
+import { barShare, isFigure, reportCellText } from '../utils/scriptReports';
 import { useBudgetAmountsStore } from '../stores/budgetAmountsStore';
 import { toLoadableUrl } from '../utils/imageAsset';
 
@@ -28,6 +28,19 @@ const ReportThumb: React.FC<{ url: string | null | undefined }> = ({ url }) => {
   }, [url]);
   const src = loaded && loaded.url === url ? loaded.src : null;
   return <td className="reports-thumb">{src && <img src={src} alt="" />}</td>;
+};
+
+/** A cell's text, with a bar as long as its figure where the table asks for one (ReportTable.barColumn). */
+export const ReportCell: React.FC<{ table: ReportTable; value: string | number; column: number; hideMoney: boolean }> = ({ table, value, column, hideMoney }) => {
+  const share = barShare(table, value, column);
+  const text = reportCellText(table, value, hideMoney);
+  if (share === null) return text;
+  return (
+    <span className="report-bar">
+      <span className="report-bar-track" aria-hidden="true"><span style={{ width: `${share * 100}%` }} /></span>
+      <span>{text}</span>
+    </span>
+  );
 };
 
 /** Rows drawn in the preview. The export always carries every row. */
@@ -58,7 +71,7 @@ export const ReportTableView: React.FC<{ table: ReportTable }> = ({ table }) => 
           {table.rows.slice(0, PREVIEW_ROWS).map((row, r) => (
             <tr key={r}>
               {table.rowImages && <ReportThumb url={table.rowImages[r]} />}
-              {row.map((v, c) => <td key={c} className={cellClass(v, c)}>{reportCellText(table, v, hideMoney)}</td>)}
+              {row.map((v, c) => <td key={c} className={cellClass(v, c)}><ReportCell table={table} value={v} column={c} hideMoney={hideMoney} /></td>)}
             </tr>
           ))}
         </tbody>

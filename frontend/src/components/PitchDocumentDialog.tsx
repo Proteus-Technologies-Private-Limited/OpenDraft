@@ -20,13 +20,13 @@ import { useProjectStore } from '../stores/projectStore';
 import { pluginRegistry } from '../plugins/registry';
 import { confirmAction } from '../utils/confirmAction';
 import { projectApi } from '../services/projectApi';
-import { api } from '../services/api';
 import { packageProjectProperties, type SubmissionDetails } from '../utils/submissionPackage';
 import {
   PITCH_CHOICES_KEY, pitchedCharacters, pitchesAsSeries, readPitchChoices, withCharacter, withSeries, type PitchChoices,
 } from '../utils/pitchChoices';
 import { pitchCharacters, pitchDocumentPdf, type PitchText } from '../utils/pitchDocument';
 import { seriesPitchOf, startsAsSeries, SERIES_FIELDS, type SeriesPitch } from '../utils/seriesPitch';
+import { assetPictureUrl } from '../utils/imageAsset';
 import { computeSceneTiming, formatRuntime } from '../utils/scriptTiming';
 
 interface Props {
@@ -46,7 +46,7 @@ const PitchDocumentDialog: React.FC<Props> = ({ doc, pages, canKeep: canChoose, 
   const profiles = useEditorStore((s) => s.characterProfiles);
   const projectId = useProjectStore((s) => s.currentProject?.id);
   const candidates = useMemo(
-    () => pitchCharacters(doc, profiles, (assetId) => (projectId ? api.getAssetUrl(projectId, assetId) : null)),
+    () => pitchCharacters(doc, profiles, (assetId) => (projectId ? assetPictureUrl(projectId, assetId) : null)),
     [doc, profiles, projectId],
   );
   const keptChoices = usePluginDataStore((s) => s.data[PITCH_CHOICES_KEY]);
@@ -57,10 +57,10 @@ const PitchDocumentDialog: React.FC<Props> = ({ doc, pages, canKeep: canChoose, 
     else setOwnChoices(next);
   };
   const picked = pitchedCharacters(choices, candidates);
-  const scriptTypeGroup = useFormattingTemplateStore((s) => s.getActiveTemplate().scriptTypeGroup);
+  const seriesFormat = useFormattingTemplateStore((s) => s.getActiveTemplate().forSeries);
   const [seriesEdits, setSeriesEdits] = useState<Partial<SeriesPitch>>({});
   const series: SeriesPitch = { ...seriesPitchOf(properties), ...seriesEdits };
-  const start = [seriesPitchOf(properties), scriptTypeGroup, properties?.format] as const;
+  const start = [seriesPitchOf(properties), seriesFormat, properties?.format] as const;
   const asSeries = pitchesAsSeries(choices, ...start);
   const [saveToProject, setSaveToProject] = useState(true);
   const [busy, setBusy] = useState(false);

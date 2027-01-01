@@ -1,6 +1,5 @@
 import { restoreSceneNumbering } from '../utils/sceneNumbering';
 import ElementNumberDialog from './ElementNumberDialog';
-import { titlePageWordCountJSON } from '../editor/extensions/TitlePage';
 import { usePluginDataStore } from '../stores/pluginDataStore';
 import { mapElementNumberTarget, type ElementNumberTarget } from '../editor/elementNumberTarget';
 import { collectNumberedElements, elementNumberAt, elementNumbersPluginKey } from '../editor/extensions/ElementNumbers';
@@ -56,23 +55,12 @@ import { spellChecker } from '../editor/spellchecker';
 import { useSpellcheckLanguages } from '../hooks/useSpellcheckLanguages';
 import { t } from '../i18n';
 import { useSuggestModeStore } from '../stores/suggestModeStore';
-import { hasSuggestions, withoutSuggestionsJSON } from '../editor/suggestions';
-import { branchLineAt, docHasBranches, isInteractiveFormat, withPrintedTargets } from '../utils/branches';
-import { activeTargetStyle } from '../utils/branchTargetStyle';
+import { hasSuggestions } from '../editor/suggestions';
+import { branchLineAt, docHasBranches, isInteractiveFormat } from '../utils/branches';
 import { useBranchesStore } from '../stores/branchesStore';
 import BranchesDialog from './BranchesDialog';
 import ChoiceDialog from './ChoiceDialog';
-import type { Editor as TiptapEditor } from '@tiptap/react';
-
-/**
- * The script as it goes out of the app — files, print, sides, plugins: as it
- * stands before any pending suggestion, so nothing nobody has accepted reaches
- * paper (editor/suggestions).
- */
-// The title page's word count is brought up to date first: in a shared session it is not rewritten as people type.
-const scriptJSON = (editor: TiptapEditor) => withoutSuggestionsJSON(titlePageWordCountJSON(editor.state));
-// Where each choice leads is written out: only an .odraft can carry the link.
-const exportJSON = (editor: TiptapEditor) => withPrintedTargets(scriptJSON(editor), activeTargetStyle());
+import { exportJSON, openTextExportOptions, scriptJSON } from '../utils/exportDoc';
 import { downloadFDX, notesLeftOutOfFdx } from '../utils/fdxExporter';
 import { downloadFountain } from '../utils/fountainExporter';
 import { exportFadeIn } from '../utils/osfExporter';
@@ -2764,15 +2752,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const handleExportText = useCallback(async (kind: 'txt' | 'html') => {
     if (!editor) return;
     try {
-      const s = useEditorStore.getState();
       const { downloadTextExport } = await import('../utils/textExport');
-      await downloadTextExport(kind, exportJSON(editor), documentTitle, {
-        template: useFormattingTemplateStore.getState().getActiveTemplate(),
-        leftMargin: s.pageLayout.leftMargin,
-        pageBreaksBefore: s.pageLayout.pageBreaksBefore,
-        sceneNumbersVisible: s.sceneNumbersVisible,
-        sceneHeadingSpaceBefore: s.sceneHeadingSpaceBefore,
-      });
+      await downloadTextExport(kind, exportJSON(editor), documentTitle, openTextExportOptions());
     } catch (err) {
       console.error(`${kind} export failed:`, err);
       showToast(t('menu:toasts.exportFailed', { message: err instanceof Error ? err.message : String(err) }), 'error');
@@ -3149,6 +3130,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
           : null,
       });
       const store = useEditorStore.getState();
+      // Which page a song starts on, and which carry revisions, is known only once this file is laid out.
+      const laidOut = choice.frontPages.songs || choice.frontPages.revisions ? await renderPDF(doc, name, layout, options) : null;
       const frontPages = buildFrontPages(choice.frontPages, {
         doc,
         contacts: store.productionContacts,
@@ -3157,8 +3140,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
         timing: activeTimingOptions(pageLayout),
         headingWords: useSettingsStore.getState().smartTypeLists,
         revisionHistory: store.revisionHistory,
-        // Which pages carry revisions is known only once this file is laid out.
-        revisedPages: choice.frontPages.revisions ? (await renderPDF(doc, name, layout, options)).revisedPages ?? [] : [],
+        revisedPages: laidOut?.revisedPages ?? [],
+        pageLabelOf: laidOut?.pageLabelOf,
         language: menuI18n.language,
       });
       // A font that would not load leaves the script it was for blank on the
@@ -5959,6 +5942,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 <li><strong>Costly Scenes</strong> &mdash; See which scenes make a script look expensive to shoot. <em>Costly Scenes</em> in <em>Tools &rarr; Analytics &rarr; Reports&hellip;</em> lists them by page with the reasons: crowds, stunts, effects, vehicles, night exteriors and locations used only once. It goes by your tags, and also marks what is in the description but not tagged yet.</li>
                 <li><strong>Environmental Impact</strong> &mdash; Find the scenes likely to weigh most on the environment while there is still time to rewrite them. <em>Environmental Impact</em> in <em>Tools &rarr; Analytics &rarr; Reports&hellip;</em> lists them by page with the reasons: travel, night exteriors, rain and snow, fire, crowds and locations used only once, each with a way to cut its impact. It follows Ecoprod&rsquo;s guide for screenwriters and is there for scripts that are filmed.</li>
                 <li><strong>Your First Ten Pages</strong> &mdash; Readers judge a script by its opening. The new <em>First Ten Pages</em> report in <em>Tools &rarr; Analytics &rarr; Reports&hellip;</em> lists who those pages introduce and the words that do it, anyone who speaks before being described, the first sign of conflict, and how much is dialogue.</li>
+                <li><strong>Song List and Vocal Ranges for Musicals</strong> &mdash; Open a musical&rsquo;s script the way theatres expect. Tick <em>Musical numbers</em> in <em>File &rarr; Export &rarr; PDF</em> for a front page of songs by act, with who sings each one and the page it starts on. <em>Vocal ranges</em> adds a page with each singer&rsquo;s range, which you fill in on their character profile.</li>
                 <li><strong>Actor and Scene Chart</strong> &mdash; For stage plays and musicals, the new <em>Actor and Scene Chart</em> in <em>Tools &rarr; Analytics &rarr; Reports&hellip;</em> shows who is on stage on each page, which parts one actor can double, how many actors the play needs, and where there is too little time to change.</li>
                 <li><strong>Tell Readers What Notes You Want</strong> &mdash; A reader copy can open with how far along the draft is and your own questions, such as &ldquo;big picture only, please&rdquo;. Fill them in under <em>File &rarr; Versions &rarr; Share a Reader Copy&hellip;</em> before you make the link, or change them later with <em>Stage and questions&hellip;</em>.</li>
                 <li><strong>What a Character Wants and Needs</strong> &mdash; The Story tab of a character&rsquo;s profile has room for a <em>Want</em>, a <em>Need</em> and the <em>Contradiction</em> between them. Mark the scenes that test each one in <em>Tools &rarr; Character Arcs&hellip;</em>, in Scene Details or on the character&rsquo;s Scenes tab, and the profile and the new <em>Want and Need</em> report show which are never tested.</li>
@@ -5995,6 +5979,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 <li><strong>What a New Draft Changes for the Shoot</strong> &mdash; When the script is revised after you scheduled it, <em>Tools &rarr; Analytics &rarr; Shooting Schedule&hellip;</em> says so, and <em>What Changed&hellip;</em> lists the scenes, cast, tagged items and shoot days affected. You can also open a new draft as a file and see what it would change before you use it.</li>
                 <li><strong>Music Cue Sheet</strong> &mdash; When the film or episode is finished, list its music for the broadcaster and the collecting societies, so that composers get paid. <em>Tools &rarr; Analytics &rarr; Music Cue Sheet&hellip;</em> starts from the songs your script names. Add the writers, publishers, use and length of each piece; it points out what is still missing, and saves the sheet as a PDF or CSV.</li>
                 <li><strong>Hide Budget Amounts</strong> &mdash; <em>Hide amounts</em> in the Budget Top Sheet covers every rate, total and line note on your screen, for when someone is beside you or you are sharing it. You can still work on accounts, lines and days. It covers the budget reports too, and lasts until you choose <em>Show amounts</em>. Exported files still have the amounts.</li>
+                <li><strong>Reports for Novels</strong> &mdash; With a manuscript open, <em>Tools &rarr; Analytics &rarr; Reports&hellip;</em> has three new reports. <em>Chapter Lengths</em> sets your chapters side by side, <em>Same-Length Sentences</em> finds stretches where the sentences are all about as long as each other, and <em>Dialogue Tags</em> counts every <em>said</em>, <em>whispered</em> and <em>hissed</em>, with the adverbs used beside them, in manuscripts written in English.</li>
                 <li><strong>Compare Two Characters&rsquo; Voices</strong> &mdash; Do your characters sound alike? The <em>Character Voices</em> report in <em>Tools &rarr; Analytics &rarr; Reports&hellip;</em> puts any two side by side: how long their sentences are, the words only one of them uses, and all their lines scene by scene.</li>
                 <li><strong>Plan the Inner and Outer Journey</strong> &mdash; In the Beat Board&rsquo;s <em>Templates&hellip;</em>, <em>Inner and Outer Journey</em> lays out eight sequences, with the hook and the lock, and puts how your hero changes inside at the top of each act. A last column asks what each character is for.</li>
                 <li><strong>Page Limits for Self-Tape Sides</strong> &mdash; When you make sides for a self-taped audition, <em>Sides &amp; Selected Pages</em> can now tell you if they run over SAG-AFTRA&rsquo;s page limit. Choose the first self-tape, a low budget one or a later one under <em>Self-tape page limit</em>.</li>
@@ -6007,6 +5992,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 <li><strong>Prompt Book</strong> &mdash; Run the show from your script. In a stage play or musical, <em>Tools &rarr; Analytics &rarr; Prompt Book&hellip;</em> puts numbered light, sound and scenery cues on the words they are called on, with their standbys and the actors&rsquo; moves. They follow the words when the script is revised. Print a cue sheet for the whole show, or a prompt copy with everything in the margin.</li>
                 <li><strong>Import From StudioBinder</strong> &mdash; Open a script exported from StudioBinder as a <code>.sbx</code> file, with its elements, scene numbers and dual dialogue. Choose it in <em>File &rarr; Import &rarr; Script File</em>.</li>
                 <li><strong>Post-Production Script</strong> &mdash; Broadcasters ask for one with a finished episode. <em>File &rarr; Export &rarr; Subtitles, Captions and Dubbing &rarr; Post-Production Script&hellip;</em> puts every line in a Word grid with its time and speaker, the sounds in brackets and the text on screen, with the production ID on every page. Type the finished running time, and where scenes really start, and the times are fitted to them.</li>
+                <li><strong>Also Fixed</strong> &mdash; Reference pictures of characters and locations show in the web version when you are signed in. A short burst of writing counts from your first keystroke, not as 0 minutes. The fingerprint in the <em>Authorship Record</em> matches the script&rsquo;s Plain Text export, so somebody else can check it. Long names far down a report are no longer squeezed in its PDF.</li>
               </ul>
               <div className="about-subsection-title">v2.21.0</div>
               <ul className="about-list">

@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next';
 import { ModalOverlay } from './ModalOverlay';
 import type { Asset } from '../stores/assetStore';
 import AltTextField from './AltTextField';
+import AssetImage from './AssetImage';
 import { editableAltText, exportAlt, readAltText, type AltText, type AltTextMap } from '../utils/altText';
 
 interface GalleryProps {
@@ -20,7 +21,7 @@ interface GalleryProps {
   imageIds: string[];
   /** Who or what the images show — alt text. */
   name: string;
-  getUrl: (assetId: string) => string;
+  projectId: string;
   onOpen: (assetId: string) => void;
   onSetPrimary: (assetId: string) => void;
   onRemove: (assetId: string) => void;
@@ -38,7 +39,7 @@ interface GalleryProps {
  * it off again.
  */
 export const ReferenceImageGallery: React.FC<GalleryProps> = ({
-  imageIds, name, getUrl, onOpen, onSetPrimary, onRemove, altTexts, onAltText,
+  imageIds, name, projectId, onOpen, onSetPrimary, onRemove, altTexts, onAltText,
 }) => {
   const { t } = useTranslation(['story', 'common']);
   const [altOpen, setAltOpen] = useState(false);
@@ -53,8 +54,9 @@ export const ReferenceImageGallery: React.FC<GalleryProps> = ({
   return (
     <div className="char-profile-images">
       <div className="char-profile-images-primary">
-        <img
-          src={getUrl(primary)}
+        <AssetImage
+          projectId={projectId}
+          assetId={primary}
           alt={altOf(primary, name)}
           className="char-profile-image-main"
           onClick={() => onOpen(primary)}
@@ -63,8 +65,9 @@ export const ReferenceImageGallery: React.FC<GalleryProps> = ({
       <div className="char-profile-images-strip">
         {imageIds.map((imgId, idx) => (
           <div key={imgId} className={`char-profile-thumb-wrap${idx === 0 ? ' active' : ''}`}>
-            <img
-              src={getUrl(imgId)}
+            <AssetImage
+              projectId={projectId}
+              assetId={imgId}
               alt={altOf(imgId, numbered(idx))}
               className="char-profile-thumb"
               loading="lazy"
@@ -115,14 +118,14 @@ interface PickerProps {
   linkedIds: string[];
   /** Shown when the project has no image assets at all. */
   emptyText: string;
-  getUrl: (assetId: string) => string;
+  projectId: string;
   onPick: (assetId: string) => void;
   onClose: () => void;
 }
 
 /** Choose one of the project's image assets. */
 export const AssetImagePicker: React.FC<PickerProps> = ({
-  title, assets, linkedIds, emptyText, getUrl, onPick, onClose,
+  title, assets, linkedIds, emptyText, projectId, onPick, onClose,
 }) => {
   const { t } = useTranslation(['story', 'common']);
   const [filter, setFilter] = useState('');
@@ -166,7 +169,7 @@ export const AssetImagePicker: React.FC<PickerProps> = ({
                   onClick={() => { if (!alreadyLinked) onPick(asset.id); }}
                   title={alreadyLinked ? t('characters.alreadyAssociated') : t('characters.associateNamed', { name: asset.original_name })}
                 >
-                  <img src={getUrl(asset.id)} alt={asset.original_name} loading="lazy" />
+                  <AssetImage projectId={projectId} assetId={asset.id} alt={asset.original_name} loading="lazy" />
                   <span className="char-image-picker-name">{asset.original_name}</span>
                   {alreadyLinked && <span className="char-image-picker-linked">{t('characters.linked')}</span>}
                 </div>
@@ -180,19 +183,20 @@ export const AssetImagePicker: React.FC<PickerProps> = ({
 };
 
 interface LightboxProps {
-  url: string;
+  projectId: string;
+  assetId: string;
   /** Who or what the image shows — the dialog's label and the alt text. */
   name: string;
   onClose: () => void;
 }
 
 /** One image, as large as the window allows. */
-export const ImageLightbox: React.FC<LightboxProps> = ({ url, name, onClose }) => {
+export const ImageLightbox: React.FC<LightboxProps> = ({ projectId, assetId, name, onClose }) => {
   const { t } = useTranslation(['story', 'common']);
   return (
     <ModalOverlay dialogLabel={name} className="dialog-overlay char-lightbox-overlay" onClick={onClose}>
       <div className="char-lightbox" onClick={(e) => e.stopPropagation()}>
-        <img src={url} alt={name} />
+        <AssetImage projectId={projectId} assetId={assetId} alt={name} />
         <button type="button" className="char-lightbox-close" aria-label={t('common:close')} onClick={onClose}>&times;</button>
       </div>
     </ModalOverlay>

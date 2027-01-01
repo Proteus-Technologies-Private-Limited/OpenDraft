@@ -238,6 +238,46 @@
         "sceneNumbers": "Números de escena"
       }
     },
+    "chapterLengths": {
+      "label": "Longitud de los capítulos",
+      "description": "Los capítulos uno junto a otro: palabras, escenas y cuánto de cada uno es diálogo",
+      "summary": "Capítulos: {{chapters}} · Palabras: {{words}} · Media: {{average}}",
+      "columns": {
+        "part": "Parte",
+        "chapter": "Capítulo",
+        "compared": "Respecto a la media",
+        "dialogue": "Diálogo"
+      },
+      "untitled": "Sin título de capítulo",
+      "note": "Las palabras no incluyen los títulos ni los saltos de escena. El diálogo es lo que va entre comillas o tras una raya que abre un párrafo."
+    },
+    "sentenceRuns": {
+      "label": "Frases de igual longitud",
+      "description": "Series de frases que miden casi lo mismo y pueden sonar monótonas",
+      "summary": "Series: {{runs}} · Frases fuera del diálogo: {{sentences}} · Media de palabras en cada una: {{average}}",
+      "columns": {
+        "sentences": "Frases",
+        "lengths": "Palabras en cada una"
+      },
+      "note": "Una serie son {{least}} o más frases seguidas cuya longitud no varía en más de {{spread}} palabras. La termina una frase con diálogo, un salto de escena o un capítulo nuevo."
+    },
+    "dialogueTags": {
+      "label": "Acotaciones del diálogo",
+      "description": "Dijo, susurró, siseó: cuántas veces se usa cada acotación y con qué adverbios",
+      "summary": "Párrafos con diálogo: {{speeches}} · Con acotación: {{tagged}} · «Said» o «asked»: {{plain}} de las acotaciones · Con adverbio: {{adverbs}}",
+      "columns": {
+        "tag": "Acotación",
+        "kind": "Tipo",
+        "adverbs": "Adverbios",
+        "first": "Primer uso en",
+        "example": "Ejemplo"
+      },
+      "plain": "«Said» o «asked»",
+      "speaking": "Otro verbo de habla",
+      "action": "No suele ser un verbo de habla",
+      "englishOnly": "Las acotaciones del diálogo solo se pueden encontrar en manuscritos escritos en inglés.",
+      "note": "Las acotaciones se reconocen por su redacción, así que revisa los ejemplos: puede faltar alguna o haber algo que no lo sea."
+    },
     "characterVoices": {
       "label": "Voces de los personajes",
       "description": "Los diálogos de dos personajes lado a lado, con la longitud de las frases y las palabras que solo usa uno de ellos",

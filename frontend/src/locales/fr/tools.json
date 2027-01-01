@@ -290,13 +290,16 @@
     "frontPages": {
       "title": "Pages liminaires",
       "cast": "Liste de la distribution",
+      "songs": "Numéros musicaux",
+      "ranges": "Tessitures vocales",
       "sets": "Liste des décors",
       "revisions": "Historique des révisions",
       "interiors": "Intérieurs",
       "exteriors": "Extérieurs",
       "otherSets": "Autres décors",
       "pages": "Pages : {{pages}}",
-      "hint": "Imprimées avant la page 1, sans numéro. Les acteurs viennent de Distribution et équipe, dans le Plan de tournage."
+      "hint": "Imprimées avant la page 1, sans numéro. Les acteurs viennent de Distribution et équipe, dans le Plan de tournage.",
+      "rangesHint": "Les tessitures viennent des fiches des personnages."
     },
     "blind": {
       "option": "Copie anonyme (sans le nom de l’auteur)",
@@ -1705,7 +1708,7 @@
       "script": "Script",
       "length": "Longueur actuelle",
       "lengthValue": "{{words}} mots, {{pages}} pages",
-      "fingerprint": "Empreinte du texte actuel (SHA-256)",
+      "fingerprint": "SHA-256 du script exporté en {{format}}",
       "firstSession": "Première session relevée",
       "lastSession": "Dernière session relevée",
       "sessions": "Sessions d’écriture relevées",

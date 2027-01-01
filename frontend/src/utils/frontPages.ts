@@ -1,7 +1,8 @@
 /**
- * The front pages of a production draft: the cast with their actors, the sets
- * split into interiors and exteriors, and the revision history. File → Export
- * → PDF puts them between the title page and page 1 (utils/frontPagesPdf).
+ * The front pages of a production draft: the cast with their actors, a
+ * musical's numbers and vocal ranges, the sets split into interiors and
+ * exteriors, and the revision history. File → Export → PDF puts them between
+ * the title page and page 1 (utils/frontPagesPdf).
  *
  * Everything is read from the script being exported and its Cast & Crew list,
  * so an export of some scenes lists the cast and sets of those scenes only.
@@ -14,28 +15,38 @@ import { t } from '../i18n';
 import { characterKey } from './nodeText';
 import { speakingCharacters } from './pageSelection';
 import type { RevisedPage } from './pdfExporter';
+import { collectMusicalNumbers, type MusicalNumber } from './musicalNumbers';
 import type { ProductionContact } from './productionContacts';
 import { coverSheetEntries, formatPageList } from './revisionCoverSheet';
 import { collectReportScenes, knownCharacters, silentAppearances, type ReportScene } from './scriptReports';
 import { parseHeading } from './scriptStatistics';
 import type { TimingOptions } from './scriptTiming';
 import { matchScenePrefixChain, type SmartTypeLists } from './smartTypeLists';
+import { cueParts } from './stagePresence';
 
 export interface FrontPageChoice {
   cast: boolean;
+  songs: boolean;
+  ranges: boolean;
   sets: boolean;
   revisions: boolean;
 }
 
 export interface FrontPageRow {
   text: string;
-  /** Printed at the far edge of the line: the actor, or a revision's date. */
+  /** Printed at the far edge of the line: the actor, a song's singers, or a revision's date. */
   value?: string;
   /** Join `text` to `value` with a line of dots. */
   leader?: boolean;
   bold?: boolean;
   /** Set in under the row above: a room of a set, the pages of a revision. */
   indent?: boolean;
+  /** A song's number, in a column of its own before `text`. */
+  number?: string;
+  /** The page a song is on, in a column of its own after `value`. */
+  page?: string;
+  /** An act's heading, in the middle of the page above its songs. */
+  center?: boolean;
 }
 
 export interface FrontPageColumn {
@@ -60,6 +71,8 @@ export interface FrontPageInput {
   revisionHistory: readonly RevisionHistoryEntry[];
   /** The pages of this file that carry revisions, from its own layout. */
   revisedPages: RevisedPage[];
+  /** The printed number of the page a top-level block starts on, from the same layout. */
+  pageLabelOf?: (nodeIndex: number) => string;
   /** The interface language, for dates. */
   language?: string;
 }
@@ -67,8 +80,11 @@ export interface FrontPageInput {
 /** The chosen front pages, in the order they print. A list with nothing in it is left out. */
 export function buildFrontPages(choice: FrontPageChoice, input: FrontPageInput): FrontPage[] {
   const scenes = choice.cast || choice.sets ? collectReportScenes(input.doc, input.timing) : [];
+  const songs = choice.songs || choice.ranges ? collectMusicalNumbers(input.doc) : [];
   const pages = [
     ...(choice.cast ? [castPage(input, scenes)] : []),
+    ...(choice.songs ? [songPage(input, songs)] : []),
+    ...(choice.ranges ? [rangePage(input, songs)] : []),
     ...(choice.sets ? [setPage(input, scenes)] : []),
     ...(choice.revisions ? [revisionPage(input)] : []),
   ];
@@ -108,6 +124,61 @@ function castPage(input: FrontPageInput, scenes: ReportScene[]): FrontPage {
       rows: [...parts].map(([key, name]) => {
         const actor = (actors.get(key) ?? []).join(' / ');
         return actor ? { text: name, value: actor, leader: true } : { text: name };
+      }),
+    }],
+  };
+}
+
+/** A number the writer gave the song: "#3 TITLE", "3A. TITLE", "No. 3 TITLE", but not "99 RED BALLOONS". */
+const SONG_NUMBER = /^(?:(?:#|no\.)\s*(\d+[a-z]?)[.:)]?|(\d+[a-z]?)[.:)])(?:\s+(?:[-\u2013\u2014]\s+)?|$)/i;
+
+/** The parts who sing under these cues, once each: "MARY & TOM" is two when both speak or sing alone too. */
+function singingParts(cues: readonly string[], alone: ReadonlySet<string>): string[] {
+  return [...new Set(cues.map((cue) => characterKey(cue) || cue).flatMap((name) => {
+    const parts = cueParts(name, alone);
+    return parts.length ? parts : [name]; // ALL is worth printing beside a song
+  }))];
+}
+
+const cueKeys = (doc: JSONContent) => new Set(speakingCharacters(doc).map(characterKey).filter(Boolean));
+
+/** Every song under its act, with who sings it and the page it starts on, as the New Musicals Inc. guide sets them out. */
+function songPage(input: FrontPageInput, songs: MusicalNumber[]): FrontPage {
+  const alone = cueKeys(input.doc);
+  const listed = songs.filter((song) => song.title || song.singers.length).map((song) => {
+    const number = SONG_NUMBER.exec(song.title);
+    return { ...song, own: (number?.[1] ?? number?.[2])?.toUpperCase(), name: number ? song.title.slice(number[0].length) : song.title };
+  });
+  const numbered = listed.some((song) => song.own);
+  return {
+    title: t('tools:pdfExport.frontPages.songs'),
+    columns: [{
+      rows: listed.flatMap((song, i): FrontPageRow[] => [
+        ...(song.act && song.act !== listed[i - 1]?.act ? [{ text: song.act, center: true }] : []),
+        {
+          text: song.name,
+          number: numbered ? song.own ?? '' : String(i + 1),
+          value: singingParts(song.singers, alone).join(', '),
+          leader: true,
+          page: input.pageLabelOf?.(song.nodeIndex) ?? '',
+        },
+      ]),
+    }],
+  };
+}
+
+/** Everyone who sings, in the order they are first heard singing, then anyone else in the script with a range filled in. */
+function rangePage(input: FrontPageInput, songs: MusicalNumber[]): FrontPage {
+  const alone = cueKeys(input.doc);
+  const ranges = new Map(input.characterProfiles.map((p) => [characterKey(p.name), p.vocalRange?.trim() ?? '']));
+  const singers = songs.flatMap((song) => song.singers).flatMap((cue) => cueParts(characterKey(cue), alone));
+  const names = new Set([...singers, ...[...alone].filter((name) => ranges.get(name))]);
+  return {
+    title: t('tools:pdfExport.frontPages.ranges'),
+    columns: [{
+      rows: [...names].map((name) => {
+        const range = ranges.get(name);
+        return range ? { text: name, value: range, leader: true } : { text: name };
       }),
     }],
   };
