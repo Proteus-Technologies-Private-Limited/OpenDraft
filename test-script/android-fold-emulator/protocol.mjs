@@ -61,6 +61,43 @@ export function imeShown(text) {
   return match[1] === 'true';
 }
 
+/** The apps Android is showing an "isn't responding" or "keeps stopping" dialog for. */
+export function errorDialogPackages(text) {
+  return [...new Set([...text.matchAll(/^\s*Window #\d+ Window\{.*? Application (?:Not Responding|Error): ([\w.]+)/gm)].map(m => m[1]))];
+}
+
+/**
+ * Close such dialogs of other apps, and say whose they were. On a slow runner
+ * the emulator's launcher can hang while it starts; its dialog then lies over
+ * the app and takes every tap and key. Stopping that app closes its dialog.
+ * One for the app under test is a real failure, so it is reported, not closed.
+ */
+export function closeOtherAppDialogs({ shell, pkg, closed = [] }) {
+  const found = errorDialogPackages(shell('dumpsys', 'window', '-a', 'windows'));
+  if (found.includes(pkg)) throw new Error(`Android reports that ${pkg} stopped or is not responding`);
+  for (const other of found) {
+    shell('am', 'force-stop', other);
+    closed.push(other);
+    console.log(`closed Android's error dialog for ${other}`);
+  }
+  return found;
+}
+
+/**
+ * Tap a field and wait for the keyboard. The tap is repeated only after a
+ * dialog that may have taken it was closed: a field that ignores a tap it did
+ * get has to fail.
+ */
+export async function showKeyboard({ shell, pkg, tap, closed }, options) {
+  let tapped = false;
+  await waitFor('actual Android soft keyboard', async () => {
+    if (imeShown(shell('dumpsys', 'input_method'))) return true;
+    if (closeOtherAppDialogs({ shell, pkg, closed }).length) tapped = false;
+    else if (!tapped) { await tap(); tapped = true; }
+    return false;
+  }, options);
+}
+
 /** A missing/stale feature is not proof that the device opened flat. */
 export function flatFeature(snapshot) {
   const native = snapshot?.native;

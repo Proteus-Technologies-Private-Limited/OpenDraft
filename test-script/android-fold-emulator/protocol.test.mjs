@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { activeWakeLocks, bridgeKept, Cdp, displayInputPoint, flatFeature, imeShown, physicalDisplays, pngImage, rotationLock, supportedStates, tableReadMediaState, tableReadServiceReady, waitFor, windowInputFrame } from './protocol.mjs';
+import { activeWakeLocks, bridgeKept, Cdp, closeOtherAppDialogs, displayInputPoint, errorDialogPackages, flatFeature, imeShown, physicalDisplays, pngImage, rotationLock, showKeyboard, supportedStates, tableReadMediaState, tableReadServiceReady, waitFor, windowInputFrame } from './protocol.mjs';
 
 test('parses Android 15 named playback states and older numeric states', () => {
   for (const state of ['PLAYING(3)', '3']) {
@@ -75,6 +75,47 @@ test('native field taps use the visible app window frame and logical display', (
   assert.throws(() => windowInputFrame(dump + dump, app), /Expected one visible/);
   assert.throws(() => windowInputFrame(dump.replace('frame=[120,80][1720,1680]', ''), app), /no display\/frame/);
   assert.throws(() => windowInputFrame(dump.replace('frame=[120,80][1720,1680]', 'frame=[120,80][120,80]'), app), /empty/);
+});
+const LAUNCHER = 'com.google.android.apps.nexuslauncher';
+const APP = 'com.proteus.opendraft';
+/** An emulator with a field, a keyboard and, over them, an error dialog for `dialog`. */
+function device({ dialog = null, ignoresTaps = false } = {}) {
+  const state = { dialog, keyboard: false, taps: 0, stopped: [] };
+  const shell = (...args) => {
+    if (args[1] === 'input_method') return `mInputShown=${state.keyboard}`;
+    if (args[1] === 'force-stop') { state.stopped.push(args[2]); if (state.dialog === args[2]) state.dialog = null; return ''; }
+    return `  Window #5 Window{fe0f42 u0 StatusBar}:\n${state.dialog ? `  Window #6 Window{b4a9048 u0 Application Not Responding: ${state.dialog}}:
+    WindowStateAnimator{deed33c Application Not Responding: ${state.dialog}}:\n` : ''}  Window #9 Window{8cebcf0 u0 ${APP}/${APP}.MainActivity}:\n`;
+  };
+  const tap = () => { state.taps++; if (!state.dialog && !ignoresTaps) state.keyboard = true; };
+  return { state, shell, tap };
+}
+test('finds whose error dialog Android is showing', () => {
+  assert.deepEqual(errorDialogPackages(device({ dialog: LAUNCHER }).shell('dumpsys', 'window')), [LAUNCHER]);
+  assert.deepEqual(errorDialogPackages(`  Window #3 Window{a1 u0 Application Error: ${APP}}:\n`), [APP]);
+  assert.deepEqual(errorDialogPackages(device().shell('dumpsys', 'window')), []);
+});
+test("closes another app's dialog before tapping a field for the keyboard", async () => {
+  const { state, shell, tap } = device({ dialog: LAUNCHER }); const closed = [];
+  await showKeyboard({ shell, pkg: APP, tap, closed }, { timeout: 500, interval: 1 });
+  assert.deepEqual([closed, state.stopped, state.taps], [[LAUNCHER], [LAUNCHER], 1]);
+});
+test('taps again only when a dialog may have taken the tap', async () => {
+  const late = device(); const closed = [];
+  await showKeyboard({ shell: late.shell, pkg: APP, closed, tap: () => {
+    if (!late.state.taps) late.state.dialog = LAUNCHER;
+    late.tap();
+  } }, { timeout: 500, interval: 1 });
+  assert.equal(late.state.taps, 2);
+  const deaf = device({ ignoresTaps: true });
+  await assert.rejects(showKeyboard({ shell: deaf.shell, pkg: APP, tap: deaf.tap, closed }, { timeout: 40, interval: 1 }), /soft keyboard did not become ready/);
+  assert.equal(deaf.state.taps, 1);
+});
+test("never closes the app's own error dialog", async () => {
+  const own = device({ dialog: APP });
+  assert.throws(() => closeOtherAppDialogs({ shell: own.shell, pkg: APP }), /not responding/);
+  await assert.rejects(showKeyboard({ shell: own.shell, pkg: APP, tap: own.tap }, { timeout: 20, interval: 1 }), /opendraft stopped or is not responding/);
+  assert.deepEqual([own.state.stopped, own.state.taps], [[], 0]);
 });
 class Socket extends EventTarget {
   sent = [];
