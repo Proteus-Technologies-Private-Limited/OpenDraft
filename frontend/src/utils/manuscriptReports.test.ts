@@ -5,6 +5,7 @@ import { DEFAULT_TIMING_OPTIONS } from './scriptTiming';
 import { barShare, reportsFor, type ReportInput } from './scriptReports';
 import { chapterLengthsReport, dialogueTagsReport, sameLengthRuns, sentenceRunsReport } from './manuscriptReports';
 import { speechSpans, tagAfter, tagBefore, usesSingleQuotes } from './dialogueTags';
+import { splitWords } from './textSegmentation';
 import { MANUSCRIPT_TEMPLATE, SHORT_STORY_TEMPLATE } from '../stores/templates/manuscriptTemplate';
 
 const T = (type: string, text: string, attrs?: Record<string, unknown>): JSONContent => ({ type, attrs, content: [{ type: 'text', text }] });
@@ -90,6 +91,30 @@ describe('Same-Length Sentences', () => {
     expect(of(10, 12, 13, 11)).toEqual([[10, 12, 13, 11]]);
     expect(of(10, 12, 14, 11)).toEqual([]);
     expect(of(30, 5, 5, 6, 5, 20, 20, 21, 22, 3)).toEqual([[5, 5, 6, 5], [20, 20, 21, 22]]);
+  });
+});
+
+describe('writing without spaces between words', () => {
+  const short = '雨が降った。';
+  const long = '彼は古い灯台の階段をゆっくりと上りながら、二十年前の嵐の夜のことを思い出していた。';
+
+  it('tells its sentences apart by their words, not its spaces', () => {
+    expect(sentenceRunsReport(input([p(short + long + short + long + short + long)])).rows).toEqual([]);
+    expect(sentenceRunsReport(input([p(short.repeat(4))])).rows).toHaveLength(1);
+    const chinese = sentenceRunsReport(input([p('下雨了。他沿着旧灯塔的楼梯慢慢往上走，想起了二十年前那个暴风雨的夜晚。他停下。灯塔的灯已经二十年没有熄灭过，所以村里的人都相信它永远不会熄灭。')]));
+    expect(chinese.rows).toEqual([]);
+  });
+
+  it('counts Thai, and English words among Japanese', () => {
+    expect(splitWords('เขาเดินขึ้นบันไดประภาคารช้าๆ').length).toBeGreaterThan(3);
+    expect(splitWords('彼はNew Yorkへ行った。')).toEqual(expect.arrayContaining(['New', 'York']));
+    expect(splitWords('“Don’t go,” she said — twice.')).toHaveLength(5);
+  });
+
+  it('measures chapters by words too', () => {
+    const words = chapterLengthsReport(input([chapter('一'), p(short), chapter('二'), p(long)])).rows.map((row) => row[2] as number);
+    expect(words[0]).toBeGreaterThan(1);
+    expect(words[1]).toBeGreaterThan(words[0] * 3);
   });
 });
 

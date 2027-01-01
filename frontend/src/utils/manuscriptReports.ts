@@ -21,7 +21,8 @@ import { sentencesOf } from './characterVoicesReport';
 import { jsonBlockText, singleLine } from './nodeText';
 import { isNonPrintingType } from './nonPrinting';
 import { elementIdOf } from './pageBreaks';
-import { countWords, type ReportInput } from './scriptReports';
+import { countWords as countSpaced, type ReportInput } from './scriptReports';
+import { isUnspaced, splitWords } from './textSegmentation';
 import { countTags, speechSpans, usesSingleQuotes, type Span } from './dialogueTags';
 
 export const isProse = (template: Pick<FormattingTemplate, 'scriptTypeGroup'>) => template.scriptTypeGroup === 'Prose';
@@ -76,6 +77,9 @@ function readChapters(input: ReportInput): Chapter[] {
   for (const p of prose) p.speech = speechSpans(p.text, single);
   return chapters;
 }
+
+/** As the title page counts them, except in writing without spaces, which would be one word a line. */
+const countWords = (text: string) => (isUnspaced(text) ? splitWords(text).length : countSpaced(text));
 
 const chapterName = (chapter: Chapter) => chapter.title || t('messages:reports.chapterLengths.untitled');
 const wordsIn = (chapter: Chapter) => chapter.paragraphs.reduce((n, p) => n + countWords(p.text), 0);
@@ -146,7 +150,7 @@ function narration({ text, speech, apart }: Paragraph): Array<Sentence | null> {
     from = span.to;
   }
   return sentencesOf(masked + text.slice(from)).map((s) => (s.includes(SPEECH) ? null
-    : { text: s, words: s.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length }));
+    : { text: s, words: splitWords(s).length }));
 }
 
 /** The longest runs, left to right, none sharing a sentence with the next. */
