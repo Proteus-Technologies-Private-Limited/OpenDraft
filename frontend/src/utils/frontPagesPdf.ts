@@ -32,6 +32,8 @@ interface Line {
   number?: string;
   page?: string;
   center?: boolean;
+  /** Goes on from the line above, on the same sheet. */
+  joined?: boolean;
   /** How far short of the right-hand edge `value` ends, to leave room for `page`. */
   inset?: number;
 }
@@ -66,7 +68,7 @@ export function drawFrontPages(pages: readonly FrontPage[], title: string, area:
       });
       y += lineHeight * 2;
       const fits = Math.max(1, Math.floor((bottom - y) / lineHeight + 1e-6));
-      const shown = beforeHeading(columns, from, fits);
+      const shown = linesThatStay(columns, from, fits);
       columns.forEach((lines, i) => {
         const x = left + i * (width + gutter);
         lines.slice(from, from + shown).forEach((line, n) => {
@@ -79,14 +81,13 @@ export function drawFrontPages(pages: readonly FrontPage[], title: string, area:
   return sheets;
 }
 
-/** How many lines to put on a sheet: all that fit, less an act's heading left at the foot without a song. */
-function beforeHeading(columns: ReadonlyArray<Array<Line | null>>, from: number, fits: number): number {
+/** How many lines to put on a sheet: all that fit, without splitting a song or leaving an act's heading at the foot. */
+function linesThatStay(columns: ReadonlyArray<Array<Line | null>>, from: number, fits: number): number {
   const [lines] = columns;
   if (columns.length > 1 || lines.length <= from + fits) return fits;
   let end = from + fits;
-  if (!lines[end - 1]) end--;
-  while (lines[end - 1]?.center) end--;
-  return end < from + fits && lines[end]?.center && end > from ? end - from : fits;
+  while (end > from && (lines[end]?.joined || (lines[end - 1] ?? lines[end - 2])?.center)) end--;
+  return end > from ? end - from : fits; // a song longer than a sheet has to be split
 }
 
 function drawLine(line: Line, left: number, right: number, y: number, pen: FrontPagePen): void {
@@ -137,7 +138,7 @@ function songLines(row: FrontPageRow, rows: readonly FrontPageRow[], width: numb
   const room = width - indent - inset;
   const titles = wrap(row.text, room, false, pen);
   const singers = row.value ?? '';
-  const names = singers.split(/(?<=,) /);
+  const names = singers.split(', ').map((name, i, all) => (i < all.length - 1 ? `${name},` : name));
   const beside = room - gap - pen.measure(titles[titles.length - 1] ?? '', false);
   const shares = pen.measure(singers, false) <= beside || beside >= Math.max(room / 3, widest(names));
   if (!shares) titles.push('');
@@ -153,11 +154,11 @@ function songLines(row: FrontPageRow, rows: readonly FrontPageRow[], width: numb
   const last = titles.length - 1;
   return [
     ...titles.map((text, i): Line => ({
-      text, bold: false, indent, inset,
+      text, bold: false, indent, inset, joined: i > 0,
       ...(i === 0 && row.number ? { number: `${row.number}.` } : {}),
       ...(i === last ? { value: values[0] || undefined, leader: row.leader, page: row.page } : {}),
     })),
-    ...values.slice(1).map((value): Line => ({ text: '', bold: false, indent, inset, value })),
+    ...values.slice(1).map((value): Line => ({ text: '', bold: false, indent, inset, value, joined: true })),
   ];
 }
 

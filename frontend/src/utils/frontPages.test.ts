@@ -243,4 +243,27 @@ describe('drawing', () => {
       expect(drawn.filter((d) => d.text.startsWith('SONG'))).toHaveLength(songs);
     }
   });
+
+  it('keeps a song and all its singers on one sheet', () => {
+    const singers = ['MARY', 'TOM', 'THE WAITER', 'THE DOCTOR', 'THE GHOST'];
+    for (let songs = 0; songs < 24; songs++) {
+      const { drawn } = numbers([
+        ...Array.from({ length: songs }, (_, i) => ({ number: `${i}`, text: `SONG ${i}`, value: 'ANN', page: '1' })),
+        { number: '99', text: 'A LONG TITLE FOR A SONG', value: singers.join(', '), leader: true, page: '9' },
+        { number: '100', text: 'LAST', value: 'ANN', page: '9' },
+      ]);
+      const from = drawn.findIndex((d) => d.text === '99.');
+      const lines = drawn.slice(from, drawn.findIndex((d) => d.text === '100.')).filter((d) => d.text !== 'PILOT' && d.text !== 'MUSICAL NUMBERS');
+      expect(singers.every((name) => lines.some((d) => d.text.includes(name)))).toBe(true);
+      expect(new Set(lines.map((d) => d.sheet)).size).toBe(1);
+    }
+  });
+
+  it('still prints a song with more singers than a sheet holds', () => {
+    const singers = Array.from({ length: 40 }, (_, i) => `SINGER NUMBER ${i}`);
+    const { drawn } = numbers([{ number: '1', text: 'FINALE', value: singers.join(', '), leader: true, page: '9' }]);
+    const all = drawn.map((d) => d.text).join(' ');
+    expect(singers.every((name) => all.includes(name))).toBe(true);
+    expect(Math.max(...drawn.map((d) => d.y))).toBeLessThanOrEqual(area.bottom);
+  });
 });
