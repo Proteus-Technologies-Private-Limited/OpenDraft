@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Import &amp; Export - OpenDraft User Manual</title>
+  <meta name="description" content="Import &amp; Export in OpenDraft, the free screenwriting app: work with Final Draft, Fountain, Fade In, Highland, WriterDuet, Celtx, StudioBinder, Scrivener, PDF, RTF and plain text formats.">
+  <link rel="canonical" href="https://open-draft.com/user-manual/import-export.html">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="../images/OpenDraft.png">
+</head>
+<body>
+
+<header class="header">
+  <button class="menu-toggle" onclick="toggleSidebar()" aria-label="Toggle menu">&#9776;</button>
+  <a href="index.html" class="header-logo">
+    <img src="../images/OpenDraft.png" alt="OpenDraft">
+    <span>OpenDraft Manual</span>
+  </a>
+  <div class="header-search">
+    <span class="search-icon">&#128269;</span>
+    <input type="text" id="searchInput" placeholder="Search the manual..." autocomplete="off">
+    <span class="search-shortcut">/</span>
+  </div>
+  <nav class="header-nav">
+    <a href="../about/">Home</a>
+    <a href="https://github.com/Proteus-Technologies-Private-Limited/OpenDraft" target="_blank">GitHub</a>
+    <a href="https://github.com/Proteus-Technologies-Private-Limited/OpenDraft/releases" target="_blank">Download</a>
+  </nav>
+</header>
+
+<div class="search-results" id="searchResults"></div>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Getting Started</div>
+    <a href="index.html" class="sidebar-link">Home</a>
+    <a href="getting-started.html" class="sidebar-link">Getting Started</a>
+    <a href="installation.html" class="sidebar-link">Installation</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Writing</div>
+    <a href="writing-screenplay.html" class="sidebar-link">Writing Your Screenplay</a>
+    <a href="formatting.html" class="sidebar-link">Formatting</a>
+    <a href="title-page.html" class="sidebar-link">Title Page</a>
+    <a href="find-replace.html" class="sidebar-link">Find &amp; Replace</a>
+    <a href="spell-check.html" class="sidebar-link">Spell Check</a>
+    <a href="ai-assistant.html" class="sidebar-link">AI Assistant</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Story Planning</div>
+    <a href="scene-navigator.html" class="sidebar-link">Scene Navigator</a>
+    <a href="index-cards.html" class="sidebar-link">Index Cards</a>
+    <a href="beat-board.html" class="sidebar-link">Beat Board</a>
+    <a href="outline.html" class="sidebar-link">Outline</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Characters &amp; Notes</div>
+    <a href="characters.html" class="sidebar-link">Character Profiles</a>
+    <a href="script-notes.html" class="sidebar-link">Script Notes</a>
+    <a href="sidekick.html" class="sidebar-link">Sidekick</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Analysis</div>
+    <a href="script-statistics.html" class="sidebar-link">Script Statistics &amp; Timing</a>
+    <a href="table-read.html" class="sidebar-link">Table Read</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Production</div>
+    <a href="tags.html" class="sidebar-link">Tags &amp; Entities</a>
+    <a href="locations.html" class="sidebar-link">Location Profiles</a>
+    <a href="scene-details.html" class="sidebar-link">Scene Details</a>
+    <a href="revision-mode.html" class="sidebar-link">Revision Mode</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Projects &amp; Files</div>
+    <a href="projects.html" class="sidebar-link">Managing Projects</a>
+    <a href="version-history.html" class="sidebar-link">Version History</a>
+    <a href="backups.html" class="sidebar-link">Backups &amp; Recovery</a>
+    <a href="import-export.html" class="sidebar-link active">Import &amp; Export</a>
+    <a href="format-compatibility.html" class="sidebar-link">Format Compatibility</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Collaboration</div>
+    <a href="collaboration.html" class="sidebar-link">Real-Time Collaboration</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Customization</div>
+    <a href="themes.html" class="sidebar-link">Themes</a>
+    <a href="page-setup.html" class="sidebar-link">Page Setup</a>
+    <a href="keyboard-shortcuts.html" class="sidebar-link">Keyboard Shortcuts</a>
+    <a href="accessibility.html" class="sidebar-link">Accessibility</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Developers</div>
+    <a href="plugin-development.html" class="sidebar-link">Plugin &amp; Add-on Development</a>
+  </div>
+</nav>
+
+<main class="main">
+  <div class="content">
+
+    <div class="breadcrumb">
+      <a href="index.html">Home</a><span class="sep">/</span>Import &amp; Export
+    </div>
+
+    <h1>Import &amp; Export</h1>
+    <p class="page-subtitle">Work with Final Draft, Fountain, Fade In, Highland, WriterDuet, Celtx, StudioBinder, Scrivener, PDF, RTF and plain text formats.</p>
+
+    <h2 id="import">Importing Scripts</h2>
+
+    <p>OpenDraft can import screenplays from other software. Go to <strong>File &gt; Import</strong> and select a file.</p>
+
+    <h3 id="import-fdx">Final Draft (.fdx)</h3>
+    <p>Import scripts from Final Draft, the industry-standard screenwriting software. You don&rsquo;t need Final Draft installed, so this is also a free way to turn an .fdx file into a PDF or Word file: see <a href="https://open-draft.com/blog/convert-final-draft-to-pdf-or-word.html" target="_blank" rel="noopener">How to convert Final Draft to PDF or Word</a>. OpenDraft preserves:</p>
+    <ul>
+      <li>All screenplay elements and formatting</li>
+      <li>Character profiles</li>
+      <li>Character highlighting colors</li>
+      <li>Page layout settings</li>
+    </ul>
+
+    <h3 id="import-fountain">Fountain (.fountain)</h3>
+    <p>Import scripts written in Fountain format. Fountain is an open, plain-text markup language for screenwriting. Many free tools can create Fountain files. Emphasis markup (<code>*italic*</code>, <code>**bold**</code>, <code>_underline_</code>), forced elements (<code>!</code>, <code>~</code>, <code>.</code>, <code>&gt;</code>, <code>@</code>), centred text (<code>&gt;text&lt;</code>) and page breaks (<code>===</code>) are all recognised.</p>
+
+    <p>Fountain&rsquo;s outlining markup comes through as well, and stays off the printed page:</p>
+    <ul>
+      <li><strong>Sections</strong> (<code>#</code>, <code>##</code>, <code>###</code>&hellip;) become Section elements, nested to the depth their hashes describe, and appear in the Scene Navigator&rsquo;s <strong>Structure</strong> tab. They are kept separate from New Act and End of Act, which are act markers that <em>do</em> print.</li>
+      <li><strong>Synopses</strong> (<code>= &hellip;</code>) are filed on the scene heading or Section they sit under.</li>
+      <li><strong>Notes</strong> (<code>[[ &hellip; ]]</code>) become Note elements, whether they stand alone or sit inside a line.</li>
+      <li>The <strong>boneyard</strong> (<code>/*&nbsp;&hellip;&nbsp;*/</code>) is commented-out text, and is dropped.</li>
+    </ul>
+
+    <h3 id="import-fadein">Fade In (.fadein) and Open Screenplay Format (.osf)</h3>
+    <p>Open scripts saved by <a href="https://www.fadeinpro.com/" target="_blank" rel="noopener">Fade In</a> directly &mdash; there is no need to export to another format first. A <code>.fadein</code> file is a compressed Open Screenplay Format document, and OpenDraft reads both it and plain <code>.osf</code> files. Imported:</p>
+    <ul>
+      <li>All screenplay elements &mdash; scene headings, action, character, parenthetical, dialogue, transition and shot</li>
+      <li>Custom element styles, mapped to whichever built-in element they are based on</li>
+      <li>Bold, italic, underline, strikethrough, highlighting, fonts and sizes</li>
+      <li>Title page, scene numbers, dual dialogue, centring and page breaks</li>
+      <li>Scene synopses and paragraph notes</li>
+    </ul>
+
+    <h3 id="import-highland">Highland (.highland)</h3>
+    <p>Open scripts saved by <a href="https://quoteunquoteapps.com/highland-pro/" target="_blank" rel="noopener">Highland</a> directly. A <code>.highland</code> file is a compressed bundle with the script inside it as Fountain, so it imports exactly as a <code>.fountain</code> file would: every element, the title page, scene numbers, dual dialogue, sections, synopses and notes. The document takes its name from the script&rsquo;s title.</p>
+    <p>Highland&rsquo;s own extras &mdash; the bin, sprints, gender analysis, character highlighting and images &mdash; are left behind. A Highland document written as Markdown rather than a screenplay still opens, read as Fountain; check its elements afterwards.</p>
+
+    <h3 id="import-wdz">WriterDuet (.wdz)</h3>
+    <p>Open a <code>.wdz</code> file saved by <a href="https://www.writerduet.com/" target="_blank" rel="noopener">WriterDuet</a> or WriterSolo. Imported:</p>
+    <ul>
+      <li>Scene headings, action, character, parenthetical, dialogue, transition, shot, text, notes, acts and outline sections</li>
+      <li>Bold, italic and underline</li>
+      <li>Page breaks</li>
+      <li>The title page &mdash; WriterDuet keeps it as free lines, so OpenDraft sorts them into title, credit, author, draft, date, copyright and contact by what they say</li>
+    </ul>
+    <p>WriterDuet does not publish its file format, so dual dialogue, scene numbers, comments and revision colours are not read from a <code>.wdz</code>. When you need those, use <strong>Export &gt; Final Draft</strong> in WriterDuet and import the <code>.fdx</code> instead. An element type OpenDraft does not recognise comes in as Action, and you are told which.</p>
+
+    <h3 id="import-wdt">WriterDuet template (.wdt)</h3>
+    <p>A WriterDuet template holds formatting, not a script. Importing one starts a new script laid out as the template is, and named after the file. The template&rsquo;s formatting becomes the script&rsquo;s own format, saved with it:</p>
+    <ul>
+      <li>Page margins</li>
+      <li>Each element&rsquo;s indents, alignment and space above</li>
+      <li>Capitals, bold, italic, underline, text and highlight colours, and fonts</li>
+      <li>Double spacing, and elements that start a new page</li>
+      <li>The template&rsquo;s own elements, each based on the element it behaves like, with what comes after Enter and Tab</li>
+    </ul>
+    <p>The paper size is not in the file, so the page is US Letter. WriterDuet&rsquo;s Image and Outline elements are left out.</p>
+
+    <h3 id="import-celtx">Celtx (.celtx)</h3>
+    <p>Open a project file from the desktop version of <a href="https://www.celtx.com/" target="_blank" rel="noopener">Celtx</a>. Imported:</p>
+    <ul>
+      <li>Film and AV scripts: scene headings, action, character, parenthetical, dialogue, transition, shot and text</li>
+      <li>Stage plays (acts and stage directions), radio scripts (sound, voice and music cues, production notes) and comic scripts (pages, panels, captions and balloons), each mapped to the closest OpenDraft element</li>
+      <li>The title page: title, byline, author, based on, copyright and contact</li>
+      <li>Scene numbers &mdash; production numbering such as 12A is shown and locked &mdash; and page breaks you inserted</li>
+      <li>Bold, italic and underline</li>
+    </ul>
+    <p>A Celtx project can hold several scripts; the first one is imported and you are told the others were skipped. Storyboards, catalog items and breakdowns are not imported. The current Celtx web app saves to the cloud rather than to <code>.celtx</code> files &mdash; export Final Draft or PDF from it and import that.</p>
+
+    <h3 id="import-studiobinder">StudioBinder (.sbx)</h3>
+    <p>Open a <code>.sbx</code> script file exported from <a href="https://www.studiobinder.com/" target="_blank" rel="noopener">StudioBinder</a>. Imported:</p>
+    <ul>
+      <li>Scene headings, action, character, parenthetical, dialogue, transition, shot, general text and acts</li>
+      <li>Dual dialogue, page breaks and omitted scenes</li>
+      <li>Scene numbers, when they are in order &mdash; production numbering such as 12A is shown and locked</li>
+      <li>Bold, italic and underline</li>
+    </ul>
+    <p>The file has no title page, so add one with <strong>Format &gt; Title Page</strong>. StudioBinder does not publish its file format, so compare the imported script with the original, especially dual dialogue. An element type OpenDraft does not recognise comes in as Action, and you are told which.</p>
+
+    <h3 id="import-scrivener">Scrivener (.scriv)</h3>
+    <p>Import a <a href="https://www.literatureandlatte.com/scrivener/overview" target="_blank" rel="noopener">Scrivener</a> 2 or 3 project. The script is what Scrivener would compile: the documents in the <strong>Draft</strong> folder, in binder order, leaving out any with <em>Include in Compile</em> turned off. Research, notes, snapshots and the trash are not imported.</p>
+    <p>A Scrivener project is a folder, so how you pick it depends on where you are:</p>
+    <ul>
+      <li><strong>Desktop app:</strong> choose the <code>.scriv</code> project itself, or the <code>.scrivx</code> file inside its folder.</li>
+      <li><strong>Web and mobile:</strong> zip the whole <code>.scriv</code> folder (on a Mac, right-click it and choose <em>Compress</em>; on Windows, <em>Send to &rarr; Compressed (zipped) folder</em>) and import the <code>.zip</code>.</li>
+    </ul>
+    <p>Scrivener keeps each document as a rich text file, so the project is read the way an <a href="#import-rtf">RTF</a> is: each line&rsquo;s element is worked out from where it sits, and you check it in the Import Preview before anything replaces the open script. A script written in Scrivener&rsquo;s script mode comes across best; prose comes in as action.</p>
+
+    <div class="callout callout-info">
+      <span class="callout-icon">&#8505;&#65039;</span>
+      <div class="callout-content">
+        <p><strong>Tip:</strong> If a file from one of these apps will not open, OpenDraft says why &mdash; for instance that it is not a valid archive, or has no script inside. Exporting Final Draft (<code>.fdx</code>) or Fountain from the original app always works as a fallback.</p>
+      </div>
+    </div>
+
+    <h3 id="import-pdf">PDF (.pdf)</h3>
+    <p>Import a screenplay you only have as a PDF &mdash; a script someone sent you, or one from an application you no longer use. (To turn it into a Final Draft file, see <a href="https://open-draft.com/blog/convert-pdf-screenplay-to-final-draft.html" target="_blank" rel="noopener">How to convert a PDF screenplay to Final Draft</a>.) A PDF holds no screenplay elements, only text placed on the page, so OpenDraft reads each line by where it sits: the indent of a character cue, a parenthetical or dialogue, and what the line says, the way you read a script yourself. It brings back:</p>
+    <ul>
+      <li>Scene headings, action, character cues, parentheticals, dialogue, transitions and shots</li>
+      <li>Scene numbers printed in the margins, kept on their headings &mdash; production numbering such as 12A is shown and locked, as it would be from Final Draft</li>
+      <li>The title page: title, credit, author, contact and draft</li>
+      <li>Dual dialogue</li>
+      <li>Speeches carried over a page, joined back together without the <code>(MORE)</code> and <code>(CONT&rsquo;D)</code></li>
+    </ul>
+    <p>Page numbers, headers, <code>CONTINUED</code> lines, revision asterisks and watermarks are left out. Bold, italics and revision colours are not read back.</p>
+
+    <div class="callout callout-info">
+      <span class="callout-icon">&#8505;&#65039;</span>
+      <div class="callout-content">
+        <p><strong>Tip:</strong> A PDF has to contain text you can select. A scanned script is a picture of pages and cannot be imported. A PDF that needs a password to open has to be saved without one first.</p>
+      </div>
+    </div>
+
+    <h4 id="import-pdf-preview">Checking the import before it goes in</h4>
+    <p>Reading a PDF by its indents is never perfect for a script laid out by another application &mdash; and when it goes wrong, it usually goes wrong for a whole kind of line at once, such as every character cue read as centred action. So before a PDF replaces the open script, OpenDraft shows an <strong>Import Preview</strong>: every paragraph in order, with the element it was read as, the scene it falls in, and the page and indent it came from.</p>
+    <ol>
+      <li><strong>Select the lines that were misread.</strong> Click a line to select it, <kbd>Shift</kbd>-click to select a range, and <kbd>&#8984;</kbd>/<kbd>Ctrl</kbd>-click or tick its box to add a line. <kbd>&#8593;</kbd>/<kbd>&#8595;</kbd> move through the list and <kbd>&#8984;</kbd>/<kbd>Ctrl</kbd>+<kbd>A</kbd> selects every line shown.</li>
+      <li><strong>Widen the selection in one step.</strong> <strong>Same type</strong> selects every line of the element(s) you have selected; <strong>Same indent</strong> selects every line that sat at the same indent, in the same case &mdash; usually exactly the lines that were misread together.</li>
+      <li><strong>Set their element</strong> with the <strong>Set type</strong> menu, or press <kbd>1</kbd>&ndash;<kbd>8</kbd> (in the order the menu lists them). Changed lines are highlighted, and <strong>Undo</strong> or <strong>Revert all</strong> take changes back.</li>
+      <li>Use <strong>Show</strong> to list only one element, or only the lines you have changed.</li>
+      <li>Press <strong>Import</strong> to bring the script in with your corrections, or <strong>Cancel</strong> to leave the open script exactly as it was.</li>
+    </ol>
+    <p>On a phone or tablet, tick the boxes to select several lines, and tap <strong>Range&hellip;</strong> and then a line to select everything from the last line you picked to that one. Dual dialogue is shown but cannot be changed here &mdash; fix it in the script after importing. Lines can only be given a different element in the preview; to split or join paragraphs, edit them after importing.</p>
+    <p>The preview appears wherever a PDF is imported: <strong>File &gt; Import</strong>, the welcome screen, dragging a PDF onto the editor, opening one from your computer or phone, and <strong>Import Script</strong> in a project.</p>
+
+    <h3 id="import-rtf">Rich Text Format (.rtf)</h3>
+    <p>Import a screenplay saved as RTF from Final Draft, Movie Magic Screenwriter, Fade In or a word processor. Like a PDF, an RTF file keeps no screenplay elements, only how each paragraph is laid out, so OpenDraft lays the paragraphs out as they would print &mdash; with their indents (set directly or by a paragraph style), leading tabs, alignment, spacing and page breaks &mdash; and reads them the way it reads a PDF, except that each paragraph stays whole however it wraps or wherever a page breaks it. Screenwriting apps save character names, scene headings and transitions as you typed them and show them in capitals only through the element&rsquo;s style, which an RTF does not carry, so OpenDraft puts them back in capitals. A character name typed with the action&rsquo;s settings is still read as a character when the speech follows it, and centred text stays centred. A title page on its own first page comes in as the title page. The same <a href="#import-pdf-preview">Import Preview</a> opens first, so a misread kind of line can be fixed in one step.</p>
+    <p>Text in any code page comes across, Japanese, Chinese and Korean included. Fonts, colours, pictures, hidden text, headers and footers are not imported, and each cell of a table becomes a paragraph of its own, at the left margin. OpenDraft does not register itself to open <code>.rtf</code> files from your computer, since word processors use them too: import them with <strong>File &gt; Import</strong>, the welcome screen, by dragging the file onto the editor, or with <strong>Import Script</strong> in a project.</p>
+
+    <h3 id="import-txt">Plain Text (.txt)</h3>
+    <p>Import plain text files. OpenDraft will attempt to detect screenplay element types based on formatting conventions (indentation, capitalization, etc.).</p>
+
+    <div class="callout callout-info">
+      <span class="callout-icon">&#8505;&#65039;</span>
+      <div class="callout-content">
+        <p><strong>Tip:</strong> For best results when importing plain text, make sure your text follows standard screenplay formatting conventions (scene headings in all caps starting with INT./EXT., character names in all caps and centered, etc.).</p>
+      </div>
+    </div>
+
+    <h3 id="paste-fountain">Paste as Fountain</h3>
+    <p>To bring in part of a script rather than a whole file, copy the Fountain text and use <strong>Edit &gt; Paste as Fountain</strong> (or <kbd>Shift</kbd>+<kbd>Cmd</kbd>/<kbd>Ctrl</kbd>+<kbd>V</kbd>, also on the right-click menu). The pasted text is run through the Fountain parser and inserted at the cursor as real screenplay elements, instead of landing as one block of whatever element you were already in.</p>
+
+    <p>A single line of ordinary text is the exception. Fountain calls anything it does not recognise Action, so pasting <em>Across the yard</em> in the middle of a scene heading would otherwise break the heading in two and drop an Action line between the halves. Text like that is inserted at the cursor instead, keeping the element you are in &mdash; exactly as an ordinary paste would. Anything Fountain does recognise, including a line you have marked as Action yourself with a leading <code>!</code>, still arrives as its own element.</p>
+
+    <div class="callout callout-info">
+      <span class="callout-icon">&#8505;&#65039;</span>
+      <div class="callout-content">
+        <p><strong>Tip:</strong> This is the quickest way to move a scene from a forum post, an email, a notes app or another screenwriting tool into your script.</p>
+      </div>
+    </div>
+
+    <h2 id="open-in-place">Open A File Where It Lives</h2>
+
+    <p>Importing brings a copy of a screenplay into your library. <strong>Opening in place</strong> does something different: it edits the file itself, wherever it is, and <strong>Save</strong> writes back to it.</p>
+
+    <ol class="steps">
+      <li>Go to <strong>File &gt; Open File from Disk</strong> on the desktop, or <strong>File &gt; Open from Files</strong> on phones and tablets.</li>
+      <li>Pick a <code>.odraft</code>, <code>.fdx</code>, <code>.fountain</code>, <code>.fadein</code>, <code>.osf</code> or <code>.txt</code> file.</li>
+      <li>Write. <kbd>&#8984;</kbd><kbd>S</kbd> saves straight back to the original file &mdash; including files in iCloud Drive, Google Drive or Dropbox.</li>
+    </ol>
+
+    <p>On the desktop, a screenplay you open by double-clicking it in Finder or Explorer stays attached to itself the same way, so Save updates that file rather than filing a copy in your library.</p>
+
+    <div class="callout callout-info">
+      <span class="callout-icon">&#8505;&#65039;</span>
+      <div class="callout-content">
+        <p><strong>Opening another application&rsquo;s format?</strong> OpenDraft says what saving back to it can and cannot carry before you start. Notes, tags, beats and character profiles have nowhere to live in a <code>.fdx</code> or <code>.fountain</code> file, so use <strong>File &gt; Save to Library As</strong> to keep a lossless <code>.odraft</code> copy alongside it.</p>
+      </div>
+    </div>
+
+    <h2 id="preview">Read A Script Without Opening It</h2>
+
+    <p>With OpenDraft installed on your computer, Finder and Explorer can show a script before you open it: the title page, then the script laid out as a screenplay. This works for <code>.odraft</code>, <code>.fdx</code>, <code>.fountain</code>, <code>.fadein</code>, <code>.highland</code>, <code>.osf</code>, <code>.wdz</code> and <code>.celtx</code> files.</p>
+
+    <ul>
+      <li><strong>Mac:</strong> select the file in Finder and press <kbd>Space</kbd>. If nothing but an icon appears, open OpenDraft once, then check that it is turned on in <strong>System Settings</strong> with the other Quick Look extensions. The Mac App Store version of OpenDraft does not have previews yet.</li>
+      <li><strong>Windows:</strong> press <kbd>Alt</kbd><kbd>P</kbd> in Explorer to show the preview pane, then click the file.</li>
+    </ul>
+
+    <p>A preview is for reading only. It leaves out notes, sections and pictures, and uses the standard screenplay layout for every script, so a stage play or a script with its own format looks different once you open it. If another app on your computer already previews one of these file types, you may see that app&rsquo;s preview instead.</p>
+
+    <h2 id="export">Exporting Scripts</h2>
+
+    <p>Everything below is under <strong>File &gt; Export</strong>, in groups: <strong>PDF</strong>, <strong>Script File</strong>, <strong>Story and Production</strong>, <strong>Submissions and Pitch</strong> and <strong>Subtitles, Captions and Dubbing</strong>. A manuscript also has <strong>Book</strong>, a script with audio/video rows has <strong>AV Script</strong>, a podcast or radio play has <strong>Podcast Chapters and Transcript</strong>, and formats from add-ons are under <strong>Add-ons</strong>. On phones and tablets, exporting opens the system share sheet so you can put the file in Files, Drive, Dropbox, or send it straight to someone.</p>
+
+    <h3 id="export-fdx">Final Draft (.fdx)</h3>
+    <p>Go to <strong>File &gt; Export &gt; Script File &gt; Final Draft (.fdx)</strong>. This creates a <code>.fdx</code> file that can be opened in Final Draft or any software that supports the format. Preserved data includes:</p>
+    <ul>
+      <li>All screenplay elements and formatting</li>
+      <li>Character names and descriptions (rich text descriptions are converted to plain text, since FDX only supports plain text in character bios)</li>
+      <li>Character highlighting colors</li>
+      <li>Tag categories and entities</li>
+    </ul>
+
+    <div class="callout callout-info">
+      <span class="callout-icon">&#8505;&#65039;</span>
+      <div class="callout-content">
+        <p><strong>Note on character profiles:</strong> OpenDraft's extended character fields &mdash; Role, Backstory, and character images &mdash; are preserved in OpenDraft's native save format but are not included in FDX exports. The FDX format (used by Final Draft) only supports character name, plain text description, and highlight color.</p>
+      </div>
+    </div>
+
+    <h3 id="export-fountain">Fountain (.fountain)</h3>
+    <p>Go to <strong>File &gt; Export &gt; Script File &gt; Fountain (.fountain)</strong>. This creates a plain-text Fountain file that can be opened in any Fountain-compatible editor or version control system.</p>
+
+    <div class="callout callout-warning">
+      <span class="callout-icon">&#9888;&#65039;</span>
+      <div class="callout-content">
+        <p>
+          <strong>Fountain cannot carry every element.</strong> It has no General element, so OpenDraft
+          writes General as forced Action (<code>!</code>). Import that file again and the text comes
+          back as <strong>Action, not General</strong>. The same applies to Shot, New Act, End of Act,
+          Show/Episode and Cast List. Use <code>.fdx</code>, <code>.docx</code> or <code>.odraft</code>
+          if you need those preserved &mdash; see
+          <a href="format-compatibility.html">Format Compatibility</a> for the full mapping.
+        </p>
+      </div>
+    </div>
+
+    <h3 id="export-fadein">Fade In (.fadein)</h3>
+    <p>Go to <strong>File &gt; Export &gt; Script File &gt; Fade In (.fadein)</strong>. This writes a Fade In document &mdash; an Open Screenplay Format archive that Fade In 3 and 4 both open. It carries a great deal more than Fountain does:</p>
+    <ul>
+      <li>All screenplay elements, and custom element styles</li>
+      <li>Bold, italic, underline and strikethrough, colour and highlighting</li>
+      <li>Per-selection font and size, and hard line breaks</li>
+      <li>Forced page breaks, scene numbers, synopses and dual dialogue</li>
+      <li>The title page</li>
+    </ul>
+    <p>Notes, tags, beats and character profiles have no home in the format, so they are left out rather than written as something Fade In would misread. Keep a <code>.odraft</code> copy if you need them.</p>
+
+    <h3 id="export-docx">Microsoft Word (.docx)</h3>
+    <p>Dual dialogue exports both speeches in a borderless two-column table, keeping cues, parentheticals, inline styles and line breaks. Word controls pagination for long exchanges. Importing the file restores the two dialogue columns.</p>
+    <p>Go to <strong>File &gt; Export &gt; Script File &gt; Microsoft Word (.docx)</strong> for a formatted document to share with people who do not use screenwriting software.</p>
+
+    <p>Text colour is kept in the exact colour you picked. Highlights become Word&rsquo;s own highlights, so Word&rsquo;s highlighter can remove or change them like any other. Word has only a fixed set of highlight colours, so each highlight takes the one closest to yours: a pale yellow becomes Word&rsquo;s yellow, a sky blue its turquoise, an orange its red.</p>
+
+    <p>To keep the exact highlight colours instead, turn on <strong>Settings &gt; Print &amp; Export &gt; Keep the exact highlight colors</strong>. Word then treats each highlight as shading behind the text, not as a highlight. Word&rsquo;s highlighter cannot remove shading. To remove it in Word, select the text and choose <strong>Home &gt; Borders &gt; Borders and Shading &gt; Shading</strong>, then set <strong>Fill</strong> to <strong>No Color</strong>.</p>
+
+    <p>Importing a Word file brings colours and highlights back, whether they were made in OpenDraft or with Word&rsquo;s highlighter. A file exported with Word highlights comes back in Word&rsquo;s colours; one exported with exact colours comes back exactly as it was.</p>
+
+    <p>The title page is included unless you have turned it off in <strong>Format &gt; Title Page</strong> &mdash; see <a href="title-page.html#include-in-output">Leaving the Title Page Out</a>.</p>
+
+    <p>The title is written in Word&rsquo;s <em>Title</em> style, and acts and scene headings are headings in Word&rsquo;s outline, so the Navigation pane lists them and a screen reader can move through the script by them. The file carries the script&rsquo;s title in its properties, and its language when you have set one in <a href="script-statistics.html#genre-pacing">Genre &amp; Pacing</a>.</p>
+
+    <h3 id="export-odt">OpenDocument Text (.odt)</h3>
+    <p>Go to <strong>File &gt; Export &gt; Script File &gt; OpenDocument Text (.odt)</strong> for a document that opens in LibreOffice, OpenOffice, Google Docs and other word processors that read the open standard.</p>
+    <p>Each element is written in a paragraph style of its own &mdash; <em>Scene Heading</em>, <em>Action</em>, <em>Character</em>, <em>Dialogue</em> and so on &mdash; with the indents, capitals and alignment it has on the page, so changing one style in the word processor changes every element of that kind. The page size, margins, header and footer come across, and the header and footer start on the page your <a href="page-setup.html">Page Setup</a> says. The title page has a page of its own with no header or footer, and is included unless you have <a href="title-page.html#include-in-output">turned it off</a>. Dual dialogue is a borderless two-column table, as in Word. The title, acts and scene headings are headings, so LibreOffice&rsquo;s Navigator lists them, a screen reader can move through them, and a PDF exported from LibreOffice is tagged with them.</p>
+    <p>Bold, italic, underline and strikethrough are kept; text colours, highlights, revision marks and script notes are not. The word processor lays out the pages itself, so page breaks can fall in different places from OpenDraft&rsquo;s; export a PDF when the pages must match.</p>
+
+    <h3 id="export-odraft">OpenDraft (.odraft)</h3>
+    <p>Go to <strong>File &gt; Export &gt; Script File &gt; OpenDraft (.odraft)</strong>. This is the lossless one: the script plus its notes, tags, beats, character profiles and images, in a single file. Use it to move a screenplay between machines, or to keep a complete copy of your own. It is the same format <a href="backups.html">backups</a> are written in.</p>
+
+    <h3 id="export-text">Plain Text (.txt) and Web Page (.html)</h3>
+    <p>Go to <strong>File &gt; Export &gt; Script File &gt; Plain Text (.txt)</strong> or <strong>Web Page (.html)</strong>. Both lay the script out the way the page does &mdash; each element at its indent and width, in its case, with the blank lines your formatting template puts before it. Plain text is ten characters to the inch, so it lines up in any monospaced font and pastes cleanly into email; the title page comes first, and a page break is a form feed. The web page is one file with its styles inside it that opens in any browser; it marks the title, acts and scene headings as headings, in order with no level skipped, so a screen reader can move through it by them. The title page is the page&rsquo;s banner and the script its main region, and a <strong>Skip to the script</strong> link, shown when it has keyboard focus, jumps past the title page. The page declares the script&rsquo;s language when you have set one in <a href="script-statistics.html#genre-pacing">Genre &amp; Pacing</a>. Notes and pictures are left out of both.</p>
+
+    <h3 id="alt-text">Alt text on pictures</h3>
+
+    <p>Give a picture a short description for readers who can&rsquo;t see it: select it and fill in <strong>Alt text</strong> in the Format panel, or open its menu and choose <strong>Alt Text&hellip;</strong>. Storyboard frames, beat pictures, mood-board pictures and character and location photos have the same field. Tick <strong>Decorative</strong> for a picture a reader would miss nothing without. The description goes with the picture into Word and ODT exports and the storyboard PDF, which is tagged for screen readers; a decorative picture is marked so they pass over it. With <strong>Tag exported PDFs for screen readers</strong> on in <strong>Settings &gt; Accessibility</strong>, the script PDF is tagged too, so the description is read where the picture is. Final Draft and Fountain files can&rsquo;t hold alt text. <a href="script-statistics.html#accessibility-checks">Script Health</a> lists the pictures that still have none.</p>
+
+    <h3 id="export-pdf">PDF</h3>
+    <p>Go to <strong>File &gt; Export &gt; PDF &gt; PDF&hellip;</strong>. The PDF is formatted to industry-standard screenplay specifications.</p>
+
+    <p>Before exporting to PDF, you may want to:</p>
+    <ul>
+      <li>Turn off note highlights (<strong>View &gt; Note Highlights</strong>)</li>
+      <li>Turn off tag highlights (<strong>View &gt; Tag Highlights</strong>)</li>
+      <li>Check your <a href="page-setup.html">Page Setup</a> settings</li>
+    </ul>
+
+    <p><strong>Bookmarks and document details.</strong> Every PDF OpenDraft writes has bookmarks in the viewer&rsquo;s sidebar: one for each act, with its scenes under it (or one for each scene, in a script without acts), so a reader can jump to any scene. A bookmark carries the scene&rsquo;s number when the PDF prints scene numbers. Sides and revised pages keep the bookmarks of the scenes on the pages they include, on the pages they are now on, including a scene that starts on a page left out. The PDF also carries its title (the name it is exported under, such as &ldquo;Ferry - Sides&rdquo;, which the viewer shows instead of the file name), the author from the title page when the title page is printed (a copy without it carries no name), and its language for screen readers. The language is set only when the script&rsquo;s own text makes it clear, whatever language the app is in: most of its letters must be in one alphabet, and where several languages share it (English, Spanish, French, Portuguese and Turkish, say) its common words must clearly be one language&rsquo;s. Otherwise it is left unset. A password-protected PDF keeps its bookmarks and title, encrypted with the rest, but leaves out the language.</p>
+
+    <h3 id="export-pdf-options">PDF Export Options</h3>
+    <p>The <strong>Export PDF</strong> dialog opens before the file is written. Use it to print part of the script, or to change how this one copy looks, without making a copy of the script first:</p>
+    <ul>
+      <li><strong>Range</strong> &mdash; export a run of scenes: choose the first and last in <strong>From</strong> and <strong>To</strong>. They start at the first and last scene, so the whole script is exported unless you change them.</li>
+      <li><strong>Pick scenes</strong> &mdash; tick any combination of scenes. All scenes start ticked. Type in <strong>Search scenes&hellip;</strong> to narrow the list; <strong>All</strong> and <strong>None</strong> act only on the scenes shown, so you can search, press <strong>None</strong>, then clear the search to untick a group at once. Picked scenes always come out in script order. <strong>Export PDF</strong> stays greyed out until at least one scene is ticked.</li>
+      <li><strong>Title page</strong> &mdash; starts with the script&rsquo;s own setting, the checkbox at the bottom of <strong>Format &gt; Title Page</strong> (see <a href="title-page.html#include-in-output">Leaving the Title Page Out</a>).</li>
+      <li><strong>Page numbers</strong> &mdash; on by default. Turned off, only the page-number fields are taken out of your header and footer; the rest of the line stays as you wrote it, so <code>Page {page} - Draft:</code> prints as <code>Draft:</code>.</li>
+      <li><strong>Scene numbers</strong> &mdash; starts with whether scene numbers are showing in the script.</li>
+      <li><strong>One scene per page</strong> &mdash; starts every scene on a fresh sheet. The first scene follows the title page (or the opening <code>FADE IN:</code>) as usual rather than getting a page to itself.</li>
+      <li><strong>Text colors and highlights</strong> &mdash; on by default: text prints in the colours you gave it, with its highlights behind. Untick it for a clean black-on-white copy. OpenDraft remembers your choice, so the dialog opens the way you left it, and printing, revised pages and sides follow the same choice. Bold, italic, underline and strikethrough print either way.</li>
+      <li id="highlight-characters"><strong>Highlight lines of</strong> &mdash; tick characters to mark their cues, parentheticals and dialogue as with a highlighter pen, each in its own colour (the first ticked is yellow, then green, blue, pink, orange and purple). An actor can find their lines at a glance. The highlight prints even with text colours off; a clean copy then highlights only those lines.</li>
+      <li id="pdf-page-colors"><strong>Page colors</strong> &mdash; <em>White paper</em> by default. <em>Dark Pages</em> or <em>Midnight</em> gives the PDF the page and text colors of that <a href="themes.html#dark-pages">theme</a>, for a script read on a tablet, a pitch shown on a screen, or a reader who prefers dark pages. Black text turns light and white turns dark; colored text and highlights stay readable on the dark page. Choose white paper for anything that will be printed.</li>
+      <li><strong>Watermark</strong> &mdash; prints faint diagonal text across every page. The text starts as <code>CONFIDENTIAL</code> and can be changed. For a password or a separate copy for each recipient, use <a href="#export-pdf-secure">PDF with a Watermark or Password</a> instead.</li>
+      <li id="large-print"><strong>Large print (18 pt)</strong> &mdash; a copy for a reader with low vision, following RNIB&rsquo;s clear print guidance: 18 point type in a plain sans-serif face, black on white. The paper, margins and indents stay as they are, so the lines wrap sooner and the script runs to more pages; the pages are numbered afresh, and locked page numbers are not used. Highlighted lines still print.</li>
+      <li><strong>Front pages</strong> &mdash; a cast list, a set list and a revision history before page 1, and for a musical its songs and vocal ranges. See <a href="#front-pages">Front Pages</a>.</li>
+      <li><strong>Only the first pages</strong> &mdash; saves just the opening pages, for an excerpt such as the first 90 to 100 pages the Black List asks for. Enter the number of pages; it starts at 100. The title page goes with them when it is ticked, and the file name says what it holds, for example <em>My Script - First 100 Pages</em>. It works for screenplays and manuscripts alike.</li>
+      <li><strong>Blind copy (no writer&rsquo;s name)</strong> &mdash; for a contest that reads without names. See <a href="#blind-copy">Blind Copy</a>.</li>
+      <li><strong>Add Content Credentials (C2PA)</strong> &mdash; signs the file, so that a checker shows changes made without signing it again. See <a href="#content-credentials">Content Credentials</a>.</li>
+    </ul>
+    <p>These choices apply only to this export. They don&rsquo;t change the script&rsquo;s own settings, and the dialog starts fresh each time. A partial export numbers its pages from 1, and its file name says what it holds, for example <em>My Script - Scenes 3-7</em> or <em>My Script - Selected Scenes</em>. The opening matter before the first scene heading is included only when scene 1 is. An act break just before a scene goes with that scene. To keep the full script&rsquo;s page and scene numbers on a few pages, for an actor&rsquo;s sides, use <a href="#export-sides">Sides &amp; Selected Pages</a>.</p>
+    <p>Locked page numbers such as 12A appear only when you export the whole script without <strong>One scene per page</strong>. File &gt; Print and the other PDF exports don&rsquo;t use this dialog.</p>
+
+    <h3 id="front-pages">Front Pages</h3>
+    <p>A production draft usually opens with lists for the cast and crew. Tick the ones you want under <strong>Front pages</strong> in the <strong>Export PDF</strong> dialog. They go between the title page and page 1, each on a sheet of its own, and are not numbered, so the script keeps its page numbers.</p>
+    <ul>
+      <li><strong>Cast list</strong> &mdash; the speaking parts in the order they are first heard, then the characters who are in a scene without a line. The actor beside each one comes from <a href="script-statistics.html#cast-crew">Cast &amp; Crew</a>, in the Shooting Schedule. A part with no actor yet has its name only.</li>
+      <li><strong>Musical numbers</strong> &mdash; every song under its act: its number, its title, who sings it and the page it starts on. The option is there once the script has a <em>Song Title</em>. A number typed in the title is used (<code>#3</code>, <code>3.</code> or <code>No. 3</code>); if no title has one, the songs are numbered in order. The singers are the characters with lyrics in the song. A song with no lyrics has no name beside it.</li>
+      <li><strong>Vocal ranges</strong> &mdash; everyone who sings, with the <strong>Vocal range</strong> from their <a href="characters.html#profiles">character profile</a>, such as <em>Mezzo, G3 to E5</em>. A singer with none filled in has their name only.</li>
+      <li><strong>Set list</strong> &mdash; the places in the scene headings, once each, under <em>Interiors</em> and <em>Exteriors</em>. An INT./EXT. set is in both. Rooms are listed under their set: <code>INT. MAPLE HOUSE - KITCHEN - NIGHT</code> puts KITCHEN under MAPLE HOUSE. Places without INT. or EXT. go under <em>Other sets</em>, and omitted scenes are left out.</li>
+      <li><strong>Revision history</strong> &mdash; every revision color, oldest first, with the day it was started and the pages that carry it. The option is there once the script has a revision.</li>
+    </ul>
+    <p>The lists cover what is in the file, so exporting some of the scenes lists only the cast, songs and sets of those scenes. <strong>Only the first pages</strong> is different: the front pages are added to the number of pages you ask for, and the lists still cover the whole script, the pages in the revision history included.</p>
+
+    <h3 id="blind-copy">Blind Copy</h3>
+    <p>Many contests and fellowships refuse a script that says who wrote it. Tick <strong>Blind copy (no writer&rsquo;s name)</strong> in the <strong>Export PDF</strong> dialog to leave you out of that file. Your script is not changed.</p>
+    <ul>
+      <li><strong>Writer&rsquo;s name</strong> starts with the name in the project&rsquo;s properties and on the title page. Use commas between names, and add any other name you go by, such as a pen name.</li>
+      <li><strong>Left out:</strong> your name, contact details, copyright line and WGA registration on the title page, with any other line there that has your name; your name in the header and footer, a surname on its own included; and your name in the file name and in the file&rsquo;s title and author properties. The rest of a header stays, so <code>Doe / {title} / {page}</code> prints the title and the page number. A longer line that only shares a word with your surname or address, such as <em>King of the Hill</em> for a writer called King, stays as it is.</li>
+      <li><strong>Printed notes</strong> are left out too. In the cast list, a part you play yourself has no actor beside it.</li>
+      <li><strong>Places to check</strong> lists the lines that still have your name, email address, phone number or street address, each with its scene. The script&rsquo;s title is listed too if your name is part of it. OpenDraft never changes these lines, since the name may belong to a character. Change them in the script if they give you away.</li>
+    </ul>
+    <p>OpenDraft can only find a name as you typed it. It does not find nicknames, or a name inside a picture on the title page, so look through the PDF before you send it. The file name ends in <em>Blind Copy</em>; some contests ask for a file name of their own. To send a summary with the script, use <strong>Anonymous</strong> in the <a href="#export-submission">Submission Package</a>.</p>
+
+    <h3 id="content-credentials">Content Credentials</h3>
+    <p><strong>Content Credentials</strong> are an open standard, C2PA, for saying inside a file where it came from. Tick <strong>Add Content Credentials (C2PA)</strong> when you export a PDF, or when you <a href="formatting.html#publish-book">publish a manuscript as an EPUB</a>, and the file is signed. A tool that reads C2PA in PDF or EPUB files then shows changes made to it without signing it again, and says:</p>
+    <ul>
+      <li>that OpenDraft made the file, with the version, date and time;</li>
+      <li>what you chose under <strong>AI in the text</strong>: written without generative AI, partly with it, or by it. This is your own statement and is marked as one. OpenDraft does not check it, and with <em>Don&rsquo;t say</em> nothing about AI is put in the file.</li>
+    </ul>
+    <p>What to know before you use it:</p>
+    <ul>
+      <li><strong>A signature alone does not prove that a file is yours or unchanged.</strong> Someone can change the file, remove the credentials and sign it again with a certificate of their own. That certificate can carry the same general name as yours, and a checking tool then shows the same result. To tell the difference, a reader needs your certificate, and has to compare it with the one in the file. Don&rsquo;t rely on Content Credentials by themselves in a dispute.</li>
+      <li>The certificate is made on your device the first time and kept there. No authority vouches for it, so checking tools report the signer as not recognized or not trusted, even when the file itself checks out. It is not proof of who wrote the script.</li>
+      <li>To give a reader your certificate, use <strong>Save Certificate&hellip;</strong>, which saves it as a <code>.pem</code> file. It holds no secret. Send it in a way they trust, not only along with the file.</li>
+      <li>Clearing the browser&rsquo;s data for OpenDraft, or using another browser or device, makes a new certificate the next time you sign. One you shared earlier then no longer matches the files you sign, so save the new one and share it again.</li>
+      <li>The credentials don&rsquo;t name you, but every file you sign on this device carries the same certificate. Leave them off a submission that has to be anonymous if you sign other files under your name.</li>
+      <li>Saving the file again in another program, or adding a comment to the PDF, changes it, and the check then fails. Credentials can also be removed from a file, so a file without them tells you nothing.</li>
+      <li>Nothing is sent anywhere. In a browser, signing needs a secure (<code>https</code>) connection to the server.</li>
+      <li>They can&rsquo;t be added to a PDF with a password, or to a book&rsquo;s print PDF, since print services can refuse a file with something attached.</li>
+      <li>If the file can&rsquo;t be signed, OpenDraft asks whether to save it without the credentials.</li>
+    </ul>
+
+    <h3 id="export-pdf-languages">Scripts in Other Languages</h3>
+    <p>A script doesn&rsquo;t have to be in English to export. OpenDraft carries its own fonts for PDF export, so the PDF looks the same on every computer and phone you send it to, whether or not they have those fonts installed:</p>
+    <ul>
+      <li><strong>Indian scripts</strong> &mdash; Tamil, Hindi, Marathi, Nepali, Bengali, Gujarati, Punjabi, Odia, Telugu, Kannada, Malayalam and Sinhala. Letters are formed exactly as they are on screen: vowel signs sit on the right letter, Tamil&rsquo;s கு, டு and ரு are drawn as the single letters they are, and joined letters such as क्ष and the reph in कर्म come out joined.</li>
+      <li><strong>Cyrillic, Greek, Armenian and Georgian</strong> &mdash; drawn on the same fixed-width grid as English, so the page layout is unchanged.</li>
+      <li><strong>Hebrew and Arabic</strong> &mdash; each line reads right to left, and Arabic letters are joined. The page itself is not mirrored: margins and indents stay where a standard screenplay puts them.</li>
+      <li><strong>Thai</strong>.</li>
+      <li><strong>Chinese, Japanese and Korean</strong> &mdash; these fonts are too large to include, so they are downloaded the first time you export a script that uses them, and kept for next time. That first export needs an internet connection.</li>
+    </ul>
+    <p>Text you copy out of the PDF, or search for in a PDF reader, matches what you typed.</p>
+    <div class="callout callout-info">
+      <span class="callout-icon">&#8505;&#65039;</span>
+      <div class="callout-content">
+        <p><strong>Tip:</strong> If a script uses a writing system OpenDraft can&rsquo;t put in a PDF yet &mdash; Lao, Tibetan, Myanmar, Khmer or Ethiopic, for example &mdash; the export still finishes and tells you which one, rather than leaving gaps without saying so.</p>
+      </div>
+    </div>
+
+    <h3 id="export-pdf-secure">PDF with a Watermark or Password</h3>
+    <p>Go to <strong>File &gt; Export &gt; PDF &gt; PDF with Watermark or Password&hellip;</strong> before sending a script out.</p>
+    <ul>
+      <li><strong>Watermark</strong> &mdash; text across the middle of every page, or a small line at the foot, at the strength you choose. <code>CONFIDENTIAL</code> by default.</li>
+      <li><strong>One copy per recipient</strong> &mdash; type one name per line and each copy is watermarked with its reader&rsquo;s name, so a leaked copy says whose it was. Put <code>{recipient}</code> in the watermark text to place the name yourself (&ldquo;Copy for {recipient}&rdquo;). The copies are saved together in a <code>.zip</code>. Leave <strong>Record these copies in the Distribution List</strong> ticked to note who got one in the <a href="#distribution-list">Distribution List</a>.</li>
+      <li><strong>Password to open</strong>, and whether a reader may <strong>print</strong> or <strong>copy text</strong>.</li>
+    </ul>
+    <div class="callout callout-warning">
+      <span class="callout-icon">&#9888;&#65039;</span>
+      <div class="callout-content">
+        <p>PDF passwords and restrictions use the PDF standard&rsquo;s basic encryption. They stop casual copying, but determined software can remove them. The watermark is what identifies a copy.</p>
+      </div>
+    </div>
+
+    <h3 id="distribution-list">Distribution List</h3>
+    <p><strong>File &gt; Export &gt; Story and Production &gt; Distribution List&hellip;</strong> keeps track of who was sent which draft, and who is missing one. OpenDraft does not send email: make the copies here, send them yourself, then record it.</p>
+    <ul>
+      <li><strong>Add the people</strong> &mdash; under <strong>Add people</strong>, type or paste one person per line: name, email, group. Rows copied from a spreadsheet work too. You can also add everyone in Cast &amp; Crew, or copy the people from another script in the project, such as the last episode.</li>
+      <li><strong>Choose who gets it</strong> &mdash; tick people one by one, or filter by group and tick everyone shown.</li>
+      <li><strong>Make the copies</strong> &mdash; <strong>Make Watermarked PDFs&hellip;</strong> saves a PDF for each person you ticked, with their name as the <a href="#export-pdf-secure">watermark</a>, and records the copies as sent once the files are saved. If the same PDF goes to everyone, press <strong>Copy Email Addresses</strong>, paste them into Bcc in your own email, and then press <strong>Record as Sent</strong>.</li>
+      <li><strong>Say what was sent</strong> &mdash; the date, the draft, its revision color, and whether it was the complete script or only the revised pages.</li>
+    </ul>
+    <p>Each person shows the latest draft they received and any they did not. Someone who gets a complete script is up to date again, even if they missed revised pages before it. Under <strong>Latest draft received</strong>, choose who to show: only the people missing a draft, for example.</p>
+    <p><strong>Sent so far</strong> lists every send, and a send recorded by mistake can be removed there. Taking someone off the list keeps the record of what they were sent. <a href="script-statistics.html#reports">Reports</a> has the same information as <em>Script Distribution</em> and <em>Distribution Log</em>, to save as CSV or PDF.</p>
+    <p>The list is saved in the script, but only you can see it. People you share the project with don&rsquo;t get it with the script, in its earlier versions or in what changed between them, and your list stays as it is when they edit the script. Going back to an older version of the script brings back the list as it was then. The people in a <a href="collaboration.html">live session</a> don&rsquo;t get it either, so it isn&rsquo;t available while a script is edited in one. A script you have shared from your cloud account opens in a live session for you too, so you can&rsquo;t use the list there either. It is also left out of exported <code>.odraft</code> files and project ZIPs, unless you tick <strong>Include the list in exported OpenDraft files and project ZIPs</strong>. Backups keep it.</p>
+
+    <h3 id="export-sides">Sides &amp; Selected Pages</h3>
+    <p>Go to <strong>File &gt; Export &gt; PDF &gt; Sides &amp; Selected Pages&hellip;</strong> to export only some of the script&rsquo;s pages. Every page keeps the page number and scene numbers it has in the full script, so the pages match everyone else&rsquo;s copy.</p>
+    <ul>
+      <li><strong>Sides</strong> &mdash; tick the scenes an actor needs, or choose a character and press <strong>Add</strong> to tick every scene they speak in. With <strong>Cross out the rest of each page</strong> on, the parts of each page that belong to other scenes are struck through, as sides are marked by hand.</li>
+      <li><strong>Pages with a character</strong> &mdash; every page where that character speaks.</li>
+      <li><strong>Pages at a location</strong> &mdash; every page of the scenes set there.</li>
+      <li><strong>Pages with a tag</strong> &mdash; every page holding an element with that <a href="tags.html">production tag</a>, for the department that looks after it.</li>
+    </ul>
+    <p>The title page is never included.</p>
+    <p id="self-tape-limit"><strong>Self-tape page limit.</strong> SAG-AFTRA, the US actors&rsquo; union, limits how many pages an actor can be asked to perform in a self-taped audition. When you make sides for one, choose which self-tape it is under <strong>Self-tape page limit</strong>, and the dialog says how many pages the ticked scenes come to and whether that is over the limit:</p>
+    <ul>
+      <li><strong>First self-tape</strong> &mdash; 8 pages.</li>
+      <li><strong>First self-tape, low budget</strong> &mdash; 5 pages, under the union&rsquo;s Short Project, Ultra Low Budget, Moderate Low Budget, Low Budget Theatrical and Independent New Media agreements.</li>
+      <li><strong>Second or later self-tape</strong> &mdash; 12 pages.</li>
+    </ul>
+    <p>Only the ticked scenes count, in eighths of a page, not the rest of the pages they are printed on. It is a warning: you can still export or print. The choice is there in film and TV formats. The limits are the ones the union published by December 2026; check your own contract if in doubt.</p>
+    <p>Tick <strong>Two pages per sheet (landscape)</strong> to put the pages side by side, two to a landscape sheet of the script&rsquo;s own paper (Letter or A4), scaled down to fit &mdash; the way sides are usually handed out on set. Each page keeps its own page number, scene numbers and cross-outs. With an odd number of pages, the last sheet has one page on it.</p>
+    <p>Under <strong>Highlight lines of</strong>, tick an actor&rsquo;s character to highlight their lines on the sides, as in <a href="#highlight-characters">the PDF export</a>.</p>
+    <p>Tick <strong>Large print (18 pt)</strong> for an actor with low vision: the same pages in <a href="#large-print">large print</a>, one to a sheet. The pages run longer, so their numbers no longer match the full script&rsquo;s; scene numbers stay as they are.</p>
+    <p>The dialog has a <strong>Print&hellip;</strong> button beside <strong>Export PDF&hellip;</strong>, so the same pages can go straight to the printer &mdash; see <a href="#print-selected">Printing selected pages</a>.</p>
+
+    <h3 id="export-outline-beats">Outline and Beat Board</h3>
+    <p><strong>Export &gt; Story and Production &gt; Outline&hellip;</strong> and <strong>Export &gt; Story and Production &gt; Beat Board&hellip;</strong> save the story&rsquo;s structure on its own, to discuss before sharing a draft: as <strong>Markdown</strong>, to paste into a shared document or review in Git, or as a <strong>PDF</strong> to hand round. The dialog shows the Markdown it will save, and lets you choose which acts, sections or columns to include. See <a href="outline.html#export">Exporting the Outline</a> and <a href="beat-board.html#export">Exporting the Beat Board</a>.</p>
+
+    <h3 id="export-subtitles">Subtitles (.srt and .vtt)</h3>
+    <p><strong>Export &gt; Subtitles, Captions and Dubbing &gt; Subtitles (.srt)</strong> and <strong>Subtitles (.vtt)</strong> save every spoken line as a timed caption, for a subtitle editor, a video editor&rsquo;s timeline or a captioning service. Long speeches are split into captions of up to two lines of 42 characters.</p>
+    <ul>
+      <li>In an <strong>AV script</strong>, each line is timed by the duration of the row it is in. Rows without a duration are left out, and only the audio column is used: narration, dialogue and lyrics, not directions or supers.</li>
+      <li>In a <strong>screenplay</strong>, the times come from the runtime estimate (see <a href="script-statistics.html">Script Statistics</a>), including any scene you gave its own time. They are a first draft to sync to the cut.</li>
+    </ul>
+    <p>WebVTT files also name the speaker of each caption.</p>
+
+    <h3 id="export-sdh">Captions for deaf and hard-of-hearing viewers</h3>
+    <p><strong>Export &gt; Subtitles, Captions and Dubbing &gt; Captions for Deaf and Hard of Hearing</strong> saves the same captions with what a viewer who cannot hear also needs, as the Ofcom subtitling guidance describes. The file name ends in <em>SDH</em>.</p>
+    <ul>
+      <li><strong>Speaker names</strong>: a caption starts with the speaker&rsquo;s name, as in <em>MAYA: Not now.</em>, whenever the speaker changes.</li>
+      <li><strong>Sung lines</strong>: lyrics are marked with &#9834; at each end of every caption they are on.</li>
+      <li><strong>Sounds</strong>, in capitals and square brackets on a caption of their own, such as <em>[PHONE RINGS]</em>, for up to 3 seconds. They come from the sound effect and music cues of a radio play or podcast, from the directions in an AV script&rsquo;s audio column, and in a screenplay from words written in capitals in action, the usual way to write a sound. A run of capitals counts as a sound only when it has a word for one in it, such as RINGS, SLAMS, GUNSHOT or FOOTSTEPS, so props, places and people in capitals are left alone. Also left out: a run with a character&rsquo;s name in it, a character&rsquo;s introduction (<em>MAYA PATEL (30s)</em>, <em>DETECTIVE HOLT, fifties</em>), anything in quotes, such as a sign, and text after <em>SUPER:</em>, <em>INSERT:</em>, <em>TITLE:</em> and the like, which is read on screen. The words for sounds are English, so read the sounds through before the file goes out.</li>
+    </ul>
+
+    <h3 id="export-audio-description">Audio Description Script (.ttml)</h3>
+    <p><strong>Export &gt; Subtitles, Captions and Dubbing &gt; Audio Description Script (.ttml)</strong> saves a first draft of the script an audio describer records for blind and partially sighted viewers: what is seen, placed in the gaps between the lines of dialogue so that it never talks over them.</p>
+    <ul>
+      <li>Each run of scene headings and action between two speeches becomes one description, timed over the gap it leaves on the runtime estimate. Scene headings are read the way a describer says them, so <em>INT. JOE&rsquo;S DINER - NIGHT</em> becomes <em>Joe&rsquo;s Diner. Night.</em> Transitions and act breaks are left out, including ones typed as action, such as <em>CUT TO:</em>.</li>
+      <li>A describer speaks about 160 words a minute. A description that takes longer than its gap is kept whole and marked in the file with how long it takes and how long the gap is, so it can be shortened; OpenDraft tells you how many there are when it saves.</li>
+      <li>The file is a W3C DAPT document (Dubbing and Audio description Profiles of TTML2), a pre-recording script that audio description and dubbing tools can read. Its language is the one the script is written in, when OpenDraft can tell; otherwise it is marked as undetermined.</li>
+    </ul>
+    <p>The audio description script is made from a screenplay or a stage or TV script. It is not offered for radio plays and podcasts, which have nothing to see, or for AV scripts, whose video column already describes what is seen.</p>
+
+    <h3 id="export-dubbing">Dialogue List and Dubbing Pack</h3>
+    <p><strong>Export &gt; Subtitles, Captions and Dubbing &gt; Dialogue List and Dubbing Pack&hellip;</strong> makes what a subtitler, a dubbing studio or a streaming service asks for with a finished script. Tick the parts you want and save them as one Excel workbook, with a sheet for each:</p>
+    <ul>
+      <li><strong>Dialogue list</strong> &mdash; every line with its start and end, scene, speaker, whether they are on or off screen, and notes for the translator: the extension after the name, the parenthetical, a song, a line in another language, or another voice at the same time. Text shown on screen is listed too, from lines of action such as <code>SUPER: &ldquo;LONDON, 1944&rdquo;</code> and the graphics in an AV script.</li>
+      <li><strong>Names glossary</strong> &mdash; the characters, the places, and other names said in the dialogue at least twice, such as a company, with the scene each first appears in and an empty column for the agreed translation. Pronunciation, gender and notes come from the <a href="characters.html">character</a> and <a href="locations.html">location</a> profiles. Look the other names over: they are found by their capital letters, so some may be missing or not belong, and a script in German gets none.</li>
+      <li><strong>As-recorded script</strong> &mdash; the same lines with empty columns for the translation and for the words the actor recorded, for the studio to fill in.</li>
+    </ul>
+    <p>Choose the finished programme&rsquo;s <strong>frame rate</strong> and the timecode it starts at. The times are the <a href="#export-subtitles">subtitle export&rsquo;s</a>: estimated from the script, or taken from the row durations in an AV script, so sync them to the cut before you deliver. A line in a row with no duration is listed without a time.</p>
+    <p><strong>Save DAPT (.ttml)&hellip;</strong> saves the dialogue list alone in DAPT, the W3C&rsquo;s open format for dubbing scripts. Its times count from the start of the programme, in seconds.</p>
+    <p>Services have their own delivery forms and checks, so ask for theirs: this gives you the content to deliver, not a certified file.</p>
+
+    <h3 id="export-post-script">Post-Production Script</h3>
+    <p><strong>Export &gt; Subtitles, Captions and Dubbing &gt; Post-Production Script&hellip;</strong> makes the Word document a broadcaster asks for with a finished episode. A front page names the programme, and a grid with a row for each line follows, laid out the way ITV asks its producers to:</p>
+    <ul>
+      <li><strong>Time</strong> &mdash; when the line starts, in hours, minutes and seconds.</li>
+      <li><strong>Captions and speakers</strong> &mdash; who speaks, with <em>V.O.</em>, a song or another language after the name, and in bold the text shown on screen, the scene headings and the act breaks. When two people speak at once, each line says whose voice is over it.</li>
+      <li><strong>Dialogue</strong> &mdash; the words, never in bold, and the sounds in brackets, such as <em>(PHONE RINGS)</em>. The sounds are the ones in the <a href="#export-sdh">captions for deaf and hard-of-hearing viewers</a>.</li>
+    </ul>
+    <p>Fill in the series and episode, the <strong>production ID</strong> and the production company. The programme, episode and ID are at the top of every page, and the file is named after the ID when there is one.</p>
+    <p>The times are estimated from the script until you type what you know of the finished cut:</p>
+    <ul>
+      <li><strong>Programme starts at</strong> &mdash; 10:00:00 unless you change it.</li>
+      <li><strong>Running time</strong> &mdash; the whole script is stretched or squeezed to fit it.</li>
+      <li><strong>Scene times</strong> &mdash; type where a scene really starts, and the lines on both sides of it are fitted to that. Clear a time to go back to the estimate.</li>
+    </ul>
+    <p>What you type is kept with the script. An AV script takes its times from the durations of its rows, and a line in a row with no duration has no time. Omitted scenes are left out. The words are the script&rsquo;s, so correct the document where the finished episode differs, and check the times, before you deliver it.</p>
+
+    <h3 id="export-podcast">Podcast Chapters and Transcript</h3>
+    <p>In a podcast, radio play or BBC radio format, <strong>Export &gt; Podcast Chapters and Transcript&hellip;</strong> makes what a podcast host asks for beside the audio of an episode. Each scene is a chapter, or each act in a script with no scenes. What is heard before the first scene is a chapter of its own.</p>
+    <p>The times are estimated from the script until the episode is recorded. Then type the times you know:</p>
+    <ul>
+      <li><strong>The script starts at</strong> &mdash; for an advert or theme that plays before the first line.</li>
+      <li><strong>Length of the finished audio</strong> &mdash; the whole script is stretched or squeezed to fit it. Leave out anything added after the script ends, such as an advert.</li>
+      <li><strong>A chapter&rsquo;s own time</strong> &mdash; everything between two times you typed is fitted between them, the transcript too. Clear a time to go back to the estimate.</li>
+    </ul>
+    <p>Change a title by typing over it, and untick a chapter to join it to the one before. What you type is kept with the script.</p>
+    <ul>
+      <li><strong>Copy for the Description</strong> copies the chapters as a list of times and titles, for the episode&rsquo;s description. Apple Podcasts and Spotify make chapters from it when there are at least three, and Spotify wants 30 seconds or more between them; the window tells you when that is not so.</li>
+      <li><strong>Save Chapters (.json)&hellip;</strong> saves the Podcasting 2.0 chapters file, for a host that takes one.</li>
+      <li><strong>Save Transcript&hellip;</strong> saves what is said with its times: <strong>WebVTT</strong>, which most hosts and Apple Podcasts take and which names the speakers; <strong>SubRip</strong>; or a <strong>web page</strong> with a heading for each chapter. Sound effects and music cues are included in square brackets unless you untick them.</li>
+    </ul>
+    <p>The transcript is the script&rsquo;s words, so correct it where the recording differs before you publish it. Capitals in names are turned into ordinary spelling, so a name such as <em>DJ KOOL</em> needs a look.</p>
+
+    <h3 id="export-submission">Submission Package</h3>
+    <p><strong>Export &gt; Submissions and Pitch &gt; Submission Package&hellip;</strong> saves what a query to an agent, a manager or a contest usually needs, together in one ZIP file:</p>
+    <ul>
+      <li><strong>The script as a PDF</strong>, as a reader should see it: no scene numbers, notes, revision marks or text colours. It is named after the script and its writer, for example <em>The Harbour Light - Jane Doe.pdf</em>.</li>
+      <li><strong>A one-page summary</strong> as a PDF: the title, genre and length, logline, comparable titles, synopsis, a few lines about you, and how to reach you or your representative.</li>
+      <li><strong>A query letter</strong> as plain text, to paste into an email. A first email usually carries the letter rather than attachments. It is written from the details, and you can edit it in the dialog before saving; it shows how many words it has, as most query letters stay under 250.</li>
+    </ul>
+    <p>The details are filled in from the project&rsquo;s properties and the title page, and you can change them for this package. In a project, <strong>Save these details to the project</strong> keeps your changes, and <strong>Add to the project&rsquo;s submission log</strong> records the package, its recipient and its files in the project&rsquo;s Submission Log.</p>
+    <p>Options for the script:</p>
+    <ul>
+      <li><strong>Anonymous</strong> &mdash; for contests and fellowships that read without names. The title page, the summary and the file names leave out your name, contact details and copyright line, and no letter or production resume is made. On the title page, any other line that contains your name or contact details is left out too &mdash; a note, a line you typed on a page you designed, a &ldquo;Based on&hellip;&rdquo; naming your own work; the rest stays where it was. Your name is left out of the script&rsquo;s header and footer, and the summary never carries the script&rsquo;s header or footer. OpenDraft can only recognise your name as you entered it, so the dialog asks you to check the title page when lines of its own remain, and the header or footer when it prints words of its own.</li>
+      <li><strong>Put my representative&rsquo;s contact details on the title page</strong> &mdash; your agent&rsquo;s or manager&rsquo;s details in place of yours, or added at the foot of the page if it had none.</li>
+      <li><strong>Put the recipient&rsquo;s name at the foot of every script page</strong> &mdash; so a copy that travels says whose it was. For a diagonal watermark or a password, use <a href="#export-pdf-secure">PDF with a Watermark or Password</a>.</li>
+    </ul>
+    <p>The title page keeps its layout, pictures and formatting: only the lines that are left out or replaced change, and the lines below them stay where they were.</p>
+    <h4 id="export-submission-play">Submitting a Play</h4>
+    <p>When the script uses a stage format, the package is made for a theatre, a contest or a festival:</p>
+    <ul>
+      <li><strong>A cover letter</strong> takes the place of the query letter. It names the play, gives its estimated running time, how many characters speak and where it has already been staged or read, and says what is included. Edit it before saving, and add a line on why the play suits this theatre. The dialog tells you when it is likely to run past one page.</li>
+      <li><strong>A production resume</strong> as a PDF, with your name, contact details and representation at the top. Click <strong>+ Add Entry</strong> for each production, workshop or reading, and for awards, publications, training and teaching. Each play&rsquo;s productions are listed together under its title, newest first. Entries for the play you are sending also become the production history in its cover letter, when the titles match.</li>
+    </ul>
+    <p>The resume belongs to you rather than to one script, so you enter it once: it is kept on this device and is there for the next play you send. It is not synced to your other devices.</p>
+    <h4 id="export-submission-novel">Querying a Novel</h4>
+    <p>When the script uses the <em>Manuscript</em> format, the package has everything above, with more choices for what a literary agent asks for:</p>
+    <ul>
+      <li><strong>How much of the manuscript</strong> &mdash; the whole manuscript, or only its first chapters or first pages, and how many. The title page always goes with it, except in a text file. The dialog shows about how many words that is. Pages are counted as OpenDraft shows them, and the opening ends with the last whole paragraph that fits. Word usually fits more on a page, so the same opening takes fewer pages there.</li>
+      <li><strong>Synopsis</strong> &mdash; tick it to add a synopsis as a file of its own: the title, your name, the genre and the length of the book, then the text of the <strong>Synopsis</strong> field, single-spaced. Tell the whole story, the ending included. Most agents ask for one page, about 500 words, and the dialog tells you when yours is longer.</li>
+      <li><strong>File type</strong> &mdash; how the manuscript and the synopsis are saved: PDF, Word, or plain text to paste into an email or an online form. The recipient&rsquo;s name at the foot of the page needs a PDF.</li>
+    </ul>
+    <p>The query letter gives the book&rsquo;s word count, rounded as on the title page, and says what is included. Before you send it, expand the logline into a paragraph or two about the story and add a line on why you chose this agent. The dialog tells you when it is likely to run past one page.</p>
+    <p>The amount and the file type are remembered on this device for your next query. Agents differ in what they accept, so check each one&rsquo;s guidelines. A <em>Short Story</em> is sent whole and keeps the usual package.</p>
+
+    <h3 id="export-pitch">Pitch Document</h3>
+    <p><strong>Export &gt; Submissions and Pitch &gt; Pitch Document&hellip;</strong> saves the project as a PDF of a few landscape pages, to send ahead of a meeting or show on screen:</p>
+    <ul>
+      <li>a <strong>cover</strong> with the title, genre, writer and logline;</li>
+      <li><strong>The Story</strong>: the logline and the synopsis;</li>
+      <li>for a series, <strong>The World</strong> and <strong>The Tone</strong>;</li>
+      <li><strong>At a Glance</strong>: the genre, the length in pages with the estimated runtime, and comparable titles;</li>
+      <li><strong>Characters</strong>, four to a page, each with the first picture from their profile, their role and age, who to picture in the part, and their description (or their arc when there is no description);</li>
+      <li>for a series, <strong>Season One</strong> and <strong>Later Seasons</strong>;</li>
+      <li><strong>About the writer</strong>, with your contact details and your representation.</li>
+    </ul>
+    <p>A page with nothing to say is left out. The details are the same ones the <a href="#export-submission">Submission Package</a> uses, kept on the project when you tick <strong>Save these details to the project</strong>. Choose the characters to show in the dialog: the leads come first, then whoever speaks most. The script remembers which characters you chose, and whether you pitch it as a series.</p>
+    <p>Tick <strong>Pitch it as a series</strong> to write the series pages: the world, the tone, what happens in season one and where later seasons can go. It starts ticked for a <a href="formatting.html#series-format">format for a series</a>, such as the built-in TV formats, for a project whose type is TV Pilot, TV Episode or Web Series, and once any of these pages is written. The text is kept on the project, so every episode shares it, and you can also write it in <strong>Project Properties</strong>, under <strong>Series Pitch</strong>. Untick it to pitch this script on its own; what you wrote stays on the project.</p>
+    <p>Closing the dialog keeps what you wrote on the project too, while <strong>Save these details to the project</strong> is ticked. If it can&rsquo;t be kept, you are asked before it closes.</p>
+    <p>To say who to picture in a part, fill in <strong>Think of them as</strong> on the character&rsquo;s <a href="characters.html#profiles">profile</a>. The pitch prints it under the name.</p>
+
+    <h3 id="export-pitch-script">Pitch to Read Aloud</h3>
+    <p><strong>Export &gt; Submissions and Pitch &gt; Pitch to Read Aloud&hellip;</strong> sets out what to say while the Pitch Document&rsquo;s slides are on screen, for one person or several. It starts from the pitch&rsquo;s own text, with a part for each page of the <a href="#export-pitch">Pitch Document</a> in the same order, with the characters and series pages you chose there, shared between the writers on the title page. Change it to the way you talk.</p>
+    <ul>
+      <li><strong>Who speaks</strong> &mdash; add a speaker for each person, and choose who says each part. <strong>Take Turns</strong> shares the parts out again, one speaker after the other. Beside each name is how long that person talks.</li>
+      <li><strong>Slide</strong> &mdash; the slide to change to before a part. Leave it empty while the same slide stays up. If you present with slides of your own, write their names instead.</li>
+      <li><strong>Running time</strong> &mdash; counted from the words, at the number of <strong>words a minute</strong> you set. Beside each part is when it starts. Fill in <strong>Minutes you have</strong> to see how much is too long or to spare. Pauses, questions and a clip you play are not counted, so read it aloud with a clock as well.</li>
+    </ul>
+    <p>Put a note to yourself, such as <em>[hold for the photo]</em>, in square brackets. It is printed, but it does not count toward the time.</p>
+    <p><strong>Save PDF&hellip;</strong> and <strong>Save Word&hellip;</strong> save it in large type, with a heading at each change of slide. Once you change something, it is kept in the script, so collaborators can read it, and so can anyone you send the script itself to as an OpenDraft, Final Draft or Fountain file; it is never part of a PDF or Word copy of the script. Collaborators can have it open at the same time: each part you change is added to theirs, and if you both change the same words, the last one to finish is kept. Until you change something it follows the pitch. After you have changed it, later edits to the pitch do not reach it; <strong>Start Again</strong> drops your changes and drafts it afresh. If you can&rsquo;t edit the script, or are only suggesting changes, it isn&rsquo;t kept, so save it to a file before you close.</p>
+
+    <h3 id="export-coverage">Script Coverage</h3>
+    <p><strong>Export &gt; Submissions and Pitch &gt; Script Coverage&hellip;</strong> is a reader&rsquo;s report on the script, as studios, agencies and contests write it. Use it to report on someone else&rsquo;s script, or to look at your own the way a reader will. The form has:</p>
+    <ul>
+      <li><strong>About the script</strong> &mdash; the title, writer, genre, format, draft, setting, time period, comparable titles, budget level, reader and date. What the script, its title page and the project already say is filled in, and you can change any of it for the report. The length in pages and the estimated runtime are added when you save it;</li>
+      <li>a <strong>ratings</strong> grid: Excellent, Good, Fair or Poor for the premise, structure, characters, dialogue, pacing and marketability, or for areas of your own (see below);</li>
+      <li>a <strong>verdict</strong> for the script and another for the writer: Pass (turn it down), Weak Consider, Consider, Strong Consider or Recommend;</li>
+      <li>an <strong>overall score</strong> from 1 to 10. You give it yourself: OpenDraft never scores a script;</li>
+      <li>the <strong>logline</strong> and <strong>synopsis</strong>, which start from the project&rsquo;s, and your <strong>comments</strong>.</li>
+    </ul>
+    <p><strong>Save PDF&hellip;</strong> and <strong>Save Word&hellip;</strong> save the same report, on the script&rsquo;s own paper size. Anything you leave empty, not rated or not decided is left out. <strong>List the main characters</strong> adds up to eight characters with their role, age and description from their profiles: leads first, then whoever speaks most.</p>
+    <p>To rate other things, choose <strong>Edit Areas</strong> under the grid. Type over a name to change it, choose &times; to remove an area, or choose <strong>Add Area</strong>. A report can have up to 20 areas, and one you leave without a name is left out. <strong>Use for New Reports</strong> starts every new report on this device with the areas you have now, which helps when you read many scripts for the same contest or company. <strong>Use the Standard Areas</strong> brings back the six above and removes your own. Reports you have already written keep the areas they have.</p>
+    <p>The report is kept in the script, so you can close it and finish it later. Changes you make here never change the project&rsquo;s own logline or synopsis. Because it is kept in the script, collaborators can read it, and so can anyone you send the script itself to as an OpenDraft, Final Draft or Fountain file; it is never part of a PDF or Word copy of the script. <strong>Clear Report</strong> removes it from the script. If you can&rsquo;t edit the script, or are only suggesting changes, the report isn&rsquo;t kept, so save it to a file before you close.</p>
+
+    <h3 id="export-rights">Rights and Source Material</h3>
+    <p><strong>Export &gt; Submissions and Pitch &gt; Rights and Source Material&hellip;</strong> keeps a record of the rights in the script, in any format. It has three parts, and you can fill in only the ones you need:</p>
+    <ul>
+      <li><strong>Source material</strong> &mdash; each book, play, film, article or other work the script is based on, with its author and the year it was first published. Under <em>Permission</em>, say whether it is your own work, optioned, licensed, used with written permission or in the public domain. An agreement also has its rights holder and dates;</li>
+      <li><strong>Real people</strong> &mdash; whether the script is about real people, who they are and what they agreed to, with a reminder of what to ask a lawyer about;</li>
+      <li><strong>Rights sold</strong> &mdash; each edition, translation or adaptation you have sold or licensed: the right, the language, the territories, who bought it, the dates and whether it is exclusive.</li>
+    </ul>
+    <p>OpenDraft points out a work with no permission yet, an agreement or a sale that has ended or ends within 90 days, and a work marked as public domain that was published recently enough to still be protected in the United States. These are reminders, not legal advice: the rules differ from country to country, so check each one where you plan to publish or produce the script.</p>
+    <p><strong>Export PDF&hellip;</strong> saves the record for an agent, a producer or your own files. It does not change the title page; type the &ldquo;based on&rdquo; line there yourself. It is never part of a PDF or Word copy of the script.</p>
+    <p>The record is saved with the script, but only you can see it, because it can hold contract terms. People you share the project with don&rsquo;t get it with the script, in its earlier versions or in what changed between them, and it stays as it is when they edit the script. Going back to an older version of the script brings back the record as it was then. It isn&rsquo;t available while a script is edited in a <a href="collaboration.html">live session</a>, and a script you have shared from your cloud account opens in one for you too. It is also left out of exported files, unless you tick <strong>Include this record in exported OpenDraft files and project ZIPs</strong>. Final Draft and Fountain files never hold it. Backups keep it.</p>
+
+    <h3 id="print">Printing</h3>
+    <p>Go to <strong>File &gt; Print</strong> or press <kbd>&#8984;</kbd><kbd>P</kbd> to print your screenplay directly.</p>
+    <p>
+      What gets printed is the PDF &mdash; the same pages <strong>File &gt; Export &gt; PDF &gt; PDF</strong>
+      produces &mdash; so the printed script matches both what is on screen and what you would have
+      sent anyone. On the desktop the PDF opens in whatever your computer uses for PDFs and you
+      print from there; in a browser it goes straight to the print dialog.
+    </p>
+    <p>
+      On phones and tablets there is nothing to choose: neither has a print dialog of its own, so
+      Print hands the script to the system. On iPhone and iPad it appears in the share sheet, where
+      <strong>Print</strong> sits alongside Save to Files and AirDrop<span data-platform="android">; on Android it opens the
+      standard Android print dialog, which also offers <strong>Save as PDF</strong></span>.
+    </p>
+
+    <h4 id="print-selected">Printing selected pages</h4>
+    <p>
+      Go to <strong>File &gt; Print Selected Pages&hellip;</strong> to print sides, or only the pages
+      with a chosen character, location or production tag. It opens the
+      <a href="#export-sides">Sides &amp; Selected Pages</a> dialog with <strong>Print&hellip;</strong>
+      as its main button; choose what to print, tick <strong>Two pages per sheet</strong> if you want
+      them two-up, and press <strong>Print&hellip;</strong>.
+    </p>
+    <p>
+      The pages go to the printer the same way File &gt; Print sends the script: opened in your PDF
+      viewer on the desktop, the print dialog in a browser, the share sheet on iPhone and iPad<span data-platform="android">, and the
+      Android print dialog on Android</span>. They are always printed from the PDF, even if
+      <strong>Print the PDF</strong> is turned off below &mdash; only the PDF can leave pages out and
+      keep each one&rsquo;s page number.
+    </p>
+
+    <h4 id="print-via-pdf">Printing the page instead</h4>
+
+    <p>
+      On the desktop and in a browser, <strong>Settings &gt; Print &amp; Export</strong> has a switch:
+      <strong>Print the PDF, so the pages match the ones on screen</strong>. It is on to begin with.
+    </p>
+
+    <p>
+      Turn it off and Print uses the browser's own dialog on the page itself. That is quicker on a
+      long script, and it is what the dialog's margin and scaling controls apply to &mdash; but the
+      browser then decides where the pages end, and it does not always agree with the editor, so a
+      page can break somewhere you have not seen. For a script going to anyone else, leave the
+      switch on.
+    </p>
+
+    <div class="callout callout-info">
+      <span class="callout-icon">&#8505;&#65039;</span>
+      <div class="callout-content">
+        <p>
+          The switch is not on phones and tablets, because there is no second way to print on
+          those devices for it to choose between.
+        </p>
+      </div>
+    </div>
+
+    <h2 id="format-comparison">Format Comparison</h2>
+
+    <p>
+      For what happens to each individual screenplay element in each format &mdash; and which ones change
+      if you import the file again &mdash; see <a href="format-compatibility.html">Format Compatibility</a>.
+    </p>
+
+
+    <table>
+      <thead>
+        <tr><th>Feature</th><th>.odraft</th><th>.fdx</th><th>.fadein</th><th>.fountain</th><th>.pdf</th><th>.txt</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Screenplay elements</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Read back from the layout</td><td>Basic</td></tr>
+        <tr><td>Text formatting (bold/italic)</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Visual only</td><td>No</td></tr>
+        <tr><td>Colour, highlighting, fonts</td><td>Yes</td><td>Partly</td><td>Yes</td><td>No</td><td>Visual only</td><td>No</td></tr>
+        <tr><td>Character profiles (name, description)</td><td>Yes</td><td>Yes (plain text)</td><td>No</td><td>No</td><td>No</td><td>No</td></tr>
+        <tr><td>Extended profiles (role, backstory, images)</td><td>Yes</td><td>No</td><td>No</td><td>No</td><td>No</td><td>No</td></tr>
+        <tr><td>Notes, tags and beats</td><td>Yes</td><td>Tags only</td><td>No</td><td>No</td><td>No</td><td>No</td></tr>
+        <tr><td>Editable in other software</td><td>OpenDraft</td><td>Final Draft</td><td>Fade In</td><td>Many editors</td><td>No</td><td>Any editor</td></tr>
+        <tr><td>Best for</td><td>Complete copies, backups, moving between machines</td><td>Collaboration with FD users</td><td>Collaboration with Fade In users</td><td>Open format, version control</td><td>Reading, printing, submission</td><td>Simple import</td></tr>
+      </tbody>
+    </table>
+
+    <div class="page-nav">
+      <a href="backups.html">
+        <span class="nav-label">&larr; Previous</span>
+        <span class="nav-title">Backups &amp; Recovery</span>
+      </a>
+      <a href="format-compatibility.html" class="nav-next">
+        <span class="nav-label">Next &rarr;</span>
+        <span class="nav-title">Format Compatibility</span>
+      </a>
+    </div>
+
+  </div>
+  <footer class="footer">
+    OpenDraft User Manual &middot; v2.22.0 &middot; Made by Proteus Technologies
+  </footer>
+</main>
+
+<script src="search.js"></script>
+</body>
+</html>

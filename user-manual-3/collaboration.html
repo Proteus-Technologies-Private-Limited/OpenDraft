@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Real-Time Collaboration - OpenDraft User Manual</title>
+  <meta name="description" content="Real-Time Collaboration in OpenDraft, the free screenwriting app: write together in real time with co-writers, editors, and collaborators.">
+  <link rel="canonical" href="https://open-draft.com/user-manual/collaboration.html">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="../images/OpenDraft.png">
+</head>
+<body>
+
+<header class="header">
+  <button class="menu-toggle" onclick="toggleSidebar()" aria-label="Toggle menu">&#9776;</button>
+  <a href="index.html" class="header-logo">
+    <img src="../images/OpenDraft.png" alt="OpenDraft">
+    <span>OpenDraft Manual</span>
+  </a>
+  <div class="header-search">
+    <span class="search-icon">&#128269;</span>
+    <input type="text" id="searchInput" placeholder="Search the manual..." autocomplete="off">
+    <span class="search-shortcut">/</span>
+  </div>
+  <nav class="header-nav">
+    <a href="../about/">Home</a>
+    <a href="https://github.com/Proteus-Technologies-Private-Limited/OpenDraft" target="_blank">GitHub</a>
+    <a href="https://github.com/Proteus-Technologies-Private-Limited/OpenDraft/releases" target="_blank">Download</a>
+  </nav>
+</header>
+
+<div class="search-results" id="searchResults"></div>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Getting Started</div>
+    <a href="index.html" class="sidebar-link">Home</a>
+    <a href="getting-started.html" class="sidebar-link">Getting Started</a>
+    <a href="installation.html" class="sidebar-link">Installation</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Writing</div>
+    <a href="writing-screenplay.html" class="sidebar-link">Writing Your Screenplay</a>
+    <a href="formatting.html" class="sidebar-link">Formatting</a>
+    <a href="title-page.html" class="sidebar-link">Title Page</a>
+    <a href="find-replace.html" class="sidebar-link">Find &amp; Replace</a>
+    <a href="spell-check.html" class="sidebar-link">Spell Check</a>
+    <a href="ai-assistant.html" class="sidebar-link">AI Assistant</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Story Planning</div>
+    <a href="scene-navigator.html" class="sidebar-link">Scene Navigator</a>
+    <a href="index-cards.html" class="sidebar-link">Index Cards</a>
+    <a href="beat-board.html" class="sidebar-link">Beat Board</a>
+    <a href="outline.html" class="sidebar-link">Outline</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Characters &amp; Notes</div>
+    <a href="characters.html" class="sidebar-link">Character Profiles</a>
+    <a href="script-notes.html" class="sidebar-link">Script Notes</a>
+    <a href="sidekick.html" class="sidebar-link">Sidekick</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Analysis</div>
+    <a href="script-statistics.html" class="sidebar-link">Script Statistics &amp; Timing</a>
+    <a href="table-read.html" class="sidebar-link">Table Read</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Production</div>
+    <a href="tags.html" class="sidebar-link">Tags &amp; Entities</a>
+    <a href="locations.html" class="sidebar-link">Location Profiles</a>
+    <a href="scene-details.html" class="sidebar-link">Scene Details</a>
+    <a href="revision-mode.html" class="sidebar-link">Revision Mode</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Projects &amp; Files</div>
+    <a href="projects.html" class="sidebar-link">Managing Projects</a>
+    <a href="version-history.html" class="sidebar-link">Version History</a>
+    <a href="backups.html" class="sidebar-link">Backups &amp; Recovery</a>
+    <a href="import-export.html" class="sidebar-link">Import &amp; Export</a>
+    <a href="format-compatibility.html" class="sidebar-link">Format Compatibility</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Collaboration</div>
+    <a href="collaboration.html" class="sidebar-link active">Real-Time Collaboration</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Customization</div>
+    <a href="themes.html" class="sidebar-link">Themes</a>
+    <a href="page-setup.html" class="sidebar-link">Page Setup</a>
+    <a href="keyboard-shortcuts.html" class="sidebar-link">Keyboard Shortcuts</a>
+    <a href="accessibility.html" class="sidebar-link">Accessibility</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Developers</div>
+    <a href="plugin-development.html" class="sidebar-link">Plugin &amp; Add-on Development</a>
+  </div>
+</nav>
+
+<main class="main">
+  <div class="content">
+
+    <div class="breadcrumb">
+      <a href="index.html">Home</a><span class="sep">/</span>Real-Time Collaboration
+    </div>
+
+    <h1>Real-Time Collaboration</h1>
+    <p class="page-subtitle">Write together in real time with co-writers, editors, and collaborators.</p>
+
+    <h2 id="overview">Overview</h2>
+
+    <p>OpenDraft supports <strong>real-time collaboration</strong> &mdash; multiple people can edit the same screenplay simultaneously, with changes syncing instantly. You can see each collaborator's cursor position and edits as they happen.</p>
+
+    <div class="screenshot">
+      <img src="../images/macos/collaboration_1.png" alt="Live collaboration session with two users connected, showing colored cursors and the collaboration bar">
+    </div>
+
+    <p>Collaboration syncs everything in real time: screenplay text, character profiles, script notes, tags, beats, and scene synopses.</p>
+
+    <h3 id="review-compatibility">Use compatible app and server versions</h3>
+    <p>Formatting reviews require compatible apps and a collaboration server with review support. Older apps can still collaborate on scripts without pending formatting reviews. On an older or temporarily unverifiable server, text collaboration remains available and formatting suggestions are disabled. The server blocks new format proposals while an older participant is present, and refuses an older app joining a script with pending formatting reviews. Resolve those proposals or update the older app before joining. Connection retries do not repeat the compatibility health check.</p>
+    <p>Saved scripts keep pending reviews for compatible apps in additional native metadata, with accepted screenplay content as a fallback for older apps. Older apps display that accepted content. <strong>Saving with an older app discards pending review information.</strong> Keep the original native file or a backup and use an updated app to continue reviewing. If a saved body was edited elsewhere, OpenDraft keeps those edits rather than restoring stale review text.</p>
+
+    <h2 id="setup">Setting Up Collaboration</h2>
+
+    <p>Before you can collaborate, you need to configure a collaboration server and create an account.</p>
+
+    <h3 id="configure-server">Configure the Collaboration Server</h3>
+
+    <ol class="steps">
+      <li>Open <strong>System Settings</strong> (from the app menu or gear icon).</li>
+      <li>Choose <strong>Advanced</strong> in the sidebar and find <strong>Collaboration Server</strong>.</li>
+      <li>Enter the server URL. Use <code>wss://</code> for encrypted connections (recommended) or <code>ws://</code> for local networks.</li>
+      <li>Click <strong>Test Connection</strong> to verify the server is reachable.</li>
+    </ol>
+
+    <div class="callout callout-info">
+      <span class="callout-icon">&#8505;&#65039;</span>
+      <div class="callout-content">
+        <p><strong>Default server:</strong> OpenDraft includes a demo collaboration server URL out of the box. For production use, you can deploy your own collaboration server for full control and privacy.</p>
+      </div>
+    </div>
+
+    <h3 id="create-account">Create an Account</h3>
+
+    <ol class="steps">
+      <li>In System Settings, choose <strong>Account &amp; Sharing</strong> in the sidebar.</li>
+      <li>Click <strong>Register</strong> to create a new account with your email and password.</li>
+      <li>If email verification is enabled on the server, enter the 6-digit code sent to your email.</li>
+      <li>Alternatively, use <strong>Sign in with Google</strong> if the server supports it.</li>
+    </ol>
+    <p>You can stay signed in for up to 90 days between visits. If it expires, OpenDraft offers the last account in the sign-in dialog so you can reconnect to the same server.</p>
+
+    <h2 id="start-session">Starting a Collaboration Session</h2>
+
+    <p>As the host, you invite others to your screenplay by creating invite links.</p>
+
+    <ol class="steps">
+      <li>Open the screenplay you want to share.</li>
+      <li>Go to <strong>File &gt; Collaboration &gt; Collaborate...</strong> to open the Share dialog.</li>
+      <li>Enter the collaborator's name (for your reference).</li>
+      <li>Choose a <strong>permission level</strong>:
+        <ul>
+          <li><strong>Co-Edit</strong> &mdash; Full read-write access. The collaborator can modify the screenplay.</li>
+          <li><strong>Suggest</strong> &mdash; The collaborator&rsquo;s edits arrive as suggestions, for you to accept or reject. See <a href="#suggest-mode">Suggest Mode</a>.</li>
+          <li><strong>Read Only</strong> &mdash; View-only access. The collaborator can see the screenplay and follow edits in real time but cannot make changes.</li>
+        </ul>
+      </li>
+      <li>Set the <strong>Token Valid For</strong> duration (how long the invite link stays active). Options range from 30 minutes to 30 days. Your own connection as host lasts as long as the invite does.</li>
+      <li>Click <strong>Invite</strong> to generate the link.</li>
+      <li>Click <strong>Copy Link</strong> to copy the invite URL and share it with your collaborator.</li>
+    </ol>
+
+    <div class="screenshot">
+      <img src="../images/macos/collaboration.png" alt="Collaboration Share dialog showing invite creation with permission and token validity options">
+    </div>
+
+    <h2 id="join-session">Joining a Collaboration Session</h2>
+
+    <ol class="steps">
+      <li>Go to <strong>File &gt; Collaboration &gt; Join Collaboration...</strong></li>
+      <li>Paste the invite link or token you received.</li>
+      <li>Click <strong>Join</strong>.</li>
+      <li>The shared screenplay opens in your editor with the permissions assigned by the host.</li>
+    </ol>
+
+    <h2 id="invite-codes">Writing Together With an Invite Code</h2>
+
+    <p>An invite code lets people write with you without an account, for you or for them. The script is end-to-end encrypted: it is locked on your device and unlocked on theirs, and the server passes it on without being able to read it.</p>
+
+    <ol class="steps">
+      <li>Go to <strong>File &gt; Collaboration &gt; Collaborate...</strong> and choose <strong>Use an invite code instead</strong>. If you are not signed in, choose <strong>Use an invite code, no account needed</strong>.</li>
+      <li>Enter your name and the name of the person you are inviting, and choose <strong>Co-Edit</strong> or <strong>Read Only</strong>.</li>
+      <li>Click <strong>Create Code</strong>, then <strong>Copy Code</strong>, and send it to them. Make a separate code for each person, so you can revoke one without the others.</li>
+      <li>They go to <strong>File &gt; Collaboration &gt; Join Collaboration...</strong>, enter the code and their name, and click <strong>Join</strong>.</li>
+    </ol>
+
+    <p>A code works while you keep the script open, and stops when you end the session. If you open another script, everyone follows you with the same code. If you lose your connection, the session waits up to an hour for you to come back.</p>
+    <p>You can have up to 5 codes in use at a time, counting all your windows; whoever runs the server can set another number. Revoking a code, or ending the session, frees its place.</p>
+    <p><strong>Suggest</strong> needs an invite link, because the server cannot check edits it cannot read.</p>
+
+    <div class="callout callout-warning">
+      <span class="callout-icon">&#9888;&#65039;</span>
+      <div class="callout-content">
+        <p><strong>Keep codes private.</strong> Anyone who gets hold of a code can open your script without signing in, and with a Co-Edit code can change it. Send each code only to the person it is for. If one leaks, click <strong>Revoke</strong> straight away: it disconnects whoever is using it and the code stops working, but it cannot take back what they have already read.</p>
+      </div>
+    </div>
+
+    <div class="callout callout-info">
+      <span class="callout-icon">&#8505;&#65039;</span>
+      <div class="callout-content">
+        <p>The collaboration server must have invite codes switched on. If it does not, OpenDraft says so, and invite links still work. The server can see that people are connected, their network addresses, and how much they send, but not the script, the notes or anyone&rsquo;s name.</p>
+      </div>
+    </div>
+
+    <h2 id="during-session">During a Collaboration Session</h2>
+
+    <p>While collaborating, a green <strong>Live Collaboration</strong> bar appears at the top of the editor showing the session status and connected users.</p>
+
+    <ul>
+      <li><strong>Colored cursors</strong> &mdash; Each collaborator has a unique color. Their cursor position and name tag are visible in real time.</li>
+      <li><strong>Instant sync</strong> &mdash; All changes (text edits, formatting, metadata) sync automatically.</li>
+      <li><strong>No conflicts</strong> &mdash; OpenDraft uses CRDT technology (Yjs) to merge concurrent edits without conflicts.</li>
+    </ul>
+
+    <h3 id="follow-host">Following the Host</h3>
+
+    <p>When the host opens another script during a session, every guest is taken to it, with the same permissions. Guests do not need to be signed in for this: the invite they joined with is enough. A guest who joined through an invite link stays on the collaboration server named in that link, whatever server their own Settings point to.</p>
+
+    <p>If a guest cannot follow, they stay on the previous script and are told why. An invite the server no longer accepts means asking the host for a new link; a server that cannot be reached means trying again once the connection is back.</p>
+
+    <h3 id="what-syncs">What Gets Synced</h3>
+
+    <p>Everything syncs in real time between all connected collaborators:</p>
+
+    <ul>
+      <li>Screenplay text and formatting</li>
+      <li>The complete custom format definition (including custom elements, numbering, flow rules and starter content) and page layout. These go to the collaboration server selected for the session and its participants; no new external service is contacted. Collaborators with edit access can change the shared document format and page settings; for anyone else, <strong>Format &gt; Formatting Template</strong> and <strong>Page Setup</strong> are greyed out. Your template library is not overwritten: a matching local template takes precedence, with the embedded definition used as a fallback. Every explicit application or edit of the document definition creates a new format ID, even when the original template is absent locally. Margin-only changes keep the shared definition and do not replace it with a different local library copy. Unsupported definitions are preserved with a warning rather than silently discarded.</li>
+      <li>Character profiles</li>
+      <li>Script notes and general notes</li>
+      <li>Tags and tag categories</li>
+      <li>Beats and beat board structure</li>
+      <li>Scene synopses</li>
+    </ul>
+
+    <h3 id="who-wrote-what">Who Wrote What</h3>
+
+    <p>Text typed or pasted during a session remembers who wrote it, by the name each collaborator joined with. Turn on <strong>View &gt; Highlights &gt; Who Wrote What</strong> to shade each person&rsquo;s text in their own colour; a strip above the page lists everyone with their colour, the most prolific first. A name always gets the same colour, on every device. Text written outside a session carries no name, and it is shaded for nobody. Moving a scene, in the Outline or on the Index Cards, keeps each line&rsquo;s writer, and an accepted suggestion stays the suggester&rsquo;s. The shading is only on screen: exports, printing and sides leave it out, and an <code>.odraft</code> file keeps who wrote what. Older versions open the script but drop the names.</p>
+
+    <h2 id="suggest-mode">Suggest Mode</h2>
+
+    <p>In suggest mode, edits are proposed rather than made. Words you type are underlined in green; words you delete stay where they were, struck through in red. Nothing is part of the script until it is accepted.</p>
+
+    <ul>
+      <li><strong>For yourself</strong> &mdash; turn on <strong>Edit &gt; Suggest Changes</strong> to try a pass you are not sure of. A <strong>Suggesting</strong> pill in the status bar shows it is on; click it to edit directly again.</li>
+      <li><strong>For a collaborator</strong> &mdash; invite them with the <strong>Suggest</strong> permission. They are suggesting for the whole session and cannot turn it off, and the collaboration server checks every change they send: anything that is not a suggestion signed as them is refused and they are disconnected. Each invite signs its own suggestions, so two collaborators invited under the same name still can&rsquo;t withdraw each other&rsquo;s. It follows that people who join with one shared link sign as one person, and someone invited again with a new link can&rsquo;t withdraw what they suggested with the old one &mdash; you can still reject it.</li>
+    </ul>
+
+    <p>What can be suggested:</p>
+    <ul>
+      <li>Adding and deleting words, and replacing them &mdash; select a word and type over it.</li>
+      <li>A new line (<kbd>Enter</kbd>): a green rule in the margin marks it.</li>
+      <li>Joining a line to the one before (<kbd>Backspace</kbd> at its start): marked <strong>&#10514; join</strong> in the margin.</li>
+      <li>Changing an element&rsquo;s type, say Action to Dialogue: marked <strong>was Action</strong> in the margin.</li>
+    </ul>
+
+    <p>Bold, italic, underline, strikethrough, subscript and superscript can be suggested. The text previews the proposed style with a dotted review highlight; its card says which style is added or removed. Toggling your own proposal back withdraws it. If two reviewers simultaneously propose the same style change, withdrawing one leaves the other pending; accepting either settles the agreeing proposals on that text. Review another person&rsquo;s pending proposal before changing the same style on that text. Font, colour, alignment and paragraph spacing cannot be suggested yet, nor a line break inside an element (<kbd>Shift</kbd>+<kbd>Enter</kbd>); you are told when you try. Script notes still work, so a reviewer can comment on anything, and a suggester can link <a href="beat-board.html">Beat Board</a> beats to scenes.</p>
+
+    <h3 id="review-suggestions">Reviewing Suggestions</h3>
+
+    <p>Open <strong>Edit &gt; Review Suggestions&hellip;</strong> (or <strong>View &gt; Side Panel &gt; Suggestions</strong>). Each card says who suggested what, and when; click it to go to the change. <strong>Accept</strong> makes it part of the script, <strong>Reject</strong> puts the script back as it was, and <strong>Accept shown</strong> / <strong>Reject shown</strong> do every suggestion matching the author and change-type filters. Filter to <strong>Text changes</strong>, <strong>Formatting changes</strong> or <strong>Element and line changes</strong>. <strong>Previous</strong> / <strong>Next</strong> wrap through the filtered list; <strong>Accept &amp; Next</strong> / <strong>Reject &amp; Next</strong> resolve the current change and move on. You can also right-click a suggestion in the script.</p>
+
+    <p>A collaborator who is suggesting cannot accept anything, but can <strong>Withdraw</strong> their own suggestions. Deleting words you suggested yourself simply removes them, as you would expect.</p>
+
+    <p>Suggestions are saved with the script and shared with everyone in the session. In <a href="revision-mode.html">Revision Mode</a>, a suggestion is not marked as a revision until it is accepted. Exports, printing and sides show the script as it stands without pending suggestions; only an <code>.odraft</code> file keeps them. Pending style changes also stay out of exports. While any text or formatting suggestions are pending, File &gt; Print announces that it is using an accepted-only PDF, even if you have turned off &ldquo;Print the PDF&rdquo;. A PDF printing failure leaves the suggestions intact and never falls back to printing markup. Update the app on all devices and the collaboration server before sharing formatting suggestions; older versions do not understand their review metadata.</p>
+
+    <h2 id="manage-invites">Managing Invites</h2>
+
+    <p>The Share dialog (<strong>File &gt; Collaboration &gt; Collaborate...</strong>) shows all active invites for the current screenplay.</p>
+
+    <p>For each invite, you can see:</p>
+    <ul>
+      <li>The collaborator's name and role (Co-Edit, Suggest or Read Only)</li>
+      <li>When the invite was created and when it expires</li>
+    </ul>
+
+    <p>You can:</p>
+    <ul>
+      <li><strong>Copy Link</strong> &mdash; Re-copy the invite URL</li>
+      <li><strong>Revoke</strong> &mdash; Cancel a specific invite, disconnecting that collaborator</li>
+    </ul>
+
+    <h2 id="end-session">Ending a Session</h2>
+
+    <p>To end a collaboration session:</p>
+    <ul>
+      <li><strong>As host:</strong> Click <strong>End Session</strong> in the collaboration bar, or revoke all invites from the Share dialog. All collaborators are disconnected &mdash; from every script the session used, not just the one open &mdash; and are told that the session has ended.</li>
+      <li><strong>As guest:</strong> Close the editor tab or navigate away. Your connection ends but the session continues for others.</li>
+    </ul>
+
+    <h2 id="invite-defaults">Invite Defaults</h2>
+
+    <p>In <strong>System Settings &gt; Account &amp; Sharing &gt; Invite Defaults</strong>, you can set the default token expiry time for new invites. This saves you from changing it every time you create an invite. The default is 1 hour.</p>
+
+    <div class="callout callout-tip">
+      <span class="callout-icon">&#128161;</span>
+      <div class="callout-content">
+        <p><strong>Tip:</strong> For quick review sessions, use a short expiry (30 minutes to 1 hour). For ongoing writing partnerships, use longer durations (7 or 30 days).</p>
+      </div>
+    </div>
+
+    <div class="callout callout-danger">
+      <span class="callout-icon">&#9888;&#65039;</span>
+      <div class="callout-content">
+        <p><strong>Security:</strong> Anyone with an active invite link can join your session with the assigned permissions. Share links only with people you trust, and revoke invites when they are no longer needed.</p>
+      </div>
+    </div>
+
+    <h2 id="reader-copies">Sharing a Reader Copy</h2>
+    <p>To get notes from readers without giving them an editor, choose <strong>File &gt; Versions &gt; Share a Reader Copy&hellip;</strong>, pick what readers see and when the link expires, and press <strong>Make a reader copy of this draft</strong>. The link is copied, ready to send. Anyone with the link reads the script in a web browser, laid out like a page, without an account or the app. Tapping or clicking a paragraph opens a box to leave you a note on it, with their name if they want to give one. They can also select just the words they mean, or leave a note on the whole script at the end of the page.</p>
+    <p id="reader-questions">To get the notes that help at this point, tell readers what you are after. <strong>How far along is this draft?</strong> offers <strong>Rough draft</strong>, <strong>First draft</strong>, <strong>Revised draft</strong> and <strong>Nearly final</strong>, and <strong>What notes would help?</strong> takes your own words: what to leave alone for now, or questions you want answered. Both are optional. Readers see them above the script, and your questions again when they leave a note on the whole script. <strong>Stage and questions&hellip;</strong> on a copy changes them while it is shared; readers see the change the next time they open the link.</p>
+    <p>Readers see one of two things:</p>
+    <ul>
+      <li><strong>This draft as it is now</strong> (the default) freezes the script at that moment. Later edits do not change it, so make a new copy for each draft you send.</li>
+      <li><strong>Always the latest saved version</strong> makes a live copy: each time a reader opens the link they see the script as you last saved it. A live copy needs the script saved to your OpenDraft Cloud account; in the desktop and mobile apps, turn on cloud sync for its project first, and readers see what has synced. If you save while someone is reading and the paragraph they are leaving a note on changes, their page reloads with your latest version so they can place the note again. If the script is deleted, or a project someone shared with you is no longer shared, the link stops showing it.</li>
+    </ul>
+    <p>Only the script&rsquo;s text goes into a copy, its paragraphs and their elements, along with the stage and questions you add. Script notes, tags, character profiles, the title page fields and everything else stay on your side. The dialog lists the copies of the open script (or of all your scripts), when each was made, whether it is live, when it expires and how many notes came back.</p>
+    <p>A link can expire: choose <strong>Never</strong>, <strong>In 7 days</strong>, <strong>In 30 days</strong> or a date. After that the link tells readers it has expired. <strong>Change expiry&hellip;</strong> on a copy moves the date, removes it, or brings an expired link back, if the script and your account have room for one more shared copy.</p>
+    <p><strong>Show feedback</strong> lists each note under the paragraph it is on, with the words the reader selected marked. <strong>Stop sharing</strong> deletes the frozen copy from the server so its link stops working at once; the notes readers already left stay for you to read. <strong>Delete</strong> beside a note removes just that one. A copy you have stopped sharing can be deleted for good with its notes: choose <strong>Delete&hellip;</strong> on it. Reader copies are kept on your OpenDraft Cloud account, so you need to be signed in, and the script saved, to make one.</p>
+    <p id="reader-feedback-notes">With the script open, <strong>Add to Script Notes</strong> puts a note on the same words in your script, under the name the reader gave, so you can work through feedback in the <a href="script-notes.html">Notes panel</a>. These notes are marked <strong>Reader</strong>, since anyone with the link can type any name, and pictures, videos and links in them stay as plain text. <strong>Add All to Script Notes</strong> adds every note you have not added yet. If you have moved the paragraph since, the note follows it; a note on the whole script, or on words you have since cut, becomes a general note. When two readers comment on the same words, the second note goes under the first as a reply.</p>
+    <p>A script can have up to five copies shared at once, and an account up to twenty-five; the server&rsquo;s administrator can change both. Copies you have stopped sharing, and expired ones, do not count, so stop sharing an old draft to make room for a new one. Deleting your account deletes every reader copy you made and the notes on them.</p>
+
+    <h2 id="writing-group">Running a Writing Group</h2>
+    <p>If you swap pages with other writers, the <strong>Writing Group</strong> tab in <strong>File &gt; Versions &gt; Share a Reader Copy&hellip;</strong> keeps the rota. It needs no account. Add the members, choose which one is you, and set how the group works: a <strong>Page cap</strong> (leave it empty for none), how many writers take a turn at each meeting, the weeks between meetings, and how many days before a meeting its pages are due.</p>
+    <ul>
+      <li><strong>Plan a Turn for Everyone</strong> adds enough meetings for each member to have one turn, starting on the date beside it. Whoever has waited longest goes first. Open a meeting to change its date, add a writer or take one off.</li>
+      <li><strong>Pages due</strong> lists whose pages are wanted, and by when. When they arrive, open the meeting, tick <strong>Pages sent</strong> and type how many there are; it says when that is over the cap.</li>
+      <li><strong>Notes owed</strong> lists who has not given notes yet, on whose pages. Everyone in the group when the pages are sent is asked for notes by the day of the meeting; a member who joins later is not. Tick a name under <strong>Gave notes</strong> when their notes come in. The list of members shows how often each one gave notes when asked. If you clear <strong>Pages sent</strong>, nobody is asked for notes on those pages; tick it again and the names and ticks are as you left them.</li>
+    </ul>
+    <p>For your own turn, make a <a href="#reader-copies">reader copy</a>, send its link, and choose it under <strong>Your reader copy</strong>. Each time you open the tab, OpenDraft looks at the notes on it and ticks off members who left one under their name in the group; a first name is enough if only one member has it. Names it does not recognize are listed, so you can tick the right person. If you clear a tick it stays cleared. When the copy is of the open script, its length is filled in as the number of pages; change it if you only want notes on some of them.</p>
+    <p><strong>Copy for the Group</strong> copies the pages due, the page cap, who owes notes and the link to your pages as text, to paste into an email or a group chat. The rota is kept on this device only: it is not part of a script or project, and is not synced or backed up.</p>
+
+    <div class="page-nav">
+      <a href="format-compatibility.html">
+        <span class="nav-label">&larr; Previous</span>
+        <span class="nav-title">Format Compatibility</span>
+      </a>
+      <a href="themes.html" class="nav-next">
+        <span class="nav-label">Next &rarr;</span>
+        <span class="nav-title">Themes</span>
+      </a>
+    </div>
+
+  </div>
+  <footer class="footer">
+    OpenDraft User Manual &middot; v2.22.0 &middot; Made by Proteus Technologies
+  </footer>
+</main>
+
+<script src="search.js"></script>
+</body>
+</html>

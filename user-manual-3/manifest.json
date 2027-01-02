@@ -1,0 +1,203 @@
+{
+  "version": "62809aea15af608f",
+  "pages": [
+    {
+      "slug": "index.html",
+      "title": "Home",
+      "section": "Getting Started",
+      "hash": "eaf290d659678baa"
+    },
+    {
+      "slug": "getting-started.html",
+      "title": "Getting Started",
+      "section": "Getting Started",
+      "hash": "44a03a8e1241a92d"
+    },
+    {
+      "slug": "installation.html",
+      "title": "Installation",
+      "section": "Getting Started",
+      "hash": "b5c323ae516788d6"
+    },
+    {
+      "slug": "writing-screenplay.html",
+      "title": "Writing Your Screenplay",
+      "section": "Writing",
+      "hash": "129e8277b73a3ad9"
+    },
+    {
+      "slug": "formatting.html",
+      "title": "Formatting",
+      "section": "Writing",
+      "hash": "ea4de17d4f9c274e"
+    },
+    {
+      "slug": "title-page.html",
+      "title": "Title Page",
+      "section": "Writing",
+      "hash": "f10a7a3480f57cdb"
+    },
+    {
+      "slug": "find-replace.html",
+      "title": "Find & Replace",
+      "section": "Writing",
+      "hash": "1f2648a98c32cc97"
+    },
+    {
+      "slug": "spell-check.html",
+      "title": "Spell Check",
+      "section": "Writing",
+      "hash": "2c9d7929c91053eb"
+    },
+    {
+      "slug": "ai-assistant.html",
+      "title": "AI Assistant",
+      "section": "Writing",
+      "hash": "32ce60b876a6d41f"
+    },
+    {
+      "slug": "scene-navigator.html",
+      "title": "Scene Navigator",
+      "section": "Story Planning",
+      "hash": "53a6932534ab011b"
+    },
+    {
+      "slug": "index-cards.html",
+      "title": "Index Cards",
+      "section": "Story Planning",
+      "hash": "c62827423989f224"
+    },
+    {
+      "slug": "beat-board.html",
+      "title": "Beat Board",
+      "section": "Story Planning",
+      "hash": "64e17c9a3e6998c6"
+    },
+    {
+      "slug": "outline.html",
+      "title": "Outline",
+      "section": "Story Planning",
+      "hash": "24d9273b6f8d4a5c"
+    },
+    {
+      "slug": "characters.html",
+      "title": "Character Profiles",
+      "section": "Characters & Notes",
+      "hash": "066149bb4613f705"
+    },
+    {
+      "slug": "script-notes.html",
+      "title": "Script Notes",
+      "section": "Characters & Notes",
+      "hash": "f2df38d73cf3d203"
+    },
+    {
+      "slug": "sidekick.html",
+      "title": "Sidekick",
+      "section": "Characters & Notes",
+      "hash": "dbfff2e83d9de3ac"
+    },
+    {
+      "slug": "script-statistics.html",
+      "title": "Script Statistics & Timing",
+      "section": "Analysis",
+      "hash": "c7a4c792173ec235"
+    },
+    {
+      "slug": "table-read.html",
+      "title": "Table Read",
+      "section": "Analysis",
+      "hash": "a161b5ef5f13d732"
+    },
+    {
+      "slug": "tags.html",
+      "title": "Tags & Entities",
+      "section": "Production",
+      "hash": "50f85ec41e6f43a0"
+    },
+    {
+      "slug": "locations.html",
+      "title": "Location Profiles",
+      "section": "Production",
+      "hash": "9e383caa1ea415df"
+    },
+    {
+      "slug": "scene-details.html",
+      "title": "Scene Details",
+      "section": "Production",
+      "hash": "21b8a6094bd6b162"
+    },
+    {
+      "slug": "revision-mode.html",
+      "title": "Revision Mode",
+      "section": "Production",
+      "hash": "a7eb42e9eabe87e5"
+    },
+    {
+      "slug": "projects.html",
+      "title": "Managing Projects",
+      "section": "Projects & Files",
+      "hash": "d1c577f7e7d26c62"
+    },
+    {
+      "slug": "version-history.html",
+      "title": "Version History",
+      "section": "Projects & Files",
+      "hash": "053d11fc6e863b70"
+    },
+    {
+      "slug": "backups.html",
+      "title": "Backups & Recovery",
+      "section": "Projects & Files",
+      "hash": "31927c288c15d5c8"
+    },
+    {
+      "slug": "import-export.html",
+      "title": "Import & Export",
+      "section": "Projects & Files",
+      "hash": "ba292b56c92b6d5b"
+    },
+    {
+      "slug": "format-compatibility.html",
+      "title": "Format Compatibility",
+      "section": "Projects & Files",
+      "hash": "79899417c1182cf6"
+    },
+    {
+      "slug": "collaboration.html",
+      "title": "Real-Time Collaboration",
+      "section": "Collaboration",
+      "hash": "24de8c44c706c6ea"
+    },
+    {
+      "slug": "themes.html",
+      "title": "Themes",
+      "section": "Customization",
+      "hash": "5cdfd1f0b47128ae"
+    },
+    {
+      "slug": "page-setup.html",
+      "title": "Page Setup",
+      "section": "Customization",
+      "hash": "827877967e8f8b0f"
+    },
+    {
+      "slug": "keyboard-shortcuts.html",
+      "title": "Keyboard Shortcuts",
+      "section": "Customization",
+      "hash": "02d3c08b7caf4a0f"
+    },
+    {
+      "slug": "accessibility.html",
+      "title": "Accessibility",
+      "section": "Customization",
+      "hash": "c4cdf242012bb59e"
+    },
+    {
+      "slug": "plugin-development.html",
+      "title": "Plugin & Add-on Development",
+      "section": "Developers",
+      "hash": "e213d8e7ad942b3f"
+    }
+  ]
+}

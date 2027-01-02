@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Script Notes - OpenDraft User Manual</title>
+  <meta name="description" content="Script Notes in OpenDraft, the free screenwriting app: attach annotations, reminders, and reference material to your screenplay.">
+  <link rel="canonical" href="https://open-draft.com/user-manual/script-notes.html">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="../images/OpenDraft.png">
+</head>
+<body>
+
+<header class="header">
+  <button class="menu-toggle" onclick="toggleSidebar()" aria-label="Toggle menu">&#9776;</button>
+  <a href="index.html" class="header-logo">
+    <img src="../images/OpenDraft.png" alt="OpenDraft">
+    <span>OpenDraft Manual</span>
+  </a>
+  <div class="header-search">
+    <span class="search-icon">&#128269;</span>
+    <input type="text" id="searchInput" placeholder="Search the manual..." autocomplete="off">
+    <span class="search-shortcut">/</span>
+  </div>
+  <nav class="header-nav">
+    <a href="../about/">Home</a>
+    <a href="https://github.com/Proteus-Technologies-Private-Limited/OpenDraft" target="_blank">GitHub</a>
+    <a href="https://github.com/Proteus-Technologies-Private-Limited/OpenDraft/releases" target="_blank">Download</a>
+  </nav>
+</header>
+
+<div class="search-results" id="searchResults"></div>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Getting Started</div>
+    <a href="index.html" class="sidebar-link">Home</a>
+    <a href="getting-started.html" class="sidebar-link">Getting Started</a>
+    <a href="installation.html" class="sidebar-link">Installation</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Writing</div>
+    <a href="writing-screenplay.html" class="sidebar-link">Writing Your Screenplay</a>
+    <a href="formatting.html" class="sidebar-link">Formatting</a>
+    <a href="title-page.html" class="sidebar-link">Title Page</a>
+    <a href="find-replace.html" class="sidebar-link">Find &amp; Replace</a>
+    <a href="spell-check.html" class="sidebar-link">Spell Check</a>
+    <a href="ai-assistant.html" class="sidebar-link">AI Assistant</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Story Planning</div>
+    <a href="scene-navigator.html" class="sidebar-link">Scene Navigator</a>
+    <a href="index-cards.html" class="sidebar-link">Index Cards</a>
+    <a href="beat-board.html" class="sidebar-link">Beat Board</a>
+    <a href="outline.html" class="sidebar-link">Outline</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Characters &amp; Notes</div>
+    <a href="characters.html" class="sidebar-link">Character Profiles</a>
+    <a href="script-notes.html" class="sidebar-link active">Script Notes</a>
+    <a href="sidekick.html" class="sidebar-link">Sidekick</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Analysis</div>
+    <a href="script-statistics.html" class="sidebar-link">Script Statistics &amp; Timing</a>
+    <a href="table-read.html" class="sidebar-link">Table Read</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Production</div>
+    <a href="tags.html" class="sidebar-link">Tags &amp; Entities</a>
+    <a href="locations.html" class="sidebar-link">Location Profiles</a>
+    <a href="scene-details.html" class="sidebar-link">Scene Details</a>
+    <a href="revision-mode.html" class="sidebar-link">Revision Mode</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Projects &amp; Files</div>
+    <a href="projects.html" class="sidebar-link">Managing Projects</a>
+    <a href="version-history.html" class="sidebar-link">Version History</a>
+    <a href="backups.html" class="sidebar-link">Backups &amp; Recovery</a>
+    <a href="import-export.html" class="sidebar-link">Import &amp; Export</a>
+    <a href="format-compatibility.html" class="sidebar-link">Format Compatibility</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Collaboration</div>
+    <a href="collaboration.html" class="sidebar-link">Real-Time Collaboration</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Customization</div>
+    <a href="themes.html" class="sidebar-link">Themes</a>
+    <a href="page-setup.html" class="sidebar-link">Page Setup</a>
+    <a href="keyboard-shortcuts.html" class="sidebar-link">Keyboard Shortcuts</a>
+    <a href="accessibility.html" class="sidebar-link">Accessibility</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Developers</div>
+    <a href="plugin-development.html" class="sidebar-link">Plugin &amp; Add-on Development</a>
+  </div>
+</nav>
+
+<main class="main">
+  <div class="content">
+
+    <div class="breadcrumb">
+      <a href="index.html">Home</a><span class="sep">/</span>Script Notes
+    </div>
+
+    <h1>Script Notes</h1>
+    <p class="page-subtitle">Attach annotations, reminders, and reference material to your screenplay.</p>
+
+    <h2 id="open-panel">Opening Script Notes</h2>
+
+    <p>Use the <strong>Notes</strong> toolbar button or <strong>View &gt; Side Panel &gt; Notes Panel</strong> to open or close the panel alongside the editor. It reopens on the last tab you used.</p>
+
+    <p>On a computer, drag the edge between the script and the panel to make it wider or narrower; the grip halfway down shows where the edge is. From the keyboard, press <kbd>Tab</kbd> until the edge is highlighted, then use the left and right arrow keys. The size is kept for next time, and the other side panels share it. For more room, the button beside the panel&rsquo;s close button moves it into a window of its own.</p>
+
+    <h2 id="create-note">Creating a Note</h2>
+
+    <ol class="steps">
+      <li>Select the text in your screenplay that you want to annotate. If you use the context menu or shortcut with nothing selected, the note goes on the line at the cursor.</li>
+      <li>Open the <strong>Notes</strong> panel and choose <strong>Add Script Note</strong>. You can also right-click the screenplay or tap it with three fingers and choose <strong>Add Script Note</strong>, or press <kbd>&#8679;</kbd><kbd>&#8984;</kbd><kbd>N</kbd> (<kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>N</kbd> on Windows and Linux).</li>
+      <li>The new note appears in the <strong>Script</strong> tab. Type your note text.</li>
+      <li>The note is anchored to the selected text &mdash; it stays connected even as you edit the script around it.</li>
+    </ol>
+
+    <p>With the cursor on text that already has a note, <kbd>&#8679;</kbd><kbd>&#8984;</kbd><kbd>N</kbd> opens that note. In browsers that reserve this shortcut for a private window, use the Notes panel or right-click menu to create notes.</p>
+
+    <figure class="screenshot">
+      <img src="screenshots/release-2.17.0/script-notes.png" alt="Notes panel showing a note linked to the selected words Mara hears" width="400" loading="lazy">
+      <figcaption class="screenshot-label">The new note shows the exact phrase it is attached to.</figcaption>
+    </figure>
+
+    <h2 id="note-colors">Note Colors</h2>
+
+    <p>Notes are color-coded to help you organize different types of annotations:</p>
+
+    <table>
+      <thead>
+        <tr><th>Color</th><th>Suggested Use</th></tr>
+      </thead>
+      <tbody>
+        <tr><td style="color: #ca8a04;">&#9679; Yellow</td><td>General reminders and to-dos</td></tr>
+        <tr><td style="color: #dc2626;">&#9679; Red</td><td>Issues or problems to fix</td></tr>
+        <tr><td style="color: #2563eb;">&#9679; Blue</td><td>Research notes or references</td></tr>
+        <tr><td style="color: #16a34a;">&#9679; Green</td><td>Approved or completed notes</td></tr>
+        <tr><td style="color: #ea580c;">&#9679; Orange</td><td>Feedback from collaborators</td></tr>
+        <tr><td style="color: #9333ea;">&#9679; Purple</td><td>Creative ideas or alternatives</td></tr>
+      </tbody>
+    </table>
+
+    <p>Click the color indicator on a note to change its color.</p>
+
+    <h2 id="media">Embedding Media</h2>
+
+    <p>Script notes can include more than just text. You can embed:</p>
+
+    <ul>
+      <li><strong>Images</strong> &mdash; Reference photos, mood boards, location scouting images.</li>
+      <li><strong>Videos</strong> &mdash; Paste YouTube or Vimeo URLs for reference clips.</li>
+      <li><strong>Asset references</strong> &mdash; Use the <code>@AssetName</code> syntax to link to assets in your project's Asset Manager.</li>
+    </ul>
+
+    <h2 id="filtering">Filtering Notes</h2>
+
+    <p>When you have many notes, use the filter options to narrow down what you see:</p>
+
+    <ul>
+      <li><strong>By color</strong> &mdash; Show only notes of a specific color (e.g., just the "red" issues).</li>
+      <li><strong>By element type</strong> &mdash; Show only notes attached to specific element types (e.g., just notes on dialogue).</li>
+      <li><strong>By scene context</strong> &mdash; Show notes for the current scene or a specific scene.</li>
+    </ul>
+
+    <h2 id="threads">Replies, Resolving and Assigning</h2>
+
+    <p>Every note, script or general, is a conversation. Under each note:</p>
+
+    <ul>
+      <li><strong>Reply</strong> &mdash; Opens a box under the note. Press <kbd>Enter</kbd> to post, <kbd>Shift</kbd>+<kbd>Enter</kbd> for a new line and <kbd>Esc</kbd> to cancel. Replies appear under the note, oldest first, each with who wrote it and when. You can <strong>Edit</strong> or <strong>Delete</strong> your own replies; an edited reply says so.</li>
+      <li><strong>Resolve</strong> &mdash; Marks the note done. The panel records who resolved it and when, and the highlight in the script fades to a faint dashed underline, so the text reads cleanly but the note is still there. <strong>Reopen</strong> brings it back. Replying to a resolved note reopens it too, because the conversation isn&rsquo;t over.</li>
+      <li><strong>Assign</strong> &mdash; The pulldown beside Resolve hands the note to someone: you, a collaborator, or anyone who has already written in these notes.</li>
+    </ul>
+
+    <p>Resolved notes are hidden from the list until you tick <strong>Show resolved</strong> at the top of the panel, which counts them. A note you open from the script by right-clicking it always shows, resolved or not.</p>
+
+    <h3 id="mentions">Mentioning Someone</h3>
+
+    <p>Type <code>@</code> in a note or a reply to mention a collaborator. The list offers people first, then your project&rsquo;s assets. A name is written as one word, like <code>@Jane_Doe</code>, and shows in the panel as <strong>@Jane Doe</strong>. Mentions of you are highlighted.</p>
+
+    <p><strong>For me</strong>, at the top of the panel, shows only the open notes that are assigned to you or mention you, in the note or any reply.</p>
+
+    <h3 id="note-authors">Who Wrote What</h3>
+
+    <p>A note or reply is signed with the name you joined a <a href="collaboration.html">collaboration session</a> under. Outside a session it uses your account&rsquo;s display name. If you aren&rsquo;t signed in, nothing is recorded, and the panel doesn&rsquo;t ask for a name. Notes written before replies existed have no author. They open as ordinary open notes, so you don&rsquo;t need to do anything to them.</p>
+
+    <p>The people you can assign or mention are you, everyone connected to the session now, everyone you have invited to this script (when you are the one who sent the invites), and everyone named anywhere in its notes.</p>
+
+    <p>Replies, assignees and resolved notes travel with the script: they are saved with it, kept in backups and <code>.odraft</code> files, and shared live in a collaboration session. Final Draft, Fountain and Fade In have no way to hold a conversation, so those exports carry the note itself and leave its replies out.</p>
+
+    <h3 id="notes-collab">Notes in a Collaboration Session</h3>
+
+    <p>In a <a href="collaboration.html">collaboration session</a>, everyone can write notes and replies at the same time. If two people reply to the same note, or add notes, within a second or two of each other, both are kept. A note or reply that someone deletes stays deleted, even if someone else was replying at that moment.</p>
+
+    <ul>
+      <li>If one person resolves a note while another is replying to it, the note reopens with the new reply, just as replying to a resolved note always does.</li>
+      <li>If two people edit the same reply at once, the later edit is kept.</li>
+      <li>If two people change the same note&rsquo;s text, colour or assignee at once, one of the changes is kept, the same for everyone.</li>
+    </ul>
+
+    <p>Everyone in the session should use the current version of OpenDraft. An older version still shows every note and reply, but a reply it posts at the same moment as someone else&rsquo;s can be lost. In rare cases, a note it deletes can also come back.</p>
+
+    <h2 id="setups-payoffs">Setups and Payoffs</h2>
+
+    <p>A note can mark its text as a <strong>setup</strong> (the gun in the drawer) or as the <strong>payoff</strong> of one (the gun going off). Use the menu at the bottom of the note: choose <strong>Setup</strong>, or <strong>Pays off:</strong> followed by the setup it pays off. A setup can have several payoffs. The note shows a <strong>Setup</strong> or <strong>Payoff</strong> badge, greyed out while the setup has no payoff or the payoff has no setup.</p>
+
+    <ul>
+      <li><a href="script-statistics.html#script-health">Script Health</a> lists every setup that never pays off, every payoff with no setup, and every payoff that comes before its setup. Setups and payoffs are not listed as open notes, and resolving one does not hide it from these checks.</li>
+      <li>The <a href="beat-board.html#plotlines">Story Timeline</a> shows a <strong>Setups &amp; payoffs</strong> row with an arc from each setup to its payoffs.</li>
+    </ul>
+
+    <h3 id="setups-other-scripts">Setups in other episodes</h3>
+    <p>In a project with several scripts, a setup can pay off in another one. In the script with the payoff, open the note&rsquo;s menu: below this script&rsquo;s own setups it lists the setups marked in each of the project&rsquo;s other scripts, under that script&rsquo;s title. Choose one, and the note shows which script it was set up in.</p>
+    <p>The setup&rsquo;s own script is not changed. When you open it, OpenDraft reads the others, and the setup says where it pays off, counts as paid in Script Health, and is drawn filled in on the Story Timeline. Script Health also points out a payoff whose script comes before the setup&rsquo;s in the project&rsquo;s order.</p>
+    <p>For the whole series at once, use <strong>Setups and Payoffs</strong> in <a href="projects.html#series-reports">Series Reports</a>.</p>
+    <p>The other scripts are read as they were last saved. Treatments are left out. Someone you share a single script with, or who joins a live session, does not see the setups in your other scripts.</p>
+
+    <p>Setups and payoffs are saved with the script&rsquo;s notes, so they travel with the file and are shared in a collaboration session.</p>
+
+    <h2 id="content-notes">Content and Sensitivity Notes</h2>
+
+    <p>Publishers, producers and sensitivity readers often ask what a script or book contains and where. Put a note on the passage, then choose from <strong>Add a content warning</strong> at the bottom of the note: violence, drug misuse, self-harm, grief and so on. A note can carry several. Each shows as a badge on the note; click a badge to remove it, and <strong>Undo</strong> in the message that appears to put it back.</p>
+
+    <ul>
+      <li><strong>Portrayal to check</strong> marks a character, culture or experience you want a sensitivity reader to look at. Write your question in the note, and assign it to them if they work with you in OpenDraft. It is not a content warning and is never published.</li>
+      <li><strong>Production &gt; Reports &gt; Content and Sensitivity Notes</strong> lists every marked passage in script order, with its scene or chapter, the note and who wrote it. The line at the top sums up each warning and the scenes it is in. Export it as PDF or CSV to send it on. Text you have since cut comes last and is not counted.</li>
+      <li>In a manuscript, <a href="formatting.html#book-details">Book Details</a> shows any warning marked in the text that the book does not list yet, with a button to tick them all.</li>
+    </ul>
+
+    <p>You decide what to mark: OpenDraft does not read the script for you. Resolving a note does not remove its warnings, because the passage is still there. A warning with no text, reply or assignee is not listed as an open note in Script Health.</p>
+
+    <h2 id="pdf-notes">Importing Notes from a Marked-up PDF</h2>
+
+    <p>When a reader marks up a PDF of your script, <strong>File &rsaquo; Import &rsaquo; Notes from a Marked-up PDF</strong> turns their highlights, underlines, strike-outs and comments into Script Notes on the same words in the open script. Choose the PDF itself, or an FDF or XFDF file exported from it. An FDF or XFDF file records only where each mark sits on the page, so OpenDraft asks for the PDF it was made on to find the words.</p>
+
+    <ul>
+      <li>Each mark is listed with its page, author and date. Untick any you don&rsquo;t want, then choose <strong>Add Notes</strong>.</li>
+      <li>A mark is matched to the script by its words, as whole words, nearest the page it was on. If the line has changed since the PDF was made, the start of the marked text is enough. A mark that can&rsquo;t be found is added as a general note.</li>
+      <li>The note keeps the reader&rsquo;s name, the date and any replies. Strike-outs are red, underlines blue and comments green.</li>
+      <li>Text that already has a note keeps it: the new note covers only the rest of the marked words, or becomes a general note when nothing is left.</li>
+      <li><strong>Undo</strong> takes the new highlights out of the script in one step. The notes themselves stay in the Notes panel; delete them there if you don&rsquo;t want them.</li>
+    </ul>
+
+    <h2 id="notes-rounds">Notes Rounds</h2>
+
+    <p>When notes come as a letter or an email, <strong>File &rsaquo; Import &rsaquo; Notes from a Letter</strong> turns it into a checklist. Name the round, say who the notes are from, and paste the letter.</p>
+
+    <ul>
+      <li>Each bullet, number or paragraph becomes one note. A heading such as &ldquo;GENERAL&rdquo; is kept with the notes under it. If two notes ran together, put a blank line between them in the letter. Untick anything that isn&rsquo;t a note, such as a thank-you. Lines after the sign-off, such as a P.S., are listed but not ticked, so tick any that is a note.</li>
+      <li>A note is put on the scene it names: by scene number, by its heading or place in capitals, or by a page number when that page has only one scene or the note names the place. Check the scene on each note, and choose another if it is wrong.</li>
+      <li>To add another person&rsquo;s letter to the same round, use the same round name.</li>
+    </ul>
+
+    <p>Choose <strong>Notes Rounds</strong> at the top of the Notes panel to work through them. Notes are listed scene by scene, with one column for each person, so notes that disagree are next to each other. <strong>Only scenes with notes from more than one person</strong> shows just those scenes.</p>
+
+    <ul>
+      <li>Tick a note when it is done, or choose <strong>Partly done</strong> or <strong>Not taken</strong>. This resolves the note, in the Notes panel too.</li>
+      <li>Write what changed, or why you didn&rsquo;t change it. One answer can also be used for other people&rsquo;s open notes on the scene.</li>
+      <li><strong>All notes</strong> lists every note in the script. Type a round name on a note there to put it in a round, such as notes from a marked-up PDF.</li>
+    </ul>
+
+    <p><strong>Save PDF</strong> or <strong>Save Word</strong> makes the memo to send back: each note as it was written, your answer and what changed. Replies under a note stay out of it, so you can discuss a note with your co-writers first. Notes that are in no round stay out too. Turn off <strong>Include open notes in the memo</strong> to send only what you have answered.</p>
+
+    <p>The notes from a letter are general notes, kept with the script and shared in a collaboration session.</p>
+
+    <h2 id="visibility">Note Visibility</h2>
+
+    <p>Toggle note highlighting in the editor via <strong>View &gt; Note Highlights</strong>. When enabled, annotated text is highlighted with the note's color. When disabled, the text looks normal but notes are still accessible from the panel.</p>
+
+    <div class="callout callout-tip">
+      <span class="callout-icon">&#128161;</span>
+      <div class="callout-content">
+        <p><strong>Tip:</strong> Turn off note highlights when you want to read the script cleanly. Highlights are a working aid &mdash; they never print. A note only reaches the page if you set it to print, as below.</p>
+      </div>
+    </div>
+
+    <h2 id="printing">Printing a Note as a Footnote</h2>
+
+    <p>Sometimes a note belongs in the script rather than beside it &mdash; a source for a quoted line, a permission, a reference you need on the page. Any script note can be promoted to a printed <strong>footnote</strong> or <strong>endnote</strong>.</p>
+
+    <ol class="steps">
+      <li>Write the note text (an empty note cannot print).</li>
+      <li>Choose where it goes from the dropdown on the note in the Script Notes panel:</li>
+    </ol>
+
+    <table>
+      <thead>
+        <tr><th>Choice</th><th>What happens</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Do not print</td><td>The note stays a working annotation. This is the default.</td></tr>
+        <tr><td>Page footer</td><td>The note prints at the foot of the page its reference sits on.</td></tr>
+        <tr><td>End note</td><td>The note prints on a NOTES page at the end of the script.</td></tr>
+      </tbody>
+    </table>
+
+    <p>Either way a superscript number appears in the script at the end of the annotated text, and the note's header shows <em>Footnote 3</em> or <em>Endnote iii</em>. Numbering follows document order and runs as a single sequence whichever destination each note has, so inserting a note earlier in the script renumbers the ones after it.</p>
+
+    <p>Every note follows the document's own Location setting until you choose otherwise. Pick a destination that differs from it and that note keeps its own choice; the rest still move when you change the document setting.</p>
+
+    <h2 id="general-note-printing">Printing a General Note</h2>
+
+    <p>General notes can print too, from the same dropdown &mdash; but they only offer <strong>Do not print</strong> and <strong>End note</strong>. A general note is attached to the file rather than to a line of it, so there is no text to carry a reference number and no page it belongs to. It can only ever collect at the end, whatever the document's Location says.</p>
+
+    <p>General notes are numbered after the anchored ones, continuing the same sequence, and a note's title prints above its text.</p>
+
+    <div class="callout callout-tip">
+      <span class="callout-icon">&#128161;</span>
+      <div class="callout-content">
+        <p><strong>Nothing changes until you ask it to.</strong> Notes do not print by default. While no note is set to print, your script paginates and exports exactly as it always has.</p>
+      </div>
+    </div>
+
+    <h2 id="footnote-settings">Footnote and Endnote Settings</h2>
+
+    <p>Open <strong>Format &gt; Footnotes &amp; Endnotes&hellip;</strong>, or click the gear in the Script Notes panel header. The settings apply to the whole document.</p>
+
+    <table>
+      <thead>
+        <tr><th>Setting</th><th>What it does</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Print notes in the screenplay</td><td>The master switch. While it is off, notes stay on screen only.</td></tr>
+        <tr><td>Location</td><td>Where notes go <em>by default</em> &mdash; <strong>Footnotes</strong> at the bottom of the page carrying the reference, or <strong>Endnotes</strong> on their own NOTES pages at the end. Any note can be sent the other way from its own dropdown.</td></tr>
+        <tr><td>Number format</td><td>1, 2, 3 &middot; a, b, c &middot; A, B, C &middot; i, ii, iii &middot; I, II, III &middot; *, &dagger;, &Dagger;, &sect;</td></tr>
+        <tr><td>Marker style</td><td>A superscript number, or a bracketed one like [1].</td></tr>
+        <tr><td>Start at</td><td>The number the first note carries.</td></tr>
+        <tr><td>Numbering</td><td>Continuous through the script, or restarting on each page. (Endnotes are always continuous &mdash; there is no page to restart on.)</td></tr>
+        <tr><td>Include notes when exporting</td><td>Turn it off to send a clean file without changing anything on screen.</td></tr>
+        <tr><td>Include notes that do not print in Final Draft files</td><td>Off to start. This is about lines of the <em>Note</em> element, which show in the script and never print, not the notes in the Script Notes panel. Turn it on and every such line goes into the script&rsquo;s <code>.fdx</code> files as a Final Draft script note, private ones included: when you export, when you export a saved script from its project, and when you save back to a linked <code>.fdx</code> file. While it is off, a message says when such notes were left out. It works whether or not notes are printed.</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="long-footnotes">Long Footnotes</h2>
+
+    <p>A footnote longer than the room its page can spare is split, exactly as Word splits one: as much as fits prints at the foot of the page, and the rest continues at the foot of the next page &mdash; without repeating the number. A note that is still unfinished when the script runs out of pages finishes on the NOTES pages at the end, so nothing is ever cut off.</p>
+
+    <p>No page gives up more than half of itself to footnotes, so the script always keeps the greater part of every page.</p>
+
+    <div class="callout callout-warning">
+      <span class="callout-icon">&#9888;</span>
+      <div class="callout-content">
+        <p><strong>Footnotes take room from the page.</strong> A footnote occupies lines at the foot of the page it belongs to, so page breaks move and your script can run longer &mdash; which matters when a page is roughly a minute of screen time. Endnotes leave the script's own pages untouched and add sheets at the end instead.</p>
+      </div>
+    </div>
+
+    <h2 id="footnote-formats">What Each Format Supports</h2>
+
+    <table>
+      <thead>
+        <tr><th>Format</th><th>Printed notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>PDF</td><td>Full support &mdash; placement, number format, marker style, start number and per-page numbering, exactly as shown on screen.</td></tr>
+        <tr><td>Word (.docx)</td><td>Real Word footnotes and endnotes, which Word lays out and reflows itself &mdash; each note keeps the destination you chose. Word uses <em>its own</em> numbering, so a script set to roman numerals still reads 1, 2, 3 there. General notes close the document under a NOTES heading, since nothing references them.</td></tr>
+        <tr><td>Final Draft (.fdx)</td><td>The citation travels as a Final Draft <em>script note</em>. Final Draft has no footnote, so it appears in the Notes pane rather than on the page.</td></tr>
+        <tr><td>Fountain, Fade In</td><td>Not supported &mdash; neither format has any footnote concept.</td></tr>
+        <tr><td>Browser Print</td><td>Use PDF export instead. Browser printing does not reproduce page furniture; headers and footers are lost there too.</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="note-media">Notes with Images</h2>
+
+    <p>A printing note that contains an image reserves room for it on the page and prints it in the PDF. Video links print as their address &mdash; a page cannot play anything. An <code>@AssetName</code> reference that cannot be resolved prints as the text you typed, so nothing silently disappears.</p>
+
+    <div class="page-nav">
+      <a href="characters.html">
+        <span class="nav-label">&larr; Previous</span>
+        <span class="nav-title">Character Profiles</span>
+      </a>
+      <a href="sidekick.html" class="nav-next">
+        <span class="nav-label">Next &rarr;</span>
+        <span class="nav-title">Sidekick</span>
+      </a>
+    </div>
+
+  </div>
+  <footer class="footer">
+    OpenDraft User Manual &middot; v2.22.0 &middot; Made by Proteus Technologies
+  </footer>
+</main>
+
+<script src="search.js"></script>
+</body>
+</html>

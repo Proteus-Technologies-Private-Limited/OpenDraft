@@ -15,22 +15,41 @@ The `release.sh` script handles the entire process — version bumps, commit, an
 
 ### The 2.x and 3.0 lines
 
-`main` is 2.x until 3.0 is finished, and every 2.x release is cut from it as
-usual. The 3.0 work is on the `3.0` branch. Nothing on it reaches a 2.x release.
+`2.x` is the released version, and `main` is 3.0. `release.sh` cuts a version
+from the branch of its major number when there is one, and from `main`
+otherwise, so `./release.sh 2.23.0` is cut from `2.x` and
+`./release.sh 3.0.0-beta.1` from `main`, whichever branch you run it on.
 
-- A fix for both goes to `main` first, in its own PR. Then merge `main` into
-  `3.0`, so 3.0 never lacks a 2.x fix.
-- A command added to a menu on `main` needs a place in
-  `frontend/src/utils/menuPlan.ts` after that merge. One without a place still
-  shows, at the end of its menu, and `menuPlan.test.ts` names it.
-- Before merging, compare the two builds command by command:
-  `node test-script/v3/command-parity.mjs <2.x build> <3.0 build>`. It opens
-  every script format on a computer, a tablet and a phone, and fails if a 2.x
-  command is missing.
-- When 3.0 is ready, branch `2.x` off `main`, then merge `3.0` into `main` by
-  PR. Later 2.x fixes are made on `2.x`.
-- `release.sh` cuts from `main` only. It has to learn to cut from another
-  branch before a 3.0 beta, or a 2.x release after the merge.
+**Fixes.** A fix for both goes to `2.x` first, by PR into `2.x`. Then merge
+`2.x` into `main` by PR, so 3.0 never lacks a 2.x fix. A command added to a
+menu on `2.x` needs a place in `frontend/src/utils/menuPlan.ts` on `main` after
+that merge; one without a place still shows, at the end of its menu, and
+`menuPlan.test.ts` names it. `node test-script/v3/command-parity.mjs
+<2.x build> <3.0 build>` opens every script format on a computer, a tablet and
+a phone, and fails if a 2.x command is missing.
+
+**The website comes from `main`** for both lines: the landing page, README,
+`landing/updates.json`, and the manual the app downloads. So a release cut from
+`2.x` opens two PRs. "Website and manual for vX.Y.Z" goes into `main` and moves
+the download links; "Release vX.Y.Z" goes into `2.x` and keeps the version
+bump. Merge both, then merge `2.x` into `main`.
+
+**Two manuals on `main`:**
+
+| Folder | For | On the website |
+|---|---|---|
+| `user-manual/` | 2.x. Every 2.x app downloads its offline manual from this folder on `main`, so it has to stay there and stay 2.x. Edit it on `2.x`. | `/user-manual/2/`, and `/user-manual/` until 3.0.0 is released |
+| `user-manual-3/` | 3.x. Edit it on `main`. | `/user-manual/3/`, and `/user-manual/` from 3.0.0 on |
+
+`deploy-manual.yml` decides which one `/user-manual/` shows from the version in
+`main`'s `tauri.conf.json`, which a beta never changes. Both manuals take their
+pictures from `images/`: add a new file for a 3.0 screenshot instead of
+replacing one the 2.x manual shows.
+
+**Once 3.0.0 is the latest release, `release.sh` refuses a 2.x version.** It
+would become the release marked Latest and take the download links, the Docker
+`:latest` tag and the store versions back to 2.x. To ship 2.x fixes after that,
+`release.yml` first has to learn to publish without doing so.
 
 ### Releasing only some platforms
 
@@ -496,6 +515,8 @@ After updating Cargo.toml, run `cargo generate-lockfile` in `src-tauri/` to sync
 ### 3. Update "What's New" content
 
 Write the feature list / changelog for this version in:
+
+The manual here is `user-manual-3/` for a 3.x release and `user-manual/` for a 2.x one.
 
 | # | File | Section |
 |---|------|---------|

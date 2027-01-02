@@ -110,7 +110,7 @@
 
     <h2 id="start">Starting a Table Read</h2>
 
-    <p>Choose <strong>Story &gt; Table Read</strong>. A panel opens along the bottom of the editor and shows the script line by line. Press <strong>Play</strong> to start reading from the line shown, or <strong>From cursor</strong> to start wherever your cursor is in the script.</p>
+    <p>Choose <strong>Tools &gt; Table Read</strong>. A panel opens along the bottom of the editor and shows the script line by line. Press <strong>Play</strong> to start reading from the line shown, or <strong>From cursor</strong> to start wherever your cursor is in the script.</p>
 
     <p>While the script is read:</p>
     <ul>
@@ -137,7 +137,7 @@
     <p>Run Lines turns Table Read into a scene partner. Pick your part, and Table Read reads every other part aloud, then stops at each of your speeches until you have said it.</p>
 
     <ol>
-      <li>Choose <strong>Story &gt; Run Lines</strong>, or open Table Read and pick a character under <strong>Run lines as</strong> at the bottom of the panel.</li>
+      <li>Choose <strong>Tools &gt; Run Lines</strong>, or open Table Read and pick a character under <strong>Run lines as</strong> at the bottom of the panel.</li>
       <li>Press <strong>Play</strong>. When your speech comes, the panel says <em>Your line</em> and waits.</li>
       <li>Say your line, then press <strong>Next</strong>, or <kbd>Space</kbd> while the panel has focus. The read carries on with the next line.</li>
     </ol>
@@ -158,7 +158,7 @@
 
     <h2 id="line-notes">Line Notes: What Each Actor Got Wrong</h2>
 
-    <p>Once a cast is off book, someone follows the script in rehearsal and writes down every line that goes wrong, so each actor can look at it again. Choose <strong>Story &gt; Run Lines</strong>, then <strong>Line notes</strong> at the bottom of the panel. It opens at the line Table Read is on.</p>
+    <p>Once a cast is off book, someone follows the script in rehearsal and writes down every line that goes wrong, so each actor can look at it again. Choose <strong>Tools &gt; Run Lines</strong>, then <strong>Line notes</strong> at the bottom of the panel. It opens at the line Table Read is on.</p>
 
     <h3 id="line-notes-take">Taking notes</h3>
     <ol>
@@ -178,7 +178,7 @@
 
     <h3 id="line-notes-give">Giving notes</h3>
     <p>Under <strong>Give notes</strong>, choose a rehearsal, or all of them, and an actor. The sheet has only that actor&rsquo;s notes, with the page, the scene, the line as written and what happened, and says when the same line was noted at an earlier rehearsal. <strong>Copy as text</strong> gives you something to paste into a message, <strong>Save PDF</strong> a page to hand over, and <strong>PDF for each actor</strong> everyone&rsquo;s sheets in one .zip.</p>
-    <p>If you have filled in <strong>Cast &amp; Crew</strong>, an actor who plays several parts gets one sheet for all of them. Otherwise there is a sheet for each character. The <strong>Line Notes</strong> report in <strong>Production &gt; Reports</strong> has the same notes for one actor or everyone, as a PDF or CSV.</p>
+    <p>If you have filled in <strong>Cast &amp; Crew</strong>, an actor who plays several parts gets one sheet for all of them. Otherwise there is a sheet for each character. The <strong>Line Notes</strong> report in <strong>Tools &gt; Analytics &gt; Reports</strong> has the same notes for one actor or everyone, as a PDF or CSV.</p>
     <p>Line notes are saved with the script, and only its owner sees them. They are not sent to people you share the project with or to a live session, and they are left out of exported OpenDraft files unless you tick <strong>Include line notes</strong>.</p>
     <p>Notes taken on two devices are joined when the script syncs, so a tablet used at rehearsal does not replace notes added at home. You are asked only when the same note was changed in different ways on both.</p>
 
@@ -215,7 +215,7 @@
 
     <h2 id="voice-sources">Where the Voices Come From</h2>
 
-    <p>Table Read can speak with the <strong>voices installed on your device</strong>, or with an <strong>AI voice provider</strong>. Switch between them with <strong>System voices</strong> / <strong>AI voices</strong> at the top of the Table Read panel, or in <strong>File &gt; System Settings &gt; Writing Story &gt; Table Read Voices</strong>. The app starts on the installed voices; in a browser, Table Read asks which you want the first time you open it.</p>
+    <p>Table Read can speak with the <strong>voices installed on your device</strong>, or with an <strong>AI voice provider</strong>. Switch between them with <strong>System voices</strong> / <strong>AI voices</strong> at the top of the Table Read panel, or in <strong>Tools &gt; System Settings &gt; Writing Tools &gt; Table Read Voices</strong>. The app starts on the installed voices; in a browser, Table Read asks which you want the first time you open it.</p>
 
     <h3 id="installed-voices">System voices: the voices on your device</h3>
     <p>Installed voices are free, and in the app they work offline.</p>
@@ -247,7 +247,7 @@
     <h3 id="voice-presets">Voice presets: your own server, one voice per character</h3>
     <p>If you run your own text-to-speech server, you can tune a voice there and save it as a <strong>voice preset</strong>: a name, the server&rsquo;s address, the model, the voice, and the settings it is read with. Presets are listed beside the voices of the provider you chose, so Kokoro can read most of the cast while one character is read by a voice on your own server, and two characters can be on two different servers.</p>
     <ol>
-      <li>Open <strong>File &gt; System Settings &gt; Writing Story &gt; Table Read Voices</strong> and choose an AI provider. This is who reads the characters without a preset.</li>
+      <li>Open <strong>Tools &gt; System Settings &gt; Writing Tools &gt; Table Read Voices</strong> and choose an AI provider. This is who reads the characters without a preset.</li>
       <li>Under <strong>Voice presets</strong>, click <strong>Add a voice preset&hellip;</strong> <strong>Start from</strong> fills in the usual address of Kokoro-FastAPI, VoiceStudio or Chatterbox TTS API. Any other server that offers OpenAI&rsquo;s speech API works too.</li>
       <li>Give the preset a name, and type the voice or click <strong>List voices</strong> to choose from the server&rsquo;s own.</li>
       <li><strong>Server speed</strong> and <strong>Extra settings</strong> are optional. Extra settings are sent with every line, written as JSON: for example <code>{ "exaggeration": 0.7, "temperature": 0.6 }</code> for Chatterbox, or <code>{ "lang_code": "b" }</code> for Kokoro-FastAPI. A server that cannot make MP3 can be asked for another format with <code>{ "response_format": "wav" }</code>.</li>
@@ -264,7 +264,7 @@
     </div>
 
     <h2 id="teleprompter">Teleprompter</h2>
-    <p><strong>Story &gt; Teleprompter</strong> shows the script full screen, light on black, scrolling at a steady speed, so you can read it to camera or into a microphone. Read at the red line across the screen.</p>
+    <p><strong>Tools &gt; Teleprompter</strong> shows the script full screen, light on black, scrolling at a steady speed, so you can read it to camera or into a microphone. Read at the red line across the screen.</p>
     <ul>
       <li><strong>Play</strong> and <strong>Pause</strong> with the button, the <strong>Space</strong> bar, or a click on the text. <strong>Back to the start</strong> (or <strong>Home</strong>) returns to the top.</li>
       <li><strong>Speed</strong> and <strong>Text size</strong> change with the sliders, or with the <strong>&uarr;</strong> <strong>&darr;</strong> and <strong>+</strong> <strong>&minus;</strong> keys. <strong>Page Up</strong> and <strong>Page Down</strong> jump back or ahead.</li>

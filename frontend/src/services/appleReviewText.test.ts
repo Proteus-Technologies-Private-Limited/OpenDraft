@@ -18,7 +18,9 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const FRONTEND_SRC = join(__dirname, '..');
-const MANUAL = join(__dirname, '..', '..', '..', 'user-manual');
+const ROOT = join(__dirname, '..', '..', '..');
+/** 3.x's manual, and 2.x's, which released apps download from this repository. */
+const MANUALS = ['user-manual-3', 'user-manual'];
 
 const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
 
@@ -58,15 +60,16 @@ describe('Help → About release notes', () => {
   });
 });
 
-describe('user manual', () => {
-  const pages = readdirSync(MANUAL).filter((f) => f.endsWith('.html'));
+describe.each(MANUALS)('%s', (folder) => {
+  const manual = join(ROOT, folder);
+  const pages = readdirSync(manual).filter((f) => f.endsWith('.html'));
 
   it('has pages to check', () => {
     expect(pages.length).toBeGreaterThan(5);
   });
 
   it.each(pages)('%s names Android only inside data-platform="android"', (page) => {
-    expect(mentions(textOutsideAndroidBlocks(readFileSync(join(MANUAL, page), 'utf8')))).toEqual([]);
+    expect(mentions(textOutsideAndroidBlocks(readFileSync(join(manual, page), 'utf8')))).toEqual([]);
   });
 });
 

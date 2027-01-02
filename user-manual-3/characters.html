@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Character Profiles - OpenDraft User Manual</title>
+  <meta name="description" content="Characters in OpenDraft, the free screenwriting app: build rich character profiles with images, backstories, and dialogue stats.">
+  <link rel="canonical" href="https://open-draft.com/user-manual/characters.html">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="../images/OpenDraft.png">
+</head>
+<body>
+
+<header class="header">
+  <button class="menu-toggle" onclick="toggleSidebar()" aria-label="Toggle menu">&#9776;</button>
+  <a href="index.html" class="header-logo">
+    <img src="../images/OpenDraft.png" alt="OpenDraft">
+    <span>OpenDraft Manual</span>
+  </a>
+  <div class="header-search">
+    <span class="search-icon">&#128269;</span>
+    <input type="text" id="searchInput" placeholder="Search the manual..." autocomplete="off">
+    <span class="search-shortcut">/</span>
+  </div>
+  <nav class="header-nav">
+    <a href="../about/">Home</a>
+    <a href="https://github.com/Proteus-Technologies-Private-Limited/OpenDraft" target="_blank">GitHub</a>
+    <a href="https://github.com/Proteus-Technologies-Private-Limited/OpenDraft/releases" target="_blank">Download</a>
+  </nav>
+</header>
+
+<div class="search-results" id="searchResults"></div>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Getting Started</div>
+    <a href="index.html" class="sidebar-link">Home</a>
+    <a href="getting-started.html" class="sidebar-link">Getting Started</a>
+    <a href="installation.html" class="sidebar-link">Installation</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Writing</div>
+    <a href="writing-screenplay.html" class="sidebar-link">Writing Your Screenplay</a>
+    <a href="formatting.html" class="sidebar-link">Formatting</a>
+    <a href="title-page.html" class="sidebar-link">Title Page</a>
+    <a href="find-replace.html" class="sidebar-link">Find &amp; Replace</a>
+    <a href="spell-check.html" class="sidebar-link">Spell Check</a>
+    <a href="ai-assistant.html" class="sidebar-link">AI Assistant</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Story Planning</div>
+    <a href="scene-navigator.html" class="sidebar-link">Scene Navigator</a>
+    <a href="index-cards.html" class="sidebar-link">Index Cards</a>
+    <a href="beat-board.html" class="sidebar-link">Beat Board</a>
+    <a href="outline.html" class="sidebar-link">Outline</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Characters &amp; Notes</div>
+    <a href="characters.html" class="sidebar-link active">Character Profiles</a>
+    <a href="script-notes.html" class="sidebar-link">Script Notes</a>
+    <a href="sidekick.html" class="sidebar-link">Sidekick</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Analysis</div>
+    <a href="script-statistics.html" class="sidebar-link">Script Statistics &amp; Timing</a>
+    <a href="table-read.html" class="sidebar-link">Table Read</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Production</div>
+    <a href="tags.html" class="sidebar-link">Tags &amp; Entities</a>
+    <a href="locations.html" class="sidebar-link">Location Profiles</a>
+    <a href="scene-details.html" class="sidebar-link">Scene Details</a>
+    <a href="revision-mode.html" class="sidebar-link">Revision Mode</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Projects &amp; Files</div>
+    <a href="projects.html" class="sidebar-link">Managing Projects</a>
+    <a href="version-history.html" class="sidebar-link">Version History</a>
+    <a href="backups.html" class="sidebar-link">Backups &amp; Recovery</a>
+    <a href="import-export.html" class="sidebar-link">Import &amp; Export</a>
+    <a href="format-compatibility.html" class="sidebar-link">Format Compatibility</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Collaboration</div>
+    <a href="collaboration.html" class="sidebar-link">Real-Time Collaboration</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Customization</div>
+    <a href="themes.html" class="sidebar-link">Themes</a>
+    <a href="page-setup.html" class="sidebar-link">Page Setup</a>
+    <a href="keyboard-shortcuts.html" class="sidebar-link">Keyboard Shortcuts</a>
+    <a href="accessibility.html" class="sidebar-link">Accessibility</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Developers</div>
+    <a href="plugin-development.html" class="sidebar-link">Plugin &amp; Add-on Development</a>
+  </div>
+</nav>
+
+<main class="main">
+  <div class="content">
+
+    <div class="breadcrumb">
+      <a href="index.html">Home</a><span class="sep">/</span>Character Profiles
+    </div>
+
+    <h1>Character Profiles</h1>
+    <p class="page-subtitle">Build rich character profiles with images, backstories, costumes and dialogue stats, and see every scene a character is in.</p>
+
+    <h2 id="open-panel">Opening Character Profiles</h2>
+
+    <p>Open the panel from <strong>View &gt; Side Panel &gt; Character Profiles</strong>. It docks beside the editor. To put a button for it on the toolbar, add <strong>Character Profiles</strong> in the toolbar&rsquo;s customise list. Clicking a character&rsquo;s cue in the script, or a character&rsquo;s name in <a href="scene-details.html">Scene Details</a> or Location Profiles, opens the panel on that character.</p>
+
+    <div class="screenshot">
+      <img src="../images/macos/character_profile.png" alt="Character Profiles in the wide view: the character list with each portrait as its icon, and Sarah's profile with her reference image, description, role, gender, age and costumes">
+    </div>
+
+    <p>The panel automatically detects every character in your screenplay &mdash; anyone who has a <strong>Character</strong> element (i.e., anyone who speaks) appears in the list. A character with an image shows it as their round icon in the list and in the profile&rsquo;s header; the others show their initials.</p>
+
+    <h3 id="layout">The List and One Character</h3>
+
+    <p>The panel has two parts: the <strong>list</strong> of every character, and <strong>one character</strong> at a time. Click a character in the list to open them. In a narrow panel the two take turns &mdash; use <strong>&lsaquo;</strong> to go back to the list. When the panel is wide enough they sit side by side, and the <strong>&#x26F6;</strong> button opens a wide view over the whole window.</p>
+
+    <p>One character is shown on five tabs:</p>
+    <ul>
+      <li><strong>Profile</strong> &mdash; images, description, role, gender and age, <a href="#your-fields">your own fields</a>, <a href="#costumes">costumes</a>, and the highlight colour.</li>
+      <li><strong>Story</strong> &mdash; backstory and arc.</li>
+      <li><strong>Voice</strong> &mdash; the Table Read voice, how to pronounce the name, and the voice profile.</li>
+      <li><strong>Relationships</strong> &mdash; who this character is connected to.</li>
+      <li><strong>Scenes</strong> &mdash; <a href="#scenes-tab">every scene they are in</a>, with what they wear.</li>
+    </ul>
+
+    <p>At the top of a character are the profile&rsquo;s completeness ring, <strong>&rarr;</strong> to jump to their first line, and <strong>Rename</strong>.</p>
+
+    <h2 id="character-stats">Character Statistics</h2>
+
+    <p>Each character entry shows helpful statistics:</p>
+
+    <ul>
+      <li><strong>Dialogue count</strong> &mdash; How many lines of dialogue this character has.</li>
+      <li><strong>Scene appearances</strong> &mdash; How many scenes the character is in: as a speaker, or added in Scene Details as being there without speaking.</li>
+      <li><strong>First appearance</strong> &mdash; Which scene the character first speaks in.</li>
+      <li><strong>Scene list</strong> &mdash; Every scene the character is in, on their <a href="#scenes-tab">Scenes tab</a>.</li>
+    </ul>
+
+    <h2 id="profiles">Profile Fields</h2>
+
+    <p>Click a character in the list to open their profile. To open Character Profiles from the script, right-click a character&rsquo;s cue or dialogue and choose <strong>Character &gt; Character Profile&hellip;</strong>. Each profile includes a comprehensive set of fields inspired by Final Draft's Character Navigator:</p>
+
+    <table>
+      <thead>
+        <tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Description</strong></td>
+          <td>Rich text</td>
+          <td>Character bio &mdash; supports <strong>bold</strong>, <em>italic</em>, <u>underline</u>, and bullet lists. Exported as plain text to Final Draft (.fdx).</td>
+        </tr>
+        <tr>
+          <td><strong>Role</strong></td>
+          <td>Dropdown</td>
+          <td>The character's role: Lead, Supporting, Featured, Background, or Day Player.</td>
+        </tr>
+        <tr>
+          <td><strong>Gender</strong></td>
+          <td>Text</td>
+          <td>The character's gender (e.g., Male, Female, Non-binary).</td>
+        </tr>
+        <tr>
+          <td><strong>Age</strong></td>
+          <td>Text</td>
+          <td>The character's age or age range (e.g., 30s, 45).</td>
+        </tr>
+        <tr>
+          <td><strong>Date of birth</strong></td>
+          <td>Date</td>
+          <td>A year (1982), a year and month (1982-06) or a full date (1982-06-12). Optional. Scenes with a <a href="scene-details.html#story-date">date in the story</a> then show how old the character is, in Scene Details, on the Scenes tab and in the Character Ages report.</td>
+        </tr>
+        <tr>
+          <td><strong>Think of them as</strong></td>
+          <td>Text</td>
+          <td>Who to picture in the part, such as &ldquo;Columbo with a law degree&rdquo;. Optional. The <a href="import-export.html#export-pitch">Pitch Document</a> prints it under the character&rsquo;s name.</td>
+        </tr>
+        <tr>
+          <td><strong>Vocal range</strong></td>
+          <td>Text</td>
+          <td>In a musical: the type of voice, and the lowest and highest notes, such as &ldquo;Mezzo, G3 to E5&rdquo;. Optional. The <a href="import-export.html#front-pages">Vocal ranges</a> page in Export PDF prints it.</td>
+        </tr>
+        <tr>
+          <td><strong>Backstory</strong></td>
+          <td>Rich text</td>
+          <td>Character history, motivations, secrets &mdash; rich text with the same formatting options as Description.</td>
+        </tr>
+        <tr>
+          <td><strong>Arc</strong></td>
+          <td>Rich text</td>
+          <td>How the character changes through the story &mdash; their transformation from beginning to end. Rich text with the same formatting options.</td>
+        </tr>
+        <tr>
+          <td><strong>Speech Pattern</strong></td>
+          <td>Text</td>
+          <td>How the character speaks &mdash; e.g., "Formal and clipped", "Southern drawl, long sentences", "Monotone, minimal words".</td>
+        </tr>
+        <tr>
+          <td><strong>Vocabulary</strong></td>
+          <td>Text</td>
+          <td>The character's vocabulary level and word choices &mdash; e.g., "Academic, uses jargon", "Street slang", "Simple and direct".</td>
+        </tr>
+        <tr>
+          <td><strong>Verbal Tics</strong></td>
+          <td>Text</td>
+          <td>Distinctive speech quirks &mdash; e.g., "Says 'y'know' frequently", "Clears throat before speaking", "Trails off mid-sentence".</td>
+        </tr>
+        <tr>
+          <td><strong>Sample Dialogue</strong></td>
+          <td>Text</td>
+          <td>A few lines of example dialogue that capture the character's unique voice. Useful as a reference while writing their scenes.</td>
+        </tr>
+        <tr>
+          <td><strong>Costumes</strong></td>
+          <td>List</td>
+          <td>The named costumes the character wears, each with an optional reference image. Scenes choose from them &mdash; see <a href="#costumes">Costumes</a>.</td>
+        </tr>
+        <tr>
+          <td><strong>Highlight color</strong></td>
+          <td>Color picker</td>
+          <td>The character&rsquo;s color in OpenDraft. Turn <strong>Highlight</strong> on beside it to use it for <a href="#highlighting">Character Name Colors</a> on the page.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>Description, role, gender, age, who to think of, vocal range, costumes and colour are on the <strong>Profile</strong> tab; backstory, want and need, arc and interview on <strong>Story</strong>; the four voice fields on <strong>Voice</strong>. Each profile also has a <strong>Table Read Voice</strong> &mdash; the voice that reads the character&rsquo;s lines when you hear the script read aloud. See <a href="table-read.html#voices">Table Read</a>. If the voice says the name wrong, write how to say it in <strong>Pronunciation</strong> (such as <em>shiv-AWN</em>); Table Read says it that way wherever the name appears. See <a href="accessibility.html#pronunciation">Pronunciation</a>.</p>
+
+    <h3 id="want-and-need">Want and Need</h3>
+
+    <p>Three short fields on the <strong>Story</strong> tab hold what drives a character:</p>
+
+    <ul>
+      <li><strong>Want</strong> &mdash; what they are after, and would tell you if you asked</li>
+      <li><strong>Need</strong> &mdash; what they are missing, often without knowing it</li>
+      <li><strong>Contradiction</strong> &mdash; why getting one costs them the other</li>
+    </ul>
+
+    <p>Then mark the scenes that put them to the test, where the character has to choose or pay for one of them. Buttons for the fields you filled in appear in three places, and all three set the same marks:</p>
+
+    <ul>
+      <li>under each note in <a href="#character-arcs"><strong>Story &gt; Character Arcs&hellip;</strong></a></li>
+      <li>in the <strong>Tests</strong> column of the character&rsquo;s <strong>Scenes</strong> tab</li>
+      <li>under the character&rsquo;s name in <a href="scene-details.html#characters">Scene Details</a></li>
+    </ul>
+
+    <p>Click a button to mark the scene, and again to take the mark off. Back on the <strong>Story</strong> tab, each field lists the scenes that test it; click a number to go there. If none does yet, it says so. The <strong>Want and Need</strong> report (<strong>Production &gt; Reports</strong>) lists this for every character, to export as CSV or PDF.</p>
+
+    <p>The fields are saved with the script and the marks with their scenes, so a mark moves with its scene, and renaming a character carries both along. They never print. In a script you can only read or suggest changes to, the marks show but cannot be changed.</p>
+
+    <h3 id="character-arc">Character Arc</h3>
+
+    <p>The <strong>Arc</strong> field is a rich text editor where you can outline how a character transforms through the story. This might include:</p>
+
+    <ul>
+      <li>Where they start emotionally and psychologically</li>
+      <li>Key turning points that challenge their beliefs</li>
+      <li>How they change (or resist change) by the climax</li>
+      <li>Where they end up compared to where they began</li>
+    </ul>
+
+    <p>Character arcs are stored alongside the screenplay and are included when you check in a version, so you can track how your understanding of a character evolves alongside your drafts.</p>
+
+    <h3 id="interview">Character Interview</h3>
+
+    <p>Under <strong>Interview</strong> on the <strong>Story</strong> tab you can question a character and answer as they would, which is a quick way to find their voice before drafting. Next to <strong>Add questions</strong>, click <strong>The Basics</strong>, <strong>Wants and Fears</strong> or <strong>Other People</strong> to add five questions to the end of the interview, each with an empty line for the answer.</p>
+
+    <p>The questions are added in the language OpenDraft is set to and are ordinary text: reword them, delete the ones you don&rsquo;t need, or type your own. A set&rsquo;s button is unavailable while all its questions are there; if you deleted some, it adds those back. The interview is saved with the script; it isn&rsquo;t part of its PDF, Word, Final Draft or Fountain exports.</p>
+
+    <h3 id="voice-profile">Voice Profile</h3>
+
+    <p>The four voice fields &mdash; <strong>Speech Pattern</strong>, <strong>Vocabulary</strong>, <strong>Verbal Tics</strong>, and <strong>Sample Dialogue</strong> &mdash; help you define how each character sounds on the page. Together they form a quick reference you can glance at while writing dialogue to keep every character's voice distinct and consistent.</p>
+
+    <div class="callout callout-tip">
+      <span class="callout-icon">&#128161;</span>
+      <div class="callout-content">
+        <p><strong>Writing tip:</strong> Try the &ldquo;cover the name&rdquo; test &mdash; if you cover the character name above a line of dialogue, could you still tell who is speaking? Strong voice profiles make this possible.</p>
+      </div>
+    </div>
+
+    <h3 id="rich-text">Rich Text Editing</h3>
+
+    <p>The <strong>Description</strong>, <strong>Backstory</strong>, <strong>Arc</strong> and <strong>Interview</strong> fields use a mini rich text editor with a formatting toolbar:</p>
+
+    <ul>
+      <li><strong>B</strong> &mdash; Bold</li>
+      <li><strong>I</strong> &mdash; Italic</li>
+      <li><strong>U</strong> &mdash; Underline</li>
+      <li><strong>&#8226;</strong> &mdash; Bullet list</li>
+    </ul>
+
+    <p>This lets you structure character information clearly &mdash; for example, using bold for key traits, bullet lists for goals or relationships, and italic for quotes.</p>
+
+    <div class="callout callout-info">
+      <span class="callout-icon">&#8505;&#65039;</span>
+      <div class="callout-content">
+        <p><strong>FDX compatibility:</strong> When you export to Final Draft (.fdx), the Description field is automatically converted to plain text (HTML formatting is stripped). The Backstory, Role, and other extended fields are preserved in OpenDraft's native format but are not included in FDX exports, since Final Draft's format does not support them.</p>
+      </div>
+    </div>
+
+    <h2 id="your-fields">Your Own Fields</h2>
+
+    <p>Track what your script needs to know about its people beyond role, gender and age &mdash; ethnicity, disability, age range, home town, or anything else. Under <strong>Your fields</strong> on the <strong>Profile</strong> tab, type a name and press <strong>Add field</strong>. The field then appears on every character, so you can fill it in for each of them.</p>
+    <ul>
+      <li>Leave a field empty for a character it does not apply to; the reports count them as <em>Not set</em>.</li>
+      <li>The <strong>&times;</strong> beside a field removes it, and what it says, from every character, after asking.</li>
+      <li>Fields are saved with the script and kept when two characters are merged by a <a href="#rename-character">rename</a>. Like the other extended fields, they are not included in Final Draft or Fountain exports.</li>
+    </ul>
+    <p>The <a href="script-statistics.html#reports">Representation report</a> shows how the dialogue and screen time divide by gender and by each of your fields, and the First Appearances report shows the scene each character first appears in.</p>
+
+    <h2 id="costumes">Costumes</h2>
+
+    <p>A character owns a list of named costumes &mdash; <em>Chef whites</em>, <em>Rain jacket</em>, <em>Black dress</em> &mdash; on the <strong>Profile</strong> tab. Describe each one once and every scene can use it:</p>
+    <ul>
+      <li>Type a name under <strong>Costumes</strong> and press <strong>Add costume</strong>. You can also make one from <a href="scene-details.html#costumes">Scene Details</a> while choosing what a character wears.</li>
+      <li>Give a costume a reference image with <strong>Upload Image</strong> or <strong>From Assets</strong>. Click the image to see it full size, <strong>&times;</strong> beside it to take it off.</li>
+      <li>Edit a costume&rsquo;s name in place; each costume shows how many scenes use it.</li>
+      <li><strong>&times;</strong> at the end of the row removes the costume. Scenes that used it show <em>Deleted costume</em> until you choose another.</li>
+    </ul>
+
+    <p>What a character wears in each scene &mdash; in order, when it changes during the scene &mdash; is chosen in <a href="scene-details.html#costumes">Scene Details</a>.</p>
+
+    <h2 id="scenes-tab">The Scenes Tab</h2>
+
+    <p>The <strong>Scenes</strong> tab lists every scene the character is in, in script order. For each scene it shows:</p>
+    <ul>
+      <li>the scene number and heading &mdash; click the heading to go to the scene, with Scene Details opened beside it;</li>
+      <li>the location and the look the scene shows &mdash; click the location to open it in <a href="locations.html">Location Profiles</a>;</li>
+      <li>the <strong>costumes, in order</strong>, with <span style="white-space:nowrap">a <em>change</em></span> marker where the character arrives in something different from how they left the scene before;</li>
+      <li>who else is in the scene, and how many lines the character has there.</li>
+    </ul>
+
+    <p>The buttons above the list filter it to the scenes where one costume is worn &mdash; useful for a costume department, or to check continuity. In a wide panel the scenes are shown as a table.</p>
+
+    <h2 id="images">Character Images</h2>
+
+    <p>You can associate one or more images with each character &mdash; headshots, costume references, mood boards, or any visual reference.</p>
+
+    <h3 id="add-image">Adding Images</h3>
+
+    <p>On the character&rsquo;s <strong>Profile</strong> tab, you'll see two buttons:</p>
+
+    <ul>
+      <li><strong>Upload Image</strong> &mdash; Upload a new image file from your computer. It's automatically added to the project's assets and tagged with the character's name.</li>
+      <li><strong>From Assets</strong> &mdash; Opens a picker showing all image assets already in your project. Click one to associate it with the character.</li>
+    </ul>
+
+    <h3 id="view-images">Viewing Images</h3>
+
+    <ul>
+      <li>The <strong>first image</strong> (primary) is shown large at the top of the Profile tab and as a round <strong>avatar</strong> beside the name in the list.</li>
+      <li>A <strong>thumbnail strip</strong> below the primary image shows every image of the character. Click any thumbnail to view it full-size in a lightbox.</li>
+    </ul>
+
+    <h3 id="manage-images">Managing Images</h3>
+
+    <p>Hover over a thumbnail to reveal its action buttons. On a touch screen they are always shown:</p>
+
+    <ul>
+      <li><strong>&#9733; (star)</strong> &mdash; Set this image as the primary image (shown as avatar and first in the profile).</li>
+      <li><strong>&times; (remove)</strong> &mdash; Remove this image from the character. The image remains in project assets &mdash; only the association is removed.</li>
+    </ul>
+
+    <h2 id="build-from-script">Build from Script</h2>
+
+    <p>The <strong>Build from Script</strong> feature automatically extracts character information from your screenplay's action lines:</p>
+
+    <ol class="steps">
+      <li>Click the <strong>Build from Script</strong> button above the character list.</li>
+      <li>OpenDraft scans your action lines for character introductions (e.g., "SARAH (30s, sharp eyes, messy bun) waits in line").</li>
+      <li>It automatically populates the character's description and age fields from the introduction text.</li>
+    </ol>
+
+    <div class="callout callout-tip">
+      <span class="callout-icon">&#128161;</span>
+      <div class="callout-content">
+        <p><strong>Tip:</strong> Follow the screenwriting convention of writing character names in ALL CAPS on first appearance in an action line (e.g., "SARAH enters the room"). This helps OpenDraft's Build from Script find and extract character introductions.</p>
+      </div>
+    </div>
+
+    <h2 id="name-ideas">Character Name Ideas</h2>
+
+    <p>Stuck for a name? <strong>Story &rarr; Character Name Ideas&hellip;</strong> offers twelve at a time. They come from 5,000 common female first names, 5,000 common male first names and 5,000 common surnames, from 134 countries and the Arab world: the official name statistics of sixteen countries, and Wikipedia&rsquo;s lists of common names for the rest, including India and the Arab world.</p>
+    <ul>
+      <li><strong>Gender</strong>, <strong>Country</strong> and <strong>Starts with</strong> narrow the names. Starts with ignores accents, so <em>E</em> finds &Eacute;milie and <em>O</em> finds &Oslash;ystein. With Gender set to Any, a name given to both sexes comes once.</li>
+      <li><strong>With a surname</strong> adds a surname to each idea, from the country chosen or the first name&rsquo;s own, so a French first name gets a French surname. A country without surnames in the lists borrows those of a country or region that shares its naming customs: Egypt and Saudi Arabia take the Arab world&rsquo;s, Bolivia takes Peru&rsquo;s. Where none does, as in Indonesia or Thailand, whose names traditionally have no family name, the first name comes alone.</li>
+      <li><strong>More Ideas</strong> gives another twelve.</li>
+      <li><strong>Insert</strong> puts the name in at the cursor, in capitals when the cursor is on a character cue. <strong>Copy</strong> copies it. A read-only script (History mode, or a collaboration you can only view) cannot be inserted into.</li>
+    </ul>
+    <p>The names are older as well as newer: birth records are counted from 1940, so a character of any age can have a name of their generation. Names are written in the Latin alphabet, the way each country writes them (Chinese in pinyin, Japanese in Hepburn). They are common names of the countries the sources cover, each country counted once, not a ranking of the whole world.</p>
+
+    <h3 id="name-sources">Sources and credits</h3>
+    <p>The names come from open data, credited here as each licence asks:</p>
+    <ul>
+      <li><strong>Official statistics:</strong> US Census Bureau (public domain); Office for National Statistics and NISRA (Open Government Licence v3.0); INSEE, Fichier des pr&eacute;noms, and <em>Liste des patronymes</em> on data.gouv.fr, from the SIRENE register (Licence Ouverte 2.0); CSO Ireland, Statistics Norway, Queensland Government, Digital and Population Data Services Agency (Finland), Statbel and Danmarks Statistik (CC BY 4.0); Government of Ontario (Open Government Licence &ndash; Ontario); Stadt Leipzig (Datenlizenz Deutschland &ndash; Namensnennung 2.0); Open Data Stadt Bonn, data.public.lu and Stadt Z&uuml;rich (CC0 1.0); INE (Spain), reuse with the source credited; IBGE (Brazil), reuse with the source credited (Fonte: IBGE); Skatteverket (Sweden), open data free to use without agreement or fee.</li>
+      <li><strong>Wikipedia:</strong> its lists of common given names and surnames, by their authors (CC BY-SA 4.0).</li>
+    </ul>
+    <p>The names were re-spelt, ranked and merged from these sources. Both lists are shared under CC BY-SA 4.0, as the Wikipedia material in them requires. Their files in OpenDraft&rsquo;s source, <code>frontend/src/data/names/</code>, can be read and reused; <code>README.md</code> and <code>LICENSE.md</code> there link every source and give its licence in full.</p>
+
+    <h2 id="highlighting">Character Name Colors</h2>
+
+    <p><strong>View &gt; Highlights &gt; Character Name Colors</strong> gives each character&rsquo;s name its own color above their dialogue, so you can see at a glance who is speaking. It is off until you turn it on, and stays the way you left it on this device.</p>
+    <ul>
+      <li>OpenDraft picks the colors. Characters do not share one until there are more than eight of them, and adding a character does not change the colors of the others while the script is open.</li>
+      <li>To choose a character&rsquo;s color yourself, pick it on their Profile tab and turn <strong>Highlight</strong> on beside it.</li>
+      <li>Colors are made lighter or darker where needed, so that names stay readable on white pages, Dark Pages and color themes.</li>
+      <li>A new name gets its color when the cursor leaves it.</li>
+      <li>Only the screen changes. Printed pages and exports stay as they were. To mark a character&rsquo;s lines in a PDF, use <a href="import-export.html#highlight-characters">Highlight lines of</a>.</li>
+    </ul>
+
+    <h2 id="sorting">Sorting Characters</h2>
+
+    <p>Sort the character list by:</p>
+
+    <ul>
+      <li><strong>Name</strong> &mdash; Alphabetical order</li>
+      <li><strong>Importance</strong> &mdash; By number of dialogue lines (most dialogue first)</li>
+      <li><strong>Scenes</strong> &mdash; By number of scene appearances</li>
+      <li><strong>Dialogues</strong> &mdash; By dialogue count</li>
+      <li><strong>Appearance</strong> &mdash; Order of first appearance in the script</li>
+    </ul>
+
+    <h2 id="relationships">Character Relationships</h2>
+
+    <p>OpenDraft lets you define relationships between characters and visualize them on an interactive map.</p>
+
+    <h3 id="adding-relationships">Adding a Relationship</h3>
+
+    <ol class="steps">
+      <li>Open the character and choose the <strong>Relationships</strong> tab.</li>
+      <li>Click <strong>+ Add</strong>.</li>
+      <li>Select the other character from the dropdown.</li>
+      <li>Choose the <strong>relationship type</strong>: Allies, Rivals, Family, Romantic, Mentor, Antagonist, Employer, or Friends.</li>
+      <li>Add a <strong>description</strong> to capture the specifics (e.g., &ldquo;Sarah trained under Marcus for three years before they fell out&rdquo;).</li>
+      <li>Set the <strong>dynamic</strong>: Stable, Evolving, Tense, One-sided, Supportive, Adversarial, or Complex.</li>
+    </ol>
+
+    <p>Relationships are bidirectional &mdash; adding a relationship from Sarah to Marcus automatically appears on both characters' profiles.</p>
+
+    <h3 id="relationship-map">Relationship Map</h3>
+
+    <p>Choose the <strong>Relationship Map</strong> tab above the character list, or <strong>Open Relationship Map</strong> on a character&rsquo;s Relationships tab, to open a visual graph of all character connections. Each character appears as a node, and each relationship appears as a connecting line with a label showing the relationship type.</p>
+
+    <p>The map is interactive:</p>
+    <ul>
+      <li><strong>Drag nodes</strong> to rearrange the layout.</li>
+      <li><strong>Zoom</strong> with the scroll wheel or pinch gesture.</li>
+      <li>Lines are <strong>color-coded</strong> by relationship type for quick visual scanning.</li>
+    </ul>
+
+    <div class="callout callout-info">
+      <span class="callout-icon">&#128161;</span>
+      <div class="callout-content">
+        <p><strong>Story planning:</strong> The relationship map is a powerful tool for spotting gaps in your story. If your protagonist has no relationships to characters in Act 3, that might signal a structural issue.</p>
+      </div>
+    </div>
+
+    <h2 id="referred-characters">Referred Characters</h2>
+
+    <p>The <strong>Referred in Script</strong> button at the bottom of the list shows names written in capitals in action lines that are not in the list yet &mdash; often people who never speak. <strong>+ Add</strong> puts one in the list. This helps you track all characters in your story, not just those with dialogue.</p>
+
+    <h2 id="rename-character">Renaming a Character</h2>
+
+    <p>To rename a character everywhere at once, click <strong>Rename</strong> at the top of the character in Character Profiles, or right-click any of their cues in the script and choose <strong>Character &gt; Rename Character&hellip;</strong>.</p>
+
+    <ul>
+      <li>Every cue is renamed and keeps its extension &mdash; <code>SARAH (V.O.)</code> becomes <code>SAM (V.O.)</code>.</li>
+      <li>The profile, relationships, Cast tags, Table Read voice and the costumes chosen in each scene and shot move to the new name.</li>
+      <li>Where the name appears in action, dialogue or a scene heading, it is listed for review. Untick any you want to leave alone &mdash; a name like WILL is also an ordinary word. Lower-case uses (&ldquo;will&rdquo;) are never offered.</li>
+      <li>The new name is written in the same case as the old one: <code>SARAH</code> becomes <code>SAM</code>, <code>Sarah</code> becomes <code>Sam</code>.</li>
+      <li>Renaming to a character who already exists merges the two; the existing profile is kept and its empty fields are filled from the renamed one.</li>
+    </ul>
+
+    <p>The whole rename is a single step &mdash; one <strong>Undo</strong> puts the script back.</p>
+
+    <h2 id="dialogue-tuner">Dialogue Tuner</h2>
+
+    <p>The Dialogue Tuner lists everything one character says, in order, so you can hear their voice across the whole script and polish it in one place. Open it from <strong>View &gt; Side Panel &gt; Dialogue Tuner</strong>, or right-click a character&rsquo;s cue or dialogue and choose <strong>Character &gt; Dialogue Tuner&hellip;</strong>.</p>
+
+    <ul>
+      <li>Pick the character at the top. The list shows each of their speeches under its scene heading, with any parentheticals.</li>
+      <li><strong>Show the line before</strong> adds the line that comes just before each speech &mdash; usually the other side of the exchange &mdash; in grey, for context.</li>
+      <li><strong>Edit a line</strong> by clicking it and typing. <kbd>Enter</kbd> or clicking away saves it into the script; <kbd>Shift</kbd><kbd>Enter</kbd> starts a new line within it; <kbd>Esc</kbd> throws the change away. Only the part you changed is touched, so formatting, notes, tags and revision marks on the rest of the line stay put, and revision mode marks your change as usual. <kbd>&#8984;</kbd><kbd>Z</kbd> in the script undoes it.</li>
+      <li>Click the character name on a speech to jump to it in the script, or <strong>&#9654;</strong> to hear it read in Table Read from that point.</li>
+      <li>If a line changes in the script while you are editing it in the tuner (for example, by a collaborator), your edit is not applied and you are told, so nothing is overwritten.</li>
+    </ul>
+
+    <p>To set two characters&rsquo; lines side by side, use the <a href="script-statistics.html#character-voices">Character Voices</a> report.</p>
+
+    <h2 id="character-arcs">Character Arcs</h2>
+
+    <p><strong>Story &gt; Character Arcs&hellip;</strong> lays the script out as a grid: a row for each scene, a column for each character. In each cell, note where that character stands in that scene &mdash; what they want, feel or know &mdash; and watch the arc move down the column.</p>
+    <ul>
+      <li>The grid starts with the six characters in the most scenes. Click a name above the grid to add or remove its column.</li>
+      <li>A shaded cell is a scene the character speaks in or is listed in (<a href="scene-details.html">Scene Details</a>). You can write in any cell, so a note about a character off screen has a place too.</li>
+      <li>A note is saved when you leave the cell. Clear a cell to remove its note.</li>
+      <li>Point at a column&rsquo;s name to see the <strong>Character Arc</strong> written in that character&rsquo;s profile.</li>
+      <li>If a character&rsquo;s profile has a <a href="#want-and-need">want, need or contradiction</a>, buttons under each note mark the scenes that test it.</li>
+      <li>Notes are kept with the scene, so they move with it, are shared with collaborators and never print. Renaming a character carries the notes to the new name.</li>
+      <li>The <strong>Character Arcs</strong> report (<strong>Production &gt; Reports</strong>) lists every scene with a note, a column per character, to export as CSV or PDF.</li>
+    </ul>
+
+    <h2 id="script-study">Script Study</h2>
+
+    <p>A good way to learn is to take a finished script apart and see how it works. Open or import the script, then choose <strong>Story &gt; Study &amp; Practice &gt; Script Study&hellip;</strong> It works on a draft of your own too.</p>
+    <ul>
+      <li><strong>Lock the script&rsquo;s words</strong> stops the text being changed by accident. Notes, tags, highlights and the study still work. <strong>Words locked</strong> then shows in the status bar; click it to unlock them. Commands that would change the words, such as renaming a character, wait until then too. The lock is saved with the script but left out of files you export. It is a safeguard for you, not protection against someone else.</li>
+      <li>In a <a href="collaboration.html">live session</a> the lock holds for everyone, including people who can only suggest. Only the host can lock or unlock the words, and everyone else sees a message when that happens. Someone using an older version of OpenDraft is not held by the lock.</li>
+      <li>Read the script straight through first. Then, in <strong>The whole script</strong>, write down what you felt and where, before you look at how it was done. The same tab has room for how the main character changes, the themes, and the writer&rsquo;s style and language.</li>
+      <li><strong>Scene by scene</strong> shows each scene&rsquo;s text beside a few questions: what happens, the sequence it is part of, whether the story turns here, its plotlines and subplots, how each character changes, and what it says about the theme. Answer the ones that help.</li>
+      <li>What you write is kept on the scene itself. What happens is the scene&rsquo;s synopsis, so it shows in the <a href="scene-navigator.html">Navigator</a> and on the <a href="index-cards.html">index cards</a>; sequences and plotlines show in the Outline and the Story Timeline, and changes in <a href="#character-arcs">Character Arcs</a>.</li>
+      <li>If a scene already has a synopsis, a sequence or plotlines, the study starts with them.</li>
+      <li><strong>PDF</strong> and <strong>Word</strong> save the study: your notes on the whole script, then the sequences, plot points, plotlines, character changes and themes, and last a summary of every scene with its pages. The script&rsquo;s own text is not included.</li>
+    </ul>
+
+    <h2 id="story-bible">Story Bible</h2>
+
+    <p><strong>Story &gt; Story Bible&hellip;</strong> keeps the rest of the story&rsquo;s world beside the character profiles: the props and items that matter, places, groups, species and creatures, cultures, religions, languages, governments, magic, technology, the rules of the world, history, lore, secrets, <a href="#story-questions">story questions</a> and research.</p>
+    <ul>
+      <li>Choose <strong>+ Entry</strong>, give it a name and a kind, and describe it. The list on the left is grouped by kind; the search box looks through everything written in an entry.</li>
+      <li>Most kinds ask a few questions of their own under the description: a magic asks where it comes from, how it works and what it costs, a culture what its people value, and an event when it happened and what it changed. Answer the ones that help and leave the rest empty. If you change an entry&rsquo;s kind, the answers you already wrote stay with it.</li>
+      <li>For a category of your own, such as Ships or Prophecies, choose <strong>Other</strong> and type its name. It then has its own group in the list, and you can pick it for other entries.</li>
+      <li><strong>Linked to</strong> joins an entry to other entries and to characters. A link shows on both entries; click a linked entry to open it, or <strong>&times;</strong> to unlink it. Beside each link you can say how the two are linked, such as &ldquo;at war with&rdquo; or &ldquo;stole it from&rdquo;; the note shows on both entries. Renaming a character carries its links to the new name.</li>
+      <li><strong>Named in scenes</strong> lists every scene whose heading or lines use the entry&rsquo;s name, in any case. Click one to go there.</li>
+      <li>An entry kept in <strong>This script</strong> is saved with the script, goes with it into .odraft files, backups, Final Draft and Fountain exports, and is shared with collaborators.</li>
+    </ul>
+
+    <h3 id="series-bible">Sharing entries across a series</h3>
+    <p>For the episodes of a show or the books of a series kept in one project, set <strong>Keep in</strong> to <strong>Every script in the project</strong>. The entry then shows, with a small stack beside its name, in the Story Bible of every script there, and a change made in one shows in all of them.</p>
+    <ul>
+      <li>Set it back to <strong>This script</strong> to keep the entry in the open script only. The other scripts no longer show it.</li>
+      <li>Shared entries can link to a script&rsquo;s own entries; only that script shows the link. Deleting a shared entry asks first, because it goes from every script.</li>
+      <li><strong>Series Bible&hellip;</strong>, in the <strong>Project</strong> menu inside the project, opens the shared entries without opening a script. It lists the scenes of every script that name an entry, and offers the characters of all of them.</li>
+      <li>Shared entries are saved with the project, not in the script: they are in the project&rsquo;s ZIP export and sync with it, but not in a single script&rsquo;s .odraft, Final Draft or Fountain file, and someone who joins one script as a guest does not see them. In a project someone shared with you, you can read them; only its owner can change them.</li>
+      <li><a href="projects.html#rename-across-scripts">Rename Across Scripts</a> carries a character&rsquo;s shared entries to the new name once every script has it.</li>
+    </ul>
+
+    <h3 id="who-knows-what">Who knows what</h3>
+    <p>Under <strong>Who knows this</strong>, list the characters who know an entry, and choose where each learns it: <strong>From the start</strong>, a scene, or, for a shared entry, any script of the project. To choose a scene in another episode, open that one, or use <strong>Series Bible&hellip;</strong>.</p>
+    <ul>
+      <li>When a character&rsquo;s dialogue uses the entry&rsquo;s name in a scene before the one they learn it in, or in an earlier episode, a line under their name says where.</li>
+      <li>The choice follows the scene when it is moved or renumbered. If the scene is deleted, it is shown as not found.</li>
+      <li><strong>Production &gt; Reports&hellip; &gt; Who Knows What</strong> lists every entry somebody knows: who, where they learn it, where they first speak of it, and what to check, including characters who speak of it without being listed. <a href="projects.html#series-reports">Series Reports</a> has the same report across every episode.</li>
+    </ul>
+
+    <h3 id="story-questions">Story questions</h3>
+    <p>A mystery holds as long as somebody knows where it is going. For each thing the audience is left wondering, add an entry of the kind <strong>Story Questions</strong> and name it with the question, such as &ldquo;Who lit the beacon?&rdquo;</p>
+    <ul>
+      <li><strong>Working answer</strong> is what you think the answer is for now. When it is settled, tick <strong>Locked: this is the answer</strong>. A locked answer cannot be typed over, and the list shows a padlock beside the question. Untick it to change your mind.</li>
+      <li>Under <strong>Scenes that show it</strong>, add the scenes and say what each does: <strong>Raises it</strong>, <strong>Gives a clue</strong> or <strong>Answers it</strong>. Click a scene of the open script to go there. The scenes are listed in script order, and follow a scene that is moved or renumbered.</li>
+      <li>For a question the <a href="#series-bible">whole series shares</a>, a scene can be in any script of the project, or just <em>somewhere in</em> one you have not written yet. To choose a scene in another episode, open that one, or use <strong>Series Bible&hellip;</strong>.</li>
+      <li>A line under the scenes tells you when the answer comes before the question, or when a scene answers it while the answer is not locked.</li>
+      <li><strong>Production &gt; Reports&hellip; &gt; Story Questions</strong> lists every question with its answer, whether that is locked, its scenes and what to check. <a href="projects.html#series-reports">Series Reports</a> has the same report across every episode.</li>
+    </ul>
+    <p>A question is about what the audience knows. Use <a href="#who-knows-what">Who knows this</a> for what the characters know, and mark a <a href="script-notes.html#setups-payoffs">script note</a> as a setup or payoff to follow a particular line or prop.</p>
+
+    <h2 id="story-links">Story Links</h2>
+
+    <p><strong>View &gt; Highlights &gt; Story Links</strong> underlines the names of characters, locations and Story Bible entries wherever the script uses them. Rest the pointer on a name to see what it is: a character&rsquo;s role, age and description, a location&rsquo;s description, or the Story Bible entry, with every scene that names it. Click a scene to go to the first place it does, or the link at the top right to open the full profile or entry.</p>
+    <ul>
+      <li>Character cues and scene headings have no underline, since each of them is a name, but resting the pointer on one works the same way.</li>
+      <li>To see the same card without the pointer, right-click a name and choose <strong>About&hellip;</strong> To open it for the name at the cursor from the keyboard, give <em>Show Story Element</em> a key in <strong>Settings &rarr; Writing Tools &rarr; Keyboard Shortcuts</strong>. Both work with Story Links off. Press <kbd>Esc</kbd> to close the card.</li>
+      <li>A character or location with a one-word name is found only where the word starts with a capital, so WILL is found in &ldquo;Will waits&rdquo; but not in &ldquo;he will wait&rdquo;. Longer names, and all Story Bible entries, are found in any case. A location&rsquo;s aliases count as the location.</li>
+      <li>Nothing is added to the script. The underlines are never printed or exported, and they follow the names as you add, rename or delete profiles and entries.</li>
+    </ul>
+
+    <h2 id="search-characters">Searching Characters</h2>
+
+    <p>Use the search field above the character list to filter it by name. This is helpful in scripts with large casts.</p>
+
+    <div class="page-nav">
+      <a href="outline.html">
+        <span class="nav-label">&larr; Previous</span>
+        <span class="nav-title">Outline</span>
+      </a>
+      <a href="script-notes.html" class="nav-next">
+        <span class="nav-label">Next &rarr;</span>
+        <span class="nav-title">Script Notes</span>
+      </a>
+    </div>
+
+  </div>
+  <footer class="footer">
+    OpenDraft User Manual &middot; v2.22.0 &middot; Made by Proteus Technologies
+  </footer>
+</main>
+
+<script src="search.js"></script>
+</body>
+</html>

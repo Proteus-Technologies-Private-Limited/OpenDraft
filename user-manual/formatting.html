@@ -370,17 +370,17 @@
 
     <p>Each numbered element keeps its own count, so dialogue can restart every scene while sound effects count through the whole script. A count restarts only at elements, never at a page break: pages break in different places on screen, in the PDF and in Word, and a number tied to them would give the same line a different number in each.</p>
 
-    <p>The numbers are worked out from the order of the script, so adding or removing a line renumbers everything after it. They are not part of the text: you cannot type over them, and they never change where a page breaks. To hide them for a reading draft without changing the template, turn off <strong>Production &gt; Element Numbers &gt; Show Element Numbers</strong>. <strong>Production &gt; Element Numbers &gt; Element Numbering&hellip;</strong> opens the template manager.</p>
+    <p>The numbers are worked out from the order of the script, so adding or removing a line renumbers everything after it. They are not part of the text: you cannot type over them, and they never change where a page breaks. To hide them for a reading draft without changing the template, turn off <strong>Tools &gt; Production &gt; Show Element Numbers</strong>. <strong>Tools &gt; Production &gt; Element Numbering&hellip;</strong> opens the template manager.</p>
 
     <p>The built-in <strong>Podcast</strong> format comes with numbering already on: every line of dialogue is numbered through the whole script, and sound effects and music cues are numbered on their own as FX 1, FX 2&hellip; and MX 1, MX 2&hellip;. To change any of it, duplicate the format and edit the copy. When the episode is ready, export its <a href="import-export.html#export-podcast">chapters and transcript</a>.</p>
 
     <h4 id="lock-element-numbers">Locking element numbers</h4>
 
-    <p>Once a recording or shooting script has gone out, a line has to keep its number even if the script changes &mdash; &ldquo;pick up from line 41&rdquo; must still mean the same line next week. Choose <strong>Production &gt; Lock Element Numbers</strong> to fix every number where it is now. This works like <a href="scene-navigator.html#lock-numbers">Lock Scene Numbers</a>, which stays separate:</p>
+    <p>Once a recording or shooting script has gone out, a line has to keep its number even if the script changes &mdash; &ldquo;pick up from line 41&rdquo; must still mean the same line next week. Choose <strong>Tools &gt; Production &gt; Lock Element Numbers</strong> to fix every number where it is now. This works like <a href="scene-navigator.html#lock-numbers">Lock Scene Numbers</a>, which stays separate:</p>
     <ul>
       <li>A line added between two locked ones gets a letter suffix instead of renumbering everything after it: a new line between 12 and 13 becomes <strong>12A</strong>, and the next one <strong>12B</strong>. Between 12 and 12A it becomes <strong>A12A</strong>.</li>
       <li>Locked numbers stay with their text when you edit around them, drag a line somewhere else, save, undo or redo. A pasted copy of a line doesn&rsquo;t take its number with it.</li>
-      <li>To give one element a reference of your own, put the cursor in it and choose <strong>Production &gt; Edit Element Number&hellip;</strong>. Type the new number and click <strong>Save</strong>, or click <strong>Use Automatic Number</strong>. A number already used in the same count is refused.</li>
+      <li>To give one element a reference of your own, put the cursor in it and choose <strong>Tools &gt; Production &gt; Edit Element Number&hellip;</strong>. Type the new number and click <strong>Save</strong>, or click <strong>Use Automatic Number</strong>. A number already used in the same count is refused.</li>
       <li>Choose <strong>Lock Element Numbers</strong> again (it shows a tick while locked) to unlock. The numbers then flow automatically again. If any references you set by hand remain, <strong>Use Automatic Element Numbers</strong> clears them too.</li>
     </ul>
 
@@ -471,7 +471,7 @@
     <div class="callout callout-info">
       <span class="callout-icon">&#8505;&#65039;</span>
       <div class="callout-content">
-        <p><strong>Good to know:</strong> page, panel and lettering numbers print in PDF and Word exports and in print, and an exported Final Draft file carries PAGE ONE and PANEL 1 as text. Fountain has no comic elements, so a Fountain export leaves the numbers out, as it does for the Podcast format. <strong>Production &gt; Element Numbers &gt; Show Element Numbers</strong> hides all of them at once. The page and panel numbers are not scene numbers, so the Scenes navigator and the scene reports have nothing to list unless you add Scene Headings yourself. To change any of the numbering &mdash; digits instead of words, no new sheet per page &mdash; duplicate the format and edit the copy.</p>
+        <p><strong>Good to know:</strong> page, panel and lettering numbers print in PDF and Word exports and in print, and an exported Final Draft file carries PAGE ONE and PANEL 1 as text. Fountain has no comic elements, so a Fountain export leaves the numbers out, as it does for the Podcast format. <strong>Tools &gt; Production &gt; Show Element Numbers</strong> hides all of them at once. The page and panel numbers are not scene numbers, so the Scenes navigator and the scene reports have nothing to list unless you add Scene Headings yourself. To change any of the numbering &mdash; digits instead of words, no new sheet per page &mdash; duplicate the format and edit the copy.</p>
       </div>
     </div>
 
@@ -481,7 +481,7 @@
     <ul>
       <li><strong>1-Hour TV Drama</strong> &mdash; a teaser, acts and a tag, each act on a new page. About a minute a page.</li>
       <li><strong>Half-Hour Single-Cam</strong> &mdash; the same screenplay page with a half-hour comedy&rsquo;s shape: a cold open, two or three acts and an optional tag, which should run three pages or fewer. Aim for 28 to 34 pages; between 20 and 45, the length check gives only a lighter warning.</li>
-      <li><strong>Multi-Cam Sitcom</strong> &mdash; double-spaced dialogue, caps underlined stage directions, every scene on a new page with its characters listed under the heading. A new script in this format letters its scenes A, B, C instead of numbering them. Switching an existing script to it keeps its numbers; to letter them, turn on <strong>Production &gt; Letter Scenes (A, B, C)</strong>, which works in any format. Once scene numbers are locked, a scene added after C is C1, then C2, and one between C1 and C2 is C1A. A zero in front always means &ldquo;just before&rdquo;: scenes added before A are A0, then A00, and one squeezed between C and C1 is C01. Numbers locked before the script was lettered keep the numbered rule: a scene added above scene 1 is A1. An imported A, B, C script stays lettered and is not locked, whatever it was imported from. About 30 seconds a page.</li>
+      <li><strong>Multi-Cam Sitcom</strong> &mdash; double-spaced dialogue, caps underlined stage directions, every scene on a new page with its characters listed under the heading. A new script in this format letters its scenes A, B, C instead of numbering them. Switching an existing script to it keeps its numbers; to letter them, turn on <strong>Tools &gt; Production &gt; Letter Scenes (A, B, C)</strong>, which works in any format. Once scene numbers are locked, a scene added after C is C1, then C2, and one between C1 and C2 is C1A. A zero in front always means &ldquo;just before&rdquo;: scenes added before A are A0, then A00, and one squeezed between C and C1 is C01. Numbers locked before the script was lettered keep the numbered rule: a scene added above scene 1 is A1. An imported A, B, C script stays lettered and is not locked, whatever it was imported from. About 30 seconds a page.</li>
       <li><strong>Animation</strong> &mdash; an animated episode of 11 or 22 minutes, on the screenplay page written fuller for the people who draw and score it. See <a href="#animation">Animation Scripts</a>.</li>
       <li><strong>Vertical Series</strong> &mdash; micro drama for phone screens: dozens of one- to three-minute episodes in one script. Each episode opens with an <strong>Episode</strong> heading (centred, bold, underlined caps: EPISODE 1, EPISODE 2&hellip;) and screenplay elements below. Enter after the heading goes to a Scene Heading, but an episode can carry straight on from the last scene: press Tab for Action instead. Episodes do not start a new page. <span id="episode-markers"></span>To plan where viewers are held, right-click a line and choose <strong>Mark as Hook</strong>, for an opening beat or a cliffhanger, or right-click anywhere in an episode and choose <strong>Paywall Before This Episode</strong>; both are also in <strong>Edit &gt; Episode Markers</strong>. A script has one paywall, so choosing another episode moves it. The badges in the left margin (a bolt for a hook, a padlock for the paywall) never print, and the <a href="script-statistics.html#episodes">Episodes report</a> lists them all. The markers are kept in the script and in <code>.odraft</code> files, not in Final Draft, Fade In or Fountain files, and an older version of OpenDraft drops them when it saves.</li>
     </ul>
@@ -501,7 +501,7 @@
     <p>A <strong>condition</strong> is anything the story should remember, in your own words, such as <em>has the key</em>. One choice can make it true, and another can be offered only when it is, or only when it is not. Nothing is true at the start. Conditions are not printed.</p>
 
     <h4 id="branch-map">The branch map</h4>
-    <p><strong>Story &gt; Branch Map&hellip;</strong> shows the whole story at once:</p>
+    <p><strong>Tools &gt; Branch Map&hellip;</strong> shows the whole story at once:</p>
     <ul>
       <li><strong>Map</strong> &mdash; every scene as a box, with arrows for the ways between them. Click a box to see its ways in and out. Scenes nothing leads to are at the bottom.</li>
       <li><strong>Check</strong> &mdash; choices that are not linked, scenes and lines nobody can reach, conditions that nothing makes true, and places where the story goes round in circles or stops without an Ending. Click one to go to it.</li>
@@ -795,7 +795,7 @@
 
     <h3 id="draft-style">Spec draft or production draft</h3>
 
-    <p>A spec script, sent out to be read, keeps scene headings bold and leaves out scene numbers and every (CONT'D) and (MORE). A production draft numbers its scenes, marks continued speeches and sets headings plain. Choose <strong>Format &gt; Draft Style...</strong> in a screenplay or TV script and pick <strong>Spec draft</strong> or <strong>Production draft</strong> to set all four at once. Each one can still be changed on its own afterwards, here, under <strong>View &gt; Side Panel</strong> (scene numbers) or in the script's format (bold headings). Bold headings make the format this script's own copy, as Line Spacing does; your saved formats are not changed.</p>
+    <p>A spec script, sent out to be read, keeps scene headings bold and leaves out scene numbers and every (CONT'D) and (MORE). A production draft numbers its scenes, marks continued speeches and sets headings plain. Choose <strong>Format &gt; Draft Style...</strong> in a screenplay or TV script and pick <strong>Spec draft</strong> or <strong>Production draft</strong> to set all four at once. Each one can still be changed on its own afterwards, here, under <strong>View &gt; Panels</strong> (scene numbers) or in the script's format (bold headings). Bold headings make the format this script's own copy, as Line Spacing does; your saved formats are not changed.</p>
 
     <h3 id="long-paragraphs">Paragraphs longer than a page</h3>
 
@@ -827,7 +827,7 @@
 
     <p>The Musical&rsquo;s capitals show on screen. PDF and Word export print its lyrics in the standard play layout for now.</p>
 
-    <p>To see who is on stage on each page, which parts one actor can double and where a change is too quick, open the <a href="script-statistics.html#actor-scene-chart">Actor and Scene Chart</a> in <strong>Production &gt; Reports&hellip;</strong></p>
+    <p>To see who is on stage on each page, which parts one actor can double and where a change is too quick, open the <a href="script-statistics.html#actor-scene-chart">Actor and Scene Chart</a> in <strong>Tools &gt; Analytics &gt; Reports&hellip;</strong></p>
 
     <h2 id="line-spacing">Line Spacing</h2>
 

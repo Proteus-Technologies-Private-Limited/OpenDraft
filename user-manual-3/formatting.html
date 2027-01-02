@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Formatting - OpenDraft User Manual</title>
+  <meta name="description" content="Formatting in OpenDraft, the free screenwriting app: bold, italic, underline, fonts, and text styling.">
+  <link rel="canonical" href="https://open-draft.com/user-manual/formatting.html">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="../images/OpenDraft.png">
+</head>
+<body>
+
+<header class="header">
+  <button class="menu-toggle" onclick="toggleSidebar()" aria-label="Toggle menu">&#9776;</button>
+  <a href="index.html" class="header-logo">
+    <img src="../images/OpenDraft.png" alt="OpenDraft">
+    <span>OpenDraft Manual</span>
+  </a>
+  <div class="header-search">
+    <span class="search-icon">&#128269;</span>
+    <input type="text" id="searchInput" placeholder="Search the manual..." autocomplete="off">
+    <span class="search-shortcut">/</span>
+  </div>
+  <nav class="header-nav">
+    <a href="../about/">Home</a>
+    <a href="https://github.com/Proteus-Technologies-Private-Limited/OpenDraft" target="_blank">GitHub</a>
+    <a href="https://github.com/Proteus-Technologies-Private-Limited/OpenDraft/releases" target="_blank">Download</a>
+  </nav>
+</header>
+
+<div class="search-results" id="searchResults"></div>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Getting Started</div>
+    <a href="index.html" class="sidebar-link">Home</a>
+    <a href="getting-started.html" class="sidebar-link">Getting Started</a>
+    <a href="installation.html" class="sidebar-link">Installation</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Writing</div>
+    <a href="writing-screenplay.html" class="sidebar-link">Writing Your Screenplay</a>
+    <a href="formatting.html" class="sidebar-link active">Formatting</a>
+    <a href="title-page.html" class="sidebar-link">Title Page</a>
+    <a href="find-replace.html" class="sidebar-link">Find &amp; Replace</a>
+    <a href="spell-check.html" class="sidebar-link">Spell Check</a>
+    <a href="ai-assistant.html" class="sidebar-link">AI Assistant</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Story Planning</div>
+    <a href="scene-navigator.html" class="sidebar-link">Scene Navigator</a>
+    <a href="index-cards.html" class="sidebar-link">Index Cards</a>
+    <a href="beat-board.html" class="sidebar-link">Beat Board</a>
+    <a href="outline.html" class="sidebar-link">Outline</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Characters &amp; Notes</div>
+    <a href="characters.html" class="sidebar-link">Character Profiles</a>
+    <a href="script-notes.html" class="sidebar-link">Script Notes</a>
+    <a href="sidekick.html" class="sidebar-link">Sidekick</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Analysis</div>
+    <a href="script-statistics.html" class="sidebar-link">Script Statistics &amp; Timing</a>
+    <a href="table-read.html" class="sidebar-link">Table Read</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Production</div>
+    <a href="tags.html" class="sidebar-link">Tags &amp; Entities</a>
+    <a href="locations.html" class="sidebar-link">Location Profiles</a>
+    <a href="scene-details.html" class="sidebar-link">Scene Details</a>
+    <a href="revision-mode.html" class="sidebar-link">Revision Mode</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Projects &amp; Files</div>
+    <a href="projects.html" class="sidebar-link">Managing Projects</a>
+    <a href="version-history.html" class="sidebar-link">Version History</a>
+    <a href="backups.html" class="sidebar-link">Backups &amp; Recovery</a>
+    <a href="import-export.html" class="sidebar-link">Import &amp; Export</a>
+    <a href="format-compatibility.html" class="sidebar-link">Format Compatibility</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Collaboration</div>
+    <a href="collaboration.html" class="sidebar-link">Real-Time Collaboration</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Customization</div>
+    <a href="themes.html" class="sidebar-link">Themes</a>
+    <a href="page-setup.html" class="sidebar-link">Page Setup</a>
+    <a href="keyboard-shortcuts.html" class="sidebar-link">Keyboard Shortcuts</a>
+    <a href="accessibility.html" class="sidebar-link">Accessibility</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Developers</div>
+    <a href="plugin-development.html" class="sidebar-link">Plugin &amp; Add-on Development</a>
+  </div>
+</nav>
+
+<main class="main">
+  <div class="content">
+
+    <div class="breadcrumb">
+      <a href="index.html">Home</a><span class="sep">/</span><a href="writing-screenplay.html">Writing</a><span class="sep">/</span>Formatting
+    </div>
+
+    <h1>Formatting</h1>
+    <p class="page-subtitle">Bold, italic, underline, fonts, and text styling.</p>
+
+    <h2 id="text-style">Text Styling</h2>
+
+    <p>You can apply text styles to selected text using keyboard shortcuts or the toolbar:</p>
+
+    <table>
+      <thead>
+        <tr><th>Style</th><th>Shortcut</th><th>Toolbar</th><th>Usage</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Bold</strong></td>
+          <td><kbd>&#8984;</kbd><kbd>B</kbd></td>
+          <td><strong>B</strong> button</td>
+          <td>Emphasize important text in action lines</td>
+        </tr>
+        <tr>
+          <td><em>Italic</em></td>
+          <td><kbd>&#8984;</kbd><kbd>I</kbd></td>
+          <td><em>I</em> button</td>
+          <td>Sounds, foreign words, titles of works</td>
+        </tr>
+        <tr>
+          <td><u>Underline</u></td>
+          <td><kbd>&#8984;</kbd><kbd>U</kbd></td>
+          <td><u>U</u> button</td>
+          <td>Emphasis (used sparingly in screenwriting)</td>
+        </tr>
+        <tr>
+          <td><strong>Highlight</strong></td>
+          <td><kbd>&#8984;</kbd><kbd>&#8679;</kbd><kbd>H</kbd></td>
+          <td>Highlighter button</td>
+          <td>Mark a passage to come back to</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>To apply a style:</p>
+    <ol>
+      <li>Select the text you want to format.</li>
+      <li>Press the keyboard shortcut, or click the style button in the toolbar.</li>
+      <li>To remove a style, select the text and press the same shortcut again (toggle).</li>
+    </ol>
+
+    <p id="highlight"><strong>Highlight</strong> works the same way: click the highlighter button to highlight the selected text, and click it again to take the highlight off, whatever its colour. The button is lit when the text is highlighted. With nothing selected, it removes the whole highlight the cursor is in, or starts highlighting what you type next; at the end of a highlight it stops highlighting and leaves the text as it is. The arrow beside the button opens the colours, with <em>No highlight</em> at the top, and the last colour you chose is used next time. Highlight is also in <strong>Format &gt; Style</strong>.</p>
+
+    <p id="remove-formatting"><strong>Format &gt; Remove Formatting</strong> lets you choose which styles to take off. Tick <em>All formatting</em>, or only the ones you want gone: highlight, text colour, font, font size, bold, italic, underline, strikethrough, subscript or superscript. Styles the text does not have are greyed out. Removing the font or font size puts the text back in the script&rsquo;s own. It works on the selection, or on the whole element the cursor is in when nothing is selected, and is also in the right-click menu under <strong>Style</strong>. Script notes, tags, revision marks and the text&rsquo;s language stay, so the text looks as the script&rsquo;s format draws it and nothing else is lost. While <a href="collaboration.html">suggesting changes</a>, it proposes taking off bold, italic, underline, strikethrough, subscript and superscript only, because colour, size, font and highlight cannot be suggested.</p>
+
+    <div class="callout callout-info">
+      <span class="callout-icon">&#8505;&#65039;</span>
+      <div class="callout-content">
+        <p><strong>Screenplay convention:</strong> Most professional screenplays use minimal formatting. Bold and underline are used sparingly. Italic is common for sounds (e.g., <em>BANG!</em>) and foreign language.</p>
+      </div>
+    </div>
+
+    <h2 id="fonts">Fonts</h2>
+
+    <p>Screenplays traditionally use a <strong>Courier</strong> font at <strong>12pt</strong> size, and that remains the default. When you want something else, the font picker offers a full library &mdash; type in the search box at the top to filter it, and every entry is drawn in its own typeface so you can see what you are choosing.</p>
+
+    <ul>
+      <li><strong>Custom Fonts</strong> &mdash; TrueType and OpenType files you have installed yourself (see below).</li>
+      <li><strong>Screenplay Standard</strong> &mdash; Courier Prime (the default: a modern, highly readable Courier designed for screenwriters), Courier New, Courier, Arial, and the Couriers that Final Draft installs.</li>
+      <li><strong>Typewriter</strong> &mdash; Special Elite, Cutive Mono, Xanh Mono and other typed-page faces.</li>
+      <li><strong>Serif</strong> &mdash; Times New Roman, Georgia, Garamond, EB Garamond, Merriweather, Playfair Display, Libre Baskerville and more.</li>
+      <li><strong>Sans Serif</strong> &mdash; Helvetica, Calibri, Segoe UI, Verdana, Open Sans, Lato, Montserrat, Inter and more.</li>
+      <li><strong>Monospace</strong> &mdash; Consolas, Menlo, Roboto Mono, IBM Plex Mono, JetBrains Mono and more.</li>
+      <li><strong>Display &amp; Titles</strong> &mdash; Bebas Neue, Cinzel, Abril Fatface, Orbitron, Rye, Bangers and other decorative faces for title pages and anything outside standard screenplay formatting.</li>
+      <li><strong>Handwriting</strong> &mdash; Caveat, Permanent Marker, Great Vibes, Rock Salt and more.</li>
+      <li><strong>Latin Extended, Indic, Arabic &amp; Hebrew, CJK and more</strong> &mdash; Noto families covering most writing systems, downloaded on demand.</li>
+      <li><strong>On This Device</strong> &mdash; fonts OpenDraft found already installed on your computer or tablet.</li>
+    </ul>
+
+    <p>Faces that come from your operating system are checked before they are offered: one this platform hasn&rsquo;t got is greyed out and marked <em>not installed</em>, so you are never left wondering why a font looks like Courier.</p>
+
+    <p>Any font used by a document you import is listed too, under <strong>From This Document</strong>.</p>
+
+    <h3 id="custom-fonts">Adding Your Own Fonts</h3>
+
+    <p>Choose <strong>Format &rarr; Fonts&hellip;</strong> (or <em>Add or manage fonts&hellip;</em> at the bottom of the font picker), then pick or drop <code>.ttf</code>, <code>.otf</code>, <code>.woff</code> or <code>.woff2</code> files. OpenDraft reads the family name out of the font file itself, so all the weights of a family group together &mdash; add each weight as its own file to get real bold and italic rather than the browser&rsquo;s synthesised ones.</p>
+
+    <p>Installed fonts stay on that device and survive restarts. Because OpenDraft holds the actual font file, a font you install is <strong>embedded in exported PDFs</strong> &mdash; a title page set in your own typeface comes out of the PDF looking exactly as it does on screen.</p>
+
+    <p>The same dialog can list the fonts already installed on your machine, so you can write in anything you own without installing it twice. On a computer running Chrome or Edge, OpenDraft can ask for the whole font book at once. On a phone or tablet — and in Safari — there is no way for an app to list installed fonts, so OpenDraft looks for the ones it knows about, and you can type the name of any other font you have installed. It is added if the device can actually render it, and the name is remembered.</p>
+
+    <h3 id="fonts-across-devices">Fonts Across Devices</h3>
+
+    <p>A script records the <em>name</em> of the font each piece of text is set in. Open it on another computer, tablet or phone and it keeps that choice: where the font is installed you see the font, and where it isn&rsquo;t OpenDraft substitutes the closest match of the same kind &mdash; a typewriter face for a typewriter face, a serif for a serif, a display face for a display face &mdash; rather than dropping everything to Courier. The original name is never lost, so the font comes back the moment you open the script somewhere it exists.</p>
+
+    <h3 id="change-font">Changing the Font</h3>
+
+    <p>The font and size dropdowns style <strong>the text you have selected</strong>, leaving the rest of the script alone. Picking the document&rsquo;s own font again clears the override, so that text goes back to following the page.</p>
+
+    <p>Unstyled text renders in the document font &mdash; Courier Prime for a new script, or whatever typeface came with a file you imported. Final Draft, Fade In and Open Screenplay Format files all bring their own font across.</p>
+
+    <p>Your choices survive export: PDF, Word and Final Draft all carry the document font and any per-selection font you applied.</p>
+
+    <h3 id="font-size">Font Size</h3>
+
+    <p>The standard screenplay font size is <strong>12pt</strong>. You can adjust font size from 8pt to 96pt using the size dropdown in the toolbar. Keep in mind that changing from 12pt will affect page count accuracy (1 page = ~1 minute is based on 12pt Courier).</p>
+
+    <h2 id="format-panel">Format Panel</h2>
+
+    <p>For more detailed formatting control, open the <strong>Format Panel</strong> by right-clicking in the editor and selecting <strong>Format Panel</strong>. This dialog provides a live preview of formatting changes and lets you adjust:</p>
+
+    <ul>
+      <li>Element-specific font and size</li>
+      <li>Text alignment</li>
+      <li>Margins and spacing</li>
+    </ul>
+
+    <h2 id="formatting-templates">Formatting Templates</h2>
+
+    <p>A <strong>formatting template</strong> defines the formatting rules for every screenplay element type &mdash; fonts, sizes, margins, indentation, alignment, text styles, and more. Templates let you enforce consistent formatting across your screenplay or customize it to your needs.</p>
+
+    <p>Open the template manager via <strong>Format &gt; Formatting Template</strong>.</p>
+
+    <h3 id="industry-standard">Industry Standard Template</h3>
+
+    <p>OpenDraft ships with a built-in <strong>Industry Standard</strong> template that follows Final Draft's formatting conventions. This is the default template for all new screenplays. It is read-only &mdash; you cannot edit it directly, but you can <strong>duplicate</strong> it to create an editable copy.</p>
+
+    <p>The Industry Standard template defines:</p>
+    <ul>
+      <li><strong>Scene Heading</strong> &mdash; Bold, UPPERCASE, 12pt top margin</li>
+      <li><strong>Character</strong> &mdash; UPPERCASE, indented to 3.5&quot;</li>
+      <li><strong>Dialogue</strong> &mdash; Indented 2.5&quot; left, 6.0&quot; right</li>
+      <li><strong>Parenthetical</strong> &mdash; Indented 3.0&quot; left, 5.5&quot; right</li>
+      <li><strong>Transition</strong> &mdash; UPPERCASE, right-aligned, indented to 5.5&quot;</li>
+      <li>And standard rules for Action, Shot, Lyrics, Act breaks, and more.</li>
+    </ul>
+
+    <h3 id="create-template">Creating a Custom Template</h3>
+
+    <p>The Industry Standard template is read-only, but you can duplicate it (or any other template) and customize the copy. Each screenplay remembers which template it&rsquo;s using, and your custom templates are available across every project.</p>
+
+    <div class="screenshot">
+      <img src="screenshots/format-template-menu.png" alt="Format menu open with 'Formatting Template (Film Screenplay)…' highlighted. The label shows the currently-applied template name in parentheses.">
+      <div class="screenshot-label">Format menu &rarr; Formatting Template&hellip; opens the template manager. The label shows the name of the currently-applied template in parentheses.</div>
+    </div>
+
+    <ol class="steps">
+      <li>Open <strong>Format &gt; Formatting Template&hellip;</strong> from the menu bar.</li>
+      <li>In the template manager, either click <strong>+ Create Template</strong> to start from a copy of Industry Standard, or select an existing template and click <strong>Duplicate</strong> to fork it.</li>
+      <li>Enter a name and description for your template.</li>
+      <li>Choose a mode: <strong>Enforce</strong> or <strong>Override</strong> (see below).</li>
+      <li>For each element type &mdash; Scene Heading, Action, Character, Dialogue, etc. &mdash; adjust font, size, margins, indents, alignment, text style, and the Tab/Enter flow. The editor shows a live preview as you change values.</li>
+      <li>Optionally add custom element types via <strong>+ Add Custom Element</strong> (for example, a <em>Stage Direction</em> element in a stage play template).</li>
+      <li>Click <strong>Save</strong>. Click <strong>Apply</strong> to use the new template in the current script.</li>
+    </ol>
+
+    <p>New templates start as a copy of the Industry Standard, so you only need to change what&rsquo;s different.</p>
+
+    <h3 id="sample-template">Making a Template from a Sample Script</h3>
+
+    <p>To write a spec episode of an existing show, or to match the scripts of a room you are joining, start from a script that already looks right. OpenDraft reads how that script is laid out and makes a template from it.</p>
+
+    <ol class="steps">
+      <li>Open <strong>Format &gt; Formatting Template&hellip;</strong> and click <strong>Template from a Sample Script&hellip;</strong></li>
+      <li>Choose the sample. It can be a PDF with text in it, or any other script file OpenDraft can import, such as Final Draft, Fountain or Word. The script you have open is not changed.</li>
+      <li>Check what was found: the acts, from teaser or cold open to tag, with their headings and closing lines; whether each act or scene starts a new page; how scenes are numbered; and the header and footer. Correct anything that is not right.</li>
+      <li><strong>Start from</strong> is the built-in format that supplies everything else, such as the indents. OpenDraft suggests one from the sample&rsquo;s length and scene numbering.</li>
+      <li>Click <strong>Create</strong>. The template joins your own, where you can <strong>Apply</strong> it, <strong>Edit</strong> it, or click <strong>Make default</strong> to start new scripts with it.</li>
+    </ol>
+
+    <p>A new script in the template opens with the sample&rsquo;s acts and one placeholder scene in each. Only the layout is taken: none of the sample&rsquo;s scenes or dialogue goes into the template. In the header and footer, <code>{title}</code>, <code>{date}</code> and <code>{page}</code> fill in your own script&rsquo;s details; change any other words that belong only to the sample, such as an episode number.</p>
+
+    <ul>
+      <li>Headers and footers are read from PDF and OpenDraft files, and from other files that store them.</li>
+      <li>In a file without act elements, acts are recognised by English headings such as TEASER, COLD OPEN, ACT ONE and TAG. Use <strong>Add Act</strong> for anything else.</li>
+      <li>A scanned PDF has no text to read.</li>
+      <li>In a script that already has pages, applying the template restyles it and offers to add act breaks, as described below. The header, footer and scene numbers are set in empty and new scripts.</li>
+    </ul>
+
+    <h3 id="changing-format">Changing a Script&rsquo;s Format</h3>
+    <p>A format changes how your script looks: indents, spacing, capitals, page breaks and the runtime estimate. It never rewrites your text, except that a <a href="#scriptment">scriptment</a> can be turned into script pages on the way. To switch, open <strong>Format &gt; Formatting Template&hellip;</strong>, choose a format and click <strong>Apply</strong>.</p>
+    <ul>
+      <li><strong>An empty script</strong> takes the new format straight away, along with the format&rsquo;s starting outline (for example TEASER, ACT ONE and TAG in a 1-Hour TV Drama).</li>
+      <li><strong>A script with pages</strong> asks first. The confirmation lists what will change for the elements your script contains, such as <em>Scene Heading: blank lines before 2 &rarr; 1</em> or <em>Each New Act starts on a new page</em>. If nothing on the page will move, it says so. Some formats differ from each other mostly in their act structure: a 1-Hour TV Drama has the same layout as a Film Screenplay.</li>
+      <li>If the new format turns off elements your script uses, or locks formatting that your text overrides, the same confirmation lets you choose replacements and remove the overrides. Untick <strong>Fix these conflicts as part of the change</strong> to leave them as they are.</li>
+    </ul>
+    <p><strong>Act breaks.</strong> When the new format is written in acts and your script has none, the confirmation offers to add them. OpenDraft names the acts after the format&rsquo;s outline (TEASER, ACT ONE &hellip; TAG for a drama, COLD OPEN &hellip; TAG for a sitcom, ACT I, ACT II for a stage play). It divides your scenes between them by page count. Each act starts at a scene heading, and you can rename an act, choose the scene it starts on, and add or remove acts. Only New Act and End of Act markers are inserted. Your scenes and text are not changed. To add acts later, for example after turning the offer down or to a script that was switched to a TV format earlier, use <strong>Re-apply</strong> (below).</p>
+    <p><strong>Re-apply.</strong> In <strong>Format &gt; Formatting Template&hellip;</strong>, select the format the script already uses and the Apply button becomes <strong>Re-apply</strong>. It brings the script back in line with the format: if you have edited the template, for example to lock formatting or turn an element off, lines that no longer follow it are listed and fixed, and if the format is written in acts and the script has none, act breaks are offered. If the script already follows the format, OpenDraft says so and changes nothing.</p>
+    <p><strong>Undo.</strong> After the switch, the message at the bottom of the window has an <strong>Undo</strong> button. It puts back the previous format, and removes any act breaks and conflict fixes, as long as you have not edited the script since. If you have, Undo restores the format only and keeps your edits; remove the act breaks with <strong>Edit &gt; Undo</strong> or by deleting them.</p>
+
+    <h3 id="portable-templates">Taking a Custom Format to Another Device</h3>
+    <p>Saving a script also saves its complete custom format in the native document and backups. Open the script on another device to keep its custom elements, numbering, fonts, spacing and flow rules. Collaborators receive the format definition and page settings. A matching template in your own library takes precedence, so later library edits continue to reach your scripts; the embedded definition is used when your library lacks that ID. Font files are not embedded; see <a href="#fonts-across-devices">Fonts Across Devices</a>.</p>
+    <p>Under <strong>Format &gt; Formatting Template</strong>, the <strong>This Document</strong> section appears only when the embedded format differs from your library or has no library counterpart. <strong>Edit Document Format</strong> creates a separate document format without replacing the library template. Every edit or application of the saved document copy gets a fresh ID, including on devices without the original template, so it survives a return to the author’s device. When the local library version is active, <strong>Edit Current Format</strong> starts from that version; the card identifies the saved copy and which version was saved later when that information is available. <strong>Save to My Templates</strong> creates a separate reusable copy. Choose a different library format and click Apply to replace the document's current format.</p>
+    <p>If this version cannot read a saved format, OpenDraft warns and uses available local formatting. The original definition is retained in native saves and backups. Update OpenDraft to use it; choosing another format explicitly replaces it.</p>
+    <p>Older scripts without a saved format definition continue to use the matching local template. Older OpenDraft versions may drop the embedded definition when saving; keep a native backup and update devices before editing. External formats such as Word, FDX and Fountain do not carry the full OpenDraft template definition.</p>
+
+    <h3 id="element-attributes">Configurable Attributes</h3>
+
+    <p>For each element type, you can configure:</p>
+
+    <table>
+      <thead>
+        <tr><th>Category</th><th>Attributes</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Font</strong></td>
+          <td>Font family (serif, sans-serif, monospace, display, handwriting) and font size (8&ndash;48pt)</td>
+        </tr>
+        <tr>
+          <td><strong>Text Style</strong></td>
+          <td>Bold, italic, underline, strikethrough (toggles)</td>
+        </tr>
+        <tr>
+          <td><strong>Text Transform</strong></td>
+          <td>None, UPPERCASE, or lowercase</td>
+        </tr>
+        <tr>
+          <td><strong>Alignment</strong></td>
+          <td>Left, center, right, or justify</td>
+        </tr>
+        <tr>
+          <td><strong>Colors</strong></td>
+          <td>Text color and background color</td>
+        </tr>
+        <tr>
+          <td><strong>Layout</strong></td>
+          <td>Top margin, left indent, and right indent (in inches)</td>
+        </tr>
+        <tr>
+          <td><strong>Element Flow</strong></td>
+          <td>Which element type to switch to on <kbd>Enter</kbd> or <kbd>Tab</kbd></td>
+        </tr>
+        <tr>
+          <td><strong>Placeholder</strong></td>
+          <td>Custom placeholder text shown when the element is empty</td>
+        </tr>
+        <tr>
+          <td><strong>Pagination</strong></td>
+          <td><strong>Starts on a new page</strong> &mdash; every instance of this element begins at the top of a fresh page</td>
+        </tr>
+        <tr>
+          <td><strong>Speech beside the name</strong></td>
+          <td>Character only &mdash; the dialogue starts on the name&rsquo;s own line, in a column to its right. See <a href="#speech-beside">Dialogue beside the character name</a></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>The template editor shows a <strong>live preview</strong> of each element's formatting as you adjust settings.</p>
+
+    <h3 id="series-format">Formats for a Series</h3>
+
+    <p>Tick <strong>This format is for a series</strong> at the top of the template editor when scripts in the format are episodes of a show. A project with a script in such a format has the <a href="projects.html#writers-guide">Writers&rsquo; Guide</a> in its menu. It is on for the built-in TV formats and off for the others, and a copy of a format keeps its setting.</p>
+
+    <h3 id="element-numbering">Element Numbering</h3>
+
+    <p>Scene headings are not the only thing a script can number. A template can number any element &mdash; every line of dialogue in a podcast, so a recording session can say &ldquo;pick up from line 41&rdquo;; every sound effect; every shot. The number appears in the left margin beside the element, on screen, in print, and in PDF, Word and Final Draft exports.</p>
+
+    <p>Select an element in the template editor and tick <strong>Number this element</strong>. Then choose:</p>
+    <ul>
+      <li><strong>Restart numbering at</strong> &mdash; the elements that start the count again at 1. Tick <em>Scene Heading</em> to number the dialogue of each scene on its own, tick several to restart at any of them (a Scene Heading <em>or</em> a New Act), or tick none to count through the whole script.</li>
+      <li><strong>Prefix</strong> &mdash; text before the number, such as <code>FX </code> for FX 1, FX 2, FX 3.</li>
+      <li><strong>Start at</strong> &mdash; the first number after each restart.</li>
+      <li><strong>Style</strong> &mdash; <em>Plain</em> (3), <em>With scene number</em> (12.3), or <em>In words</em> (THREE). <em>With scene number</em> needs scene numbers to be showing and falls back to plain numbers where there is none. <em>In words</em> spells the number out in capitals, as comic scripts head their pages: PAGE ONE, PAGE TWENTY-TWO.</li>
+      <li><strong>Show the number</strong> &mdash; <em>In the margin</em> beside the element, or <em>At the start of the line</em>, where the number becomes the line itself: PANEL 3. A line numbered this way is numbered as soon as you make it, even before you type anything on it, and whatever you type follows the number. In PDF, Word and Final Draft exports it prints as part of the line.</li>
+      <li><strong>Count with</strong> &mdash; share another numbered element&rsquo;s count instead of keeping one of its own. A Caption counting with Dialogue numbers captions and balloons 1, 2, 3 in one run; the restarts and start number of the element it counts with apply.</li>
+    </ul>
+
+    <p>Each numbered element keeps its own count, so dialogue can restart every scene while sound effects count through the whole script. A count restarts only at elements, never at a page break: pages break in different places on screen, in the PDF and in Word, and a number tied to them would give the same line a different number in each.</p>
+
+    <p>The numbers are worked out from the order of the script, so adding or removing a line renumbers everything after it. They are not part of the text: you cannot type over them, and they never change where a page breaks. To hide them for a reading draft without changing the template, turn off <strong>Production &gt; Element Numbers &gt; Show Element Numbers</strong>. <strong>Production &gt; Element Numbers &gt; Element Numbering&hellip;</strong> opens the template manager.</p>
+
+    <p>The built-in <strong>Podcast</strong> format comes with numbering already on: every line of dialogue is numbered through the whole script, and sound effects and music cues are numbered on their own as FX 1, FX 2&hellip; and MX 1, MX 2&hellip;. To change any of it, duplicate the format and edit the copy. When the episode is ready, export its <a href="import-export.html#export-podcast">chapters and transcript</a>.</p>
+
+    <h4 id="lock-element-numbers">Locking element numbers</h4>
+
+    <p>Once a recording or shooting script has gone out, a line has to keep its number even if the script changes &mdash; &ldquo;pick up from line 41&rdquo; must still mean the same line next week. Choose <strong>Production &gt; Lock Element Numbers</strong> to fix every number where it is now. This works like <a href="scene-navigator.html#lock-numbers">Lock Scene Numbers</a>, which stays separate:</p>
+    <ul>
+      <li>A line added between two locked ones gets a letter suffix instead of renumbering everything after it: a new line between 12 and 13 becomes <strong>12A</strong>, and the next one <strong>12B</strong>. Between 12 and 12A it becomes <strong>A12A</strong>.</li>
+      <li>Locked numbers stay with their text when you edit around them, drag a line somewhere else, save, undo or redo. A pasted copy of a line doesn&rsquo;t take its number with it.</li>
+      <li>To give one element a reference of your own, put the cursor in it and choose <strong>Production &gt; Edit Element Number&hellip;</strong>. Type the new number and click <strong>Save</strong>, or click <strong>Use Automatic Number</strong>. A number already used in the same count is refused.</li>
+      <li>Choose <strong>Lock Element Numbers</strong> again (it shows a tick while locked) to unlock. The numbers then flow automatically again. If any references you set by hand remain, <strong>Use Automatic Element Numbers</strong> clears them too.</li>
+    </ul>
+
+    <p>Locked and hand-set references print in PDF, Word and Final Draft exports. Numbers on lines other than scene headings in a Final Draft (.fdx) file are kept when you import it, but unlocked, so you decide when to lock them.</p>
+
+    <div class="callout callout-warning">
+      <span class="callout-icon">&#9888;&#65039;</span>
+      <div class="callout-content">
+        <p><strong>Collaborating:</strong> if two people add a line at the same spot at the same time, both lines can come out as 12A. Once the changes have synced, fix one of them with <strong>Edit Element Number&hellip;</strong>.</p>
+      </div>
+    </div>
+
+    <div class="callout callout-info">
+      <span class="callout-icon">&#8505;&#65039;</span>
+      <div class="callout-content">
+        <p><strong>Good to know:</strong> Fountain has no way to write a number beside anything but a scene, so Fountain exports leave element numbers out. Numbering lives in the template, so a script opened on a device that doesn&rsquo;t have your custom template shows no element numbers there &mdash; the built-in Podcast format is on every device.</p>
+      </div>
+    </div>
+
+    <h3 id="animation">Animation Scripts</h3>
+
+    <p>The built-in <strong>Animation</strong> format is for animated TV episodes of 11 or 22 minutes. To start one, tick <em>Animation</em> (listed under <em>TV</em>) in <strong>Format &gt; Script Format Preferences&hellip;</strong> and choose it in the format picker when you create a new script. It has the screenplay layout, written fuller: every frame has to be drawn, so action spells out what is on screen, and sound effects and music cues go on lines of their own for the sound team. The script opens with a cold open and each act starts on a fresh page. Runtime estimates count about 1.5 pages a minute (40 seconds a page), and the <a href="script-statistics.html#script-health">length check</a> starts at a 22-minute episode, 30 to 36 pages; choose <strong>Animation, 11 minutes</strong> under <strong>Typical lengths</strong> for the shorter one.</p>
+
+    <h3 id="bbc-radio">BBC Radio Scripts</h3>
+
+    <p>Two built-in formats follow the house styles the BBC publishes for radio scripts. To start one, tick it (both are listed under <em>Audio</em>) in <strong>Format &gt; Script Format Preferences&hellip;</strong> and choose it in the format picker when you create a new script.</p>
+    <ul>
+      <li><strong>BBC Radio Drama</strong> is the BBC&rsquo;s Scene Style, for drama, plays and comedy recorded without an audience. Scene headings, sound and music are directions in underlined capitals on the right of the page. Each speech is numbered.</li>
+      <li><strong>BBC Radio Sitcom</strong> is the BBC&rsquo;s Cue Style, for audience sitcoms and sketch shows. Sound and music cues are bold, start in the name column and share one run of numbers with the speeches, so the studio can call any line or cue by its number.</li>
+    </ul>
+
+    <p>In both, the page is A4, the speech starts on the same line as the character name, lines are widely spaced, and the page number is at the foot. Numbers start again at each scene. Three elements hold the sound: <strong>F/X</strong> for effects, <strong>GRAMS</strong> for music and <strong>ATMOS</strong> for background sound. Type the label at the start of the line, as in <code>F/X: A DOOR SLAMS.</code> To pick one, press <kbd>Enter</kbd> on a blank line or use the element list in the toolbar.</p>
+
+    <p>Put short instructions in capitals inside the speech: <code>(BEAT)</code>, <code>(OFF)</code> for away from the microphone, <code>(CLOSE)</code>, <code>(LOW)</code>, <code>(D)</code> for distorted, such as a voice on the phone. In a drama, a speech interrupted by a sound goes on without the name: press <kbd>Tab</kbd> at the end of the sound line and carry on with the dialogue. In a sitcom, press <kbd>Enter</kbd> and type the name again. There, <kbd>Tab</kbd> starts the next kind of cue instead: F/X, then GRAMS, then ATMOS. Runtime estimates count about 35 seconds a page.</p>
+
+    <p>The A4 page and the page number come with a new script. If you switch an existing script to one of these formats, set the paper size yourself in <a href="page-setup.html">Page Setup</a>.</p>
+
+    <h3 id="speech-beside">Dialogue Beside the Character Name</h3>
+
+    <p>Malayalam screenplays, and scripts in several other Indian languages, set the character name and the dialogue in two columns on the same line: the name on the left, often followed by a colon, and the speech starting level with it on the right.</p>
+
+    <p>To write in this layout, make a custom template and select the <strong>Character</strong> element. Tick <strong>Speech starts beside the name</strong>. Then set the columns with the indents:</p>
+    <ul>
+      <li><strong>Character</strong> &mdash; a right indent around the middle of the page (4&nbsp;in, say) and right alignment, so names end at the column edge.</li>
+      <li><strong>Dialogue</strong> and <strong>Parenthetical</strong> &mdash; a left indent at or past the name&rsquo;s right indent (4.2&nbsp;in, say), and no space before.</li>
+      <li><strong>Action</strong> &mdash; a right indent of about half the page, if your format keeps action to the left half.</li>
+    </ul>
+
+    <p>Write the script as usual &mdash; Character, then Dialogue. The first part of each speech moves up onto the name&rsquo;s line; anything after it follows in the right-hand column. If a speech element&rsquo;s left indent would overlap the name, it stays on the line below, and the template editor says so.</p>
+
+    <p>With this option on, the template&rsquo;s indents also decide the layout of the PDF, print and Word exports, and where pages break. When a speech runs onto the next page, <em>(MORE)</em> goes in the name&rsquo;s column at the foot of the page, and the speech carries on from the same line as <em>NAME (CONT&rsquo;D)</em> on the next one. Every other format prints on the standard screenplay columns, with <em>(CONT&rsquo;D)</em> on a line of its own. In a Word export each speech is a borderless two-column table, which Word, Pages and Google Docs all show side by side, and which OpenDraft reads back as Character and Dialogue when you import the file. Your script itself is unchanged, so Final Draft, Fountain and every report see an ordinary screenplay.</p>
+
+    <h3 id="comic-book">Comic Book Scripts</h3>
+
+    <p>The built-in <strong>Comic Book</strong> format is for comic book and graphic novel full scripts, laid out the way they are written for publishers: each page of the comic broken into panels, each panel described for the artist, then the captions, balloons and sound effects the letterer places on it. To start one, tick <em>Comic Book</em> (listed under <em>Comics</em>) in <strong>Format &gt; Script Format Preferences&hellip;</strong> and choose it in the format picker when you create a new script; a new script opens with a short sample page to write over.</p>
+
+    <p>Nothing is numbered by hand. The numbers are worked out from the order of the script, so adding, moving or cutting a panel or a page renumbers everything after it:</p>
+    <ul>
+      <li><strong>Page</strong> &mdash; PAGE ONE, PAGE TWO&hellip;, counted through the whole script. Each comic page starts on a new sheet of the script, so the artist can work from one sheet per page of art. Type a note after the number if you like: <code>(SPLASH)</code>, <code>(FIVE PANELS)</code>.</li>
+      <li><strong>Panel</strong> &mdash; PANEL 1, PANEL 2&hellip;, starting again at 1 on every page.</li>
+      <li><strong>Description</strong> &mdash; what the artist draws in the panel.</li>
+      <li><strong>Caption</strong> &mdash; a narration box, typed as <code>CAPTION: &hellip;</code>.</li>
+      <li><strong>Character</strong> and <strong>Balloon (Dialogue)</strong> &mdash; who is speaking and what the balloon says. Add the balloon type to the name: <code>MARA (WHISPER)</code>, <code>KEEPER (OFF)</code>, <code>ROBOT (ELECTRONIC)</code>, <code>MARA (THOUGHT)</code>. Reports still count these as the same character.</li>
+      <li><strong>SFX</strong> &mdash; a lettered sound effect, typed as <code>SFX: &hellip;</code>.</li>
+      <li><strong>Note to Artist</strong> &mdash; an aside for the artist. Unlike an outline Note, it prints.</li>
+    </ul>
+
+    <p>Captions and balloons share one lettering count down each page, shown in the left margin and starting again on every page: the numbers a letterer marks on the art. Sound effects are not lettered.</p>
+
+    <p><strong>Enter</strong> and <strong>Tab</strong> move through the elements in the order a page is written:</p>
+    <table>
+      <thead>
+        <tr><th>From</th><th>Enter</th><th>Tab</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Page</td><td>Panel</td><td>Description</td></tr>
+        <tr><td>Panel</td><td>Description</td><td>Character</td></tr>
+        <tr><td>Description</td><td>Character</td><td>Caption</td></tr>
+        <tr><td>Caption</td><td>Character</td><td>SFX</td></tr>
+        <tr><td>Character</td><td>Balloon</td><td>Parenthetical</td></tr>
+        <tr><td>Balloon</td><td>Character</td><td>Panel</td></tr>
+        <tr><td>SFX</td><td>Panel</td><td>Character</td></tr>
+        <tr><td>Note to Artist</td><td>Description</td><td>Panel</td></tr>
+      </tbody>
+    </table>
+    <p>A Page or Panel with nothing typed on it still reads PAGE ONE or PANEL 3, so pressing Enter on it moves on to the next element rather than opening the element menu. Tab leaves it in place too, and starts the next element below it.</p>
+
+    <div class="callout callout-info">
+      <span class="callout-icon">&#8505;&#65039;</span>
+      <div class="callout-content">
+        <p><strong>Good to know:</strong> page, panel and lettering numbers print in PDF and Word exports and in print, and an exported Final Draft file carries PAGE ONE and PANEL 1 as text. Fountain has no comic elements, so a Fountain export leaves the numbers out, as it does for the Podcast format. <strong>Production &gt; Element Numbers &gt; Show Element Numbers</strong> hides all of them at once. The page and panel numbers are not scene numbers, so the Scenes navigator and the scene reports have nothing to list unless you add Scene Headings yourself. To change any of the numbering &mdash; digits instead of words, no new sheet per page &mdash; duplicate the format and edit the copy.</p>
+      </div>
+    </div>
+
+    <h3 id="tv-formats">Television formats</h3>
+
+    <p>Each kind of TV script has its own built-in format, so pick the one you are writing:</p>
+    <ul>
+      <li><strong>1-Hour TV Drama</strong> &mdash; a teaser, acts and a tag, each act on a new page. About a minute a page.</li>
+      <li><strong>Half-Hour Single-Cam</strong> &mdash; the same screenplay page with a half-hour comedy&rsquo;s shape: a cold open, two or three acts and an optional tag, which should run three pages or fewer. Aim for 28 to 34 pages; between 20 and 45, the length check gives only a lighter warning.</li>
+      <li><strong>Multi-Cam Sitcom</strong> &mdash; double-spaced dialogue, caps underlined stage directions, every scene on a new page with its characters listed under the heading. A new script in this format letters its scenes A, B, C instead of numbering them. Switching an existing script to it keeps its numbers; to letter them, turn on <strong>Production &gt; Letter Scenes (A, B, C)</strong>, which works in any format. Once scene numbers are locked, a scene added after C is C1, then C2, and one between C1 and C2 is C1A. A zero in front always means &ldquo;just before&rdquo;: scenes added before A are A0, then A00, and one squeezed between C and C1 is C01. Numbers locked before the script was lettered keep the numbered rule: a scene added above scene 1 is A1. An imported A, B, C script stays lettered and is not locked, whatever it was imported from. About 30 seconds a page.</li>
+      <li><strong>Animation</strong> &mdash; an animated episode of 11 or 22 minutes, on the screenplay page written fuller for the people who draw and score it. See <a href="#animation">Animation Scripts</a>.</li>
+      <li><strong>Vertical Series</strong> &mdash; micro drama for phone screens: dozens of one- to three-minute episodes in one script. Each episode opens with an <strong>Episode</strong> heading (centred, bold, underlined caps: EPISODE 1, EPISODE 2&hellip;) and screenplay elements below. Enter after the heading goes to a Scene Heading, but an episode can carry straight on from the last scene: press Tab for Action instead. Episodes do not start a new page. <span id="episode-markers"></span>To plan where viewers are held, right-click a line and choose <strong>Mark as Hook</strong>, for an opening beat or a cliffhanger, or right-click anywhere in an episode and choose <strong>Paywall Before This Episode</strong>; both are also in <strong>Edit &gt; Episode Markers</strong>. A script has one paywall, so choosing another episode moves it. The badges in the left margin (a bolt for a hook, a padlock for the paywall) never print, and the <a href="script-statistics.html#episodes">Episodes report</a> lists them all. The markers are kept in the script and in <code>.odraft</code> files, not in Final Draft, Fade In or Fountain files, and an older version of OpenDraft drops them when it saves.</li>
+    </ul>
+
+    <h3 id="interactive">Interactive Scripts</h3>
+
+    <p>The built-in <strong>Interactive Script</strong> format is for games, interactive film and any other story where the audience decides what happens next. To start one, tick <em>Interactive Script</em> in <strong>Format &gt; Script Format Preferences&hellip;</strong> and choose it in the format picker when you create a new script. It is the screenplay page with three more elements:</p>
+    <ul>
+      <li><strong>Choice</strong> &mdash; something the player can choose. Press <strong>Enter</strong> for the next one: choices under one another are offered together. <strong>Tab</strong> goes back to Action.</li>
+      <li><strong>Go To</strong> &mdash; sends the story to another scene without asking. It needs no words of its own.</li>
+      <li><strong>Ending</strong> &mdash; the name of one of the ways the story can end.</li>
+    </ul>
+    <p>A scene with none of these runs on into the scene below it, as in any other script.</p>
+
+    <h4 id="choice-settings">Linking a choice to a scene</h4>
+    <p>Click the button in the margin beside a Choice or a Go To, or put the cursor on the line and choose <strong>Edit &gt; Choice Settings&hellip;</strong>. Under <strong>Goes to</strong>, pick a scene, or <strong>New scene&hellip;</strong> to add one at the end of the script and link to it at once. <strong>The lines below the choices</strong> carries on in the same scene, for a choice that only changes a detail. The destination is then written after the choice, such as <code>Open the door -&gt; INT. CELLAR - NIGHT</code>. It follows the scene when you rename or move it, and clicking it takes you there. An orange button means the line is not linked, or its scene has been deleted.</p>
+    <p>A <strong>condition</strong> is anything the story should remember, in your own words, such as <em>has the key</em>. One choice can make it true, and another can be offered only when it is, or only when it is not. Nothing is true at the start. Conditions are not printed.</p>
+
+    <h4 id="branch-map">The branch map</h4>
+    <p><strong>Story &gt; Branch Map&hellip;</strong> shows the whole story at once:</p>
+    <ul>
+      <li><strong>Map</strong> &mdash; every scene as a box, with arrows for the ways between them. Click a box to see its ways in and out. Scenes nothing leads to are at the bottom.</li>
+      <li><strong>Check</strong> &mdash; choices that are not linked, scenes and lines nobody can reach, conditions that nothing makes true, and places where the story goes round in circles or stops without an Ending. Click one to go to it.</li>
+      <li><strong>Play Through</strong> &mdash; read the script as a player would, choosing as you go, with the conditions that are true shown at the top. <strong>Back</strong> undoes your last choice.</li>
+    </ul>
+    <p>The <a href="script-statistics.html#choices-and-branches">Choices and Branches</a> report lists every choice with its conditions and destination, for a designer or programmer to work from.</p>
+
+    <div class="callout callout-info">
+      <span class="callout-icon">&#8505;&#65039;</span>
+      <div class="callout-content">
+        <p><strong>Good to know:</strong> Only OpenDraft&rsquo;s own file keeps the links and the conditions. Print, PDF, Word, Final Draft and Fountain exports write each destination after its choice as text, and a script you import from one of those needs its choices linked again: <strong>Choice Settings</strong> already has the scene the text names selected, so check it and save, and the text gives way to the link. If you work directly in a Final Draft, Fountain or Fade In file, save a copy as <code>.odraft</code> to keep them. Links cannot be changed while <strong>Suggest Changes</strong> is on, and reader copies show the choices without their destinations.</p>
+      </div>
+    </div>
+
+    <h3 id="scriptment">Scriptments</h3>
+
+    <p>A scriptment is part treatment, part script: the story in prose, scene by scene, with dialogue wherever you already have it. To start one, tick <em>Scriptment</em> (listed under <em>Outline</em>) in <strong>Format &gt; Script Format Preferences&hellip;</strong> and choose it in the format picker when you create a new script; a new script opens with a short sample scene to write over.</p>
+    <ul>
+      <li><strong>Scene Heading</strong> &mdash; as in a screenplay, so the Scenes navigator, index cards and outline work from the start.</li>
+      <li><strong>Prose</strong> &mdash; what happens, at whatever length you like. Press <strong>Enter</strong> for the next paragraph.</li>
+      <li><strong>Dialogue</strong> &mdash; write a line into the prose as a paragraph of its own, <code>MAYA: Where were you?</code>, or press <strong>Tab</strong> after a paragraph for a character name with the dialogue under it. After the dialogue, <strong>Enter</strong> goes back to the prose and <strong>Tab</strong> starts the next speaker.</li>
+    </ul>
+
+    <p><strong>Turning it into a script.</strong> Choose the format you want in <strong>Format &gt; Formatting Template&hellip;</strong> and click <strong>Apply</strong>. Before anything changes, you are asked about two things:</p>
+    <ul>
+      <li><strong>Dialogue in the prose.</strong> Lines such as <code>MAYA (quietly): Where were you?</code> become a character name, a parenthetical and dialogue. The names found are listed with the number of lines each has; untick one to leave its lines alone. Names are found in capitals, or in any letters once the script has that character. <code>SUPER:</code>, <code>CUT TO:</code> and similar directions are not taken for names. Dialogue inside a sentence (<em>Maya asks, &ldquo;Where were you?&rdquo;</em>) stays in the prose.</li>
+      <li><strong>The rest of the prose.</strong> Keep it as Action and edit it into script pages, or turn it into notes, which stay beside the scenes on screen and do not print, and write each scene fresh. A Fountain export carries them as Fountain notes; PDF, Word and Fade In files leave them out. Final Draft files leave them out too unless you tick <em>Include notes that do not print in Final Draft files</em>, which appears when you choose notes here and is also in the <a href="script-notes.html#footnote-settings">footnote settings</a>.</li>
+    </ul>
+    <p>You can undo the change from the message that appears afterwards. To keep the scriptment as well, save it as a draft first in <strong>File &gt; Versions &gt; <a href="version-history.html#drafts">Drafts&hellip;</a></strong>. The two choices are not offered while you are suggesting changes. A paragraph with <em>alternates</em> stays as it is.</p>
+
+    <h3 id="manuscript">Manuscripts (Novels and Prose)</h3>
+
+    <p>The built-in <strong>Manuscript</strong> format is for novels and other books, set out in standard manuscript format: the one agents and publishers ask for in a submission. To start one, tick <em>Manuscript</em> (listed under <em>Prose</em>) in <strong>Format &gt; Script Format Preferences&hellip;</strong> and choose it in the format picker when you create a new script; a new script opens with a short sample chapter to write over.</p>
+    <ul>
+      <li><strong>Chapter</strong> &mdash; centred, and every chapter starts on a new page. A chapter is a scene heading underneath, so the Scenes navigator, index cards, the outline and the scene reports all work chapter by chapter.</li>
+      <li><strong>Paragraph</strong> &mdash; double-spaced, with the first line indented half an inch and no blank line between paragraphs. Press <strong>Enter</strong> for the next paragraph.</li>
+      <li><strong>Scene Break</strong> &mdash; the centred mark between two scenes inside a chapter. Press <strong>Tab</strong> at the end of a paragraph to start one, and type <code>#</code> (or <code>* * *</code>, if you prefer).</li>
+      <li><strong>Text Message</strong> &mdash; a text or chat message, in italics and set in half an inch on both sides. Start with the sender&rsquo;s name (<code>Mara: Where are you?</code>), press <strong>Enter</strong> for the reply, or <strong>Tab</strong> at the end of the last one to go back to the story. A book export sets it the same way.</li>
+      <li><strong>Part</strong> and <strong>The End</strong> &mdash; for a book in parts, and to close it. A part starts on a new page too.</li>
+    </ul>
+
+    <p>The page is 12-point Times New Roman, the face manuscript submissions ask for (the Black List turns away any other), double-spaced, with at least an inch of margin all round. Times is set on the same line grid as every other format, so page counts stay comparable; a font you choose for your own text still wins. Add the running head most submission guidelines ask for &mdash; your surname, a short title and the page number &mdash; in <strong>Format &gt; Header &amp; Footer</strong> (see <a href="page-setup.html#headers-footers">Headers &amp; Footers</a>), for example <code>Surname / Title / {page}</code>.</p>
+
+    <p>The <strong>Title Page</strong> dialog has a <strong>Word count</strong> field, filled in as <em>about 85,000 words</em>. OpenDraft keeps the number current as you write, rounded to the nearest thousand for a novel and the nearest hundred for anything under 20,000 words, counting only the text that prints (not the title page, notes or outline sections). Only the number changes, so you can word the line however you like; clear the field to leave it off.</p>
+
+    <h4 id="short-story">Short Story</h4>
+    <p>The <strong>Short Story</strong> format (also under <em>Prose</em>) is the same page in the standard short story manuscript format: your name and contact details at the top left of the title page, the word count at the top right, the title about a third of the way down, a running head of <code>Surname / {title} / {page}</code> (replace <em>Surname</em> with yours in <strong>Format &gt; Header &amp; Footer</strong>), and <code>#</code> between scenes. Sections run on rather than starting a new page. The story itself starts on the page after the title page.</p>
+
+    <div class="callout callout-info">
+      <span class="callout-icon">&#8505;&#65039;</span>
+      <div class="callout-content">
+        <p><strong>Good to know:</strong> PDF, Word and print keep the double spacing, the paragraph indent and a new page for every chapter, so a PDF or Word export is ready to submit. In Word the indent is a real first-line indent, so the text keeps it as you edit. An exported Final Draft file carries the indent too; Fountain and plain text have no paragraph indents and leave it out. The indent is part of the format, not of your text, so nothing you copy or export as text picks up extra spaces. To change it &mdash; a different indent, single spacing for a draft &mdash; duplicate the format and edit the copy.</p>
+      </div>
+    </div>
+
+    <p>To see how the chapters compare in length, where the sentences turn monotonous and which dialogue tags you use, open the <a href="script-statistics.html#manuscript-reports">reports for novels and stories</a>.</p>
+
+    <h3 id="publish-book">Publishing a Manuscript as a Book</h3>
+
+    <p>When a script uses the Manuscript format, <strong>File &gt; Export &gt; Book &gt; Book (EPUB or Print PDF)&hellip;</strong> turns it into a finished book rather than a submission copy. The title and author come from the title page; parts, chapters, scene breaks and <em>The End</em> come from the Manuscript elements, and notes never reach the book.</p>
+    <ul>
+      <li><strong>Print PDF</strong> &mdash; at the trim size you choose, set in Liberation Serif (a free typeface with the same letter widths as Times) and justified, with a wider margin on the spine side (wider still above 700 pages), the author&rsquo;s name in the running head of left-hand pages and the title on right-hand ones, and page numbers from the first chapter. It opens with a half title, the title page, a copyright page and an optional dedication and contents, every part and chapter starts on a right-hand page (untick it to let chapters follow straight on), and the page count is always even. The typeface is embedded in the file, as print-on-demand services require. Polish, Czech, Turkish and Vietnamese stay in the same typeface. Right-to-left paragraphs are set from the right margin.</li>
+      <li><strong>Trim size</strong> &mdash; the size of the finished page. The most common for a novel come first: 5 &times; 8, 5.25 &times; 8, 5.5 &times; 8.5 and 6 &times; 9 inches. Below them are 4.25 &times; 7, 5.06 &times; 7.81, 5.83 &times; 8.27 (A5), 6.14 &times; 9.21, 6.69 &times; 9.61, 7 &times; 10, 7.44 &times; 9.69, 7.5 &times; 9.25, 8 &times; 10, 8.25 &times; 11, 8.27 &times; 11.69 (A4) and 8.5 &times; 11. Choose the same size here as in your printer&rsquo;s setup: a file at a different size is a common reason for a printer to turn it away. Not every printer offers every size for every paper and binding, hardcover above all, so check yours first: Amazon KDP, for one, does not list 4.25 &times; 7 or A5 for paperbacks, and prints 8.25 &times; 11 only in hardcover. The type size follows the page, and the widest pages get wider margins so lines stay easy to read.</li>
+      <li><strong>Large print</strong> &mdash; for a large print edition. All the type is 16 points or larger, page numbers and the copyright page included; lines are left ragged instead of justified, so the spaces between words stay even; and the running heads are not in capitals. The book runs to more pages, so a larger trim size such as 6 &times; 9 or 7 &times; 10 often costs less to print and is easier to read. The spine margin is 0.875 inches, wide enough for KDP&rsquo;s longest books, and long chapter names wrap in the contents instead of being cut. OpenDraft tells you when a book, large print or not, runs past the 828 pages KDP can print. Shops treat a large print edition as a separate book: give it its own ISBN and mark it as large print when you set it up.</li>
+      <li><strong>EPUB</strong> &mdash; a reflowable EPUB 3 e-book with the same front and back matter and a table of contents every e-reader shows. A book written in Arabic, Persian, Urdu or Hebrew reads right to left, its pages turning the same way. Tick <strong>Add Content Credentials (C2PA)</strong> to sign it, so that a checker shows changes made without signing it again. See <a href="import-export.html#content-credentials">Content Credentials</a> for what that does and does not prove.</li>
+      <li><strong>Chapter style</strong> &mdash; <em>Classic</em> centres the chapter title; <em>Modern</em> sets it bold on the left above a rule.</li>
+      <li><strong>Scene break</strong> &mdash; asterisks, an asterism, dots, a short rule or a blank line, in place of the mark you typed in each Scene Break.</li>
+      <li><strong>Drop cap</strong> &mdash; a large first letter, three lines deep, at the start of each chapter.</li>
+      <li><strong>Copyright page, dedication and About the Author</strong> &mdash; typed in the dialog and remembered for that script; leave one empty to leave its page out.</li>
+    </ul>
+
+    <h3 id="print-check">Checking a Print PDF</h3>
+
+    <p><strong>File &gt; Export &gt; Book &gt; Check a Print PDF&hellip;</strong> looks through the inside pages of a book for what Amazon KDP and IngramSpark most often send back. Choose any PDF, made in OpenDraft or in another program; it is read on your device and never uploaded. A Print PDF you export from <em>Publish as a Book</em> is checked straight after it is saved, unless you untick <em>Check the PDF for KDP and IngramSpark</em>. Pick the print service and each point is listed under <em>To fix</em>, <em>Worth improving</em> or <em>Fine</em>, with the pages it is on:</p>
+    <ul>
+      <li><strong>Pictures</strong> &mdash; the resolution each one prints at, at the size it is placed on the page. Both services ask for 300 dpi.</li>
+      <li><strong>Bleed</strong> &mdash; artwork that runs to the edge of the page needs 0.125 in of extra page past the trim line at the top, bottom and outside edge, but not at the spine. The page size tells OpenDraft whether the file has bleed; if it reads yours wrongly, change <em>Book size</em>.</li>
+      <li><strong>Margins</strong> &mdash; KDP&rsquo;s inside margin grows with the page count, from 0.375 in up to 150 pages to 0.875 in above 700, and its outside margins are at least 0.25 in. IngramSpark recommends 0.5 in on every side.</li>
+      <li><strong>Fonts</strong> &mdash; every font used must be embedded in the file.</li>
+      <li><strong>The file itself</strong> &mdash; the number of pages, pages of different sizes, and password protection.</li>
+    </ul>
+    <p>The cover is a separate file with rules of its own and is not checked. The services can change their rules, and page limits depend on the paper, ink and size you choose, so order a printed proof before you publish.</p>
+
+    <h3 id="serial-chapters">Publishing a Manuscript Chapter by Chapter</h3>
+
+    <p>Some sites publish fiction in instalments. <strong>File &gt; Export &gt; Book &gt; Serial Chapters (Substack, Royal Road)&hellip;</strong> gets a manuscript there one chapter at a time. Choose the site, then for each chapter:</p>
+    <ol>
+      <li><strong>Copy title</strong> and paste it into the site&rsquo;s title field.</li>
+      <li><strong>Copy chapter</strong> and paste it into the site&rsquo;s editor. Bold, italics and scene breaks are copied; paragraph indents are not, because web pages separate paragraphs with space instead. Substack has no underline, so underlined words are copied in italics. The first chapter of a part carries the part&rsquo;s title as a heading.</li>
+      <li>Tick <strong>Posted</strong>. If you edit or rename the chapter later, it is marked as changed since you posted it; copy it again, then choose <em>Updated on the site</em>.</li>
+    </ol>
+    <ul>
+      <li><strong>Author&rsquo;s notes</strong> &mdash; a few lines before and after every chapter, such as a welcome or a link to earlier chapters. For Substack they are copied with the chapter, in italics and set off by a line. Royal Road has separate fields for them, so each note has its own <em>Copy</em> button.</li>
+      <li><strong>Next release and days between chapters</strong> &mdash; give every chapter still to post a date, so you can see when the book will end. The dates are your own plan: set each chapter&rsquo;s release time on the site. Ticking the next chapter as posted moves the next release on.</li>
+      <li><strong>Length</strong> &mdash; for Royal Road, a chapter under its 500-character minimum or over the 10,000 words it recommends is pointed out.</li>
+      <li><strong>Save Chapters (ZIP)&hellip;</strong> &mdash; saves every chapter not yet ticked as a web page, with <em>Schedule.csv</em> for a spreadsheet.</li>
+    </ul>
+    <p>Each site keeps its own dates and posted chapters, so you can run ahead on one of them. All of it is kept in the script and travels with it. OpenDraft does not sign in to either site or post anything for you.</p>
+
+    <h3 id="book-details">Book Details for Shops and Libraries</h3>
+
+    <p><strong>File &gt; Export &gt; Book &gt; Book Details (ONIX, JSON-LD)&hellip;</strong>, also reached from the <em>Publish as a Book</em> dialog, holds what a shop or a library lists the book by. The details are kept in the script, so they travel with it to other devices and collaborators, and an EPUB you export carries them.</p>
+    <ul>
+      <li><strong>ISBN</strong> &mdash; one for each format: e-book, paperback, hardcover and audiobook. Spaces and hyphens are fine, a 10-digit ISBN is turned into its 13-digit form, and a mistyped one is caught by its check digit. The e-book&rsquo;s ISBN becomes the EPUB&rsquo;s identifier.</li>
+      <li><strong>Audiobook read by, and Narrator&rsquo;s name</strong> &mdash; a person, an AI voice, or an authorized AI copy of a real voice. Many shops ask how the narration was made, and some take only human narration. The audiobook&rsquo;s ONIX record uses the matching ONIX code, and JSON-LD names the narrator the way audiobook publishers recommend: <em>Amir (AI voice)</em> or <em>Sam Reed (authorized voice replica)</em>. Tick <em>The audiobook is abridged</em> if it leaves part of the text out.</li>
+      <li><strong>Publisher, publication date and language</strong> &mdash; if you publish the book yourself, the publisher is your imprint or your own name. The language is the script&rsquo;s, the same setting as in <em>Format &gt; Genre &amp; Pacing</em>; left on <em>Automatic</em>, it is read from the text.</li>
+      <li><strong>Series</strong> &mdash; its name and the book&rsquo;s number in it, such as 2 or 2.5.</li>
+      <li><strong>Subjects</strong> &mdash; codes from BISAC, used in North America, or Thema, used everywhere else, with the heading in words beside each. Put the main subject first. The links open the public lists of codes.</li>
+      <li><strong>Keywords and description</strong> &mdash; separate keywords with semicolons or commas. Each line of the description becomes a paragraph.</li>
+      <li><strong>Reading age and content warnings</strong> &mdash; the ages the book suits, in years, and what readers may want to know before they start. Tick the ones that apply and write any others in your own words. Warnings you marked on the text in <a href="script-notes.html#content-notes">Script Notes</a> are offered here.</li>
+    </ul>
+    <p><strong>Export ONIX&hellip;</strong> writes an ONIX for Books 3.0 file, the format distributors, wholesalers and shops take, with one record for each ISBN. It needs a publisher and at least one ISBN. It carries no prices or suppliers: those are agreed with each distributor, who may ask you to add them. <strong>Export JSON-LD&hellip;</strong> writes the same details as Schema.org data for your own website: paste the file&rsquo;s contents into a <code>&lt;script type="application/ld+json"&gt;</code> element on the book&rsquo;s page and search engines can recognise the book.</p>
+    <p>A detail that needs correcting is marked in the dialog and kept as you typed it, but it is left out of the EPUB, and ONIX and JSON-LD wait until it is corrected.</p>
+
+    <h3 id="kdp-ai-questions">KDP AI Questions</h3>
+
+    <p>Amazon KDP asks, each time you upload a book, whether AI tools created any of its text, images or translations. <strong>File &gt; Export &gt; Book &gt; KDP AI Questions&hellip;</strong> lets you work out the answers once. They are kept in the script for the next edition, and nothing is sent to Amazon.</p>
+    <ul>
+      <li><strong>Logged for this script on this device</strong> &mdash; the writing sessions and words from the <a href="script-statistics.html#authorship-record">Authorship Record</a>, and how many words the <a href="ai-assistant.html">AI Assistant</a> add-on inserted from a language model. Lines it only formats for you, such as <em>Ada says: good morning</em>, are your own words and are not counted. Neither is text it inserted before OpenDraft began keeping this log, or before the script was saved in a project, so <em>None logged</em> does not mean none was inserted.</li>
+      <li><strong>Texts, Images and Translations</strong> &mdash; the same choices KDP offers for each: how much AI made, and how far it was edited. Images include the cover.</li>
+      <li><strong>AI tools used</strong> &mdash; a note for your own record.</li>
+    </ul>
+    <p>Once all three are answered, the dialog says whether to answer Yes or No, and <strong>Copy Answers</strong> copies them to keep beside the KDP form. OpenDraft never fills in an answer: it cannot see where pasted text came from, what other add-ons or devices added, or how your images were made. If the AI Assistant inserted text and you choose <em>None</em>, it asks you to check. KDP may reword its form, and its own rules decide what you must declare; the dialog links to them.</p>
+    <p>Your answers and the AI Assistant&rsquo;s word count also appear in the Authorship Record, once there is an answer or a count to show.</p>
+
+    <h3 id="narration-script">Audiobook Narration Script</h3>
+
+    <p><strong>File &gt; Export &gt; Book &gt; Audiobook Narration Script&hellip;</strong> sets a manuscript out for whoever records it, as a Word file they can mark up or as a PDF. Your script does not change.</p>
+    <ul>
+      <li><strong>Recordings</strong> &mdash; shops take an audiobook as separate files, so the opening credits, each chapter and the closing credits each start a new page, numbered, with their word count and an estimated length (about 9,300 words an hour). A part is announced at the start of its first chapter. The dialog names any chapter likely to run past two hours, the most Audible takes in one file; split it at a scene break.</li>
+      <li><strong>Credits</strong> &mdash; the title, the author and the narrator, written from the title page and <em>Audiobook read by</em>. An AI voice or an authorized replica is announced as one. Reword them as you like; your wording is kept in the script, and <em>Rewrite from the details</em> brings the standard text back.</li>
+      <li><strong>Pronunciation guide</strong> &mdash; every name in the book that has a pronunciation in its character or location profile, in front and again at the top of each recording that uses it. <em>Names with no pronunciation yet</em> lists the other names OpenDraft finds, so you can settle them before recording starts.</li>
+      <li><strong>Character notes</strong> &mdash; gender, age, role, description and way of speaking, from the character profiles. Untick it if your descriptions are private.</li>
+      <li><strong>Dedication and About the Author</strong> &mdash; offered when you have written them in <em>Publish as a Book</em>.</li>
+    </ul>
+    <p>Anything in [square brackets], such as [Pause] at a scene break, is a note and is not read aloud. Italics and bold stay, since they show what to stress. Pictures, script notes and footnotes are left out.</p>
+
+    <h3 id="enforce-override">Enforce vs. Override Mode</h3>
+
+    <p>Every template operates in one of two modes:</p>
+
+    <table>
+      <thead>
+        <tr><th>Mode</th><th>Behavior</th><th>Best for</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Enforce</strong></td>
+          <td>Formatting is <strong>locked</strong>. Users cannot change element-level styling. The template's rules are applied as non-negotiable defaults.</td>
+          <td>Production scripts, studio-mandated formats, team consistency</td>
+        </tr>
+        <tr>
+          <td><strong>Override</strong></td>
+          <td>Formatting sets <strong>defaults</strong>. Users can override any attribute on a per-instance basis using the toolbar or keyboard shortcuts.</td>
+          <td>Development drafts, flexible personal workflows</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h4 id="allow-format-override">Allow Format Override (Enforce Mode)</h4>
+
+    <p>In <strong>Enforce</strong> mode, each element type has an <strong>Allow Format Override</strong> checkbox:</p>
+
+    <ul>
+      <li><strong>Checked (default)</strong> &mdash; Users can apply inline formatting (bold, italic, etc.) that overrides the template defaults for specific text selections. The template still controls the base styling.</li>
+      <li><strong>Unchecked</strong> &mdash; <strong>All formatting is locked</strong> for this element type. Users cannot apply any inline marks. Every instance of this element uses exactly the template's formatting with no exceptions.</li>
+    </ul>
+
+    <div class="callout callout-tip">
+      <span class="callout-icon">&#128161;</span>
+      <div class="callout-content">
+        <p><strong>Example:</strong> In a production script, you might enforce formatting on Dialogue and Character elements (no overrides allowed), but allow overrides on Action lines so writers can still bold or italicize specific words for emphasis.</p>
+      </div>
+    </div>
+
+    <h3 id="include-exclude">Including and Excluding Elements</h3>
+
+    <p>Each element type in the template editor has an <strong>enable/disable checkbox</strong>:</p>
+
+    <ul>
+      <li><strong>Enabled (checked)</strong> &mdash; The element type is available in the editor. Writers can insert it using the Element menu or keyboard shortcuts.</li>
+      <li><strong>Disabled (unchecked)</strong> &mdash; The element type is <strong>removed</strong> from the Element menu and cannot be inserted. Existing instances in the document will need to be converted.</li>
+    </ul>
+
+    <p>This is useful when your project doesn't need certain element types. For example, a feature film script might disable <strong>Show/Episode</strong> and <strong>Cast List</strong> elements, while a TV script might keep them enabled.</p>
+
+    <h4 id="disabled-elements-conflict">What Happens to Existing Content</h4>
+
+    <p>If you apply a template that disables an element type already present in your document, OpenDraft shows a <strong>conflict resolution dialog</strong>:</p>
+
+    <ol class="steps">
+      <li>The dialog lists each disabled element type and how many instances exist in your document.</li>
+      <li>For each disabled type, choose a <strong>replacement element type</strong> from the dropdown (only enabled types are shown).</li>
+      <li>Click <strong>Resolve &amp; Apply</strong> to convert all instances and apply the template.</li>
+    </ol>
+
+    <div class="callout callout-info">
+      <span class="callout-icon">&#8505;&#65039;</span>
+      <div class="callout-content">
+        <p><strong>Default replacements:</strong> OpenDraft suggests sensible defaults &mdash; e.g., Lyrics convert to Dialogue, Shot converts to Action, Act breaks convert to Scene Headings. You can change these before applying.</p>
+      </div>
+    </div>
+
+    <h3 id="conflict-resolution">Conflict Resolution</h3>
+
+    <p>When applying a template to a document that already has content, OpenDraft checks for two types of conflicts:</p>
+
+    <ol>
+      <li><strong>Disabled element types</strong> &mdash; Elements in the document that the template disables (see above).</li>
+      <li><strong>Formatting conflicts</strong> (Enforce mode only) &mdash; Elements with inline formatting that conflicts with the template's locked rules. For example, if the template enforces bold on Scene Headings and a heading has additional italic markup, that's a conflict.</li>
+    </ol>
+
+    <p>The conflict dialog gives you three options:</p>
+
+    <ul>
+      <li><strong>Cancel</strong> &mdash; Don't apply the template. Your document stays unchanged.</li>
+      <li><strong>Apply Without Resolving</strong> &mdash; Apply the template but keep conflicting formatting and element types as-is.</li>
+      <li><strong>Resolve &amp; Apply</strong> &mdash; Convert disabled elements and strip conflicting inline marks, then apply the template.</li>
+    </ul>
+
+    <h3 id="custom-elements">Custom Elements</h3>
+
+    <p>In addition to the 13 built-in element types, you can create <strong>custom elements</strong> within a template:</p>
+
+    <ol class="steps">
+      <li>In the template editor, click <strong>+ New</strong> above the element list.</li>
+      <li>Give it a label (e.g., &ldquo;V.O. Insert&rdquo; or &ldquo;Flashback&rdquo;). The new element&rsquo;s name is already selected, so just start typing.</li>
+      <li>Configure its formatting attributes like any other element, then click <strong>Save</strong>.</li>
+    </ol>
+
+    <p>Custom elements appear in the toolbar&rsquo;s element list and in the element menu that opens when you press Enter on an empty line, alongside built-in types, and can be assigned their own keyboard shortcut flow via the <strong>Next on Enter</strong> and <strong>Next on Tab</strong> settings.</p>
+
+    <h3 id="manage-templates">Managing Templates</h3>
+
+    <p>In the template manager (<strong>Format &gt; Formatting Template</strong>), each template supports these actions:</p>
+
+    <ul>
+      <li><strong>Apply</strong> &mdash; Set this template as the active template for the current document.</li>
+      <li><strong>Make default</strong> &mdash; The format the New Screenplay picker opens on. See below.</li>
+      <li><strong>Edit</strong> &mdash; Open the template editor to modify settings (user templates only).</li>
+      <li><strong>Duplicate</strong> &mdash; Create an editable copy. This is how you customize the read-only Industry Standard template.</li>
+      <li><strong>Delete</strong> &mdash; Remove the template from your library (user templates only).</li>
+    </ul>
+
+    <p>Templates are applied per document. Different screenplays in the same project can use different templates.</p>
+
+    <h3 id="default-template">Your Default Template</h3>
+
+    <p>Any template &mdash; a built-in script format or one of your own &mdash; can be the one a new script starts on. Click <strong>Make default</strong> beside it in the template manager, or open <strong>Format &gt; Script Format Preferences&hellip;</strong> and click <strong>Make default</strong> on its card. Your own templates are listed there under <em>Your templates</em>, alongside the built-in formats.</p>
+
+    <p>When you create a new script, the format picker still appears &mdash; keeping several formats selected means the next script could be any of them. The default is simply the one it opens on: listed first, marked <em>default</em>, and already selected, so pressing Enter takes it. Any other format is still one click away.</p>
+
+    <p>If you keep only <em>one</em> format selected in Script Format Preferences, new scripts use it directly and the picker never appears at all.</p>
+
+    <p>Click <strong>Default &check;</strong> again to clear the default. It is remembered on this device; the templates themselves travel with your account, so on another device you choose the default again there.</p>
+
+    <h2 id="images">Inserting Images</h2>
+
+    <p>You can add images anywhere in your script &mdash; and on the title page &mdash; using any of these methods:</p>
+
+    <ul>
+      <li>From the menu: <strong>Format &gt; Insert Image...</strong></li>
+      <li><strong>Paste</strong> an image directly from the clipboard</li>
+      <li><strong>Drag &amp; drop</strong> an image file into the editor</li>
+    </ul>
+
+    <p>Once placed, drag the corner handle to resize an image, and use the alignment controls to position it left, center, or right. Images are stored with the screenplay, so they travel with your document.</p>
+
+    <p>Inserted images are included when you export to <strong>PDF</strong> and <strong>Word (.docx)</strong>, rendered at the size and alignment you set.</p>
+
+    <div class="callout callout-info">
+      <span class="callout-icon">&#128161;</span>
+      <div class="callout-content">
+        <p>Images are ideal for storyboards, reference photos, logos on the title page, or shot inserts. For title-page images specifically, see the <a href="title-page.html#images">Title Page</a> chapter.</p>
+      </div>
+    </div>
+
+    <h2 id="mores-continueds">Mores &amp; Continueds</h2>
+
+    <p>When a block of dialogue is split across a page break, professional screenplays mark the break with <strong>(MORE)</strong> at the bottom of the first page and <strong>(CONT'D)</strong> next to the character name at the top of the next page. OpenDraft handles this automatically.</p>
+
+    <p>Open <strong>Format &gt; Mores &amp; Continueds...</strong> to control the behavior:</p>
+
+    <ul>
+      <li><strong>Automatic character (CONT'D)</strong> &mdash; adds (CONT'D) after a character name when the same character speaks again without interruption.</li>
+      <li><strong>(MORE) / (CONT'D) at page breaks</strong> &mdash; inserts the markers when dialogue spans a page boundary.</li>
+      <li><strong>Custom marker text</strong> &mdash; change the exact text used for the (MORE) and (CONT'D) markers to match your house style.</li>
+    </ul>
+
+    <p>The automatic (CONT'D) is scene-aware: it is <em>not</em> carried across a new scene heading, and if you delete it at a particular cue, OpenDraft remembers that choice. A (CONT'D) you type manually is always left untouched.</p>
+
+    <h3 id="draft-style">Spec draft or production draft</h3>
+
+    <p>A spec script, sent out to be read, keeps scene headings bold and leaves out scene numbers and every (CONT'D) and (MORE). A production draft numbers its scenes, marks continued speeches and sets headings plain. Choose <strong>Format &gt; Draft Style...</strong> in a screenplay or TV script and pick <strong>Spec draft</strong> or <strong>Production draft</strong> to set all four at once. Each one can still be changed on its own afterwards, here, under <strong>View &gt; Side Panel</strong> (scene numbers) or in the script's format (bold headings). Bold headings make the format this script's own copy, as Line Spacing does; your saved formats are not changed.</p>
+
+    <h3 id="long-paragraphs">Paragraphs longer than a page</h3>
+
+    <p>An ordinary paragraph that fits on a page is never split: it moves whole to the next page, as before. A single action, dialogue or lyric paragraph that is too tall for any page (a long monologue, say) now continues onto the next page on screen and in the PDF, instead of running past the bottom margin. Each piece keeps at least two lines, and the break falls at the end of a sentence where it can. A continued speech gets the (MORE) and (CONT'D) markers set above.</p>
+
+    <p>The same applies to dual dialogue: an exchange taller than a page continues across pages with the two columns kept side by side, and (MORE)/(CONT'D) appear only on the side whose speech is unfinished. These breaks are only how the page is laid out. The paragraph stays one paragraph when you edit, copy, save or export it to another format.</p>
+
+    <h2 id="page-breaks">Page Breaks</h2>
+
+    <p>Sometimes an element has to open a page of its own &mdash; most often a new act. OpenDraft offers two ways to arrange that, and both are honoured on screen and in PDF and Word exports.</p>
+
+    <h3 id="manual-page-break">One element at a time</h3>
+
+    <p>Put the cursor in the element you want to push down, then choose <strong>Format &gt; Start On New Page</strong>. A tick appears next to the menu item while the element is flagged; choose it again to remove the break. The element immediately jumps to the top of a fresh page, and everything after it reflows.</p>
+
+    <p>This flag travels with the script: it survives save and reload, exports to Final Draft (<code>.fdx</code>) and Fountain (as the <code>===</code> marker), and is read back in from <code>.fdx</code>, <code>.osf</code>, and <code>.fountain</code> files you import.</p>
+
+    <h3 id="template-page-break">Every act, automatically</h3>
+
+    <p>If you want <em>every</em> act to start on a new page, set the rule once in the template instead of flagging acts one by one. In the template editor, select the <strong>New Act</strong> element and tick <strong>Starts on a new page</strong>.</p>
+
+    <p>The <strong>One-Hour Drama</strong>, <strong>Multi-Cam Sitcom</strong>, and <strong>Stage Play</strong> templates already break before every act (the sitcom template also breaks before every scene heading, as that format requires). For how a play script is laid out, see <a href="https://open-draft.com/blog/stage-play-format.html" target="_blank" rel="noopener">Stage play format: how to format a play script</a>. The <strong>Industry Standard</strong> film template does not, since feature screenplays traditionally run acts continuously &mdash; if you want the behaviour there, duplicate the template and tick the box on your copy.</p>
+
+    <h3 id="stage-formats">Stage plays and musicals</h3>
+
+    <p>Three formats are written for the theatre. <strong>Stage Play</strong> is the American layout: a cast page, the setting and &ldquo;At Rise&rdquo; before Act I, character names centred above their speech, and stage directions indented in brackets. <strong>Stage Play (UK)</strong> sets the character name at the left margin with the speech beside it on the same line, using the <a href="#speech-beside">speech beside the name</a> layout, so PDF and Word print it the same way. <strong>Musical</strong> adds song titles and lyrics; two characters singing at once go side by side as dual dialogue, and the <a href="script-statistics.html#musical-numbers">Musical Numbers</a> report lists every song, and <a href="import-export.html#front-pages">Export PDF</a> can print the songs and the vocal ranges as front pages. In all three, the <a href="script-statistics.html#prompt-book">Prompt Book</a> keeps the cues and the blocking.</p>
+
+    <p>Every act starts on a new page. A new play also starts every scene on a new page, as plays are printed; turn this on or off with <strong>Start each scene on a new page</strong> in <a href="page-setup.html#scene-breaks">Page Setup</a> (plays started before this was the default keep running scenes on until you tick it). After a scene heading, <strong>Enter</strong> goes to a stage direction (in the Musical and UK formats, to the setting). A speech that runs onto the next page is marked <em>(Cont.)</em>. Put <code>{act-scene-page}</code> in the header to number pages II-1-51 (see <a href="page-setup.html#act-scene-page">Page Setup</a>). The play title page carries the title, the genre line (&ldquo;A Comedy in Two Acts&rdquo;) and the author.</p>
+
+    <p>The Musical&rsquo;s capitals show on screen. PDF and Word export print its lyrics in the standard play layout for now.</p>
+
+    <p>To see who is on stage on each page, which parts one actor can double and where a change is too quick, open the <a href="script-statistics.html#actor-scene-chart">Actor and Scene Chart</a> in <strong>Production &gt; Reports&hellip;</strong></p>
+
+    <h2 id="line-spacing">Line Spacing</h2>
+
+    <p>A script page is printed at six lines to the inch &mdash; 12-point lines, the spacing Final Draft uses &mdash; and that is what OpenDraft shows. If the page feels crowded while you write, choose <strong>Format &gt; Line Spacing&hellip;</strong> to open it up:</p>
+
+    <ul>
+      <li><strong>Standard</strong> &mdash; six lines to the inch. The default, and what a script you send out is normally expected to use.</li>
+      <li><strong>Slightly open</strong> and <strong>Open</strong> &mdash; each line an eighth or a quarter of a line further from the next.</li>
+      <li><strong>Fine adjustment</strong> &mdash; anything from Standard to double spacing, an eighth of a line at a time.</li>
+    </ul>
+
+    <p>The dialog previews the spacing and shows the script's page count before and after, so you can see what it costs before you click <strong>Apply</strong>. The page on screen, page breaks, the page count, (MORE) and (CONT'D), and PDF, Word and Final Draft exports all follow the setting, and a Final Draft file with its own line spacing opens with it. The blank lines between elements stay as the template sets them, the title page is not affected, and neither is the running-time estimate, which counts what the script says rather than how much paper it takes.</p>
+
+    <p>Line spacing belongs to the script's format, so it is saved with the script and travels with it, like the rest of a <a href="#portable-templates">custom format</a>. Your template library is not changed. To give a template of your own a line spacing, set <strong>Line spacing</strong> in the template editor. A format that already spaces an element out &mdash; the Multi-Cam Sitcom's double-spaced dialogue &mdash; opens it up by the same amount.</p>
+
+    <h2 id="zoom">Zoom</h2>
+
+    <p>Adjust the editor zoom level using the zoom control at the end of the status bar &mdash; the zoom out and zoom in buttons, the slider, or click the percentage to type one &mdash; or <em>View &gt; Zoom</em>, or pinch on a touch screen. <strong>Fit width</strong> zooms so the page fills the width of the window. The zoom control can sit on the toolbar instead, and show buttons, a slider or both: choose in <em>View &gt; Menu &amp; Toolbar &gt; Customise toolbar&hellip;</em>. On a phone, or when the status bar is full, it may be behind the arrow at the end of the status bar. The range is <strong>50% to 300%</strong>. This affects only the on-screen display, not print output. Zoomed in past the width of the window, the page scrolls sideways to both of its edges. Zooming keeps your place: a pinch holds the line under your fingers still, and the toolbar or menu holds the middle of the screen.</p>
+
+    <h2 id="phone-view">Phone View</h2>
+
+    <p>On a phone, OpenDraft shows the script in <strong>Phone View</strong>: the text runs the width of the screen at full size, so you can read and write without zooming in. Indents are narrowed to fit &mdash; dialogue and parentheticals still sit in from the action, character names are centred, and transitions stay on the right &mdash; and each page break is a thin line marked <em>Page 2</em>, <em>Page 3</em> and so on.</p>
+
+    <ul>
+      <li><strong>Same pages.</strong> Phone View changes only how the script is drawn. Page breaks fall on exactly the same lines as on the printed page, the page count in the status bar is the same, and print, PDF and every export are unchanged.</li>
+      <li><strong>Text size.</strong> Pinch, or use the zoom control, to make the text bigger or smaller &mdash; the lines rewrap to fit, so nothing runs off the side. Phone View remembers its own zoom.</li>
+      <li><strong>Switching.</strong> Choose <em>View &rarr; Layout &rarr; Page</em> to see the real page, with its headers, footers, footnotes and <em>(MORE)</em>/<em>(CONT&rsquo;D)</em>, and <em>View &rarr; Layout &rarr; Phone</em> to go back. Your choice is remembered. Phone View is available on any device; a phone, in the app or in a mobile browser, starts in it.</li>
+    </ul>
+
+    <div class="page-nav">
+      <a href="writing-screenplay.html">
+        <span class="nav-label">&larr; Previous</span>
+        <span class="nav-title">Writing Your Screenplay</span>
+      </a>
+      <a href="find-replace.html" class="nav-next">
+        <span class="nav-label">Next &rarr;</span>
+        <span class="nav-title">Find &amp; Replace</span>
+      </a>
+    </div>
+
+  </div>
+  <footer class="footer">
+    OpenDraft User Manual &middot; v2.22.0 &middot; Made by Proteus Technologies
+  </footer>
+</main>
+
+<script src="search.js"></script>
+</body>
+</html>

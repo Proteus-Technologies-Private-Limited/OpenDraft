@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Writing Your Screenplay - OpenDraft User Manual</title>
+  <meta name="description" content="Writing Your Screenplay in OpenDraft, the free screenwriting app: everything you need to know about the editor and screenplay elements.">
+  <link rel="canonical" href="https://open-draft.com/user-manual/writing-screenplay.html">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="../images/OpenDraft.png">
+</head>
+<body>
+
+<header class="header">
+  <button class="menu-toggle" onclick="toggleSidebar()" aria-label="Toggle menu">&#9776;</button>
+  <a href="index.html" class="header-logo">
+    <img src="../images/OpenDraft.png" alt="OpenDraft">
+    <span>OpenDraft Manual</span>
+  </a>
+  <div class="header-search">
+    <span class="search-icon">&#128269;</span>
+    <input type="text" id="searchInput" placeholder="Search the manual..." autocomplete="off">
+    <span class="search-shortcut">/</span>
+  </div>
+  <nav class="header-nav">
+    <a href="../about/">Home</a>
+    <a href="https://github.com/Proteus-Technologies-Private-Limited/OpenDraft" target="_blank">GitHub</a>
+    <a href="https://github.com/Proteus-Technologies-Private-Limited/OpenDraft/releases" target="_blank">Download</a>
+  </nav>
+</header>
+
+<div class="search-results" id="searchResults"></div>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Getting Started</div>
+    <a href="index.html" class="sidebar-link">Home</a>
+    <a href="getting-started.html" class="sidebar-link">Getting Started</a>
+    <a href="installation.html" class="sidebar-link">Installation</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Writing</div>
+    <a href="writing-screenplay.html" class="sidebar-link active">Writing Your Screenplay</a>
+    <a href="formatting.html" class="sidebar-link">Formatting</a>
+    <a href="title-page.html" class="sidebar-link">Title Page</a>
+    <a href="find-replace.html" class="sidebar-link">Find &amp; Replace</a>
+    <a href="spell-check.html" class="sidebar-link">Spell Check</a>
+    <a href="ai-assistant.html" class="sidebar-link">AI Assistant</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Story Planning</div>
+    <a href="scene-navigator.html" class="sidebar-link">Scene Navigator</a>
+    <a href="index-cards.html" class="sidebar-link">Index Cards</a>
+    <a href="beat-board.html" class="sidebar-link">Beat Board</a>
+    <a href="outline.html" class="sidebar-link">Outline</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Characters &amp; Notes</div>
+    <a href="characters.html" class="sidebar-link">Character Profiles</a>
+    <a href="script-notes.html" class="sidebar-link">Script Notes</a>
+    <a href="sidekick.html" class="sidebar-link">Sidekick</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Analysis</div>
+    <a href="script-statistics.html" class="sidebar-link">Script Statistics &amp; Timing</a>
+    <a href="table-read.html" class="sidebar-link">Table Read</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Production</div>
+    <a href="tags.html" class="sidebar-link">Tags &amp; Entities</a>
+    <a href="locations.html" class="sidebar-link">Location Profiles</a>
+    <a href="scene-details.html" class="sidebar-link">Scene Details</a>
+    <a href="revision-mode.html" class="sidebar-link">Revision Mode</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Projects &amp; Files</div>
+    <a href="projects.html" class="sidebar-link">Managing Projects</a>
+    <a href="version-history.html" class="sidebar-link">Version History</a>
+    <a href="backups.html" class="sidebar-link">Backups &amp; Recovery</a>
+    <a href="import-export.html" class="sidebar-link">Import &amp; Export</a>
+    <a href="format-compatibility.html" class="sidebar-link">Format Compatibility</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Collaboration</div>
+    <a href="collaboration.html" class="sidebar-link">Real-Time Collaboration</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Customization</div>
+    <a href="themes.html" class="sidebar-link">Themes</a>
+    <a href="page-setup.html" class="sidebar-link">Page Setup</a>
+    <a href="keyboard-shortcuts.html" class="sidebar-link">Keyboard Shortcuts</a>
+    <a href="accessibility.html" class="sidebar-link">Accessibility</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Developers</div>
+    <a href="plugin-development.html" class="sidebar-link">Plugin &amp; Add-on Development</a>
+  </div>
+</nav>
+
+<main class="main">
+  <div class="content">
+
+    <div class="breadcrumb">
+      <a href="index.html">Home</a><span class="sep">/</span>Writing
+    </div>
+
+    <h1>Writing Your Screenplay</h1>
+    <p class="page-subtitle">Everything you need to know about the editor and screenplay elements.</p>
+
+    <h2 id="the-editor">The Editor</h2>
+
+    <p>The OpenDraft editor works like a word processor designed specifically for screenwriting. Your script is displayed as formatted pages, exactly as it would appear in print. As you type, text automatically flows between pages.</p>
+
+    <div class="screenshot">
+      <img src="screenshots/editor-page.png" alt="Editor showing screenplay elements dropdown, dialogue, action, and script notes panel">
+    </div>
+
+    <p>Key behaviors:</p>
+    <ul>
+      <li>The editor shows a <strong>paginated view</strong> &mdash; you see actual page breaks as you write.</li>
+      <li>The page count is displayed in the <strong>status bar</strong> at the bottom.</li>
+      <li>Use <kbd>&#8984;</kbd><kbd>G</kbd> to <strong>go to a specific page</strong>.</li>
+      <li>Zoom in or out using the zoom control in the toolbar (50%&ndash;200%).</li>
+    </ul>
+
+    <h2 id="split-screen">Split Screen</h2>
+
+    <p><strong>View &rarr; Split Screen</strong> puts a second pane beside the script
+       (Side by Side) or below it (Stacked). The second pane can show Page View, Index Cards,
+       the Outline, the Beat Board or Research; choose it from the same menu. <strong>One Pane</strong>
+       returns to the script alone. Reports is not offered because it is a dialog that needs
+       the whole window.</p>
+
+    <h3 id="research-pane">Research</h3>
+
+    <p><strong>Research</strong> keeps one of the project&rsquo;s files open beside the script while
+       you write: a PDF, an image, a saved web page, a text file, or audio and video. Pick the file
+       from the list at the top of the pane, or click the columns button beside a file in the
+       <strong>Asset Manager</strong> to open it there. The folder button in the pane opens the
+       Asset Manager, where you add files. To keep a web page, save it from your browser as a web
+       page (HTML) and add the file; it is shown as saved, with its scripts switched off.
+       Research needs a project, because it shows that project&rsquo;s files.</p>
+
+    <p>On a confirmed foldable, planning views open in the companion area while
+       the script stays visible. The fold determines the pane orientation; manual orientation
+       choices remain available on ordinary windows and cover screens. In book posture the companion is across the crease;
+       in laptop posture it is below it. Page View is available from the Split Screen
+       menu too. Other open panels remain a tab away. Folding or unfolding keeps the
+       same pane and its draft; returning to an ordinary window restores the chosen
+       split orientation. Ordinary phones and desktops retain their normal planning views.</p>
+
+    <h2 id="views">Page, Phone and Speed Views</h2>
+
+    <p>Choose <strong>View &rarr; Layout</strong> to change how the script is drawn on screen.
+       The script itself, its pagination, page count and every export are the same in all three:</p>
+    <ul>
+      <li><strong>Page</strong> &mdash; real 8.5" sheets with page breaks, headers and footers, exactly as it prints.</li>
+      <li><strong>Phone</strong> &mdash; the same pages reflowed to a narrow screen at full-size text, with a divider
+          for each page break. Phones start here.</li>
+      <li><strong>Speed</strong> &mdash; one continuous sheet with the page breaks taken out, for drafting
+          without the page turn interrupting you. Go to Page still finds the right line, and printing and
+          exporting are unchanged.</li>
+    </ul>
+
+    <h2 id="screenplay-elements">Screenplay Elements</h2>
+
+    <p>Screenplays use specific element types for different kinds of content. Each element has its own formatting (font size, alignment, margins) following industry standards.</p>
+
+    <h3 id="primary-elements">Primary Elements</h3>
+
+    <table>
+      <thead>
+        <tr><th>Element</th><th>Shortcut</th><th>Description</th><th>Example</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Scene Heading</strong></td>
+          <td><kbd>&#8984;</kbd><kbd>1</kbd></td>
+          <td>Establishes location and time of day. Always uppercase.</td>
+          <td><code>INT. OFFICE - DAY</code></td>
+        </tr>
+        <tr>
+          <td><strong>Action</strong></td>
+          <td><kbd>&#8984;</kbd><kbd>2</kbd></td>
+          <td>Describes what we see and hear. Regular paragraph text.</td>
+          <td><code>Sarah enters the room, slamming the door behind her.</code></td>
+        </tr>
+        <tr>
+          <td><strong>Character</strong></td>
+          <td><kbd>&#8984;</kbd><kbd>3</kbd></td>
+          <td>The name of the character who is speaking. Centered and uppercase.</td>
+          <td><code>SARAH</code></td>
+        </tr>
+        <tr>
+          <td><strong>Dialogue</strong></td>
+          <td><kbd>&#8984;</kbd><kbd>4</kbd></td>
+          <td>What the character says. Centered, narrower margins.</td>
+          <td><code>I can't believe you did that.</code></td>
+        </tr>
+        <tr>
+          <td><strong>Parenthetical</strong></td>
+          <td><kbd>&#8984;</kbd><kbd>5</kbd></td>
+          <td>Acting direction within dialogue. In parentheses. Press <kbd>Tab</kbd> after a character name to start one: OpenDraft adds the parentheses and puts the cursor between them, so you type just the direction. Typing <code>(</code> or <code>)</code> yourself doesn&rsquo;t add a second pair, and leaving the line without typing anything leaves it blank.<span data-platform="apple"> On iPhone and iPad a direction starts in lower case, whatever the keyboard suggests; to start it with a capital, such as a name, delete the small letter and type the capital again.</span></td>
+          <td><code>(whispering)</code></td>
+        </tr>
+        <tr>
+          <td><strong>Transition</strong></td>
+          <td><kbd>&#8984;</kbd><kbd>6</kbd></td>
+          <td>Editing transitions. Right-aligned and uppercase.</td>
+          <td><code>CUT TO:</code></td>
+        </tr>
+        <tr>
+          <td><strong>General (Unformatted text)</strong></td>
+          <td><kbd>&#8984;</kbd><kbd>7</kbd></td>
+          <td>Full-width text with no screenplay formatting, and indentation you type is kept. For anything that does not fit another element &mdash; onscreen records, archival entries, notes. Called <em>General</em> in Final Draft and <em>Normal Text</em> in Fade In.</td>
+          <td><code>Any text that doesn't fit another category.</code></td>
+        </tr>
+        <tr>
+          <td><strong>Shot</strong></td>
+          <td><kbd>&#8984;</kbd><kbd>8</kbd></td>
+          <td>Camera directions. Uppercase.</td>
+          <td><code>ANGLE ON - the letter on the table</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3 id="additional-elements">Additional Elements</h3>
+
+    <p>These elements are available from the <strong>Format</strong> menu (no keyboard shortcuts):</p>
+
+    <ul>
+      <li><strong>New Act</strong> &mdash; Marks the beginning of a new act (common in TV scripts).</li>
+      <li><strong>End of Act</strong> &mdash; Marks the end of an act.</li>
+      <li><strong>Lyrics</strong> &mdash; For song lyrics within the script.</li>
+      <li><strong>Text Message</strong> &mdash; For texts and chats shown on screen. See <a href="#text-messages">Text Messages</a>.</li>
+      <li><strong>Show/Episode</strong> &mdash; Show title or episode information.</li>
+      <li><strong>Cast List</strong> &mdash; Lists of cast members.</li>
+    </ul>
+
+    <h3 id="text-messages">Text Messages</h3>
+
+    <p>
+      Pick <strong>Text Message</strong> from the element list for a text, chat or direct message the
+      audience reads on screen. Write one message a line and start with the sender&rsquo;s name; press
+      <strong>Enter</strong> for the next message, or <strong>Tab</strong> at the end of the last one for
+      Action:
+    </p>
+
+<pre><code>Maya's phone lights up.
+
+          <em>DYLAN: Hey. You up?</em>
+
+          <em>MAYA: It's 3 a.m.</em></code></pre>
+
+    <p>
+      Messages are set in italics in the dialogue column, on screen and in PDF, Word and print. The
+      film, TV and prose formats have the element; in a format of your own, tick it in the
+      <a href="formatting.html#create-template">Template Editor</a>. If a character reads the message
+      aloud, write it as ordinary dialogue with (V.O.) after the name, so it is cast and timed as
+      speech. An older version of OpenDraft shows a message as plain text, and keeps it as a message
+      when it saves the script.
+    </p>
+
+    <h3 id="outline-elements">Outline Elements (Not Printed)</h3>
+
+    <p>
+      Two elements exist to organise the script rather than to appear in it. Neither is included
+      when you print or export to PDF, Word, Final Draft or Open Screenplay Format, and neither
+      counts towards the page count or the script statistics.
+    </p>
+
+    <ul>
+      <li>
+        <strong>Section</strong> &mdash; An outline heading. Sections nest: the Scene Navigator's
+        <strong>Structure</strong> tab shows them as a tree with the scenes filed under each one.
+        In a Fountain file a Section is a line beginning with one or more hashes
+        (<code>#&nbsp;ACT ONE</code>, <code>##&nbsp;Sequence One</code>), and the number of hashes
+        is its depth. Use a Section for structure you want to navigate by; use
+        <strong>New Act</strong> for an act break the reader is meant to see on the page.
+      </li>
+      <li>
+        <strong>Note</strong> &mdash; An aside to yourself, kept in the file and left off the page.
+        This is Fountain's <code>[[&nbsp;double bracket&nbsp;]]</code> note. For notes anchored to a
+        particular run of text, with colours and a panel of their own, use
+        <a href="script-notes.html">Script Notes</a> instead.
+      </li>
+    </ul>
+
+    <p>
+      A <strong>Synopsis</strong> is a third piece of outline that is not printed. It is not an
+      element of its own &mdash; it belongs to a scene heading or a Section, and is written in
+      Fountain as a line beginning with <code>=</code>. Scene synopses are shown and edited from the
+      Scene Navigator.
+    </p>
+
+    <h2 id="switching-elements">Switching Element Types</h2>
+
+    <p>There are five ways to change the element type of the current line:</p>
+
+    <ol>
+      <li><strong>Keyboard shortcut</strong> &mdash; Press <kbd>&#8984;</kbd><kbd>1</kbd> through <kbd>&#8984;</kbd><kbd>8</kbd> for the primary elements.</li>
+      <li><strong>Toolbar dropdown</strong> &mdash; Click the element type dropdown in the toolbar and select from the list.</li>
+      <li><strong>Format menu</strong> &mdash; Go to <strong>Format</strong> and select the element type.</li>
+      <li><strong>The element menu</strong> &mdash; Press <kbd>&#8997;</kbd><kbd>&#9166;</kbd> (<kbd>Alt</kbd><kbd>Enter</kbd> on Windows and Linux), or press <kbd>Enter</kbd> on a blank line. See below.</li>
+      <li><strong>Tab on a blank line</strong> &mdash; Press <kbd>Tab</kbd> and the line becomes the element that usually comes next; press it again to go on to the one after. On a line with text, <kbd>Tab</kbd> starts that element on a new line instead. A blank scene heading stays too, so a synopsis or scene details you have already given it are kept.</li>
+    </ol>
+
+    <div class="callout callout-tip">
+      <span class="callout-icon">&#128161;</span>
+      <div class="callout-content">
+        <p><strong>Auto-switching:</strong> After pressing <kbd>Enter</kbd> on certain elements, the type automatically changes. For example, after a <em>Scene Heading</em>, the next line becomes <em>Action</em>. After a <em>Character</em> name, it becomes <em>Dialogue</em>.</p>
+      </div>
+    </div>
+
+    <h3 id="element-menu">The Element Menu</h3>
+
+    <p>The element menu is a short list of element types that opens at the cursor, with the type the line is already on at the top. Choose a row and the line becomes that element.</p>
+
+    <p>It lists the same elements as the toolbar&rsquo;s element list, including any your formatting template adds (such as <em>Sound Effect</em>), and shows the <kbd>&#8984;</kbd><kbd>1</kbd>&ndash;<kbd>&#8984;</kbd><kbd>8</kbd> shortcut (<kbd>Ctrl</kbd>+<kbd>1</kbd>&ndash;<kbd>8</kbd> on Windows and Linux) beside each built-in element.</p>
+
+    <p>It opens two ways:</p>
+
+    <ul>
+      <li>Press <kbd>Enter</kbd> on a <strong>blank line</strong>. This is the common one &mdash; you have finished a speech, pressed <kbd>Enter</kbd>, and the menu asks what comes next.</li>
+      <li>Press <kbd>&#8997;</kbd><kbd>&#9166;</kbd> (<kbd>Alt</kbd><kbd>Enter</kbd> on Windows and Linux) <strong>anywhere</strong> &mdash; on a blank line or in the middle of a line that already has text, where it is simply a type chooser. You can change this shortcut in <strong>Settings &rarr; Editing</strong> by clicking the box and pressing the keys you want.</li>
+    </ul>
+
+    <h3 id="blank-lines">Blank Lines</h3>
+
+    <p>Sometimes <kbd>Enter</kbd> on a blank line should just mean <em>another blank line</em> &mdash; extra space before a scene, or room to think. Any of these gives you the line rather than a change of element:</p>
+
+    <ul>
+      <li>Press <kbd>Enter</kbd> again without choosing anything. The menu opens with nothing selected, so a second <kbd>Enter</kbd> inserts the line.</li>
+      <li>Choose the <strong>Blank Line</strong> row at the foot of the menu. This is the one to tap on a phone or tablet.</li>
+      <li>Choose the element the line is already on &mdash; the top row.</li>
+      <li>Press <kbd>Esc</kbd> to close the menu, then <kbd>Enter</kbd>.</li>
+      <li>Simply keep typing. Any other key closes the menu and the character goes into the line.</li>
+    </ul>
+
+    <p>Once a line already follows a blank line, the menu stops asking: <kbd>Enter</kbd> inserts blank lines straight away, however many you want. The menu only offers itself on the first one.</p>
+
+    <div class="callout callout-tip">
+      <span class="callout-icon">&#128161;</span>
+      <div class="callout-content">
+        <p><strong>Prefer it never to open?</strong> Turn off <em>Offer the element menu when I press Enter on a blank line</em> in <strong>Settings &rarr; Editing</strong>. <kbd>Enter</kbd> then always inserts a plain line, and <kbd>&#8997;</kbd><kbd>&#9166;</kbd> remains the way to reach the menu when you want it.</p>
+      </div>
+    </div>
+
+    <h2 id="smart-punctuation">Smart Quotes and Dashes</h2>
+    <p>Turn on <strong>Settings &rarr; Editing &rarr; Smart quotes and dashes</strong> to type curly quotes and apostrophes (&ldquo;&nbsp;&rdquo; &lsquo;&nbsp;&rsquo;) instead of straight ones, and to turn two hyphens into an em dash (&mdash;). A quote at the start of a word opens; anywhere else it closes. It is off by default, since many screenwriters keep straight quotes and a double hyphen.</p>
+
+    <h2 id="smarttype">SmartType: Characters, Locations and Transitions</h2>
+
+    <p>As you type a <strong>Character</strong>, <strong>Scene Heading</strong>, <strong>Shot</strong> or <strong>Transition</strong>,
+       OpenDraft completes the parts a script repeats:</p>
+    <ul>
+      <li><strong>Scene headings</strong> &mdash; the INT./EXT./EST. prefix, locations already used in the script,
+          and times of day after the dash.</li>
+      <li><strong>Character cues</strong> &mdash; names already used, and extensions such as (V.O.), (O.S.),
+          (O.C.), (CONT'D) and (PRE-LAP) after an opening parenthesis.</li>
+      <li><strong>Shots</strong> &mdash; ON SCREEN and ON THE PHONE for what a character watches or hears,
+          then BACK TO SCENE to return.</li>
+      <li><strong>Transitions</strong> &mdash; CUT TO:, DISSOLVE TO:, FADE OUT. and the other standard
+          transitions, plus any already used in the script.</li>
+    </ul>
+
+    <p>Use the arrow keys to move through the list and <kbd>Esc</kbd> to dismiss it. In a character
+       cue, <kbd>Tab</kbd> or <kbd>Enter</kbd> accepts the highlighted suggestion; in a scene heading,
+       shot or transition they accept it only after you have moved into the list &mdash; until then
+       <kbd>Tab</kbd> moves to the next element and <kbd>Enter</kbd> starts a new line. SmartType only
+       completes the end of the line you are typing, offers at most twelve items in saved-list order followed by values
+       collected from the script, and dismissing it hides it until you type the next character.
+       Accepting an item does not reopen it on the word just completed.</p>
+
+    <h3 id="smarttype-lists">Your SmartType Lists</h3>
+    <p>Open <strong>File &gt; System Settings &gt; Writing Tools &gt; SmartType lists</strong> to add, edit, remove
+       or reorder scene prefixes/intros, scene times, character extensions, shots and transitions.
+       Enter one suggestion per line, then choose <strong>Save lists</strong>. Entries are made
+       uppercase and duplicates are removed. Prefixes get a trailing space, and character
+       extensions get parentheses automatically. Include any punctuation you want in transitions.</p>
+    <p>Each list has a <strong>Restore default</strong> button; save to apply the restored list.
+       <strong>Discard changes</strong> returns to the last saved lists. An empty saved list removes
+       its configured suggestions. Names, locations, times and transitions already used in the
+       script are still suggested, so a removed time or transition can appear again from the script.</p>
+    <p>Lists are saved on this device and used for every script here. Existing text is preserved.
+       A custom prefix such as <code>DREAM.</code> also lets SmartType offer the locations used after
+       that prefix. Intros can precede other prefixes: <code>DREAM SEQUENCE: INT. CASTLE</code>
+       still offers <code>CASTLE</code> as the location. After an intro, SmartType offers the saved
+       prefixes as well as locations; a longer prefix such as <code>INT. DREAM:</code> can also be
+       completed after typing <code>INT. D</code>. Saved times are recognized and completed after a
+       dot as well as a dash, for example <code>INT. ROOM. NOON</code>.
+       If saving fails, the screen keeps your draft so you can retry.</p>
+
+    <h2 id="handwriting">Handwriting with an Apple Pencil (iPad)</h2>
+
+    <p>
+      Choose <strong>Edit &rarr; Handwriting&hellip;</strong> &mdash; or <strong>Handwriting&hellip;</strong>
+      on the three-finger context menu &mdash; to open a large, empty writing box. Write in it with your
+      Apple Pencil at whatever size is comfortable; when you tap <strong>Insert</strong>, what you wrote is
+      placed in the script at your cursor. If you had text selected, the handwriting replaces that selection.
+    </p>
+
+    <div data-platform="android">
+      <h3>Writing pad on foldable browsers</h3>
+      <p>
+        In book posture the writing pad shares the panel tabs on the right; in laptop posture
+        it uses the lower pane. Switching tabs keeps your draft, and choosing Handwriting again
+        brings it forward. Folding or unfolding preserves the draft and its selection.
+        When there is too little room below the crease, the pad floats. Focus Mode also keeps
+        it floating, using your saved size and position. Scroll the pad if its controls need
+        more room. While docked, press <kbd>Esc</kbd> inside it to close it; Escape elsewhere
+        leaves the draft open. Book posture uses Phone text zoom independently of Page zoom.
+      </p>
+    </div>
+
+    <p>
+      The box is a <strong>floating panel, not a dialog</strong>. It stays open while you work, and the
+      script behind it stays live, so a whole pass over a scene takes one panel rather than one per edit:
+    </p>
+
+    <ul>
+      <li><strong>Tap anywhere in the script to move where the text will go.</strong> The panel follows
+        your cursor &mdash; the preview at the top of it updates, and the caret on the page shows the spot.</li>
+      <li><strong>Insert leaves the panel open and empty</strong>, with the cursor after what it just
+        inserted, ready for the next line.</li>
+      <li><strong>Drag the panel by its title bar</strong> to move it off the part of the page you are
+        working on. <strong>Drag the bottom-right corner</strong> to make it bigger or smaller. Where you
+        leave it and the size you gave it are both remembered. Made narrow, the buttons along the bottom
+        keep their icons and drop their words, so they still fit.</li>
+      <li><strong>The script does not move when you insert.</strong> The page stays exactly where it was,
+        so what you just added is where you were already looking. Keeping the panel clear of the line you
+        are working on is what dragging and resizing it are for.</li>
+      <li><strong>Preview</strong> hides or shows the picture of the script around your cursor, if you
+        would rather have the space to write in.</li>
+      <li><strong>Clear</strong> empties the writing box without closing the panel &mdash; useful when a
+        word came out wrong. <strong>&times;</strong>, or <kbd>Esc</kbd>, closes the panel; nothing else
+        does, so a stray palm or Pencil tip cannot throw away what you have written.</li>
+    </ul>
+
+    <ul>
+      <li>Write several lines and each becomes its own paragraph, in the element your cursor was in.</li>
+      <li>Write a single line and it is inserted into the sentence you were already in, spaced into
+        it &mdash; write <em>(CONTINUOUS)</em> at the end of a scene heading and you get
+        <em>INT. KITCHEN - DAY (CONTINUOUS)</em>, not <em>DAY(CONTINUOUS)</em>. Punctuation stays put:
+        a word written in front of a full stop does not push it away.</li>
+    </ul>
+
+    <h3>Seeing the page through the panel</h3>
+
+    <p>
+      The panel floats over the script it is being used to edit, so how much of the page it hides is
+      your choice. The <strong>gear</strong> in its title bar opens three settings:
+    </p>
+
+    <ul>
+      <li><strong>Panel</strong> &mdash; how solid the panel itself is. Turn it down and the script
+        shows through the whole thing.</li>
+      <li><strong>Writing area</strong> &mdash; the same for the box you write in, and it goes all the
+        way to clear. With it turned right down you can read the line you are adding to straight
+        through the place you are writing.</li>
+      <li><strong>Ink</strong> &mdash; what colour your handwriting comes out in. Once the page shows
+        through, handwriting in the same colour as the text behind it is hard to read; blue, red, green
+        or purple stay legible against the script.</li>
+    </ul>
+
+    <p>These are remembered, so the panel opens the way you last left it.</p>
+
+    <div class="callout callout-info">
+      <span class="callout-icon">&#8505;&#65039;</span>
+      <div class="callout-content">
+        <p>
+          <strong>Why not write straight onto the page?</strong> iPadOS decides how big a Scribble
+          writing area to give you from the blank space it finds around your cursor. In the middle of
+          a script there is very little &mdash; often just the tail of the current line &mdash; and
+          writing past it can replace the text that follows instead of making room. The handwriting
+          box has nothing after the cursor to replace, so it is always safe and always big enough.
+        </p>
+      </div>
+    </div>
+
+    <h2 id="ipad-selection">Adjusting a selection on iPad</h2>
+
+    <p>
+      Press and hold a word to select it, and a handle appears at each end of the selection. Drag either
+      one to take in more or less text; drag one past the other and the selection turns around, the way
+      it does elsewhere on the device. The selected text stays highlighted while you reach for a menu or
+      while the keyboard comes and goes, so you can always see what a command is about to act on.
+    </p>
+
+    <h2 id="undo-redo">Undo and Redo</h2>
+
+    <ul>
+      <li><kbd>&#8984;</kbd><kbd>Z</kbd> &mdash; Undo your last action</li>
+      <li><kbd>&#8679;</kbd><kbd>&#8984;</kbd><kbd>Z</kbd> &mdash; Redo (bring back what you undid)</li>
+    </ul>
+
+    <p>You can undo and redo multiple steps. The full history is available as long as the editor is open.</p>
+
+    <h2 id="select-all">Selecting Text</h2>
+
+    <ul>
+      <li><kbd>&#8984;</kbd><kbd>A</kbd> &mdash; Select all text in the screenplay</li>
+      <li>Click and drag to select specific text</li>
+      <li>Double-click a word to select it</li>
+      <li>Triple-click a line to select the entire paragraph</li>
+    </ul>
+
+    <p>On iPhone and iPad, a selection carries a handle at each end. Drag either one to widen or narrow the selection a word or a letter at a time, without having to start the selection again.</p>
+
+    <h2 id="right-click-menu">Right-Click Context Menu</h2>
+
+    <p>Right-clicking in the editor opens a context menu with quick access to:</p>
+    <ul>
+      <li>Format Panel (change element formatting)</li>
+      <li>Spell check suggestions (if a misspelled word is selected)</li>
+      <li>Cut, Copy, Paste</li>
+    </ul>
+
+    <h2 id="alternates">Alternates: Other Versions of a Line</h2>
+
+    <p>Not sure which take on a line is right? Keep them all. Right-click a line of dialogue or action and choose <strong>Alternates &gt; Add Alternate</strong> &mdash; or, on a phone or tablet, use <strong>Edit &gt; Alternates</strong>, which has every alternates action for the line or scene the cursor is in. The line keeps its text as a version and selects it, so you can type the new version straight over it.</p>
+
+    <p>A line with versions has a small chip in the right margin, such as <strong>&lsaquo; 2/3 &rsaquo;</strong>: version 2 of 3. Click the arrows to step through them. The line stays where it is on screen while you do. Right-click the line and open <strong>Alternates</strong> for the rest &mdash; the menu shows how many versions there are, such as <strong>Alternates (3)</strong>:</p>
+
+    <ul>
+      <li><strong>Next Alternate</strong> / <strong>Previous Alternate</strong> &mdash; the same as the arrows.</li>
+      <li><strong>Delete This Version</strong> &mdash; throws away the version showing and shows the next one.</li>
+      <li><strong>Keep Only This Version</strong> &mdash; settles on the version showing and discards the others.</li>
+    </ul>
+
+    <p>Only the version showing is part of the script. It is what prints, what goes into PDF, Word, Final Draft and Fountain exports, and what the page count, statistics and reports measure. The other versions are saved with the script, kept in backups and <code>.odraft</code> files, and shared with collaborators. Each version keeps its own formatting, notes and revision marks. Switching versions is one step of undo.</p>
+
+    <p>Alternates work on dialogue and action, including dialogue in dual dialogue. Pressing <kbd>Enter</kbd> at the end of a line with versions starts an ordinary new line; the versions stay with the line they belong to.</p>
+
+    <p><strong>During live collaboration:</strong> you can edit the version shown, but adding,
+      switching and deleting versions is unavailable. End the session before changing versions.
+      This avoids duplicate text when two people switch at once. Update every participant's
+      OpenDraft; older clients do not have this protection.</p>
+
+    <h3 id="scene-alternates">Alternates for a Whole Scene</h3>
+
+    <p>A scene can have versions too &mdash; its heading and everything up to the next scene. Right-click anywhere in the scene, the heading included, and choose <strong>Alternates &gt; Add Scene Alternate</strong>. The scene as it stands is kept as a version, and the scene in the script becomes the new version: rewrite it, add lines or cut them, change the heading.</p>
+
+    <p>A scene with versions has a chip in the left margin beside its heading, such as <strong>&lsaquo; Scene 2/3 &rsaquo;</strong>. Click the arrows to step through the versions. The rest is in the same <strong>Alternates</strong> menu, with <em>Scene</em> in every name so it is never mistaken for the line you clicked on:</p>
+
+    <ul>
+      <li><strong>Next Scene Alternate</strong> / <strong>Previous Scene Alternate</strong> &mdash; the same as the arrows.</li>
+      <li><strong>Delete This Scene Version</strong> &mdash; throws away the scene version showing and shows the next one.</li>
+      <li><strong>Keep Only This Scene Version</strong> &mdash; settles on the version showing and discards the others.</li>
+    </ul>
+
+    <p><strong>Edit &gt; Alternates &gt; Scene Versions&hellip;</strong> lists every scene that has other versions, by number, with the version showing (such as <em>2 of 3</em>). Use the arrows to switch a scene to another version, click a heading to go to the scene, or <strong>Copy to Clipboard</strong> to paste the list into an email or a spreadsheet (one scene per line, columns separated by tabs).</p>
+
+    <p>On a line of dialogue or action the menu has both: the line's entries first, then the scene's. The count beside <strong>Alternates</strong> is the line's there, and the scene's when you right-click the heading or another kind of element.</p>
+
+    <p>As with lines, only the version showing is part of the script &mdash; what prints and exports, what the page count, statistics, reports and the navigator see. The scene keeps its scene number whichever version shows, so locked numbers never move, and it keeps its bookmark, colour and place in sequences and plotlines. Each version keeps its own synopsis, line alternates, bookmarks, notes, tags and revision marks, which come back with it. Switching is one step of undo.</p>
+
+    <p>Omitting a scene discards its other versions with it. A bookmark that another part of the script took while a version was put away stays where it is now; the returning version gives it up. An older version of OpenDraft opens the script with the version showing and drops the others when it saves. The other versions of a scene stay in OpenDraft &mdash; in the script and in <code>.odraft</code> files &mdash; and are not written into Final Draft, Fade In or Fountain files, which get only the version showing.</p>
+
+    <h2 id="remove-elements">Remove Elements</h2>
+
+    <p><strong>Story &rarr; Remove Elements&hellip;</strong> takes every element of the types you tick out of the script at once: all parentheticals, all unprinted notes, all transitions, all images. The list shows only the types the script has, each with how many there are. Character names and dialogue always stay, and so do scene headings. In an AV script, elements inside the cells are counted and removed too.</p>
+
+    <ul>
+      <li><strong>Dialogue only</strong> ticks everything but the parentheticals and lyrics and switches to a copy: the scene headings, the characters and what they say, ready for a table read or a voice session.</li>
+      <li><strong>In this script</strong> removes them from the open script in one step; <strong>Undo</strong> brings them all back. While <strong>Suggest Changes</strong> is on, removing here waits until you turn it off; a copy can still be made.</li>
+      <li><strong>In a copy</strong> makes a new script in the same project, under the name you give it, and opens it. The name must not be empty or already used by another script in the project. The copy leaves out any suggestions still waiting for review, as an export does. If the open script has unsaved changes, it stays open and the message about the copy offers to open it. A collaboration guest, or anyone who cannot add scripts to a shared project, cannot make a copy. The original is not touched. A copy can also leave out the script notes (the Notes panel), which in-place removal cannot, because Undo could not bring them back.</li>
+    </ul>
+
+    <p>A container left empty, such as an alternate, goes with what was in it. A dual dialogue, or an AV row, that the removal would leave broken (a column or cell with nothing in it) is left as it was. If the removal would leave nothing in the script at all, OpenDraft says so and changes nothing.</p>
+
+    <h2 id="distraction-free">Distraction-Free Writing Mode</h2>
+
+    <p>When you want to focus entirely on your writing, OpenDraft offers a <strong>distraction-free mode</strong> that hides the menu bar and toolbar, giving you a clean, full-screen writing experience with nothing but your screenplay on the page.</p>
+
+    <h3 id="activate-distraction-free">Activating Distraction-Free Mode</h3>
+
+    <p>Go to <strong>View &gt; Menu &amp; Toolbar &gt; Hidden</strong> to enter distraction-free mode.</p>
+
+    <p>In this mode:</p>
+    <ul>
+      <li>The <strong>menu bar</strong> and <strong>toolbar</strong> are completely hidden.</li>
+      <li>Only a small <strong>hamburger menu button</strong> (&#9776;) remains in the top-left corner for accessing menus when needed.</li>
+      <li>The <strong>status bar</strong> at the bottom still shows your project name, script title, and current page count.</li>
+      <li>The full screen is dedicated to your screenplay pages &mdash; no buttons, dropdowns, or controls in the way.</li>
+    </ul>
+
+    <p>This is especially useful on <strong>mobile devices and tablets</strong>, where screen space is limited and you want every pixel dedicated to your writing.</p>
+
+    <h3 id="toolbar-modes">All Toolbar Modes</h3>
+
+    <p>OpenDraft offers three toolbar display modes under <strong>View &gt; Menu &amp; Toolbar</strong>:</p>
+
+    <table>
+      <thead>
+        <tr><th>Mode</th><th>Description</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Comfortable</strong></td>
+          <td>Full menu bar and toolbar visible. Best for when you need frequent access to formatting controls and menus.</td>
+        </tr>
+        <tr>
+          <td><strong>Compact</strong></td>
+          <td>Reduced toolbar height with smaller controls. Good balance between access and screen space.</td>
+        </tr>
+        <tr>
+          <td><strong>Hidden</strong></td>
+          <td>Menu bar and toolbar completely hidden. Only the hamburger menu (&#9776;) remains. Maximum writing space with zero distractions.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout callout-tip">
+      <span class="callout-icon">&#128161;</span>
+      <div class="callout-content">
+        <p><strong>Tip:</strong> You can still access all menus in Hidden mode by clicking the hamburger button (&#9776;) in the top-left corner. All keyboard shortcuts continue to work as well &mdash; so you can format text, switch elements, find and replace, and more without ever leaving distraction-free mode.</p>
+      </div>
+    </div>
+
+    <p>When you hold a foldable device half open with the crease running across
+       the screen, your
+       customized toolbar uses two rows beside the crease. It sits below the
+       crease when there is room, or above it when the visible keyboard leaves
+       too little space. Dropdown choices run across the second row with back
+       and close buttons. Arrow keys move through choices, Enter applies one,
+       and Escape closes the row and returns focus to its control. Your toolbar
+       choices and order stay the same when you change posture.</p>
+
+    <h2 id="focus-mode">Focus Mode</h2>
+
+    <p>Focus Mode clears everything but the script. Turn it on with <strong>View &gt; Focus Mode &gt; Enter Focus Mode</strong> or <kbd>&#8984;</kbd><kbd>&#8679;</kbd><kbd>F</kbd> (<kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>F</kbd> on Windows and Linux).</p>
+
+    <ul>
+      <li>The window goes full screen. On phones and tablets the app already is.</li>
+      <li>The side panels and the status bar step aside, and the menus shrink to the &#9776; button, as in Hidden mode. Everything comes back as it was when you leave.</li>
+      <li><strong>Typewriter Scrolling</strong> (on by default) keeps the line you are writing at the same height on screen, so the page moves instead of your eyes.</li>
+      <li><strong>Writing-line mark</strong> underlines or frames the element you are writing, so your eye finds the held line at once. Choose <strong>Underline the Writing Line</strong> or <strong>Frame the Writing Line</strong> under <strong>View &gt; Focus Mode</strong>; it is off by default and works while Typewriter Scrolling is on. Like dimming, it is only on screen.</li>
+      <li><strong>Dimming</strong> fades everything but the current element or the current scene. Choose it under <strong>View &gt; Focus Mode</strong>; it is off by default. Dimming is only on screen &mdash; nothing changes in print or export.</li>
+      <li><strong>Word Count Strip</strong> (off until you turn it on) runs quietly along the bottom with the script&rsquo;s word count, your <a href="script-statistics.html#writing-goals">writing goal or sprint</a> and the page you are on. It brightens when you point at it.</li>
+      <li><strong>Text Only (No Page Edges)</strong> puts the script on one plain sheet the colour of the page, with no page edges or gaps between pages, as in Speed view. The pages come back when you leave Focus Mode.</li>
+      <li><strong>Typing Sounds</strong> plays a soft key click for each key you type, a heavier one for <kbd>Enter</kbd>. It is off by default, and shortcuts and held keys stay quiet.</li>
+      <li>Any menu command is still a few keys away: press <kbd>&#8984;</kbd><kbd>K</kbd> (<kbd>Ctrl</kbd><kbd>K</kbd>) to <a href="keyboard-shortcuts.html#find-a-command">find a command</a>.</li>
+      <li>Press <kbd>Esc</kbd> or the same shortcut to leave. Your Focus Mode choices are remembered for next time.</li>
+    </ul>
+
+    <h2 id="shorten-script">Shorten Script</h2>
+
+    <p>A script that runs a page or two over a contest limit or a producer's target can often lose those pages without losing a scene. <strong>Story &gt; Shorten Script&hellip;</strong> finds the lines it can lose without touching the margins your format sets.</p>
+
+    <ul>
+      <li>At the top are the pages the script has now, the pages it would have with the extra spaces closed up, and an estimate of the pages with every short last line trimmed as well. They are counted with the same pagination the status bar and the PDF use; the last figure is an estimate because the words you cut may rewrap differently.</li>
+      <li><strong>Extra spaces</strong> lists paragraphs with two spaces between words where one would do, and where closing them up pulls the paragraph a line shorter. The spaces that would come out are highlighted. No word changes. Choose <strong>Close Up</strong> for one paragraph or <strong>Close Up All</strong>; either is a single step you can undo. A deliberate indent at the start of a line, a run of three or more spaces, lyrics and transitions are left alone, but two spaces after a full stop are closed up like any others, so if you type them on purpose, close up paragraphs one at a time instead. With <strong>Revision Mode</strong> on, a paragraph you close up is marked as revised like any other edit.</li>
+      <li><strong>Short last lines</strong> lists paragraphs that end with a line of only a few characters, such as &ldquo;the door.&rdquo; on a line of its own. Cut that many characters from the lines above it and the last line can go, though the words may wrap differently. Which words to cut is up to you, so these are not changed for you: choose <strong>Go to finding</strong> to go to the end of the paragraph. Set how short a last line has to be in the box above the list (10 characters to start with).</li>
+      <li>A line saved only shortens the script where it pulls a page break back, which is why the page counts at the top are the figure to watch. While pages are locked, a saved line only frees room on its own page, so the page count drops once the pages are unlocked.</li>
+      <li>When the script is read-only, or <strong>Suggest Changes</strong> is on, the extra spaces are listed but cannot be closed up. A suggestion would leave them in the text until it is accepted.</li>
+      <li>Only the script&rsquo;s own paragraphs are checked. Speeches inside a dual dialogue, custom elements and the columns of an AV script are not.</li>
+    </ul>
+
+    <h2 id="rewrite-practice">Rewrite Practice</h2>
+
+    <p>One of the oldest ways to learn how good writing works is to take a piece apart and rebuild it from memory. Benjamin Franklin taught himself to write this way, from short hints. <strong>Story &gt; Study &amp; Practice &gt; Rewrite Practice&hellip;</strong> does it with one scene at a time: yours, or one from a script you have imported to study.</p>
+
+    <ol>
+      <li><strong>Choose a scene</strong> and click <strong>Write hints</strong>. The scene the cursor is in is already chosen.</li>
+      <li><strong>Write the hints</strong> beside the scene, one a line, in a few words each: what happens, not how it is written.</li>
+      <li><strong>Hide the scene</strong> and rewrite it from the hints. The page works like the script: <kbd>Enter</kbd> and <kbd>Tab</kbd> move to the next element, and the list above it changes the element of the line you are on.</li>
+      <li><strong>Compare</strong> puts the original and your version side by side to read, and <strong>Line by line</strong> marks what you added, left out and worded differently. Then keep rewriting, or start the rewrite again from the same hints.</li>
+    </ol>
+
+    <ul>
+      <li>To practice structure, choose <strong>Shuffle the hints</strong>. Put them in the order you think tells the scene best with the arrows, then write. <strong>Compare</strong> says how many are where the original had them.</li>
+      <li>You work on a copy. Nothing here changes the scene in your script, and the comparison is with the scene as it was when you started, even if you have edited it since.</li>
+      <li>Your hints and rewrites are kept in the script as you type, so you can close the window and come back in a few days, which makes a harder test. Anyone you share the script file or a live session with has them too, so delete the ones you don&rsquo;t want to pass on.</li>
+      <li>Script notes, outline elements, pictures and suggestions nobody has accepted are left out of the copy. The columns of a dual dialogue or an AV script are read one after the other.</li>
+    </ul>
+
+    <h2 id="tips">Tips for New Screenwriters</h2>
+
+    <div class="callout callout-tip">
+      <span class="callout-icon">&#128161;</span>
+      <div class="callout-content">
+        <ul>
+          <li><strong>Scene headings</strong> always start with <code>INT.</code> (interior), <code>EXT.</code> (exterior), <code>EST.</code> (establishing), or <code>INT./EXT.</code> (both), followed by the location and time of day.</li>
+          <li><strong>Action lines</strong> should describe only what the audience can see and hear. No internal thoughts.</li>
+          <li><strong>Character names</strong> are always in ALL CAPS the first time they appear in an action line, and always in the Character element.</li>
+          <li><strong>One page equals roughly one minute</strong> of screen time.</li>
+          <li>Use <strong>parentheticals sparingly</strong> &mdash; only when the dialogue would be misread without them.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2 id="dictation">Dictation and Voice Commands</h2>
+    <p>Enable <strong>Dictation</strong> in <strong>Settings &rarr; Add-ons</strong>, review the privacy statement,
+      and choose an available recognition engine and language. Then open <strong>Story &rarr; Dictation&hellip;</strong> and click <strong>Start recording</strong>. Speak a short phrase, stop, review or correct the
+      transcript, then choose <strong>Insert into script</strong>. The cursor must be in a screenplay
+      text element; title pages, AV cells and selections across paragraphs are not supported. The panel leaves the script usable: click another position before inserting to change the destination.</p>
+    <p><strong>Local Whisper</strong> keeps audio on your device and records up to 30 seconds at a time.
+      The first recognition downloads the <a href="#dictation-model">speech model</a> from huggingface.co (73 MiB unless you choose another, plus tokenizer and runtime assets); slower devices may take several
+      minutes. <strong>Browser speech service</strong> is offered in the web app, not desktop or mobile app webviews. Browser recognition and the <strong>Device speech service</strong> on phones and tablets
+      may send recorded voice to Google, Apple or Microsoft and may need an internet connection. Nothing starts until you
+      click Start, start hands-free dictation or hold the push-to-talk shortcut. Close or Cancel stops recording and ignores pending results.</p>
+    <h3 id="dictation-model">Choosing a speech model</h3>
+    <p>If <strong>Local Whisper</strong> mishears you, choose a larger <strong>Speech model</strong> in the add-on&rsquo;s settings. All of them keep your voice on your device.</p>
+    <ul>
+      <li><strong>Smallest</strong> (39 MiB) &mdash; The quickest, but it mishears a lot, above all in languages other than English.</li>
+      <li><strong>Balanced</strong> (73 MiB) &mdash; Makes far fewer mistakes and is still quick. New users start with it.</li>
+      <li><strong>Most accurate</strong> (238 MiB) &mdash; Makes the fewest mistakes, but on a slower computer a short phrase can take 15 seconds or more to appear. It is not offered on phones and tablets.</li>
+    </ul>
+    <p>A model downloads the first time you dictate with it, and works offline after that. If you used dictation before there was a choice, you are still on <strong>Smallest</strong>.</p>
+    <h3 id="dictation-names">Names of characters and places</h3>
+    <p>Dictation knows the characters and places in the open script, so it spells their names the way you do. If it changes a word to match a name, it shows
+      the change above the transcript; choose <strong>Use what was heard</strong> to put the words back. If a name is still heard wrong, fill in <strong>Pronunciation</strong> on its
+      <a href="characters.html">character</a> or <a href="locations.html">location</a> profile, such as <em>shiv-AWN</em> for SIOBHAN. The names are matched on your device and
+      are never sent to a speech service.</p>
+    <h3 id="dictation-fillers">Leaving out &ldquo;um&rdquo; and &ldquo;uh&rdquo;</h3>
+    <p>Turn on <strong>Leave out filler sounds</strong> in the add-on&rsquo;s settings to drop the sounds people make while they think. Only sounds
+      that are not words in the dictation language go; <em>uh-huh</em>, <em>hmm</em>, <em>like</em> and <em>you know</em> stay. The panel shows what was left
+      out, and <strong>Use what was heard</strong> puts it back. Leave it off when you want a character to hesitate. It is off until you turn it on.</p>
+    <h3 id="push-to-talk">Push-to-talk</h3>
+    <p>To dictate without opening the panel, choose a <strong>Push-to-talk shortcut</strong> in the add-on&rsquo;s settings; it is off
+      until you do. Put the cursor in the script, hold the shortcut, speak, and let go. A label at the bottom of the window
+      shows when the microphone is on. The words go in where the cursor was when you pressed the keys, without a review step,
+      and a message lists any words left out or changed to match a name in the script. <strong>Undo</strong> takes the whole phrase out.
+      Press <kbd>Esc</kbd> while holding the keys to drop the phrase. If another command or a macro uses the same keys, that one
+      runs instead.</p>
+    <h3 id="hands-free">Hands-free dictation</h3>
+    <p>With <strong>Local Whisper</strong> as the engine, OpenDraft can listen while you talk and write each phrase when you pause. Put the cursor
+      in the script, open <strong>Story &rarr; Dictation&hellip;</strong> and click <strong>Start hands-free</strong>. Wait for the label at the bottom of the
+      window to say <em>Listening for speech</em>, then speak. The words go in at the cursor without a review step, and
+      <strong>Undo</strong> takes the last phrase out.</p>
+    <p>Click <strong>Stop hands-free</strong> to turn the microphone off. If English voice commands are on, you can also say
+      <em>stop listening</em>. It stops by itself when you hide OpenDraft, open another script or say nothing for 5 minutes, and pauses while you are in
+      another window or a dialog.
+      If your phrases are cut off while you think, choose a longer pause in the add-on&rsquo;s settings. Typing and background noise are ignored, but other
+      people&rsquo;s voices are not. If you use a screen reader, wear headphones so that the microphone does not hear it.</p>
+    <p>Your voice stays on your device. The first use downloads a small speech detector (2 MiB) from huggingface.co, as well as the Whisper model.</p>
+    <h3 id="dictation-commands">Voice commands</h3>
+    <p>To use English commands, enable <strong>Interpret English voice commands</strong> in the add-on settings. Say a whole
+      phrase such as <em>new scene</em>, <em>character Sarah</em>, <em>action</em>, <em>dialogue</em>,
+      <em>parenthetical</em>, <em>transition</em>, or <em>new paragraph</em>. Review the command before
+      inserting it. Commands start a new element after existing text; they do not convert those words.
+      Say <em>literal new scene</em> to insert those words instead. Ordinary dialogue containing
+      &ldquo;new scene&rdquo; is not a command. In dual dialogue, character, dialogue, parenthetical and new-paragraph commands remain in the current column; a new paragraph becomes dialogue there.</p>
+
+    <div class="page-nav">
+      <a href="installation.html">
+        <span class="nav-label">&larr; Previous</span>
+        <span class="nav-title">Installation</span>
+      </a>
+      <a href="formatting.html" class="nav-next">
+        <span class="nav-label">Next &rarr;</span>
+        <span class="nav-title">Formatting</span>
+      </a>
+    </div>
+
+  </div>
+  <footer class="footer">
+    OpenDraft User Manual &middot; v2.22.0 &middot; Made by Proteus Technologies
+  </footer>
+</main>
+
+<script src="search.js"></script>
+</body>
+</html>

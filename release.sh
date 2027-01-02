@@ -8,6 +8,12 @@ set -e
 #   3. CI builds all platforms, submits to stores, publishes release
 #   4. Creates PR to merge version bump + updated links into main
 #   5. Waits for PR merge → links go live only after release is published
+#
+# A release is cut from the branch of its major version when there is one
+# (2.23.0 from `2.x`), and from main otherwise. The website, the update notice
+# and the manuals are always read from main, so a release cut from another
+# branch opens a second PR that moves those on main. See docs/RELEASE.md,
+# "The 2.x and 3.0 lines".
 
 PROJECT_ROOT="$(cd "$(dirname "$0")" && pwd)"
 REPO="Proteus-Technologies-Private-Limited/OpenDraft"
@@ -60,6 +66,7 @@ if ! builds windows && ! builds linux && ! builds macos; then
 fi
 
 NEW_VERSION="$1"
+MAJOR="${NEW_VERSION%%.*}"
 TAG="v${NEW_VERSION}"
 BRANCH="release/v${NEW_VERSION}"
 
@@ -90,30 +97,66 @@ if ! git diff --quiet HEAD 2>/dev/null; then
   exit 1
 fi
 
-# Ensure we're on main and up to date
-git checkout main
-git pull origin main
+# The branch this release is cut from: its major version's own, or main.
+git fetch -q origin
+BASE=main
+if git show-ref --verify --quiet "refs/remotes/origin/${MAJOR}.x"; then
+  BASE="${MAJOR}.x"
+fi
+echo "Releasing from:  ${BASE}"
+
+# Ensure we're on it and up to date
+SCRIPT_BEFORE=$(git hash-object "$PROJECT_ROOT/release.sh")
+git checkout "$BASE"
+git pull origin "$BASE"
+# The branch may have another copy of this script, which knows its own files.
+if [ "$(git hash-object "$PROJECT_ROOT/release.sh")" != "$SCRIPT_BEFORE" ]; then
+  if [ -n "${OPENDRAFT_RELEASE_RESTARTED:-}" ]; then
+    echo "Error: release.sh changed again after switching to ${BASE}."
+    exit 1
+  fi
+  echo "Continuing with ${BASE}'s own release.sh"
+  OPENDRAFT_RELEASE_RESTARTED=1 exec "$PROJECT_ROOT/release.sh" "$@"
+fi
+
+# Once a newer major version is the latest release, an older one may no longer
+# take over "Latest", the download links or the stores, and nothing here or in
+# release.yml knows how to publish without doing that.
+LATEST_MAJOR=$(gh release view --repo "$REPO" --json tagName -q .tagName | sed -n 's/^v\([0-9]*\)\..*/\1/p')
+if [ -z "$LATEST_MAJOR" ]; then
+  echo "Error: could not read the latest release from GitHub."
+  exit 1
+fi
+if [ "$MAJOR" -lt "$LATEST_MAJOR" ]; then
+  echo "Error: ${LATEST_MAJOR}.x is already the latest release. Publishing ${NEW_VERSION} would move"
+  echo "       every download link and the stores back to ${MAJOR}.x."
+  echo "       See docs/RELEASE.md, \"The 2.x and 3.0 lines\"."
+  exit 1
+fi
+
+# The manual that belongs to this version: user-manual-3/ for 3.x, and
+# user-manual/ for a version with no folder of its own.
+MANUAL_DIR="user-manual-${MAJOR}"
+[ -d "$PROJECT_ROOT/$MANUAL_DIR" ] || MANUAL_DIR="user-manual"
 
 OLD_VERSION=$(grep '"version"' "$PROJECT_ROOT/src-tauri/tauri.conf.json" | head -1 | sed 's/.*"\([0-9]*\.[0-9]*\.[0-9]*\)".*/\1/')
 echo "Current version: ${OLD_VERSION}"
 echo "New version:     ${NEW_VERSION}"
 echo ""
+if [ "$(printf '%s\n%s\n' "$OLD_VERSION" "${NEW_VERSION%%-*}" | sort -V | tail -1)" = "$OLD_VERSION" ]; then
+  echo "Error: ${NEW_VERSION%%-*} is not newer than ${OLD_VERSION}, which ${BASE} is already on."
+  [ "$PRERELEASE" = "true" ] && echo "       A beta has to lead up to a newer version, e.g. the next minor."
+  exit 1
+fi
 
 # ── Experimental release ────────────────────────────────────────────────────
-# A beta tags a copy of main with the version set to X.Y.Z-beta.N and pushes
-# the tag alone. Nothing reaches main: no version bump, no download links, no
+# A beta tags a copy of the branch with the version set to X.Y.Z-beta.N and pushes
+# the tag alone. Nothing reaches the branch: no version bump, no download links, no
 # update manifest, no user manual. CI publishes it as a GitHub pre-release
 # (never "Latest"), sends the store builds to TestFlight and the Play beta
 # track, and the store watch adds it to the opt-in update notice. See
 # docs/RELEASE.md, "Experimental releases".
 if [ "$PRERELEASE" = "true" ]; then
-  # A beta leads up to a release that has not happened yet.
-  if [ "$(printf '%s\n%s\n' "$OLD_VERSION" "$BASE_VERSION" | sort -V | tail -1)" != "$BASE_VERSION" ] \
-     || [ "$OLD_VERSION" = "$BASE_VERSION" ]; then
-    echo "Error: ${BASE_VERSION} is already released (main is on ${OLD_VERSION})."
-    echo "       A beta has to lead up to a newer version, e.g. the next minor."
-    exit 1
-  fi
   # Betas of one version go up one at a time; a store refuses a build number
   # lower than one it already has.
   NEWER_BETA=$(git ls-remote --tags origin "refs/tags/v${BASE_VERSION}-beta.*" \
@@ -132,17 +175,17 @@ if [ "$PRERELEASE" = "true" ]; then
   git fetch -q --tags origin
   if ! python3 "$PROJECT_ROOT/.github/scripts/release-notes.py" "$NEW_VERSION" --check; then
     echo "Error: write what is new in ${NEW_VERSION} into the ${BASE_VERSION} What's New in"
-    echo "       frontend/src/components/MenuBar.tsx and merge it to main first"
+    echo "       frontend/src/components/MenuBar.tsx and merge it to ${BASE} first"
     echo "       (docs/RELEASE.md, \"Every beta says what is new in it\")."
     exit 1
   fi
 
   BETA_BRANCH="beta/v${NEW_VERSION}"
   git checkout -b "$BETA_BRANCH"
-  # However this ends, main is left as it was: the version edits live only in
+  # However this ends, the branch is left as it was: the version edits live only in
   # the tagged commit. (The tree was checked clean above, so the reset drops
   # nothing but those edits.)
-  trap 'git reset -q --hard; git checkout -q main 2>/dev/null; git branch -D "$BETA_BRANCH" > /dev/null 2>&1 || true' EXIT
+  trap 'git reset -q --hard; git checkout -q "$BASE" 2>/dev/null; git branch -D "$BETA_BRANCH" > /dev/null 2>&1 || true' EXIT
 
   sed -i '' "s/\"version\": \"${OLD_VERSION}\"/\"version\": \"${NEW_VERSION}\"/" \
     "$PROJECT_ROOT/src-tauri/tauri.conf.json"
@@ -160,7 +203,7 @@ if [ "$PRERELEASE" = "true" ]; then
     echo "Error: could not set the version in src-tauri/tauri.conf.json."
     exit 1
   fi
-  echo "  ✓ Version set to ${NEW_VERSION} (on the tag only — main is untouched)"
+  echo "  ✓ Version set to ${NEW_VERSION} (on the tag only — ${BASE} is untouched)"
 
   git -C "$PROJECT_ROOT" add src-tauri/tauri.conf.json src-tauri/Cargo.toml src-tauri/Cargo.lock \
     backend/app/main.py frontend/src/components/MenuBar.tsx
@@ -215,11 +258,13 @@ echo "=== Step 1/4: Updating version numbers ==="
 #
 # Any version, not just OLD_VERSION: a platform left out of an earlier release
 # is still advertised at the version it last shipped.
-ADVERTISED=$(grep -ohE "OpenDraft[_-][0-9]+\.[0-9]+\.[0-9]+[_-][A-Za-z0-9_.-]*\.(dmg|exe|msi|deb|rpm|AppImage|apk)" \
-  "$PROJECT_ROOT/README.md" "$PROJECT_ROOT/landing/about/index.html" 2>/dev/null \
-  | sort -u || true)
+#
+# Main's copies, whichever branch this is cut from: the website is built there.
+DOWNLOAD_NAME="OpenDraft[_-][0-9]+\.[0-9]+\.[0-9]+[_-][A-Za-z0-9_.-]*\.(dmg|exe|msi|deb|rpm|AppImage|apk)"
+ADVERTISED=$( { git show origin/main:README.md; git show origin/main:landing/about/index.html; } \
+  | grep -ohE "$DOWNLOAD_NAME" | sort -u || true)
 if [ -z "$ADVERTISED" ]; then
-  echo "Error: no download links found in README.md or landing/about/index.html."
+  echo "Error: no download links found in main's README.md or landing/about/index.html."
   echo "       Refusing to release: the backfill in step 3.5 would upload nothing"
   echo "       and every download link would 404 until the PR merged."
   exit 1
@@ -257,25 +302,48 @@ echo "  ✓ frontend/src/components/MenuBar.tsx"
 # Diagnostics and the update check read the version from tauri.conf.json
 # (frontend/src/services/appVersion.ts), so there is no copy to bump there.
 
-# README.md and landing/about/index.html download links — only for the platforms
-# this release builds; the rest keep pointing at the files they already have.
-bump_link() {  # <platform> <sed pattern for the old name> <new name>
-  builds "$1" || return 0
-  for f in "$PROJECT_ROOT/README.md" "$PROJECT_ROOT/landing/about/index.html"; do
-    sed -i '' "s/$2/$3/g" "$f"
-  done
+PYTHON=python3
+[ -x "$PROJECT_ROOT/venv/bin/python" ] && PYTHON="$PROJECT_ROOT/venv/bin/python"
+
+# Points a working copy's website and update notice at this release.
+update_site() {  # <root of the working copy>
+  local root="$1" f
+  # README.md and landing/about/index.html download links — only for the platforms
+  # this release builds; the rest keep pointing at the files they already have.
+  bump_link() {  # <platform> <sed pattern for the old name> <new name>
+    builds "$1" || return 0
+    for f in "$root/README.md" "$root/landing/about/index.html"; do
+      sed -i '' "s/$2/$3/g" "$f"
+    done
+  }
+  V='[0-9]*\.[0-9]*\.[0-9]*'
+  bump_link macos   "OpenDraft_${V}_aarch64\.dmg"        "OpenDraft_${NEW_VERSION}_aarch64.dmg"
+  bump_link macos   "OpenDraft_${V}_x64\.dmg"            "OpenDraft_${NEW_VERSION}_x64.dmg"
+  bump_link macos   "OpenDraft_${V}_x86_64-legacy\.dmg"  "OpenDraft_${NEW_VERSION}_x86_64-legacy.dmg"
+  bump_link windows "OpenDraft_${V}_x64-setup\.exe"      "OpenDraft_${NEW_VERSION}_x64-setup.exe"
+  bump_link windows "OpenDraft_${V}_x64_en-US\.msi"      "OpenDraft_${NEW_VERSION}_x64_en-US.msi"
+  bump_link linux   "OpenDraft_${V}_amd64\.deb"          "OpenDraft_${NEW_VERSION}_amd64.deb"
+  bump_link linux   "OpenDraft_${V}_amd64\.AppImage"     "OpenDraft_${NEW_VERSION}_amd64.AppImage"
+  bump_link linux   "OpenDraft-${V}-1\.x86_64\.rpm"     "OpenDraft-${NEW_VERSION}-1.x86_64.rpm"
+  bump_link android "OpenDraft_${V}_android\.apk"        "OpenDraft_${NEW_VERSION}_android.apk"
+  echo "  ✓ README.md, landing/about/index.html (download links)"
+
+  # landing/updates.json — the manifest the in-app update notice reads. Only the
+  # channels served off the GitHub release move here; Apple and Google are still
+  # reviewing at this point, so their entries are left for the store watch to
+  # move once each store reports the build actually live. Deliberately a script
+  # rather than a sed: a blanket version substitution would rewrite the play
+  # channel too, and send Play users to a listing with nothing new on it.
+  MANIFEST_CHANNELS=""
+  builds macos   && MANIFEST_CHANNELS="${MANIFEST_CHANNELS:+$MANIFEST_CHANNELS,}dmg"
+  builds windows && MANIFEST_CHANNELS="${MANIFEST_CHANNELS:+$MANIFEST_CHANNELS,}win"
+  builds linux   && MANIFEST_CHANNELS="${MANIFEST_CHANNELS:+$MANIFEST_CHANNELS,}linux"
+  builds android && MANIFEST_CHANNELS="${MANIFEST_CHANNELS:+$MANIFEST_CHANNELS,}apk"
+  "$PYTHON" "$root/test-script/update_download_manifest.py" "${NEW_VERSION}" --only "$MANIFEST_CHANNELS"
+  echo "  ✓ landing/updates.json (download channels)"
 }
-V='[0-9]*\.[0-9]*\.[0-9]*'
-bump_link macos   "OpenDraft_${V}_aarch64\.dmg"        "OpenDraft_${NEW_VERSION}_aarch64.dmg"
-bump_link macos   "OpenDraft_${V}_x64\.dmg"            "OpenDraft_${NEW_VERSION}_x64.dmg"
-bump_link macos   "OpenDraft_${V}_x86_64-legacy\.dmg"  "OpenDraft_${NEW_VERSION}_x86_64-legacy.dmg"
-bump_link windows "OpenDraft_${V}_x64-setup\.exe"      "OpenDraft_${NEW_VERSION}_x64-setup.exe"
-bump_link windows "OpenDraft_${V}_x64_en-US\.msi"      "OpenDraft_${NEW_VERSION}_x64_en-US.msi"
-bump_link linux   "OpenDraft_${V}_amd64\.deb"          "OpenDraft_${NEW_VERSION}_amd64.deb"
-bump_link linux   "OpenDraft_${V}_amd64\.AppImage"     "OpenDraft_${NEW_VERSION}_amd64.AppImage"
-bump_link linux   "OpenDraft-${V}-1\.x86_64\.rpm"     "OpenDraft-${NEW_VERSION}-1.x86_64.rpm"
-bump_link android "OpenDraft_${V}_android\.apk"        "OpenDraft_${NEW_VERSION}_android.apk"
-echo "  ✓ README.md, landing/about/index.html (download links)"
+
+update_site "$PROJECT_ROOT"
 
 # Advertised files this release does not replace. They are copied into it in
 # step 3.5 like the rest, and are the ones left there after the PR merges.
@@ -287,47 +355,29 @@ if [ -n "$STILL_ADVERTISED" ]; then
   echo "$STILL_ADVERTISED" | sed 's/^/    /'
 fi
 
-# user-manual - footer version in all HTML files
-# user-manual - footer version in all HTML files. Match only the footer
+# The manual's footer version in all HTML files. Match only the footer
 # pattern, NOT every "vX.Y.Z" — index.html also lists past-version <h3>
-# headings in the cumulative changelog and those must stay intact.
-for f in "$PROJECT_ROOT"/user-manual/*.html; do
-  sed -i '' "s/&middot; v${OLD_VERSION} &middot;/\&middot; v${NEW_VERSION} \&middot;/g" "$f"
+# headings in the cumulative changelog and those must stay intact. Any version
+# in the footer, as a manual may have missed a release of the other line.
+for f in "$PROJECT_ROOT/$MANUAL_DIR"/*.html; do
+  sed -i '' "s/&middot; v${V} &middot;/\&middot; v${NEW_VERSION} \&middot;/g" "$f"
 done
-echo "  ✓ user-manual/*.html (footers)"
+echo "  ✓ ${MANUAL_DIR}/*.html (footers)"
 
-# user-manual/search.js — only the "What's New in vX.Y.Z" entry, not every "v"
-sed -i '' "s/What's New in v${OLD_VERSION}/What's New in v${NEW_VERSION}/g" \
-  "$PROJECT_ROOT/user-manual/search.js"
-echo "  ✓ user-manual/search.js"
+# search.js — only the "What's New in vX.Y.Z" entry, not every "v"
+sed -i '' "s/What's New in v${V}/What's New in v${NEW_VERSION}/g" \
+  "$PROJECT_ROOT/$MANUAL_DIR/search.js"
+echo "  ✓ ${MANUAL_DIR}/search.js"
 
-# landing/updates.json — the manifest the in-app update notice reads. Only the
-# channels served off the GitHub release move here; Apple and Google are still
-# reviewing at this point, so their entries are left for the store watch to
-# move once each store reports the build actually live. Deliberately a script
-# rather than a sed: a blanket version substitution would rewrite the play
-# channel too, and send Play users to a listing with nothing new on it.
-MANIFEST_CHANNELS=""
-builds macos   && MANIFEST_CHANNELS="${MANIFEST_CHANNELS:+$MANIFEST_CHANNELS,}dmg"
-builds windows && MANIFEST_CHANNELS="${MANIFEST_CHANNELS:+$MANIFEST_CHANNELS,}win"
-builds linux   && MANIFEST_CHANNELS="${MANIFEST_CHANNELS:+$MANIFEST_CHANNELS,}linux"
-builds android && MANIFEST_CHANNELS="${MANIFEST_CHANNELS:+$MANIFEST_CHANNELS,}apk"
-if [ -x "$PROJECT_ROOT/venv/bin/python" ]; then
-  "$PROJECT_ROOT/venv/bin/python" "$PROJECT_ROOT/test-script/update_download_manifest.py" "${NEW_VERSION}" --only "$MANIFEST_CHANNELS"
-else
-  python3 "$PROJECT_ROOT/test-script/update_download_manifest.py" "${NEW_VERSION}" --only "$MANIFEST_CHANNELS"
-fi
-echo "  ✓ landing/updates.json (download channels)"
-
-# The in-app manual downloads user-manual/manifest.json to decide whether the
+# The in-app manual downloads the manual's manifest.json to decide whether the
 # copy on someone's device is current. The footer rewrite above changes every
 # page, so the manifest has to be rebuilt or installed copies keep reporting
 # themselves up to date against a version that no longer matches.
 if [ -x "$PROJECT_ROOT/venv/bin/python" ]; then
-  "$PROJECT_ROOT/venv/bin/python" "$PROJECT_ROOT/test-script/generate_manual_manifest.py" > /dev/null
-  echo "  ✓ user-manual/manifest.json"
+  "$PROJECT_ROOT/venv/bin/python" "$PROJECT_ROOT/test-script/generate_manual_manifest.py" "$MANUAL_DIR" > /dev/null
+  echo "  ✓ ${MANUAL_DIR}/manifest.json"
 else
-  echo "  ! venv missing — user-manual/manifest.json NOT regenerated"
+  echo "  ! venv missing — ${MANUAL_DIR}/manifest.json NOT regenerated"
 fi
 
 # Update Cargo.lock — bump ONLY the opendraft package version. Do NOT run
@@ -346,8 +396,37 @@ echo ""
 echo "=== Step 2/4: Pushing release branch and tag ==="
 git add -A
 git commit -m "Bump version to ${NEW_VERSION}"
+
+# Cut from another branch than main: the website, the update notice and the
+# manual that installed apps download are all read from main, so they get a
+# branch of their own. Made before anything is pushed, so a failure here stops
+# the release while nothing of it is public. In a working copy of its own, so
+# this one stays on the release branch.
+SITE_BRANCH=""
+if [ "$BASE" != "main" ]; then
+  SITE_BRANCH="${BRANCH}-website"
+  SITE_ROOT="$(mktemp -d)/site"
+  git worktree add -q -b "$SITE_BRANCH" "$SITE_ROOT" origin/main
+  echo "  Website changes for main:"
+  update_site "$SITE_ROOT"
+  # This line's manual, whole, and the pictures this line added for it.
+  git -C "$SITE_ROOT" rm -rq "$MANUAL_DIR"
+  git -C "$SITE_ROOT" checkout "$BRANCH" -- "$MANUAL_DIR"
+  git diff --name-only --diff-filter=AM "origin/main...$BRANCH" -- images | while IFS= read -r f; do
+    git -C "$SITE_ROOT" checkout "$BRANCH" -- "$f"
+  done
+  echo "  ✓ ${MANUAL_DIR}/ (from ${BASE})"
+  git -C "$SITE_ROOT" add -A
+  git -C "$SITE_ROOT" commit -q -m "Website and manual for ${NEW_VERSION}"
+  git worktree remove --force "$SITE_ROOT"
+fi
+
 git push origin "$BRANCH"
 echo "  ✓ Branch ${BRANCH} pushed"
+if [ -n "$SITE_BRANCH" ]; then
+  git push origin "$SITE_BRANCH"
+  echo "  ✓ Branch ${SITE_BRANCH} pushed"
+fi
 
 # Tag the release branch — this triggers CI. A release that leaves platforms
 # out says so in an annotated tag, which the plan job in release.yml reads.
@@ -430,9 +509,11 @@ fi
 
 echo ""
 
-# ── Step 4: Create PR to merge into main ────────────────────────────────────
-echo "=== Step 4/4: Creating PR to update main ==="
+# ── Step 4: Create the PR, or two ───────────────────────────────────────────
+echo "=== Step 4/4: Creating PR to update ${BASE} ==="
 
+MERGE_EFFECT="download links will start pointing to the new version after merge."
+[ -n "$SITE_BRANCH" ] && MERGE_EFFECT="this keeps the version on ${BASE}. The download links move with the other PR, into main."
 PR_URL=$(gh pr create \
   --title "Release v${NEW_VERSION}" \
   --body "$(cat <<PREOF
@@ -440,20 +521,40 @@ PR_URL=$(gh pr create \
 
 Version bump and download link updates. The release is already published and all builds are live.
 
-**Safe to merge** — download links will start pointing to the new version after merge.
+**Safe to merge** — ${MERGE_EFFECT}
 PREOF
 )" \
-  --base main \
+  --base "$BASE" \
   --head "$BRANCH" \
   --repo "$REPO")
 
 echo "  ✓ PR created: $PR_URL"
+# The PR whose merge moves the download links.
+LINKS_PR="$PR_URL"
+if [ -n "$SITE_BRANCH" ]; then
+  LINKS_PR=$(gh pr create \
+    --title "Website and manual for v${NEW_VERSION}" \
+    --body "The website, the update notice and the ${MAJOR}.x manual are read from main. This points them at v${NEW_VERSION}, which was cut from ${BASE} and is already published.
+
+**Safe to merge** — download links will start pointing to the new version after merge." \
+    --base main \
+    --head "$SITE_BRANCH" \
+    --repo "$REPO")
+  echo "  ✓ PR created: $LINKS_PR"
+fi
 echo ""
 echo "============================================="
 echo "  Release ${TAG} is LIVE!"
 echo ""
 echo "  Merge the PR to update download links:"
-echo "  $PR_URL"
+echo "  $LINKS_PR"
+if [ -n "$SITE_BRANCH" ]; then
+  echo ""
+  echo "  And this one to keep the version bump on ${BASE}:"
+  echo "  $PR_URL"
+  echo ""
+  echo "  Then merge ${BASE} into main by PR, so main has its fixes."
+fi
 echo ""
 echo "  Old download links still work until you merge."
 echo "============================================="
@@ -462,7 +563,7 @@ echo ""
 # Wait for merge and clean up
 echo "Waiting for PR merge to clean up..."
 while true; do
-  PR_STATE=$(gh pr view "$PR_URL" --repo "$REPO" --json state -q '.state')
+  PR_STATE=$(gh pr view "$LINKS_PR" --repo "$REPO" --json state -q '.state')
   if [ "$PR_STATE" = "MERGED" ]; then
     echo "  ✓ PR merged! Download links are now live."
     break
@@ -486,9 +587,20 @@ while IFS= read -r OLD_NAME; do
 done <<< "$ADVERTISED"
 echo "  ✓ Old-version binaries removed"
 
-# Switch back to main
-git checkout main
-git pull origin main
+if [ -n "$SITE_BRANCH" ]; then
+  echo "Waiting for the version bump to be merged into ${BASE}..."
+  while true; do
+    PR_STATE=$(gh pr view "$PR_URL" --repo "$REPO" --json state -q '.state')
+    [ "$PR_STATE" = "OPEN" ] || break
+    sleep 10
+  done
+  git branch -D "$SITE_BRANCH" 2>/dev/null || true
+  git push origin --delete "$SITE_BRANCH" 2>/dev/null || true
+fi
+
+# Switch back to the branch it was cut from
+git checkout "$BASE"
+git pull origin "$BASE"
 
 # Clean up release branch
 git branch -d "$BRANCH" 2>/dev/null || true
