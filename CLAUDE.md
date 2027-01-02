@@ -100,6 +100,12 @@ PR, and no approval is required, so you can merge your own. Never push to
 `main` directly or look for a way round the rule. Tags are not covered, so
 release tags still push as before.
 
+`main` is 3.0 and `2.x` is the released version. A fix for both goes into `2.x`
+first, by PR, and then `2.x` is merged into `main` by PR. `user-manual/` on
+`main` is the 2.x manual, which released apps download from there: never put
+3.0 text in it, or 2.x text in `user-manual-3/`. See `docs/RELEASE.md`, "The 2.x
+and 3.0 lines".
+
 ---
 
 ## Release Process

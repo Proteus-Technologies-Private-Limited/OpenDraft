@@ -1,16 +1,21 @@
 """
-Regenerate user-manual/manifest.json from the sidebar in user-manual/index.html.
+Regenerate a manual's manifest.json from the sidebar in its index.html.
 
 The app downloads that manifest to learn which pages the manual has, so the
 manual can gain or lose pages without shipping a new build. Run this whenever
 the sidebar changes:
 
-    ./venv/bin/python test-script/generate_manual_manifest.py
+    ./venv/bin/python test-script/generate_manual_manifest.py [folder ...]
+
+With no folder it does every manual in the repository: user-manual/ and, once a
+major version has its own, user-manual-<major>/ (docs/RELEASE.md, "The 2.x and
+3.0 lines").
 
 The manifest also carries a content hash of every page, which is what lets the
 app tell an out-of-date local copy from a current one.
 """
 
+import glob
 import hashlib
 import html
 import json
@@ -19,9 +24,6 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-MANUAL = os.path.join(ROOT, "user-manual")
-INDEX = os.path.join(MANUAL, "index.html")
-OUT = os.path.join(MANUAL, "manifest.json")
 
 SECTION_RE = re.compile(r'<div class="sidebar-section">(.*?)</div>\s*(?=<div class="sidebar-section">|</nav>)', re.S)
 TITLE_RE = re.compile(r'<div class="sidebar-section-title">(.*?)</div>', re.S)
@@ -32,7 +34,10 @@ def clean(s):
     return html.unescape(re.sub(r"<[^>]+>", "", s)).strip()
 
 
-def main():
+def generate(name):
+    MANUAL = os.path.join(ROOT, name)
+    INDEX = os.path.join(MANUAL, "index.html")
+    OUT = os.path.join(MANUAL, "manifest.json")
     if not os.path.exists(INDEX):
         sys.exit(f"Not found: {INDEX}")
 
@@ -81,7 +86,7 @@ def main():
         for src in re.findall(r'<img[^>]+src="([^"]+)"', source):
             if src.startswith(("http://", "https://", "data:")):
                 continue
-            rel = src[3:] if src.startswith("../") else os.path.join("user-manual", src)
+            rel = src[3:] if src.startswith("../") else os.path.join(name, src)
             path = os.path.join(ROOT, rel)
             if os.path.exists(path):
                 images.add(rel)
@@ -107,6 +112,16 @@ def main():
         json.dump(manifest, fh, indent=2)
         fh.write("\n")
     print(f"Wrote {os.path.relpath(OUT, ROOT)} - {len(pages)} pages, version {manifest['version']}")
+
+
+def main():
+    names = [n.strip("/") for n in sys.argv[1:]] or sorted(
+        os.path.relpath(os.path.dirname(p), ROOT)
+        for p in glob.glob(os.path.join(ROOT, "user-manual*", "index.html")))
+    if not names:
+        sys.exit("No manual found")
+    for name in names:
+        generate(name)
 
 
 if __name__ == "__main__":
