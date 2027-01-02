@@ -345,7 +345,9 @@
     "newProjectItem": "Novo projeto…",
     "open": "Abrir",
     "color": "Cor",
-    "pinnedMark": "Fixado"
+    "pinnedMark": "Fixado",
+    "continue": "Continuar escrevendo",
+    "continueOpen": "Abrir o roteiro"
   },
   "view": {
     "file": {

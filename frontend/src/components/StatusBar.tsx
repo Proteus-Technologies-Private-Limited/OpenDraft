@@ -23,7 +23,10 @@ import { useEditorStore } from '../stores/editorStore';
 import { useSuggestModeStore } from '../stores/suggestModeStore';
 import { useEditorSelector } from '../hooks/useEditorTransactions';
 import { setWordsLocked, useWordsLocked, useWordsLockStore } from '../utils/wordsLock';
-import { isStatusItem, splitBySide, type ToolbarSide } from '../utils/toolbarLayout';
+import { useMediaQuery } from '../hooks/useWorkspaceDocks';
+import { useFoldState } from '../hooks/useFoldState';
+import { usePhoneScreen } from '../hooks/usePhoneScreen';
+import { isStatusItem, showsTitleItem, splitBySide, STATUS_ITEM_IDS, type ToolbarSide } from '../utils/toolbarLayout';
 import { FOLD_CHANGE_EVENT } from '../utils/foldPosture';
 import { FooterControls } from './Toolbar';
 import { StatusItem } from './StatusItems';
@@ -234,6 +237,13 @@ const StatusBar: React.FC<StatusBarProps> = ({ editor, editorMain = null }) => {
   const wrapRef = useRef<HTMLDivElement>(null);
   const rowRef = useRef<HTMLDivElement>(null);
   const narrow = useNarrowFooter(wrapRef);
+  // Whether the top bar and toolbar are on screen with room for the script's name (MenuBar, TitleBar).
+  const toolbarMode = useEditorStore((s) => s.toolbarMode);
+  const focusMode = useEditorStore((s) => s.focusMode);
+  const wide = useMediaQuery('(min-width: 769px)');
+  const fold = useFoldState();
+  const phone = usePhoneScreen();
+  const roomAbove = wide && !narrow && !phone && !focusMode && toolbarMode !== 'hidden' && fold.fold === 'flat';
   const [openChoice, setOpen] = useState(false);
   // What did not fit the strip, which the row shows instead.
   const [overflowKey, setOverflowKey] = useState('');
@@ -243,12 +253,31 @@ const StatusBar: React.FC<StatusBarProps> = ({ editor, editorMain = null }) => {
   // in the writer's order, what did not fit.
   const { strip, row } = useMemo(() => {
     const sides = splitBySide(layout.bars.bottom, layout.options);
+    // The lines left off the strip, when the writer wants them a click away.
+    // Not those already on screen above the script, which left a row that only repeated them.
+    const above = new Set<string>(roomAbove ? [
+      ...(showsTitleItem(layout, 'document') ? ['status-title'] : []), ...(showsTitleItem(layout, 'save') ? ['status-save'] : []),
+      ...(layout.bars.top.includes('element') ? ['status-element'] : []),
+    ] : []);
+    const rest = layout.statusRest ? STATUS_ITEM_IDS.filter((id) => !layout.bars.bottom.includes(id) && !above.has(id)) : [];
     return {
       strip: sides,
-      row: [...sides.start, ...sides.center, ...sides.end].filter((id) => overflow.has(id)),
+      row: [...[...sides.start, ...sides.center, ...sides.end].filter((id) => overflow.has(id)), ...rest],
     };
-  }, [layout, overflow]);
-  const hasRow = row.length > 0;
+  }, [layout, overflow, roomAbove]);
+  // Lines such as the revision or the save state draw nothing when they have
+  // nothing to say; a row of only those is no row, and needs no arrow.
+  const [rowEmpty, setRowEmpty] = useState(false);
+  useLayoutEffect(() => {
+    const el = rowRef.current;
+    if (!el) return;
+    const look = () => setRowEmpty(!el.querySelector('.status-item, button, input, select'));
+    look();
+    const observer = new MutationObserver(look);
+    observer.observe(el, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [row]);
+  const hasRow = row.length > 0 && !rowEmpty;
 
   // Fit the strip: measure what is on it and send what does not fit to the
   // row. Each item keeps the widest it has been (until the layout or the
@@ -328,7 +357,7 @@ const StatusBar: React.FC<StatusBarProps> = ({ editor, editorMain = null }) => {
             ...(withArrow ? [arrowWidth] : []),
           ],
         });
-        let out = stripOverflow(units, room(false), narrow);
+        let out = stripOverflow(units, room(!!layout.statusRest), narrow);
         // Something going up to the row brings the arrow, which needs room too.
         if (out.length > 0) out = stripOverflow(units, room(true), narrow);
         const key = out.join(' ');
@@ -419,7 +448,7 @@ const StatusBar: React.FC<StatusBarProps> = ({ editor, editorMain = null }) => {
 
   return (
     <div className={`status-bar-wrap${narrow ? ' is-narrow' : ''}`} ref={wrapRef}>
-      {hasRow && (
+      {row.length > 0 && (
         <div className={`status-row${open ? ' is-open' : ''}`} id="footer-controls-row" inert={!open}>
           <div className="status-row-scroll footer-controls" ref={rowRef} role="toolbar" aria-label={t('status.footerControls')}>
             <FooterRun ids={row} editor={editor} editorMain={editorMain} />

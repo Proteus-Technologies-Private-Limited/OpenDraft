@@ -1,5 +1,5 @@
 import { ChoiceLineBack, ChoiceLineClose } from './toolbar/ChoiceLineControls';
-import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { modalPortalContainer } from '../utils/modalAccessibility';
 import { createPortal } from 'react-dom';
 import { toolbarChoiceLine, useChoiceLineLifecycle, useChoiceLinePosition, restoreChoiceFocus } from './toolbar/choiceLine';
@@ -207,6 +207,18 @@ const Select: React.FC<SelectProps> = ({
     setActiveIndex(choosable(selectedIndex) ? selectedIndex : options.find(choosable) ?? -1);
     setOpen(true);
   }, [disabled, selectedIndex, options, choosable]);
+
+  // Names wider than the button: move the list in from the window's edge rather
+  // than cut them short.
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    if (!open || !anchor || anchor.line || !list) return;
+    const view = list.ownerDocument.defaultView ?? window;
+    const room = (view.visualViewport?.width ?? view.innerWidth) - EDGE_GAP;
+    const cut = [...list.querySelectorAll<HTMLElement>('.od-select-option-label')].reduce((most, el) => Math.max(most, el.scrollWidth - el.clientWidth), 0);
+    const left = Math.max(EDGE_GAP, anchor.left - cut);
+    if (cut > 0 && left < anchor.left) setAnchor({ ...anchor, left, maxWidth: room - left });
+  }, [open, anchor]);
 
   const close = useCallback((refocus: boolean) => {
     setOpen(false);

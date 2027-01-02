@@ -335,7 +335,9 @@
     "newProjectItem": "പുതിയ പ്രോജക്റ്റ്…",
     "open": "തുറക്കുക",
     "color": "നിറം",
-    "pinnedMark": "പിൻ ചെയ്തത്"
+    "pinnedMark": "പിൻ ചെയ്തത്",
+    "continue": "എഴുത്ത് തുടരുക",
+    "continueOpen": "സ്ക്രിപ്റ്റ് തുറക്കുക"
   },
   "view": {
     "file": {

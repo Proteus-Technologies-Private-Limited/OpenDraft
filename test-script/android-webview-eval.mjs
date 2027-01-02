@@ -23,7 +23,10 @@ try {
   const sockets = execFileSync(adb, ['-s', serial, 'shell', 'cat', '/proc/net/unix'], { encoding: 'utf8' })
     .match(/webview_devtools_remote_\d+/g);
   if (!sockets) throw new Error('No debuggable WebView found — is the debug APK running?');
-  execFileSync(adb, ['-s', serial, 'forward', `tcp:${PORT}`, `localabstract:${sockets.at(-1)}`]);
+  // Another app's web page may be open too.
+  const pid = execFileSync(adb, ['-s', serial, 'shell', 'pidof com.proteus.opendraft || true'], { encoding: 'utf8' }).trim();
+  const ours = sockets.find((name) => pid && name.endsWith(`_${pid}`)) ?? sockets.at(-1);
+  execFileSync(adb, ['-s', serial, 'forward', `tcp:${PORT}`, `localabstract:${ours}`]);
 
   const pages = await (await fetch(`http://127.0.0.1:${PORT}/json`)).json();
   const page = pages.find((p) => p.type === 'page');

@@ -25,11 +25,16 @@ import uuid
 APP_BUNDLE = "com.proteus.opendraft"
 
 
-def find_socket() -> str:
+def find_socket(udid: str | None = None) -> str:
+    if udid:
+        # Several simulators can be running, one of them somebody else's: ask the named one.
+        named = subprocess.run(["xcrun", "simctl", "getenv", udid, "RWI_LISTEN_SOCKET"], capture_output=True, text=True, timeout=20)
+        if named.returncode != 0 or not named.stdout.strip():
+            sys.exit(f"Simulator {udid} has no web inspector socket. Is it booted? {named.stderr.strip()}")
+        return named.stdout.strip()
     # Old boots leave their socket files behind; the live one is the one
     # launchd_sim holds open, which lsof reports.
     try:
-        import subprocess
         out = subprocess.run(["lsof", "-U"], capture_output=True, text=True, timeout=20).stdout
         live = sorted({line.split()[-1] for line in out.splitlines() if "webinspectord_sim.socket" in line})
         if live:

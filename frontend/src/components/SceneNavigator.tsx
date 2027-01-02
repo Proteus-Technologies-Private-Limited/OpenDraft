@@ -7,6 +7,10 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { formatNumber } from '../i18n/format';
 import { useDelayedUnmount, useSwipeDismiss } from '../hooks/useTouch';
+import { useKeyboardOpen, usePhoneBars } from '../hooks/usePhoneBars';
+import { hidePanel } from '../utils/panelActions';
+import { jumpToPanel } from '../utils/storyPanels';
+import { panelIcon } from './toolbar/toolbarMeta';
 import { useEditorStore, useEditorFields } from '../stores/editorStore';
 import {
   computeSceneLengths, computePageBlocks, activeTemplateHints, paginationPluginKey, sceneStartPages,
@@ -540,13 +544,15 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
     -1, 'the current scene', Object.is,
   );
   const hasScenes = scenes.length > 0;
+  const keyboardOpen = useKeyboardOpen();
   // Only when the cursor changes scene, or the list opens: a writer who has
   // scrolled the list to look at another scene is left there while they type.
   useEffect(() => {
     const list = listRef.current;
     const row = list?.querySelector<HTMLElement>('[aria-current="true"]');
     if (list && row) revealInList(list, row, searchBarRef.current);
-  }, [currentScene, activeTab, shouldRender, hasScenes]);
+    // The on-screen keyboard shortens the list, and could cover the scene.
+  }, [currentScene, activeTab, shouldRender, hasScenes, keyboardOpen]);
 
   // ── Compute scene details (characters, location, length) ──
 
@@ -862,6 +868,15 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
     }, [] as number[]);
   }, [scenes, sceneDetails, searchQuery, filter, fieldSetup, taggedScenes, hasActiveFilter]);
 
+  // On a phone the list fills the screen: choosing a place closes it, and
+  // shows the script to read rather than bringing the keyboard up over it.
+  const phoneBars = usePhoneBars();
+  const placeCaret = useCallback((target: Editor, pos: number) => {
+    if (!phoneBars) { target.chain().focus().setTextSelection(pos).run(); return; }
+    target.commands.setTextSelection(pos);
+    hidePanel('scenes');
+  }, [phoneBars]);
+
   // ── Navigate to a scene by index ──
 
   const goToScene = useCallback(
@@ -873,7 +888,7 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
         return;
       }
       const targetPos = found;
-      editor.chain().focus().setTextSelection(targetPos + 1).run();
+      placeCaret(editor, targetPos + 1);
       requestAnimationFrame(() => {
         const coords = editor.view.coordsAtPos(targetPos + 1);
         if (scrollContainer) {
@@ -883,8 +898,14 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
         }
       });
     },
-    [editor, scrollContainer],
+    [editor, scrollContainer, placeCaret],
   );
+
+  /** Go to a scene and open everything about it beside the script. */
+  const openSceneDetails = useCallback((sceneIndex: number) => {
+    goToScene(sceneIndex);
+    jumpToPanel('scene-details', 'scenes');
+  }, [goToScene]);
 
   /**
    * Scroll to the nth Section in the document.
@@ -907,7 +928,7 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
         return true;
       });
       if (targetPos < 0) return;
-      editor.chain().focus().setTextSelection(targetPos + 1).run();
+      placeCaret(editor, targetPos + 1);
       requestAnimationFrame(() => {
         const coords = editor.view.coordsAtPos(targetPos + 1);
         if (scrollContainer) {
@@ -917,7 +938,7 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
         }
       });
     },
-    [editor, scrollContainer],
+    [editor, scrollContainer, placeCaret],
   );
 
   // ── Bookmarks ──
@@ -932,7 +953,7 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
   const goToPosition = useCallback(
     (pos: number) => {
       if (!editor) return;
-      editor.chain().focus().setTextSelection(pos + 1).run();
+      placeCaret(editor, pos + 1);
       requestAnimationFrame(() => {
         const coords = editor.view.coordsAtPos(pos + 1);
         if (scrollContainer) {
@@ -942,7 +963,7 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
         }
       });
     },
-    [editor, scrollContainer],
+    [editor, scrollContainer, placeCaret],
   );
 
   // ── Handle page thumbnail click ──
@@ -1038,7 +1059,7 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
 
   return (
     <>
-    <div ref={navPanelRef} className={`scene-navigator ${panelClass} nav-heading-font-${headingFont}${bare ? ' scene-navigator-bare' : ''}`} style={style}>
+    <div ref={navPanelRef} className={`scene-navigator ${panelClass} nav-heading-font-${headingFont}${bare ? ' scene-navigator-bare' : ''}${activeTab === 'scenes' ? ' on-scenes' : ''}`} style={style}>
       {/* Tab bar — horizontally scrollable tab strip + pinned close button */}
       {!bare && (
       <div className="navigator-tabs">
@@ -1327,6 +1348,12 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
                             </span>
                           )}
                         </div>
+                        {/* For the mouse; the keyboard and touch have the button under the synopsis. */}
+                        <button type="button" className="scene-details-open" tabIndex={-1}
+                          onClick={(e) => { e.stopPropagation(); openSceneDetails(sceneIdx); }}
+                          title={t('sceneDetails.title')} aria-label={t('sceneDetails.title')}>
+                          {panelIcon('scene-details')}
+                        </button>
                         {pageText && (
                           <span className="scene-start-page" title={t('navigator.startsOnPage', { label: pageText })}>
                             {pageText}
@@ -1420,6 +1447,11 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
                               title={t('navigator.moreSceneOptionsTitle')}
                             >
                               {t('navigator.moreSceneOptions')}
+                            </button>
+                          )}
+                          {!isEditingSynopsis && (
+                            <button type="button" className="scene-synopsis-edit-btn scene-details-btn" onClick={() => openSceneDetails(sceneIdx)}>
+                              {t('sceneDetails.title')}
                             </button>
                           )}
                         </div>

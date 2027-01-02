@@ -9,6 +9,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import type { Editor } from '@tiptap/react';
 import { useTranslation } from 'react-i18next';
 import { ModalOverlay } from './ModalOverlay';
+import Select from './Select';
 import { showToast } from './Toast';
 import { insertAtCursor } from './insertAtCursor';
 import { getLanguage } from '../i18n';
@@ -95,18 +96,18 @@ const NameIdeasDialog: React.FC<Props> = ({ editor, onClose }) => {
           <div className="name-ideas-filters">
             <label>
               {t('nameIdeas.gender')}
-              <select value={sex ?? ''} onChange={(e) => setSex((e.target.value || null) as 'F' | 'M' | null)}>
+              <Select value={sex ?? ''} onChange={(e) => setSex((e.target.value || null) as 'F' | 'M' | null)}>
                 <option value="">{t('nameIdeas.any')}</option>
                 <option value="F">{t('nameIdeas.female')}</option>
                 <option value="M">{t('nameIdeas.male')}</option>
-              </select>
+              </Select>
             </label>
             <label>
               {t('nameIdeas.country')}
-              <select value={country ?? ''} onChange={(e) => setCountry(e.target.value || null)}>
+              <Select value={country ?? ''} onChange={(e) => setCountry(e.target.value || null)}>
                 <option value="">{t('nameIdeas.anyCountry')}</option>
                 {countryOptions.map(([code, name]) => <option key={code} value={code}>{name}</option>)}
-              </select>
+              </Select>
             </label>
             <label>
               {t('nameIdeas.startsWith')}

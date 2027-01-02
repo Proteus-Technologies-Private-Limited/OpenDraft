@@ -10,6 +10,10 @@
  */
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { smartTypeKeyAction, smartTypeMove } from '../editor/smartType';
+import { placeAtCaret, visibleViewport } from '../utils/caretPopup';
+
+/** `.smarttype-popup`'s own limit in screenplay.css. */
+const MAX_HEIGHT = 240;
 
 interface SmartTypePopupProps {
   position: { top: number; left: number };
@@ -35,21 +39,11 @@ const SmartTypePopup: React.FC<SmartTypePopupProps> = ({
 
   // Adjust position to stay within viewport. A ref callback measures once the
   // element exists; the parent remounts the popup when its position changes.
-  const [adjustedPos, setAdjustedPos] = useState(position);
+  const [adjustedPos, setAdjustedPos] = useState<{ top: number; left: number; maxHeight?: number }>(position);
   const measureRef = useCallback((el: HTMLDivElement | null) => {
     menuRef.current = el;
     if (!el) return;
-    const rect = el.getBoundingClientRect();
-    let { top, left } = position;
-    if (top + rect.height > window.innerHeight - 8) {
-      top = position.top - rect.height - 20;
-    }
-    if (left + rect.width > window.innerWidth - 8) {
-      left = window.innerWidth - rect.width - 8;
-    }
-    if (left < 8) left = 8;
-    if (top < 8) top = 8;
-    setAdjustedPos({ top, left });
+    setAdjustedPos(placeAtCaret(position, { width: el.offsetWidth, height: Math.min(MAX_HEIGHT, el.scrollHeight + 2) }, visibleViewport()));
   }, [position]);
 
   const handleKeyDown = useCallback((e: KeyboardEvent) => {
@@ -100,7 +94,7 @@ const SmartTypePopup: React.FC<SmartTypePopupProps> = ({
     <div
       className="smarttype-popup"
       ref={measureRef}
-      style={{ top: adjustedPos.top, left: adjustedPos.left }}
+      style={{ top: adjustedPos.top, left: adjustedPos.left, maxHeight: adjustedPos.maxHeight && Math.min(MAX_HEIGHT, adjustedPos.maxHeight) }}
     >
       {suggestions.map((item, i) => (
         <div

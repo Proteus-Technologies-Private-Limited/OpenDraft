@@ -18,7 +18,7 @@ export async function tableReadChecks({ client, shell, startMain, capture }) {
       })) });
       window.__tableReadDoc = editor.state.doc;
       document.querySelector('.menu-fab')?.click();
-      document.querySelector('[data-menu-top="Tools"]')?.click();
+      document.querySelector('[data-menu-top="Story"]')?.click();
     });
     await waitFor('Table Read command', () => client.evaluate(() => {
       const command = [...document.querySelectorAll('[role=menuitemcheckbox], [role=menuitem]')]

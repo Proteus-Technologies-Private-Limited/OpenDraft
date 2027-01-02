@@ -26,7 +26,7 @@ class ReviewRegressions(unittest.TestCase):
         # The modules are found by their resource entries. The dev editor loads more
         # modules than Chromium's default 250 entries; one fetched after the buffer
         # filled has none.
-        context.add_init_script("performance.setResourceTimingBufferSize(5000);")
+        context.add_init_script("performance.setResourceTimingBufferSize(5000);if(location.origin!=='null')localStorage.setItem('opendraft:whatMoved3Shown','1');")
         self.errors = []
         context.on('page', lambda page: page.on('pageerror', lambda error: self.errors.append(str(error))))
         return context
@@ -44,6 +44,8 @@ class ReviewRegressions(unittest.TestCase):
                 .find(entry => new URL(entry.name).pathname === path)?.name
                 ?? new URL(path, location.origin).href;
             window.reviewStore = (await import(moduleURL('/src/stores/editorStore.ts'))).useEditorStore;
+            reviewStore.getState().applyToolbarPreset('classic');
+            reviewStore.getState().applyWorkspacePreset('classic');
             window.reviewRead = (await import(moduleURL('/src/stores/tableReadStore.ts'))).useTableReadStore;
             let element=document.querySelector('.ProseMirror');
             while (element && !window.reviewEditor) {

@@ -335,7 +335,9 @@
     "newProjectItem": "New Project…",
     "open": "Open",
     "color": "Color",
-    "pinnedMark": "Pinned"
+    "pinnedMark": "Pinned",
+    "continue": "Continue writing",
+    "continueOpen": "Open the script"
   },
   "view": {
     "file": {

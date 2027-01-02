@@ -13,7 +13,7 @@ import { getAppVersion } from '../services/diagnostics';
 /**
  * A newer OpenDraft is out (issue #106).
  *
- * A strip along the bottom rather than a dialog: a writer who opened the app
+ * A notice in the corner (a strip along the bottom of a phone), not a dialog: a writer who opened the app
  * to write should not have to clear a modal first, and nothing here is urgent.
  * Dismiss is deliberately the last and plainest of the three, because it is
  * the only one that cannot be undone from here.
@@ -78,16 +78,15 @@ const UpdateBanner: React.FC = () => {
       role="status"
       style={{
         position: 'fixed',
-        left: 0,
-        right: 0,
-        bottom: 0,
+        // Clear of the side bar and the footer.
+        ...(isMobile ? { left: 0, right: 0, bottom: 0 } : { insetInlineEnd: 56, bottom: 40, maxWidth: 'calc(100vw - 80px)', borderRadius: 10 }),
         zIndex: 150000,
         background: '#1a1a2e',
-        borderTop: '1px solid rgba(255,255,255,0.15)',
+        ...(isMobile ? { borderTop: '1px solid rgba(255,255,255,0.15)' } : { border: '1px solid rgba(255,255,255,0.15)' }),
         boxShadow: '0 -2px 12px rgba(0,0,0,0.35)',
         padding: '12px 16px',
         // iPhone home indicator; harmless everywhere else.
-        paddingBottom: 'calc(12px + env(safe-area-inset-bottom, 0px))',
+        ...(isMobile ? { paddingBottom: 'calc(12px + env(safe-area-inset-bottom, 0px))' } : {}),
         display: 'flex',
         flexDirection: isMobile ? 'column' : 'row',
         alignItems: isMobile ? 'stretch' : 'center',

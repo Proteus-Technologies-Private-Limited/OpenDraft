@@ -3,7 +3,7 @@
  * panel header, tabs, a text field that saves when the writer leaves it,
  * the profile-completeness ring, and moving the script to a position.
  */
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLanguage } from '../i18n/useLanguage';
 import { api } from '../services/api';
@@ -35,6 +35,20 @@ export const StoryPanelHeader: React.FC<HeaderProps> = ({
 }) => {
   const { t } = useTranslation(['story', 'common']);
   const { isRtl } = useLanguage();
+  const leaveWide = useRef(onToggleWide);
+  useEffect(() => { leaveWide.current = onToggleWide; });
+  // Escape leaves the wide view, unless a field, a list or a dialog has its own use for it.
+  useEffect(() => {
+    if (!wide) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      if (e.target instanceof Element && e.target.closest('input, textarea, select')) return;
+      if (document.querySelector('[aria-modal="true"], .dialog-overlay, .od-select-popup')) return;
+      leaveWide.current?.();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [wide]);
   return (
     <div className="sp-head">
       {onBack && (

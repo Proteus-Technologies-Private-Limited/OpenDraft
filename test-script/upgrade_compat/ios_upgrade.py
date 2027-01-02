@@ -47,7 +47,7 @@ class PersistentIOS:
 
     def __init__(self, device: str):
         from sim_webinspector import APP_BUNDLE, Inspector, find_socket
-        self.udid, self.path, self.bundle, self.Inspector = device, find_socket(), APP_BUNDLE, Inspector
+        self.udid, self.path, self.bundle, self.Inspector = device, find_socket(device), APP_BUNDLE, Inspector
         self.ins = None
         self.base = None
         self.target = None

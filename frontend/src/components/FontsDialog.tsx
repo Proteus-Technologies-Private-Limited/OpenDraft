@@ -176,7 +176,7 @@ const FontsDialog: React.FC<Props> = ({ onClose }) => {
     <ModalOverlay className="dialog-overlay" onClick={onClose}>
       <div className="tp-editor-dialog" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 620 }}>
         <div className="dialog-header">{t('fonts.title')}</div>
-        <div className="tp-editor-body" style={{ display: 'block', padding: 20 }}>
+        <div className="tp-editor-body fonts-dialog-body" style={{ display: 'block', padding: 20 }}>
 
           <p className="fonts-dialog-intro">
             <Trans ns="format" i18nKey="fonts.intro" components={{ code: <code /> }} />

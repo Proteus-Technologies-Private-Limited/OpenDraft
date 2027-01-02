@@ -140,8 +140,8 @@
   "layout": {
     "title": "Layout",
     "tabs": {
-      "panels": "Panels",
-      "toolbar": "Toolbar & footer"
+      "panels": "Side panels",
+      "toolbar": "Toolbar"
     },
     "quickSwitch": "Quick switch layout",
     "close": "Close",
@@ -153,14 +153,16 @@
       "nav-end": "Navigator right",
       "nav-bottom": "Navigator below",
       "split": "Split navigator",
-      "custom": "Custom"
+      "custom": "Custom",
+      "sidebar": "Side bar"
     },
     "presetHints": {
-      "classic": "Today’s layout",
+      "classic": "The layout of version 2",
       "nav-end": "The whole Navigator on the right",
       "nav-bottom": "The Navigator under the page",
       "split": "Its panels spread out",
-      "saved": "Saved on this device"
+      "saved": "Saved on this device",
+      "sidebar": "Icons on the right, one panel at a time"
     },
     "docks": {
       "left": "Left",
@@ -212,7 +214,7 @@
       "toolbarButtonHint": "Opens {{name}} wherever it is placed.",
       "navigatorTag": "Navigator",
       "addOnTag": "Add-on",
-      "reset": "Reset to Classic",
+      "reset": "Reset to Side bar",
       "dragGroup": "Move the {{name}} group",
       "dragPanel": "Move {{name}}",
       "moveGroupTo": "Where the {{name}} group opens",
@@ -291,7 +293,9 @@
       "center": "Centre",
       "footerOnly": "Status lines go on the footer only.",
       "narrowFooterNote": "On a phone or a narrow window the footer keeps its status line. Its controls, its centre and the revision colour open in a row above it from the arrow at its end.",
-      "phoneIconsNote": "On a phone the toolbar shows icons only: one row has no room for names."
+      "phoneIconsNote": "On a phone the toolbar shows icons only: one row has no room for names.",
+      "zoomMenu": "Menu",
+      "statusRest": "Open the lines that are not shown from the arrow at the end"
     },
     "modes": {
       "icon": "Icon",
@@ -303,13 +307,15 @@
       "default": "Default",
       "writing": "Writing",
       "review": "Review",
-      "everything": "Everything"
+      "everything": "Everything",
+      "classic": "Classic"
     },
     "toolbarPresetHints": {
-      "default": "Both bars exactly as they have always been.",
+      "default": "What most writers use, with the rest one click away.",
       "writing": "Only the controls used while drafting, with zoom on the footer.",
       "review": "Files, views, notes and the layout switcher.",
-      "everything": "Every built-in control."
+      "everything": "Every built-in control.",
+      "classic": "Both bars as they were in version 2."
     },
     "items": {
       "undoRedo": {
@@ -417,6 +423,22 @@
       "statusPage": {
         "label": "Page",
         "description": "The page the cursor is on, and how many there are."
+      },
+      "basics": {
+        "label": "Bold, Italic, Underline",
+        "description": "The three most used styles, with fonts, sizes, colours and alignment behind ▾."
+      },
+      "addNote": {
+        "label": "Add Note",
+        "description": "Put a note on the selected words or the current line."
+      },
+      "viewSwitch": {
+        "label": "Script, Cards, Board, Outline",
+        "description": "Switch between the script, the index cards, the beat board and the outline."
+      },
+      "focus": {
+        "label": "Focus Mode",
+        "description": "Only the page, full screen, with its options behind ▾."
       }
     },
     "labels": {
@@ -454,7 +476,10 @@
       "switchToDark": "Switch to the dark theme",
       "navigator": "Navigator",
       "zoomOut": "Zoom out",
-      "zoomIn": "Zoom in"
+      "zoomIn": "Zoom in",
+      "focusOptions": "Focus Mode options",
+      "moreFormatting": "More formatting",
+      "addNote": "Add note"
     },
     "views": {
       "script": "Script",
@@ -468,6 +493,33 @@
       "over": "{{name}} is over {{target}}.",
       "dropped": "{{name}} dropped on {{target}}.",
       "cancelled": "Moving {{name}} was cancelled."
+    },
+    "sideBar": {
+      "title": "Side bar",
+      "customise": "Customise side bar",
+      "onePanel": "Open one panel at a time",
+      "keepOpen": "Keep several panels open",
+      "show": "Show the side bar of panel icons"
+    },
+    "titleBar": {
+      "heading": "Top bar shows",
+      "document": "Script name",
+      "save": "Save light",
+      "command": "Find a command",
+      "share": "Share",
+      "settings": "Settings",
+      "account": "Account"
+    },
+    "phone": {
+      "bar": "Phone bar",
+      "more": "More",
+      "commands": "Commands",
+      "scriptDetails": "Script details",
+      "elements": "Elements",
+      "foldElements": "Fold the element bar",
+      "hideKeyboard": "Hide the keyboard",
+      "scrub": "Drag to move through the script",
+      "hint": "Choose up to {{count}} buttons for the bar below the script. More holds all the others. Press and hold the bar to come back here."
     }
   }
 }

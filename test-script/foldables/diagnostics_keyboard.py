@@ -40,6 +40,7 @@ class FoldDiagnosticsKeyboard(unittest.TestCase):
         self.page.add_init_script("""
             localStorage.setItem('opendraft:viewState', JSON.stringify({navigatorOpen:false}));
             localStorage.setItem('opendraft:hiddenModeIntroShown','1');
+            localStorage.setItem('opendraft:whatMoved3Shown','1');
             Object.defineProperty(navigator,'clipboard',{configurable:true,value:{
                 writeText:async text=>{window.copiedDiagnostics=text;}
             }});
@@ -56,6 +57,8 @@ class FoldDiagnosticsKeyboard(unittest.TestCase):
             const module=path=>import(performance.getEntriesByType('resource')
                 .find(e=>new URL(e.name).pathname==='/src/'+path+'.ts').name);
             window.diagStore=(await module('stores/editorStore')).useEditorStore;
+            diagStore.getState().applyToolbarPreset('classic');
+            diagStore.getState().applyWorkspacePreset('classic');
             window.diagI18n=await module('i18n/index');
             const registry=(await module('plugins/registry')).pluginRegistry;
             let element=document.querySelector('.ProseMirror');
@@ -76,7 +79,7 @@ class FoldDiagnosticsKeyboard(unittest.TestCase):
             diagStore.getState().setDocumentTitle('DO_NOT_COPY_TITLE');
             window.diagActivations=0;
             registry.register({id:'fold-menu-fixture',name:'Fold menu fixture',version:'1',menuItems:[{
-                id:'root',section:'Tools',label:'Fold menu fixture',children:[{
+                id:'root',section:'Story',label:'Fold menu fixture',children:[{
                     id:'branch',label:'Fixture branch',children:[{
                         id:'leaf',label:'Fixture format',action:({editor})=>{
                             window.diagActivations++;editor.chain().focus().toggleBold().run();
@@ -293,7 +296,7 @@ class FoldDiagnosticsKeyboard(unittest.TestCase):
             forward = "ArrowLeft" if index == 3 else "ArrowRight"
             self.page.evaluate("diagEditor.view.focus()")
             self.page.keyboard.press("F10")
-            self.page.locator("[data-menu-top=Tools]").focus()
+            self.page.locator("[data-menu-top=Story]").focus()
             self.page.keyboard.press("ArrowDown")
             self.page.get_by_role(
                 "menuitem", name="Fold menu fixture", exact=True

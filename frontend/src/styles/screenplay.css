@@ -690,6 +690,7 @@ body {
 .menu-shortcut { color: var(--fd-text-muted); font-size: 12px; margin-left: auto; padding-left: 16px; }
 .menu-dropdown-item:hover .menu-shortcut { color: var(--fd-text-muted); }
 .menu-separator { height: 1px; background: var(--fd-border); margin: 4px 8px; }
+.menu-heading { padding: 6px 12px 3px; font-size: 11px; font-weight: 600; color: var(--fd-text-muted); cursor: default; }
 
 /* Comfortable mode: touch-friendly dropdown items */
 .menu-dropdown--comfortable .menu-dropdown-item { padding: 10px 16px; font-size: 14px; min-height: 44px; }
@@ -723,6 +724,9 @@ body {
   transition: transform 0.2s ease, box-shadow 0.15s ease, background 0.15s ease;
 }
 .menu-fab:hover { background: rgba(255,255,255,0.2); color: #fff; box-shadow: 0 4px 14px rgba(0,0,0,0.4); }
+/* A window open over the script covers the button too, instead of having it
+   sit over the window's own title. */
+.menu-fab[inert], [inert] .menu-fab { visibility: hidden; }
 .menu-fab--open { transform: rotate(90deg); background: rgba(255,255,255,0.2); color: #fff; }
 /* Light theme: dark icon on light bg */
 [data-theme="light"] .menu-fab {
@@ -1071,7 +1075,7 @@ body {
 }
 
 .script-diff-overlay {
-  position: fixed; inset: 0; z-index: 200;
+  position: fixed; inset: 0; z-index: 3420;
   background: var(--fd-bg);
 }
 .script-diff-view {
@@ -1683,6 +1687,14 @@ body {
   color: var(--fd-accent); cursor: pointer;
 }
 .scene-synopsis-edit-btn:hover { background: var(--fd-overlay-subtle); }
+.scene-details-btn { margin-inline-start: 6px; }
+/* Opens Scene Details from a scene's row; shown while the mouse is on it. */
+.scene-details-open {
+  display: none; flex: none; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0;
+  border: none; border-radius: 4px; background: none; color: var(--fd-text-muted); font-size: 13px; cursor: pointer;
+}
+.scene-details-open:hover { background: var(--fd-overlay-light); color: var(--fd-text); }
+@media (hover: hover) { .navigator-scene:hover .scene-details-open { display: inline-flex; } }
 /* Color filter dots */
 .scene-filter-colors { display: flex; gap: 4px; align-items: center; }
 .scene-filter-color-dot {
@@ -3456,7 +3468,8 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
   position: fixed; top: 64px; right: 20px; width: 380px;
   background: var(--fd-dropdown-bg); border: 1px solid var(--fd-border);
   border-radius: 6px; box-shadow: 0 8px 24px rgba(0,0,0,.5);
-  z-index: 2000; font-size: 13px;
+  /* Above the side panels' 3400 on a narrow screen, below dialogs. */
+  z-index: 3410; font-size: 13px;
 }
 .search-replace-header {
   display: flex; justify-content: space-between; align-items: center;
@@ -3497,7 +3510,9 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
 
 /* ============ DIALOG (Go To Page, etc.) ============ */
 .dialog-overlay {
-  position: fixed; left: 0; top: 0; right: 0; background: rgba(0,0,0,.5); z-index: 3000;
+  /* Above the side panels, which are laid over the script at 3400 on a narrow
+     screen: a dialog behind one cannot be seen, and being modal it takes every tap. */
+  position: fixed; left: 0; top: 0; right: 0; background: rgba(0,0,0,.5); z-index: 3450;
   display: flex; align-items: flex-start; justify-content: center;
   /* `--vv-height` is set from window.visualViewport.height (see main.tsx) so
      the overlay shrinks accurately when the Android soft keyboard appears.
@@ -3520,7 +3535,8 @@ div[data-type="cast-list"].is-empty::before { content: 'Cast...'; color: var(--p
   background: var(--fd-dropdown-bg); border: 1px solid var(--fd-border);
   border-radius: 8px; box-shadow: 0 8px 32px rgba(0,0,0,.6);
   min-width: 320px; max-width: 400px;
-  max-height: calc(var(--vv-height, 100dvh) - 48px);
+  /* The overlay's top and bottom space: 5vh is the larger on a tall screen. */
+  max-height: calc(var(--vv-height, 100dvh) - max(48px, 5vh + 16px));
   display: flex;
   flex-direction: column;
 }
@@ -4429,7 +4445,7 @@ button.story-bible-question-place:hover { background: var(--fd-menu-hover); }
 }
 
 /* Phones and tablets: full bleed, for the reasons the manual is — a 500px card
-   with the =<480px sheet rules capping it at 60vh leaves About and Diagnostics
+   with the =<480px sheet rules capping its height leaves About and Diagnostics
    scrolling a sliver of themselves on a device that has the room. Same shape as
    the manual's rule: both classes so it outranks that cap, `position: fixed` so
    the overlay's padding cannot push its footer off the bottom, and the safe-area
@@ -4664,8 +4680,8 @@ button.story-bible-question-place:hover { background: var(--fd-menu-hover); }
    is what they get rather than something to opt into. The card is 1040×760
    because a desktop window has room around it; on a tablet that leaves two
    thirds of the screen dimmed, and on a phone the ≤480px `.dialog-box` sheet
-   rules cap every dialog at 60vh — right for a two-field dialog, wrong for a
-   document. Written with both classes so it outranks that cap wherever the two
+   rules fit every dialog to its contents — right for a two-field dialog, wrong
+   for a document. Written with both classes so it outranks that cap wherever the two
    rules end up relative to each other, and `position: fixed` for the same
    reason the toggle above uses it. A tablet in landscape is wider than 1024px
    and still wants this, hence the second query. */
@@ -8522,7 +8538,7 @@ html.android .grammar-issue.grammar-grammar {
 }
 .spell-modal-floating {
   position: fixed;
-  z-index: 2000;
+  z-index: 3410;
 }
 .spell-modal-header {
   display: flex;
@@ -8780,9 +8796,10 @@ html.android .version-history-panel {
 /* ============ HISTORY BANNER (read-only version view) ============ */
 .history-banner {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 6px 10px;
   background: linear-gradient(135deg, #b8860b 0%, #8b6914 100%);
   color: #fff;
   padding: 10px 20px;
@@ -8798,7 +8815,7 @@ html.android .version-history-panel {
   font-size: 16px;
 }
 .history-banner-text {
-  flex-shrink: 0;
+  min-width: 0;
 }
 .history-banner-text strong {
   font-family: 'Courier New', monospace;
@@ -8808,7 +8825,8 @@ html.android .version-history-panel {
   border-radius: 3px;
 }
 .history-banner-back {
-  margin-left: 16px;
+  flex-shrink: 0;
+  white-space: nowrap;
   background: rgba(255,255,255,.15);
   border: 1px solid rgba(255,255,255,.3);
   color: #fff;
@@ -12022,6 +12040,11 @@ body.selection-bands-active .page .ProseMirror::selection { background: transpar
   html.ios.phone.keyboard-open .app-container {
     padding-bottom: 0;
   }
+  /* The same on an iPad or an open foldable while writing, whose elements sit above the keyboard. */
+  html.ios.keyboard-open .app-container.is-tablet-writing {
+    height: var(--vv-height, 100dvh);
+    padding-bottom: 0;
+  }
   /* Android: the same, for the keyboard that covers the WebView without
      resizing it (main.tsx sets --vv-height from the activity's inset report
      and undoes the page pan that carried the menu bar off the screen). The
@@ -12376,7 +12399,7 @@ body.selection-bands-active .page .ProseMirror::selection { background: transpar
   }
   .spell-modal-actions { flex-direction: column; gap: 8px; }
   .spell-modal-actions-col { flex-direction: row; flex-wrap: wrap; gap: 6px; }
-  .spell-modal-actions button { min-width: 0; flex: 1; min-height: 40px; }
+  .spell-modal-actions button { min-width: 0; flex: 1; min-height: 40px; height: auto; white-space: normal; line-height: 1.2; }
 
   /* Search & Replace: full-width */
   .search-replace-panel {
@@ -12638,7 +12661,9 @@ body.selection-bands-active .page .ProseMirror::selection { background: transpar
     width: calc(100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)) !important;
     max-width: calc(100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)) !important;
     border-radius: 0 0 12px 12px;
-    max-height: 60vh;
+    /* As tall as it needs, down to the on-screen keyboard. At 60vh a long one
+       scrolled over an empty half screen, and still ran behind the keyboard. */
+    max-height: calc(var(--vv-height, 100dvh) - max(env(safe-area-inset-top, 0px), 28px) - 16px);
     overflow-y: auto;
   }
   .dialog-row input { font-size: 16px; } /* Prevent iOS zoom on focus */
@@ -14447,7 +14472,7 @@ del.suggestion-delete {
   position: fixed;
   inset: 0;
   background: rgba(0,0,0,0.6);
-  z-index: 2000;
+  z-index: 3410;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -14694,7 +14719,7 @@ del.suggestion-delete {
   position: fixed;
   inset: 0;
   background: rgba(0,0,0,0.5);
-  z-index: 2000;
+  z-index: 3410;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -15005,7 +15030,7 @@ del.suggestion-delete {
   position: fixed;
   inset: 0;
   background: rgba(0,0,0,0.6);
-  z-index: 2100;
+  z-index: 3420;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -15207,10 +15232,21 @@ del.suggestion-delete {
 
 .recover-backup-dialog {
   width: min(900px, 92vw);
+  box-sizing: border-box;
+  padding: 20px;
+  background: var(--fd-dropdown-bg);
+  color: var(--fd-text);
+  border: 1px solid var(--fd-border);
+  border-radius: 8px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
   max-height: 82vh;
   display: flex;
   flex-direction: column;
 }
+
+.recover-backup-dialog .dialog-title { margin: 0; font-size: 18px; }
+.recover-backup-dialog .dialog-actions { flex-wrap: wrap; }
+.recover-backup-dialog .dialog-actions .dialog-btn { white-space: nowrap; }
 
 .recover-backup-body {
   display: flex;
@@ -15784,7 +15820,7 @@ del.suggestion-delete {
   .phone-page-break-label {
     font: 11px/1 -apple-system, system-ui, sans-serif;
     letter-spacing: 0.04em;
-    color: var(--page-ink-muted);
+    color: color-mix(in srgb, var(--page-ink) 68%, var(--page-paper));
   }
   /* Scene numbers sit in both margins of a sheet; here one goes inline. */
   .page.phone-view.show-scene-numbers .scene-heading[data-scene-number]::before {
@@ -16712,6 +16748,16 @@ button.beat-scene-chip:hover { border-color: var(--fd-accent); color: var(--fd-a
 .external-save-review { box-sizing: border-box; max-width: min(36rem, calc(100vw - 2rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px))); max-height: calc(100dvh - 2rem); overflow: auto; background: var(--fd-dialog-bg); color: var(--fd-text); border: 1px solid var(--fd-border); border-radius: 8px; padding: 24px; font: inherit; }
 .external-save-review::backdrop { background: rgba(0,0,0,.6); }
 .external-save-review button, .external-save-review label { min-height: 44px; }
+/* Buttons and boxes in a window that carry no class and that no other rule
+   gives a look. Without one they are the browser's own: white boxes in a dark
+   window, and on a phone or tablet a white pill the words do not fit. No
+   weight, so any rule wins. */
+:where(.dialog-overlay, dialog) :where(button:not([class]), .storyboard-add) {
+  padding: 5px 10px; border: 1px solid var(--fd-border); border-radius: 4px; color: var(--fd-text); background: var(--fd-bg); cursor: pointer;
+}
+:where(.dialog-overlay, dialog) :where(select, textarea, input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"])):where(:not([class])) {
+  box-sizing: border-box; min-height: 30px; padding: 4px 8px; border: 1px solid var(--fd-border); border-radius: 4px; color: var(--fd-text); background-color: var(--fd-input-bg);
+}
 .external-save-review .dialog-actions { flex-wrap: wrap; gap: 8px; }
 /* Native modal dialogs are centred in the safe area rather than the whole
    viewport, so they stay clear of a landscape notch and the iPhone Duo cover
@@ -17885,6 +17931,10 @@ input.sp-costume-when { border: 0; border-inline-start: 1px solid var(--fd-borde
   padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
            env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
 }
+/* On a small screen a panel waits off the right edge until it is opened, which
+   left the wide view there too, and it lies above the bars. */
+.sp-wide-overlay { transform: none !important; }
+@media (max-width: 900px) { .sp-wide-overlay { z-index: 3400; } }
 html.android .sp-wide-overlay {
   padding-top: max(env(safe-area-inset-top, 0px), 28px);
   padding-bottom: max(env(safe-area-inset-bottom, 0px), 24px);
@@ -18113,7 +18163,12 @@ html.foldable.fold-laptop .fold-panel-dock { top: var(--fold-laptop-panel-top, c
 .podcast-warning { color: var(--fd-error-text); }
 
 /* Teleprompter (components/TeleprompterView) — always light on black, whatever the theme. */
-.teleprompter { position: fixed; inset: 0; z-index: 10050; background: #000; color: #f5f5f5; display: flex; flex-direction: column; }
+/* The controls stay clear of the clock, a notch and Android's status bar. */
+.teleprompter {
+  position: fixed; inset: 0; z-index: 10050; box-sizing: border-box; background: #000; color: #f5f5f5; display: flex; flex-direction: column;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px);
+}
+html.android .teleprompter { padding-top: max(env(safe-area-inset-top, 0px), 28px); }
 .teleprompter-controls {
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 8px 12px;
   background: #161616; font-size: 13px; opacity: 0.85;
@@ -18338,3 +18393,31 @@ html.foldable.fold-laptop .fold-panel-dock { top: var(--fold-laptop-panel-top, c
 }
 .index-cards-select-bar .index-cards-count { margin-right: 0; }
 .index-cards-select-bar .ic-select-colors { display: inline-flex; flex-wrap: wrap; }
+
+/* Settings: the script's own settings above the app's. */
+.settings-nav-heading { margin: 4px 12px -4px; font-size: 12px; font-weight: 600; color: var(--fd-text-muted); }
+.settings-nav-script .settings-nav-item { min-height: 32px; font-weight: 400; }
+.settings-language-filter { width: 100%; max-width: 320px; box-sizing: border-box; margin-bottom: 14px; }
+@media (max-width: 760px), (pointer: coarse) { .settings-nav-script .settings-nav-item { min-height: 44px; } }
+
+/* Projects: a script's first page on its project's card, and the script to go on with. */
+.project-first-page {
+  box-sizing: border-box; height: 100%; overflow: hidden; padding: 12px 16px; white-space: pre-line; overflow-wrap: anywhere;
+  background: #fff; color: #333; font: 9px/1.5 'Courier Prime', 'Courier New', monospace;
+  mask-image: linear-gradient(#000 65%, transparent);
+}
+.project-card-page { height: 104px; margin: -20px -20px 14px; cursor: pointer; border-radius: 7px 7px 0 0; overflow: hidden; background: #fff; }
+.project-list-grid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+.project-continue {
+  display: flex; align-items: stretch; width: 100%; max-width: 1200px; height: 132px; margin: 0 auto 20px; padding: 0; overflow: hidden;
+  border: 1px solid var(--fd-border); border-inline-start: 5px solid var(--fd-accent); border-radius: 10px;
+  background: var(--fd-navigator-bg); color: var(--fd-text); font: inherit; text-align: start; cursor: pointer;
+}
+.project-continue:hover { border-color: var(--fd-accent); }
+.project-continue > .project-first-page { flex: 0 0 170px; }
+.project-continue-text { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 12px 22px; }
+.project-continue-text > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.project-continue-text strong { font-size: 17px; }
+.project-continue-kicker { font-size: 12px; color: var(--fd-text-muted); }
+.project-continue-go { font-size: 13px; color: var(--fd-accent); }
+@media (max-width: 600px) { .project-continue > .project-first-page { flex-basis: 84px; padding: 8px; } .project-continue-text { padding: 10px 14px; } }

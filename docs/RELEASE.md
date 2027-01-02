@@ -516,6 +516,8 @@ After updating Cargo.toml, run `cargo generate-lockfile` in `src-tauri/` to sync
 
 Write the feature list / changelog for this version in:
 
+The manual here is `user-manual-3/` for a 3.x release and `user-manual/` for a 2.x one.
+
 | # | File | Section |
 |---|------|---------|
 | 1 | `frontend/src/components/MenuBar.tsx` | The "What's New in vX.Y.Z" list inside the About dialog (~line 571) |

@@ -461,7 +461,7 @@
   "cowrite": {
     "useCode": "Usar um código de convite",
     "useCodeNoAccount": "Usar um código de convite, sem conta",
-    "intro": "Escrevam juntos sem contas. Dê um código a cada pessoa; ela o digita em Ferramentas > Entrar em uma colaboração. O roteiro é criptografado no seu dispositivo, e o servidor o repassa sem poder lê-lo.",
+    "intro": "Escrevam juntos sem contas. Dê um código a cada pessoa; ela o digita em Arquivo > Colaboração > Entrar em uma colaboração. O roteiro é criptografado no seu dispositivo, e o servidor o repassa sem poder lê-lo.",
     "yourName": "Seu nome",
     "create": "Criar código",
     "copyCode": "Copiar código",

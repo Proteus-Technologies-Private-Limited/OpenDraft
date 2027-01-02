@@ -133,7 +133,7 @@
     "revisingIn": "Revizyon rengi: {{color}}",
     "elementNumbersAutomatic": "Öğe numaraları yeniden otomatik akıyor",
     "elementReferencesLocked": "Öğe başvuruları kilitlendi; eklenen satırlara sonek verilir",
-    "suggestingOn": "Öneri modu: düzenlemeleriniz artık öneri olarak kaydediliyor. Görmek için Araçlar → Önerileri gözden geçir…",
+    "suggestingOn": "Öneri modu: düzenlemeleriniz artık öneri olarak kaydediliyor. Görmek için Düzen → Önerileri gözden geçir…",
     "upToDate": "OpenDraft {{version}} en son sürüm.",
     "updateUnreachable": "Güncellemeler denetlenemedi. Bağlantınızı kontrol edin.",
     "updateFailed": "Güncellemeler denetlenemedi.",
@@ -456,7 +456,8 @@
     "midnightTip": "Loş bir oda için daha yumuşak griyle koyu sayfalar",
     "typewriterMarkOff": "Yazılan Satır İşaretlenmesin",
     "typewriterMarkUnderline": "Yazılan Satırın Altını Çiz",
-    "typewriterMarkFrame": "Yazılan Satırı Çerçevele"
+    "typewriterMarkFrame": "Yazılan Satırı Çerçevele",
+    "sidePanel": "Yan panel"
   },
   "tools": {
     "tools": "Araçlar",
@@ -550,7 +551,10 @@
     "selfCheckTip": "Senaryoyu göndermeden önce bir okurun sorması olası soruları yanıtlayın ve yanıtlarınızı taslak taslak karşılaştırın"
   },
   "palette": {
-    "nothing": "“{{query}}” ile eşleşen komut yok"
+    "nothing": "“{{query}}” ile eşleşen komut yok",
+    "commands": "Komutlar",
+    "commandsOnly": "Komutları arar, senaryonuzu değil",
+    "findInScript": "Bunun yerine senaryoda bul"
   },
   "help": {
     "help": "Yardım",
@@ -566,7 +570,8 @@
     "aboutOpenDraft": "Open Draft hakkında",
     "diagnostics": "Tanılama",
     "rateOpenDraft": "OpenDraft’i değerlendir…",
-    "menuTip": "Kullanım kılavuzu, hakkında ve tanılama"
+    "menuTip": "Kullanım kılavuzu, hakkında ve tanılama",
+    "language": "Dil…"
   },
   "fab": {
     "title": "Menü (yerini değiştirmek için sürükleyin)"
@@ -660,5 +665,24 @@
   },
   "project": {
     "menu": "Proje"
+  },
+  "story": {
+    "story": "Hikâye"
+  },
+  "production": {
+    "elementNumbers": "Öğe numaraları",
+    "checkAndReport": "Denetle ve raporla"
+  },
+  "titleBar": {
+    "share": "Paylaş",
+    "shareTip": "Birlikte yazın veya okunacak bir kopya gönderin",
+    "commandTip": "Adıyla her menü komutu. Senaryoda sözcük bulmak için Bul’u kullanın."
+  },
+  "whatMoved": {
+    "title": "OpenDraft 3.0’ın düzeni daha sade",
+    "menus": "Elinizdeki her şey hâlâ burada. Araçlar menüsü artık ikiye ayrıldı: {{story}} ve {{production}}.",
+    "bars": "Yandaki simgeler panellerinizi açar, “{{command}}” her şeyi adıyla bulur. Her çubuğu Görünüm menüsünden değiştirebilirsiniz.",
+    "phone": "Üstteki yuvarlak düğme tüm menüleri içerir. Düğmelerini seçmek için senaryonun altındaki çubuğu basılı tutun.",
+    "classic": "Klasik düzeni kullan"
   }
 }

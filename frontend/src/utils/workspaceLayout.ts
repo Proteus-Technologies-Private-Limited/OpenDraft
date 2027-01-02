@@ -53,6 +53,13 @@ export interface WorkspaceLayout {
   docks: Record<DockId, string[]>;
   hidden: string[];
   arrange: Record<DockId, DockArrange>;
+  /**
+   * The side bar: a strip of icons at the window's end edge, one for each
+   * panel placed on that side and each add-on panel. Absent: no strip.
+   */
+  sideBar?: boolean;
+  /** Opening a panel on the end side closes the one that was open there. */
+  onePanel?: boolean;
 }
 
 export interface SavedWorkspaceLayout {
@@ -61,7 +68,7 @@ export interface SavedWorkspaceLayout {
   layout: WorkspaceLayout;
 }
 
-export const WORKSPACE_PRESET_IDS = ['classic', 'nav-end', 'nav-bottom', 'split'] as const;
+export const WORKSPACE_PRESET_IDS = ['sidebar', 'classic', 'nav-end', 'nav-bottom', 'split'] as const;
 export type WorkspacePresetId = typeof WORKSPACE_PRESET_IDS[number];
 
 const g = (id: string, panels: string[], mode: GroupMode = 'tabs'): PanelGroup => ({ id, panels, mode });
@@ -77,13 +84,21 @@ function build(groups: PanelGroup[], docks: Record<DockId, string[]>, arrange: R
 
 const RIGHT_TOOLS = TOOL_PANELS.filter((p) => p !== 'table-read');
 
-/** The built-in layouts. Classic is the editor as it has always been. */
+/** The layout of someone who has never chosen one. */
+export const DEFAULT_WORKSPACE_PRESET: WorkspacePresetId = 'sidebar';
+
+/**
+ * The built-in layouts. Side bar is 3.0's: Classic with a strip of icons for
+ * the right-hand panels, one open at a time. Classic is 2.x's.
+ */
 export function workspacePreset(id: WorkspacePresetId): WorkspaceLayout {
   const tools = toolGroups(RIGHT_TOOLS);
   const toolIds = tools.map((group) => group.id);
   const nav = g('g-navigator', [...NAVIGATOR_PANELS]);
   const tableRead = g('g-table-read', ['table-read']);
   switch (id) {
+    case 'sidebar':
+      return { ...workspacePreset('classic'), sideBar: true, onePanel: true };
     case 'nav-end':
       return build([nav, ...tools, tableRead],
         { start: [], end: [nav.id, ...toolIds], bottom: [tableRead.id] },
@@ -173,7 +188,7 @@ export function normaliseWorkspaceLayout(raw: unknown, extraPanels: string[] = [
   const isPanel = (id: unknown): id is string =>
     typeof id === 'string' && PANEL_ID.test(id) && (known.has(id) || id.startsWith('plugin:'));
   const fallback = workspacePreset('classic');
-  if (!raw || typeof raw !== 'object') return completeLayout(fallback, known);
+  if (!raw || typeof raw !== 'object') return completeLayout(workspacePreset(DEFAULT_WORKSPACE_PRESET), known);
   const value = raw as Record<string, unknown>;
   const rawGroups = value.groups && typeof value.groups === 'object' ? value.groups as Record<string, unknown> : {};
   const rawDocks = value.docks && typeof value.docks === 'object' ? value.docks as Record<string, unknown> : {};
@@ -186,6 +201,8 @@ export function normaliseWorkspaceLayout(raw: unknown, extraPanels: string[] = [
     docks: { start: [], end: [], bottom: [] },
     hidden: [],
     arrange: { ...fallback.arrange },
+    ...(value.sideBar === true ? { sideBar: true } : {}),
+    ...(value.onePanel === true ? { onePanel: true } : {}),
   };
   for (const dock of DOCK_IDS) {
     const arrange = rawArrange[dock];
@@ -255,6 +272,7 @@ export function normaliseSavedWorkspaceLayouts(raw: unknown, extraPanels: string
 
 function clone(layout: WorkspaceLayout): WorkspaceLayout {
   return {
+    ...layout,
     groups: Object.fromEntries(Object.entries(layout.groups).map(([id, group]) => [id, { ...group, panels: [...group.panels] }])),
     docks: { start: [...layout.docks.start], end: [...layout.docks.end], bottom: [...layout.docks.bottom] },
     hidden: [...layout.hidden],
@@ -408,6 +426,34 @@ export function shiftPanelInGroup(layout: WorkspaceLayout, panel: string, delta:
   return next;
 }
 
+/** The panels the side bar has an icon for, in order: those placed on the end side. */
+export function sideBarPanels(layout: WorkspaceLayout): string[] {
+  return layout.docks.end.flatMap((id) => layout.groups[id]?.panels ?? []);
+}
+
+/**
+ * Move a panel one place along the side bar: within its group, or its whole
+ * group past the next one when it is alone there.
+ */
+export function shiftSideBarPanel(layout: WorkspaceLayout, panel: string, delta: -1 | 1): WorkspaceLayout {
+  const groupId = groupOfPanel(layout, panel);
+  const groups = layout.docks.end;
+  if (!groupId || !groups.includes(groupId)) return layout;
+  const panels = layout.groups[groupId].panels;
+  const inGroup = panels.indexOf(panel) + delta;
+  if (inGroup >= 0 && inGroup < panels.length) return shiftPanelInGroup(layout, panel, delta);
+  const at = groups.indexOf(groupId);
+  const other = groups[at + delta];
+  if (!other) return layout;
+  const next = clone(layout);
+  next.docks.end = groups.map((id, i) => (i === at ? other : i === at + delta ? groupId : id));
+  return next;
+}
+
+export function setSideBar(layout: WorkspaceLayout, patch: Pick<WorkspaceLayout, 'sideBar' | 'onePanel'>): WorkspaceLayout {
+  return { ...clone(layout), ...patch };
+}
+
 export function setDockArrange(layout: WorkspaceLayout, dock: DockId, arrange: DockArrange): WorkspaceLayout {
   if (layout.arrange[dock] === arrange) return layout;
   const next = clone(layout);
@@ -421,6 +467,13 @@ export function sameWorkspaceLayout(a: WorkspaceLayout, b: WorkspaceLayout): boo
     docks: DOCK_IDS.map((d) => l.docks[d].map((id) => [l.groups[id]?.panels, l.groups[id]?.mode, l.groups[id]?.name ?? ''])),
     hidden: [...l.hidden].sort(),
     arrange: l.arrange,
+    sideBar: [!!l.sideBar, !!l.onePanel],
   });
   return shape(a) === shape(b);
+}
+
+/** The built-in preset or saved layout that places every panel as `layout` does. */
+export function namedLayout(layout: WorkspaceLayout, saved: SavedWorkspaceLayout[]): string | null {
+  return WORKSPACE_PRESET_IDS.find((id) => sameWorkspaceLayout(layout, workspacePreset(id)))
+    ?? saved.find((entry) => sameWorkspaceLayout(layout, entry.layout))?.id ?? null;
 }

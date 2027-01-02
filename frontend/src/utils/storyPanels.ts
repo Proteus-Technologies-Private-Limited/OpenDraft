@@ -8,15 +8,19 @@ import { hidePanel, showPanel } from './panelActions';
 import { SCENE_DETAILS_ATTR, readSceneDetails, sceneDetailsAttr, type SceneDetails } from './sceneDetails';
 import { observeSize } from './panelPopoutDom';
 
-/** Put the cursor at `pos` and scroll the script so it sits near the top. */
-export function goToPosition(editor: Editor | null, pos: number): void {
+/**
+ * Put the cursor at `pos` and scroll the script so it sits near the top.
+ * `focus` false leaves the keyboard where it is, for a view that covers the
+ * script: typing would go into it unseen.
+ */
+export function goToPosition(editor: Editor | null, pos: number, focus = true): void {
   if (!editor || editor.isDestroyed) return;
   try {
     const target = Math.max(0, Math.min(pos, editor.state.doc.content.size));
     // On a small screen the panel asking stays over the script, and focusing
     // the editor there only brings the keyboard up over it. The cursor still
     // moves — Scene Details follows it — and a tap on the script focuses it.
-    if (isSmallScreen()) editor.commands.setTextSelection(target);
+    if (!focus || isSmallScreen()) editor.commands.setTextSelection(target);
     else editor.chain().focus().setTextSelection(target).run();
     requestAnimationFrame(() => {
       try {

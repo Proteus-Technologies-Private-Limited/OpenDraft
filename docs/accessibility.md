@@ -5,7 +5,7 @@ device, microphone, or another person. This document describes the implemented
 behavior and the automated checks. What it adds up to against WCAG 2.2 AA is in
 the [accessibility statement](accessibility-statement.md) and the
 [EN 301 549 V4.1.1 conformance report](accessibility-conformance-report.md);
-the user-facing guide is `user-manual/accessibility.html`.
+the user-facing guide is `user-manual-3/accessibility.html`.
 
 ## Using the interface
 

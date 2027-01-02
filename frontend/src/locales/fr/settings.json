@@ -441,7 +441,7 @@
     "search": "Rechercher dans les réglages",
     "noMatch": "Aucun réglage ne correspond à « {{query}} ».",
     "general": "Général",
-    "generalDesc": "La langue, et le comportement de l’éditeur pendant que vous écrivez.",
+    "generalDesc": "Le comportement de l’éditeur pendant que vous écrivez.",
     "saving": "Enregistrement et sauvegardes",
     "savingDesc": "Quand votre travail est enregistré, où vont les nouveaux projets, et les copies de sauvegarde.",
     "writing": "Outils d’écriture",
@@ -452,13 +452,19 @@
     "accountDesc": "Connexion, sécurité et paramètres par défaut des invitations à collaborer.",
     "advanced": "Avancé",
     "advancedDesc": "Adresses des serveurs, pour une installation auto-hébergée.",
-    "advancedNote": "Ne modifiez ces adresses que si vous utilisez votre propre serveur OpenDraft."
+    "advancedNote": "Ne modifiez ces adresses que si vous utilisez votre propre serveur OpenDraft.",
+    "thisScript": "Ce scénario",
+    "app": "L’application",
+    "appearance": "Apparence",
+    "appearanceDesc": "Les couleurs d’OpenDraft et de ses pages.",
+    "shortcutsDesc": "Les touches qui lancent les commandes d’OpenDraft."
   },
   "language": {
     "title": "Langue",
     "description": "La langue des menus, des boîtes de dialogue et des messages. Vos scénarios et vos exports ne changent pas.",
     "system": "Langue de l’appareil ({{language}})",
-    "failed": "Impossible de changer la langue."
+    "failed": "Impossible de changer la langue.",
+    "filter": "Trouver une langue"
   },
   "printing": {
     "title": "Impression",
@@ -474,8 +480,8 @@
   },
   "tableRead": {
     "title": "Voix de la lecture à la table",
-    "descriptionDevice": "Les voix qu’Outils → Lecture à la table utilise pour lire le scénario à voix haute : celles installées sur cet appareil, ou un fournisseur de voix IA. La voix de chaque personnage se choisit dans sa fiche, dans le panneau Personnages.",
-    "descriptionComputer": "Les voix qu’Outils → Lecture à la table utilise pour lire le scénario à voix haute : celles installées sur cet ordinateur, ou un fournisseur de voix IA. La voix de chaque personnage se choisit dans sa fiche, dans le panneau Personnages."
+    "descriptionDevice": "Les voix qu’Histoire → Lecture à la table utilise pour lire le scénario à voix haute : celles installées sur cet appareil, ou un fournisseur de voix IA. La voix de chaque personnage se choisit dans sa fiche, dans le panneau Personnages.",
+    "descriptionComputer": "Les voix qu’Histoire → Lecture à la table utilise pour lire le scénario à voix haute : celles installées sur cet ordinateur, ou un fournisseur de voix IA. La voix de chaque personnage se choisit dans sa fiche, dans le panneau Personnages."
   },
   "editing": {
     "title": "Édition",
@@ -597,5 +603,11 @@
       "muted": "Le texte secondaire est difficile à lire sur l’un des arrière-plans ({{ratio}}:1). Visez 4.5:1 ou plus.",
       "ink": "Le texte de la page est difficile à lire sur la page ({{ratio}}:1). Visez 4.5:1 ou plus."
     }
+  },
+  "script": {
+    "template": "Modèle de mise en forme"
+  },
+  "bubble": {
+    "label": "Afficher la mise en forme à côté des mots sélectionnés à la souris"
   }
 }

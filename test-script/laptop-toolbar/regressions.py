@@ -324,7 +324,7 @@ class LaptopToolbar(unittest.TestCase):
         }""")
         self.assertTrue(self.page.evaluate("testEditor.state.doc.eq(beforeKeyboard)"))
         self.page.keyboard.insert_text("edit")
-        self.page.keyboard.press("Control+z")
+        self.page.keyboard.press("ControlOrMeta+z")
         self.page.wait_for_function("testEditor.state.doc.eq(beforeKeyboard)")
 
     def test_narrow_overflow_font_search_and_options_remain_usable(self):

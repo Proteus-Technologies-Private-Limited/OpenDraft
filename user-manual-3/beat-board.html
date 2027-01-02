@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Beat Board - OpenDraft User Manual</title>
+  <meta name="description" content="Beat Board in OpenDraft, the free screenwriting app: plan your story&#x27;s structure with beats organized by act.">
+  <link rel="canonical" href="https://open-draft.com/user-manual/beat-board.html">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="../images/OpenDraft.png">
+</head>
+<body>
+
+<header class="header">
+  <button class="menu-toggle" onclick="toggleSidebar()" aria-label="Toggle menu">&#9776;</button>
+  <a href="index.html" class="header-logo">
+    <img src="../images/OpenDraft.png" alt="OpenDraft">
+    <span>OpenDraft Manual</span>
+  </a>
+  <div class="header-search">
+    <span class="search-icon">&#128269;</span>
+    <input type="text" id="searchInput" placeholder="Search the manual..." autocomplete="off">
+    <span class="search-shortcut">/</span>
+  </div>
+  <nav class="header-nav">
+    <a href="../about/">Home</a>
+    <a href="https://github.com/Proteus-Technologies-Private-Limited/OpenDraft" target="_blank">GitHub</a>
+    <a href="https://github.com/Proteus-Technologies-Private-Limited/OpenDraft/releases" target="_blank">Download</a>
+  </nav>
+</header>
+
+<div class="search-results" id="searchResults"></div>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Getting Started</div>
+    <a href="index.html" class="sidebar-link">Home</a>
+    <a href="getting-started.html" class="sidebar-link">Getting Started</a>
+    <a href="installation.html" class="sidebar-link">Installation</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Writing</div>
+    <a href="writing-screenplay.html" class="sidebar-link">Writing Your Screenplay</a>
+    <a href="formatting.html" class="sidebar-link">Formatting</a>
+    <a href="title-page.html" class="sidebar-link">Title Page</a>
+    <a href="find-replace.html" class="sidebar-link">Find &amp; Replace</a>
+    <a href="spell-check.html" class="sidebar-link">Spell Check</a>
+    <a href="ai-assistant.html" class="sidebar-link">AI Assistant</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Story Planning</div>
+    <a href="scene-navigator.html" class="sidebar-link">Scene Navigator</a>
+    <a href="index-cards.html" class="sidebar-link">Index Cards</a>
+    <a href="beat-board.html" class="sidebar-link active">Beat Board</a>
+    <a href="outline.html" class="sidebar-link">Outline</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Characters &amp; Notes</div>
+    <a href="characters.html" class="sidebar-link">Character Profiles</a>
+    <a href="script-notes.html" class="sidebar-link">Script Notes</a>
+    <a href="sidekick.html" class="sidebar-link">Sidekick</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Analysis</div>
+    <a href="script-statistics.html" class="sidebar-link">Script Statistics &amp; Timing</a>
+    <a href="table-read.html" class="sidebar-link">Table Read</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Production</div>
+    <a href="tags.html" class="sidebar-link">Tags &amp; Entities</a>
+    <a href="locations.html" class="sidebar-link">Location Profiles</a>
+    <a href="scene-details.html" class="sidebar-link">Scene Details</a>
+    <a href="revision-mode.html" class="sidebar-link">Revision Mode</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Projects &amp; Files</div>
+    <a href="projects.html" class="sidebar-link">Managing Projects</a>
+    <a href="version-history.html" class="sidebar-link">Version History</a>
+    <a href="backups.html" class="sidebar-link">Backups &amp; Recovery</a>
+    <a href="import-export.html" class="sidebar-link">Import &amp; Export</a>
+    <a href="format-compatibility.html" class="sidebar-link">Format Compatibility</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Collaboration</div>
+    <a href="collaboration.html" class="sidebar-link">Real-Time Collaboration</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Customization</div>
+    <a href="themes.html" class="sidebar-link">Themes</a>
+    <a href="page-setup.html" class="sidebar-link">Page Setup</a>
+    <a href="keyboard-shortcuts.html" class="sidebar-link">Keyboard Shortcuts</a>
+    <a href="accessibility.html" class="sidebar-link">Accessibility</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Developers</div>
+    <a href="plugin-development.html" class="sidebar-link">Plugin &amp; Add-on Development</a>
+  </div>
+</nav>
+
+<main class="main">
+  <div class="content">
+
+    <div class="breadcrumb">
+      <a href="index.html">Home</a><span class="sep">/</span>Beat Board
+    </div>
+
+    <h1>Beat Board</h1>
+    <p class="page-subtitle">Plan your story's structure with beats organized by act.</p>
+
+    <h2 id="what-are-beats">What Are Beats?</h2>
+
+    <p>A <strong>beat</strong> is a single story event or turning point. Screenwriters often plan their stories as a series of beats before writing the actual screenplay. Common examples:</p>
+
+    <ul>
+      <li>"Sarah discovers the letter" (inciting incident)</li>
+      <li>"The team argues about the plan" (conflict)</li>
+      <li>"Sarah makes her decision" (climax)</li>
+    </ul>
+
+    <p>The Beat Board organizes these beats into <strong>acts</strong>, giving you a high-level view of your story's three-act (or multi-act) structure.</p>
+
+    <h2 id="open-panel">Opening the Beat Board</h2>
+
+    <p>Open the Beat Board from <strong>View &gt; Beat Board</strong>.</p>
+
+    <div class="screenshot">
+      <img src="../images/macos/beatboard.png" alt="Beat Board showing beats organized by act with titles and descriptions">
+    </div>
+
+    <h2 id="working-with-beats">Working with Beats</h2>
+
+    <h3 id="add-beat">Adding a Beat</h3>
+    <p>Click the <strong>+ Add Beat</strong> button within an act to create a new beat. Each beat has:</p>
+    <ul>
+      <li><strong>Title</strong> &mdash; A short name for the beat (e.g., "Inciting Incident")</li>
+      <li><strong>Description</strong> &mdash; A longer description of what happens</li>
+    </ul>
+
+    <h3 id="edit-beat">Editing a Beat</h3>
+    <p>Click on a beat's title or description to edit it directly.</p>
+
+    <h3 id="beat-pictures">Adding a Picture to a Beat</h3>
+    <p>Give a beat a picture with its image button. When the script is in a project, each picture is saved as one of the project&rsquo;s files instead of inside the script, so the script stays small and quick to save, sync and open. Pictures added before this was the case are moved the next time you open the script.</p>
+    <p>If a picture is large (more than 2&nbsp;MB), OpenDraft asks first:</p>
+    <ul>
+      <li><strong>Compress and upload</strong> &mdash; fits each picture within 2,000 pixels on its longer side and saves it as a JPEG. This is plenty for a beat card and much smaller than a camera photo.</li>
+      <li><strong>Keep originals</strong> &mdash; uploads the pictures as they are.</li>
+      <li><strong>Not now</strong> &mdash; leaves them inside the script, as before, and asks again the next time you start OpenDraft.</li>
+    </ul>
+    <p>The <strong>Beat Board pictures</strong> panel shows how far the upload has got and the state of each picture: waiting, compressing, uploading, uploaded, or why it failed. A picture that fails has a <strong>Retry</strong> button, or <strong>Compress and retry</strong> when it was too large to upload. You can hide the panel and keep working; a small counter stays in the corner. Each picture stays in the script until its upload succeeds, so nothing is lost if the app closes halfway.</p>
+    <p>With cloud sync on, each picture then syncs on its own, and its state shows under <strong>Sync issues</strong>. An upload that keeps stopping partway is listed there too, rather than being retried without a word, so you can try again or keep the file on this device.</p>
+
+    <h3 id="delete-beat">Deleting a Beat</h3>
+    <p>Click the delete button on a beat to remove it.</p>
+
+    <h2 id="acts">Working with Acts</h2>
+
+    <p>Beats are organized into acts. The traditional screenplay structure uses three acts:</p>
+
+    <table>
+      <thead>
+        <tr><th>Act</th><th>Purpose</th><th>Typical Length</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Act 1</strong></td><td>Setup &mdash; introduce characters, world, and the central conflict</td><td>~25% of script</td></tr>
+        <tr><td><strong>Act 2</strong></td><td>Confrontation &mdash; rising action, complications, and obstacles</td><td>~50% of script</td></tr>
+        <tr><td><strong>Act 3</strong></td><td>Resolution &mdash; climax and conclusion</td><td>~25% of script</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout callout-info">
+      <span class="callout-icon">&#8505;&#65039;</span>
+      <div class="callout-content">
+        <p><strong>TV writers:</strong> Television scripts often use more than three acts (4, 5, or even 6). The Beat Board supports any number of acts.</p>
+      </div>
+    </div>
+
+    <h2 id="templates">Starting from a Story Structure</h2>
+
+    <p>Click <strong>Templates&hellip;</strong> at the top of the Beat Board, or on an empty board, to lay out a structure as columns of beats. Pick one on the left to see its acts and beats on the right, then click <strong>Add to Board</strong>.</p>
+
+    <table>
+      <thead>
+        <tr><th>Template</th><th>What you get</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Three-Act Structure</strong></td><td>Three acts, from the setup and inciting incident to the climax and resolution.</td></tr>
+        <tr><td><strong>Fifteen-Beat Sheet</strong></td><td>Blake Snyder&rsquo;s beats from <em>Save the Cat!</em>, from the opening image to the final image.</td></tr>
+        <tr><td><strong>The Hero&rsquo;s Journey</strong></td><td>Christopher Vogler&rsquo;s twelve stages in Departure, Initiation and Return.</td></tr>
+        <tr><td><strong>Story Circle</strong></td><td>Dan Harmon&rsquo;s eight steps, from <em>You</em> to <em>Change</em>.</td></tr>
+        <tr><td><strong>Eight Sequences</strong></td><td>Eight sequences of about fifteen minutes each, across three acts.</td></tr>
+        <tr><td><strong>Acts &amp; Sequences (Four Acts)</strong></td><td>Act One, Act Two split at the midpoint into (A) and (B), and Act Three, with two of the eight sequences in each.</td></tr>
+        <tr><td><strong>Inner and Outer Journey</strong></td><td>The eight sequences, with what happens to the hero and what changes inside them side by side, after Scott Myers. A violet card at the top of each act asks about the hero&rsquo;s inner stage: <em>Divided</em>, <em>Coming Apart</em>, <em>Coming Together</em> and <em>Whole</em>. Act One also has <em>The Hook</em>, which pulls the hero into the story, and <em>The Lock</em>, after which there is no going back. The <em>Characters</em> column asks who does what for the hero: the opponent, the closest bond, the guide and the wild card. One character can fill several of these, and not every story needs them all. To keep what the hero wants and needs with the character, use <a href="characters.html#want-and-need">Want and Need</a> in Character Profiles.</td></tr>
+        <tr><td><strong>Idea to Draft</strong></td><td>A guided start: <em>The Idea</em> asks for the premise, main character, goal, conflict and stakes, then one card for the beginning, middle and end. Answer the questions on the cards, then add beats under each act and write the scenes from them, with <a href="index-cards.html">Index Cards</a> in between if you like.</td></tr>
+        <tr><td><strong>The Snowflake Method</strong></td><td>Randy Ingermanson&rsquo;s ten steps for planning before you write. <em>Sum It Up</em> goes from one sentence to one paragraph and a summary of each main character, <em>Expand It</em> grows them into a full synopsis and character details, and <em>Scenes</em> goes from a scene list to the first draft. Work through the cards in order, column by column. For the character steps, the <a href="characters.html#interview">interview questions</a> in Character Profiles can help.</td></tr>
+        <tr><td><strong>Five-Act Structure</strong></td><td>Freytag&rsquo;s pyramid: exposition, rising action, climax, falling action and denouement.</td></tr>
+      </tbody>
+    </table>
+
+    <p>Each beat comes with a line on what usually happens there. The cards are ordinary beats, written in the language OpenDraft is set to: rename them, replace the description with your own story, move, colour, link or delete them. If the board already has columns, the template&rsquo;s acts are added after them and nothing on the board changes. <strong>Undo</strong>, on the Beat Board or in the message that confirms the template was added, takes the whole template back in one step.</p>
+
+    <h2 id="beats-vs-scenes">Beats vs. Scenes</h2>
+
+    <p>Beats and scenes are related but different:</p>
+
+    <ul>
+      <li>A <strong>beat</strong> is a story event in your outline. It lives on the Beat Board.</li>
+      <li>A <strong>scene</strong> is a specific location and time in your screenplay. It starts with a Scene Heading.</li>
+      <li>One beat might span multiple scenes, or several small beats might fit in one scene.</li>
+    </ul>
+
+    <p>Use the Beat Board for planning, then write the actual scenes in the editor. Use <a href="index-cards.html">Index Cards</a> to bridge the gap between beats and scenes.</p>
+
+    <h2 id="plotlines">Plotlines and the Story Timeline</h2>
+
+    <p>A plotline is one thread of the story: the A story, the B story, a character&rsquo;s arc. Go to <strong>Story &gt; Story Timeline&hellip;</strong> to see them across the whole script.</p>
+
+    <ul>
+      <li><strong>+ Add Plotline</strong> adds one, named A Story, B Story, C Story and so on, each in its own colour. Click the name to rename it and the colour dot to change it. <strong>&times;</strong> deletes a plotline; its scenes and beats stay in the script, they just leave that plotline.</li>
+      <li>Each plotline is a row, and each scene is a box as wide as its estimated screen time, from the same estimate as the status bar and Timing Report. Click a box to put that scene in the plotline, and click again to take it out. A scene can carry any number of plotlines.</li>
+      <li>Click a scene number along the top to go to that scene.</li>
+      <li>Beside each plotline: how many scenes and how much screen time it has, and how many beats. The <strong>No plotline</strong> row shows the scenes not yet in any.</li>
+    </ul>
+
+    <p>To compare the plotlines, open <strong>Production &gt; Reports&hellip;</strong> and pick <a href="script-statistics.html#plotline-balance">Plotline Balance</a>: pages and scenes for each, where it starts and ends, and the longest stretch it disappears for.</p>
+
+    <p>On the Beat Board, the <strong>&equiv;</strong> button on a beat card puts the beat in plotlines, and the card shows them as coloured tags. In the Scene Navigator, a coloured dot beside a scene marks each plotline it carries.</p>
+
+    <p>Plotlines are saved with the script, kept in backups and <code>.odraft</code> files, and shared with collaborators. They never print, and they don&rsquo;t appear in PDF, Word, Final Draft or Fountain exports.</p>
+
+    <h3 id="cause-effect">Cause and effect</h3>
+
+    <p>The <strong>Cause and effect</strong> row shows which scenes lead to which. Click <strong>+ Cause and effect</strong> under the plotlines to show it; once a scene has a link, it stays. Click a scene in that row to pick it: its links show under the rows, with <strong>Go to scene</strong>. Click it again, or press <kbd>Esc</kbd>, to put it down. Then use <strong>Add a scene it leads to&hellip;</strong> or <strong>Add a scene that leads to it&hellip;</strong>. An arrow joins each scene to the scenes it leads to, and a dot marks each scene with a link. Hover over a dot to see its links. Click <strong>&times;</strong> on a scene under <strong>Leads to</strong> or <strong>Caused by</strong> to remove that link.</p>
+
+    <p>A link follows its scene, as a beat&rsquo;s link does: you can rewrite, renumber or move the scene and it stays linked. A pasted copy of a scene starts with no links and in its script place.</p>
+
+    <h3 id="story-order">Story order</h3>
+
+    <p>The script tells events in one order, and the story can happen in another: a flashback, a cold open, a story told backwards. Pick a scene in the Cause and effect row and choose where <strong>In the story it happens</strong>: where it is in the script, <strong>Before every other scene</strong>, or after a given scene. The scene number of a scene placed somewhere else is underlined.</p>
+
+    <p>Once a scene is placed somewhere else, <strong>Story order</strong>, at the top of the timeline, lays the scenes out in the order the events happen; <strong>Script order</strong> goes back. Every row follows. An arrow drawn red and dashed is an effect that happens in the story before its cause, and the <strong>Cause and effect</strong> row counts them under <strong>Effect first</strong>.</p>
+
+    <p>Links and story order are kept with each scene, so they are saved with the script, kept in backups and <code>.odraft</code> files, and shared with collaborators. They never print, and they don&rsquo;t appear in PDF, Word, Final Draft or Fountain exports.</p>
+
+    <h3 id="timeline-window">A window of its own</h3>
+
+    <p>On a desktop computer, the button at the top right of the Story Timeline opens it in a window of its own, which you can make as large as you like or move to another screen. It stays live as you write. The same button in that window puts it back over the script; closing the window closes the timeline.</p>
+
+    <p>Until a script has a plotline, a short list under the timeline says what each row can show. <strong>Hide these tips</strong> puts it away.</p>
+
+    <h2 id="visual-boards">Visual Boards</h2>
+    <p>Visual Boards are free-form canvases for ideas that do not fit a list of beats yet. Open them from <strong>Story &rarr; Visual Boards&hellip;</strong>. A script can hold any number of boards, of two kinds:</p>
+    <ul>
+      <li><strong>Mind map</strong> &mdash; starts with a central idea. Select a note and press <kbd>Ctrl</kbd>/<kbd>&#8984;</kbd> + <kbd>Enter</kbd> (or click <em>Connected idea</em>) to branch a new idea off it.</li>
+      <li><strong>Mood board</strong> &mdash; a wall of reference images and notes. Upload an image, or pick one already in the project with <em>From assets</em>.</li>
+    </ul>
+    <p>On a desktop computer, the button at the top right of Visual Boards opens them in a window of their own, which you can move to another screen and keep open while you write. The same button in that window puts them back over the script; closing the window closes them.</p>
+    <h3 id="visual-boards-editing">Working on a Board</h3>
+    <ul>
+      <li>Double-click empty canvas to add a note there; double-click a note or image to edit its text or caption.</li>
+      <li>Drag cards to move them and drag the corner handle to resize. From the keyboard, the arrow keys go from card to card, <kbd>Alt</kbd> + arrow keys move the selected card (add <kbd>Shift</kbd> for bigger steps), <kbd>Enter</kbd> edits it and <kbd>Delete</kbd> removes it. <kbd>Tab</kbd> moves on to the rest of the dialog.</li>
+      <li>Turn on <em>Connect</em>, then click two cards to draw a line between them. Click a line to select and delete it.</li>
+      <li>Colour a card with the swatches in the toolbar.</li>
+      <li>Drag the background to pan. Zoom with the mouse wheel, a pinch, or the zoom buttons; <em>Fit</em> shows the whole board.</li>
+    </ul>
+    <p>Boards are saved with the script, so they travel in <code>.odraft</code> files, backups and collaboration sessions. Images need the script to be in a project. Boards are not part of FDX or Fountain exports.</p>
+
+    <h2 id="beat-scenes">Linking Beats to Scenes</h2>
+
+    <p>Once a scene is written, you can link the beat it plays to it. A beat can link to one scene or several, and a scene can have several beats.</p>
+
+    <ul>
+      <li>Click the <strong>&#127916;</strong> button on a beat card to open <strong>Linked scenes</strong>. It lists every scene in the script with its number. Tick a scene to link it, and untick it to remove the link. In a long script, type in the box at the top to find a scene.</li>
+      <li>The card shows each linked scene as a tag with its number and heading. Click the tag to close the Beat Board and go to that scene.</li>
+      <li>In the <strong>Story Timeline</strong>, a <strong>Beats</strong> row under the scene numbers shows a dot for each beat linked to a scene, in the beat&rsquo;s colour. Hover to see the beats&rsquo; titles, and click to go to the scene.</li>
+    </ul>
+
+    <p>When the script&rsquo;s notes mark <a href="script-notes.html#setups-payoffs">setups and payoffs</a>, a <strong>Setups &amp; payoffs</strong> row shows a dot for each setup and a diamond for each payoff, in the note&rsquo;s colour, with an arc from each setup to its payoffs. A setup with no payoff, or a payoff with no setup, is drawn hollow, and an arc that runs backwards (a payoff before its setup) is dashed. One whose <a href="script-notes.html#setups-other-scripts">other half is in another script</a> is drawn filled in, with no arc. Hover to see the notes, and click to go to the scene.</p>
+
+    <p>A link follows its scene, not its number or its place in the script. You can rewrite the heading, renumber the scenes, or move the scene in the Scene Navigator or Index Cards, and the beat stays linked. A copy of a scene you paste in starts with no beats linked to it.</p>
+
+    <p>If you delete a linked scene, the beat stays on the board, and its card shows <strong>Scene deleted</strong> in place of the scene. Undo the deletion and the link comes back. Click <strong>&times;</strong> on the tag to remove the link for good.</p>
+
+    <p>Links are saved with the script, kept in backups and <code>.odraft</code> files, and shared with collaborators. They don&rsquo;t appear in the script&rsquo;s PDF, Word, Final Draft or Fountain exports, only in <a href="#export">the Beat Board&rsquo;s own export</a>. If you open the script in an older version of OpenDraft that cannot link beats to scenes, the beats keep their links, but saving the script there removes them from its scenes, and the cards then show <strong>Scene deleted</strong>.</p>
+
+    <h2 id="export">Exporting the Beat Board</h2>
+
+    <p>Choose <strong>File &gt; Export &gt; Story and Production &gt; Beat Board&hellip;</strong> to save the board as Markdown or as a PDF. It follows the board&rsquo;s order: each column in turn, and its beats from top to bottom, with each beat&rsquo;s title, its description, and the numbers of the scenes linked to it. A linked scene that has been deleted is listed as <em>missing scene</em>.</p>
+    <p>Untick the columns you don&rsquo;t want, to share just the part under discussion; the preview shows exactly what will be saved. <strong>Export Markdown</strong> saves a <code>.md</code> file for a shared document or a Git review, and <strong>Export PDF</strong> prints the same in the script&rsquo;s typeface and page size. Colours, images, links and plotlines are not included.</p>
+
+    <div class="page-nav">
+      <a href="index-cards.html">
+        <span class="nav-label">&larr; Previous</span>
+        <span class="nav-title">Index Cards</span>
+      </a>
+      <a href="outline.html" class="nav-next">
+        <span class="nav-label">Next &rarr;</span>
+        <span class="nav-title">Outline</span>
+      </a>
+    </div>
+
+  </div>
+  <footer class="footer">
+    OpenDraft User Manual &middot; v2.22.0 &middot; Made by Proteus Technologies
+  </footer>
+</main>
+
+<script src="search.js"></script>
+</body>
+</html>

@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Version History - OpenDraft User Manual</title>
+  <meta name="description" content="Version History in OpenDraft, the free screenwriting app: check in drafts, compare versions, and restore previous work.">
+  <link rel="canonical" href="https://open-draft.com/user-manual/version-history.html">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="../images/OpenDraft.png">
+</head>
+<body>
+
+<header class="header">
+  <button class="menu-toggle" onclick="toggleSidebar()" aria-label="Toggle menu">&#9776;</button>
+  <a href="index.html" class="header-logo">
+    <img src="../images/OpenDraft.png" alt="OpenDraft">
+    <span>OpenDraft Manual</span>
+  </a>
+  <div class="header-search">
+    <span class="search-icon">&#128269;</span>
+    <input type="text" id="searchInput" placeholder="Search the manual..." autocomplete="off">
+    <span class="search-shortcut">/</span>
+  </div>
+  <nav class="header-nav">
+    <a href="../about/">Home</a>
+    <a href="https://github.com/Proteus-Technologies-Private-Limited/OpenDraft" target="_blank">GitHub</a>
+    <a href="https://github.com/Proteus-Technologies-Private-Limited/OpenDraft/releases" target="_blank">Download</a>
+  </nav>
+</header>
+
+<div class="search-results" id="searchResults"></div>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Getting Started</div>
+    <a href="index.html" class="sidebar-link">Home</a>
+    <a href="getting-started.html" class="sidebar-link">Getting Started</a>
+    <a href="installation.html" class="sidebar-link">Installation</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Writing</div>
+    <a href="writing-screenplay.html" class="sidebar-link">Writing Your Screenplay</a>
+    <a href="formatting.html" class="sidebar-link">Formatting</a>
+    <a href="title-page.html" class="sidebar-link">Title Page</a>
+    <a href="find-replace.html" class="sidebar-link">Find &amp; Replace</a>
+    <a href="spell-check.html" class="sidebar-link">Spell Check</a>
+    <a href="ai-assistant.html" class="sidebar-link">AI Assistant</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Story Planning</div>
+    <a href="scene-navigator.html" class="sidebar-link">Scene Navigator</a>
+    <a href="index-cards.html" class="sidebar-link">Index Cards</a>
+    <a href="beat-board.html" class="sidebar-link">Beat Board</a>
+    <a href="outline.html" class="sidebar-link">Outline</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Characters &amp; Notes</div>
+    <a href="characters.html" class="sidebar-link">Character Profiles</a>
+    <a href="script-notes.html" class="sidebar-link">Script Notes</a>
+    <a href="sidekick.html" class="sidebar-link">Sidekick</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Analysis</div>
+    <a href="script-statistics.html" class="sidebar-link">Script Statistics &amp; Timing</a>
+    <a href="table-read.html" class="sidebar-link">Table Read</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Production</div>
+    <a href="tags.html" class="sidebar-link">Tags &amp; Entities</a>
+    <a href="locations.html" class="sidebar-link">Location Profiles</a>
+    <a href="scene-details.html" class="sidebar-link">Scene Details</a>
+    <a href="revision-mode.html" class="sidebar-link">Revision Mode</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Projects &amp; Files</div>
+    <a href="projects.html" class="sidebar-link">Managing Projects</a>
+    <a href="version-history.html" class="sidebar-link active">Version History</a>
+    <a href="backups.html" class="sidebar-link">Backups &amp; Recovery</a>
+    <a href="import-export.html" class="sidebar-link">Import &amp; Export</a>
+    <a href="format-compatibility.html" class="sidebar-link">Format Compatibility</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Collaboration</div>
+    <a href="collaboration.html" class="sidebar-link">Real-Time Collaboration</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Customization</div>
+    <a href="themes.html" class="sidebar-link">Themes</a>
+    <a href="page-setup.html" class="sidebar-link">Page Setup</a>
+    <a href="keyboard-shortcuts.html" class="sidebar-link">Keyboard Shortcuts</a>
+    <a href="accessibility.html" class="sidebar-link">Accessibility</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Developers</div>
+    <a href="plugin-development.html" class="sidebar-link">Plugin &amp; Add-on Development</a>
+  </div>
+</nav>
+
+<main class="main">
+  <div class="content">
+
+    <div class="breadcrumb">
+      <a href="index.html">Home</a><span class="sep">/</span>Version History
+    </div>
+
+    <h1>Version History</h1>
+    <p class="page-subtitle">Check in drafts, compare versions, and restore previous work.</p>
+
+    <h2 id="what-is-version-history">What Is Version History?</h2>
+
+    <p>OpenDraft has built-in version control (powered by Git under the hood). Every time you <strong>check in</strong> your script, a snapshot is saved. You can view, compare, and restore any of these snapshots at any time.</p>
+
+    <p>Think of it as a time machine for your screenplay &mdash; you can always go back to any point.</p>
+
+    <h2 id="check-in">Checking In</h2>
+
+    <ol class="steps">
+      <li>Go to <strong>File &gt; Versions &gt; Check In</strong> (or use the keyboard shortcut).</li>
+      <li>Enter a brief message describing what you changed (e.g., "Finished scene 5 rewrite" or "Added new character Maria").</li>
+      <li>Click <strong>Check In</strong>.</li>
+    </ol>
+
+    <p>Your script's current state is now saved as a version.</p>
+
+    <div class="callout callout-tip">
+      <span class="callout-icon">&#128161;</span>
+      <div class="callout-content">
+        <p><strong>When to check in:</strong></p>
+        <ul>
+          <li>After finishing a scene or sequence</li>
+          <li>Before making major changes you might want to undo</li>
+          <li>Before sending a draft to someone for review</li>
+          <li>At the end of each writing session</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2 id="view-history">Viewing History</h2>
+
+    <p>Access version history from <strong>File &gt; Versions &gt; Version History</strong> or from the <strong>Versions</strong> tab in the project view.</p>
+
+    <p>The version list shows:</p>
+    <ul>
+      <li><strong>Message</strong> &mdash; The description you wrote when checking in</li>
+      <li><strong>Date</strong> &mdash; When the version was created (with relative time, e.g., "2 hours ago")</li>
+      <li><strong>Author</strong> &mdash; Who made the check-in</li>
+    </ul>
+
+    <h2 id="view-version">Viewing a Past Version</h2>
+
+    <p>Click <strong>View</strong> on any version to open it in a read-only editor. This shows exactly what your script looked like at that point in time.</p>
+
+    <div class="screenshot">
+      <img src="../images/macos/version_history_appstore.png" alt="Version History panel showing saved versions with View and Restore buttons">
+    </div>
+
+    <p>When viewing a past version, a gold banner at the top indicates you are in read-only mode, showing the version hash and a <strong>Back to Current Version</strong> button.</p>
+
+    <div class="screenshot">
+      <img src="../images/macos/version_history_view_appstore.png" alt="Viewing a past version in read-only mode with gold banner showing version hash">
+    </div>
+
+    <h2 id="compare">Comparing Versions</h2>
+
+    <p>Compare your current script against any previous version:</p>
+    <ol>
+      <li>Go to <strong>File &gt; Versions &gt; Compare with Version</strong></li>
+      <li>Select the version to compare against</li>
+      <li>The diff view shows the two drafts side by side, unified, or changes only: green for additions,
+          red for deletions, amber for lines rewritten in place with the changed words marked, and blue for
+          lines that moved elsewhere</li>
+    </ol>
+
+    <p>The summary counts each kind and lists the scenes and characters affected. A moved line remembers the
+       scene it came from, shown when you hover it. Deleted lines stay in their original reading position
+       when the preceding line moves elsewhere. A renamed scene appears once in the summary, under its
+       new name.</p>
+
+    <p>Rewrite matching compares shared content words, counting repeated words only as often as they
+       occur in both lines. Most lines need at least 50% similarity; dialogue under the same named
+       speaker uses 45%, so a modest expansion can still appear as a rewrite. This is a text-matching
+       heuristic: heavily rewritten lines may still appear as a deletion and an addition.</p>
+
+    <p>See <a href="revision-mode.html">Revision Mode &amp; Track Changes</a> for more details on the diff view.</p>
+
+    <h2 id="drafts">Drafts and Passes in One Script</h2>
+
+    <p>A check-in is a snapshot you look back at. A <strong>draft</strong> is a text you can go back to and keep writing. <strong>File &gt; Versions &gt; Drafts&hellip;</strong> keeps every draft and pass of a script inside the script, as a tree, and opens up to three of them side by side.</p>
+
+    <ol class="steps">
+      <li>Choose <strong>New Draft</strong> to start the next draft, or <strong>New Pass</strong> for work within a draft, such as a dialogue pass. It starts as a copy of the selected draft and becomes the current one. Type a name for it, or keep the one offered.</li>
+      <li>Close the window and write. The current draft is the script: it is what prints, exports and counts pages.</li>
+      <li>To go back to another draft, select it and choose <strong>Work on This Draft</strong>. The draft you leave is kept as you left it.</li>
+    </ol>
+
+    <p>Passes sit under their draft. If you start a second draft from the same one, for example to try another ending, it is indented as a branch.</p>
+
+    <p>Tick two or three drafts to read them side by side, oldest on the left. With <strong>Scroll Together</strong> on, they stay level on the lines they share, even where scenes were added or cut. <strong>Show Changes</strong> marks what differs from the draft beside it: <strong>+</strong> added, <strong>&minus;</strong> cut, <strong>~</strong> changed, with the changed words marked, and <strong>&#8597;</strong> moved.</p>
+
+    <ul>
+      <li>Notes, tags, beats, character profiles, page setup and the script&rsquo;s format are shared by all its drafts. Only the text is separate.</li>
+      <li>Switching drafts starts the undo history again.</li>
+      <li>The drafts are saved with the script in a project and in OpenDraft (.odraft) files. Other formats, such as Final Draft and Fountain, hold the current draft only.</li>
+      <li>In a live session the drafts are shared with everyone who joins, and you cannot switch between them until it ends.</li>
+      <li>Versions of OpenDraft without this feature open the current draft, and drop the others if they save the script.</li>
+    </ul>
+
+    <h2 id="compare-file">Comparing with a File</h2>
+
+    <p>When a draft comes back from someone else &mdash; a co-writer&rsquo;s Final Draft file, a producer&rsquo;s PDF, a Word copy with their changes &mdash; you can see what they changed without opening it:</p>
+    <ol>
+      <li>Go to <strong>File &gt; Versions &gt; Compare with File&hellip;</strong></li>
+      <li>Choose the file. It can be in any format <strong>Import</strong> reads; a PDF or RTF file opens in a preview first, so you can correct misread lines; nothing in your script changes there.</li>
+      <li>The same diff view opens, with your script on the left and the file on the right: green for what the file adds, red for what it cuts, amber for lines it rewrites and blue for lines it moves.</li>
+      <li>Press <strong>Escape</strong> or the close button to go back to your script. If the file could not be read in full, a message says what was left out.</li>
+    </ol>
+    <p>The file is only read. Your script, its settings and its versions are left exactly as they were, so close the view and copy across what you want to keep. A script with pending suggestions is compared as it prints, without them. Title pages are left out, since every app lays them out its own way.</p>
+
+    <h2 id="restore">Restoring a Version</h2>
+
+    <p>If you want to go back to a previous version:</p>
+
+    <ol class="steps">
+      <li>Open Version History.</li>
+      <li>Find the version you want to restore.</li>
+      <li>Click <strong>Restore</strong>.</li>
+      <li>Your script is updated to match that version. A new version is automatically created (so you can always undo the restore).</li>
+    </ol>
+
+    <div class="callout callout-info">
+      <span class="callout-icon">&#8505;&#65039;</span>
+      <div class="callout-content">
+        <p><strong>Safe to restore:</strong> Restoring a version doesn't delete any history. It creates a new version that matches the old one. You can always restore back to where you were.</p>
+      </div>
+    </div>
+
+    <h2 id="paragraph-history">Every Line&rsquo;s History</h2>
+    <p>To see how a single line changed, put the cursor in it and choose <strong>Edit &gt; Paragraph History&hellip;</strong>, or right-click it and choose <strong>Paragraph History</strong>. OpenDraft follows the paragraph back through your checkpoints, comparing each one with the next, newest first, so a line you rewrote several times is still found. Each different text it had is listed once, with the checkpoint it comes from and how many older checkpoints held the same words; the words that differ from today&rsquo;s text are highlighted.</p>
+    <p><strong>Restore this text</strong> puts that version of the paragraph back, element type included, and leaves the rest of the script alone. It is one edit, so <strong>Undo</strong> brings the newer text back. A paragraph that came from another scene says which one it was in, and one that was cut for a while and then brought back keeps the history from before the cut. The list ends at the checkpoint the paragraph was added after.</p>
+
+    <h3 id="cut-lines">Lines You Cut</h3>
+    <p>The <strong>Cut lines</strong> tab of the same window lists what has left the script, the most recent cut first. Lines cut together are shown together, with the scene they were in, who was speaking, and the last checkpoint that had them. <strong>Earlier text</strong> under a line opens the wordings it had before that. Type in <strong>Find a cut line</strong> to search all of them, earlier wordings included.</p>
+    <p><strong>Put back</strong> returns the lines to where they were, after the nearest line that is still there. That is one edit too, so <strong>Undo</strong> takes them out again.</p>
+    <p>The history reads up to the 50 most recent checkpoints of the script, so it needs the script saved in a project with at least one check-in. It knows what each checkpoint holds, not what happened in between: a line you wrote and cut without checking in was never recorded. Lines are recognised by their words and their neighbours, so a line that was moved <em>and</em> completely rewritten between two checkpoints shows as one line cut and another added.</p>
+
+    <h2 id="delete">Deleting a Version</h2>
+
+    <p>To tidy up the history, remove the checkpoints you no longer need:</p>
+
+    <ol class="steps">
+      <li>Open Version History.</li>
+      <li>Click <strong>Delete</strong> on the version you want to remove, then confirm.</li>
+    </ol>
+
+    <p>Only that checkpoint goes. Your scripts as they are now, and every other version, stay exactly as they were.</p>
+
+    <div class="callout callout-warning">
+      <span class="callout-icon">&#9888;&#65039;</span>
+      <div class="callout-content">
+        <p><strong>Deleting cannot be undone.</strong> Unlike a restore, a deleted version is gone for good.</p>
+      </div>
+    </div>
+
+    <h2 id="save-vs-checkin">Save vs. Check In</h2>
+
+    <table>
+      <thead>
+        <tr><th>Action</th><th>What it does</th><th>When to use</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Save</strong> (<kbd>&#8984;</kbd><kbd>S</kbd>)</td>
+          <td>Saves your current work to disk</td>
+          <td>Frequently, as you write</td>
+        </tr>
+        <tr>
+          <td><strong>Check In</strong></td>
+          <td>Creates a named version snapshot you can view, compare, and restore</td>
+          <td>At milestones (finished scene, end of session, before major changes)</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2 id="backups">Backups</h2>
+
+    <p>
+      Version History lives <em>inside</em> OpenDraft&rsquo;s database. Backups are
+      ordinary files <em>outside</em> it, written on a timer into a folder you
+      choose, so they survive even if something happens to the app&rsquo;s data.
+      Use both: check in at milestones, and let backups run quietly in the
+      background.
+    </p>
+
+    <p>
+      Backups work on the desktop and on phones and tablets. See
+      <a href="backups.html">Backups &amp; Recovery</a> for choosing a folder,
+      what gets written, <strong>Back Up Now</strong>, and restoring a copy.
+    </p>
+
+    <div class="page-nav">
+      <a href="projects.html">
+        <span class="nav-label">&larr; Previous</span>
+        <span class="nav-title">Managing Projects</span>
+      </a>
+      <a href="backups.html" class="nav-next">
+        <span class="nav-label">Next &rarr;</span>
+        <span class="nav-title">Backups &amp; Recovery</span>
+      </a>
+    </div>
+
+  </div>
+  <footer class="footer">
+    OpenDraft User Manual &middot; v2.22.0 &middot; Made by Proteus Technologies
+  </footer>
+</main>
+
+<script src="search.js"></script>
+</body>
+</html>

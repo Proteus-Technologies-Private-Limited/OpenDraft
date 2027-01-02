@@ -142,8 +142,8 @@
   "layout": {
     "title": "Layout",
     "tabs": {
-      "panels": "Painéis",
-      "toolbar": "Barra de ferramentas e de status"
+      "panels": "Painéis laterais",
+      "toolbar": "Barra de ferramentas"
     },
     "quickSwitch": "Troca rápida de layout",
     "close": "Fechar",
@@ -155,14 +155,16 @@
       "nav-end": "Navegador à direita",
       "nav-bottom": "Navegador embaixo",
       "split": "Navegador dividido",
-      "custom": "Personalizado"
+      "custom": "Personalizado",
+      "sidebar": "Barra lateral"
     },
     "presetHints": {
-      "classic": "O layout de sempre",
+      "classic": "O layout da versão 2",
       "nav-end": "Todo o Navegador à direita",
       "nav-bottom": "O Navegador abaixo da página",
       "split": "Seus painéis distribuídos",
-      "saved": "Salvo neste dispositivo"
+      "saved": "Salvo neste dispositivo",
+      "sidebar": "Ícones à direita, um painel por vez"
     },
     "docks": {
       "left": "Esquerda",
@@ -214,7 +216,7 @@
       "toolbarButtonHint": "Abre {{name}} onde quer que esteja.",
       "navigatorTag": "Navegador",
       "addOnTag": "Complemento",
-      "reset": "Voltar ao Clássico",
+      "reset": "Redefinir para Barra lateral",
       "dragGroup": "Mover o grupo {{name}}",
       "dragPanel": "Mover {{name}}",
       "moveGroupTo": "Onde o grupo {{name}} abre",
@@ -296,7 +298,9 @@
       "center": "Centro",
       "footerOnly": "As linhas de status ficam só na barra de status.",
       "narrowFooterNote": "Num telefone ou numa janela estreita, a barra de status mantém sua linha de status. Os controles, o centro e a cor de revisão abrem numa fileira acima dela pela seta na ponta.",
-      "phoneIconsNote": "Num telefone a barra de ferramentas mostra só ícones: uma fileira não tem espaço para os nomes."
+      "phoneIconsNote": "Num telefone a barra de ferramentas mostra só ícones: uma fileira não tem espaço para os nomes.",
+      "zoomMenu": "Menu suspenso",
+      "statusRest": "Abrir as linhas que não aparecem pela seta no fim"
     },
     "modes": {
       "icon": "Ícone",
@@ -308,13 +312,15 @@
       "default": "Padrão",
       "writing": "Escrita",
       "review": "Revisão",
-      "everything": "Tudo"
+      "everything": "Tudo",
+      "classic": "Clássico"
     },
     "toolbarPresetHints": {
-      "default": "As duas barras exatamente como sempre foram.",
+      "default": "O que a maioria usa, com o resto a um clique.",
       "writing": "Só os controles usados ao escrever, com o zoom na barra de status.",
       "review": "Arquivos, visualizações, notas e o seletor de layout.",
-      "everything": "Todos os controles integrados."
+      "everything": "Todos os controles integrados.",
+      "classic": "As duas barras como eram na versão 2."
     },
     "items": {
       "undoRedo": {
@@ -422,6 +428,22 @@
       "statusPage": {
         "label": "Página",
         "description": "A página onde está o cursor e quantas existem."
+      },
+      "basics": {
+        "label": "Negrito, itálico, sublinhado",
+        "description": "Os três estilos mais usados, com fontes, tamanhos, cores e alinhamento atrás de ▾."
+      },
+      "addNote": {
+        "label": "Adicionar nota",
+        "description": "Coloque uma nota nas palavras selecionadas ou na linha atual."
+      },
+      "viewSwitch": {
+        "label": "Roteiro, cartões, quadro, estrutura",
+        "description": "Alterne entre o roteiro, os cartões, o quadro de beats e a estrutura."
+      },
+      "focus": {
+        "label": "Modo de foco",
+        "description": "Só a página, em tela cheia, com as opções atrás de ▾."
       }
     },
     "labels": {
@@ -459,7 +481,10 @@
       "switchToDark": "Mudar para o tema escuro",
       "navigator": "Navegador",
       "zoomOut": "Reduzir zoom",
-      "zoomIn": "Aumentar zoom"
+      "zoomIn": "Aumentar zoom",
+      "focusOptions": "Opções do modo de foco",
+      "moreFormatting": "Mais formatação",
+      "addNote": "Adicionar nota"
     },
     "views": {
       "script": "Roteiro",
@@ -473,6 +498,33 @@
       "over": "{{name}} está sobre {{target}}.",
       "dropped": "{{name}} solto em {{target}}.",
       "cancelled": "A movimentação de {{name}} foi cancelada."
+    },
+    "sideBar": {
+      "title": "Barra lateral",
+      "customise": "Personalizar a barra lateral",
+      "onePanel": "Abrir um painel por vez",
+      "keepOpen": "Manter vários painéis abertos",
+      "show": "Mostrar a barra lateral de ícones de painéis"
+    },
+    "titleBar": {
+      "heading": "A barra superior mostra",
+      "document": "Nome do roteiro",
+      "save": "Luz de salvamento",
+      "command": "Localizar um comando",
+      "share": "Compartilhar",
+      "settings": "Configurações",
+      "account": "Conta"
+    },
+    "phone": {
+      "bar": "Barra do telefone",
+      "more": "Mais",
+      "commands": "Comandos",
+      "scriptDetails": "Detalhes do roteiro",
+      "elements": "Elementos",
+      "foldElements": "Recolher a barra de elementos",
+      "hideKeyboard": "Ocultar o teclado",
+      "scrub": "Arraste para percorrer o roteiro",
+      "hint": "Escolha até {{count}} botões para a barra abaixo do roteiro. Os outros ficam em Mais. Mantenha a barra pressionada para voltar aqui."
     }
   }
 }

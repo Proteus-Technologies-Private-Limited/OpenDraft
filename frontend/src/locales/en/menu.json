@@ -133,7 +133,7 @@
     "revisingIn": "Revising in {{color}}",
     "elementNumbersAutomatic": "Element numbers flow automatically again",
     "elementReferencesLocked": "Element references locked; inserted lines get suffixes",
-    "suggestingOn": "Suggesting: your edits are now suggestions. Tools → Review Suggestions… to see them.",
+    "suggestingOn": "Suggesting: your edits are now suggestions. Edit → Review Suggestions… to see them.",
     "upToDate": "OpenDraft {{version}} is the latest version.",
     "updateUnreachable": "Could not check for updates. Check your connection.",
     "updateFailed": "Could not check for updates.",
@@ -456,7 +456,8 @@
     "midnightTip": "Dark pages in a softer gray, for a dim room",
     "typewriterMarkOff": "No Writing-Line Mark",
     "typewriterMarkUnderline": "Underline the Writing Line",
-    "typewriterMarkFrame": "Frame the Writing Line"
+    "typewriterMarkFrame": "Frame the Writing Line",
+    "sidePanel": "Side Panel"
   },
   "tools": {
     "tools": "Tools",
@@ -550,7 +551,10 @@
     "selfCheckTip": "Answer the questions a reader is likely to ask before you send the script out, and compare your answers draft by draft"
   },
   "palette": {
-    "nothing": "No command matches “{{query}}”"
+    "nothing": "No command matches “{{query}}”",
+    "commands": "Commands",
+    "commandsOnly": "Searches commands, not your script",
+    "findInScript": "Find in the script instead"
   },
   "help": {
     "help": "Help",
@@ -566,7 +570,8 @@
     "aboutOpenDraft": "About Open Draft",
     "diagnostics": "Diagnostics",
     "rateOpenDraft": "Rate OpenDraft…",
-    "menuTip": "User manual, about and diagnostics"
+    "menuTip": "User manual, about and diagnostics",
+    "language": "Language…"
   },
   "fab": {
     "title": "Menu (drag to reposition)"
@@ -660,5 +665,24 @@
   },
   "project": {
     "menu": "Project"
+  },
+  "story": {
+    "story": "Story"
+  },
+  "production": {
+    "elementNumbers": "Element Numbers",
+    "checkAndReport": "Check and Report"
+  },
+  "titleBar": {
+    "share": "Share",
+    "shareTip": "Write together or send a copy to read",
+    "commandTip": "Every menu command, by name. To find words in the script, use Find."
+  },
+  "whatMoved": {
+    "title": "OpenDraft 3.0 has a simpler layout",
+    "menus": "Everything you had is still here. The Tools menu is now two: {{story}} and {{production}}.",
+    "bars": "The icons at the side open your panels, and “{{command}}” finds anything by name. You can change every bar in View › Menu & Toolbar.",
+    "phone": "The round button at the top holds every menu. Press and hold the bar below the script to choose its buttons.",
+    "classic": "Use the classic layout"
   }
 }

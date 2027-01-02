@@ -441,7 +441,7 @@
     "search": "Buscar ajustes",
     "noMatch": "Ningún ajuste coincide con “{{query}}”.",
     "general": "General",
-    "generalDesc": "El idioma y cómo responde el editor mientras escribes.",
+    "generalDesc": "Cómo se comporta el editor mientras escribes.",
     "saving": "Guardado y copias de seguridad",
     "savingDesc": "Cuándo se guarda tu trabajo, dónde van los proyectos nuevos y las copias de seguridad.",
     "writing": "Herramientas de escritura",
@@ -452,13 +452,19 @@
     "accountDesc": "Inicio de sesión, seguridad y valores predeterminados de las invitaciones de colaboración.",
     "advanced": "Avanzado",
     "advancedDesc": "Direcciones de servidor, para instalaciones propias.",
-    "advancedNote": "Cambia esto solo si tienes tu propio servidor de OpenDraft."
+    "advancedNote": "Cambia esto solo si tienes tu propio servidor de OpenDraft.",
+    "thisScript": "Este guion",
+    "app": "La aplicación",
+    "appearance": "Apariencia",
+    "appearanceDesc": "Los colores de OpenDraft y de sus páginas.",
+    "shortcutsDesc": "Las teclas que ejecutan los comandos de OpenDraft."
   },
   "language": {
     "title": "Idioma",
     "description": "El idioma de los menús, los cuadros de diálogo y los mensajes. Tus guiones y exportaciones no cambian.",
     "system": "Idioma del dispositivo ({{language}})",
-    "failed": "No se pudo cambiar el idioma."
+    "failed": "No se pudo cambiar el idioma.",
+    "filter": "Buscar un idioma"
   },
   "printing": {
     "title": "Impresión",
@@ -474,8 +480,8 @@
   },
   "tableRead": {
     "title": "Voces de la lectura de mesa",
-    "descriptionDevice": "Las voces que Herramientas → Lectura de mesa usa para leer el guion en voz alta: las instaladas en este dispositivo o un proveedor de voz con IA. La voz de cada personaje se elige en su ficha, en el panel Personajes.",
-    "descriptionComputer": "Las voces que Herramientas → Lectura de mesa usa para leer el guion en voz alta: las instaladas en este equipo o un proveedor de voz con IA. La voz de cada personaje se elige en su ficha, en el panel Personajes."
+    "descriptionDevice": "Las voces que Historia → Lectura de mesa usa para leer el guion en voz alta: las instaladas en este dispositivo o un proveedor de voz con IA. La voz de cada personaje se elige en su ficha, en el panel Personajes.",
+    "descriptionComputer": "Las voces que Historia → Lectura de mesa usa para leer el guion en voz alta: las instaladas en este equipo o un proveedor de voz con IA. La voz de cada personaje se elige en su ficha, en el panel Personajes."
   },
   "editing": {
     "title": "Edición",
@@ -597,5 +603,11 @@
       "muted": "El texto secundario es difícil de leer sobre uno de los fondos ({{ratio}}:1). Procura llegar a 4.5:1 o más.",
       "ink": "El texto de la página es difícil de leer sobre la página ({{ratio}}:1). Procura llegar a 4.5:1 o más."
     }
+  },
+  "script": {
+    "template": "Plantilla de formato"
+  },
+  "bubble": {
+    "label": "Mostrar el formato junto a las palabras seleccionadas con el ratón"
   }
 }

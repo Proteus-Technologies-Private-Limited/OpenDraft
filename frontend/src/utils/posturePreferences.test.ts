@@ -6,6 +6,11 @@ describe('foldable posture choices', () => {
     expect(postureChoices({}, 'folded')).toEqual({ toolbarMode: 'hidden', viewLayout: 'phone' });
     expect(postureChoices({}, 'open')).toEqual({ toolbarMode: 'compact', viewLayout: 'page' });
   });
+  it('starts a folded screen with the phone bars when the layout has them, and keeps a saved choice', () => {
+    expect(postureChoices({}, 'folded', 'comfortable').toolbarMode).toBe('comfortable');
+    expect(postureChoices({}, 'open', 'comfortable').toolbarMode).toBe('compact');
+    expect(postureChoices({ toolbarMode: 'hidden' }, 'folded', 'comfortable').toolbarMode).toBe('hidden');
+  });
   it('migrates explicit choices to both postures without mutating ordinary settings', () => {
     const saved: PosturePreferences = { toolbarMode: 'comfortable', viewLayout: 'page' };
     expect(migratePosturePreferences(saved)).toEqual({ folded: saved, open: saved });

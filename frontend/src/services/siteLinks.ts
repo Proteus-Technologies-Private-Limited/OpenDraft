@@ -18,5 +18,9 @@ export const DOWNLOAD_APPS_URL = `${WEBSITE_URL}#download`;
 
 export const BLOG_URL = `${SITE_ORIGIN}/blog/`;
 
-/** The published user manual, for "read online" links. */
-export const MANUAL_SITE_URL = `${SITE_ORIGIN}/user-manual/`;
+/**
+ * The published user manual, for "read online" links. 3.x's own address:
+ * /user-manual/ shows the latest stable release's manual, which is 2.x until
+ * 3.0.0 is out (docs/RELEASE.md, "The 2.x and 3.0 lines").
+ */
+export const MANUAL_SITE_URL = `${SITE_ORIGIN}/user-manual/3/`;

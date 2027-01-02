@@ -34,7 +34,8 @@ class FoldableRegressions(unittest.TestCase):
         # editor loads more modules than Chromium's default 250 entries, and
         # a module fetched after the buffer filled has none.
         self.page.add_init_script("performance.setResourceTimingBufferSize(5000);"
-                                  "localStorage.setItem('opendraft:viewState', JSON.stringify({navigatorOpen:false}));")
+                                  "localStorage.setItem('opendraft:viewState', JSON.stringify({navigatorOpen:false}));"
+                                  "localStorage.setItem('opendraft:whatMoved3Shown','1');")
         self.cdp = self.page.context.new_cdp_session(self.page)
         self.posture()
         self.page.goto(URL, wait_until='domcontentloaded', timeout=30000)
@@ -47,6 +48,9 @@ class FoldableRegressions(unittest.TestCase):
             const module = path => import(performance.getEntriesByType('resource')
                 .find(e => new URL(e.name).pathname === '/src/' + path + '.ts').name);
             window.testStore = (await module('stores/editorStore')).useEditorStore;
+            // These follow the 2.x bars and tab strip. test-script/v3 covers 3.0's own.
+            testStore.getState().applyToolbarPreset('classic');
+            testStore.getState().applyWorkspacePreset('classic');
             window.testTable = (await module('stores/tableReadStore')).useTableReadStore;
             window.testRegistry = (await module('plugins/registry')).pluginRegistry;
             const {default:React} = await import(performance.getEntriesByType('resource')
@@ -221,7 +225,7 @@ class FoldableRegressions(unittest.TestCase):
             self.assertGreaterEqual(start, -1)
             self.assertLessEqual(end, bars['left'] + 1)
         # Icons only still names every menu, and Help still opens.
-        for name in ('File', 'Edit', 'Format', 'View', 'Tools', 'Help'):
+        for name in ('File', 'Edit', 'Format', 'View', 'Story', 'Production', 'Help'):
             self.assertTrue(self.page.get_by_role('menuitem', name=name, exact=True).is_visible())
         self.page.get_by_role('menuitem', name='Help', exact=True).click()
         self.page.get_by_role('menuitem', name='Diagnostics', exact=True).wait_for()

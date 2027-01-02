@@ -18,6 +18,7 @@ import {
   TOOLBAR_PRESETS,
   TOOLBAR_PLUGIN_PREFIX,
   TOOLBAR_SIDES,
+  TITLE_ITEMS,
   allToolbarItemIds,
   barOf,
   canPlaceOn,
@@ -29,7 +30,9 @@ import {
   removeToolbarItem,
   setToolbarItemOptions,
   shiftToolbarItem,
+  showsTitleItem,
   splitBySide,
+  toggleTitleItem,
   toolbarItemDefinition,
   type ToolbarBar,
   type ToolbarBarLabel,
@@ -83,7 +86,7 @@ function BarRow({ id, bar, state, selected, onSelect, onChange }: {
   const mode = bar === 'top' && phone && (chosen === 'text' || chosen === 'both') ? 'icon' : chosen;
   const def = toolbarItemDefinition(id);
   const extra = def?.kind === 'zoom'
-    ? ` · ${t(`layout.toolbarTab.zoom${({ buttons: 'Buttons', slider: 'Slider', both: 'Both' } as const)[effectiveZoomStyle(bar, state.options[id])]}`)}`
+    ? ` · ${t(`layout.toolbarTab.zoom${({ menu: 'Menu', buttons: 'Buttons', slider: 'Slider', both: 'Both' } as const)[effectiveZoomStyle(bar, state.options[id])]}`)}`
     : def?.kind === 'layout' ? ` · ${(state.options[id]?.layoutStyle ?? 'menu') === 'menu' ? t('layout.toolbarTab.menu') : t('layout.toolbarTab.buttons')}` : '';
   const lone = bar === 'top' && state.bars.top.length === 1;
   return (
@@ -138,11 +141,13 @@ function AvailableRow({ id, selected, onSelect, onAdd }: { id: string; selected:
 }
 
 interface Props {
+  /** Which bar this tab arranges; a control can still be sent to the other one. */
+  bar: ToolbarBar;
   state: ToolbarLayoutState;
   setState: (next: ToolbarLayoutState) => void;
 }
 
-const BarsTab: React.FC<Props> = ({ state, setState }) => {
+const BarsTab: React.FC<Props> = ({ bar: tabBar, state, setState }) => {
   const { t } = useTranslation('toolbar');
   const {
     toolbarPreset, applyToolbarPreset, savedToolbarLayouts, saveToolbarLayout, applySavedToolbarLayout,
@@ -153,7 +158,7 @@ const BarsTab: React.FC<Props> = ({ state, setState }) => {
   );
   const metaOf = useToolbarItemMeta();
   const sensors = useLayoutSensors();
-  const [selected, setSelected] = useState<string>('zoom');
+  const [selected, setSelected] = useState<string>(tabBar === 'top' ? 'element' : 'zoom');
   const [dragging, setDragging] = useState<string | null>(null);
   const [naming, setNaming] = useState<string | null>(null);
   // A phone's toolbar shows icons whatever is chosen (Toolbar.tsx), so its
@@ -350,11 +355,11 @@ const BarsTab: React.FC<Props> = ({ state, setState }) => {
         {def?.kind === 'zoom' && (
           <LayoutRadioGroup as="div" className="layout-field" aria-label={t('layout.toolbarTab.zoomControl')}>
             <span>{t('layout.toolbarTab.zoomControl')}</span>
-            {(['buttons', 'slider', 'both'] as const).map((z) => (
+            {(['menu', 'buttons', 'slider', 'both'] as const).map((z) => (
               <button key={z} type="button" role="radio" aria-checked={effectiveZoomStyle(bar ?? 'bottom', options) === z}
                 className={`layout-radio${effectiveZoomStyle(bar ?? 'bottom', options) === z ? ' is-on' : ''}`}
                 onClick={() => setOptions({ zoomStyle: z })}>
-                {t(`layout.toolbarTab.zoom${({ buttons: 'Buttons', slider: 'Slider', both: 'Both' } as const)[z]}`)}
+                {t(`layout.toolbarTab.zoom${({ menu: 'Menu', buttons: 'Buttons', slider: 'Slider', both: 'Both' } as const)[z]}`)}
               </button>
             ))}
             <small>{t('layout.toolbarTab.zoomHint')}</small>
@@ -439,7 +444,7 @@ const BarsTab: React.FC<Props> = ({ state, setState }) => {
             )}
           </div>
           <div className="bars-defaults">
-            {(phone ? ['bottom'] as const : ['top', 'bottom'] as const).map((bar) => (
+            {(tabBar === 'top' && phone ? [] : [tabBar]).map((bar) => (
               <span key={bar} className="bars-default">
                 <span className="layout-muted">{bar === 'top' ? t('layout.toolbarTab.toolbarShows') : t('layout.toolbarTab.footerShows')}</span>
                 <LayoutRadioGroup as="span" className="layout-seg" aria-label={bar === 'top' ? t('layout.toolbarTab.toolbarShows') : t('layout.toolbarTab.footerShows')}>
@@ -456,6 +461,24 @@ const BarsTab: React.FC<Props> = ({ state, setState }) => {
           </div>
         </div>
 
+        {tabBar === 'top' && !phone && (
+          <fieldset className="bars-title-items">
+            <legend>{t('layout.titleBar.heading')}</legend>
+            {TITLE_ITEMS.map((id) => (
+              <label key={id} className="layout-inline-check">
+                <input type="checkbox" checked={showsTitleItem(state, id)} onChange={() => setState(toggleTitleItem(state, id))} />
+                {t(`layout.titleBar.${id}`)}
+              </label>
+            ))}
+          </fieldset>
+        )}
+        {tabBar === 'bottom' && (
+          <label className="layout-inline-check bars-title-items">
+            <input type="checkbox" checked={!!state.statusRest} onChange={() => setState({ ...state, statusRest: !state.statusRest })} />
+            {t('layout.toolbarTab.statusRest')}
+          </label>
+        )}
+
         <div className="bars-preview" aria-label={t('layout.toolbarTab.preview')}>
           <span className="layout-muted">{t('layout.toolbarTab.preview')} · {t('layout.toolbarTab.previewHint')}</span>
           {renderPreviewBar('top')}
@@ -464,8 +487,7 @@ const BarsTab: React.FC<Props> = ({ state, setState }) => {
         </div>
 
         <div className="bars-columns">
-          {renderList('top')}
-          {renderList('bottom')}
+          {renderList(tabBar)}
           <DropZone id="avail" as="section" className="bars-list bars-available" aria-label={t('layout.toolbarTab.available')}>
             <h3>{t('layout.toolbarTab.available')}</h3>
             <small className="layout-muted">{t('layout.toolbarTab.availableHint')}</small>

@@ -27,6 +27,7 @@ import {
   renameGroup,
   setDockArrange,
   setGroupMode,
+  setSideBar,
   shiftPanelInGroup,
   ungroup,
   NAVIGATOR_PANELS,
@@ -380,6 +381,17 @@ const PanelsTab: React.FC<Props> = ({ layout, setLayout }) => {
     <DndContext sensors={sensors} collisionDetection={layoutCollision} onDragStart={onDragStart} onDragEnd={onDragEnd}
       onDragCancel={() => setDragging(null)} accessibility={{ announcements }}>
       <div className="layout-panels">
+        <fieldset className="bars-title-items">
+          <legend>{t('layout.sideBar.title')}</legend>
+          <label className="layout-inline-check">
+            <input type="checkbox" checked={!!layout.sideBar} onChange={() => setLayout(setSideBar(layout, { sideBar: !layout.sideBar }))} />
+            {t('layout.sideBar.show')}
+          </label>
+          <label className="layout-inline-check">
+            <input type="checkbox" checked={!!layout.onePanel} onChange={() => setLayout(setSideBar(layout, { onePanel: !layout.onePanel }))} />
+            {t('layout.sideBar.onePanel')}
+          </label>
+        </fieldset>
         <aside className="layout-presets" aria-label={t('layout.panelsTab.presetsHeading')}>
           <h3>{t('layout.panelsTab.presetsHeading')}</h3>
           {presets.map((preset) => (

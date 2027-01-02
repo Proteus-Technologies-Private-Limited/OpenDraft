@@ -138,7 +138,7 @@
     "revisingIn": "Revisando en {{color}}",
     "elementNumbersAutomatic": "Los números de elemento vuelven a fluir automáticamente",
     "elementReferencesLocked": "Referencias de elementos bloqueadas; las líneas insertadas reciben sufijos",
-    "suggestingOn": "Sugiriendo: tus cambios ahora son sugerencias. Herramientas → Revisar sugerencias… para verlas.",
+    "suggestingOn": "Sugiriendo: tus cambios ahora son sugerencias. Editar → Revisar sugerencias… para verlas.",
     "upToDate": "OpenDraft {{version}} es la versión más reciente.",
     "updateUnreachable": "No se pudo buscar actualizaciones. Revisa tu conexión.",
     "updateFailed": "No se pudo buscar actualizaciones.",
@@ -461,7 +461,8 @@
     "midnightTip": "Páginas oscuras en un gris más suave, para una habitación con poca luz",
     "typewriterMarkOff": "Sin marca en la línea de escritura",
     "typewriterMarkUnderline": "Subrayar la línea de escritura",
-    "typewriterMarkFrame": "Enmarcar la línea de escritura"
+    "typewriterMarkFrame": "Enmarcar la línea de escritura",
+    "sidePanel": "Panel lateral"
   },
   "tools": {
     "tools": "Herramientas",
@@ -555,7 +556,10 @@
     "selfCheckTip": "Responde a las preguntas que probablemente se hará un lector antes de enviar el guion y compara tus respuestas borrador a borrador"
   },
   "palette": {
-    "nothing": "Ningún comando coincide con «{{query}}»"
+    "nothing": "Ningún comando coincide con «{{query}}»",
+    "commands": "Comandos",
+    "commandsOnly": "Busca comandos, no en tu guion",
+    "findInScript": "Buscar en el guion"
   },
   "help": {
     "help": "Ayuda",
@@ -571,7 +575,8 @@
     "aboutOpenDraft": "Acerca de Open Draft",
     "diagnostics": "Diagnóstico",
     "rateOpenDraft": "Valorar OpenDraft…",
-    "menuTip": "Manual del usuario, información y diagnóstico"
+    "menuTip": "Manual del usuario, información y diagnóstico",
+    "language": "Idioma…"
   },
   "fab": {
     "title": "Menú (arrastra para cambiar su posición)"
@@ -667,5 +672,24 @@
   },
   "project": {
     "menu": "Proyecto"
+  },
+  "story": {
+    "story": "Historia"
+  },
+  "production": {
+    "elementNumbers": "Números de elemento",
+    "checkAndReport": "Revisar e informar"
+  },
+  "titleBar": {
+    "share": "Compartir",
+    "shareTip": "Escribir juntos o enviar una copia para leer",
+    "commandTip": "Todos los comandos de los menús, por nombre. Para buscar palabras en el guion, usa Buscar."
+  },
+  "whatMoved": {
+    "title": "OpenDraft 3.0 tiene un diseño más sencillo",
+    "menus": "Todo lo que tenías sigue aquí. El menú Herramientas ahora son dos: {{story}} y {{production}}.",
+    "bars": "Los iconos del lateral abren tus paneles y «{{command}}» encuentra cualquier cosa por su nombre. Puedes cambiar todas las barras desde el menú Ver.",
+    "phone": "El botón redondo de arriba contiene todos los menús. Mantén pulsada la barra bajo el guion para elegir sus botones.",
+    "classic": "Usar el diseño clásico"
   }
 }

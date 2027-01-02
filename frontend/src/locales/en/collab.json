@@ -452,7 +452,7 @@
   "cowrite": {
     "useCode": "Use an invite code instead",
     "useCodeNoAccount": "Use an invite code, no account needed",
-    "intro": "Write together without accounts. Give each person a code; they enter it under Tools > Join Collaboration. The script is encrypted on your device, and the server passes it on without being able to read it.",
+    "intro": "Write together without accounts. Give each person a code; they enter it under File > Collaboration > Join Collaboration. The script is encrypted on your device, and the server passes it on without being able to read it.",
     "yourName": "Your name",
     "create": "Create Code",
     "copyCode": "Copy Code",

@@ -138,7 +138,7 @@
     "revisingIn": "Révision en {{color}}",
     "elementNumbersAutomatic": "La numérotation des éléments est de nouveau automatique",
     "elementReferencesLocked": "Références des éléments verrouillées ; les lignes insérées reçoivent des suffixes",
-    "suggestingOn": "Suggestions : vos modifications sont désormais des suggestions. Outils → Examiner les suggestions… pour les voir.",
+    "suggestingOn": "Suggestions : vos modifications sont désormais des suggestions. Édition → Examiner les suggestions… pour les voir.",
     "upToDate": "OpenDraft {{version}} est la dernière version.",
     "updateUnreachable": "Impossible de rechercher les mises à jour. Vérifiez votre connexion.",
     "updateFailed": "Impossible de rechercher les mises à jour.",
@@ -461,7 +461,8 @@
     "midnightTip": "Pages sombres dans un gris plus doux, pour une pièce peu éclairée",
     "typewriterMarkOff": "Pas de repère sur la ligne d’écriture",
     "typewriterMarkUnderline": "Souligner la ligne d’écriture",
-    "typewriterMarkFrame": "Encadrer la ligne d’écriture"
+    "typewriterMarkFrame": "Encadrer la ligne d’écriture",
+    "sidePanel": "Panneau latéral"
   },
   "tools": {
     "tools": "Outils",
@@ -555,7 +556,10 @@
     "selfCheckTip": "Répondre aux questions qu’un lecteur se posera sans doute avant d’envoyer le scénario, et comparer vos réponses d’une version à l’autre"
   },
   "palette": {
-    "nothing": "Aucune commande ne correspond à « {{query}} »"
+    "nothing": "Aucune commande ne correspond à « {{query}} »",
+    "commands": "Commandes",
+    "commandsOnly": "Cherche les commandes, pas dans votre scénario",
+    "findInScript": "Chercher plutôt dans le scénario"
   },
   "help": {
     "help": "Aide",
@@ -571,7 +575,8 @@
     "aboutOpenDraft": "À propos d’OpenDraft",
     "diagnostics": "Diagnostic",
     "rateOpenDraft": "Noter OpenDraft…",
-    "menuTip": "Manuel d’utilisation, à propos et diagnostic"
+    "menuTip": "Manuel d’utilisation, à propos et diagnostic",
+    "language": "Langue…"
   },
   "fab": {
     "title": "Menu (faire glisser pour déplacer)"
@@ -667,5 +672,24 @@
   },
   "project": {
     "menu": "Projet"
+  },
+  "story": {
+    "story": "Histoire"
+  },
+  "production": {
+    "elementNumbers": "Numéros d’éléments",
+    "checkAndReport": "Vérifier et analyser"
+  },
+  "titleBar": {
+    "share": "Partager",
+    "shareTip": "Écrire à plusieurs ou envoyer un exemplaire à lire",
+    "commandTip": "Toutes les commandes des menus, par leur nom. Pour chercher des mots dans le scénario, utilisez Rechercher."
+  },
+  "whatMoved": {
+    "title": "OpenDraft 3.0 a une présentation plus simple",
+    "menus": "Tout ce que vous aviez est toujours là. Le menu Outils est maintenant divisé en deux : {{story}} et {{production}}.",
+    "bars": "Les icônes sur le côté ouvrent vos panneaux, et « {{command}} » trouve tout par son nom. Vous pouvez modifier chaque barre depuis le menu Affichage.",
+    "phone": "Le bouton rond en haut contient tous les menus. Maintenez la barre sous le scénario enfoncée pour choisir ses boutons.",
+    "classic": "Utiliser la présentation classique"
   }
 }

@@ -14,7 +14,10 @@ import PanelsTab from './layout/PanelsTab';
 import { useLayoutFocus } from './layout/useLayoutFocus';
 import { focusableElements } from '../utils/modalAccessibility';
 import BarsTab from './layout/BarsTab';
+import PhoneTab from './layout/PhoneTab';
+import { usePhoneScreen } from '../hooks/usePhoneScreen';
 import { useWorkspaceLayoutChoices } from './toolbar/toolbarMeta';
+import { DEFAULT_WORKSPACE_PRESET } from '../utils/workspaceLayout';
 import { useWorkspaceDocksAvailable } from '../hooks/useWorkspaceDocks';
 import '../styles/workspaceLayout.css';
 
@@ -32,6 +35,7 @@ const LayoutDialog: React.FC = () => {
   // On a phone or narrow window the panels are overlays, not docks, so the
   // Panels tab and the layout switch would change nothing: only the bars.
   const docksAvailable = useWorkspaceDocksAvailable();
+  const phone = usePhoneScreen() && !!toolbarLayout.phoneBar;
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
   useEffect(() => {
@@ -48,10 +52,12 @@ const LayoutDialog: React.FC = () => {
   }, [layoutDialog, setLayoutDialog]);
 
   if (!layoutDialog) return null;
-  const activeTab = docksAvailable ? layoutDialog : 'toolbar';
+  const activeTab = (layoutDialog === 'panels' && !docksAvailable) || (layoutDialog === 'phone' && !phone) ? 'toolbar' : layoutDialog;
   const tabs = [
-    ...(docksAvailable ? [{ id: 'panels' as const, label: t('layout.tabs.panels') }] : []),
+    ...(phone ? [{ id: 'phone' as const, label: t('layout.phone.bar') }] : []),
     { id: 'toolbar' as const, label: t('layout.tabs.toolbar') },
+    ...(docksAvailable ? [{ id: 'panels' as const, label: t('layout.tabs.panels') }] : []),
+    { id: 'status' as const, label: t('layout.toolbarTab.onFooter') },
   ];
   const known = layouts.some((choice) => choice.id === workspacePreset);
 
@@ -122,13 +128,14 @@ const LayoutDialog: React.FC = () => {
             }}>
             {tab.id === activeTab && (tab.id === 'panels'
               ? <PanelsTab layout={workspaceLayout} setLayout={setWorkspaceLayout} />
-              : <BarsTab state={toolbarLayout} setState={setToolbarLayout} />)}
+              : tab.id === 'phone' ? <PhoneTab state={toolbarLayout} setState={setToolbarLayout} />
+              : <BarsTab bar={tab.id === 'status' ? 'bottom' : 'top'} state={toolbarLayout} setState={setToolbarLayout} />)}
           </div>
         ))}
 
         <div className="layout-dialog-footer">
           {activeTab === 'panels' ? (
-            <button type="button" className="layout-link" onClick={() => applyWorkspacePreset('classic')}>{t('layout.panelsTab.reset')}</button>
+            <button type="button" className="layout-link" onClick={() => applyWorkspacePreset(DEFAULT_WORKSPACE_PRESET)}>{t('layout.panelsTab.reset')}</button>
           ) : (
             <button type="button" className="layout-link" onClick={() => applyToolbarPreset('default')}>{t('layout.toolbarTab.reset')}</button>
           )}

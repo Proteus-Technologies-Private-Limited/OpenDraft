@@ -47,6 +47,7 @@ import { normalizeNoteThread, type NoteThread } from '../utils/noteThreads';
 import type { StoryRole } from '../utils/setupPayoff';
 import type { ContentMark } from '../utils/contentNotes';
 import {
+  classicToolbarLayout,
   defaultToolbarLayout,
   findToolbarPreset,
   normaliseSavedToolbarLayouts,
@@ -55,6 +56,7 @@ import {
   type ToolbarLayoutState,
 } from '../utils/toolbarLayout';
 import {
+  DEFAULT_WORKSPACE_PRESET,
   isWorkspacePreset,
   NAVIGATOR_PANELS,
   normaliseSavedWorkspaceLayouts,
@@ -64,6 +66,7 @@ import {
   type NavigatorPanelId,
   type SavedWorkspaceLayout,
   type WorkspaceLayout,
+  namedLayout,
 } from '../utils/workspaceLayout';
 import { formatActScenePage, type ActScene } from '../utils/actScenePages';
 import { useSettingsStore } from './settingsStore';
@@ -125,6 +128,7 @@ interface ViewState extends PosturePreferences {
   focusTypewriter?: boolean;
   focusDim?: 'off' | 'element' | 'scene';
   focusTypewriterMark?: 'off' | 'underline' | 'frame';
+  selectionBubble?: boolean;
   focusStrip?: boolean;
   focusPlain?: boolean;
   focusSound?: boolean;
@@ -174,6 +178,9 @@ function saveViewState(patch: Partial<ViewState>) {
   } catch { /* localStorage unavailable */ }
 }
 const _vs = loadViewState();
+
+/** A toolbar layout saved by 2.x, whose default preset is now called Classic. */
+const savedByTwo = (layout: unknown) => !!layout && ((layout as { version?: number }).version ?? 1) < 3;
 
 /** A deep copy of plain saved data, so a stored layout never shares arrays with the live one. */
 function structuredCloneSafe<T>(value: T): T {
@@ -1451,8 +1458,11 @@ interface EditorState {
   dockActive: Record<string, string>;
   setDockActive: (groupId: string, panel: string) => void;
   /** View → Layout…: which tab of the Layout dialog is open, if it is. */
-  layoutDialog: null | 'panels' | 'toolbar';
-  setLayoutDialog: (tab: null | 'panels' | 'toolbar') => void;
+  /** The side bar while the writer types on a touch screen: out of the way, or brought back. Null when not typing. */
+  typingSideBar: null | 'away' | 'shown';
+  setTypingSideBar: (state: null | 'away' | 'shown') => void;
+  layoutDialog: null | 'panels' | 'toolbar' | 'status' | 'phone';
+  setLayoutDialog: (tab: null | 'panels' | 'toolbar' | 'status' | 'phone') => void;
   /**
    * View → Focus Mode: full screen, menus and panels out of the way. Not
    * saved — every launch starts with the normal window. Its two options are.
@@ -1467,6 +1477,9 @@ interface EditorState {
   setFocusDim: (dim: 'off' | 'element' | 'scene') => void;
   /** Underline or frame the element typewriter scrolling holds in place. */
   focusTypewriterMark: 'off' | 'underline' | 'frame';
+  /** Formatting beside words selected with the mouse. */
+  selectionBubble: boolean;
+  setSelectionBubble: (on: boolean) => void;
   setFocusTypewriterMark: (mark: 'off' | 'underline' | 'frame') => void;
   /** In Focus Mode, show the word count, goal and page along the bottom. */
   focusStrip: boolean;
@@ -2380,7 +2393,7 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
     if (!key) return;
     const saved = loadViewState();
     if (!saved.byPosture) saveViewState({ byPosture: migratePosturePreferences(saved) });
-    const choices = postureChoices(saved, key);
+    const choices = postureChoices(saved, key, get().toolbarLayout.phoneBar ? 'comfortable' : 'hidden');
     const zoomLayout = currentZoomLayout(choices.viewLayout);
     const zoom = savedZoom(saved, zoomLayout);
     set({ ...choices, zoomLayout, ...(zoomLayout !== get().zoomLayout ? { zoomLevel: zoom } : {}) });
@@ -2475,15 +2488,21 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
   applyToolbarPreset: (preset) => {
     const found = findToolbarPreset(preset);
     if (!found) return;
-    // The default preset is today's bars exactly, labels and sides included.
-    const layout: ToolbarLayoutState = found.id === 'default'
-      ? defaultToolbarLayout()
-      : { ...get().toolbarLayout, bars: { top: [...found.bars.top], bottom: [...found.bars.bottom] } };
+    // Default and Classic are the app's own bars exactly, labels and sides
+    // included. What the writer took off the title bar stays off.
+    const current = get().toolbarLayout;
+    const bars = { top: [...found.bars.top], bottom: [...found.bars.bottom] };
+    const own = found.id === 'default' ? defaultToolbarLayout() : found.id === 'classic' ? classicToolbarLayout() : null;
+    const layout: ToolbarLayoutState = own
+      ? { ...own, ...(current.titleHidden ? { titleHidden: current.titleHidden } : {}) }
+      : { ...current, bars };
     set({ toolbarLayout: layout, toolbarPreset: found.id });
     saveViewState({ toolbarLayout: layout, toolbarPreset: found.id });
+    get().followFoldPosture(); // a folded screen's bars come with the layout
   },
-  // An unset preset means the writer has never arranged the bars.
-  toolbarPreset: _vs.toolbarPreset ?? 'default',
+  // An unset preset means the writer has never arranged the bars. A layout
+  // saved as 2.x's default keeps its bars, under the name they have now.
+  toolbarPreset: _vs.toolbarPreset === 'default' && savedByTwo(_vs.toolbarLayout) ? 'classic' : _vs.toolbarPreset ?? 'default',
   savedToolbarLayouts: normaliseSavedToolbarLayouts(_vs.toolbarLayouts),
   saveToolbarLayout: (label) => {
     const clean = label.trim().slice(0, 40);
@@ -2498,7 +2517,7 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
   applySavedToolbarLayout: (id) => {
     const saved = get().savedToolbarLayouts.find((entry) => entry.id === id);
     if (!saved) return;
-    const layout: ToolbarLayoutState = structuredCloneSafe({ version: saved.version, bars: saved.bars, options: saved.options, labels: saved.labels });
+    const layout: ToolbarLayoutState = structuredCloneSafe({ version: saved.version, bars: saved.bars, options: saved.options, labels: saved.labels, ...(saved.titleHidden ? { titleHidden: saved.titleHidden } : {}), ...(saved.statusRest ? { statusRest: true } : {}) });
     set({ toolbarLayout: layout, toolbarPreset: id });
     saveViewState({ toolbarLayout: layout, toolbarPreset: id });
   },
@@ -2510,10 +2529,12 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
   },
   workspaceLayout: normaliseWorkspaceLayout(_vs.workspaceLayout),
   setWorkspaceLayout: (layout) => {
-    set({ workspaceLayout: layout, workspacePreset: 'custom', navigatorClosed: [] });
-    saveViewState({ workspaceLayout: layout, workspacePreset: 'custom', navigatorClosed: [] });
+    // A change that is undone gives the layout its name back.
+    const workspacePreset = namedLayout(layout, get().savedWorkspaceLayouts) ?? 'custom';
+    set({ workspaceLayout: layout, workspacePreset, navigatorClosed: [] });
+    saveViewState({ workspaceLayout: layout, workspacePreset, navigatorClosed: [] });
   },
-  workspacePreset: _vs.workspacePreset ?? 'classic',
+  workspacePreset: _vs.workspacePreset ?? DEFAULT_WORKSPACE_PRESET,
   applyWorkspacePreset: (id) => {
     const saved = get().savedWorkspaceLayouts.find((entry) => entry.id === id);
     const layout = isWorkspacePreset(id) ? workspacePreset(id) : saved ? structuredCloneSafe(saved.layout) : null;
@@ -2539,6 +2560,8 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
   },
   dockActive: {},
   setDockActive: (groupId, panel) => set((s) => (s.dockActive[groupId] === panel ? {} : { dockActive: { ...s.dockActive, [groupId]: panel } })),
+  typingSideBar: null,
+  setTypingSideBar: (typingSideBar) => set({ typingSideBar }),
   layoutDialog: null,
   setLayoutDialog: (tab) => set({ layoutDialog: tab }),
   focusMode: false,
@@ -2548,6 +2571,8 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
   focusDim: _vs.focusDim === 'element' || _vs.focusDim === 'scene' ? _vs.focusDim : 'off',
   setFocusDim: (dim) => { set({ focusDim: dim }); saveViewState({ focusDim: dim }); },
   focusTypewriterMark: _vs.focusTypewriterMark === 'underline' || _vs.focusTypewriterMark === 'frame' ? _vs.focusTypewriterMark : 'off',
+  selectionBubble: _vs.selectionBubble ?? true,
+  setSelectionBubble: (on) => { set({ selectionBubble: on }); saveViewState({ selectionBubble: on }); },
   setFocusTypewriterMark: (mark) => { set({ focusTypewriterMark: mark }); saveViewState({ focusTypewriterMark: mark }); },
   focusStrip: _vs.focusStrip ?? false,
   setFocusStrip: (on) => { set({ focusStrip: on }); saveViewState({ focusStrip: on }); },

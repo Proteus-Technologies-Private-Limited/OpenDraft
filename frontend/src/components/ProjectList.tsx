@@ -19,10 +19,10 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { FaCloud, FaDesktop, FaArrowLeft, FaFolder, FaUserFriends, FaFileArchive, FaPlus } from 'react-icons/fa';
-import { api } from '../services/api';
+import { api, type ScriptMeta } from '../services/api';
 import { cloudApi } from '../services/cloudApi';
 import { offlineCloud } from '../services/offlineCloud';
-import { forgetLastSessionFor } from '../services/lastSession';
+import { forgetLastSessionFor, readLastSession } from '../services/lastSession';
 import { activeCloudCounterparts } from '../services/deviceProjectSync';
 import { isWeb, isDesktopTauri } from '../services/platform';
 import { getApiBase } from '../config';
@@ -64,6 +64,27 @@ type SortKey = 'custom' | 'name' | 'created' | 'updated' | 'color';
 
 interface ProjectWithCount extends ProjectInfo {
   script_count: number;
+  /** Its scripts, the one worked on last first. */
+  scripts: ScriptMeta[];
+}
+
+/** The script to go on with: the one open last, or the newest edit here. Live ones are joined from their project. */
+function scriptToContinue(projects: ProjectWithCount[], currentUser: string | null): { project: ProjectWithCount; script: ScriptMeta } | null {
+  const last = readLastSession(currentUser);
+  const project = projects.find((p) => p.id === last?.projectId);
+  const script = project?.scripts.find((item) => item.id === last?.scriptId);
+  if (project && script && !script.live) return { project, script };
+  let newest: { project: ProjectWithCount; script: ScriptMeta } | null = null;
+  for (const p of projects) {
+    const first = p.scripts.find((item) => !item.live);
+    if (first && (!newest || first.updated_at > newest.script.updated_at)) newest = { project: p, script: first };
+  }
+  return newest;
+}
+
+/** The opening lines of a script, as its first page. */
+function FirstPage({ preview }: { preview?: string }) {
+  return <div className="project-first-page" aria-hidden="true">{preview?.trim()}</div>;
 }
 
 // ── Sortable card wrapper ────────────────────────────────────────────────
@@ -77,6 +98,8 @@ interface SortableCardProps {
   onColor: (id: string, color: string) => void;
   onDelete: (id: string) => void;
   onRename: (id: string, name: string) => void;
+  /** The first page of the script worked on last. */
+  preview?: string;
   formatDate: (iso: string) => string;
 }
 
@@ -89,6 +112,7 @@ const SortableCard: React.FC<SortableCardProps> = ({
   onColor,
   onDelete,
   onRename,
+  preview,
   formatDate,
 }) => {
   const { t } = useTranslation(['projects', 'common']);
@@ -162,6 +186,7 @@ const SortableCard: React.FC<SortableCardProps> = ({
         />
       )}
 
+      <div className="project-card-page" onClick={() => !editing && onNavigate(project.id)}><FirstPage preview={preview} /></div>
       <div className="project-card-row">
         {/* Drag handle: only where dragging does something */}
         {sortKey === 'custom' && !shared && (
@@ -342,10 +367,10 @@ const ProjectList: React.FC = () => {
       const withCounts: ProjectWithCount[] = await Promise.all(
         projectList.map(async (p) => {
           try {
-            const scripts = await client.listScripts(p.id);
-            return { ...p, script_count: scripts.length };
+            const scripts = [...await client.listScripts(p.id)].sort((a, b) => b.updated_at.localeCompare(a.updated_at));
+            return { ...p, script_count: scripts.length, scripts };
           } catch {
-            return { ...p, script_count: 0 };
+            return { ...p, script_count: 0, scripts: [] };
           }
         }),
       );
@@ -361,6 +386,28 @@ const ProjectList: React.FC = () => {
   useEffect(() => {
     fetchProjects();
   }, [fetchProjects]);
+
+  // The first pages, once the list is on screen, a few projects at a time.
+  const [previews, setPreviews] = useState<Record<string, string>>({});
+  useEffect(() => {
+    const client = source === 'cloud' ? offlineCloud : api;
+    const queue = projects.filter((p) => p.scripts.length > 0);
+    let stopped = false;
+    const next = async (): Promise<void> => {
+      const project = queue.shift();
+      if (!project || stopped) return;
+      try {
+        const scripts = await client.listScripts(project.id, true);
+        if (!stopped) setPreviews((all) => ({ ...all, ...Object.fromEntries(scripts.map((item) => [item.id, item.preview ?? ''])) }));
+      } catch (err) {
+        console.warn('[ProjectList] could not read the first pages of a project', err);
+      }
+      return next();
+    };
+    void Promise.all([next(), next(), next()]);
+    return () => { stopped = true; };
+  }, [projects, source]);
+  const continueWith = React.useMemo(() => scriptToContinue(projects, cloudUserId ?? null), [projects, cloudUserId]);
 
   useEffect(() => {
     localStorage.setItem('opendraft:projectSort', sortKey);
@@ -735,6 +782,21 @@ const ProjectList: React.FC = () => {
           </div>
         </div>
       ) : (
+        <>
+        {continueWith && (
+          <button type="button" className="project-continue" onClick={() => navigate(
+            `/project/${continueWith.project.id}/${continueWith.script.format === 'treatment' ? 'treatment' : 'edit'}/${continueWith.script.id}`,
+            { state: { from: '/projects' } },
+          )}>
+            <FirstPage preview={previews[continueWith.script.id]} />
+            <span className="project-continue-text">
+              <span className="project-continue-kicker">{t('list.continue')}</span>
+              <strong>{continueWith.script.title}</strong>
+              <span className="project-card-meta">{continueWith.project.name} · {t('list.modified', { date: formatDate(continueWith.script.updated_at) })}</span>
+              <span className="project-continue-go">{t('list.continueOpen')}</span>
+            </span>
+          </button>
+        )}
         <DndContext
           sensors={sensors}
           collisionDetection={closestCenter}
@@ -759,6 +821,7 @@ const ProjectList: React.FC = () => {
                       onColor={handleColor}
                       onDelete={handleDelete}
                       onRename={handleRename}
+                      preview={previews[project.scripts[0]?.id]}
                       formatDate={formatDate}
                     />
                   ))}
@@ -785,6 +848,7 @@ const ProjectList: React.FC = () => {
                       onColor={handleColor}
                       onDelete={handleDelete}
                       onRename={handleRename}
+                      preview={previews[project.scripts[0]?.id]}
                       formatDate={formatDate}
                     />
                   ))}
@@ -793,6 +857,7 @@ const ProjectList: React.FC = () => {
             </>
           )}
         </DndContext>
+        </>
       )}
 
       {/* New Project Dialog */}

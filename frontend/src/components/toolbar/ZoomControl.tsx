@@ -12,10 +12,13 @@ import { useTranslation } from 'react-i18next';
 import { FaArrowsAltH, FaSearchMinus, FaSearchPlus } from 'react-icons/fa';
 import { useEditorFields } from '../../stores/editorStore';
 import type { ToolbarLabelMode, ToolbarZoomStyle } from '../../utils/toolbarLayout';
+import BarPopover from './BarPopover';
 
 export const ZOOM_MIN = 50;
 export const ZOOM_MAX = 300;
 export const ZOOM_STEP = 10;
+/** The levels the menu offers, as View › Zoom does. */
+const ZOOM_PRESETS = [50, 75, 100, 125, 150, 200, 300];
 /** Room left either side of the sheet when fitting it to the pane. */
 const FIT_GUTTER_PX = 32;
 
@@ -73,6 +76,34 @@ const ZoomControl: React.FC<Props> = ({ zoomStyle, label, className, editorMain 
   const showText = label === 'text' || label === 'both';
   const buttons = zoomStyle !== 'slider';
   const slider = zoomStyle !== 'buttons';
+
+  if (zoomStyle === 'menu') {
+    return (
+      <div className={`toolbar-group zoom-control${className ? ` ${className}` : ''}`}>
+        <BarPopover label={`${t('toolbar.zoom')}: ${zoomLevel}%`} face={<span className="zoom-menu-level">{zoomLevel}%</span>} popupClassName="bar-popover-zoom">
+          {(close) => (
+            <>
+              <div className="bar-popover-row">
+                {/* i18n-ignore: how it is labelled, not the label */}
+                <ZoomControl zoomStyle="both" label="icon" editorMain={editorMain} />
+              </div>
+              <div className="toolbar-views-sep" />
+              {ZOOM_PRESETS.map((level) => (
+                <button key={level} type="button" className="toolbar-views-action" aria-pressed={zoomLevel === level}
+                  onClick={() => { setZoomLevel(level); close(); }}>
+                  <span className="toolbar-context-check" aria-hidden="true">{zoomLevel === level ? '✓' : ''}</span>{`${level}%`}
+                </button>
+              ))}
+              <div className="toolbar-views-sep" />
+              <button type="button" className="toolbar-views-action" onClick={() => { fitWidth(); close(); }}>
+                <FaArrowsAltH aria-hidden="true" /> {t('status.zoomFitWidth')}
+              </button>
+            </>
+          )}
+        </BarPopover>
+      </div>
+    );
+  }
 
   return (
     <div className={`toolbar-group zoom-control${className ? ` ${className}` : ''}`} ref={wrapRef} role="group" aria-label={t('toolbar.zoom')}>

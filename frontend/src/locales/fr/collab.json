@@ -461,7 +461,7 @@
   "cowrite": {
     "useCode": "Utiliser un code d’invitation",
     "useCodeNoAccount": "Utiliser un code d’invitation, sans compte",
-    "intro": "Écrivez ensemble sans compte. Donnez un code à chaque personne, qui le saisit dans Outils > Rejoindre une collaboration. Le scénario est chiffré sur votre appareil, et le serveur le transmet sans pouvoir le lire.",
+    "intro": "Écrivez ensemble sans compte. Donnez un code à chaque personne, qui le saisit dans Fichier > Collaboration > Rejoindre une collaboration. Le scénario est chiffré sur votre appareil, et le serveur le transmet sans pouvoir le lire.",
     "yourName": "Votre nom",
     "create": "Créer un code",
     "copyCode": "Copier le code",

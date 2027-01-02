@@ -203,7 +203,7 @@
   "blocked": {
     "formatCompatibility": "Sugestões de formatação exigem um servidor e clientes de colaboração compatíveis. As sugestões de texto continuam disponíveis.",
     "lineBreak": "Não é possível sugerir uma quebra de linha dentro de um elemento — pressione Enter para criar uma nova linha.",
-    "alternates": "Versões de uma fala ou cena não podem ser adicionadas nem alternadas durante as sugestões. Desative Ferramentas → Sugerir alterações para fazer isso.",
+    "alternates": "Versões de uma fala ou cena não podem ser adicionadas nem alternadas durante as sugestões. Desative Editar → Sugerir alterações para fazer isso.",
     "formatConflict": "Esta seleção já tem uma sugestão de formatação de outra pessoa. Revise-a antes de alterar o mesmo estilo.",
     "formatting": "Esta formatação ainda não pode ser sugerida. Há suporte para negrito, itálico, sublinhado, tachado, subscrito e sobrescrito."
   },
@@ -244,6 +244,7 @@
     "chooseImage": "Escolha um arquivo de imagem",
     "insertImageFailed": "Falha ao inserir a imagem: {{error}}",
     "focusMode": "Modo foco — pressione Esc ou {{shortcut}} para sair",
+    "focusModeTouch": "Modo foco — para sair, toque no botão de menu e depois em {{path}}",
     "switchWindowFailed": "Não foi possível trocar de janela: {{error}}",
     "unsavedRestored": "Alterações não salvas restauradas da sua última sessão.",
     "changedOutsideLoaded": "{{name}} foi alterado fora do OpenDraft — essa versão foi carregada.",

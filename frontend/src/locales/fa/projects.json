@@ -335,7 +335,9 @@
     "newProjectItem": "پروژهٔ جدید…",
     "open": "باز کردن",
     "color": "رنگ",
-    "pinnedMark": "سنجاق‌شده"
+    "pinnedMark": "سنجاق‌شده",
+    "continue": "ادامهٔ نوشتن",
+    "continueOpen": "باز کردن فیلم‌نامه"
   },
   "view": {
     "file": {

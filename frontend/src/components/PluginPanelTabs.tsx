@@ -52,6 +52,8 @@ interface Props {
    *  state drives both the built-in and plugin panels. */
   onResizeKeyboard?: (width: number) => void;
   onResizePointerDown?: (e: React.PointerEvent) => void;
+  /** False where the side bar has the add-ons' icons (SideBar.tsx): the panel alone, no tabs. */
+  strip?: boolean;
 }
 
 export const PluginPanelTabs: React.FC<Props> = ({
@@ -60,6 +62,7 @@ export const PluginPanelTabs: React.FC<Props> = ({
   onResizePointerDown,
   onResizeKeyboard,
   onActiveChange,
+  strip = true,
 }) => {
   const { t } = useTranslation('menu');
   const panelPrefix = useId();
@@ -165,7 +168,7 @@ export const PluginPanelTabs: React.FC<Props> = ({
     onActiveChange?.(active ? { id: active.id, label: resolvePluginText(active.labelKey, active.label), activation } : null);
   }, [activeId, panels, activation, onActiveChange]);
 
-  if (panels.length === 0) return null;
+  if (panels.length === 0 || (!strip && !activeId)) return null;
 
   const active = activeId ? panels.find((p) => p.id === activeId) ?? null : null;
   const panelLabel = (p: PluginPanelEntry) => resolvePluginText(p.labelKey, p.label);
@@ -175,14 +178,15 @@ export const PluginPanelTabs: React.FC<Props> = ({
     // editor row, a workspace dock (a column, which stacked the strip under a
     // tall panel and off the screen) or a foldable's dock.
     <div className={'plugin-panel-tabs' + (active ? ' plugin-panel-tabs--open' : '')}>
-      {panels.filter(panel => panel.id !== active?.id).map(panel => (
+      {strip && panels.filter(panel => panel.id !== active?.id).map(panel => (
         <div key={panel.id} id={contentId(panel.id)} role="tabpanel" aria-labelledby={tabId(panel.id)} hidden />
       ))}
       {active && (
         <div
           ref={contentRef}
           className="plugin-panel-tabs__content" data-plugin-panel={active.id}
-          id={contentId(active.id)} role="tabpanel" aria-labelledby={tabId(active.id)} tabIndex={0}
+          id={contentId(active.id)} role={strip ? 'tabpanel' : 'region'} tabIndex={0}
+          aria-labelledby={strip ? tabId(active.id) : undefined} aria-label={strip ? undefined : panelLabel(active)}
           style={{ width, minWidth: width }}
         >
           {onResizePointerDown && (
@@ -215,7 +219,7 @@ export const PluginPanelTabs: React.FC<Props> = ({
           <active.component key={active.id} editor={editor} />
         </div>
       )}
-      <nav className="plugin-panel-tabs__strip" role="tablist" aria-orientation="vertical" aria-label={t('pluginPanels.tabs')}>
+      {strip && <nav className="plugin-panel-tabs__strip" role="tablist" aria-orientation="vertical" aria-label={t('pluginPanels.tabs')}>
         {panels.map((p) => {
           const isActive = p.id === activeId;
           return (
@@ -251,7 +255,7 @@ export const PluginPanelTabs: React.FC<Props> = ({
             </button>
           );
         })}
-      </nav>
+      </nav>}
     </div>
   );
 };

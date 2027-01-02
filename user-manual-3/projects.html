@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Managing Projects - OpenDraft User Manual</title>
+  <meta name="description" content="Managing Projects in OpenDraft, the free screenwriting app: organize your screenplays, scripts, and assets.">
+  <link rel="canonical" href="https://open-draft.com/user-manual/projects.html">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="../images/OpenDraft.png">
+</head>
+<body>
+
+<header class="header">
+  <button class="menu-toggle" onclick="toggleSidebar()" aria-label="Toggle menu">&#9776;</button>
+  <a href="index.html" class="header-logo">
+    <img src="../images/OpenDraft.png" alt="OpenDraft">
+    <span>OpenDraft Manual</span>
+  </a>
+  <div class="header-search">
+    <span class="search-icon">&#128269;</span>
+    <input type="text" id="searchInput" placeholder="Search the manual..." autocomplete="off">
+    <span class="search-shortcut">/</span>
+  </div>
+  <nav class="header-nav">
+    <a href="../about/">Home</a>
+    <a href="https://github.com/Proteus-Technologies-Private-Limited/OpenDraft" target="_blank">GitHub</a>
+    <a href="https://github.com/Proteus-Technologies-Private-Limited/OpenDraft/releases" target="_blank">Download</a>
+  </nav>
+</header>
+
+<div class="search-results" id="searchResults"></div>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Getting Started</div>
+    <a href="index.html" class="sidebar-link">Home</a>
+    <a href="getting-started.html" class="sidebar-link">Getting Started</a>
+    <a href="installation.html" class="sidebar-link">Installation</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Writing</div>
+    <a href="writing-screenplay.html" class="sidebar-link">Writing Your Screenplay</a>
+    <a href="formatting.html" class="sidebar-link">Formatting</a>
+    <a href="title-page.html" class="sidebar-link">Title Page</a>
+    <a href="find-replace.html" class="sidebar-link">Find &amp; Replace</a>
+    <a href="spell-check.html" class="sidebar-link">Spell Check</a>
+    <a href="ai-assistant.html" class="sidebar-link">AI Assistant</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Story Planning</div>
+    <a href="scene-navigator.html" class="sidebar-link">Scene Navigator</a>
+    <a href="index-cards.html" class="sidebar-link">Index Cards</a>
+    <a href="beat-board.html" class="sidebar-link">Beat Board</a>
+    <a href="outline.html" class="sidebar-link">Outline</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Characters &amp; Notes</div>
+    <a href="characters.html" class="sidebar-link">Character Profiles</a>
+    <a href="script-notes.html" class="sidebar-link">Script Notes</a>
+    <a href="sidekick.html" class="sidebar-link">Sidekick</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Analysis</div>
+    <a href="script-statistics.html" class="sidebar-link">Script Statistics &amp; Timing</a>
+    <a href="table-read.html" class="sidebar-link">Table Read</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Production</div>
+    <a href="tags.html" class="sidebar-link">Tags &amp; Entities</a>
+    <a href="locations.html" class="sidebar-link">Location Profiles</a>
+    <a href="scene-details.html" class="sidebar-link">Scene Details</a>
+    <a href="revision-mode.html" class="sidebar-link">Revision Mode</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Projects &amp; Files</div>
+    <a href="projects.html" class="sidebar-link active">Managing Projects</a>
+    <a href="version-history.html" class="sidebar-link">Version History</a>
+    <a href="backups.html" class="sidebar-link">Backups &amp; Recovery</a>
+    <a href="import-export.html" class="sidebar-link">Import &amp; Export</a>
+    <a href="format-compatibility.html" class="sidebar-link">Format Compatibility</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Collaboration</div>
+    <a href="collaboration.html" class="sidebar-link">Real-Time Collaboration</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Customization</div>
+    <a href="themes.html" class="sidebar-link">Themes</a>
+    <a href="page-setup.html" class="sidebar-link">Page Setup</a>
+    <a href="keyboard-shortcuts.html" class="sidebar-link">Keyboard Shortcuts</a>
+    <a href="accessibility.html" class="sidebar-link">Accessibility</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Developers</div>
+    <a href="plugin-development.html" class="sidebar-link">Plugin &amp; Add-on Development</a>
+  </div>
+</nav>
+
+<main class="main">
+  <div class="content">
+
+    <div class="breadcrumb">
+      <a href="index.html">Home</a><span class="sep">/</span>Managing Projects
+    </div>
+
+    <h1>Managing Projects</h1>
+    <p class="page-subtitle">Organize your screenplays, scripts, and assets.</p>
+
+    <h2 id="projects-screen">The Projects Screen</h2>
+
+    <p>The <strong>Projects</strong> screen is where you create, open, organize and delete your projects. OpenDraft opens in the editor, so to get here choose <strong>File &gt; Manage Projects&hellip;</strong>. The <strong>File &gt; Open Script&hellip;</strong> dialog links here too: <strong>Manage Projects&hellip;</strong> at the bottom, and <strong>Manage</strong> beside each project&rsquo;s name to go straight to that project.</p>
+
+    <p>A bar across the top of the Projects screen and of each project holds <strong>File</strong>, <strong>Help</strong> and your account. <strong>File</strong> has what makes sense with no script open: <strong>New Script</strong>, <strong>Import</strong> and <strong>Open Script&hellip;</strong>, plus, where your device offers them, <strong>New Window</strong> and opening a file or a folder as a project. On the Projects screen, <strong>File &gt; Import</strong> also has <strong>Project from ZIP&hellip;</strong>, the same as <strong>Import Project from ZIP&hellip;</strong> under the &#9662; beside <strong>+ New Project</strong>. Inside a project, the bar also has a <strong>Project</strong> menu, the same as the <strong>Project &#9662;</strong> button at the top of the project, and <strong>File &gt; Import</strong> has <strong>Script from Link&hellip;</strong>. New Script, Import, Open Script and opening a file take you to the editor to do it, asking first about unsaved changes to the script open there. <strong>Help</strong> is the same as in the editor.</p>
+
+    <p>On the desktop and mobile apps, the switch beside the title chooses which projects you see: <strong>This device</strong> for projects stored locally, or <strong>OpenDraft Cloud</strong> for projects in your cloud account. In the browser, every project is stored in the cloud, so there is no switch.</p>
+    <h3 id="device-cloud-sync">Syncing a project from this device</h3>
+    <p>In a library project under <strong>This device</strong>, click the sync chip at the top of the project (it reads <strong>Sync with OpenDraft Cloud</strong> until you start) and choose <strong>Sync with OpenDraft Cloud</strong> to share the whole project with the same account on your other devices: its screenplays and treatments, their names, the project&rsquo;s details (logline, genre, title-page and production information, colour), its Location Database, and its pictures and other assets. The project stays on this device. On your other devices it appears under <strong>OpenDraft Cloud</strong>. Changes you save on this device upload in the background. Changes made elsewhere reach an existing screenplay when you open it while online. The chip then shows whether the project is synced, syncing, waiting or has conflicts, and opens the full status when you click it, with when it last synced. If project properties, locations, or assets are still waiting, the status lists them and keeps the previous sync time until the retry succeeds.</p>
+    <h4 id="sync-issues">When something keeps failing to sync</h4>
+    <p>A screenplay, a screenplay&rsquo;s name, a picture or other asset, the project&rsquo;s details, its Location Database, or the list of its pictures that fails to sync is tried again on its own, waiting longer each time: 30 seconds, then 1, 2 and 4 minutes. Its row shows <strong>Retrying (2 of 5)</strong> meanwhile. If the cloud keeps refusing it, or it cannot be read or written on this device (a missing file, a full disk), it stops after five tries and shows <strong>Not synced &middot; needs a decision</strong>. A failure another try cannot fix, such as full cloud storage, an account at its file limit, a file larger than the cloud accepts, a kind of file the cloud does not accept, a picture no longer in the cloud, or a screenplay whose cloud copy is shared and edited in a live session, stops at once. A failure that passes by itself (no connection, the server down or busy, a sign-in to renew, an email address not verified yet) never asks you: the item stays at 4 of 5 and is tried every 8 minutes until it goes through. While your email address is not verified, the project&rsquo;s sync chip reads <strong>Verify email to sync</strong> and its panel has a <strong>Verify email</strong> button; verifying it, on this device or any other, tries such items again at once. The count survives restarting the app, and an item that is deleted takes its count with it. A screenplay that is only in the cloud and has not reached this device yet keeps its count, so one that cannot be brought here also asks you in the end.</p>
+    <p>The account chip, in the menu bar of the editor and of the project screens, then shows how many items across all your projects need a decision; only the projects of the account you are signed in to count. Click it, the item&rsquo;s <strong>Not synced</strong> label, the status bar&rsquo;s <strong>Not synced &middot; needs a decision</strong>, or <strong>Review</strong> in the panel the project&rsquo;s sync chip opens, to open <strong>Sync issues</strong>. Each item says what went wrong, how many times it was tried and when, and offers a choice. Items still retrying and items kept on this device are listed below them. <strong>Retry now</strong> always starts the count again. A screenplay or a picture that would not upload can be <strong>kept on this device only</strong> (for a screenplay edited in a live session, that is the only choice: trying again would be refused the same way); it then shows <strong>This device only</strong> and no longer holds the project back, until you choose <strong>Sync it again</strong>. A screenplay kept this way stops syncing in both directions: edits made here, edits made on your other devices and renames are not exchanged, even though the project reads as synced. When you choose <strong>Sync it again</strong>, changes made on both sides meanwhile are merged, or offered to you as a conflict to settle. A picture that would not download can be removed from the project&rsquo;s sync. A name, the details or the locations can be settled by keeping this device&rsquo;s or the cloud&rsquo;s. When the screenplay you are editing needs a decision, the bar above it offers the same choices.</p>
+    <p><strong>Stop syncing</strong> leaves the project and its screenplays on this device and leaves the cloud copy in your account. Start again with the same account and syncing picks up where it left off.</p>
+    <p>If you delete a screenplay on one side, OpenDraft does not delete it on the other. The screenplay that is left stays where it is and no longer syncs, and the project still shows as synced.</p>
+    <p>If a screenplay was changed on this device and in the cloud, OpenDraft merges the two, much as a version-control system does. Changes to different parts of the script, such as a line rewritten here and a new scene added on another device, are combined on their own, and both copies end up with both changes. Notes, production tags, character profiles and beats merge one by one in the same way. A screenplay that is open in an editor is not merged under you: it waits until you leave it, or you can settle it with <strong>Review and merge</strong>.</p>
+    <p>To check every merge yourself, turn off <strong>Merge edits on different lines automatically</strong> in <strong>Settings &rsaquo; Saving &amp; Backups &rsaquo; Syncing with the cloud</strong>. Each screenplay changed in both places then waits under <strong>Review and merge</strong>, with the changes that do not overlap already combined for you to look over before you save.</p>
+    <p>If both copies changed the same lines, the project lists the screenplay by name. Choose <strong>Review and merge</strong> to see each place where they differ, with this device&rsquo;s text beside the cloud&rsquo;s and the changed words highlighted. For each place, choose <strong>Keep this device</strong>, <strong>Keep the cloud</strong> or <strong>Keep both</strong>. <strong>Use this device for all</strong> and <strong>Use the cloud for all</strong> answer every place at once. When every place has an answer, choose <strong>Save merged script</strong>. Changes that merged without a question are listed under <em>merged automatically</em>.</p>
+    <figure class="screenshot">
+      <img src="screenshots/release-2.17.0/cloud-merge.png" alt="Changed on two devices dialog highlighting the different action lines and offering both versions" loading="lazy">
+      <figcaption class="screenshot-label">Review the two edits and choose what each overlapping change should keep.</figcaption>
+    </figure>
+
+    <p>The <strong>Compare</strong> tab shows the same side-by-side or unified comparison as version history, between any two of the copies: the cloud&rsquo;s and this device&rsquo;s, either of them and the copy you last synced, or either of them and the merged result.</p>
+    <p>You can also keep one whole version. <strong>Keep this device&rsquo;s version</strong> replaces the cloud version with yours, and <strong>Use the cloud version</strong> replaces yours with the cloud&rsquo;s. Either way, the version you do not keep is saved as a new screenplay in the same project, so nothing is lost. If the screenplay is open in another window, close it there first. Screenplays that the cloud would not take because your plan&rsquo;s screenplay limit is reached are listed too.</p>
+    <p>Project details and locations merge without asking. If both sides changed the same detail or the same location, this device&rsquo;s version is kept. Pictures are copied to whichever side lacks them. As with screenplays, deleting a location&rsquo;s picture or another asset on one side does not delete it on the other.</p>
+    <p>If the project was syncing with a different cloud account, or its cloud copy was deleted, choose <strong>Sync with the signed-in account</strong> or <strong>Start a new cloud copy</strong>. Every screenplay on this device is then uploaded to a new cloud copy.</p>
+    <p>Renaming a screenplay on one side renames it on the other. If it was renamed differently on both, this device&rsquo;s name is kept. Version history is not synced, and projects with linked files cannot sync. A synced project cannot be linked to a folder.</p>
+
+    <h3 id="cloud-offline">Working on cloud scripts offline</h3>
+    <p>In the desktop and mobile apps, open a cloud screenplay while connected to download a copy. When you next open that screenplay, it is available even without a connection. Keep the same account signed in to see its downloads. Saving updates the copy on this device first. OpenDraft uploads pending saves when you reconnect and the app is open.</p>
+    <p>The editor&rsquo;s save status shows whether your copy is synced, waiting to sync, or needs attention. The last successful sync time appears beside it. Reopen a synced script while online to get changes from another device.</p>
+    <p>If another device changed the screenplay before your save could upload, OpenDraft merges the two copies when their changes do not overlap and the screenplay is not open, then uploads the merge. Otherwise it keeps your version on this device, leaves the cloud version intact, and shows a conflict in the editor. While online, choose <strong>Review and merge</strong> to settle it place by place, or compare the copies, as described in <a href="#device-cloud-sync">Syncing a project from this device</a>. The merged script replaces the one in the editor.</p>
+    <p>To keep one whole version instead, choose <strong>Use cloud version</strong> to replace the device copy, or <strong>Upload my version</strong> to replace the current cloud version. The version that is replaced is saved as a new screenplay in the cloud project. If the cloud copy changes again before upload, OpenDraft reports a new conflict. If the cloud script was deleted, there is nothing to upload to, so <strong>Use cloud version</strong> removes the device copy; use <strong>File &gt; Save As</strong> and choose <strong>This device</strong> first to keep it. <strong>Use cloud version</strong> and <strong>Upload my version</strong> also appear when the server refuses a save, so a script is never left stuck.</p>
+    <p>Deleting a cloud script or project from this device also removes its downloaded copies and unsynced edits. Signing out clears downloaded copies that finished syncing. Edits still waiting to sync stay on the device for the same account and server.</p>
+    <p>Offline copies cover downloaded screenplay documents. Project changes, linked folders, images, version history and live collaboration follow their usual storage and connection rules.</p>
+
+
+    <div class="screenshot">
+      <img src="../images/macos/project_appstore.png" alt="Projects screen showing project cards with names, script counts and a menu button on each">
+    </div>
+
+    <p>The projects list shows each project with its title, how many scripts it has and when it was last changed; hold the pointer over the details to see when it was created and where it is stored. Each project&rsquo;s <strong>&#8942;</strong> button opens it, renames it, pins it, sets its colour or deletes it. You can sort projects by:</p>
+    <ul>
+      <li><strong>Custom order</strong> &mdash; Drag a project by its grip handle to arrange them however you like</li>
+      <li><strong>Title</strong> &mdash; Alphabetical</li>
+      <li><strong>Created date</strong> &mdash; Newest or oldest first</li>
+      <li><strong>Modified date</strong> &mdash; Most recently edited first</li>
+    </ul>
+
+    <h2 id="create-project">Creating a Project</h2>
+
+    <ol class="steps">
+      <li>Click <strong>+ New Project</strong> on the Projects screen. The &#9662; beside it also offers <strong>Import Project from ZIP&hellip;</strong>.</li>
+      <li>Enter a project name.</li>
+      <li>On the desktop app, choose where its scripts are saved &mdash; the library or a folder on disk (see <a href="#project-folders">Saving a Project in a Folder</a>).</li>
+      <li>Click <strong>Create</strong>.</li>
+    </ol>
+
+    <h2 id="project-folders">Saving a Project in a Folder</h2>
+
+    <p>On the desktop app (macOS, Windows and Linux), a project can keep its scripts as ordinary files in a folder you choose &mdash; on an external disk, a RAID or a network drive &mdash; so the newest copy of every script is already where you keep your work, with no extra backup step. OpenDraft&rsquo;s library still holds the working copy, with its versions, notes and assets; every save also writes the file.</p>
+
+    <ul>
+      <li><strong>New Project</strong> asks where to save: <em>The OpenDraft library</em>, or <em>A folder on disk</em>, with the file format to use. A folder project shows a <strong>Folder</strong> badge.</li>
+      <li><strong>File &gt; Open Folder as Project&hellip;</strong> turns a folder you already have into a project. Its scripts are added, and its files are not changed. A folder called <code>scripts</code>, <code>drafts</code> or similar is named after the folder it sits in, so <code>MyFilm/scripts</code> becomes &ldquo;MyFilm&rdquo;.</li>
+      <li>Inside a project, <strong>Project &#9662; &gt; Storage&hellip;</strong> moves it to a folder (<em>Save to a Folder&hellip;</em>), <em>Move to Another Folder&hellip;</em>, <em>Show in Folder</em>, <em>Check for New Files</em> added outside OpenDraft, or <em>Save in Library Only&hellip;</em>.</li>
+      <li>Any single script can be saved to a file from its menu: <em>Save to File&hellip;</em>, <em>Show File</em>, <em>Stop Saving to File</em>. <strong>File &gt; Save to File As&hellip;</strong> does the same from the editor.</li>
+    </ul>
+
+    <p>Scripts are saved as OpenDraft (<code>.odraft</code>, which keeps everything), Fountain or Final Draft (<code>.fdx</code>). Renaming a script renames its file. Deleting one asks whether to delete the file too; the answer is no unless you say so.</p>
+
+    <h3 id="changed-outside">When a File Is Changed Outside OpenDraft</h3>
+    <p>OpenDraft notices when a script&rsquo;s file has been changed by another program or another computer, and never writes over it. If you have no unsaved changes, it simply opens the changed version. If you do, it asks:</p>
+    <ul>
+      <li><strong>Use the File&rsquo;s Version</strong> &mdash; opens the file. What OpenDraft had is kept in Version History first.</li>
+      <li><strong>Keep OpenDraft&rsquo;s Version</strong> &mdash; saves your version to the file, and keeps the other one beside it as <em>Name (changed outside OpenDraft &hellip;)</em>.</li>
+    </ul>
+    <p>Opening a script without changing it leaves its file exactly as it was.</p>
+
+    <h3 id="drive-offline">If the Drive Is Not Connected</h3>
+    <p>Your work is still saved to the library. The status bar says the file is not saved yet, and OpenDraft writes it as soon as the folder can be reached again.</p>
+
+    <p>The default folder for new projects, and the file format, are set in <strong>File &gt; System Settings &gt; Saving &amp; Backups</strong>. Folders are a desktop feature: the phone, tablet and browser versions keep projects in the library.</p>
+
+    <h2 id="project-properties">Project Properties</h2>
+
+    <p>Each project can store rich metadata. Inside a project, open the properties dialog with <strong>Project &#9662; &gt; Project Properties&hellip;</strong> (or <strong>Project &gt; Project Properties&hellip;</strong> in the menu bar) to edit:</p>
+
+    <table>
+      <thead>
+        <tr><th>Field</th><th>Description</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Title</strong></td><td>The project name</td></tr>
+        <tr><td><strong>Genre</strong></td><td>Comedy, Drama, Thriller, etc.</td></tr>
+        <tr><td><strong>Logline</strong></td><td>A one-sentence summary of the story</td></tr>
+        <tr><td><strong>Synopsis</strong></td><td>A longer summary of the story</td></tr>
+        <tr><td><strong>Comparable titles</strong></td><td>Films or shows yours is like, for a pitch (&ldquo;Jaws meets Lost&rdquo;)</td></tr>
+        <tr><td><strong>About the writer</strong></td><td>A few lines about you, for a query letter or a one-page summary</td></tr>
+        <tr><td><strong>Author</strong></td><td>The screenwriter's name</td></tr>
+        <tr><td><strong>Contact</strong></td><td>Contact information</td></tr>
+        <tr><td><strong>Copyright</strong></td><td>Copyright notice</td></tr>
+        <tr><td><strong>Draft</strong></td><td>Current draft number (e.g., "Third Draft")</td></tr>
+        <tr><td><strong>Language</strong></td><td>Primary language of the screenplay</td></tr>
+        <tr><td><strong>Format</strong></td><td>Feature, TV Pilot, Short, etc.</td></tr>
+        <tr><td><strong>Production Company</strong></td><td>Producing company name</td></tr>
+        <tr><td><strong>Director</strong></td><td>Attached director</td></tr>
+        <tr><td><strong>Producer</strong></td><td>Attached producer</td></tr>
+        <tr><td><strong>Status</strong></td><td>Development, Pre-production, etc.</td></tr>
+        <tr><td><strong>Target Length</strong></td><td>Target page count</td></tr>
+        <tr><td><strong>Notes</strong></td><td>Internal notes about the project</td></tr>
+      </tbody>
+    </table>
+
+    <h3 id="registration-legal">Registration &amp; Legal</h3>
+
+    <p>Click the <strong>Registration &amp; Legal</strong> section header in Project Properties to expand additional fields for rights management and submission tracking:</p>
+
+    <table>
+      <thead>
+        <tr><th>Field</th><th>Description</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>WGA Registration #</strong></td><td>Writers Guild of America registration number (e.g., &ldquo;WGAw #123456&rdquo;)</td></tr>
+        <tr><td><strong>WGA Registration Date</strong></td><td>Date the script was registered with the WGA</td></tr>
+        <tr><td><strong>Copyright Registration #</strong></td><td>U.S. Copyright Office registration number (e.g., &ldquo;PAu 1-234-567&rdquo;)</td></tr>
+        <tr><td><strong>Copyright Year</strong></td><td>Year of copyright (e.g., &ldquo;2026&rdquo;)</td></tr>
+        <tr><td><strong>Agent</strong></td><td>Agent name and agency</td></tr>
+        <tr><td><strong>Agent Contact</strong></td><td>Agent email, phone number</td></tr>
+        <tr><td><strong>Manager</strong></td><td>Manager name and company</td></tr>
+        <tr><td><strong>Manager Contact</strong></td><td>Manager email, phone number</td></tr>
+      </tbody>
+    </table>
+
+    <h4 id="submission-log">Submission Log</h4>
+
+    <p>Below the registration fields is a <strong>Submission Log</strong> table where you can track where you've sent the script:</p>
+
+    <ul>
+      <li><strong>Date</strong> &mdash; When the script was submitted</li>
+      <li><strong>Submitted To</strong> &mdash; Company or person (e.g., &ldquo;Netflix&rdquo;, &ldquo;A24&rdquo;)</li>
+      <li><strong>Type</strong> &mdash; Submission type (e.g., Query, General Meeting, Submission)</li>
+      <li><strong>Status</strong> &mdash; Where it stands: Sent, Considering, Requested the script, Meeting, Offer or Passed. A status typed by hand before these choices existed is kept as it was typed.</li>
+      <li><strong>Notes</strong> &mdash; Any notes about the submission</li>
+    </ul>
+
+    <p>Click <strong>+ Add Submission</strong> to add a new row. Click the <strong>&times;</strong> button to remove an entry. Click <strong>Save</strong> to keep your changes. The project&rsquo;s <a href="#submissions-tab">Submissions tab</a> shows the same log and is the quicker place to keep it up to date. It also holds each submission&rsquo;s buyer, representation, deal and contest deadlines, which this table leaves out.</p>
+
+    <div class="callout callout-info">
+      <span class="callout-icon">&#8505;&#65039;</span>
+      <div class="callout-content">
+        <p><strong>Note:</strong> This is a lightweight tracking tool for personal use. For complex submission pipelines, you may want to use a dedicated service alongside OpenDraft.</p>
+      </div>
+    </div>
+
+    <h2 id="organize">Organizing Projects</h2>
+
+    <h3 id="color-coding">Color Coding</h3>
+    <p>Assign a color to each project for visual organization: open its <strong>&#8942;</strong> menu and pick a swatch under <strong>Color</strong>. This is useful when you have many projects and want to quickly identify them.</p>
+
+    <h3 id="pinning">Pinning</h3>
+    <p>Pin important projects to keep them at the top of the list, regardless of sort order. Choose <strong>Pin</strong> or <strong>Unpin</strong> in its <strong>&#8942;</strong> menu. A pinned project shows a pin beside its name.</p>
+
+    <h3 id="drag-drop">Drag and Drop</h3>
+    <p>When sorted by "Custom order", each project and each script shows a grip handle at its left edge. Drag it to rearrange them in any order you prefer; on a touch screen, press and drag the handle so the page does not scroll instead.</p>
+
+    <h2 id="inside-project">Inside a Project</h2>
+
+    <p>Opening a project shows three tabs:</p>
+
+    <div class="screenshot">
+      <img src="../images/macos/project_1_appstore.png" alt="Inside a project showing the Scripts tab with screenplay cards, metadata, and action buttons">
+    </div>
+
+    <h3 id="scripts-tab">Scripts Tab</h3>
+    <p>Manage the screenplay files in this project:</p>
+    <ul>
+      <li><strong>Create new scripts</strong> &mdash; Click <strong>+ New &#9662;</strong> and choose <strong>Screenplay</strong> or <strong>Treatment</strong></li>
+      <li><strong>Import scripts</strong> &mdash; Click <strong>+ New &#9662;</strong> and choose <strong>Import File&hellip;</strong> or <strong>Import from Link&hellip;</strong> (see <a href="#import-scripts">Importing Scripts into a Project</a>)</li>
+      <li><strong>Open a script</strong> &mdash; Click on it to open in the editor</li>
+      <li><strong>Sort scripts</strong> &mdash; By title, created date, modified date, size, page count, or custom drag-and-drop order</li>
+      <li><strong>Pin, colour, rename, duplicate, export or delete scripts</strong> &mdash; Use the <strong>&#8942;</strong> button on the script (see <a href="#delete-script">Deleting a Script</a>)</li>
+    </ul>
+
+    <h3 id="treatment-to-script">Turning an Outline into a Script</h3>
+    <p>Outline the story in a treatment, act by act and scene by scene, and OpenDraft can lay out the script for you. In the treatment, click the film button beside <strong>Save</strong> (<strong>Turn into Script</strong>), look over the acts and scenes it found, choose a format and click <strong>Create Script</strong>. The new script opens in the same project. The treatment is not changed, and the two are not linked: later edits to one do not reach the other.</p>
+    <ul>
+      <li><strong>Scenes</strong> &mdash; Any line that starts with INT. or EXT. becomes a scene heading, whatever style it is in, with an empty line under it to write on. A description on the same line, as in <em>INT. KITCHEN - DAY. Maya burns the toast.</em>, is split off</li>
+      <li><strong>Synopses</strong> &mdash; Everything you wrote under a scene becomes its synopsis, shown in the <a href="scene-navigator.html">Scene Navigator</a>, on the <a href="index-cards.html">Index Cards</a> and in the <a href="outline.html#beside">outline beside the script</a>. Lists are kept as lines; bold and italic are not</li>
+      <li><strong>Acts</strong> &mdash; Lines such as ACT ONE, TEASER, COLD OPEN and TAG become act headings. If you name your acts some other way, each <strong>Act / Section</strong> heading with scenes under it becomes one. A format that closes its acts, such as 1-Hour TV Drama, gets the END OF ACT lines too, unless your outline has its own</li>
+      <li><strong>Scenes with names</strong> &mdash; If you outline with headings such as <em>The Heist</em>, tick <strong>Make scenes of headings that do not start with INT. or EXT.</strong> The lowest headings become scenes. It is ticked for you when no line starts with INT. or EXT.</li>
+      <li><strong>Everything else</strong> &mdash; Other headings become sections, with their text as the synopsis, and text before the first scene of an act becomes notes. Neither is printed</li>
+    </ul>
+
+    <h3 id="treatment-epub">Treatments as E-Books</h3>
+    <p>A treatment, or any long prose you write in one &mdash; an outline, a series bible, a novel &mdash; can be saved as an EPUB e-book for e-readers and reading apps. In the treatment, click the book button beside <strong>Save</strong>. Each <strong>Heading 1</strong> starts a chapter and is listed in the e-book&rsquo;s table of contents; text before the first one becomes an opening section named after the treatment. Bold, italic, underline, lists and block quotes are kept.</p>
+
+    <h3 id="import-scripts">Importing Scripts into a Project</h3>
+    <p><strong>+ New &#9662; &gt; Import File&hellip;</strong> on the Scripts tab takes several files at once: choose them together, or use <strong>Add Folder&hellip;</strong> to take every file in a folder. Each becomes a script in the project, named by the title in the file or, if it has none, by the file&rsquo;s name. Final Draft, Fountain, Fade In, Highland, WriterDuet, Celtx, StudioBinder, zipped Scrivener projects, Word, PDF, RTF and OpenDraft files can be mixed in one go. A single file chosen on its own goes straight in and opens, as it always has; a PDF or RTF shows the <a href="import-export.html#import-pdf">Import Preview</a> first.</p>
+    <ul>
+      <li>Each file is listed with the format it is read as and how it went: <strong>Waiting</strong>, <strong>Importing&hellip;</strong>, <strong>Imported</strong> (with <strong>Open</strong> to go to the script, once nothing else is going in) or <strong>Failed</strong>, with the reason. Under <strong>Imported with notes</strong>, <strong>Show notes</strong> lists what was noted, such as parts of the file that could not be carried over.</li>
+      <li>A PDF or RTF file keeps only where each line sits, so it waits as <strong>Ready to check</strong>. <strong>Review&hellip;</strong> opens the <a href="import-export.html#import-pdf">Import Preview</a> to correct how its lines were read; <strong>Import as read</strong> takes it as it is. The other files carry on meanwhile.</li>
+      <li>A Word document is read by best guess, as with <strong>File &gt; Import &gt; Microsoft Word</strong>. Check those scripts once they are in.</li>
+      <li>A failed file can be tried again with <strong>Retry</strong>. If your OpenDraft Cloud plan has no more room for scripts or storage, the files still waiting stop with the same message rather than being sent; free some space, then <strong>Retry</strong> them. A single file larger than your plan allows fails on its own, and the rest carry on.</li>
+      <li>A file in a chosen folder that is not a script, such as a picture, is listed as <strong>Not a script file</strong> and left out. Only the folder itself is read, not the folders inside it, and hidden files are left out. A plain-text (<code>.txt</code>) file in a folder may be notes rather than a script, so it waits for you: <strong>Import as read</strong> takes it as a Fountain script.</li>
+      <li>A file that could not be read is listed as <strong>Failed</strong> with the reason; choose it again with <strong>Add Files&hellip;</strong> to try once more, and it takes the failed row&rsquo;s place.</li>
+      <li><strong>Add Files&hellip;</strong> and <strong>Add Folder&hellip;</strong> add more at any time. On phones and tablets a folder cannot be chosen.<span data-platform="android"> On Android, files are added one at a time.</span></li>
+    </ul>
+
+    <h4 id="import-from-link">Importing from a Link</h4>
+    <p>Scripts kept in Dropbox or Google Drive can be imported from their share links, without downloading them first. Choose <strong>File &gt; Import from Link&hellip;</strong> in a project, or <strong>Add from Link&hellip;</strong> in the import list, paste one or more links, one per line, and click <strong>Import Links</strong>. The files join the list and go in like any others.</p>
+    <ul>
+      <li><strong>Dropbox</strong> &mdash; a link to a file, or to a folder: a folder link brings in the files directly in it, as <strong>Add Folder&hellip;</strong> does.</li>
+      <li><strong>Google Drive</strong> &mdash; a link to a file. A <strong>Google Docs</strong> document is brought in as a Word document.</li>
+      <li>Each file must be shared with <em>anyone who has the link</em>. A link to a private file, or one that no longer exists, is listed as <strong>Failed</strong> with the reason.</li>
+      <li>A link to a ZIP file brings in the files directly in it, the same way.</li>
+      <li>A Google Drive folder cannot be imported from its link. Share the files in it, or a ZIP of them, instead.</li>
+      <li>A file can be up to 25 MB, and a shared ZIP can hold up to 100 MB of scripts; only the files OpenDraft can import are taken out of it. Up to five links are downloaded at a time. In the web version, the OpenDraft server downloads the file for you (sign in first); it reaches only Dropbox and Google, and the server&rsquo;s administrator may set a different size limit. The desktop and mobile apps download it themselves.</li>
+    </ul>
+
+    <h3 id="assets-tab">Assets Tab</h3>
+    <p>Attach reference materials to your project:</p>
+    <ul>
+      <li><strong>Upload files</strong> &mdash; Drag and drop images, documents, videos, and other files</li>
+      <li><strong>Tag assets</strong> &mdash; Organize assets with tags</li>
+      <li><strong>Preview</strong> &mdash; View images and videos inline</li>
+      <li><strong>Download</strong> &mdash; Save assets to your computer</li>
+      <li><strong>Open beside the script</strong> &mdash; From the Asset Manager in the editor, show a file in the <a href="writing-screenplay.html#research-pane">Research</a> pane while you write</li>
+      <li><strong>Filter</strong> &mdash; Search assets by name or tag</li>
+    </ul>
+
+    <div class="callout callout-tip">
+      <span class="callout-icon">&#128161;</span>
+      <div class="callout-content">
+        <p><strong>Tip:</strong> Store character reference photos, location scouting images, mood boards, and research documents as project assets. Reference them in Script Notes using the <code>@AssetName</code> syntax.</p>
+      </div>
+    </div>
+
+    <h3 id="versions-tab">Versions Tab</h3>
+    <p>View the version history for the entire project. See <a href="version-history.html">Version History</a> for details.</p>
+
+    <h3 id="season-tab">Season Tab: the Season Board</h3>
+    <p>Plan a season before any of it is written: a row for each episode, a column for each storyline, and in each box what happens to that storyline in that episode. The first time you open the tab, choose how many episodes there are and click <strong>Set Up Board</strong>. The board starts with an A, a B and a C Story, and scripts already in the project become its first episodes.</p>
+    <ul>
+      <li><strong>Fill it in</strong> &mdash; Click a box and type. An empty box shows where a storyline goes quiet, and the line under each storyline&rsquo;s name counts the episodes it is in.</li>
+      <li><strong>Set each episode&rsquo;s stage</strong> &mdash; <em>Story</em>, <em>Outline</em>, <em>Script</em>, <em>Prep</em>, <em>Shooting</em>, <em>Editing</em> or <em>Finished</em>. The line above the board counts the episodes at each stage.</li>
+      <li><strong>Link a script</strong> &mdash; When an episode has a script in the project, choose it in the episode&rsquo;s row; the button beside it opens the script. An episode with no title of its own shows the script&rsquo;s. Nothing on the board changes a script.</li>
+      <li><strong>Change the order</strong> &mdash; Drag an episode by its handle, or move to the handle with <kbd>Tab</kbd>, press <kbd>Space</kbd>, use the arrow keys and press <kbd>Space</kbd> again. The arrows under a storyline&rsquo;s name move its column.</li>
+      <li><strong>Add and delete</strong> &mdash; <strong>+ Add Episode</strong> and <strong>+ Add Storyline</strong> add to the end. The <strong>&times;</strong> deletes an episode or a storyline with its boxes, and <strong>Undo</strong> in the message brings it back.</li>
+      <li><strong>Export it</strong> &mdash; <strong>Export&hellip;</strong> opens the Season Board report in <a href="#series-reports">Series Reports</a>, to save as PDF or CSV.</li>
+    </ul>
+    <p>The board is saved with the project as you type. If a change cannot be saved, for example without a connection, a message says so and the change stays on the board; click <strong>Retry</strong> before you leave the project. The board is yours alone: people you share the project with do not see it.</p>
+
+    <h3 id="ideas-tab">Ideas Tab: the Idea Inbox</h3>
+    <p>A place to write an idea down before you know where it goes. Type it in the box at the top and click <strong>Add Idea</strong> (or press <kbd>&#8984;Return</kbd>, <kbd>Ctrl+Enter</kbd> on Windows and Linux). It waits under <strong>Unsorted</strong> until you file it. While a script is open, <strong>Story &gt; Idea Inbox&hellip;</strong> shows the same inbox.</p>
+    <ul>
+      <li><strong>Say it instead</strong> &mdash; With the <a href="writing-screenplay.html#dictation">Dictation</a> add-on on, click <strong>Speak</strong>, say the idea, and click <strong>Stop</strong>. The words appear in the box, so you can correct them before you add the idea. Local Whisper records up to 30 seconds at a time; click <strong>Speak</strong> again to carry on.</li>
+      <li><strong>File it</strong> &mdash; Click <strong>File&hellip;</strong> and choose a script, such as an episode, and one of its scenes or the whole script. Filing never changes the script&rsquo;s text.</li>
+      <li><strong>Find it when you write the scene</strong> &mdash; <a href="scene-details.html#ideas">Scene Details</a> shows the ideas filed under the scene you are in. An idea stays with its scene when the scene moves.</li>
+      <li><strong>Move or change it</strong> &mdash; <strong>Move&hellip;</strong> files an idea somewhere else, or back under Unsorted. Click an idea&rsquo;s text to edit it. The <strong>&times;</strong> deletes it, and <strong>Undo</strong> in the message brings it back. If you delete a script, its ideas return to Unsorted.</li>
+    </ul>
+    <p>Ideas are saved with the project, so an idea added on your phone is there on your computer when both open the same cloud project, or when the project on the device syncs with the cloud. If an idea cannot be saved, for example without a connection, it stays in the box until you add it again. The ideas are yours alone: people you share the project with do not see them.</p>
+
+    <h3 id="room-notes-tab">Room Notes Tab: Writers&rsquo; Room Notes</h3>
+    <p>Notes of what was said when the writers met, kept session by session. Click <strong>New Session</strong> when the room sits down. It is dated today and starts with the names from the last session. While a script is open, <strong>Story &gt; Idea Inbox&hellip;</strong> has the same notes on its <strong>Room Notes</strong> tab, and a session started there is linked to that script.</p>
+    <ul>
+      <li><strong>Link it to its episodes</strong> &mdash; Tick the scripts the session was about, or none for the season as a whole. Give it a title if the episodes don&rsquo;t say enough.</li>
+      <li><strong>Write while the room talks</strong> &mdash; The notes save themselves whenever you pause. Without a connection they stay on the device, and the tab says so, until they can be saved. With the <a href="writing-screenplay.html#dictation">Dictation</a> add-on on, <strong>Speak</strong> adds what you say.</li>
+      <li><strong>End with who does what next</strong> &mdash; Under the notes, add each step with who has it and the day it is wanted by. Names you have used before are offered. When the project has several scripts, a step can be for one of them.</li>
+      <li><strong>See what is left</strong> &mdash; Every step not done yet, from any session, is listed at the top by person, the soonest first, with the late ones marked. Tick a step when it is done; <strong>Undo</strong> in the message brings it back. Choose an episode beside <strong>New Session</strong> to see only its sessions and steps.</li>
+      <li><strong>Send it round</strong> &mdash; <a href="#series-reports">Series Reports</a> has <strong>Room Notes</strong>, for one session or all of them, and <strong>Room Next Steps</strong>, for one person or everybody, as PDF or CSV.</li>
+    </ul>
+    <p>The notes are saved with the project, like the Idea Inbox, and are yours alone in the same way: people you share the project with do not see them until you send them. A script you rename or move stays linked; one you delete is no longer named.</p>
+
+    <h3 id="submissions-tab">Submissions Tab</h3>
+    <p>Everyone the script has gone to, from the project&rsquo;s <a href="#submission-log">Submission Log</a>, with whatever happened most recently at the top, after any <a href="#contest-deadlines">contests still to enter</a>. Each row shows who has it, the type of submission, the date it went out, its status and the date of its last update. The deal, the buyer and who represents you are listed under the name once you fill them in. The line above the list counts the submissions still waiting, those where someone is interested (they requested the script, want a meeting, made an offer or did a deal), and those that passed.</p>
+    <ul>
+      <li><strong>Update a status</strong> &mdash; Pick the new status in the row: <em>To enter</em>, <em>Sent</em>, <em>Considering</em>, <em>Requested the script</em>, <em>Meeting</em>, <em>Offer</em> or <em>Passed</em>. It is saved straight away, dated today.</li>
+      <li><strong>See the details</strong> &mdash; Click the arrow at the end of a row to change who it went to, the type, the date and your notes, to add the <a href="#submission-deals">buyer, representation and deal</a>, and to see its history: every change of status, follow-up and deal, and the day it happened. Changes are saved when you leave a field.</li>
+      <li><strong>Add a submission</strong> &mdash; Click <strong>+ Add Submission</strong>. It starts as sent today, with its details open to fill in.</li>
+      <li><strong>Remove one</strong> &mdash; Open its details and click <strong>Remove entry</strong>.</li>
+    </ul>
+    <p>The tab is not shown in a project someone else shared with you, since the log belongs to the project&rsquo;s owner. The log, and the agent and manager in <a href="#registration-legal">Registration &amp; Legal</a>, are not sent to the people a project is shared with.</p>
+
+    <h4 id="contest-deadlines">Contest Deadlines and Fees</h4>
+    <p>Many contests close in stages, and the fee goes up at each one. Click <strong>+ Add Contest</strong> to log a contest before you enter it. Its status is <em>To enter</em>, and its details open to fill in.</p>
+    <ul>
+      <li><strong>Contest deadlines</strong> &mdash; For each one, type what the contest calls it, such as Early or Late, its closing date and its entry fee. Click <strong>+ Add Deadline</strong> for the next. The fee is kept as you type it, in any currency.</li>
+      <li><strong>In the list</strong> &mdash; Contests still to enter come first, the soonest to close at the top. Each shows its next closing date and what it costs to enter by then. When a deadline goes by, the next one takes its place. After the last, the row says when the contest closed.</li>
+      <li><strong>Reminder</strong> &mdash; A contest is marked from seven days before each closing date, and counted above the list and on the <strong>Submissions</strong> tab. Change the number of days for each contest in its details, or empty the box for no reminder. The reminder shows in the project; OpenDraft does not send a notification.</li>
+      <li><strong>Once you have entered</strong> &mdash; Set the status to <em>Sent</em>. The entry takes today&rsquo;s date, the reminder stops, and the row keeps the fee of the deadline you made. If you entered on another day, change the date in the details.</li>
+      <li><strong>A submission you already logged</strong> &mdash; Set its status to <em>To enter</em> to give it deadlines. If it went out before today, its date is kept.</li>
+    </ul>
+    <p>Closing dates are days on your calendar. Check the contest&rsquo;s own page for the hour and time zone it closes in.</p>
+
+    <h4 id="submission-deals">Representation, Buyers and Deals</h4>
+    <p>Four fields in a submission&rsquo;s details record who is behind it and what came of it. Leave empty any you don&rsquo;t need.</p>
+    <ul>
+      <li><strong>Buyer</strong> &mdash; The studio, network or producer who would buy the script, when that is not who you sent it to.</li>
+      <li><strong>Agency</strong> and <strong>Management</strong> &mdash; Who represents you on this submission. The boxes suggest the names already in the log, and the <strong>Agent</strong> and <strong>Manager</strong> from <a href="#registration-legal">Registration &amp; Legal</a>.</li>
+      <li><strong>Deal</strong> &mdash; <em>Option</em> if they took the right to buy the script for a time, or <em>Purchase</em> if they bought it. The deal is added to the history, dated today. If an option later becomes a purchase, choose <em>Purchase</em> and the history keeps both. A second choice on the same day replaces the first.</li>
+    </ul>
+    <p>A submission with a deal counts as interested, unless its status is <em>Passed</em>, and is no longer marked for a follow-up. Its status stays as you set it.</p>
+
+    <h4 id="submission-follow-ups">Following Up</h4>
+    <p>A submission still waiting on the other side &mdash; <em>Sent</em>, <em>Considering</em> or <em>Requested the script</em> &mdash; with nothing new for six weeks is marked for a follow-up: its row shows <strong>No reply since</strong> and the date, the line above the list counts them, and so does the <strong>Submissions</strong> tab itself.</p>
+    <ul>
+      <li><strong>Follow Up&hellip;</strong> drafts a short note naming the project and the day it went out. Change it as you like, then <strong>Copy Note</strong> to paste it into an email.</li>
+      <li><strong>Mark as Followed Up</strong> keeps the follow-up in the submission&rsquo;s history, with today&rsquo;s date, and starts the wait again. The status stays as it was.</li>
+      <li>Change how long to wait with <strong>Suggest a follow-up after this many weeks without a reply</strong>, from 1 to 52. The choice is kept on this device, for every project.</li>
+      <li>A meeting, an offer, a deal or a pass is never marked, and neither is a status typed by hand in Project Properties: choose one of the statuses above to be reminded.</li>
+    </ul>
+
+    <h2 id="export-scripts">Exporting Several Scripts</h2>
+
+    <p><strong>Export Scripts&hellip;</strong>, in the <strong>Project</strong> menu inside a project, saves the scripts you choose in one or more formats &mdash; <strong>PDF</strong>, <strong>Final Draft (.fdx)</strong> and <strong>OpenDraft (.odraft)</strong> &mdash; together in one <code>.zip</code> file named after the project, for example <em>Season Two - PDF.zip</em>, or <em>Season Two - Scripts.zip</em> for several formats. Use it to send a season&rsquo;s drafts as PDFs, or to move a set of scripts to another app.</p>
+    <ul>
+      <li>All the project&rsquo;s screenplays are ticked to start with; untick the ones you don&rsquo;t want. Treatments are not listed.</li>
+      <li>Each script is laid out with its own saved settings &mdash; its page size and margins, its format&rsquo;s page breaks and spacing, whether it shows scene numbers, and its revisions &mdash; whichever script is open in the editor. Your own choices for the document font, text colours and the title page apply as they do to File &gt; Export.</li>
+      <li>Each file is named after its script. Two scripts with the same title get <em>Pilot.pdf</em> and <em>Pilot (2).pdf</em>.</li>
+      <li>A script that cannot be read is left out and listed by name; the others are still saved. If only one format of a script fails, the list says which.</li>
+    </ul>
+    <p>Exporting one script from its <strong>&#8942;</strong> menu uses the same settings.</p>
+
+    <h3 id="export-copy-for-someone">A Copy for Someone Else</h3>
+    <p>When <strong>PDF</strong> is ticked, two more choices apply to the PDFs only; the other formats carry the script whole.</p>
+    <ul>
+      <li><strong>Reading copy</strong> &mdash; the pages as a reader should see them: no scene or element numbers, revision marks, coloured revised pages, text colours or printed notes. The title page and any locked page numbers stay as you set them for the script.</li>
+      <li><strong>Watermark</strong> &mdash; a name, usually the recipient&rsquo;s, laid lightly across every page, so a copy that travels says whose it was. When the ZIP holds only PDFs it is also added to the file name, for example <em>Season Two - PDF - Bright Lane.zip</em>.</li>
+    </ul>
+
+    <h3 id="export-presets">Export Presets</h3>
+    <p>To send the same kind of package again, keep your choices as a preset: pick the formats and the PDF options, click <strong>Save as Preset&hellip;</strong>, and give it a name (one that says what it writes is suggested, such as <em>PDF (reading copy, for Bright Lane) + Final Draft</em>).</p>
+    <ul>
+      <li>Presets are listed at the top of <strong>Export Scripts&hellip;</strong>. Click one to export the ticked scripts with it straight away; click its <strong>&times;</strong> to remove it.</li>
+      <li><strong>Project &gt; Export Scripts with Preset</strong>, inside a project, lists them too. Choosing one exports all the project&rsquo;s screenplays with it in one click.</li>
+      <li>Presets are kept on this device and work in every project. Which scripts to export is not part of a preset.</li>
+    </ul>
+
+    <h2 id="series-reports">Series Reports</h2>
+    <p>For a season or any set of episodes kept in one project, <strong>Series Reports&hellip;</strong>, in the <strong>Project</strong> menu inside the project, reads every screenplay in the project together, in the project&rsquo;s own order (the order you drag them into, whatever the list is sorted by; until you drag them, oldest first), and reports on them as one series:</p>
+    <ul>
+      <li><strong>Characters Across Episodes</strong> &mdash; every character, how many episodes and scenes they are in and how many speeches they have, with a column for each episode giving their scenes in it. A character counts in a scene when they speak there or the scene&rsquo;s details list them as present. The regulars come first.</li>
+      <li><strong>Locations Across Episodes</strong> &mdash; every location, whether it is interior or exterior, how many episodes and scenes it is in and its total length in pages, with a column for each episode.</li>
+      <li><strong>Episodes</strong> &mdash; each episode&rsquo;s pages, scenes, speaking characters, locations and estimated screen time, with the series&rsquo; totals.</li>
+      <li><strong>Department Breakdown</strong> &mdash; what each department brings to each scene of every episode, in shooting order, for all departments or the one you choose. A scene&rsquo;s shoot day comes from its own script&rsquo;s schedule, or from the schedule of another episode that <a href="script-statistics.html#other-episodes">has the scene</a>.</li>
+      <li><strong>Series Budget</strong> &mdash; every account with lines in any episode&rsquo;s <a href="script-statistics.html#budget">budget</a>, with its total for the series and for each episode, fringes included; then the subtotals, contingency and grand totals.</li>
+      <li><strong>Episode Budgets</strong> &mdash; a row for each episode: what each part of its budget comes to, its contingency and its total, closing on the series.</li>
+      <li><strong>Who Knows What</strong> &mdash; who learns each <a href="characters.html#who-knows-what">Story Bible</a> entry and in which episode, and who speaks of it too soon.</li>
+      <li><strong>Setups and Payoffs</strong> &mdash; every <a href="script-notes.html#setups-other-scripts">setup</a> marked in the episodes, the episode and scene it is in, and where it pays off, with a row for each payoff. Setups that never pay off, payoffs that come before their setup and payoffs with no setup say so. If an episode could not be read, a link that may lead to it is marked as not known.</li>
+      <li><strong>Story Questions</strong> &mdash; every <a href="characters.html#story-questions">question the story leaves open</a>, its answer and whether that is locked, and the episodes and scenes that raise it, give a clue or answer it.</li>
+      <li><strong>Season Board</strong> &mdash; the season as planned on the <a href="#season-tab">Season tab</a>: each episode, its stage and what happens in each storyline. It is listed once the project has a board, and needs no scripts.</li>
+      <li><strong>Room Next Steps</strong> &mdash; everything your <a href="#room-notes-tab">room notes</a> gave somebody to do, what is still open first, for everybody or one person. Only in your own projects.</li>
+      <li><strong>Room Notes</strong> &mdash; what each session of the writers&rsquo; room said and who does what next. Choose one session under <strong>Show</strong> to export its notes alone. Only in your own projects.</li>
+    </ul>
+    <p>Before a project has its first script, Series Reports appears once there are room notes or a Season Board, with only the reports made from them.</p>
+    <p id="series-budget">The two budget reports read the episodes that have a budget and say how many do. A day shot for several episodes is shared by page count between those that have a budget, so the series pays for it once. A scene on two schedules is counted on its own episode&rsquo;s. Budgets in different currencies are listed side by side but not added together. For costs the whole series shares, such as standing sets, add a script to the project to hold them: its budget gets a column of its own.</p>
+    <p>Each script is measured by its own saved page size, format and pacing, whichever script is open in the editor. Like the reports of one script, each can be exported as CSV, for a spreadsheet, or as PDF, named after the project. Treatments are not counted, and a script that cannot be read is named and left out.</p>
+
+    <h2 id="writers-guide">Writers&rsquo; Guide</h2>
+    <p>The document a series gives to a writer new to it. <strong>Writers&rsquo; Guide&hellip;</strong>, in the <strong>Project</strong> menu inside the project, puts it together from what you write there and what the project already holds, and saves it as a <strong>PDF</strong> or a <strong>Word</strong> document. A part with nothing in it is left out.</p>
+    <p>The command is there when a script in the project uses a <a href="formatting.html#series-format">format for a series</a>, such as the built-in TV formats, or when the project has a Season Board and no scripts yet.</p>
+    <ul>
+      <li><strong>The show</strong> &mdash; Write the logline, synopsis, format, world, tone, episode formula, and what an episode should and should never do, one point to a line. Each box is kept with the project when you leave it. The logline and synopsis are the ones in Project Properties, and the world and tone are the ones in the <a href="import-export.html#export-pitch">Pitch Document</a>.</li>
+      <li><strong>Characters</strong> &mdash; Every character whose <a href="characters.html">profile</a> says something about them: role, age, description, arc and voice (speech pattern, vocabulary, verbal tics and sample dialogue). When several scripts have a profile for the same character, each detail comes from the last script that fills it in. Untick anyone you want to leave out; background and day-player parts start unticked.</li>
+      <li><strong>From the Series Bible</strong> &mdash; The shared <a href="characters.html#series-bible">Story Bible</a> entries, by category. Secrets and research start unticked, since a guide gets passed around.</li>
+      <li><strong>Story Listing</strong> &mdash; Every episode on the <a href="#season-tab">Season Board</a>, with its stage and what happens in each storyline. A project without a board lists its scripts by title.</li>
+    </ul>
+    <p>Treatments are not read, and a script that cannot be read is named. If your text cannot be kept, for example without a connection, a message says so and the window stays open the first time you close it. Only the project&rsquo;s owner has this command.</p>
+
+    <h2 id="find-in-every-script">Finding in Every Script</h2>
+    <p><strong>Find in Every Script&hellip;</strong>, in the <strong>Project</strong> menu inside the project, searches the words of every script in the project and opens the one you choose at the match. See <a href="find-replace.html#every-script">Finding in Every Script</a>.</p>
+
+    <h2 id="rename-across-scripts">Renaming Across Scripts</h2>
+    <p>To rename a character or a location in every script of a project at once &mdash; a recast, a change of setting between drafts &mdash; use <strong>Rename Across Scripts&hellip;</strong> in the <strong>Project</strong> menu inside the project. It works like <a href="characters.html">Rename Character</a> in one script, for all of them.</p>
+    <ol>
+      <li>Choose <strong>A character</strong> or <strong>A location</strong>, pick the name from the list (or type it) and type the new name.</li>
+      <li>Every script the name is in is listed with a tick. Untick a script to leave it as it is.</li>
+      <li>To choose a script&rsquo;s changes one by one, open <strong>Choose changes one by one</strong> under it: each change is shown in its line, the name struck through and the new one beside it. A character&rsquo;s cues and a location&rsquo;s scene headings are ticked: cues keep their extensions, so <em>SARAH (V.O.)</em> becomes <em>SAM (V.O.)</em>. Other places the name appears &mdash; in action, dialogue or another heading &mdash; are listed unticked, since a name can also be an ordinary word; tick the ones to change, or use <strong>All mentions</strong>.</li>
+      <li>Click <strong>Rename</strong>. The new name is written the way the old one was: SARAH becomes SAM, Sarah becomes Sam.</li>
+    </ol>
+    <ul>
+      <li>Renaming a character also renames it in each scene&rsquo;s details (who is there, their costumes), its profile, relationships and Cast tags, in every script where all its cues are renamed. Where you leave some cues unticked, that script&rsquo;s character details keep the old name, and the list says so. A script that has the character only in its details is listed too. Renaming onto a character who already exists merges the two, as in one script.</li>
+      <li>Renaming a location also renames its record in the project&rsquo;s Location Database, keeping the old name as an alias, so its pictures, looks and notes stay with it. If the new name already has a record, the renamed headings use that one, and the dialog tells you before you rename.</li>
+      <li>In a script with Revision Mode on, the new text is marked in the revision colour, as a rename in the script itself would be.</li>
+      <li>Each script is read again just before it changes. One that has changed since you opened the dialog &mdash; edited on another device, say &mdash; or that is open in an editor, in another window or in another browser tab, is left as it is and named, so nothing is overwritten. The dialog stays open with just those scripts, so once they are closed you can click <strong>Rename</strong> again. Live scripts are left out too: rename in them while they are open.</li>
+      <li>Treatments are not changed. The rename is not part of any script&rsquo;s Undo, but in a project that keeps versions, the project is saved to <strong>Versions</strong> just before it, so you can restore it from there. Clicking <strong>Rename</strong> again for the scripts that were left alone saves no second version: the first one already holds the project as it was before either click. In the desktop and mobile apps, a project kept in OpenDraft Cloud has no versions on the device, so nothing is saved there first.</li>
+    </ul>
+
+    <h2 id="export-import-project">Exporting and Importing a Project</h2>
+
+    <p><strong>Export Project as ZIP&hellip;</strong>, in the <strong>Project</strong> menu inside a project, saves the whole project as a single <code>.zip</code> file, to move it to another computer or account or to keep a copy outside the app. <strong>Import Project from ZIP&hellip;</strong>, under the &#9662; beside <strong>+ New Project</strong> on the Projects screen, opens one as a new project; <strong>File &gt; Import &gt; Project from ZIP&hellip;</strong> there does the same.</p>
+    <p>Exporting first reads the project and shows what the archive will hold:</p>
+    <ul>
+      <li>Every script, including its notes, tags, beats and character profiles, along with each script&rsquo;s colour, pin and order, and the project&rsquo;s properties.</li>
+      <li>The project&rsquo;s whole file library: the pictures in your scripts and on your characters and locations, and the research documents and reference images you added that are not placed in any script, with their names and tags. Files travel when you export from the desktop or mobile app; a project exported from the web version or from OpenDraft Cloud arrives without them, and both export and import say so.</li>
+      <li>The Location Database, every location with its looks, notes and pictures.</li>
+      <li><strong>Include the version history</strong> &mdash; every check-in, with its message and date; in the desktop and mobile apps, also the check-ins of scripts deleted since. Leave it off for a smaller archive to hand to someone; keep it on for a full backup. A script&rsquo;s text that did not change between check-ins is stored once.</li>
+    </ul>
+    <p>A script or the Location Database that OpenDraft could not read is listed by name before you save. Files are read as the archive is written, so one that cannot be read is counted when it is saved. The archive keeps the list of what it left out, so whoever imports it is told too. <strong>Save Archive&hellip;</strong> writes the rest; with the version history included, it counts the check-ins as it reads them.</p>
+    <p>Importing first shows what the archive holds, and nothing is created until you click <strong>Import</strong>. The project is made where you are looking: when the Projects screen shows OpenDraft Cloud it goes into your cloud account (sign in first), and when it shows this device it stays on this device. In the cloud the whole project, its scripts and files together, has to fit your plan&rsquo;s file and storage limits: if it would not, nothing is imported and you are told which limit it would pass. Afterwards the dialog lists what came in and names anything that could not be brought in, then <strong>Open Project</strong> takes you to it.</p>
+    <ul>
+      <li>Importing never changes an existing project: it always creates a new one. Two scripts with the same title each come back as themselves, with their own history.</li>
+      <li>The version history is brought in by the desktop and mobile apps. OpenDraft Cloud and the web version keep no history from an archive: the import says so before you click <strong>Import</strong>, and afterwards how many check-ins were left out.</li>
+      <li>Archives exported by earlier versions of OpenDraft still open, and an earlier version can open the scripts and pictures of an archive made by this one.</li>
+    </ul>
+
+    <h2 id="delete-project">Deleting a Project</h2>
+
+    <p>This works the same for projects on your device and in OpenDraft Cloud.</p>
+
+    <ol class="steps">
+      <li>Choose <strong>File &gt; Manage Projects&hellip;</strong>.</li>
+      <li>Pick <strong>This device</strong> or <strong>OpenDraft Cloud</strong> beside the title, depending on where the project is stored.</li>
+      <li>Click or tap the <strong>&#8942;</strong> (More actions) button on the project&rsquo;s card.</li>
+      <li>Choose <strong>Delete</strong>, then confirm.</li>
+    </ol>
+
+    <div class="callout callout-danger">
+      <span class="callout-icon">&#9888;&#65039;</span>
+      <div class="callout-content">
+        <p><strong>Warning:</strong> Deleting a project removes all its scripts, assets, and version history from OpenDraft. This cannot be undone. A cloud project is deleted from your cloud account, on every device you use. For a project saved in a folder, the files in the folder are left where they are.</p>
+      </div>
+    </div>
+
+    <p>To keep a copy first, open the project and use <strong>Project &#9662; &gt; Export Project as ZIP&hellip;</strong> (see <a href="#export-import-project">Exporting and Importing a Project</a>).</p>
+
+    <p>When you delete the last script in a project, OpenDraft asks whether to delete the now-empty project as well. <strong>Keep Project</strong> is the default, for when you plan to start a new draft there.</p>
+
+    <h2 id="delete-script">Deleting a Script</h2>
+
+    <p>To remove one script, such as an old draft, and keep the rest of the project, delete it from the editor or from its project.</p>
+
+    <h3 id="delete-script-editor">From the Editor</h3>
+
+    <ol class="steps">
+      <li>With the script open, choose <strong>File &gt; Delete Script&hellip;</strong>.</li>
+      <li>Type the script&rsquo;s name in the box. Capital letters and extra spaces don&rsquo;t matter.</li>
+      <li>Click <strong>Delete Script</strong>.</li>
+    </ol>
+
+    <p>You then land in the script&rsquo;s project, with the scripts that are left. <strong>Delete Script&hellip;</strong> is greyed out for a script that has never been saved to a project, and for a file opened from disk with <strong>Open File from Disk&hellip;</strong>.</p>
+
+    <h3 id="delete-script-project">From the Project</h3>
+
+    <p>Quicker for clearing out several drafts at once:</p>
+
+    <ol class="steps">
+      <li>Open the project from <strong>File &gt; Manage Projects&hellip;</strong>.</li>
+      <li>Click or tap the <strong>&#8942;</strong> button on the script, in either list or card view.</li>
+      <li>Choose <strong>Delete</strong>, then confirm.</li>
+    </ol>
+
+    <p>Either way, the script is removed from the project, and this cannot be undone. A cloud script is removed on every device. If the script is also saved to a file on disk, the dialog asks whether to delete that file too. The file stays unless you tick the box.</p>
+
+    <div class="page-nav">
+      <a href="revision-mode.html">
+        <span class="nav-label">&larr; Previous</span>
+        <span class="nav-title">Revision Mode</span>
+      </a>
+      <a href="version-history.html" class="nav-next">
+        <span class="nav-label">Next &rarr;</span>
+        <span class="nav-title">Version History</span>
+      </a>
+    </div>
+
+  </div>
+  <footer class="footer">
+    OpenDraft User Manual &middot; v2.22.0 &middot; Made by Proteus Technologies
+  </footer>
+</main>
+
+<script src="search.js"></script>
+</body>
+</html>

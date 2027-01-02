@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Find &amp; Replace - OpenDraft User Manual</title>
+  <meta name="description" content="Find &amp; Replace in OpenDraft, the free screenwriting app: search your screenplay and replace text quickly.">
+  <link rel="canonical" href="https://open-draft.com/user-manual/find-replace.html">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="../images/OpenDraft.png">
+</head>
+<body>
+
+<header class="header">
+  <button class="menu-toggle" onclick="toggleSidebar()" aria-label="Toggle menu">&#9776;</button>
+  <a href="index.html" class="header-logo">
+    <img src="../images/OpenDraft.png" alt="OpenDraft">
+    <span>OpenDraft Manual</span>
+  </a>
+  <div class="header-search">
+    <span class="search-icon">&#128269;</span>
+    <input type="text" id="searchInput" placeholder="Search the manual..." autocomplete="off">
+    <span class="search-shortcut">/</span>
+  </div>
+  <nav class="header-nav">
+    <a href="../about/">Home</a>
+    <a href="https://github.com/Proteus-Technologies-Private-Limited/OpenDraft" target="_blank">GitHub</a>
+    <a href="https://github.com/Proteus-Technologies-Private-Limited/OpenDraft/releases" target="_blank">Download</a>
+  </nav>
+</header>
+
+<div class="search-results" id="searchResults"></div>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Getting Started</div>
+    <a href="index.html" class="sidebar-link">Home</a>
+    <a href="getting-started.html" class="sidebar-link">Getting Started</a>
+    <a href="installation.html" class="sidebar-link">Installation</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Writing</div>
+    <a href="writing-screenplay.html" class="sidebar-link">Writing Your Screenplay</a>
+    <a href="formatting.html" class="sidebar-link">Formatting</a>
+    <a href="title-page.html" class="sidebar-link">Title Page</a>
+    <a href="find-replace.html" class="sidebar-link active">Find &amp; Replace</a>
+    <a href="spell-check.html" class="sidebar-link">Spell Check</a>
+    <a href="ai-assistant.html" class="sidebar-link">AI Assistant</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Story Planning</div>
+    <a href="scene-navigator.html" class="sidebar-link">Scene Navigator</a>
+    <a href="index-cards.html" class="sidebar-link">Index Cards</a>
+    <a href="beat-board.html" class="sidebar-link">Beat Board</a>
+    <a href="outline.html" class="sidebar-link">Outline</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Characters &amp; Notes</div>
+    <a href="characters.html" class="sidebar-link">Character Profiles</a>
+    <a href="script-notes.html" class="sidebar-link">Script Notes</a>
+    <a href="sidekick.html" class="sidebar-link">Sidekick</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Analysis</div>
+    <a href="script-statistics.html" class="sidebar-link">Script Statistics &amp; Timing</a>
+    <a href="table-read.html" class="sidebar-link">Table Read</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Production</div>
+    <a href="tags.html" class="sidebar-link">Tags &amp; Entities</a>
+    <a href="locations.html" class="sidebar-link">Location Profiles</a>
+    <a href="scene-details.html" class="sidebar-link">Scene Details</a>
+    <a href="revision-mode.html" class="sidebar-link">Revision Mode</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Projects &amp; Files</div>
+    <a href="projects.html" class="sidebar-link">Managing Projects</a>
+    <a href="version-history.html" class="sidebar-link">Version History</a>
+    <a href="backups.html" class="sidebar-link">Backups &amp; Recovery</a>
+    <a href="import-export.html" class="sidebar-link">Import &amp; Export</a>
+    <a href="format-compatibility.html" class="sidebar-link">Format Compatibility</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Collaboration</div>
+    <a href="collaboration.html" class="sidebar-link">Real-Time Collaboration</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Customization</div>
+    <a href="themes.html" class="sidebar-link">Themes</a>
+    <a href="page-setup.html" class="sidebar-link">Page Setup</a>
+    <a href="keyboard-shortcuts.html" class="sidebar-link">Keyboard Shortcuts</a>
+    <a href="accessibility.html" class="sidebar-link">Accessibility</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Developers</div>
+    <a href="plugin-development.html" class="sidebar-link">Plugin &amp; Add-on Development</a>
+  </div>
+</nav>
+
+<main class="main">
+  <div class="content">
+
+    <div class="breadcrumb">
+      <a href="index.html">Home</a><span class="sep">/</span><a href="writing-screenplay.html">Writing</a><span class="sep">/</span>Find &amp; Replace
+    </div>
+
+    <h1>Find &amp; Replace</h1>
+    <p class="page-subtitle">Search your screenplay and replace text quickly.</p>
+
+    <h2 id="open-find">Opening Find &amp; Replace</h2>
+
+    <p>Press <kbd>&#8984;</kbd><kbd>F</kbd> or go to <strong>Edit &gt; Find &amp; Replace</strong> to open the search panel.</p>
+
+    <p>The Find &amp; Replace panel is <strong>draggable</strong> &mdash; click and drag the panel to move it anywhere on screen so it doesn't cover the text you're working with.</p>
+
+    <h2 id="finding-text">Finding Text</h2>
+
+    <ol class="steps">
+      <li>Open Find &amp; Replace with <kbd>&#8984;</kbd><kbd>F</kbd>.</li>
+      <li>Type your search term in the <strong>Find</strong> field.</li>
+      <li>Matches are <strong>highlighted</strong> throughout the script in real-time as you type.</li>
+      <li>Use the arrow buttons (or press <kbd>Enter</kbd>) to jump between matches.</li>
+    </ol>
+
+    <h3 id="search-options">Search Options</h3>
+
+    <table>
+      <thead>
+        <tr><th>Option</th><th>Description</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Match Case</strong></td>
+          <td>When enabled, "Sarah" won't match "SARAH" or "sarah". Useful for finding specific character names.</td>
+        </tr>
+        <tr>
+          <td><strong>Whole Word</strong></td>
+          <td>When enabled, searching "he" won't match "the" or "she". Only matches complete words.</td>
+        </tr>
+        <tr>
+          <td><strong>In</strong></td>
+          <td>Search only one kind of element: only the dialogue, only the action, only scene headings, and so on. The list offers the elements your script has. <strong>Everywhere</strong> searches the whole script.</td>
+        </tr>
+        <tr>
+          <td><strong>Spoken by</strong></td>
+          <td>Search only one character&rsquo;s lines, whatever their cue&rsquo;s extension (<em>MAYA (V.O.)</em> is Maya), including dual dialogue. With <strong>In</strong> set to Dialogue it searches their dialogue; with <strong>Everywhere</strong>, their dialogue, parentheticals and lyrics.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p><strong>Replace</strong> and <strong>Replace All</strong> change only the matches found, so you can rewrite a word in one character&rsquo;s dialogue and leave it alone everywhere else.</p>
+
+    <h2 id="replacing-text">Replacing Text</h2>
+
+    <ol class="steps">
+      <li>Enter your search term in the <strong>Find</strong> field.</li>
+      <li>Enter the replacement text in the <strong>Replace</strong> field.</li>
+      <li>Click <strong>Replace</strong> to replace the current match and move to the next one.</li>
+      <li>Click <strong>Replace All</strong> to replace every match in the script at once.</li>
+    </ol>
+
+    <div class="callout callout-warning">
+      <span class="callout-icon">&#9888;&#65039;</span>
+      <div class="callout-content">
+        <p><strong>Be careful with Replace All!</strong> It will replace every occurrence in your entire script. If you make a mistake, press <kbd>&#8984;</kbd><kbd>Z</kbd> to undo.</p>
+      </div>
+    </div>
+
+    <h2 id="every-script">Finding in Every Script</h2>
+
+    <p>When a script is in a project, you can search all the project&rsquo;s scripts at once: where a prop was last seen, what an earlier episode called a street, every time somebody says a line.</p>
+
+    <ol class="steps">
+      <li>Choose <strong>Edit &gt; Find in Every Script&hellip;</strong>, or click <strong>Find in Every Script&hellip;</strong> at the bottom of Find &amp; Replace to search for what you typed there. Inside a project, it is in the <strong>Project</strong> menu.</li>
+      <li>Type a word or phrase. The matches are listed under each script, in the project&rsquo;s order, with the scene, the element and who is speaking.</li>
+      <li>Click a match to go to it. Its script opens with Find &amp; Replace on the same search, so <kbd>Enter</kbd> takes you to the next match in that script.</li>
+      <li>Choose <strong>Find in Every Script&hellip;</strong> again to come back to the list. It remembers what you searched for until you close OpenDraft.</li>
+    </ol>
+
+    <ul>
+      <li>The open script is searched as it is on screen, the others as they were last saved.</li>
+      <li>It searches the words of the scripts. Script notes, scene details and treatments are not searched.</li>
+      <li>Nothing is changed. To replace a word, open each script; to rename a character or a location everywhere, use <a href="projects.html#rename-across-scripts">Rename Across Scripts</a>.</li>
+      <li>When you host a live session, opening a match in another script moves everyone in the session to that script, so OpenDraft asks you first.</li>
+      <li>As a guest in somebody else&rsquo;s live script, you can search only that script. In a project shared with you, open the project and use its <strong>Project</strong> menu.</li>
+    </ul>
+
+    <h2 id="common-uses">Common Uses</h2>
+
+    <ul>
+      <li><strong>Rename a character:</strong> Search for the old name and replace with the new one. Use "Match Case" to be precise.</li>
+      <li><strong>Fix a typo everywhere:</strong> Replace All is perfect for fixing a word you've been misspelling throughout the script.</li>
+      <li><strong>Change a location name:</strong> Search the scene heading text and replace it. (You can also use the <a href="locations.html">Locations panel</a> for batch renaming locations.)</li>
+    </ul>
+
+    <h2 id="close-find">Closing the Panel</h2>
+
+    <p>Press <kbd>Escape</kbd> or click the close button on the Find &amp; Replace panel to dismiss it.</p>
+
+    <div class="page-nav">
+      <a href="formatting.html">
+        <span class="nav-label">&larr; Previous</span>
+        <span class="nav-title">Formatting</span>
+      </a>
+      <a href="spell-check.html" class="nav-next">
+        <span class="nav-label">Next &rarr;</span>
+        <span class="nav-title">Spell Check</span>
+      </a>
+    </div>
+
+  </div>
+  <footer class="footer">
+    OpenDraft User Manual &middot; v2.22.0 &middot; Made by Proteus Technologies
+  </footer>
+</main>
+
+<script src="search.js"></script>
+</body>
+</html>

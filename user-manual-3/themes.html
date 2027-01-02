@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Themes - OpenDraft User Manual</title>
+  <meta name="description" content="Themes in OpenDraft, the free screenwriting app: choose a light or dark interface, whether the script page goes dark too, or ready-made and custom color themes.">
+  <link rel="canonical" href="https://open-draft.com/user-manual/themes.html">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="../images/OpenDraft.png">
+</head>
+<body>
+
+<header class="header">
+  <button class="menu-toggle" onclick="toggleSidebar()" aria-label="Toggle menu">&#9776;</button>
+  <a href="index.html" class="header-logo">
+    <img src="../images/OpenDraft.png" alt="OpenDraft">
+    <span>OpenDraft Manual</span>
+  </a>
+  <div class="header-search">
+    <span class="search-icon">&#128269;</span>
+    <input type="text" id="searchInput" placeholder="Search the manual..." autocomplete="off">
+    <span class="search-shortcut">/</span>
+  </div>
+  <nav class="header-nav">
+    <a href="../about/">Home</a>
+    <a href="https://github.com/Proteus-Technologies-Private-Limited/OpenDraft" target="_blank">GitHub</a>
+    <a href="https://github.com/Proteus-Technologies-Private-Limited/OpenDraft/releases" target="_blank">Download</a>
+  </nav>
+</header>
+
+<div class="search-results" id="searchResults"></div>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Getting Started</div>
+    <a href="index.html" class="sidebar-link">Home</a>
+    <a href="getting-started.html" class="sidebar-link">Getting Started</a>
+    <a href="installation.html" class="sidebar-link">Installation</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Writing</div>
+    <a href="writing-screenplay.html" class="sidebar-link">Writing Your Screenplay</a>
+    <a href="formatting.html" class="sidebar-link">Formatting</a>
+    <a href="title-page.html" class="sidebar-link">Title Page</a>
+    <a href="find-replace.html" class="sidebar-link">Find &amp; Replace</a>
+    <a href="spell-check.html" class="sidebar-link">Spell Check</a>
+    <a href="ai-assistant.html" class="sidebar-link">AI Assistant</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Story Planning</div>
+    <a href="scene-navigator.html" class="sidebar-link">Scene Navigator</a>
+    <a href="index-cards.html" class="sidebar-link">Index Cards</a>
+    <a href="beat-board.html" class="sidebar-link">Beat Board</a>
+    <a href="outline.html" class="sidebar-link">Outline</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Characters &amp; Notes</div>
+    <a href="characters.html" class="sidebar-link">Character Profiles</a>
+    <a href="script-notes.html" class="sidebar-link">Script Notes</a>
+    <a href="sidekick.html" class="sidebar-link">Sidekick</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Analysis</div>
+    <a href="script-statistics.html" class="sidebar-link">Script Statistics &amp; Timing</a>
+    <a href="table-read.html" class="sidebar-link">Table Read</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Production</div>
+    <a href="tags.html" class="sidebar-link">Tags &amp; Entities</a>
+    <a href="locations.html" class="sidebar-link">Location Profiles</a>
+    <a href="scene-details.html" class="sidebar-link">Scene Details</a>
+    <a href="revision-mode.html" class="sidebar-link">Revision Mode</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Projects &amp; Files</div>
+    <a href="projects.html" class="sidebar-link">Managing Projects</a>
+    <a href="version-history.html" class="sidebar-link">Version History</a>
+    <a href="backups.html" class="sidebar-link">Backups &amp; Recovery</a>
+    <a href="import-export.html" class="sidebar-link">Import &amp; Export</a>
+    <a href="format-compatibility.html" class="sidebar-link">Format Compatibility</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Collaboration</div>
+    <a href="collaboration.html" class="sidebar-link">Real-Time Collaboration</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Customization</div>
+    <a href="themes.html" class="sidebar-link active">Themes</a>
+    <a href="page-setup.html" class="sidebar-link">Page Setup</a>
+    <a href="keyboard-shortcuts.html" class="sidebar-link">Keyboard Shortcuts</a>
+    <a href="accessibility.html" class="sidebar-link">Accessibility</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Developers</div>
+    <a href="plugin-development.html" class="sidebar-link">Plugin &amp; Add-on Development</a>
+  </div>
+</nav>
+
+<main class="main">
+  <div class="content">
+
+    <div class="breadcrumb">
+      <a href="index.html">Home</a><span class="sep">/</span>Themes
+    </div>
+
+    <h1>Themes</h1>
+    <p class="page-subtitle">Choose a light or dark interface, whether the script page goes dark too, or a color theme of your own.</p>
+
+    <h2 id="switching-themes">Switching Themes</h2>
+
+    <p>Choose a theme from <strong>View &gt; Theme</strong>. The current one has a check mark beside it.</p>
+    <ul>
+      <li><strong>Light</strong> &mdash; a light interface with a white page.</li>
+      <li><strong>Dark</strong> &mdash; a dark interface around a white page, like a printed sheet on a dark desk. This is the default.</li>
+      <li><strong>Dark Pages</strong> &mdash; a dark interface and a dark page with light text, for writing at night.</li>
+      <li><strong>Midnight</strong> &mdash; Dark Pages in a softer dark gray, easier on the eyes in a dim room.</li>
+      <li><strong>Color themes</strong> &mdash; the ready-made themes below them, and any you make. See <a href="#color-themes">Color Themes</a>.</li>
+    </ul>
+
+    <h2 id="light-theme">Light Theme</h2>
+    <p>A bright, clean interface with light grays and whites. The editor page is white.</p>
+
+    <h2 id="dark-theme">Dark Theme</h2>
+    <p>A dark interface for writing in low light or during long sessions. The toolbars, panels, menus and dialogs use dark backgrounds with light text, and the page stays white, matching a printed page.</p>
+
+    <div class="screenshot">
+      <img src="../images/macos/editor.png" alt="OpenDraft editor in dark theme showing dark toolbars and sidebars with white page">
+    </div>
+
+    <h2 id="dark-pages">Dark Pages</h2>
+    <p>Everything the Dark theme darkens, plus the script page itself: the page turns dark gray and the text light gray.</p>
+    <ul>
+      <li>Placeholders, page numbers, headers and footers, footnotes and (MORE)/CONT'D change with the page.</li>
+      <li>Black text from a formatting template, or pasted from Word or Google Docs, shows as light text so it stays readable. A real color you chose, such as red or blue, is kept as it is.</li>
+      <li>Only the screen changes. PDF export, printing, and every other export are still black text on white paper, unless you choose <a href="import-export.html#pdf-page-colors">Page colors</a> when you export a PDF.</li>
+    </ul>
+
+    <h2 id="midnight">Midnight</h2>
+    <p>Midnight works like Dark Pages, with the page a softer dark gray and the text a little brighter. Everything said about Dark Pages above applies to it too. With <strong>Contrast</strong> set to <strong>Increased contrast</strong> in <strong>Settings &gt; Accessibility</strong>, both turn the page black and the text white.</p>
+
+    <h2 id="color-themes">Color Themes</h2>
+    <p>Below Light, Dark, Dark Pages and Midnight, <strong>View &gt; Theme</strong> lists ready-made color themes based on popular palettes: Catppuccin Mocha, Catppuccin Latte, Dracula, Gruvbox Dark, Gruvbox Light, Nord, Solarized Dark and Solarized Light. Each one colors the menus, toolbar, panels and dialogs, and the script page too.</p>
+    <p>Every theme is also shown, with a small preview, in <strong>Settings &gt; General &gt; Themes</strong> (or <strong>View &gt; Theme &gt; Customize Themes&hellip;</strong>). There you can also:</p>
+    <ul>
+      <li><strong>Keep white pages</strong> &mdash; turn off <em>Use the theme&rsquo;s colors for script pages</em> to color only the interface and leave the page white with black text.</li>
+      <li><strong>Make your own</strong> &mdash; <strong>New Theme</strong> starts from the theme you are using. Name it, choose whether it is based on Light or Dark, and pick each color: background, panels, toolbar and menus, dialogs, borders, text, secondary text, accent, errors, the page and the page text. Click a color square to pick a color, or type a color code such as <code>#1e1e2e</code>. The app shows your changes as you make them; <strong>Save</strong> keeps the theme and switches to it, <strong>Cancel</strong> puts back what you had.</li>
+      <li><strong>Check readability</strong> &mdash; if text would be hard to read on one of your colors (below a 4.5:1 contrast ratio), a warning says which one.</li>
+      <li><strong>Edit, duplicate or delete</strong> your themes from the list under <em>Your themes</em>. Ready-made themes cannot be changed, but New Theme while one is in use gives you a copy to change.</li>
+      <li><strong>Share themes</strong> &mdash; <strong>Export&hellip;</strong> beside a theme saves it as a file, and <strong>Export All&hellip;</strong> saves all of yours in one. <strong>Import&hellip;</strong> adds the themes in such a file to yours, renaming any whose name you already use.</li>
+    </ul>
+    <p>Like Dark Pages, a color theme changes only the screen: printing, PDF export and every other export are still black text on white paper. While <strong>Increase Contrast</strong> is on (in <strong>Settings &gt; Accessibility</strong>), its black-and-white colors take the place of the theme.</p>
+
+    <h2 id="preference">Theme Preference</h2>
+
+    <p>Your choice is saved as soon as you make it and is used every time you open OpenDraft on this device. Each device keeps its own theme, so a phone can stay light while a laptop stays dark. Themes you make are kept on the device too; export them to use them on another one.</p>
+
+    <div class="page-nav">
+      <a href="collaboration.html">
+        <span class="nav-label">&larr; Previous</span>
+        <span class="nav-title">Real-Time Collaboration</span>
+      </a>
+      <a href="page-setup.html" class="nav-next">
+        <span class="nav-label">Next &rarr;</span>
+        <span class="nav-title">Page Setup</span>
+      </a>
+    </div>
+
+  </div>
+  <footer class="footer">
+    OpenDraft User Manual &middot; v2.22.0 &middot; Made by Proteus Technologies
+  </footer>
+</main>
+
+<script src="search.js"></script>
+</body>
+</html>

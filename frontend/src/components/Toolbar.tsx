@@ -18,6 +18,7 @@ import {
   FaSearchPlus,
   FaSearch,
   FaStickyNote,
+  FaCommentMedical,
   FaTags,
   FaPaintBrush,
   FaHighlighter,
@@ -40,12 +41,15 @@ import {
   FaParagraph,
   FaFont,
   FaTextHeight,
+  FaChevronDown,
+  FaChevronUp,
+  FaKeyboard,
 } from 'react-icons/fa';
 import { useEditorStore, useEditorFields } from '../stores/editorStore';
 import { useEditorSelector } from '../hooks/useEditorTransactions';
 import type { ElementType } from '../stores/editorStore';
 import { useFormattingTemplateStore } from '../stores/formattingTemplateStore';
-import { BUILT_IN_ELEMENT_IDS } from '../stores/formattingTypes';
+import { applyElement } from '../editor/applyElement';
 import {
   getCurrentElementRule,
   getLockedFormatting,
@@ -58,7 +62,7 @@ import FontPicker from './FontPicker';
 import ColorPicker from './ColorPicker';
 import LanguageSelector from './LanguageSelector';
 import { findFont, loadFontByName } from '../utils/fonts';
-import { isTitlePageRuleId, AV_BLOCK_RULE_ID } from '../stores/formattingTypes';
+import { isTitlePageRuleId } from '../stores/formattingTypes';
 import { isInAvCell, isInAvRow, avCellSideAt } from '../editor/extensions/AvBlock';
 import { avCellElementRules, scriptBodyElementRules } from '../utils/avCellElements';
 import Select from './Select';
@@ -86,10 +90,15 @@ import {
   type ToolbarLabelMode,
 } from '../utils/toolbarLayout';
 import { togglePanel, toggleWholeNavigator, useNavigatorShown, usePanelOpen } from '../utils/panelActions';
+import { sideBarPanels } from '../utils/workspaceLayout';
 import { panelIcon, usePanelLabel } from './toolbar/toolbarMeta';
 import ZoomControl from './toolbar/ZoomControl';
 import LayoutSwitcher from './toolbar/LayoutSwitcher';
 import ViewsMenu from './toolbar/ViewsMenu';
+import ViewSwitch from './toolbar/ViewSwitch';
+import FocusControl from './toolbar/FocusControl';
+import BarPopover from './toolbar/BarPopover';
+import { addScriptNoteAtSelection } from '../utils/addScriptNote';
 import { laptopToolbarPlacement } from '../utils/foldToolbar';
 import { useWritingViewport } from '../utils/writingViewport';
 import { toolbarChoiceLine, useChoiceLineLifecycle, useChoiceLinePosition, moveChoiceFocus } from './toolbar/choiceLine';
@@ -182,8 +191,9 @@ function BarContextMenu({ at, onClose, onChoose }: {
   onClose: () => void;
   onChoose: (tab: 'panels' | 'toolbar') => void;
 }) {
-  const { t } = useTranslation('toolbar');
+  const { t } = useTranslation(['toolbar', 'menu']);
   const docksAvailable = useWorkspaceDocksAvailable();
+  const toolbarMode = useEditorStore((s) => s.toolbarMode);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const onDown = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) onClose(); };
@@ -205,6 +215,13 @@ function BarContextMenu({ at, onClose, onChoose }: {
           <FaCompass /> {t('layout.editLayouts')}
         </button>
       )}
+      <div className="toolbar-views-sep" role="separator" />
+      {(['compact', 'comfortable', 'hidden'] as const).map((mode) => (
+        <button key={mode} type="button" className="toolbar-context-item" role="menuitemradio" aria-checked={toolbarMode === mode}
+          onClick={() => { useEditorStore.getState().setToolbarMode(mode); onClose(); }}>
+          <span className="toolbar-context-check" aria-hidden="true">{toolbarMode === mode ? '✓' : ''}</span>{t(`menu:view.${mode}`)}
+        </button>
+      ))}
     </div>
   );
 }
@@ -223,7 +240,7 @@ function useBarContextMenu(editor: Editor | null) {
     const active = document.activeElement;
     opener.current = active instanceof HTMLElement && active !== document.body
       ? active : editor?.view.dom ?? null;
-    setMenu({ x: Math.min(e.clientX, window.innerWidth - 240), y: Math.min(e.clientY, window.innerHeight - 100) });
+    setMenu({ x: Math.min(e.clientX, window.innerWidth - 240), y: Math.min(e.clientY, window.innerHeight - 200) });
   }, [editor]);
   const close = useCallback(() => setMenu(null), []);
   const choose = useCallback((tab: 'panels' | 'toolbar') => {
@@ -235,6 +252,9 @@ function useBarContextMenu(editor: Editor | null) {
   const element = menu ? <BarContextMenu at={menu} onClose={close} onChoose={choose} /> : null;
   return { onContextMenu, element };
 }
+
+/** Whether the writer folded the phone's element bar. */
+const ELEMENTS_FOLDED_KEY = 'opendraft:phoneElementsFolded';
 
 interface ControlBarProps {
   editor: Editor | null;
@@ -251,6 +271,8 @@ interface ControlBarProps {
   hidden?: ReadonlySet<string>;
   /** The script pane, for the zoom's Fit width. */
   editorMain?: HTMLElement | null;
+  /** Draw the elements above a phone's keyboard, or the formatting beside a selection, instead of the toolbar. */
+  variant?: 'elements' | 'bubble';
 }
 
 /**
@@ -258,7 +280,7 @@ interface ControlBarProps {
  * toolbar folds what does not fit into its "…" menu; the footer shows what it
  * has been given.
  */
-const ControlBar: React.FC<ControlBarProps> = ({ editor, bar, items, hidden, editorMain = null }) => {
+const ControlBar: React.FC<ControlBarProps> = ({ editor, bar, items, hidden, editorMain = null, variant }) => {
   const foldState = useFoldState();
   const docksAvailable = useWorkspaceDocksAvailable();
   const shortcutOverrides = useSettingsStore((s) => s.shortcutOverrides);
@@ -347,14 +369,24 @@ const ControlBar: React.FC<ControlBarProps> = ({ editor, bar, items, hidden, edi
   // Fonts found in document that aren't in the registry
   const [extraFonts, setExtraFonts] = useState<string[]>([]);
 
+  const workspaceLayout = useEditorStore((s) => s.workspaceLayout);
+  const sidePanels = useMemo(() => (workspaceLayout.sideBar ? sideBarPanels(workspaceLayout).filter((panel) => panel !== 'add-ons') : null), [workspaceLayout]);
+
   // The controls this bar draws. Formatting detection below is only needed
   // when one of them shows the caret's font or locks.
   const { start: startItems, center: centerItems, end: endItems } = useMemo(() => {
     if (items) return { start: items, center: [] as string[], end: [] as string[] };
-    return splitBySide(toolbarLayout.bars[bar], toolbarLayout.options);
-  }, [toolbarLayout, bar, items]);
+    const sides = splitBySide(toolbarLayout.bars[bar], toolbarLayout.options);
+    // Half folded, the side bar's edge is behind the panel or across the hinge,
+    // and this bar has a second row: the panels' buttons come here.
+    if (isTop && foldState.foldable && foldState.fold !== 'flat' && sidePanels) {
+      const shown = new Set(toolbarLayout.bars[bar]);
+      sides.end.push(...sidePanels.map((panel) => `${TOOLBAR_PANEL_PREFIX}${panel}`).filter((id) => !shown.has(id) && !(id === 'panel:notes' && shown.has('notes'))));
+    }
+    return sides;
+  }, [toolbarLayout, bar, items, isTop, foldState.foldable, foldState.fold, sidePanels]);
   const allItems = useMemo(() => [...startItems, ...centerItems, ...endItems], [startItems, centerItems, endItems]);
-  const needsFormatting = allItems.some((id) => id === 'font' || id === 'font-size' || id === 'format' || id === 'align');
+  const needsFormatting = allItems.some((id) => id === 'font' || id === 'font-size' || id === 'format' || id === 'basics' || id === 'align');
 
   const detectFormatting = useCallback(() => {
     if (!editor) return;
@@ -495,30 +527,7 @@ const ControlBar: React.FC<ControlBarProps> = ({ editor, bar, items, hidden, edi
     const type = e.target.value;
     if (!editor) return;
     setActiveElement(type as ElementType);
-    // Three cases:
-    //   1. Built-in screenplay element (sceneHeading, action, etc.) — direct setNode
-    //   2. Real schema node not in BUILT_IN list (avPara, avShot, avDirection) — also direct setNode
-    //   3. Template-declared custom id (sceneCharacters, soundEffect, etc.) — wrap as customElement
-    // "AV Columns" inserts a two-column body rather than restyling the line.
-    if (type === AV_BLOCK_RULE_ID) {
-      editor.chain().focus().insertAvRow('below').run();
-      return;
-    }
-    if (BUILT_IN_ELEMENT_IDS.includes(type)) {
-      editor.chain().focus().setNode(type).run();
-      return;
-    }
-    if (editor.schema.nodes[type]) {
-      editor.chain().focus().setNode(type).run();
-      return;
-    }
-    const rule = activeTemplate.rules[type];
-    if (rule) {
-      editor.chain().focus().setNode('customElement', {
-        customTypeId: type,
-        customLabel: rule.label,
-      }).run();
-    }
+    applyElement(editor, type, activeTemplate.rules);
   };
 
   /** True when the selection is inside an AV cell — used to scope the element dropdown. */
@@ -591,6 +600,8 @@ const ControlBar: React.FC<ControlBarProps> = ({ editor, bar, items, hidden, edi
   const overflowKeyboard = useRef(false);
   const closeTextColor = useCallback(() => setTextColorOpen(false), []);
   const closeBgColor = useCallback(() => setBgColorOpen(false), []);
+  // The colour pickers' state is the bar's; while ▾ is open they are its.
+  const [basicsOpen, setBasicsOpen] = useState(false);
   const [overflowOpen, setOverflowOpen] = useState(false);
   const overflowRef = useRef<HTMLDivElement>(null);
   const overflowPopup = useRef<HTMLDivElement>(null);
@@ -972,9 +983,8 @@ const ControlBar: React.FC<ControlBarProps> = ({ editor, bar, items, hidden, edi
 
   // showPopups: when false, only render buttons (no ColorPicker popups), so a
   // folded-away inline copy cannot steal the overflow copy's popup state.
-  const renderFormat = (mode: ToolbarLabelMode, inOverflow: boolean, showPopups: boolean) => (
-    <React.Fragment key="format">
-      <div className="toolbar-group">
+  const basicMarks = (mode: ToolbarLabelMode) => (
+      <>
         {markButton(mode, 'bold', <FaBold />, t('toolbar.bold', { shortcut: '⌘B' }), t('layout.labels.bold'), locked.bold, () => {
           if (isOverrideMode) toggleBoldOverride(editor!, getCurrentElementRule(editor!, activeTemplate));
           else editor!.chain().focus(undefined, { scrollIntoView: false }).toggleBold().run();
@@ -987,16 +997,21 @@ const ControlBar: React.FC<ControlBarProps> = ({ editor, bar, items, hidden, edi
           if (isOverrideMode) toggleUnderlineOverride(editor!, getCurrentElementRule(editor!, activeTemplate));
           else editor!.chain().focus(undefined, { scrollIntoView: false }).toggleUnderline().run();
         })}
+      </>
+  );
+
+  const extraMarks = (mode: ToolbarLabelMode) => (
+      <>
         {markButton(mode, 'strike', <FaStrikethrough />, t('toolbar.strikethrough'), t('layout.labels.strikethrough'), locked.strikethrough,
           () => { editor!.chain().focus(undefined, { scrollIntoView: false }).toggleStrike().run(); })}
         {markButton(mode, 'subscript', <FaSubscript />, t('toolbar.subscript'), t('layout.labels.subscript'), locked.subscript,
           () => { editor!.chain().focus(undefined, { scrollIntoView: false }).toggleSubscript().run(); })}
         {markButton(mode, 'superscript', <FaSuperscript />, t('toolbar.superscript'), t('layout.labels.superscript'), locked.superscript,
           () => { editor!.chain().focus(undefined, { scrollIntoView: false }).toggleSuperscript().run(); })}
-      </div>
+      </>
+  );
 
-      <div className={inOverflow ? 'toolbar-overflow-sep' : 'toolbar-separator'} />
-
+  const colourControls = (mode: ToolbarLabelMode, showPopups: boolean) => (
       <div className="toolbar-group" style={{ position: 'relative' }}>
         <button
           className="toolbar-btn"
@@ -1065,7 +1080,16 @@ const ControlBar: React.FC<ControlBarProps> = ({ editor, bar, items, hidden, edi
           />
         )}
       </div>
+  );
 
+  const renderFormat = (mode: ToolbarLabelMode, inOverflow: boolean, showPopups: boolean) => (
+    <React.Fragment key="format">
+      <div className="toolbar-group">
+        {basicMarks(mode)}
+        {extraMarks(mode)}
+      </div>
+      <div className={inOverflow ? 'toolbar-overflow-sep' : 'toolbar-separator'} />
+      {colourControls(mode, showPopups)}
       <div className={inOverflow ? 'toolbar-overflow-sep' : 'toolbar-separator'} />
 
       <LanguageSelector editor={editor} activeElement={activeElement} />
@@ -1091,6 +1115,28 @@ const ControlBar: React.FC<ControlBarProps> = ({ editor, bar, items, hidden, edi
       {alignButton(mode, 'center', <FaAlignCenter />, t('toolbar.alignCenter'), t('layout.labels.alignCenter'))}
       {alignButton(mode, 'right', <FaAlignRight />, t('toolbar.alignRight'), t('layout.labels.alignRight'))}
       {alignButton(mode, 'justify', <FaAlignJustify />, t('toolbar.justify'), t('layout.labels.justify'))}
+    </div>
+  );
+
+  /** Bold, italic and underline, and every other formatting control behind ▾. */
+  const renderBasics = (mode: ToolbarLabelMode, inOverflow: boolean) => (
+    <div className="toolbar-group" key="basics">
+      {basicMarks(mode)}
+      {inOverflow ? <>{extraMarks(mode)}{colourControls(mode, true)}</> : (
+        <BarPopover label={t('layout.labels.moreFormatting')} popupClassName="bar-popover-formatting" clearOfSelection
+          onOpenChange={(open) => { setBasicsOpen(open); closeTextColor(); closeBgColor(); }}>
+          {() => (
+            <>
+              <div className="bar-popover-row">{renderFont('none', false)}{renderFontSize('none', false)}</div>
+              <div className="bar-popover-row">
+                <div className="toolbar-group">{extraMarks('icon')}</div>
+                {colourControls('icon', true)}
+              </div>
+              <div className="bar-popover-row">{renderAlignment('icon')}<LanguageSelector editor={editor} activeElement={activeElement} /></div>
+            </>
+          )}
+        </BarPopover>
+      )}
     </div>
   );
 
@@ -1169,10 +1215,18 @@ const ControlBar: React.FC<ControlBarProps> = ({ editor, bar, items, hidden, edi
       case 'font-size': return renderFontSize(mode, inOverflow);
       // When the inline copy is folded away its colour popups must not stay
       // mounted, or a hidden button would own the open picker.
-      case 'format': return renderFormat(mode, inOverflow, inOverflow || !hiddenItems.has('format'));
+      case 'format': return renderFormat(mode, inOverflow, !basicsOpen && (inOverflow || !hiddenItems.has('format')));
+      case 'basics': return renderBasics(mode, inOverflow);
       case 'align': return renderAlignment(mode);
       case 'search': return renderSearch(mode, inOverflow);
       case 'notes': return renderNotes(mode, inOverflow);
+      case 'add-note':
+        return <div className="toolbar-group" key="add-note" onMouseDown={(e) => e.preventDefault()}>
+          {plainButton('add-note', mode, <FaCommentMedical />, t('layout.labels.addNote'), t('layout.items.addNote.description'),
+            () => { if (editor) addScriptNoteAtSelection(editor); closeOverflow(inOverflow); }, { disabled: !editor?.isEditable })}
+        </div>;
+      case 'view-switch': return <ViewSwitch key="view-switch" label={mode} onDone={() => closeOverflow(inOverflow)} />;
+      case 'focus': return <FocusControl key="focus" label={mode} />;
       case 'document': return renderDocument(mode, inOverflow);
       case 'title-page':
         return <div className="toolbar-group" key="title-page">
@@ -1250,6 +1304,11 @@ const ControlBar: React.FC<ControlBarProps> = ({ editor, bar, items, hidden, edi
   const hasOverflow = overflowContent !== null;
 
   const contextMenu = useBarContextMenu(editor);
+  const [elementsFolded, setElementsFolded] = useState(() => localStorage.getItem(ELEMENTS_FOLDED_KEY) === '1');
+  const foldElements = (folded: boolean) => {
+    setElementsFolded(folded);
+    try { localStorage.setItem(ELEMENTS_FOLDED_KEY, folded ? '1' : '0'); } catch (err) { console.warn('[toolbar] could not keep the element bar folded', err); }
+  };
 
   const avRowControls = (
     <>
@@ -1314,6 +1373,50 @@ const ControlBar: React.FC<ControlBarProps> = ({ editor, bar, items, hidden, edi
       <div className={`footer-controls${allOff ? ' is-all-overflow' : ''}`} onContextMenu={contextMenu.onContextMenu}>
         {allItems.map((id, index, list) => block(id, index, list))}
         {contextMenu.element}
+      </div>
+    );
+  }
+
+  if (variant === 'bubble') {
+    return (
+      <div className="toolbar-group" role="toolbar" aria-label={t('common:accessibility.formattingControls')}>
+        {renderBasics('icon', false)}
+        {plainButton('add-note', 'icon', <FaCommentMedical />, t('layout.labels.addNote'), t('layout.items.addNote.description'), () => { if (editor) addScriptNoteAtSelection(editor); })}
+      </div>
+    );
+  }
+
+  if (variant === 'elements') {
+    const rules = isInsideAvCell
+      ? avCellElementRules(activeTemplate, avCellSide, String(activeElement))
+      : scriptBodyElementRules(activeTemplate, isTitlePageRuleId);
+    const keep = (e: React.MouseEvent) => e.preventDefault();
+    return (
+      <div className={`phone-elements${elementsFolded ? ' is-folded' : ''}`} role="toolbar" aria-label={t('layout.phone.elements')}>
+        {elementsFolded ? (
+          <button type="button" className="phone-element active" aria-expanded={false} onMouseDown={keep} onClick={() => foldElements(false)}>
+            {templateElementLabel(activeTemplate, String(activeElement))} <FaChevronUp aria-hidden="true" />
+          </button>
+        ) : (
+          <div className="phone-elements-scroll">
+            {!isInTitlePage && rules.map((rule) => {
+              const on = rule.id === activeElement;
+              return <button key={rule.id} type="button" className={`phone-element${on ? ' active' : ''}`} aria-pressed={on}
+                ref={on ? (el) => el?.scrollIntoView({ block: 'nearest', inline: 'nearest' }) : undefined}
+                onMouseDown={keep} onClick={() => handleElementChange({ target: { value: rule.id } })}>{templateElementLabel(activeTemplate, rule.id)}</button>;
+            })}
+          </div>
+        )}
+        {isInsideAvRow && avRowControls}
+        <BarPopover label={t('layout.labels.moreFormatting')} className="phone-format" popupClassName="phone-format-popup" face={<FaFont aria-hidden="true" />}>
+          {() => <>{renderFont('none', true)}{renderFontSize('none', true)}{renderFormat('icon', true, true)}{renderAlignment('icon')}</>}
+        </BarPopover>
+        {!elementsFolded && (
+          <button type="button" className="phone-btn" aria-label={t('layout.phone.foldElements')} title={t('layout.phone.foldElements')} onMouseDown={keep}
+            onClick={() => foldElements(true)}><FaChevronDown aria-hidden="true" /></button>
+        )}
+        <button type="button" className="phone-btn" aria-label={t('layout.phone.hideKeyboard')} title={t('layout.phone.hideKeyboard')}
+          onMouseDown={keep} onClick={() => editor?.commands.blur()}><FaKeyboard aria-hidden="true" /></button>
       </div>
     );
   }
@@ -1399,6 +1502,12 @@ const MemoControlBar = React.memo(ControlBar);
 
 /** The toolbar under the menu bar. */
 const Toolbar: React.FC<ToolbarProps> = ({ editor }) => <MemoControlBar editor={editor} bar="top" />;
+
+/** The elements above a phone's keyboard, with undo, formatting and a key that puts the keyboard away. */
+export const PhoneElements: React.FC<ToolbarProps> = ({ editor }) => <MemoControlBar editor={editor} bar="top" variant="elements" />;
+
+/** The formatting beside words selected with the mouse (FormattingBubble.tsx). */
+export const BubbleControls: React.FC<ToolbarProps> = ({ editor }) => <MemoControlBar editor={editor} bar="top" variant="bubble" />;
 
 /**
  * A run of controls the writer placed on the footer, between its status lines

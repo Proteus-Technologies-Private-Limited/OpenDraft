@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Getting Started - OpenDraft User Manual</title>
+  <meta name="description" content="Getting Started in OpenDraft, the free screenwriting app: write your first screenplay in 5 minutes. This guide walks you through the basics.">
+  <link rel="canonical" href="https://open-draft.com/user-manual/getting-started.html">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="../images/OpenDraft.png">
+</head>
+<body>
+
+<header class="header">
+  <button class="menu-toggle" onclick="toggleSidebar()" aria-label="Toggle menu">&#9776;</button>
+  <a href="index.html" class="header-logo">
+    <img src="../images/OpenDraft.png" alt="OpenDraft">
+    <span>OpenDraft Manual</span>
+  </a>
+  <div class="header-search">
+    <span class="search-icon">&#128269;</span>
+    <input type="text" id="searchInput" placeholder="Search the manual..." autocomplete="off">
+    <span class="search-shortcut">/</span>
+  </div>
+  <nav class="header-nav">
+    <a href="../about/">Home</a>
+    <a href="https://github.com/Proteus-Technologies-Private-Limited/OpenDraft" target="_blank">GitHub</a>
+    <a href="https://github.com/Proteus-Technologies-Private-Limited/OpenDraft/releases" target="_blank">Download</a>
+  </nav>
+</header>
+
+<div class="search-results" id="searchResults"></div>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Getting Started</div>
+    <a href="index.html" class="sidebar-link">Home</a>
+    <a href="getting-started.html" class="sidebar-link active">Getting Started</a>
+    <a href="installation.html" class="sidebar-link">Installation</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Writing</div>
+    <a href="writing-screenplay.html" class="sidebar-link">Writing Your Screenplay</a>
+    <a href="formatting.html" class="sidebar-link">Formatting</a>
+    <a href="title-page.html" class="sidebar-link">Title Page</a>
+    <a href="find-replace.html" class="sidebar-link">Find &amp; Replace</a>
+    <a href="spell-check.html" class="sidebar-link">Spell Check</a>
+    <a href="ai-assistant.html" class="sidebar-link">AI Assistant</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Story Planning</div>
+    <a href="scene-navigator.html" class="sidebar-link">Scene Navigator</a>
+    <a href="index-cards.html" class="sidebar-link">Index Cards</a>
+    <a href="beat-board.html" class="sidebar-link">Beat Board</a>
+    <a href="outline.html" class="sidebar-link">Outline</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Characters &amp; Notes</div>
+    <a href="characters.html" class="sidebar-link">Character Profiles</a>
+    <a href="script-notes.html" class="sidebar-link">Script Notes</a>
+    <a href="sidekick.html" class="sidebar-link">Sidekick</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Analysis</div>
+    <a href="script-statistics.html" class="sidebar-link">Script Statistics &amp; Timing</a>
+    <a href="table-read.html" class="sidebar-link">Table Read</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Production</div>
+    <a href="tags.html" class="sidebar-link">Tags &amp; Entities</a>
+    <a href="locations.html" class="sidebar-link">Location Profiles</a>
+    <a href="scene-details.html" class="sidebar-link">Scene Details</a>
+    <a href="revision-mode.html" class="sidebar-link">Revision Mode</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Projects &amp; Files</div>
+    <a href="projects.html" class="sidebar-link">Managing Projects</a>
+    <a href="version-history.html" class="sidebar-link">Version History</a>
+    <a href="backups.html" class="sidebar-link">Backups &amp; Recovery</a>
+    <a href="import-export.html" class="sidebar-link">Import &amp; Export</a>
+    <a href="format-compatibility.html" class="sidebar-link">Format Compatibility</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Collaboration</div>
+    <a href="collaboration.html" class="sidebar-link">Real-Time Collaboration</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Customization</div>
+    <a href="themes.html" class="sidebar-link">Themes</a>
+    <a href="page-setup.html" class="sidebar-link">Page Setup</a>
+    <a href="keyboard-shortcuts.html" class="sidebar-link">Keyboard Shortcuts</a>
+    <a href="accessibility.html" class="sidebar-link">Accessibility</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Developers</div>
+    <a href="plugin-development.html" class="sidebar-link">Plugin &amp; Add-on Development</a>
+  </div>
+</nav>
+
+<main class="main">
+  <div class="content">
+
+    <div class="breadcrumb">
+      <a href="index.html">Home</a><span class="sep">/</span>Getting Started
+    </div>
+
+    <h1>Getting Started</h1>
+    <p class="page-subtitle">Write your first screenplay in 5 minutes. This guide walks you through the basics.</p>
+
+    <h2 id="the-interface">The Interface at a Glance</h2>
+
+    <p>When you open a screenplay in OpenDraft, you'll see these main areas:</p>
+
+    <div class="screenshot">
+      <img src="screenshots/interface-overview.png" alt="Main editor interface overview showing scene navigator, toolbar, and screenplay page">
+    </div>
+
+    <ul>
+      <li><strong>Menu Bar</strong> (top) &mdash; Access all features via the File, Edit, Format, View, Story, Production and Help menus. Beside them are your script&rsquo;s name, <strong>Find a command</strong>, <strong>Share</strong> and <strong>Settings</strong>.</li>
+      <li><strong>Toolbar</strong> (below menu) &mdash; Quick buttons for formatting, element type, font, and search.</li>
+      <li><strong>Editor</strong> (center) &mdash; The main writing area where your screenplay lives. It looks and behaves like a page of paper.</li>
+      <li><strong>Side Panels</strong> (left/right) &mdash; Optional panels for Scene Navigator, Index Cards, Characters, Tags, and more. Toggle them from the <strong>View</strong> menu.</li>
+      <li><strong>Side bar</strong> (the edge of the window) &mdash; One icon for each panel and add-on. Click one to open it beside the script, and again to close it. Opening one closes the last; the pin near the foot keeps several open together. While you type with an on-screen keyboard the side bar steps aside, and a button in the top bar brings it back.</li>
+      <li><strong>Status Bar</strong> (bottom) &mdash; Shows the script&rsquo;s name, save state, current element, running time, word count, writing goal, your current page and page count, and the zoom control. Choose what the toolbar and status bar show, and where, in <em>View &gt; Menu &amp; Toolbar &gt; Customise toolbar&hellip;</em>. When the status bar has more than fits &mdash; on a phone, say &mdash; it shows what it can in your order, and the rest opens above it from the arrow at its end.</li>
+    </ul>
+
+    <h3 id="on-a-phone">On a Phone</h3>
+
+    <p>One bar above the script goes back to the project, undoes and redoes, and shows the script&rsquo;s name; tap the name for its running time, words and pages. The round button at its end holds every menu. The bar below the script has four buttons of your choice, and <strong>More</strong> has every other panel and control. Press and hold the bar to change its buttons. Tap the script to write: the elements appear above the keyboard, with the formatting and a key that puts the keyboard away.</p>
+
+    <p>Prefer the menus and toolbar at the top, as before? Choose <strong>Classic</strong> in <em>View &gt; Menu &amp; Toolbar &gt; Customise toolbar&hellip;</em></p>
+
+    <h2 id="create-project">Step 1: Create a Project</h2>
+
+    <p>Everything in OpenDraft lives inside a <strong>project</strong>. A project holds one or more screenplays, assets, and version history.</p>
+
+    <ol class="steps">
+      <li>When you first open OpenDraft, you'll see the <strong>Projects</strong> screen. Click the <strong>+ New Project</strong> button.</li>
+      <li>Give your project a name (e.g., "My First Screenplay") and press <strong>Create</strong>.</li>
+      <li>Your new project opens. You'll see tabs for <strong>Scripts</strong>, <strong>Assets</strong>, <strong>Versions</strong> and <strong>Submissions</strong>.</li>
+    </ol>
+
+    <div class="callout callout-tip">
+      <span class="callout-icon">&#128161;</span>
+      <div class="callout-content">
+        <p>You can add metadata to your project later &mdash; genre, logline, synopsis, author, and more &mdash; via the project properties dialog.</p>
+      </div>
+    </div>
+
+    <h2 id="create-script">Step 2: Create a Script</h2>
+
+    <ol class="steps">
+      <li>Inside your project, click <strong>+ New &#9662;</strong> in the Scripts tab and choose <strong>Screenplay</strong>.</li>
+      <li>Give your script a name and press <strong>Create</strong>.</li>
+      <li>Click on the script to open it in the editor.</li>
+    </ol>
+
+    <h2 id="write-first-scene">Step 3: Write Your First Scene</h2>
+
+    <p>Screenplays are built from <strong>elements</strong> &mdash; scene headings, action, character names, dialogue, and more. OpenDraft formats them automatically.</p>
+
+    <ol class="steps">
+      <li>
+        <strong>Start with a Scene Heading.</strong> The editor begins in <em>Scene Heading</em> mode. Type your location:
+        <pre>INT. COFFEE SHOP - DAY</pre>
+        Press <kbd>Enter</kbd> to move to the next line. The element type automatically switches to <strong>Action</strong>.
+      </li>
+      <li>
+        <strong>Write some action.</strong> Describe what we see:
+        <pre>A busy coffee shop. SARAH (30s, sharp eyes, messy bun) waits in line, fidgeting with her phone.</pre>
+        Press <kbd>Enter</kbd> twice to move on.
+      </li>
+      <li>
+        <strong>Add a character and dialogue.</strong> Press <kbd>&#8984;</kbd><kbd>3</kbd> to switch to <em>Character</em> mode, then type the name:
+        <pre>SARAH</pre>
+        Press <kbd>Enter</kbd> &mdash; it automatically switches to <em>Dialogue</em> mode. Type what they say:
+        <pre>Come on, come on... I'm going to be late.</pre>
+      </li>
+      <li>
+        <strong>Add a parenthetical.</strong> Press <kbd>&#8984;</kbd><kbd>5</kbd> for a <em>Parenthetical</em>:
+        <pre>(checking her watch)</pre>
+        Press <kbd>Enter</kbd> to return to dialogue.
+      </li>
+    </ol>
+
+    <div class="callout callout-info">
+      <span class="callout-icon">&#8505;&#65039;</span>
+      <div class="callout-content">
+        <p><strong>Shortcut tip:</strong> Use <kbd>&#8984;</kbd><kbd>1</kbd> through <kbd>&#8984;</kbd><kbd>8</kbd> to quickly switch between element types. Or use the element dropdown in the toolbar. See the full list in <a href="writing-screenplay.html">Writing Your Screenplay</a>.</p>
+      </div>
+    </div>
+
+    <h2 id="save-work">Step 4: Save Your Work</h2>
+
+    <p>OpenDraft offers two ways to save:</p>
+
+    <ul>
+      <li><strong>Quick Save</strong> (<kbd>&#8984;</kbd><kbd>S</kbd>) &mdash; Saves your current work instantly.</li>
+      <li><strong>Check In</strong> (<strong>File &gt; Versions &gt; Check In</strong>) &mdash; Creates a named version checkpoint. You can view, compare, and restore any checked-in version later. Think of it like a "save point" in a video game.</li>
+    </ul>
+
+    <div class="callout callout-tip">
+      <span class="callout-icon">&#128161;</span>
+      <div class="callout-content">
+        <p><strong>Check in early and often!</strong> Every time you finish a scene or make significant progress, use Check In to save a version you can always return to.</p>
+      </div>
+    </div>
+
+    <p>Neither of those is the same as a <a href="backups.html">backup</a>. Turn backups on and OpenDraft writes timestamped copies of your script into a folder you choose &mdash; on your computer, or in Files on a phone or tablet &mdash; while you write.</p>
+
+    <h2 id="multiple-windows">Working In More Than One Window</h2>
+
+    <p><strong>File &gt; New Window</strong> opens a second OpenDraft window, so you can keep an outline or an earlier draft in view while you write. It is available on the desktop and on iPad<span data-platform="android">, and on Android 12L and later</span> &mdash; where the menu item is missing, the device cannot show two windows of one app.</p>
+    <p>On the desktop, the startup window remembers its normal size and display, and whether it was maximized or full-screen. If a display is disconnected or its usable area gets smaller, the window is fitted inside an available display. <strong>File &gt; New Window</strong> opens a normal window on the display you are working on. On Linux Wayland, the compositor chooses window positions; size and window mode are still restored.</p>
+    <p>Any panel can have a window of its own, to put it on another display. Use the pop-out button in the panel&rsquo;s header, beside its close button. That works for every panel: each Navigator tab (Scenes, Pages, Locations, Structure and Bookmarks), Notes, Character Profiles, Tags, Location Profiles, Scene Details, the Dialogue Tuner, Suggestions, Table Read and add-on panels. The panel in the new window is the same panel &mdash; you can edit, search and jump to the script from it, and it keeps up as you write. Shortcuts such as Save work there too. The same button in the window puts the panel back where it was, and so does closing the window; closing the panel closes its window. Once one panel has a window, the pop-out button offers a choice: a new window, or adding the panel to a window that is already open, where it becomes a tab. In a shared window, the button moves a panel back, on to a window of its own, or into another window; closing a shared window puts all its panels back. The first time, a panel&rsquo;s window opens right where the panel was, at the same size; after that it opens where you last left it, or beside the script window if that display is gone. In the desktop app panel windows float above the script window and hide while you are in another app. A panel&rsquo;s window closes with its script window. This works in the desktop app and in a desktop web browser (if the browser blocks pop-ups, allow them for the site). On phones and tablets panels stay in the app window.</p>
+
+    <ul>
+      <li><strong>iPad</strong> &mdash; the new window opens as a second scene; drag the window controls at the top to put the two side by side.</li>
+      <li data-platform="android"><strong>Android</strong> &mdash; each window is its own entry in Recents. To see both at once, open Recents, tap the OpenDraft icon above a window, choose <strong>Split screen</strong>, then pick the other OpenDraft window.</li>
+      <li><strong>Desktop</strong> &mdash; an ordinary second window you can move and resize.</li>
+    </ul>
+
+    <p>If you open a screenplay that is already open in another window, OpenDraft offers to switch to that window rather than open a second copy &mdash; two windows editing one script would save over each other.</p>
+
+    <h2 id="explore-panels">Step 5: Explore the Panels</h2>
+
+    <p>Open side panels from the <strong>View</strong> menu to access powerful tools:</p>
+
+    <table>
+      <thead>
+        <tr><th>Panel</th><th>What it does</th><th>Best for</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Navigator</strong></td>
+          <td>Lists all scenes; click to jump</td>
+          <td>Quick navigation in long scripts</td>
+        </tr>
+        <tr>
+          <td><strong>Index Cards</strong></td>
+          <td>Visual cards for each scene</td>
+          <td>Rearranging scenes, adding synopses</td>
+        </tr>
+        <tr>
+          <td><strong>Beat Board</strong></td>
+          <td>Story beats organized by act</td>
+          <td>High-level story planning</td>
+        </tr>
+        <tr>
+          <td><strong>Character Profiles</strong></td>
+          <td>Rich profiles with images, backstories, roles, costumes and stats</td>
+          <td>Building your cast, tracking who appears where and in what</td>
+        </tr>
+        <tr>
+          <td><strong>Location Profiles</strong></td>
+          <td>Every place in the story, with images, looks and production details</td>
+          <td>Scouting, and seeing every scene set in one place</td>
+        </tr>
+        <tr>
+          <td><strong>Scene Details</strong></td>
+          <td>The scene the cursor is in: who is there, what they wear, how the place looks, tags and shots</td>
+          <td>Continuity, costumes and shot planning</td>
+        </tr>
+        <tr>
+          <td><strong>Script Notes</strong></td>
+          <td>Color-coded annotations</td>
+          <td>Reminders, feedback, research</td>
+        </tr>
+        <tr>
+          <td><strong>Tags</strong></td>
+          <td>Production tagging (props, costumes...)</td>
+          <td>Pre-production breakdowns</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2 id="display-diagnostics">Reporting a display or foldable layout problem</h2>
+    <p>Open <strong>Help &gt; Diagnostics</strong> and expand <strong>Display and fold posture</strong> to inspect the screen information. <strong>Copy Report</strong> includes this snapshot. Close and reopen Diagnostics after folding, unfolding or resizing to capture the new state.</p>
+    <p>The display section contains browser and layout measurements, without script text or titles. Browser signals alone do not confirm native foldable features or whether a system keyboard is open.</p>
+
+    <h2 id="next-steps">Next Steps</h2>
+
+    <p>You now know the basics! Here's where to go next:</p>
+
+    <ul>
+      <li><a href="writing-screenplay.html">Writing Your Screenplay</a> &mdash; Deep dive into all screenplay elements and the editor</li>
+      <li><a href="formatting.html">Formatting</a> &mdash; Bold, italic, fonts, and page formatting</li>
+      <li><a href="characters.html">Characters</a> &mdash; Build character profiles and track dialogue</li>
+      <li><a href="keyboard-shortcuts.html">Keyboard Shortcuts</a> &mdash; Speed up your workflow</li>
+    </ul>
+
+    <div class="page-nav">
+      <a href="index.html">
+        <span class="nav-label">&larr; Previous</span>
+        <span class="nav-title">Home</span>
+      </a>
+      <a href="installation.html" class="nav-next">
+        <span class="nav-label">Next &rarr;</span>
+        <span class="nav-title">Installation</span>
+      </a>
+    </div>
+
+  </div>
+  <footer class="footer">
+    OpenDraft User Manual &middot; v2.22.0 &middot; Made by Proteus Technologies
+  </footer>
+</main>
+
+<script src="search.js"></script>
+</body>
+</html>

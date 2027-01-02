@@ -9,6 +9,10 @@ import { pickerElementTypes } from '../utils/elementPickerOrder';
 import { formatShortcut } from '../utils/shortcuts';
 import { elementShortcutSpec } from '../utils/keyboardShortcuts';
 import { useSettingsStore } from '../stores/settingsStore';
+import { placeAtCaret, visibleViewport } from '../utils/caretPopup';
+
+/** `.element-picker`'s own limit in screenplay.css. */
+const MAX_HEIGHT = 320;
 
 interface ElementPickerProps {
   position: { top: number; left: number };
@@ -80,20 +84,11 @@ const ElementPicker: React.FC<ElementPickerProps> = ({
   }, [selectedIndex]);
 
   // Adjust position to stay within viewport
-  const [adjustedPos, setAdjustedPos] = useState(position);
+  const [adjustedPos, setAdjustedPos] = useState<{ top: number; left: number; maxHeight?: number }>(position);
   useEffect(() => {
-    if (!menuRef.current) return;
-    const rect = menuRef.current.getBoundingClientRect();
-    let { top, left } = position;
-    if (top + rect.height > window.innerHeight - 8) {
-      top = position.top - rect.height - 20;
-    }
-    if (left + rect.width > window.innerWidth - 8) {
-      left = window.innerWidth - rect.width - 8;
-    }
-    if (left < 8) left = 8;
-    if (top < 8) top = 8;
-    setAdjustedPos({ top, left });
+    const el = menuRef.current;
+    if (!el) return;
+    setAdjustedPos(placeAtCaret(position, { width: el.offsetWidth, height: Math.min(MAX_HEIGHT, el.scrollHeight + 2) }, visibleViewport()));
   }, [position]);
 
   const handleKeyDown = useCallback((e: KeyboardEvent) => {
@@ -152,7 +147,7 @@ const ElementPicker: React.FC<ElementPickerProps> = ({
     <div
       className="element-picker"
       ref={menuRef}
-      style={{ top: adjustedPos.top, left: adjustedPos.left }}
+      style={{ top: adjustedPos.top, left: adjustedPos.left, maxHeight: adjustedPos.maxHeight && Math.min(MAX_HEIGHT, adjustedPos.maxHeight) }}
     >
       <div className="element-picker-header">{t('elementPicker.header')}</div>
       {orderedTypes.map((type, i) => {

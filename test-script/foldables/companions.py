@@ -184,8 +184,6 @@ class Companions(unittest.TestCase):
     def split_menu(self):
         self.page.get_by_role("menuitem", name="View", exact=True).focus()
         self.page.keyboard.press("ArrowDown")
-        self.page.get_by_role("menuitem", name="Panels", exact=True).focus()
-        self.page.keyboard.press("ArrowRight")
         self.page.get_by_role("menuitem", name="Split Screen", exact=True).focus()
         self.page.keyboard.press("ArrowRight")
 

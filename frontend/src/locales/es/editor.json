@@ -203,7 +203,7 @@
   "blocked": {
     "formatCompatibility": "Las sugerencias de formato requieren un servidor y clientes de colaboración compatibles. Las sugerencias de texto siguen disponibles.",
     "lineBreak": "No se puede sugerir un salto de línea dentro de un elemento: pulsa Intro para una línea nueva.",
-    "alternates": "No se pueden añadir ni cambiar versiones de una línea o escena mientras sugieres. Desactiva Herramientas → Sugerir cambios para hacerlo.",
+    "alternates": "No se pueden añadir ni cambiar versiones de una línea o escena mientras sugieres. Desactiva Editar → Sugerir cambios para hacerlo.",
     "formatConflict": "Esta selección ya tiene una sugerencia de formato de otra persona. Revísala antes de cambiar el mismo estilo.",
     "formatting": "Este formato aún no se puede sugerir. Se admiten negrita, cursiva, subrayado, tachado, subíndice y superíndice."
   },
@@ -244,6 +244,7 @@
     "chooseImage": "Elige un archivo de imagen",
     "insertImageFailed": "No se pudo insertar la imagen: {{error}}",
     "focusMode": "Modo de concentración: pulsa Esc o {{shortcut}} para salir",
+    "focusModeTouch": "Modo de concentración: para salir, toca el botón de menú y luego {{path}}",
     "switchWindowFailed": "No se pudo cambiar de ventana: {{error}}",
     "unsavedRestored": "Se restauraron los cambios sin guardar de tu última sesión.",
     "changedOutsideLoaded": "{{name}} se modificó fuera de OpenDraft: se cargó esa versión.",

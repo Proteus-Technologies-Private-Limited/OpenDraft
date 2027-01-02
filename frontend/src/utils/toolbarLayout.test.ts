@@ -1,28 +1,38 @@
 import { describe, expect, it } from 'vitest';
 import {
   canShowNoHeading,
+  classicToolbarLayout,
   defaultToolbarLayout,
   effectiveLabel,
   effectiveSide,
   effectiveZoomStyle,
   normaliseSavedToolbarLayouts,
   normaliseToolbarLayout,
+  PHONE_BAR_MAX,
+  PHONE_MORE_CONTROLS,
   placeToolbarItem,
   removeToolbarItem,
   setToolbarItemOptions,
+  shiftPhoneItem,
   shiftToolbarItem,
   splitBySide,
+  showsTitleItem,
   STATUS_ITEM_IDS,
+  togglePhoneItem,
+  toggleTitleItem,
+  TOOLBAR_ITEMS,
   TOOLBAR_LAYOUT_VERSION,
+  TOOLBAR_PRESETS,
+  toolbarItemDefinition,
 } from './toolbarLayout';
 import './workspaceLayout'; // registers the panel ids `panel:` items may name
 
-/** The default layout with the one zoom moved up to the toolbar's end. */
-const withZoomOnTop = () => placeToolbarItem(defaultToolbarLayout(), 'zoom', 'top');
+/** 2.x's bars with the one zoom moved up to the toolbar's end. */
+const withZoomOnTop = () => placeToolbarItem(classicToolbarLayout(), 'zoom', 'top');
 
 describe('toolbar layout', () => {
-  it('keeps today’s bars as the default: the status lines where they were, the one zoom at the footer’s end', () => {
-    const layout = defaultToolbarLayout();
+  it('keeps 2.x’s bars as Classic: the status lines where they were, the one zoom at the footer’s end', () => {
+    const layout = classicToolbarLayout();
     expect(layout.bars.top).toEqual(['undo-redo', 'element', 'font', 'font-size', 'format', 'align', 'search', 'notes']);
     expect(layout.bars.bottom).toEqual([...STATUS_ITEM_IDS, 'zoom']);
     expect(splitBySide(layout.bars.bottom, layout.options)).toEqual({
@@ -31,6 +41,39 @@ describe('toolbar layout', () => {
       end: ['status-acts', 'status-runtime', 'status-words', 'status-revision', 'status-progress', 'status-page', 'zoom'],
     });
     expect(splitBySide(layout.bars.top, layout.options).end).toEqual([]);
+  });
+
+  it('starts everyone else on the shorter 3.0 bars', () => {
+    const layout = defaultToolbarLayout();
+    expect(normaliseToolbarLayout(undefined)).toEqual(layout);
+    expect(splitBySide(layout.bars.top, layout.options)).toEqual({
+      start: ['navigator', 'undo-redo', 'element', 'basics', 'add-note', 'search'],
+      center: ['view-switch'],
+      end: ['focus', 'layout'],
+    });
+    expect(layout.bars.bottom).toEqual(['status-save', 'status-runtime', 'status-words', 'status-progress', 'status-page', 'zoom']);
+    expect(effectiveZoomStyle('bottom', layout.options.zoom)).toBe('menu');
+  });
+
+  it('leaves bars arranged in 2.x exactly as they were', () => {
+    const saved = { version: 2, bars: { top: ['theme', 'font', 'notes'], bottom: ['status-page', 'zoom'] }, options: { theme: { side: 'end' } }, labels: { top: 'both', bottom: 'text' } };
+    expect(normaliseToolbarLayout(saved)).toEqual({ ...saved, version: TOOLBAR_LAYOUT_VERSION });
+  });
+
+  it('builds every preset from controls that exist, once each', () => {
+    for (const preset of TOOLBAR_PRESETS) {
+      const ids = [...preset.bars.top, ...preset.bars.bottom];
+      expect(ids.filter((id) => !toolbarItemDefinition(id)), preset.id).toEqual([]);
+      expect(new Set(ids).size, preset.id).toBe(ids.length);
+    }
+  });
+
+  it('remembers what was taken off the title bar', () => {
+    const layout = toggleTitleItem(defaultToolbarLayout(), 'share');
+    expect(showsTitleItem(layout, 'share')).toBe(false);
+    expect(showsTitleItem(normaliseToolbarLayout(layout), 'share')).toBe(false);
+    expect(normaliseToolbarLayout({ ...layout, titleHidden: ['share', 'nonsense'] }).titleHidden).toEqual(['share']);
+    expect(showsTitleItem(toggleTitleItem(layout, 'share'), 'share')).toBe(true);
   });
 
   it('merges the two zoom controls of an older layout into one, keeping the footer’s', () => {
@@ -81,14 +124,14 @@ describe('toolbar layout', () => {
   });
 
   it('keeps status lines off the toolbar', () => {
-    const layout = defaultToolbarLayout();
+    const layout = classicToolbarLayout();
     expect(placeToolbarItem(layout, 'status-words', 'top')).toBe(layout);
     const saved = normaliseToolbarLayout({ version: TOOLBAR_LAYOUT_VERSION, bars: { top: ['search', 'status-page'], bottom: [] } });
     expect(saved.bars.top).toEqual(['search']);
   });
 
   it('moves a control to the centre of either bar', () => {
-    const footer = placeToolbarItem(defaultToolbarLayout(), 'status-words', 'bottom', { side: 'center' });
+    const footer = placeToolbarItem(classicToolbarLayout(), 'status-words', 'bottom', { side: 'center' });
     expect(splitBySide(footer.bars.bottom, footer.options).center).toEqual(['status-element', 'status-words']);
     const toolbar = placeToolbarItem(footer, 'theme', 'top', { side: 'center' });
     expect(splitBySide(toolbar.bars.top, toolbar.options).center).toEqual(['theme']);
@@ -111,7 +154,7 @@ describe('toolbar layout', () => {
   });
 
   it('gives Font and Font Size no heading by default, and buttons the bar’s default', () => {
-    const layout = defaultToolbarLayout();
+    const layout = classicToolbarLayout();
     expect(effectiveLabel('font', 'top', layout)).toBe('none');
     expect(effectiveLabel('font-size', 'top', layout)).toBe('none');
     expect(effectiveLabel('search', 'top', layout)).toBe('icon');
@@ -119,7 +162,7 @@ describe('toolbar layout', () => {
   });
 
   it('falls back to the bar default when No heading is saved for a button', () => {
-    const layout = setToolbarItemOptions(defaultToolbarLayout(), 'zoom', { label: 'none' });
+    const layout = setToolbarItemOptions(classicToolbarLayout(), 'zoom', { label: 'none' });
     expect(effectiveLabel('zoom', 'top', layout)).toBe('icon');
   });
 
@@ -159,7 +202,7 @@ describe('toolbar layout', () => {
   });
 
   it('never empties the toolbar', () => {
-    let layout = defaultToolbarLayout();
+    let layout = classicToolbarLayout();
     for (const id of [...layout.bars.top]) layout = removeToolbarItem(layout, id);
     expect(layout.bars.top.length).toBe(1);
   });
@@ -199,5 +242,40 @@ describe('toolbar layout', () => {
   it('accepts panel buttons only for panels the workspace knows', () => {
     const layout = normaliseToolbarLayout({ bars: { top: ['panel:scenes', 'panel:nope'] } });
     expect(layout.bars.top).toEqual(['panel:scenes']);
+  });
+});
+
+describe('the phone’s bar', () => {
+  const start = defaultToolbarLayout().phoneBar!;
+
+  it('comes with the 3.0 default, not with Classic or a layout saved before it', () => {
+    expect(start).toHaveLength(PHONE_BAR_MAX);
+    expect(classicToolbarLayout().phoneBar).toBeUndefined();
+    const { phoneBar: _dropped, ...older } = defaultToolbarLayout();
+    void _dropped;
+    expect(normaliseToolbarLayout(older).phoneBar).toBeUndefined();
+  });
+
+  it('keeps what was saved, without unknown, repeated or too many buttons', () => {
+    const saved = { ...defaultToolbarLayout(), phoneBar: ['zoom', 'nonsense', 'zoom', 'panel:nope', 'panel:tags', 'search', 'command', 'panel:notes'] };
+    expect(normaliseToolbarLayout(saved).phoneBar).toEqual(['zoom', 'panel:tags', 'search', 'command']);
+  });
+
+  it('adds, removes and moves buttons, and keeps at least one', () => {
+    let layout = togglePhoneItem(defaultToolbarLayout(), 'search');
+    expect(layout.phoneBar).toEqual(start.filter((id) => id !== 'search'));
+    layout = togglePhoneItem(layout, 'command');
+    expect(layout.phoneBar!.at(-1)).toBe('command');
+    expect(togglePhoneItem(layout, 'zoom').phoneBar).toEqual(layout.phoneBar); // full
+    expect(shiftPhoneItem(layout, 'command', -1).phoneBar!.indexOf('command')).toBe(2);
+    expect(shiftPhoneItem(layout, 'command', 1)).toBe(layout);
+    for (const id of [...layout.phoneBar!]) layout = togglePhoneItem(layout, id);
+    expect(layout.phoneBar).toHaveLength(1);
+  });
+
+  it('has every toolbar control in More, or on a panel button, or only where there are docks', () => {
+    const elsewhere = ['basics', 'notes', 'navigator', 'view-switch', 'layout'];
+    const controls = TOOLBAR_ITEMS.filter((item) => item.kind !== 'status').map((item) => item.id);
+    expect(controls.filter((id) => !PHONE_MORE_CONTROLS.includes(id) && !elsewhere.includes(id))).toEqual([]);
   });
 });

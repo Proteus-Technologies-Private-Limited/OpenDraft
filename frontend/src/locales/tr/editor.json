@@ -202,7 +202,7 @@
   "blocked": {
     "formatCompatibility": "Biçimlendirme önerileri için uyumlu bir işbirliği sunucusu ve istemciler gerekir. Metin önerileri yine de kullanılabilir.",
     "lineBreak": "Bir öğenin içindeki satır sonu öneri olarak yapılamaz — bunun yerine yeni satır için Enter'a basın.",
-    "alternates": "Öneri verirken bir satırın veya sahnenin sürümleri eklenemez ya da değiştirilemez. Bunun için Araçlar → Değişiklik öner seçeneğini kapatın.",
+    "alternates": "Öneri verirken bir satırın veya sahnenin sürümleri eklenemez ya da değiştirilemez. Bunun için Düzen → Değişiklik öner seçeneğini kapatın.",
     "formatConflict": "Bu seçimde başkasının yaptığı bir biçimlendirme önerisi zaten var. Aynı stili değiştirmeden önce onu gözden geçirin.",
     "formatting": "Bu biçimlendirme henüz öneri olarak yapılamıyor. Kalın, italik, altı çizili, üstü çizili, alt simge ve üst simge destekleniyor."
   },
@@ -243,6 +243,7 @@
     "chooseImage": "Lütfen bir resim dosyası seçin",
     "insertImageFailed": "Resim eklenemedi: {{error}}",
     "focusMode": "Odak modu — çıkmak için Esc veya {{shortcut}} tuşuna basın",
+    "focusModeTouch": "Odak modu — çıkmak için menü düğmesine, sonra {{path}} öğesine dokunun",
     "switchWindowFailed": "Pencere değiştirilemedi: {{error}}",
     "unsavedRestored": "Kaydedilmemiş değişiklikler son oturumunuzdan geri yüklendi.",
     "changedOutsideLoaded": "{{name}} OpenDraft dışında değiştirilmiş — o sürüm yüklendi.",

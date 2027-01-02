@@ -2,7 +2,7 @@
 /**
  * Offline user manual.
  *
- * The manual lives in the repo under user-manual/ and is deliberately NOT
+ * The manual lives in the repo under user-manual-3/ and is deliberately NOT
  * bundled into the app — it would add several megabytes to every build and go
  * stale between releases. Instead the app downloads it from GitHub on demand,
  * stores it in IndexedDB, and reads it from there forever after, so the manual
@@ -25,7 +25,12 @@ const REPO = 'Proteus-Technologies-Private-Limited/OpenDraft';
 const BRANCH = 'main';
 /** raw.githubusercontent serves the manual source with permissive CORS. */
 const RAW_BASE = `https://raw.githubusercontent.com/${REPO}/${BRANCH}/`;
-const MANUAL_BASE = `${RAW_BASE}user-manual/`;
+/**
+ * 3.x's own folder. user-manual/ beside it is the 2.x manual, which every
+ * released 2.x app downloads from there.
+ */
+const MANUAL_DIR = 'user-manual-3';
+const MANUAL_BASE = `${RAW_BASE}${MANUAL_DIR}/`;
 
 /**
  * The published manual, for the "open in browser" escape hatch. On the site's
@@ -284,7 +289,7 @@ function extractPage(rawHtml: string, images: Set<string>): { html: string; text
   content.querySelectorAll('script, style, link, .header, .sidebar, .search-results').forEach((el) => el.remove());
   dropOtherPlatformText(content);
 
-  // Images are referenced as ../images/... relative to user-manual/. Record the
+  // Images are referenced as ../images/... relative to the manual. Record the
   // repo-relative path and swap in the cache scheme.
   content.querySelectorAll('img').forEach((img) => {
     const src = img.getAttribute('src') || '';
@@ -294,7 +299,7 @@ function extractPage(rawHtml: string, images: Set<string>): { html: string; text
       return;
     }
     const path = src.replace(/^\.\.\//, '').replace(/^\.\//, '');
-    const repoPath = src.startsWith('../') ? path : `user-manual/${path}`;
+    const repoPath = src.startsWith('../') ? path : `${MANUAL_DIR}/${path}`;
     images.add(repoPath);
     img.removeAttribute('src');
     img.setAttribute(MANUAL_IMG_ATTR, repoPath);

@@ -140,8 +140,8 @@
   "layout": {
     "title": "Düzen",
     "tabs": {
-      "panels": "Paneller",
-      "toolbar": "Araç çubuğu ve durum çubuğu"
+      "panels": "Yan paneller",
+      "toolbar": "Araç çubuğu"
     },
     "quickSwitch": "Hızlı düzen değiştirme",
     "close": "Kapat",
@@ -153,14 +153,16 @@
       "nav-end": "Gezgin sağda",
       "nav-bottom": "Gezgin altta",
       "split": "Bölünmüş gezgin",
-      "custom": "Özel"
+      "custom": "Özel",
+      "sidebar": "Yan çubuk"
     },
     "presetHints": {
-      "classic": "Alıştığınız düzen",
+      "classic": "Sürüm 2’nin düzeni",
       "nav-end": "Gezginin tamamı sağda",
       "nav-bottom": "Gezgin sayfanın altında",
       "split": "Panelleri ayrı ayrı yerleşir",
-      "saved": "Bu cihaza kaydedildi"
+      "saved": "Bu cihaza kaydedildi",
+      "sidebar": "Sağda simgeler, her seferinde bir panel"
     },
     "docks": {
       "left": "Sol",
@@ -212,7 +214,7 @@
       "toolbarButtonHint": "{{name}} panelini, nereye yerleştirilmiş olursa olsun açar.",
       "navigatorTag": "Gezgin",
       "addOnTag": "Eklenti",
-      "reset": "Klasik düzene sıfırla",
+      "reset": "Yan çubuğa sıfırla",
       "dragGroup": "{{name}} grubunu taşı",
       "dragPanel": "{{name}} panelini taşı",
       "moveGroupTo": "{{name}} grubunun açıldığı yer",
@@ -291,7 +293,9 @@
       "center": "Orta",
       "footerOnly": "Durum satırları yalnızca durum çubuğuna konur.",
       "narrowFooterNote": "Telefonda ya da dar bir pencerede durum çubuğu durum satırını korur. Denetimleri, ortası ve revizyon rengi, ucundaki okla üstünde bir sırada açılır.",
-      "phoneIconsNote": "Telefonda araç çubuğu yalnızca simgeleri gösterir: tek sırada adlara yer yoktur."
+      "phoneIconsNote": "Telefonda araç çubuğu yalnızca simgeleri gösterir: tek sırada adlara yer yoktur.",
+      "zoomMenu": "Menü",
+      "statusRest": "Gösterilmeyen satırları sondaki okla aç"
     },
     "modes": {
       "icon": "Simge",
@@ -303,13 +307,15 @@
       "default": "Varsayılan",
       "writing": "Yazma",
       "review": "İnceleme",
-      "everything": "Tümü"
+      "everything": "Tümü",
+      "classic": "Klasik"
     },
     "toolbarPresetHints": {
-      "default": "İki çubuk da her zamanki hâliyle.",
+      "default": "Çoğu yazarın kullandıkları, gerisi bir tık uzakta.",
       "writing": "Yalnızca taslak yazarken kullanılan denetimler; yakınlaştırma durum çubuğunda.",
       "review": "Dosyalar, görünümler, notlar ve düzen seçici.",
-      "everything": "Tüm yerleşik denetimler."
+      "everything": "Tüm yerleşik denetimler.",
+      "classic": "Her iki çubuk da sürüm 2’deki gibi."
     },
     "items": {
       "undoRedo": {
@@ -417,6 +423,22 @@
       "statusPage": {
         "label": "Sayfa",
         "description": "İmlecin bulunduğu sayfa ve toplam sayfa sayısı."
+      },
+      "basics": {
+        "label": "Kalın, italik, altı çizili",
+        "description": "En çok kullanılan üç biçem; yazı tipleri, boyutlar, renkler ve hizalama ▾ arkasında."
+      },
+      "addNote": {
+        "label": "Not ekle",
+        "description": "Seçili sözcüklere veya geçerli satıra not koyun."
+      },
+      "viewSwitch": {
+        "label": "Senaryo, kartlar, pano, taslak",
+        "description": "Senaryo, dizin kartları, vuruş panosu ve taslak arasında geçiş yapın."
+      },
+      "focus": {
+        "label": "Odak modu",
+        "description": "Yalnızca sayfa, tam ekran; seçenekleri ▾ arkasında."
       }
     },
     "labels": {
@@ -454,7 +476,10 @@
       "switchToDark": "Koyu temaya geç",
       "navigator": "Gezgin",
       "zoomOut": "Uzaklaştır",
-      "zoomIn": "Yakınlaştır"
+      "zoomIn": "Yakınlaştır",
+      "focusOptions": "Odak modu seçenekleri",
+      "moreFormatting": "Daha fazla biçimlendirme",
+      "addNote": "Not ekle"
     },
     "views": {
       "script": "Senaryo",
@@ -468,6 +493,33 @@
       "over": "{{name}} şunun üzerinde: {{target}}.",
       "dropped": "{{name}} şuraya bırakıldı: {{target}}.",
       "cancelled": "{{name}} taşıma işlemi iptal edildi."
+    },
+    "sideBar": {
+      "title": "Yan çubuk",
+      "customise": "Yan çubuğu özelleştir",
+      "onePanel": "Her seferinde bir panel aç",
+      "keepOpen": "Birden çok paneli açık tut",
+      "show": "Panel simgelerinin yan çubuğunu göster"
+    },
+    "titleBar": {
+      "heading": "Üst çubukta",
+      "document": "Senaryo adı",
+      "save": "Kayıt ışığı",
+      "command": "Komut bul",
+      "share": "Paylaş",
+      "settings": "Ayarlar",
+      "account": "Hesap"
+    },
+    "phone": {
+      "bar": "Telefon çubuğu",
+      "more": "Daha fazla",
+      "commands": "Komutlar",
+      "scriptDetails": "Senaryo ayrıntıları",
+      "elements": "Öğeler",
+      "foldElements": "Öğe çubuğunu katla",
+      "hideKeyboard": "Klavyeyi gizle",
+      "scrub": "Senaryoda gezinmek için sürükleyin",
+      "hint": "Senaryonun altındaki çubuk için en fazla {{count}} düğme seçin. Diğerlerinin tümü Daha fazla içindedir. Buraya dönmek için çubuğu basılı tutun."
     }
   }
 }

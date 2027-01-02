@@ -26,8 +26,16 @@ export const TOOLBAR_SIDES: readonly ToolbarSide[] = ['start', 'center', 'end'];
 export type ToolbarLabelMode = 'icon' | 'text' | 'both' | 'none';
 /** A bar-wide default: every control can show an icon, its name or both. */
 export type ToolbarBarLabel = 'icon' | 'text' | 'both';
-export type ToolbarZoomStyle = 'buttons' | 'slider' | 'both';
+/** `menu` shows only the level, which opens the slider, the usual sizes and Fit width. */
+export type ToolbarZoomStyle = 'menu' | 'buttons' | 'slider' | 'both';
 export type ToolbarLayoutStyle = 'menu' | 'buttons';
+
+/**
+ * What the title bar shows beside the menus. Each can be switched off; the
+ * menus themselves go with the bar size (View › Menu & Toolbar).
+ */
+export const TITLE_ITEMS = ['document', 'save', 'command', 'share', 'settings', 'account'] as const;
+export type TitleItemId = typeof TITLE_ITEMS[number];
 
 export type ToolbarGroup = 'writing' | 'document' | 'view' | 'panels' | 'status';
 
@@ -78,19 +86,28 @@ export interface ToolbarBars {
 /**
  * Version of the saved layout. 2 added the status lines as footer items; a
  * layout saved before that gets them where the status bar always drew them.
+ * 3 is the 3.0 default: fewer controls. A layout the writer arranged keeps its
+ * bars, whatever version it was saved by.
  */
-export const TOOLBAR_LAYOUT_VERSION = 2;
+export const TOOLBAR_LAYOUT_VERSION = 3;
 
 export interface ToolbarLayoutState {
   version: number;
   bars: ToolbarBars;
   options: Record<string, ToolbarItemOptions>;
   labels: Record<ToolbarBar, ToolbarBarLabel>;
+  /** What the writer took off the title bar. Absent: nothing. */
+  titleHidden?: TitleItemId[];
+  /** Whether the status bar's arrow also opens the status lines that are not on it. */
+  statusRest?: boolean;
+  /** The bar at the foot of a phone, in order. Absent: a phone has the menus and the toolbar at the top, as in 2.x. */
+  phoneBar?: string[];
 }
 
 export interface ToolbarPreset {
   id: string;
   bars: ToolbarBars;
+  options?: Record<string, ToolbarItemOptions>;
 }
 
 /** A layout the writer saved under a name of their own. */
@@ -109,14 +126,21 @@ export const TOOLBAR_ITEMS: ToolbarItemDefinition[] = [
   { id: 'element', group: 'writing', kind: 'select', defaultLabel: 'none', fixed: true },
   { id: 'font', group: 'writing', kind: 'select', defaultLabel: 'none', desktopOnly: true },
   { id: 'font-size', group: 'writing', kind: 'select', defaultLabel: 'none', desktopOnly: true },
+  /** Bold, italic and underline, with every other formatting control behind ▾. */
+  { id: 'basics', group: 'writing', kind: 'button', desktopOnly: true },
   { id: 'format', group: 'writing', kind: 'button', desktopOnly: true },
   { id: 'align', group: 'writing', kind: 'button', desktopOnly: true },
   { id: 'search', group: 'writing', kind: 'button' },
   { id: 'notes', group: 'writing', kind: 'button' },
+  /** Puts a note on the selected words or the current line, and opens it. */
+  { id: 'add-note', group: 'writing', kind: 'button' },
   { id: 'document', group: 'document', kind: 'button' },
   { id: 'title-page', group: 'document', kind: 'button' },
   { id: 'production', group: 'document', kind: 'button' },
   { id: 'views', group: 'view', kind: 'button' },
+  /** Script, Cards, Board and Outline, one click each. */
+  { id: 'view-switch', group: 'view', kind: 'button', defaultLabel: 'both', defaultSide: 'center', desktopOnly: true },
+  { id: 'focus', group: 'view', kind: 'button', defaultSide: 'end', desktopOnly: true },
   { id: 'layout', group: 'view', kind: 'layout', defaultSide: 'end' },
   { id: 'theme', group: 'view', kind: 'button', defaultSide: 'end' },
   /**
@@ -182,32 +206,68 @@ function isKnownItem(id: string): boolean {
   return false;
 }
 
-/** The bars the app has always drawn, so upgrading changes nothing. */
-const DEFAULT_TOP = ['undo-redo', 'element', 'font', 'font-size', 'format', 'align', 'search', 'notes'];
-/** Zoom sits at the footer's end, where the status bar has had it since #273. */
-const DEFAULT_BOTTOM: string[] = [...STATUS_ITEM_IDS, 'zoom'];
+/** 3.0's bars: what most writers press, with the rest one click away. */
+const DEFAULT_TOP = ['navigator', 'undo-redo', 'element', 'basics', 'add-note', 'search', 'view-switch', 'focus', 'layout'];
+const DEFAULT_BOTTOM = ['status-save', 'status-runtime', 'status-words', 'status-progress', 'status-page', 'zoom'];
+const DEFAULT_OPTIONS: Record<string, ToolbarItemOptions> = { zoom: { zoomStyle: 'menu' } };
+/** The bars of 2.x and before. Zoom sits at the footer's end, where the status bar has had it since #273. */
+const CLASSIC_TOP = ['undo-redo', 'element', 'font', 'font-size', 'format', 'align', 'search', 'notes'];
+const CLASSIC_BOTTOM: string[] = [...STATUS_ITEM_IDS, 'zoom'];
+
+/** Tools the phone's bar can hold beside the panels. */
+export const PHONE_BAR_TOOLS = ['search', 'command', 'zoom'];
+/** With More after them, as many as a small phone has room for at a finger's size. */
+export const PHONE_BAR_MAX = 4;
+const DEFAULT_PHONE_BAR = ['panel:scenes', 'search', 'panel:notes', 'panel:table-read'];
+/** The toolbar's controls, as the phone's More sheet lists them. */
+export const PHONE_MORE_CONTROLS = [
+  'undo-redo', 'element', 'font', 'font-size', 'format', 'align', 'search', 'add-note', 'document', 'title-page', 'production', 'views', 'focus', 'theme', 'zoom',
+];
+
+function cleanPhoneBar(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  const known = (id: unknown): id is string => typeof id === 'string'
+    && (PHONE_BAR_TOOLS.includes(id) || (id.startsWith(TOOLBAR_PANEL_PREFIX) && isKnownItem(id)));
+  return [...new Set(raw.filter(known))].slice(0, PHONE_BAR_MAX);
+}
+
+/** Put a button on the phone's bar or take it off. The bar keeps at least one. */
+export function togglePhoneItem(state: ToolbarLayoutState, id: string): ToolbarLayoutState {
+  const bar = state.phoneBar ?? [];
+  const next = bar.includes(id) ? bar.filter((x) => x !== id) : cleanPhoneBar([...bar, id]);
+  return next.length ? { ...state, phoneBar: next } : state;
+}
+
+export function shiftPhoneItem(state: ToolbarLayoutState, id: string, delta: -1 | 1): ToolbarLayoutState {
+  const bar = [...(state.phoneBar ?? [])];
+  const at = bar.indexOf(id);
+  if (at < 0 || !bar[at + delta]) return state;
+  [bar[at], bar[at + delta]] = [bar[at + delta], bar[at]];
+  return { ...state, phoneBar: bar };
+}
 
 /** The footer's own zoom from #273, now the one `zoom` control. */
 const LEGACY_FOOTER_ZOOM = 'status-zoom';
 
 export const TOOLBAR_PRESETS: ToolbarPreset[] = [
-  { id: 'default', bars: { top: DEFAULT_TOP, bottom: DEFAULT_BOTTOM } },
+  { id: 'default', bars: { top: DEFAULT_TOP, bottom: DEFAULT_BOTTOM }, options: DEFAULT_OPTIONS },
+  { id: 'classic', bars: { top: CLASSIC_TOP, bottom: CLASSIC_BOTTOM } },
   {
     id: 'writing',
-    bars: { top: ['undo-redo', 'element', 'font', 'font-size', 'format', 'align', 'notes', 'theme'], bottom: DEFAULT_BOTTOM },
+    bars: { top: ['undo-redo', 'element', 'font', 'font-size', 'format', 'align', 'notes', 'theme'], bottom: CLASSIC_BOTTOM },
   },
   {
     id: 'review',
-    bars: { top: ['undo-redo', 'navigator', 'document', 'search', 'views', 'notes', 'layout', 'theme'], bottom: DEFAULT_BOTTOM },
+    bars: { top: ['undo-redo', 'navigator', 'document', 'search', 'views', 'notes', 'layout', 'theme'], bottom: CLASSIC_BOTTOM },
   },
   {
     id: 'everything',
     bars: {
       top: [
         'undo-redo', 'document', 'title-page', 'production', 'element', 'font', 'font-size', 'format', 'align',
-        'search', 'views', 'notes', 'navigator', 'layout', 'theme',
+        'search', 'add-note', 'views', 'notes', 'navigator', 'focus', 'layout', 'theme',
       ],
-      bottom: DEFAULT_BOTTOM,
+      bottom: CLASSIC_BOTTOM,
     },
   },
 ];
@@ -218,9 +278,16 @@ export function defaultToolbarLayout(): ToolbarLayoutState {
   return {
     version: TOOLBAR_LAYOUT_VERSION,
     bars: { top: [...DEFAULT_TOP], bottom: [...DEFAULT_BOTTOM] },
-    options: {},
+    options: { zoom: { ...DEFAULT_OPTIONS.zoom } },
     labels: { ...DEFAULT_BAR_LABELS },
+    statusRest: true,
+    phoneBar: [...DEFAULT_PHONE_BAR],
   };
+}
+
+/** 2.x's bars exactly: what Classic applies. */
+export function classicToolbarLayout(): ToolbarLayoutState {
+  return { version: TOOLBAR_LAYOUT_VERSION, bars: { top: [...CLASSIC_TOP], bottom: [...CLASSIC_BOTTOM] }, options: {}, labels: { ...DEFAULT_BAR_LABELS } };
 }
 
 export function findToolbarPreset(id: string): ToolbarPreset | undefined {
@@ -284,7 +351,7 @@ function cleanItems(raw: unknown, seen: Set<string>): string[] {
 const LABELS: ReadonlySet<string> = new Set(['icon', 'text', 'both', 'none']);
 const BAR_LABELS: ReadonlySet<string> = new Set(['icon', 'text', 'both']);
 const SIDES: ReadonlySet<string> = new Set(TOOLBAR_SIDES);
-const ZOOM_STYLES: ReadonlySet<string> = new Set(['buttons', 'slider', 'both']);
+const ZOOM_STYLES: ReadonlySet<string> = new Set(['menu', 'buttons', 'slider', 'both']);
 const LAYOUT_STYLES: ReadonlySet<string> = new Set(['menu', 'buttons']);
 
 function cleanOptions(raw: unknown): Record<string, ToolbarItemOptions> {
@@ -338,7 +405,29 @@ export function normaliseToolbarLayout(raw: unknown, legacyItems?: unknown): Too
   const options = cleanOptions(zoom.options);
   const version = typeof value?.version === 'number' ? value.version : 1;
   if (version < 2) bottom = withStatusLines(bottom, options);
-  return { version: TOOLBAR_LAYOUT_VERSION, bars: { top, bottom }, options, labels: cleanLabels(value?.labels) };
+  const titleHidden = cleanTitleHidden(value?.titleHidden);
+  const phoneBar = cleanPhoneBar(value?.phoneBar);
+  return {
+    version: TOOLBAR_LAYOUT_VERSION, bars: { top, bottom }, options, labels: cleanLabels(value?.labels),
+    ...(titleHidden.length ? { titleHidden } : {}),
+    ...(value?.statusRest === true ? { statusRest: true } : {}),
+    ...(phoneBar.length ? { phoneBar } : {}),
+  };
+}
+
+function cleanTitleHidden(raw: unknown): TitleItemId[] {
+  return Array.isArray(raw) ? TITLE_ITEMS.filter((id) => raw.includes(id)) : [];
+}
+
+/** Show or hide one thing on the title bar. */
+export function toggleTitleItem(state: ToolbarLayoutState, id: TitleItemId): ToolbarLayoutState {
+  const hidden = new Set(state.titleHidden ?? []);
+  if (hidden.has(id)) hidden.delete(id); else hidden.add(id);
+  return { ...state, titleHidden: TITLE_ITEMS.filter((item) => hidden.has(item)) };
+}
+
+export function showsTitleItem(state: Pick<ToolbarLayoutState, 'titleHidden'>, id: TitleItemId): boolean {
+  return !state.titleHidden?.includes(id);
 }
 
 /**

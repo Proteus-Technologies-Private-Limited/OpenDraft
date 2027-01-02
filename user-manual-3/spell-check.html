@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spell Check - OpenDraft User Manual</title>
+  <meta name="description" content="Spell Check in OpenDraft, the free screenwriting app: catch typos and spelling errors as you write.">
+  <link rel="canonical" href="https://open-draft.com/user-manual/spell-check.html">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="../images/OpenDraft.png">
+</head>
+<body>
+
+<header class="header">
+  <button class="menu-toggle" onclick="toggleSidebar()" aria-label="Toggle menu">&#9776;</button>
+  <a href="index.html" class="header-logo">
+    <img src="../images/OpenDraft.png" alt="OpenDraft">
+    <span>OpenDraft Manual</span>
+  </a>
+  <div class="header-search">
+    <span class="search-icon">&#128269;</span>
+    <input type="text" id="searchInput" placeholder="Search the manual..." autocomplete="off">
+    <span class="search-shortcut">/</span>
+  </div>
+  <nav class="header-nav">
+    <a href="../about/">Home</a>
+    <a href="https://github.com/Proteus-Technologies-Private-Limited/OpenDraft" target="_blank">GitHub</a>
+    <a href="https://github.com/Proteus-Technologies-Private-Limited/OpenDraft/releases" target="_blank">Download</a>
+  </nav>
+</header>
+
+<div class="search-results" id="searchResults"></div>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Getting Started</div>
+    <a href="index.html" class="sidebar-link">Home</a>
+    <a href="getting-started.html" class="sidebar-link">Getting Started</a>
+    <a href="installation.html" class="sidebar-link">Installation</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Writing</div>
+    <a href="writing-screenplay.html" class="sidebar-link">Writing Your Screenplay</a>
+    <a href="formatting.html" class="sidebar-link">Formatting</a>
+    <a href="title-page.html" class="sidebar-link">Title Page</a>
+    <a href="find-replace.html" class="sidebar-link">Find &amp; Replace</a>
+    <a href="spell-check.html" class="sidebar-link active">Spell Check</a>
+    <a href="ai-assistant.html" class="sidebar-link">AI Assistant</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Story Planning</div>
+    <a href="scene-navigator.html" class="sidebar-link">Scene Navigator</a>
+    <a href="index-cards.html" class="sidebar-link">Index Cards</a>
+    <a href="beat-board.html" class="sidebar-link">Beat Board</a>
+    <a href="outline.html" class="sidebar-link">Outline</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Characters &amp; Notes</div>
+    <a href="characters.html" class="sidebar-link">Character Profiles</a>
+    <a href="script-notes.html" class="sidebar-link">Script Notes</a>
+    <a href="sidekick.html" class="sidebar-link">Sidekick</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Analysis</div>
+    <a href="script-statistics.html" class="sidebar-link">Script Statistics &amp; Timing</a>
+    <a href="table-read.html" class="sidebar-link">Table Read</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Production</div>
+    <a href="tags.html" class="sidebar-link">Tags &amp; Entities</a>
+    <a href="locations.html" class="sidebar-link">Location Profiles</a>
+    <a href="scene-details.html" class="sidebar-link">Scene Details</a>
+    <a href="revision-mode.html" class="sidebar-link">Revision Mode</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Projects &amp; Files</div>
+    <a href="projects.html" class="sidebar-link">Managing Projects</a>
+    <a href="version-history.html" class="sidebar-link">Version History</a>
+    <a href="backups.html" class="sidebar-link">Backups &amp; Recovery</a>
+    <a href="import-export.html" class="sidebar-link">Import &amp; Export</a>
+    <a href="format-compatibility.html" class="sidebar-link">Format Compatibility</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Collaboration</div>
+    <a href="collaboration.html" class="sidebar-link">Real-Time Collaboration</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Customization</div>
+    <a href="themes.html" class="sidebar-link">Themes</a>
+    <a href="page-setup.html" class="sidebar-link">Page Setup</a>
+    <a href="keyboard-shortcuts.html" class="sidebar-link">Keyboard Shortcuts</a>
+    <a href="accessibility.html" class="sidebar-link">Accessibility</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Developers</div>
+    <a href="plugin-development.html" class="sidebar-link">Plugin &amp; Add-on Development</a>
+  </div>
+</nav>
+
+<main class="main">
+  <div class="content">
+
+    <div class="breadcrumb">
+      <a href="index.html">Home</a><span class="sep">/</span><a href="writing-screenplay.html">Writing</a><span class="sep">/</span>Spell Check
+    </div>
+
+    <h1>Spell Check</h1>
+    <p class="page-subtitle">Catch typos and spelling errors as you write.</p>
+
+    <h2 id="enable">Enabling Spell Check</h2>
+
+    <p>Toggle live spell checking via <strong>Edit &gt; Spelling &amp; Grammar &gt; Auto Spell Check</strong>. For a manual proofreading pass, choose <strong>Spell Check…</strong> in the same submenu or press <kbd>F7</kbd>.</p>
+
+    <p>When enabled, misspelled words are underlined with a red squiggly line in the editor.</p>
+
+    <h2 id="languages">Spellcheck Languages</h2>
+
+    <p>Open <strong>Edit &gt; Spelling &amp; Grammar &gt; Spellcheck Languages</strong> to choose the dictionaries used by this script. The list includes every available dictionary language, including Polish, and any dictionaries installed from a custom URL.</p>
+
+    <ul>
+      <li>A checkmark means the language is selected for this script. Click an installed language to enable or disable it. Keep several enabled for a multilingual script; at least one installed dictionary must remain active.</li>
+      <li>A checked language marked <strong>Not installed</strong> can be unchecked without downloading it. It will not check words until installed. Unavailable custom language codes also remain listed so you can remove them.</li>
+      <li>Languages marked <strong>Install</strong> download when selected, then become active and turn on live spell checking. The first download needs an internet connection; installed dictionaries are cached locally.</li>
+      <li>Enabling an installed language also turns on live spell checking. To switch to Polish alone, enable <strong>Polish (Polski)</strong>, then disable <strong>English (US)</strong>.</li>
+    </ul>
+
+    <p>If you switch scripts while a dictionary downloads, it is installed for later use without being enabled in the new script. Saving the current script during a download does not cancel activation.</p>
+
+    <p>Language choices mark the script as unsaved and use its normal save settings. They are independent of the app's interface language and dialogue voice settings. Removing the last working downloaded dictionary restores bundled English, even if other enabled languages are not installed. To remove downloads or install a dictionary from a custom URL, use <strong>Grammar &amp; Spelling Settings &gt; Dictionaries</strong> in the same submenu.</p>
+
+    <h2 id="fix-word">Fixing a Misspelled Word</h2>
+
+    <ol class="steps">
+      <li>Right-click on the underlined word.</li>
+      <li>The context menu shows <strong>spelling suggestions</strong> at the top.</li>
+      <li>Click a suggestion to replace the misspelled word.</li>
+    </ol>
+
+    <h2 id="custom-dictionary">Custom Dictionary</h2>
+
+    <p>Screenplays often contain character names, fictional places, and invented terms that aren't in the standard dictionary. You have two options for handling these:</p>
+
+    <ul>
+      <li><strong>Add to Dictionary</strong> &mdash; Right-click the word and select <strong>Add to Dictionary</strong>. The word will never be flagged again across all your projects.</li>
+      <li><strong>Ignore</strong> &mdash; Right-click and select <strong>Ignore</strong> to skip this word for the current screenplay only. Ignored words are saved <strong>per document</strong> &mdash; they persist between sessions, so you won't be asked about the same word again in this screenplay.</li>
+    </ul>
+
+    <div class="callout callout-info">
+      <span class="callout-icon">&#8505;&#65039;</span>
+      <div class="callout-content">
+        <p><strong>Per-document vs. global:</strong> <em>Add to Dictionary</em> adds the word globally (applies to all scripts). <em>Ignore</em> adds the word to the current screenplay's ignore list only. This is useful when a word is correct in one script (e.g., a character name) but shouldn't be whitelisted everywhere.</p>
+      </div>
+    </div>
+
+    <div class="callout callout-tip">
+      <span class="callout-icon">&#128161;</span>
+      <div class="callout-content">
+        <p><strong>Tip:</strong> Add your character names to the dictionary early on. This keeps the spell checker from flagging them throughout your script and lets you focus on real typos.</p>
+      </div>
+    </div>
+
+    <h2 id="thesaurus">Thesaurus</h2>
+
+    <p>OpenDraft has an English thesaurus that works offline.</p>
+
+    <ul>
+      <li><strong>Synonyms</strong> &mdash; Right-click a word in the script and point to <strong>Synonyms</strong> for a short list, headed with the word it is for and taken from its most common meanings first. Click one to put it in place of the word. The row is there when an English spelling language is on (<a href="#languages">Languages</a>), the script can be edited and a single word is right-clicked or selected. It keeps the word's capitals, so a word in a scene heading or character cue is replaced in capitals.</li>
+      <li><strong>Story &gt; Thesaurus&hellip;</strong> &mdash; Opens on the word at the cursor, or on the selection. It lists every meaning of the word, most common first, with its synonyms, related words and opposites. Click a word to choose it, then <strong>Replace</strong> to put it in place of the word in the script. Double-click a word, or choose it and click <strong>Look Up</strong>, to see its own meanings; <strong>&lsaquo;</strong> goes back. You can also type any word and press <strong>Enter</strong> to look it up. With no word at the cursor, the button is <strong>Insert</strong> and puts the word at the cursor; if text is selected, it goes after the selection rather than over it.</li>
+    </ul>
+
+    <p>An inflected word is looked up through its base form: <em>walked</em> shows the meanings of <em>walk</em>. The word you choose is put in as listed, so add the ending yourself if it needs one.</p>
+
+    <p>The thesaurus comes from <a href="https://wordnet.princeton.edu/">WordNet</a>, through the LibreOffice thesaurus, and is shared under the WordNet licence:</p>
+
+    <blockquote class="licence-notice">
+      <p>WordNet Release 2.1</p>
+      <p>This software and database is being provided to you, the LICENSEE, by Princeton University under the following license. By obtaining, using and/or copying this software and database, you agree that you have read, understood, and will comply with these terms and conditions.:</p>
+      <p>Permission to use, copy, modify and distribute this software and database and its documentation for any purpose and without fee or royalty is hereby granted, provided that you agree to comply with the following copyright notice and statements, including the disclaimer, and that the same appear on ALL copies of the software, database and documentation, including modifications that you make for internal use or for distribution.</p>
+      <p>WordNet 2.1 Copyright 2005 by Princeton University. All rights reserved.</p>
+      <p>THIS SOFTWARE AND DATABASE IS PROVIDED "AS IS" AND PRINCETON UNIVERSITY MAKES NO REPRESENTATIONS OR WARRANTIES, EXPRESS OR IMPLIED. BY WAY OF EXAMPLE, BUT NOT LIMITATION, PRINCETON UNIVERSITY MAKES NO REPRESENTATIONS OR WARRANTIES OF MERCHANT-ABILITY OR FITNESS FOR ANY PARTICULAR PURPOSE OR THAT THE USE OF THE LICENSED SOFTWARE, DATABASE OR DOCUMENTATION WILL NOT INFRINGE ANY THIRD PARTY PATENTS, COPYRIGHTS, TRADEMARKS OR OTHER RIGHTS.</p>
+      <p>The name of Princeton University or Princeton may not be used in advertising or publicity pertaining to distribution of the software and/or database. Title to copyright in this software, database and any associated documentation shall at all times remain with Princeton University and LICENSEE agrees to preserve same.</p>
+    </blockquote>
+
+    <h2 id="house-style">House Style</h2>
+
+    <p>A publisher or an editor often settles points that dictionaries leave open: a comma before &ldquo;and&rdquo; in a list, numbers in words or numerals, &ldquo;email&rdquo; or &ldquo;e-mail&rdquo;. <strong>Story &gt; House Style&hellip;</strong> keeps those choices with the script and lists the places that differ from them. It runs on your device.</p>
+
+    <ul>
+      <li><strong>Start</strong> with <strong>Chicago 18</strong>, which sets the choices that follow the general rules of <em>The Chicago Manual of Style</em>, 18th edition, or with <strong>Own List</strong>, which starts empty. Chicago 18 is a starting point and does not replace the manual; OpenDraft is not connected with it or its publisher. In script formats the rules for dashes, ellipses and quotation marks start off, because scripts have their own habits there.</li>
+      <li><strong>Rules</strong> has a choice for each point: the comma before &ldquo;and&rdquo;, numbers in words, a numeral at the start of a sentence, percentages, times, decades, dashes, ellipses, quotation marks and the punctuation inside them, the space after a sentence, initials, and the possessive of names ending in <em>s</em>. Set any of them to <strong>Off</strong>. <strong>Leave dialogue out</strong> skips Dialogue, Parenthetical and Lyrics elements.</li>
+      <li><strong>Words spelled two ways</strong> finds words the script itself spells differently in different places, such as &ldquo;coworker&rdquo; and &ldquo;co-worker&rdquo; or &ldquo;grey&rdquo; and &ldquo;gray&rdquo;. The less common spelling is the one listed.</li>
+      <li><strong>Word list</strong> holds your own preferences, one per line: the spelling to use, an equals sign, then the ones to avoid, as in <code>OK = okay, O.K.</code> Capitals are kept where a word had them, and a capitalized word in the middle of a sentence is taken for a name and left alone.</li>
+      <li>Each finding shows the words around it. <strong>Fix</strong> makes the change, <strong>Leave As Is</strong> stops listing it, and <strong>Go to finding</strong> selects it in the script. <strong>Fix All</strong> changes the ones that leave no doubt, in one step you can undo. Some need reading one at a time, because the rule does not fit every sentence: lists, numbers in words, initials, and a capitalized word that could be a name. Characters&rsquo; names are left as they are.</li>
+      <li><strong>Save Style&hellip;</strong> writes the rules and the word list to a file, and <strong>Open Style&hellip;</strong> loads one, so an editor can send the same style to every writer.</li>
+    </ul>
+
+    <p>Headings, character names, transitions, the title page, links and text marked as another language are not checked. The rules are for English; in a script in another language only the word list and words spelled two ways are checked. With <strong>Suggest Changes</strong> on, fixes are made as suggestions.</p>
+
+    <h2 id="when-to-use">When to Use Spell Check</h2>
+
+    <p>Some writers prefer to write freely first and check spelling later. Others want real-time feedback. OpenDraft supports both approaches:</p>
+
+    <ul>
+      <li><strong>While writing:</strong> Keep spell check on to catch typos as they happen.</li>
+      <li><strong>After writing:</strong> Turn it off while drafting, then enable it for a proofreading pass.</li>
+    </ul>
+
+    <div class="page-nav">
+      <a href="find-replace.html">
+        <span class="nav-label">&larr; Previous</span>
+        <span class="nav-title">Find &amp; Replace</span>
+      </a>
+      <a href="ai-assistant.html" class="nav-next">
+        <span class="nav-label">Next &rarr;</span>
+        <span class="nav-title">AI Assistant</span>
+      </a>
+    </div>
+
+  </div>
+  <footer class="footer">
+    OpenDraft User Manual &middot; v2.22.0 &middot; Made by Proteus Technologies
+  </footer>
+</main>
+
+<script src="search.js"></script>
+</body>
+</html>

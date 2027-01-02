@@ -7,6 +7,7 @@ or screen readers are simulated; the fixture uses only synthetic script text.
 
 import json
 import os
+import re
 import unittest
 from pathlib import Path
 from urllib.parse import urlparse
@@ -89,6 +90,7 @@ class MenuKeyboard(unittest.TestCase):
             performance.setResourceTimingBufferSize(5000);
             localStorage.setItem('opendraft:viewState', JSON.stringify({navigatorOpen:false,toolbarMode:'compact'}));
             localStorage.setItem('opendraft:hiddenModeIntroShown','1');
+            localStorage.setItem('opendraft:whatMoved3Shown','1');
         """)
         if os.environ.get("OPENDRAFT_MENU_FOLDABLE") == "1":
             cdp = self.page.context.new_cdp_session(self.page)
@@ -193,6 +195,14 @@ class MenuKeyboard(unittest.TestCase):
     def press(self, key):
         self.page.keyboard.press(key)
 
+    def classic(self):
+        """The 2.x bars and panels, for the controls the 3.0 default leaves out."""
+        self.page.evaluate("""() => {
+            testStore.getState().applyToolbarPreset('classic');
+            testStore.getState().applyWorkspacePreset('classic');
+            testEditor.view.focus();
+        }""")
+
     def open(self, label):
         self.page.locator("[role=menubar]").get_by_role(
             "menuitem", name=label, exact=True
@@ -200,7 +210,7 @@ class MenuKeyboard(unittest.TestCase):
         self.press("ArrowDown")
 
     def fixture(self):
-        self.open("Tools")
+        self.open("Story")
         self.press("k")
         expect(self.row("Keyboard fixture")).to_be_focused()
         self.press("ArrowRight")
@@ -263,7 +273,7 @@ class MenuKeyboard(unittest.TestCase):
         expect(self.row("Keyboard fixture")).to_be_focused()
         expect(self.row("Keyboard fixture")).to_have_attribute("aria-expanded", "false")
         self.press("Escape")
-        expect(self.row("Tools")).to_be_focused()
+        expect(self.row("Story")).to_be_focused()
         self.assertEqual(self.page.locator(".menu-dropdown").count(), 0)
 
     def test_action_once_and_checkbox_radio_semantics(self):
@@ -303,9 +313,7 @@ class MenuKeyboard(unittest.TestCase):
 
     def test_panel_theme_layout_and_zoom_commands_return_to_the_script(self):
         self.open("View")
-        self.press("p")
-        self.press("ArrowRight")
-        expect(self.row("Navigator", "menuitemcheckbox")).to_be_focused()
+        self.row("Navigator", "menuitemcheckbox").focus()
         self.press("Enter")
         expect(self.page.locator(".ProseMirror")).to_be_focused()
         self.assertEqual(
@@ -414,7 +422,7 @@ class MenuKeyboard(unittest.TestCase):
         self.press("Escape")
         self.page.evaluate("testI18n.setLanguage('hi')")
         self.page.wait_for_function("document.documentElement.lang==='hi'")
-        self.page.locator("[data-menu-top=Tools]").focus()
+        self.page.locator("[data-menu-top=Story]").focus()
         self.press("ArrowDown")
         self.row("Typeahead fixture").focus()
         self.press("ArrowRight")
@@ -436,7 +444,7 @@ class MenuKeyboard(unittest.TestCase):
     def test_indic_typeahead_keeps_vowel_signs_and_ignores_an_isolated_mark(self):
         self.page.evaluate("testI18n.setLanguage('hi')")
         self.page.wait_for_function("document.documentElement.lang==='hi'")
-        self.page.locator("[data-menu-top=Tools]").focus()
+        self.page.locator("[data-menu-top=Story]").focus()
         self.press("ArrowDown")
         self.row("Typeahead fixture").focus()
         self.press("ArrowRight")
@@ -492,7 +500,7 @@ class MenuKeyboard(unittest.TestCase):
 
     def test_async_dialog_takes_focus_after_command_returns_to_origin(self):
         self.page.evaluate("window.holdSlowMenuDialog=true")
-        self.open("Tools")
+        self.open("Story")
         self.row("Typeahead fixture").focus()
         self.press("ArrowRight")
         self.press("End")
@@ -704,7 +712,7 @@ class MenuKeyboard(unittest.TestCase):
             self.page.locator('[role="menu"]:visible [role="menuitem"]:focus')
         ).to_have_count(1)
         self.press("Escape")
-        expect(self.row("Tools")).to_be_focused()
+        expect(self.row("Story")).to_be_focused()
         self.open("View")
         self.press("t")
         self.press("ArrowRight")
@@ -716,6 +724,9 @@ class MenuKeyboard(unittest.TestCase):
         )
 
     def test_mobile_and_rtl_nested_navigation(self):
+        # With a touch screen a window this small is a phone, whose 3.0 bars have
+        # the menus behind the round button. Classic keeps them along the top.
+        self.classic()
         self.page.set_viewport_size({"width": 390, "height": 844})
         self.fixture()
         expect(self.row("Disabled action")).to_be_focused()
@@ -735,7 +746,7 @@ class MenuKeyboard(unittest.TestCase):
         self.press("Escape")
         self.page.set_viewport_size({"width": 1440, "height": 1000})
         self.page.evaluate("document.documentElement.dir='rtl'")
-        self.open("Tools")
+        self.open("Story")
         self.press("k")
         self.press("ArrowLeft")
         expect(self.row("Disabled action")).to_be_focused()
@@ -803,7 +814,7 @@ class MenuKeyboard(unittest.TestCase):
                 # Scripts, versions, links: an empty project.
                 route.fulfill(json=[])
 
-        self.page.route("http://127.0.0.1:8008/api/projects/**", projects_api)
+        self.page.route(re.compile(r"^http://127\.0\.0\.1:\d+/api/projects/"), projects_api)
         base = os.environ.get("OPENDRAFT_TEST_URL", "http://127.0.0.1:5173/")
         self.page.goto(base.rstrip("/") + "/project/keyboard-project")
         self.page.locator(".project-view-header").wait_for()
