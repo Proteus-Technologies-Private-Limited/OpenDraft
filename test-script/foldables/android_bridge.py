@@ -95,7 +95,8 @@ class AndroidBridge(unittest.TestCase):
           document.documentElement.classList.contains('phone') &&
           !document.documentElement.classList.contains('fold-laptop')"""
         )
-        expect(self.page.locator(".phone-tabs")).to_be_visible()
+        # The script has the keyboard, so the elements stand where the bar was.
+        expect(self.page.locator(".phone-elements")).to_be_visible()
         self.assertTrue(
             self.page.evaluate(
                 """document.querySelector('.ProseMirror')===originalEditorNode &&
