@@ -308,7 +308,7 @@ import {
   importFilters,
   binaryImportExtensions,
 } from '../utils/importScreenplay';
-import { setUpdateGuard } from '../services/macUpdate';
+import { setUpdateGuard } from '../services/desktopUpdate';
 import { stashSessionDoc, takeSessionDoc, clearSessionDoc } from '../utils/sessionDoc';
 import ProjectFindDialog from './ProjectFindDialog';
 import { useProjectFindStore, type FindLanding } from '../stores/projectFindStore';

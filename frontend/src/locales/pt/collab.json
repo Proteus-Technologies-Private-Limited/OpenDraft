@@ -19,7 +19,7 @@
     "update": "Atualizar",
     "restart": "Instalar e reiniciar",
     "blocked": "Salve seu trabalho, encerre as sessões ativas e feche as outras janelas do OpenDraft.",
-    "failed": "Falha na atualização. Tente novamente ou baixe o DMG.",
+    "failed": "Falha na atualização. Tente novamente ou baixe o {{format}}.",
     "move": "Mova o OpenDraft para Aplicativos e abra-o novamente para atualizar.",
     "remindLater": "Lembrar mais tarde"
   },

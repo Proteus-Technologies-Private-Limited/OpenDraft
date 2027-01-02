@@ -22,13 +22,13 @@ export function safeToRestart(path: string): boolean {
   return isProjectsScreen(path);
 }
 
-export async function stageMacUpdate(version: string, report: (percent: number) => void): Promise<boolean> {
+export async function stageDesktopUpdate(version: string, report: (percent: number) => void): Promise<boolean> {
   const { Channel, invoke } = await import('@tauri-apps/api/core');
   const progress = new Channel<number>(report);
-  return invoke<boolean>('stage_mac_update', { version, progress });
+  return invoke<boolean>('stage_desktop_update', { version, progress });
 }
 
-export async function installMacUpdate(version: string): Promise<void> {
+export async function installDesktopUpdate(version: string): Promise<void> {
   const { invoke } = await import('@tauri-apps/api/core');
   if (!safeToRestart(window.location.pathname)) throw 'busy';
   // Prevent edits between the last safety check and the native bundle swap.
@@ -36,7 +36,7 @@ export async function installMacUpdate(version: string): Promise<void> {
   if (!root) throw 'busy';
   root.inert = true;
   try {
-    await invoke('install_mac_update', { version });
+    await invoke('install_desktop_update', { version });
   } finally {
     root.inert = false;
   }

@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import {
-  resolveChannel,
   scheduleUpdateCheck,
   onUpdateAvailable,
   openUpdatePage,
@@ -9,7 +8,7 @@ import {
   dismissUpdate,
   type AvailableUpdate,
 } from '../services/updateCheck';
-import { stageMacUpdate, installMacUpdate } from '../services/macUpdate';
+import { stageDesktopUpdate, installDesktopUpdate } from '../services/desktopUpdate';
 import { getAppVersion } from '../services/diagnostics';
 
 /**
@@ -76,16 +75,16 @@ const UpdateBanner: React.FC = () => {
 
   const run = async () => {
     if (active.current) return;
-    if (resolveChannel() !== 'dmg') return external();
+    if (!update.format || update.format === 'DEB' || update.format === 'RPM') return external();
     active.current = true;
     try {
       if (ready) {
         setPhase('installing');
-        await installMacUpdate(update.version);
+        await installDesktopUpdate(update.version);
       } else {
         setPercent(0);
         setPhase('downloading');
-        if (await stageMacUpdate(update.version, setPercent)) setPhase('ready');
+        if (await stageDesktopUpdate(update.version, setPercent)) setPhase('ready');
         else external(); // No native updater in this build.
       }
     } catch (err) {
@@ -137,7 +136,7 @@ const UpdateBanner: React.FC = () => {
         {phase === 'downloading' ? <>{t('menu:manual.downloading')} {percent > 0 && `${percent}%`}</>
           : phase === 'installing' ? t('menu:manual.updating')
           : phase === 'blocked' ? t('update.blocked')
-          : phase === 'failed' ? t('update.failed')
+          : phase === 'failed' ? t('update.failed', { format: update.format })
           : phase === 'move' ? t('update.move')
           : phase === 'ready' ? <strong>OpenDraft {update.version}</strong>
           : <Trans
@@ -153,7 +152,7 @@ const UpdateBanner: React.FC = () => {
             {ready ? t('update.restart') : phase === 'failed' ? t('common:retry') : t('update.update')}
           </button>
         )}
-        {phase === 'failed' && <button onClick={external} style={button(false)}>DMG ↗</button>}
+        {phase === 'failed' && <button onClick={external} style={button(false)}>{update.format} ↗</button>}
         {!busy && <button onClick={later} style={button(false)}>{t('update.remindLater')}</button>}
         {phase === 'offer' && <button onClick={never} style={button(false)}>{t('common:dismiss')}</button>}
       </div>

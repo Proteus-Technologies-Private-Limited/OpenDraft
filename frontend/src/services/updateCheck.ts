@@ -36,6 +36,7 @@
  */
 
 import { getOS, isWeb, openExternal } from './platform';
+import { forInstallation, installedFormat, type UpdateFormat } from './updatePackage';
 import { readAppVersion } from './appVersion';
 
 /**
@@ -82,6 +83,7 @@ export type UpdateChannel =
   | 'dmg' | 'mas' | 'ios' | 'play' | 'apk' | 'win' | 'linux' | 'web';
 
 export interface AvailableUpdate {
+  format?: UpdateFormat;
   version: string;
   /** Where Update sends them — a store listing or a direct download. */
   url: string;
@@ -411,13 +413,17 @@ export async function checkForUpdate(force = false): Promise<CheckOutcome> {
   if (isWeb() && !force) return { status: 'up-to-date', version: current };
 
   const now = Date.now();
+  const channel = resolveChannel();
+  const format = await installedFormat(channel);
+  // The release workflow omits MSI and DEB on experimental releases.
+  const wantBeta = BETA_CHANNELS.has(channel) && format !== 'MSI' && format !== 'DEB'
+    && (getBetaUpdatesEnabled() || isPrerelease(current));
   let latest = cachedLatest();
+  const incompatible = latest && !wantBeta && isPrerelease(latest.version);
+  if (incompatible) latest = null;
   let reached = latest !== null;
 
-  if (force || shouldFetch(readNumber(KEY_LAST_CHECK), readNumber(KEY_SNOOZED), now)) {
-    const channel = resolveChannel();
-    const wantBeta = BETA_CHANNELS.has(channel)
-      && (getBetaUpdatesEnabled() || isPrerelease(current));
+  if (force || shouldFetch(incompatible ? null : readNumber(KEY_LAST_CHECK), readNumber(KEY_SNOOZED), now)) {
     const fetched = await fetchManifest(channel, wantBeta);
     // Only a successful check advances the throttle, so a spell offline does
     // not buy the next attempt another day of silence.
@@ -443,6 +449,7 @@ export async function checkForUpdate(force = false): Promise<CheckOutcome> {
   });
 
   if (decision.show) {
+    latest = forInstallation(latest, channel, format);
     announce(latest);
     return { status: 'available', update: latest };
   }

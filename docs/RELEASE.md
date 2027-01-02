@@ -390,8 +390,8 @@ back to when the secret is missing, would make IzzyOnDroid refuse the update.
 
 The Apple Silicon and modern Intel jobs can ship a native updater alongside
 the DMGs. The opt-in applies to both stable and experimental releases. The
-Mac App Store, legacy Intel, mobile and other desktop jobs keep their usual
-update paths. Local and stand-alone DMG rebuilds also default to external
+Mac App Store, legacy Intel and mobile jobs keep their usual update paths.
+Windows and Linux require separate opt-ins. Local and stand-alone DMG rebuilds also default to external
 downloads. Use the regular release workflow for updater-enabled builds.
 
 1. Generate a dedicated key pair with
@@ -420,7 +420,14 @@ me later** lets someone return through Help → Check for Updates. Installation
 requires a separate click in a single window with work saved. Test failed
 saves, a live session, an untitled document and a second editor window. Each
 should prevent relaunch. Test a corrupt archive and an offline download too.
-The current app should keep running and offer a retry or a manual DMG.
+The current app should keep running and offer a retry or a manual download.
+
+The same client recognizes NSIS, MSI and AppImage bundles by their Tauri
+bundle marker. The marker is checked again in Rust before any download.
+MSI and DEB follow stable releases because the beta jobs omit them. DEB and
+RPM always use the system package installer. Unknown packages open the
+release page. The native feature is `desktop-updater`. Only compile it in
+jobs that also publish signed updates for their platform.
 
 ![Verified download awaiting restart](screenshots/updates/ready.png)
 ![Restart paused to protect work](screenshots/updates/blocked.png)

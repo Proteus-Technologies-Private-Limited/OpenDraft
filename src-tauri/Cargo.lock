@@ -3000,7 +3000,7 @@ dependencies = [
  "tauri-plugin-window-state",
  "tauri-runtime-wry",
  "ttf-parser",
- "windows 0.61.3",
+ "windows 0.62.2",
 ]
 
 [[package]]
