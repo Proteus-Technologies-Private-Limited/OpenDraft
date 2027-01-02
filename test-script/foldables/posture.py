@@ -7,7 +7,7 @@ with sync_playwright() as p:
  # The modules are found by their resource entries. The dev editor loads more
  # modules than Chromium's default 250 entries; one fetched after the buffer
  # filled has none.
- page.add_init_script("performance.setResourceTimingBufferSize(5000);")
+ page.add_init_script("performance.setResourceTimingBufferSize(5000);localStorage.setItem('opendraft:whatMoved3Shown','1');")
  page.add_init_script("if(!localStorage.getItem('opendraft:viewState'))localStorage.setItem('opendraft:viewState',JSON.stringify({navigatorOpen:false}));")
  cd=page.context.new_cdp_session(page)
  cd.send('Emulation.setTouchEmulationEnabled',{'enabled':True})

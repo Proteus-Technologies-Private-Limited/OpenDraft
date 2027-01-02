@@ -34,7 +34,8 @@ class FoldableRegressions(unittest.TestCase):
         # editor loads more modules than Chromium's default 250 entries, and
         # a module fetched after the buffer filled has none.
         self.page.add_init_script("performance.setResourceTimingBufferSize(5000);"
-                                  "localStorage.setItem('opendraft:viewState', JSON.stringify({navigatorOpen:false}));")
+                                  "localStorage.setItem('opendraft:viewState', JSON.stringify({navigatorOpen:false}));"
+                                  "localStorage.setItem('opendraft:whatMoved3Shown','1');")
         self.cdp = self.page.context.new_cdp_session(self.page)
         self.posture()
         self.page.goto(URL, wait_until='domcontentloaded', timeout=30000)

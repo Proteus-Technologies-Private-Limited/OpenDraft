@@ -78,6 +78,11 @@ const CHECKS = {
     await page.locator('.side-bar-btn').first().click(); await settle(page, 600);
     assert.deepEqual(await openPanels(page), ['script-notes-panel']);
   }],
+  'high contrast': [{ storage: { 'opendraft:accessibility': JSON.stringify({ contrast: 'more' }) } }, async (page) => {
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.contrast), 'more');
+    await page.locator('.side-bar-btn').first().click(); await settle(page);
+    await audit(page, 'high contrast');
+  }],
   'coming from 2.x: the card, and Classic': [{ storage: { 'opendraft:whatMoved3Shown': null } }, async (page) => {
     await audit(page, 'card');
     await page.locator('.what-moved .dialog-btn').first().click(); await settle(page, 600);

@@ -655,7 +655,7 @@ html.phone .status-row-toggle { height: 22px; width: 40px; }
 
 /* ── Views side by side ── */
 .view-switch { gap: 1px; padding: 2px; border-radius: 7px; background: var(--fd-overlay-subtle); }
-.view-switch-btn { width: auto; height: 22px; padding: 0 9px; gap: 5px; }
+.view-switch-btn { width: auto; height: 22px; padding: 0 9px; gap: 5px; transition: none; }
 .toolbar.toolbar-comfortable .view-switch-btn { width: auto; height: 24px; }
 .view-switch-btn.active { background: var(--fd-bg); box-shadow: 0 1px 2px rgba(0, 0, 0, .25); }
 @media (max-width: 1280px) { .view-switch-btn .toolbar-btn-label { display: none; } }

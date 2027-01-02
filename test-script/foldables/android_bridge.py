@@ -31,6 +31,7 @@ class AndroidBridge(unittest.TestCase):
         self.page.on("pageerror", lambda error: self.errors.append(str(error)))
         self.page.add_init_script("""
             localStorage.setItem('opendraft:hiddenModeIntroShown','1');
+            localStorage.setItem('opendraft:whatMoved3Shown','1');
             window.nativeSnapshot={version:1,status:'available',active:true,
               confirmed:CONFIRMED,webView:{left:0,top:0,width:2000,height:1600},
               feature:CONFIRMED?{left:980,top:0,width:40,height:1600,orientation:'vertical',folded:true}:null};

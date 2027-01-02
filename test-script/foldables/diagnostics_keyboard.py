@@ -40,6 +40,7 @@ class FoldDiagnosticsKeyboard(unittest.TestCase):
         self.page.add_init_script("""
             localStorage.setItem('opendraft:viewState', JSON.stringify({navigatorOpen:false}));
             localStorage.setItem('opendraft:hiddenModeIntroShown','1');
+            localStorage.setItem('opendraft:whatMoved3Shown','1');
             Object.defineProperty(navigator,'clipboard',{configurable:true,value:{
                 writeText:async text=>{window.copiedDiagnostics=text;}
             }});

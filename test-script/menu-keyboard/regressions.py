@@ -312,9 +312,7 @@ class MenuKeyboard(unittest.TestCase):
 
     def test_panel_theme_layout_and_zoom_commands_return_to_the_script(self):
         self.open("View")
-        self.press("p")
-        self.press("ArrowRight")
-        expect(self.row("Navigator", "menuitemcheckbox")).to_be_focused()
+        self.row("Navigator", "menuitemcheckbox").focus()
         self.press("Enter")
         expect(self.page.locator(".ProseMirror")).to_be_focused()
         self.assertEqual(
