@@ -44,6 +44,8 @@ class ReviewRegressions(unittest.TestCase):
                 .find(entry => new URL(entry.name).pathname === path)?.name
                 ?? new URL(path, location.origin).href;
             window.reviewStore = (await import(moduleURL('/src/stores/editorStore.ts'))).useEditorStore;
+            reviewStore.getState().applyToolbarPreset('classic');
+            reviewStore.getState().applyWorkspacePreset('classic');
             window.reviewRead = (await import(moduleURL('/src/stores/tableReadStore.ts'))).useTableReadStore;
             let element=document.querySelector('.ProseMirror');
             while (element && !window.reviewEditor) {

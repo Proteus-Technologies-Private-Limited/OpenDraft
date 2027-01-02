@@ -94,7 +94,7 @@ class AndroidBridge(unittest.TestCase):
           document.documentElement.classList.contains('phone') &&
           !document.documentElement.classList.contains('fold-laptop')"""
         )
-        expect(self.page.locator(".toolbar")).to_be_visible()
+        expect(self.page.locator(".phone-tabs")).to_be_visible()
         self.assertTrue(
             self.page.evaluate(
                 """document.querySelector('.ProseMirror')===originalEditorNode &&

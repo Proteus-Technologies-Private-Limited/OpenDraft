@@ -15785,7 +15785,7 @@ del.suggestion-delete {
   .phone-page-break-label {
     font: 11px/1 -apple-system, system-ui, sans-serif;
     letter-spacing: 0.04em;
-    color: var(--page-ink-muted);
+    color: color-mix(in srgb, var(--page-ink) 68%, var(--page-paper));
   }
   /* Scene numbers sit in both margins of a sheet; here one goes inline. */
   .page.phone-view.show-scene-numbers .scene-heading[data-scene-number]::before {

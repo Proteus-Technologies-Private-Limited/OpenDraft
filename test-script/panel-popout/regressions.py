@@ -110,8 +110,14 @@ def answer_api(route, path: str):
     route.fulfill(status=404, json={"detail": "Not found"})
 
 
-def open_from_view_menu(page: Page, label: str, submenu: str = "Panels"):
-    """View › Panels (or another submenu) › <label>."""
+def open_visual_boards(page: Page):
+    page.keyboard.press("Escape")
+    page.get_by_role("menubar").get_by_role("menuitem", name="Story", exact=True).click()
+    page.get_by_role("menuitem", name="Visual Boards…", exact=True).click()
+
+
+def open_from_view_menu(page: Page, label: str, submenu: str = "Side Panel"):
+    """View › Side Panel (or another submenu) › <label>."""
     page.keyboard.press("Escape")
     page.get_by_role("menubar").get_by_role("menuitem", name="View", exact=True).click()
     panels = page.locator("[role=menu] [role^=menuitem]:visible").filter(has_text=re.compile(rf"^\W*{submenu}\b")).first
@@ -183,6 +189,7 @@ def run() -> int:
             if (window.opener === null && location.href !== 'about:blank') {
               localStorage.setItem('opendraft:viewState', JSON.stringify({navigatorOpen: true}));
               localStorage.setItem('opendraft:hiddenModeIntroShown', '1');
+              localStorage.setItem('opendraft:whatMoved3Shown', '1');
             }
         """)
         page = context.new_page()
@@ -368,7 +375,7 @@ def run() -> int:
                 check(False, "several panels in one window", repr(error)[:400])
 
             # Visual Boards, a dialog, has a window of its own too.
-            open_from_view_menu(page, "Visual Boards…")
+            open_visual_boards(page)
             page.locator(".vb-new button").first.click()
             with page.context.expect_page(timeout=10_000) as info:
                 page.locator(".visual-boards [data-panel-popout=open]").click()
@@ -383,7 +390,7 @@ def run() -> int:
             page.locator(".visual-boards .dialog-btn-primary").click()
 
             # Leaving the editor closes that window, and the boards with it.
-            open_from_view_menu(page, "Visual Boards…")
+            open_visual_boards(page)
             with page.context.expect_page(timeout=10_000) as info:
                 page.locator(".visual-boards [data-panel-popout=open]").click()
             boards = info.value

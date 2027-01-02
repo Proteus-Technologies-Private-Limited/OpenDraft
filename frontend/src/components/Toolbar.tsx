@@ -90,6 +90,7 @@ import {
   type ToolbarLabelMode,
 } from '../utils/toolbarLayout';
 import { togglePanel, toggleWholeNavigator, useNavigatorShown, usePanelOpen } from '../utils/panelActions';
+import { sideBarPanels } from '../utils/workspaceLayout';
 import { panelIcon, usePanelLabel } from './toolbar/toolbarMeta';
 import ZoomControl from './toolbar/ZoomControl';
 import LayoutSwitcher from './toolbar/LayoutSwitcher';
@@ -368,12 +369,22 @@ const ControlBar: React.FC<ControlBarProps> = ({ editor, bar, items, hidden, edi
   // Fonts found in document that aren't in the registry
   const [extraFonts, setExtraFonts] = useState<string[]>([]);
 
+  const workspaceLayout = useEditorStore((s) => s.workspaceLayout);
+  const sidePanels = useMemo(() => (workspaceLayout.sideBar ? sideBarPanels(workspaceLayout).filter((panel) => panel !== 'add-ons') : null), [workspaceLayout]);
+
   // The controls this bar draws. Formatting detection below is only needed
   // when one of them shows the caret's font or locks.
   const { start: startItems, center: centerItems, end: endItems } = useMemo(() => {
     if (items) return { start: items, center: [] as string[], end: [] as string[] };
-    return splitBySide(toolbarLayout.bars[bar], toolbarLayout.options);
-  }, [toolbarLayout, bar, items]);
+    const sides = splitBySide(toolbarLayout.bars[bar], toolbarLayout.options);
+    // Half folded, the side bar's edge is behind the panel or across the hinge,
+    // and this bar has a second row: the panels' buttons come here.
+    if (isTop && foldState.foldable && foldState.fold !== 'flat' && sidePanels) {
+      const shown = new Set(toolbarLayout.bars[bar]);
+      sides.end.push(...sidePanels.map((panel) => `${TOOLBAR_PANEL_PREFIX}${panel}`).filter((id) => !shown.has(id) && !(id === 'panel:notes' && shown.has('notes'))));
+    }
+    return sides;
+  }, [toolbarLayout, bar, items, isTop, foldState.foldable, foldState.fold, sidePanels]);
   const allItems = useMemo(() => [...startItems, ...centerItems, ...endItems], [startItems, centerItems, endItems]);
   const needsFormatting = allItems.some((id) => id === 'font' || id === 'font-size' || id === 'format' || id === 'basics' || id === 'align');
 

@@ -761,11 +761,11 @@ const ScreenplayEditor: React.FC = () => {
   const dockLayout = !isHistoryMode && !foldDock && !compactViewport;
   useEffect(() => { useEditorStore.getState().setPanelDocksShown(dockLayout); }, [dockLayout]);
   const workspaceLayout = useEditorStore((s) => s.workspaceLayout);
-  // The strip of panel icons. On a phone the menu sheet has the panels, and a
-  // foldable's wide postures have their own column of tabs.
+  // The strip of panel icons. On a phone the More sheet has the panels, and on
+  // a foldable half folded the toolbar does.
   const phoneScreen = usePhoneScreen();
   const phoneBars = usePhoneBars() && !isHistoryMode;
-  const sideBarShown = !!workspaceLayout.sideBar && !isHistoryMode && !foldDock && !phoneScreen && !narrowViewport;
+  const sideBarShown = !!workspaceLayout.sideBar && !isHistoryMode && !(foldDock && foldState.fold !== 'flat') && !phoneScreen && !narrowViewport;
   // The saved drag width must not override the fixed foldable column width,
   // including the min-width and the floating menu's positioning hint.
   useEffect(() => {

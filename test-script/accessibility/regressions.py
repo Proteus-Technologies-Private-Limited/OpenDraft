@@ -24,6 +24,7 @@ class Accessibility(unittest.TestCase):
     start_page = fixture.MenuKeyboard.start_page
     tearDown = fixture.MenuKeyboard.tearDown
     open = fixture.MenuKeyboard.open
+    classic = fixture.MenuKeyboard.classic
     row = fixture.MenuKeyboard.row
     press = fixture.MenuKeyboard.press
 
@@ -97,8 +98,8 @@ class Accessibility(unittest.TestCase):
         self.press("Enter")
         dialog = self.page.locator(".layout-dialog")
         expect(dialog).to_be_visible()
-        if tab == "panels":
-            button = dialog.locator("#layout-tab-panels")
+        if tab != "toolbar":
+            button = dialog.locator(f"#layout-tab-{tab}")
             button.focus()
             self.press("Enter")
         return dialog
@@ -112,10 +113,11 @@ class Accessibility(unittest.TestCase):
         toolbar = dialog.locator("#layout-tab-toolbar")
         panels = dialog.locator("#layout-tab-panels")
         toolbar.focus()
-        self.press("Home")
-        expect(panels).to_be_focused()
-        expect(panels).to_have_attribute("aria-selected", "true")
         self.press("End")
+        footer = dialog.locator("#layout-tab-status")
+        expect(footer).to_be_focused()
+        expect(footer).to_have_attribute("aria-selected", "true")
+        self.press("Home")
         expect(toolbar).to_be_focused()
         # Losing the Panels tab at a narrow breakpoint must leave focus in the dialog.
         panels.focus()
@@ -131,7 +133,7 @@ class Accessibility(unittest.TestCase):
             .locator("button:enabled, input:enabled, select:enabled")
             .first
         ).to_be_focused()
-        expect(dialog.get_by_role("tab")).to_have_count(1)
+        expect(dialog.get_by_role("tab")).to_have_count(2)
         self.press("Escape")
         expect(dialog).not_to_be_visible()
         expect(self.page.locator(".ProseMirror")).to_be_focused()
@@ -170,11 +172,15 @@ class Accessibility(unittest.TestCase):
         expect(buttons.nth(2)).to_be_focused()
         self.press("ArrowUp")
         expect(buttons.nth(1)).to_be_focused()
+        self.page.evaluate("document.documentElement.dir='ltr'")
+        footer = dialog.locator("#layout-tab-status")
+        footer.focus()
+        self.press("Enter")
         # A status item can only be on the footer; arrows skip disabled Toolbar.
         # Use the first footer status row, independent of translated item labels.
         row = (
             dialog.locator(".bars-list")
-            .nth(1)
+            .first
             .locator(".bars-row")
             .filter(has=self.page.locator("small", has_text=re.compile("^Status$")))
             .first
@@ -194,6 +200,7 @@ class Accessibility(unittest.TestCase):
         expect(place.get_by_role("radio").nth(1)).to_be_focused()
 
     def test_workspace_reordering_and_removal_keep_keyboard_focus(self):
+        self.classic()
         dialog = self.workspace_dialog()
         row = (
             dialog.locator(".bars-row")
@@ -333,6 +340,7 @@ class Accessibility(unittest.TestCase):
                     self.press("Escape")
 
     def workspace_solo_group(self):
+        self.classic()
         self.page.evaluate("""() => {
             const s=testStore.getState();
             const layout=JSON.parse(JSON.stringify(s.workspaceLayout));
@@ -580,11 +588,7 @@ class Accessibility(unittest.TestCase):
             self.audit()
 
     def test_settings_labels_keyboard_language_and_theme_contrast(self):
-        self.open("Tools")
-        self.row(self.page.evaluate("testI18n.t('menu:tools.systemSettings')")).focus()
-        self.press("Enter")
-        expect(self.page.locator(".settings-page")).to_be_visible()
-        # Settings opens on General, which holds the language choice.
+        self.settings_pane("settings:language.title")
         language = self.page.get_by_role("radio", name="English", exact=True)
         language.focus()
         self.press("Space")
@@ -941,7 +945,7 @@ class Accessibility(unittest.TestCase):
         self.press("Escape")
         expect(dialog).to_have_count(0)
         expect(file).to_be_focused()
-        self.assertEqual(self.page.locator("[inert]").count(), 0)
+        self.assertEqual(self.page.locator("[inert]:not(#footer-controls-row)").count(), 0)
 
     def test_select_popup_in_modal_tracks_active_option_and_escape(self):
         dialog = self.dialog()
@@ -1014,7 +1018,7 @@ class Accessibility(unittest.TestCase):
             return {top,restored};
         }""")
         self.assertEqual(result, {"top": True, "restored": True})
-        self.assertEqual(self.page.locator("[inert]").count(), 0)
+        self.assertEqual(self.page.locator("[inert]:not(#footer-controls-row)").count(), 0)
 
     def test_nested_dialog_restores_parent_focus(self):
         self.page.evaluate("testStore.getState().setGrammarRulesPanelOpen(true)")
@@ -1032,7 +1036,7 @@ class Accessibility(unittest.TestCase):
         expect(grammar).to_be_visible()
         self.press("Escape")
         expect(grammar).to_have_count(0)
-        self.assertEqual(self.page.locator("[inert]").count(), 0)
+        self.assertEqual(self.page.locator("[inert]:not(#footer-controls-row)").count(), 0)
 
     def test_dictionary_install_announces_progress_and_failure(self):
         self.page.evaluate("testStore.getState().setGrammarRulesPanelOpen(true)")
@@ -1068,9 +1072,7 @@ class Accessibility(unittest.TestCase):
         expect(installer.locator('.dialog-body > [role="alert"]')).to_have_count(0)
 
     def test_native_dialog_toast_portal_and_reports_keyboard(self):
-        self.open("Tools")
-        self.row("Analytics").focus()
-        self.press("ArrowRight")
+        self.open("Production")
         self.row("Script Health").click()
         native = self.page.locator("dialog[open]")
         expect(native).to_be_visible()
@@ -1091,9 +1093,7 @@ class Accessibility(unittest.TestCase):
                 "button", name="Dismiss: Synthetic native notification"
             )
         ).to_be_visible()
-        self.open("Tools")
-        self.row("Analytics").focus()
-        self.press("ArrowRight")
+        self.open("Production")
         self.row("Reports…").click()
         options = self.page.get_by_role("listbox").get_by_role("option")
         options.nth(0).focus()
@@ -1105,6 +1105,7 @@ class Accessibility(unittest.TestCase):
         self.audit()
 
     def test_font_picker_search_exposes_active_option(self):
+        self.classic()
         font = self.page.locator(".font-picker-trigger")
         font.focus()
         self.press("Space")
@@ -1128,6 +1129,7 @@ class Accessibility(unittest.TestCase):
         expect(font).to_be_focused()
 
     def test_plugin_tabs_selection_resize_and_removed_focus(self):
+        self.classic()
         self.page.evaluate("""() => {
             testRegistry.unregister('od-sidekick');
             for (const id of ['panel-one','panel-two']) testRegistry.register({id,name:id,version:'1',
@@ -1160,6 +1162,7 @@ class Accessibility(unittest.TestCase):
         ).to_be_focused()
 
     def test_plugin_removal_from_content_and_editor_never_opens_neighbor(self):
+        self.classic()
         self.page.evaluate("""() => {
             testRegistry.unregister('od-sidekick');
             for (const id of ['panel-one','panel-two','panel-three']) testRegistry.register({id,name:id,version:'1',
@@ -1255,6 +1258,7 @@ class Accessibility(unittest.TestCase):
         self.assertIsNone(self.page.locator("#root").get_attribute("aria-hidden"))
 
     def test_zoom_editing_and_palette_are_keyboard_accessible(self):
+        self.classic()
         trigger = self.page.locator(".zoom-label:visible").first
         trigger.focus()
         self.press("Enter")
@@ -1289,6 +1293,7 @@ class Accessibility(unittest.TestCase):
         expect(trigger).to_be_focused()
 
     def test_color_picker_labels_validation_and_escape(self):
+        self.classic()
         trigger = self.page.locator('.toolbar button[title="Text Color"]')
         trigger.focus()
         self.press("Enter")
@@ -1347,7 +1352,7 @@ class Accessibility(unittest.TestCase):
         expect(listbox).to_have_count(0)
 
     def settings_pane(self, key):
-        self.open("Tools")
+        self.open("File")
         self.row(self.t("menu:tools.systemSettings")).focus()
         self.press("Enter")
         expect(self.page.locator(".settings-page")).to_be_visible()

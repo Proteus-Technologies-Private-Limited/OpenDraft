@@ -257,7 +257,8 @@ html.phone .toolbar.toolbar-comfortable .has-labels .toolbar-btn,
 .is-lifted { opacity: .4; }
 
 /* Panels tab */
-.layout-panels { display: grid; grid-template-columns: 200px minmax(0, 1fr) 260px; min-height: 0; }
+.layout-panels { display: grid; grid-template-columns: 200px minmax(0, 1fr) 260px; grid-template-rows: auto minmax(0, 1fr); min-height: 0; }
+.layout-panels > .bars-title-items { grid-column: 1 / -1; padding: 8px 14px; border-bottom: 1px solid var(--fd-border); }
 .layout-presets, .layout-settings {
   display: flex; flex-direction: column; gap: 6px; padding: 14px 12px; min-width: 0;
   background: var(--fd-overlay-subtle);
@@ -461,7 +462,7 @@ html.phone .toolbar.toolbar-comfortable .has-labels .toolbar-btn,
 
 /* Narrow windows: stack the columns. */
 @media (max-width: 1000px) {
-  .layout-panels { grid-template-columns: minmax(0, 1fr); }
+  .layout-panels { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
   .layout-presets, .layout-panels > .layout-settings { border: none; }
   .bars-columns { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 }
@@ -632,7 +633,7 @@ html.phone .status-row-toggle { height: 22px; width: 40px; }
 }
 
 /* ── ▾ menus on the bars ── */
-.toolbar .bar-popover-btn, .footer-controls .bar-popover-btn { width: 18px; padding: 0; }
+.toolbar .bar-popover-btn, .footer-controls .bar-popover-btn { width: 24px; flex: none; padding: 0; }
 .toolbar .bar-popover-btn.has-face, .footer-controls .bar-popover-btn.has-face { width: auto; padding: 0 6px; gap: 4px; }
 .bar-popover-arrow { font-size: 9px; }
 .zoom-menu-level { font-size: 11px; font-variant-numeric: tabular-nums; }
@@ -677,7 +678,7 @@ html.phone .status-row-toggle { height: 22px; width: 40px; }
 .title-document-save > .status-item ~ :is(.status-sep, time) { display: none; }
 .title-command {
   flex: 0 1 230px; min-width: 32px; height: 28px; box-sizing: border-box; display: flex; align-items: center; gap: 8px; padding: 0 9px;
-  border: 1px solid var(--fd-border); border-radius: 8px; background: var(--fd-overlay-subtle); color: var(--fd-text-muted);
+  border: 1px solid var(--fd-border); border-radius: 8px; background: var(--fd-overlay-subtle); color: color-mix(in srgb, var(--fd-text) 82%, transparent);
   font: inherit; font-size: 12px; cursor: pointer; overflow: hidden; white-space: nowrap;
 }
 .title-command:hover { background: var(--fd-overlay-light); color: var(--fd-text); }
@@ -729,7 +730,7 @@ label.bars-title-items { gap: 8px; }
 }
 .phone-tab > svg { font-size: 19px; flex-shrink: 0; }
 .phone-tab > span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.phone-tab.active { color: var(--fd-accent); }
+.phone-tab.active { color: color-mix(in srgb, var(--fd-accent) 65%, var(--fd-text)); }
 /* The strip under the home indicator is the bar's own colour, not a grey band. */
 html.phone .app-container:has(> .phone-tabs, > .phone-elements) { background: var(--fd-toolbar-bg); }
 html.keyboard-open .phone-tabs { display: none; }
@@ -748,7 +749,7 @@ html.keyboard-open .phone-tabs { display: none; }
 }
 /* A finger's reach above and below the chip. */
 .phone-element::after { content: ''; position: absolute; inset: -4px -3px; }
-.phone-element.active { background: var(--fd-accent); color: #fff; }
+.phone-element.active { background: var(--fd-accent-fill); color: var(--fd-on-accent); }
 .phone-elements.is-folded { height: 44px; }
 .phone-elements.is-folded .phone-element { margin-inline-end: auto; }
 .phone-format-popup { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px; max-width: calc(100vw - 16px); }
@@ -764,7 +765,7 @@ html.keyboard-open .phone-tabs { display: none; }
 .phone-sheet-body h3 { margin: 12px 6px 6px; font-size: 12px; font-weight: 600; color: var(--fd-text-muted); }
 .phone-sheet-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(82px, 1fr)); gap: 6px; }
 .phone-sheet-grid .phone-tab { min-height: 62px; border-radius: 10px; background: var(--fd-input-bg); color: var(--fd-text); }
-.phone-sheet-grid .phone-tab.active { color: var(--fd-accent); }
+.phone-sheet-grid .phone-tab.active { color: color-mix(in srgb, var(--fd-accent) 65%, var(--fd-text)); }
 .phone-sheet-controls .footer-controls { display: flex; flex-wrap: wrap; gap: 8px 10px; }
 .phone-sheet-controls .toolbar-separator, .phone-format-popup .toolbar-separator { display: none; }
 .phone-sheet-controls .toolbar-group, .phone-format-popup .toolbar-group { flex-wrap: wrap; }

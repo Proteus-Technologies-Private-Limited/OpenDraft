@@ -35,6 +35,8 @@ with sync_playwright() as p:
  page.locator('.ProseMirror').evaluate("el=>{window.__editorDOM=el; const s=getSelection();window.__caret={node:s.anchorNode,offset:s.anchorOffset};}")
  # Import the exact running module URL, including Vite's HMR timestamp.
  page.evaluate("async()=>{const url=(name)=>performance.getEntriesByType('resource').find(e=>new URL(e.name).pathname==='/src/stores/'+name+'.ts').name;window.__store=(await import(url('editorStore'))).useEditorStore;window.__table=(await import(url('tableReadStore'))).useTableReadStore;}")
+ # Classic folds to the toolbar and the floating menu button, as 2.x did.
+ page.evaluate("window.__store.getState().applyToolbarPreset('classic');window.__store.getState().applyWorkspacePreset('classic')")
  assert page.evaluate("window.__store.getState().toolbarMode")=='compact'
  assert page.evaluate("window.__store.getState().viewLayout")=='page'
  page.evaluate("window.__store.getState().setToolbarMode('comfortable')")

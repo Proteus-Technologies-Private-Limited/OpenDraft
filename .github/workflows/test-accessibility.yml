@@ -75,6 +75,14 @@ jobs:
           OPENDRAFT_PANEL_OUTPUT="$RUNNER_TEMP/panel-popout-reports" python test-script/panel-popout/regressions.py
           python test-script/menu-keyboard/regressions.py
           python test-script/long-script/regressions.py
+      - name: Check the 3.0 workspace on a built app
+        if: matrix.browser == 'chromium' && !cancelled()
+        env:
+          PLAYWRIGHT_FROM: ${{ runner.temp }}/playwright/node_modules
+        run: |
+          npm install --no-save --prefix "$RUNNER_TEMP/playwright" playwright@1.62.0
+          npm --prefix frontend exec -- vite build frontend --outDir "$RUNNER_TEMP/app" --emptyOutDir
+          node test-script/v3/workspace.mjs "$RUNNER_TEMP/app"
       - name: Upload accessibility evidence
         if: always()
         uses: actions/upload-artifact@v4
