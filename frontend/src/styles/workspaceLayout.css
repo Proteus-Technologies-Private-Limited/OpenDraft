@@ -702,7 +702,7 @@ html.phone .status-row-toggle { height: 22px; width: 40px; }
 .menu-bar--icons .title-share span { display: none; }
 /* Less room: the menus' names stay, their icons and the buttons' words go (MenuBar measures this). */
 .menu-bar.menu-bar--title { overflow: visible; }
-.menu-bar--tight .menu-triggers .menu-icon { display: none; }
+.menu-bar--tight:not(.menu-bar--icons) .menu-triggers .menu-icon { display: none; }
 .menu-bar--tight .title-share.has-face > span { display: none; }
 .menu-bar--tight .bar-popover-btn.title-share.has-face { padding: 0 9px; }
 .menu-bar--tight .title-command { flex-basis: 32px; }

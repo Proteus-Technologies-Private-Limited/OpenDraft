@@ -5632,7 +5632,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
   // A bar with Share, Settings and Find a command beside the menus keeps them
   // at every width. As room runs out the small icons beside the menus' names
   // go and the buttons lose their words ('tight'), then the menus scroll
-  // sideways with the buttons staying put ('scroll').
+  // sideways with the buttons staying put ('scroll'). Book posture keeps the
+  // icons rather than the names, as below.
   //
   // A bar of menus alone drops its menu labels, keeping the icons, when they do
   // not fit — the left half of a foldable held like a book is about 420px, which
@@ -5664,10 +5665,13 @@ const MenuBar: React.FC<MenuBarProps> = ({
       const over = () => bar.scrollWidth > bar.clientWidth + 1;
       bar.classList.remove('menu-bar--icons', 'menu-bar--tight', 'menu-bar--scroll');
       let next: typeof titleFit = 'full';
+      // Half a foldable held like a book fits every menu only as icons.
+      const book = over() && document.documentElement.classList.contains('fold-book');
       if (over()) { next = 'tight'; bar.classList.add('menu-bar--tight'); }
+      if (book) bar.classList.add('menu-bar--icons');
       if (next === 'tight' && over()) { next = 'scroll'; bar.classList.add('menu-bar--scroll'); }
       setTitleFit(next);
-      setMenuIconsOnly(false);
+      setMenuIconsOnly(book);
     };
     const apply = (iconsOnly: boolean) => {
       bar.classList.toggle('menu-bar--icons', iconsOnly);
