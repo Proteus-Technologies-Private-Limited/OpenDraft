@@ -1,203 +1,203 @@
 {
-  "version": "6675c95bff6eac2c",
+  "version": "ef5d26564ddb7e96",
   "pages": [
     {
       "slug": "index.html",
       "title": "Home",
       "section": "Getting Started",
-      "hash": "510d2fb2a8916b3a"
+      "hash": "b4c1a4c9c49503ba"
     },
     {
       "slug": "getting-started.html",
       "title": "Getting Started",
       "section": "Getting Started",
-      "hash": "4ce13b9409b329b2"
+      "hash": "31faf28c9b773a71"
     },
     {
       "slug": "installation.html",
       "title": "Installation",
       "section": "Getting Started",
-      "hash": "c4e694a9703e8471"
+      "hash": "b5c323ae516788d6"
     },
     {
       "slug": "writing-screenplay.html",
       "title": "Writing Your Screenplay",
       "section": "Writing",
-      "hash": "d201f8575ab88b4d"
+      "hash": "e8bf7bb7ad25a77a"
     },
     {
       "slug": "formatting.html",
       "title": "Formatting",
       "section": "Writing",
-      "hash": "159687f340f08b09"
+      "hash": "8d9d17fca5b6311d"
     },
     {
       "slug": "title-page.html",
       "title": "Title Page",
       "section": "Writing",
-      "hash": "05898e97693beb4a"
+      "hash": "f10a7a3480f57cdb"
     },
     {
       "slug": "find-replace.html",
       "title": "Find & Replace",
       "section": "Writing",
-      "hash": "052e7a52150a38ad"
+      "hash": "1f2648a98c32cc97"
     },
     {
       "slug": "spell-check.html",
       "title": "Spell Check",
       "section": "Writing",
-      "hash": "11d9939790f1d123"
+      "hash": "d74200a6fe6ef46f"
     },
     {
       "slug": "ai-assistant.html",
       "title": "AI Assistant",
       "section": "Writing",
-      "hash": "c4b8a2d29d0be7dc"
+      "hash": "c0451133879b13f6"
     },
     {
       "slug": "scene-navigator.html",
       "title": "Scene Navigator",
       "section": "Story Planning",
-      "hash": "49e96539314636fa"
+      "hash": "c8b1aaff1eddb5f0"
     },
     {
       "slug": "index-cards.html",
       "title": "Index Cards",
       "section": "Story Planning",
-      "hash": "d819a66c3ea27aa3"
+      "hash": "af83b6145b9f570c"
     },
     {
       "slug": "beat-board.html",
       "title": "Beat Board",
       "section": "Story Planning",
-      "hash": "734282ffc0ee578d"
+      "hash": "96dff48930bd1293"
     },
     {
       "slug": "outline.html",
       "title": "Outline",
       "section": "Story Planning",
-      "hash": "f968fd298450d1ab"
+      "hash": "41383be71220a2ed"
     },
     {
       "slug": "characters.html",
       "title": "Character Profiles",
       "section": "Characters & Notes",
-      "hash": "0bbee49ab3514b26"
+      "hash": "2be9851d5240ca3d"
     },
     {
       "slug": "script-notes.html",
       "title": "Script Notes",
       "section": "Characters & Notes",
-      "hash": "fa2b1df4450be818"
+      "hash": "36eef5417f940e5b"
     },
     {
       "slug": "sidekick.html",
       "title": "Sidekick",
       "section": "Characters & Notes",
-      "hash": "9a2264ea0885defc"
+      "hash": "4bd8556989f68a16"
     },
     {
       "slug": "script-statistics.html",
       "title": "Script Statistics & Timing",
       "section": "Analysis",
-      "hash": "73fa9e1e61c97b54"
+      "hash": "cf70e6b628e8ee03"
     },
     {
       "slug": "table-read.html",
       "title": "Table Read",
       "section": "Analysis",
-      "hash": "188675a3be58f80e"
+      "hash": "e71418b3c928d19c"
     },
     {
       "slug": "tags.html",
       "title": "Tags & Entities",
       "section": "Production",
-      "hash": "55b973d5c9534c63"
+      "hash": "dce87b84b9bb8282"
     },
     {
       "slug": "locations.html",
       "title": "Location Profiles",
       "section": "Production",
-      "hash": "8559eede310c9dfe"
+      "hash": "6b1d83fa4bfb0ed4"
     },
     {
       "slug": "scene-details.html",
       "title": "Scene Details",
       "section": "Production",
-      "hash": "730527984516d311"
+      "hash": "bded76731ef86955"
     },
     {
       "slug": "revision-mode.html",
       "title": "Revision Mode",
       "section": "Production",
-      "hash": "46ba734f3064c190"
+      "hash": "e96539e456e924d9"
     },
     {
       "slug": "projects.html",
       "title": "Managing Projects",
       "section": "Projects & Files",
-      "hash": "d76724e64bfda726"
+      "hash": "059fd0b50d3afe58"
     },
     {
       "slug": "version-history.html",
       "title": "Version History",
       "section": "Projects & Files",
-      "hash": "22125c6f11bb0c10"
+      "hash": "053d11fc6e863b70"
     },
     {
       "slug": "backups.html",
       "title": "Backups & Recovery",
       "section": "Projects & Files",
-      "hash": "df0e1964a3ea9914"
+      "hash": "31927c288c15d5c8"
     },
     {
       "slug": "import-export.html",
       "title": "Import & Export",
       "section": "Projects & Files",
-      "hash": "e6c4c8c853ceae3e"
+      "hash": "ba292b56c92b6d5b"
     },
     {
       "slug": "format-compatibility.html",
       "title": "Format Compatibility",
       "section": "Projects & Files",
-      "hash": "7baa16343c1be78a"
+      "hash": "79899417c1182cf6"
     },
     {
       "slug": "collaboration.html",
       "title": "Real-Time Collaboration",
       "section": "Collaboration",
-      "hash": "3377b3f902bf1d97"
+      "hash": "484b64d18b378a07"
     },
     {
       "slug": "themes.html",
       "title": "Themes",
       "section": "Customization",
-      "hash": "6f60695cf91396db"
+      "hash": "5cdfd1f0b47128ae"
     },
     {
       "slug": "page-setup.html",
       "title": "Page Setup",
       "section": "Customization",
-      "hash": "2b72a219be8ac8c6"
+      "hash": "827877967e8f8b0f"
     },
     {
       "slug": "keyboard-shortcuts.html",
       "title": "Keyboard Shortcuts",
       "section": "Customization",
-      "hash": "2bb71a857053834e"
+      "hash": "02d3c08b7caf4a0f"
     },
     {
       "slug": "accessibility.html",
       "title": "Accessibility",
       "section": "Customization",
-      "hash": "447a9b4cb9b93bf7"
+      "hash": "c4cdf242012bb59e"
     },
     {
       "slug": "plugin-development.html",
       "title": "Plugin & Add-on Development",
       "section": "Developers",
-      "hash": "1170f1b6a5525717"
+      "hash": "50aeb9b29a827363"
     }
   ]
 }
