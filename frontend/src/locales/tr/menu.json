@@ -570,7 +570,8 @@
     "aboutOpenDraft": "Open Draft hakkında",
     "diagnostics": "Tanılama",
     "rateOpenDraft": "OpenDraft’i değerlendir…",
-    "menuTip": "Kullanım kılavuzu, hakkında ve tanılama"
+    "menuTip": "Kullanım kılavuzu, hakkında ve tanılama",
+    "language": "Dil…"
   },
   "fab": {
     "title": "Menü (yerini değiştirmek için sürükleyin)"

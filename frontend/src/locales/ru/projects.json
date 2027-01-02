@@ -355,7 +355,9 @@
     "newProjectItem": "Новый проект…",
     "open": "Открыть",
     "color": "Цвет",
-    "pinnedMark": "Закреплён"
+    "pinnedMark": "Закреплён",
+    "continue": "Продолжить работу",
+    "continueOpen": "Открыть сценарий"
   },
   "view": {
     "file": {

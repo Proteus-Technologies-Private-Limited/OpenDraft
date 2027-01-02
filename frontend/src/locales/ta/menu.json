@@ -570,7 +570,8 @@
     "aboutOpenDraft": "OpenDraft பற்றி",
     "diagnostics": "கண்டறிதல்",
     "rateOpenDraft": "OpenDraft-ஐ மதிப்பிடுங்கள்…",
-    "menuTip": "பயனர் கையேடு, பற்றி மற்றும் கண்டறிதல்"
+    "menuTip": "பயனர் கையேடு, பற்றி மற்றும் கண்டறிதல்",
+    "language": "மொழி…"
   },
   "fab": {
     "title": "மெனு (இடத்தை மாற்ற இழுக்கவும்)"

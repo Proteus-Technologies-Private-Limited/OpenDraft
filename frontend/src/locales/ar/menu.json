@@ -590,7 +590,8 @@
     "aboutOpenDraft": "حول OpenDraft",
     "diagnostics": "التشخيص",
     "rateOpenDraft": "قيّم OpenDraft…",
-    "menuTip": "دليل المستخدم، وحول، والتشخيص"
+    "menuTip": "دليل المستخدم، وحول، والتشخيص",
+    "language": "اللغة…"
   },
   "fab": {
     "title": "القائمة (اسحب لتغيير الموضع)"

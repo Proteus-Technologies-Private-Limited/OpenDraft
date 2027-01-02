@@ -11,7 +11,7 @@ import NotOnApple from './NotOnApple';
 import DesktopDownloadsOnly from './DesktopDownloadsOnly';
 import { isTauri as isNativeApp, getOS as nativeOS } from '../services/platform';
 import { ExternalSaveCancelled, externalScreenplay } from '../services/externalSave';
-import React, { lazy, Suspense, useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo, useId } from 'react';
+import React, { lazy, Suspense, useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo, useId, useEffectEvent } from 'react';
 import { ModalOverlay } from './ModalOverlay';
 import { useMenuKeyboard } from '../hooks/useMenuKeyboard';
 import { menuKeyShortcuts } from '../utils/menuKeyboard';
@@ -32,7 +32,7 @@ import { avCellElementRules, scriptBodyElementRules } from '../utils/avCellEleme
 import { chooseAvFrameImage } from '../utils/avFrame';
 import { formatShortcut, shortcutFromEvent } from '../utils/shortcuts';
 import { commandForSpec, elementShortcutSpec, resolvedShortcuts, type ShortcutCommandId } from '../utils/keyboardShortcuts';
-import { collectCommands, type PaletteCommand } from '../utils/commandPalette';
+import { collectCommands, findMenuItem, type PaletteCommand } from '../utils/commandPalette';
 import { modalPortalContainer } from '../utils/modalAccessibility';
 import { isForwardedShortcut } from '../utils/panelPopoutDom';
 import CommandPalette from './CommandPalette';
@@ -119,6 +119,7 @@ import { TitleControls, TitleDocument } from './TitleBar';
 import { usePhoneScreen } from '../hooks/usePhoneScreen';
 import { useMediaQuery } from '../hooks/useWorkspaceDocks';
 import { showsTitleItem } from '../utils/toolbarLayout';
+import { takeScriptSetting } from '../services/scriptSettings';
 import logoUrl from '../assets/opendraft-icon.svg';
 import { useNavigate } from 'react-router-dom';
 import { flushPendingSave, setLeaveGuard, leaveEditor as leaveEditorScreen } from '../services/pendingSave';
@@ -1012,20 +1013,24 @@ const MenuBar: React.FC<MenuBarProps> = ({
     [leaveEditor, navigate],
   );
   const goToSettings = useCallback(
-    () => { void leaveEditor(() => navigate('/settings')); },
-    [leaveEditor, navigate],
+    () => { void leaveEditor(() => navigate('/settings', { state: { fromScript: inEditor } })); },
+    [leaveEditor, navigate, inEditor],
+  );
+  const goToLanguageSettings = useCallback(
+    () => { void leaveEditor(() => navigate('/settings#language', { state: { fromScript: inEditor } })); },
+    [leaveEditor, navigate, inEditor],
   );
   const goToBackupSettings = useCallback(
-    () => { void leaveEditor(() => navigate('/settings#saving')); },
-    [leaveEditor, navigate],
+    () => { void leaveEditor(() => navigate('/settings#saving', { state: { fromScript: inEditor } })); },
+    [leaveEditor, navigate, inEditor],
   );
   const goToMacroSettings = useCallback(
-    () => { void leaveEditor(() => navigate('/settings#macros')); },
-    [leaveEditor, navigate],
+    () => { void leaveEditor(() => navigate('/settings#macros', { state: { fromScript: inEditor } })); },
+    [leaveEditor, navigate, inEditor],
   );
   const goToThemeSettings = useCallback(
-    () => { void leaveEditor(() => navigate('/settings#themes')); },
-    [leaveEditor, navigate],
+    () => { void leaveEditor(() => navigate('/settings#themes', { state: { fromScript: inEditor } })); },
+    [leaveEditor, navigate, inEditor],
   );
 
   /** Save As: always opens the destination/project/filename picker, even when
@@ -5148,6 +5153,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
       },
       // The website shares open-draft.com with the web app, which keeps the
       // root, so this is how someone who arrived at the editor finds it.
+      { icon: <FaGlobe />, id: 'help.language', label: t('menu:help.language'), action: goToLanguageSettings },
       {
         icon: <FaGlobe />,
         id: 'help.website', label: t('menu:help.website'),
@@ -5645,6 +5651,20 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const toolbarLayout = useEditorStore((s) => s.toolbarLayout);
   const menuBarClass = `${toolbarMode === 'comfortable' ? 'menu-bar chrome-comfortable' : 'menu-bar'}${titleExtras ? ' menu-bar--title' : ''}${menuIconsOnly ? ' menu-bar--icons' : ''}`;
 
+  // A script setting chosen on the Settings page opens here, back in the script.
+  const openScriptSetting = useEffectEvent((command: string) => {
+    const item = findMenuItem([...menus, helpMenu], command);
+    if (item && !item.disabled) item.action?.();
+  });
+  useEffect(() => {
+    if (!inEditor || !editor) return;
+    const command = takeScriptSetting();
+    if (!command) return;
+    // Once the script has been put back on screen.
+    const timer = window.setTimeout(() => openScriptSetting(command), 300);
+    return () => window.clearTimeout(timer);
+  }, [inEditor, editor]);
+
   const menuId = useId();
   const keyboard = useMenuKeyboard({ activeMenu, hidden: toolbarMode === 'hidden', menuRef, dropdownRef,
     triggers: menuItemRefs, fabRef: fabElRef, setActiveMenu, setOpenSubmenu, setFloatingMenuOpen });
@@ -5702,7 +5722,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
       </div>
       {titleExtras && inEditor ? <TitleDocument /> : <div className="menu-spacer" />}
       {titleExtras && (
-        <TitleControls menus={[...menus, helpMenu]} inEditor={inEditor} commandKeys={keyFor('command-palette')} onCommand={openPalette} />
+        <TitleControls menus={[...menus, helpMenu]} inEditor={inEditor} commandKeys={keyFor('command-palette')} onCommand={openPalette}
+          onSettings={goToSettings} />
       )}
       {(!titleExtras || showsTitleItem(toolbarLayout, 'account')) && <AuthIndicator />}
     </>

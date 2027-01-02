@@ -345,7 +345,9 @@
     "newProjectItem": "Nouveau projet…",
     "open": "Ouvrir",
     "color": "Couleur",
-    "pinnedMark": "Épinglé"
+    "pinnedMark": "Épinglé",
+    "continue": "Reprendre l’écriture",
+    "continueOpen": "Ouvrir le scénario"
   },
   "view": {
     "file": {

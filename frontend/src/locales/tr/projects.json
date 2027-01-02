@@ -335,7 +335,9 @@
     "newProjectItem": "Yeni proje…",
     "open": "Aç",
     "color": "Renk",
-    "pinnedMark": "Sabitlendi"
+    "pinnedMark": "Sabitlendi",
+    "continue": "Yazmaya devam et",
+    "continueOpen": "Senaryoyu aç"
   },
   "view": {
     "file": {

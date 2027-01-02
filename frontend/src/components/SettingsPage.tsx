@@ -26,6 +26,7 @@ import ThemeSettingsSection from './ThemeSettingsSection';
 import UserManualDialog from './UserManualDialog';
 import { printRoute, isTauri as isTauriApp } from '../services/platform';
 import Select from './Select';
+import { requestScriptSetting, SCRIPT_SETTINGS } from '../services/scriptSettings';
 import { t as translate } from '../i18n';
 import { useLanguage } from '../i18n/useLanguage';
 import { formatDateTime } from '../i18n/format';
@@ -61,11 +62,11 @@ const DELETE_WORD = 'DELETE';
  * pushed). The server addresses sit last, under Advanced: few writers ever
  * change them.
  */
-const PANES = ['general', 'accessibility', 'saving', 'writing', 'export', 'account', 'addons', 'advanced'] as const;
+const PANES = ['language', 'general', 'appearance', 'accessibility', 'shortcuts', 'saving', 'writing', 'export', 'account', 'addons', 'advanced'] as const;
 type Pane = (typeof PANES)[number];
 
 // Older links that named a part of a pane rather than the pane itself.
-const HASH_ALIASES: Record<string, Pane> = { macros: 'writing', smarttype: 'writing', backups: 'saving', themes: 'general' };
+const HASH_ALIASES: Record<string, Pane> = { macros: 'writing', smarttype: 'writing', backups: 'saving', themes: 'appearance' };
 
 function paneFromHash(hash: string): Pane {
   const id = hash.replace(/^#/, '').toLowerCase();
@@ -74,6 +75,9 @@ function paneFromHash(hash: string): Pane {
 }
 
 const PANE_ICONS: Record<Pane, string> = {
+  language: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',
+  appearance: 'M12 21a9 9 0 1 1 9-9c0 2-1.5 3-3 3h-2a2 2 0 0 0-1.5 3.3c.6 1 0 2.7-2.5 2.7zM7.5 11h.01M10 7.5h.01M14.5 7.5h.01M17 11h.01',
+  shortcuts: 'M3 6h18v12H3zM7 10h.01M11 10h.01M15 10h.01M8 14h8',
   general: 'M4 7h9m4 0h3M4 17h3m4 0h9M15 5v4M9 15v4',
   accessibility: 'M12 5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM5 8l7 1.5L19 8M12 9.5V14l-3 7M12 14l3 7',
   saving: 'M5 4h11l3 3v13H5zM8 4v5h8V4M8 20v-6h8v6',
@@ -99,6 +103,7 @@ const SettingsPage: React.FC = () => {
   const pane = paneFromHash(location.hash);
   const addOns = useAddOns();
   const [search, setSearch] = useState('');
+  const [languageFilter, setLanguageFilter] = useState('');
   const paneRef = useRef<HTMLDivElement>(null);
   const {
     collabServerUrl, setCollabServerUrl,
@@ -665,6 +670,9 @@ const SettingsPage: React.FC = () => {
   };
 
   const paneLabel: Record<Pane, string> = {
+    language: t('language.title'),
+    appearance: t('nav.appearance'),
+    shortcuts: t('shortcuts.title'),
     general: t('nav.general'),
     accessibility: translate('a11y:settings.title'),
     saving: t('nav.saving'),
@@ -675,6 +683,9 @@ const SettingsPage: React.FC = () => {
     advanced: t('nav.advanced'),
   };
   const paneDescription: Record<Pane, string> = {
+    language: t('language.description'),
+    appearance: t('nav.appearanceDesc'),
+    shortcuts: t('nav.shortcutsDesc'),
     general: t('nav.generalDesc'),
     accessibility: translate('a11y:settings.description'),
     saving: t('nav.savingDesc'),
@@ -684,14 +695,20 @@ const SettingsPage: React.FC = () => {
     addons: t('addOns.description'),
     advanced: t('nav.advancedDesc'),
   };
+  const languageQuery = languageFilter.trim().toLocaleLowerCase();
+  const shownLanguages = languageOptions.filter((o) => !languageQuery
+    || [o.label, LANGUAGES.find((l) => l.code === o.value)?.englishName ?? ''].some((name) => name.toLocaleLowerCase().includes(languageQuery)));
   const showPrinting = printRoute() === 'dialog';
   const showStoreReview = canRequestReview();
   const aboutLabel = t('menu:help.aboutOpenDraft');
   const rateLabel = t('menu:help.rateOpenDraft');
   // What the search box matches in each pane, beside its name: the headings and main labels inside it.
   const paneTerms: Record<Pane, string[]> = {
+    language: [...LANGUAGES.map((l) => l.englishName), ...languageOptions.map((o) => o.label)],
+    appearance: [t('themes.title'), t('themes.pick'), t('themes.colorPages'), t('themes.new')],
+    shortcuts: [t('shortcuts.resetAll')],
     general: [
-      t('language.title'), t('editing.title'), t('editing.menuOnEnter'), t('editing.shortcut'),
+      t('editing.title'), t('editing.menuOnEnter'), t('editing.smartPunctuation'), t('editing.shortcut'),
       ...(showStoreReview ? [aboutLabel, rateLabel] : []),
     ],
     accessibility: [
@@ -728,9 +745,15 @@ const SettingsPage: React.FC = () => {
     ? visiblePanes.filter((p) => [paneLabel[p], paneDescription[p], ...paneTerms[p]]
       .some((text) => text.toLocaleLowerCase().includes(query)))
     : visiblePanes;
+  // Opened from a script: its own settings are listed first, and open over it.
+  const fromScript = !!(location.state as { fromScript?: boolean } | null)?.fromScript;
+  const scriptSettings = (fromScript ? SCRIPT_SETTINGS : [])
+    .map((item) => ({ command: item.command, label: translate(item.label).replace(/(…|\.\.\.)$/, '') }))
+    .filter((item) => !query || item.label.toLocaleLowerCase().includes(query));
+  const openScriptSetting = (command: string) => { requestScriptSetting(command); goBack(); };
 
   const openPane = (next: Pane) => {
-    navigate({ pathname: location.pathname, search: location.search, hash: next }, { replace: true });
+    navigate({ pathname: location.pathname, search: location.search, hash: next }, { replace: true, state: location.state });
     // Focus stays on the sidebar button, so the keyboard can carry on through
     // the list. On a narrow window the list sits above the pane, so bring the
     // pane into view instead of leaving it below the fold.
@@ -771,12 +794,29 @@ const SettingsPage: React.FC = () => {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === 'Enter' && listedPanes.length > 0) openPane(listedPanes[0]);
+                if (e.key === 'Enter' && (listedPanes.length > 0 || scriptSettings.length > 0)) {
+                  if (listedPanes.length > 0) openPane(listedPanes[0]); else openScriptSetting(scriptSettings[0].command);
+                }
                 else if (e.key === 'Escape' && search) { e.stopPropagation(); setSearch(''); }
               }}
             />
           </form>
-          {listedPanes.length === 0 ? (
+          {scriptSettings.length > 0 && (
+            <>
+              <h2 className="settings-nav-heading">{t('nav.thisScript')}</h2>
+              <ul className="settings-nav-list settings-nav-script">
+                {scriptSettings.map((item) => (
+                  <li key={item.command}>
+                    <button type="button" className="settings-nav-item" onClick={() => openScriptSetting(item.command)}>
+                      <span>{item.label}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              {listedPanes.length > 0 && <h2 className="settings-nav-heading">{t('nav.app')}</h2>}
+            </>
+          )}
+          {listedPanes.length === 0 && scriptSettings.length > 0 ? null : listedPanes.length === 0 ? (
             <p className="settings-nav-empty" role="status">{t('nav.noMatch', { query: search.trim() })}</p>
           ) : (
             <ul className="settings-nav-list">
@@ -805,18 +845,12 @@ const SettingsPage: React.FC = () => {
             <p className="settings-pane-desc">{paneDescription[current]}</p>
           </div>
 
-          {current === 'general' && (
-            <>
-      {/* ── Interface language ── */}
+          {current === 'language' && (
               <section className="settings-section">
-                <h3 className="settings-section-title">{t('language.title')}</h3>
-                <p className="settings-section-desc">{t('language.description')}</p>
-
-                <div className="settings-row">
-                  <label id="settings-language-label">{t('language.title')}</label>
-                </div>
-                <div className="language-grid" role="radiogroup" aria-labelledby="settings-language-label">
-                  {languageOptions.map((opt) => {
+                <input type="search" className="dialog-input settings-language-filter" aria-label={t('language.filter')} placeholder={t('language.filter')}
+                  value={languageFilter} onChange={(e) => setLanguageFilter(e.target.value)} />
+                <div className="language-grid" role="radiogroup" aria-label={t('language.title')}>
+                  {shownLanguages.map((opt) => {
                     const selected = opt.value === languagePreference;
                     const english = LANGUAGES.find((l) => l.code === opt.value)?.englishName;
                     return (
@@ -838,7 +872,10 @@ const SettingsPage: React.FC = () => {
                   })}
                 </div>
               </section>
+          )}
 
+          {current === 'general' && (
+            <>
       {/* ── Editing ── */}
               <section className="settings-section">
                 <h3 className="settings-section-title">{t('editing.title')}</h3>
@@ -887,9 +924,11 @@ const SettingsPage: React.FC = () => {
                 </div>
               </section>
 
-              <ThemeSettingsSection />
             </>
           )}
+
+          {current === 'appearance' && <ThemeSettingsSection />}
+          {current === 'shortcuts' && <KeyboardShortcutsSection />}
 
           {current === 'general' && showStoreReview && (
             <section className="settings-section">
@@ -937,7 +976,6 @@ const SettingsPage: React.FC = () => {
             <>
               <SmartTypeSettingsSection />
               <MacroSettingsSection />
-              <KeyboardShortcutsSection />
       {/* ── Table Read (issue #131) ── */}
               <section className="settings-section">
                 <h3 className="settings-section-title">{t('tableRead.title')}</h3>

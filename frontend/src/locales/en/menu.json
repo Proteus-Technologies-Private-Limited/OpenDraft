@@ -570,7 +570,8 @@
     "aboutOpenDraft": "About Open Draft",
     "diagnostics": "Diagnostics",
     "rateOpenDraft": "Rate OpenDraft…",
-    "menuTip": "User manual, about and diagnostics"
+    "menuTip": "User manual, about and diagnostics",
+    "language": "Language…"
   },
   "fab": {
     "title": "Menu (drag to reposition)"

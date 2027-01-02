@@ -335,7 +335,9 @@
     "newProjectItem": "కొత్త ప్రాజెక్ట్…",
     "open": "తెరువు",
     "color": "రంగు",
-    "pinnedMark": "పిన్ చేయబడింది"
+    "pinnedMark": "పిన్ చేయబడింది",
+    "continue": "రాయడం కొనసాగించండి",
+    "continueOpen": "స్క్రిప్ట్ తెరవండి"
   },
   "view": {
     "file": {

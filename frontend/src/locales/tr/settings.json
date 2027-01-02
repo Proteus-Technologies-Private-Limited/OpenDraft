@@ -430,7 +430,7 @@
     "search": "Ayarlarda ara",
     "noMatch": "“{{query}}” ile eşleşen ayar yok.",
     "general": "Genel",
-    "generalDesc": "Dil ve siz yazarken düzenleyicinin davranışı.",
+    "generalDesc": "Siz yazarken düzenleyicinin nasıl davrandığı.",
     "saving": "Kaydetme ve yedekler",
     "savingDesc": "Çalışmanızın ne zaman kaydedileceği, yeni projelerin nereye gideceği ve yedek kopyalar.",
     "writing": "Yazma araçları",
@@ -441,13 +441,19 @@
     "accountDesc": "Oturum açma, güvenlik ve iş birliği davetlerinin varsayılanları.",
     "advanced": "Gelişmiş",
     "advancedDesc": "Kendi sunucunuzu kullanan kurulumlar için sunucu adresleri.",
-    "advancedNote": "Bunları yalnızca kendi OpenDraft sunucunuzu çalıştırıyorsanız değiştirin."
+    "advancedNote": "Bunları yalnızca kendi OpenDraft sunucunuzu çalıştırıyorsanız değiştirin.",
+    "thisScript": "Bu senaryo",
+    "app": "Uygulama",
+    "appearance": "Görünüm",
+    "appearanceDesc": "OpenDraft’ın ve sayfalarının renkleri.",
+    "shortcutsDesc": "OpenDraft komutlarını çalıştıran tuşlar."
   },
   "language": {
     "title": "Dil",
     "description": "Menülerin, pencerelerin ve iletilerin dili. Senaryolarınız ve dışa aktarımlarınız değişmez.",
     "system": "Cihaz dili ({{language}})",
-    "failed": "Dil değiştirilemedi."
+    "failed": "Dil değiştirilemedi.",
+    "filter": "Dil bul"
   },
   "printing": {
     "title": "Yazdırma",
@@ -584,5 +590,8 @@
       "muted": "İkincil metin arka planlardan birinde zor okunuyor ({{ratio}}:1). 4.5:1 veya üzerini hedefleyin.",
       "ink": "Sayfa metni sayfada zor okunuyor ({{ratio}}:1). 4.5:1 veya üzerini hedefleyin."
     }
+  },
+  "script": {
+    "template": "Biçimlendirme şablonu"
   }
 }

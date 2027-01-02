@@ -441,7 +441,7 @@
     "search": "Pesquisar configurações",
     "noMatch": "Nenhuma configuração corresponde a “{{query}}”.",
     "general": "Geral",
-    "generalDesc": "O idioma e como o editor se comporta enquanto você escreve.",
+    "generalDesc": "Como o editor se comporta enquanto você escreve.",
     "saving": "Salvamento e backups",
     "savingDesc": "Quando seu trabalho é salvo, onde ficam os novos projetos e as cópias de backup.",
     "writing": "Ferramentas de escrita",
@@ -452,13 +452,19 @@
     "accountDesc": "Login, segurança e padrões dos convites de colaboração.",
     "advanced": "Avançado",
     "advancedDesc": "Endereços de servidor, para instalações próprias.",
-    "advancedNote": "Só altere isto se você usa seu próprio servidor OpenDraft."
+    "advancedNote": "Só altere isto se você usa seu próprio servidor OpenDraft.",
+    "thisScript": "Este roteiro",
+    "app": "O aplicativo",
+    "appearance": "Aparência",
+    "appearanceDesc": "As cores do OpenDraft e das páginas.",
+    "shortcutsDesc": "As teclas que executam os comandos do OpenDraft."
   },
   "language": {
     "title": "Idioma",
     "description": "O idioma de menus, caixas de diálogo e mensagens. Seus roteiros e exportações não são alterados.",
     "system": "Idioma do dispositivo ({{language}})",
-    "failed": "Não foi possível mudar o idioma."
+    "failed": "Não foi possível mudar o idioma.",
+    "filter": "Localizar um idioma"
   },
   "printing": {
     "title": "Impressão",
@@ -597,5 +603,8 @@
       "muted": "O texto secundário está difícil de ler em um dos fundos ({{ratio}}:1). Procure chegar a 4.5:1 ou mais.",
       "ink": "O texto da página está difícil de ler na página ({{ratio}}:1). Procure chegar a 4.5:1 ou mais."
     }
+  },
+  "script": {
+    "template": "Modelo de formatação"
   }
 }

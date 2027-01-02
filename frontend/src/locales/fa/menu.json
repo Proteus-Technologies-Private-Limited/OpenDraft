@@ -570,7 +570,8 @@
     "aboutOpenDraft": "دربارهٔ Open Draft",
     "diagnostics": "عیب‌یابی",
     "rateOpenDraft": "امتیاز دادن به OpenDraft…",
-    "menuTip": "راهنمای کاربر، دربارهٔ برنامه و عیب‌یابی"
+    "menuTip": "راهنمای کاربر، دربارهٔ برنامه و عیب‌یابی",
+    "language": "زبان…"
   },
   "fab": {
     "title": "منو (برای جابه‌جایی بکشید)"

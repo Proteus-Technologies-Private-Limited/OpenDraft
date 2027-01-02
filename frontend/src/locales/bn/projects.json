@@ -335,7 +335,9 @@
     "newProjectItem": "নতুন প্রজেক্ট…",
     "open": "খুলুন",
     "color": "রং",
-    "pinnedMark": "পিন করা"
+    "pinnedMark": "পিন করা",
+    "continue": "লেখা চালিয়ে যান",
+    "continueOpen": "স্ক্রিপ্ট খুলুন"
   },
   "view": {
     "file": {

@@ -335,7 +335,9 @@
     "newProjectItem": "புதிய புராஜெக்ட்…",
     "open": "திற",
     "color": "நிறம்",
-    "pinnedMark": "பின் செய்யப்பட்டது"
+    "pinnedMark": "பின் செய்யப்பட்டது",
+    "continue": "எழுதுவதைத் தொடர்",
+    "continueOpen": "ஸ்கிரிப்டைத் திற"
   },
   "view": {
     "file": {

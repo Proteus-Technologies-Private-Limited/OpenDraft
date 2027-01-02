@@ -575,7 +575,8 @@
     "aboutOpenDraft": "À propos d’OpenDraft",
     "diagnostics": "Diagnostic",
     "rateOpenDraft": "Noter OpenDraft…",
-    "menuTip": "Manuel d’utilisation, à propos et diagnostic"
+    "menuTip": "Manuel d’utilisation, à propos et diagnostic",
+    "language": "Langue…"
   },
   "fab": {
     "title": "Menu (faire glisser pour déplacer)"

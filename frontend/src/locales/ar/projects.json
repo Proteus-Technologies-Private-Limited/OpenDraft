@@ -375,7 +375,9 @@
     "newProjectItem": "مشروع جديد…",
     "open": "فتح",
     "color": "اللون",
-    "pinnedMark": "مثبّت"
+    "pinnedMark": "مثبّت",
+    "continue": "متابعة الكتابة",
+    "continueOpen": "فتح النص"
   },
   "view": {
     "file": {

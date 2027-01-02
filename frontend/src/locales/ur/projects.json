@@ -335,7 +335,9 @@
     "newProjectItem": "نیا پروجیکٹ…",
     "open": "کھولیں",
     "color": "رنگ",
-    "pinnedMark": "پن شدہ"
+    "pinnedMark": "پن شدہ",
+    "continue": "لکھنا جاری رکھیں",
+    "continueOpen": "اسکرپٹ کھولیں"
   },
   "view": {
     "file": {

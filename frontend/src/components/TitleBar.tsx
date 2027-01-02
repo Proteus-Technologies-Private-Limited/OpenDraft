@@ -34,14 +34,15 @@ interface ControlsProps {
   inEditor: boolean;
   commandKeys?: string;
   onCommand: () => void;
+  onSettings: () => void;
 }
 
 /** Find a command, Share and Settings, before the account. */
-export const TitleControls: React.FC<ControlsProps> = ({ menus, inEditor, commandKeys, onCommand }) => {
+export const TitleControls: React.FC<ControlsProps> = ({ menus, inEditor, commandKeys, onCommand, onSettings }) => {
   const { t } = useTranslation('menu');
   const layout = useEditorStore((s) => s.toolbarLayout);
   const share = SHARE_COMMANDS.map((id) => findMenuItem(menus, id)).filter((item): item is MenuItem => !!item);
-  const settings = findMenuItem(menus, 'tools.systemSettings');
+  const settingsName = t('tools.systemSettings').replace(/(…|\.\.\.)$/, '');
   const sharing = share.some((item) => item.checked);
   return (
     <>
@@ -64,9 +65,8 @@ export const TitleControls: React.FC<ControlsProps> = ({ menus, inEditor, comman
           ))}
         </BarPopover>
       )}
-      {settings && showsTitleItem(layout, 'settings') && (
-        <button type="button" className="title-settings" aria-label={settings.label.replace(/(…|\.\.\.)$/, '')} title={settings.label.replace(/(…|\.\.\.)$/, '')}
-          onClick={() => settings.action?.()}><FaCog aria-hidden="true" /></button>
+      {showsTitleItem(layout, 'settings') && (
+        <button type="button" className="title-settings" aria-label={settingsName} title={settingsName} onClick={onSettings}><FaCog aria-hidden="true" /></button>
       )}
     </>
   );
