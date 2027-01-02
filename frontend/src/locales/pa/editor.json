@@ -243,6 +243,7 @@
     "chooseImage": "ਕਿਰਪਾ ਕਰਕੇ ਇੱਕ ਚਿੱਤਰ ਫਾਈਲ ਚੁਣੋ",
     "insertImageFailed": "ਚਿੱਤਰ ਪਾਉਣ ਵਿੱਚ ਅਸਫਲ: {{error}}",
     "focusMode": "ਫੋਕਸ ਮੋਡ — ਛੱਡਣ ਲਈ Esc ਜਾਂ {{shortcut}} ਦਬਾਓ",
+    "focusModeTouch": "ਫੋਕਸ ਮੋਡ — ਛੱਡਣ ਲਈ ਮੀਨੂ ਬਟਨ ’ਤੇ ਟੈਪ ਕਰੋ, ਫਿਰ {{path}}",
     "switchWindowFailed": "ਵਿੰਡੋ ਬਦਲੀ ਨਹੀਂ ਜਾ ਸਕੀ: {{error}}",
     "unsavedRestored": "ਤੁਹਾਡੇ ਪਿਛਲੇ ਸੈਸ਼ਨ ਦੀਆਂ ਬਿਨਾਂ ਸੰਭਾਲੀਆਂ ਤਬਦੀਲੀਆਂ ਬਹਾਲ ਕਰ ਦਿੱਤੀਆਂ ਗਈਆਂ।",
     "changedOutsideLoaded": "{{name}} OpenDraft ਤੋਂ ਬਾਹਰ ਬਦਲੀ ਗਈ ਸੀ — ਉਹ ਵਰਜ਼ਨ ਲੋਡ ਕਰ ਦਿੱਤਾ ਗਿਆ।",

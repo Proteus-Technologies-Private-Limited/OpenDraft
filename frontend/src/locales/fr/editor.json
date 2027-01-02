@@ -244,6 +244,7 @@
     "chooseImage": "Veuillez choisir un fichier image",
     "insertImageFailed": "Échec de l’insertion de l’image : {{error}}",
     "focusMode": "Mode concentration – appuyez sur Échap ou {{shortcut}} pour quitter",
+    "focusModeTouch": "Mode concentration – pour quitter, touchez le bouton de menu, puis {{path}}",
     "switchWindowFailed": "Impossible de changer de fenêtre : {{error}}",
     "unsavedRestored": "Modifications non enregistrées restaurées depuis votre dernière session.",
     "changedOutsideLoaded": "{{name}} a été modifié en dehors d’OpenDraft – cette version a été chargée.",

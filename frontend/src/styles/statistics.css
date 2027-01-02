@@ -18,6 +18,10 @@
   border-bottom: 1px solid var(--fd-border);
   flex-shrink: 0;
 }
+/* With the menu bar hidden its round button sits in this corner, over the title. */
+html.menu-hidden .app-container:is(.focus-mode, :not(.has-phone-bars)) .stats-header {
+  padding-inline-start: calc(var(--ios-window-gutter, 0px) + 56px);
+}
 
 .stats-title {
   font-size: 15px;

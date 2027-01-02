@@ -7,6 +7,7 @@ or screen readers are simulated; the fixture uses only synthetic script text.
 
 import json
 import os
+import re
 import unittest
 from pathlib import Path
 from urllib.parse import urlparse
@@ -723,6 +724,9 @@ class MenuKeyboard(unittest.TestCase):
         )
 
     def test_mobile_and_rtl_nested_navigation(self):
+        # With a touch screen a window this small is a phone, whose 3.0 bars have
+        # the menus behind the round button. Classic keeps them along the top.
+        self.classic()
         self.page.set_viewport_size({"width": 390, "height": 844})
         self.fixture()
         expect(self.row("Disabled action")).to_be_focused()
@@ -810,7 +814,7 @@ class MenuKeyboard(unittest.TestCase):
                 # Scripts, versions, links: an empty project.
                 route.fulfill(json=[])
 
-        self.page.route("http://127.0.0.1:8008/api/projects/**", projects_api)
+        self.page.route(re.compile(r"^http://127\.0\.0\.1:\d+/api/projects/"), projects_api)
         base = os.environ.get("OPENDRAFT_TEST_URL", "http://127.0.0.1:5173/")
         self.page.goto(base.rstrip("/") + "/project/keyboard-project")
         self.page.locator(".project-view-header").wait_for()

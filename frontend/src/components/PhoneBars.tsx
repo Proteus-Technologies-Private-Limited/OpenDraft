@@ -131,19 +131,28 @@ export const PhoneTabBar: React.FC<{ editor: Editor | null; editorMain: HTMLElem
   const customise = () => setLayoutDialog('phone');
 
   // Scrolling on through the script puts the bar away; scrolling back, or
-  // coming to either end, brings it out again.
+  // coming to either end, brings it out again. Only a scroll by hand does: one
+  // the app makes (a found word, a jump to a scene) would take the bar away
+  // just as the writer reaches for it.
   useEffect(() => {
     if (!editorMain) return;
     let last = editorMain.scrollTop;
+    let byHand = false;
+    const onHand = (e: Event) => { byHand = e.target instanceof Node && editorMain.contains(e.target); };
     const onScroll = () => {
       const top = editorMain.scrollTop;
       const end = top + editorMain.clientHeight >= editorMain.scrollHeight - 80;
       if (top < 40 || end || top < last - 12) setReading(false);
-      else if (top > last + 12) setReading(true);
+      else if (byHand && top > last + 12) setReading(true);
       if (Math.abs(top - last) > 12) last = top;
     };
+    const hands = ['touchstart', 'pointerdown', 'wheel'] as const;
+    for (const type of hands) document.addEventListener(type, onHand, { passive: true, capture: true });
     editorMain.addEventListener('scroll', onScroll, { passive: true });
-    return () => editorMain.removeEventListener('scroll', onScroll);
+    return () => {
+      for (const type of hands) document.removeEventListener(type, onHand, { capture: true });
+      editorMain.removeEventListener('scroll', onScroll);
+    };
   }, [editorMain]);
   useEffect(() => () => clearTimeout(hold.current.timer), []);
 

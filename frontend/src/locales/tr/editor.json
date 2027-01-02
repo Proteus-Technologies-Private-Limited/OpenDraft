@@ -243,6 +243,7 @@
     "chooseImage": "Lütfen bir resim dosyası seçin",
     "insertImageFailed": "Resim eklenemedi: {{error}}",
     "focusMode": "Odak modu — çıkmak için Esc veya {{shortcut}} tuşuna basın",
+    "focusModeTouch": "Odak modu — çıkmak için menü düğmesine, sonra {{path}} öğesine dokunun",
     "switchWindowFailed": "Pencere değiştirilemedi: {{error}}",
     "unsavedRestored": "Kaydedilmemiş değişiklikler son oturumunuzdan geri yüklendi.",
     "changedOutsideLoaded": "{{name}} OpenDraft dışında değiştirilmiş — o sürüm yüklendi.",

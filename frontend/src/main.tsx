@@ -211,13 +211,17 @@ async function init() {
       // A collapsed range can report an empty box (WebKit, empty lines).
       if (rect.top === 0 && rect.bottom === 0) rect = el.getBoundingClientRect();
       const box = scroller.getBoundingClientRect();
-      const margin = 48;
+      // Less on a short screen, where twice that is taller than what shows.
+      const margin = Math.min(48, box.height / 4);
       if (rect.bottom > box.bottom - margin) scroller.scrollTop += rect.bottom - (box.bottom - margin);
       else if (rect.top < box.top + margin) scroller.scrollTop -= box.top + margin - rect.top;
     } catch (err) {
       console.warn('[keyboard] could not reveal the caret:', err);
     }
   };
+  // A phone on its side with the keyboard up has little over 100px left. The
+  // top bar steps aside there (workspaceLayout.css), or no line of the script shows.
+  const TIGHT_HEIGHT = 220;
   let lastHeight = 0;
   let revealTimer: ReturnType<typeof setTimeout> | undefined;
   const updateViewportHeight = () => {
@@ -232,6 +236,7 @@ async function init() {
       // no browser toolbar to collapse. 8px: below any keyboard, above rounding.
       const open = window.innerHeight - h > 8;
       root.classList.toggle('keyboard-open', open);
+      root.classList.toggle('keyboard-tight', open && h < TIGHT_HEIGHT);
       root.style.setProperty('--vv-height', `${h}px`);
       pinDocument();
       if (open && h !== lastHeight) {
@@ -250,6 +255,7 @@ async function init() {
       const full = isPinchZoomed() ? root.clientHeight : window.innerHeight;
       const open = !!vv && full - h > 120;
       root.classList.toggle('keyboard-open', open);
+      root.classList.toggle('keyboard-tight', open && h < TIGHT_HEIGHT);
       pinDocument();
       // The keyboard animates in over several resizes; check once it settles.
       if (open && h !== lastHeight) {
@@ -275,6 +281,13 @@ async function init() {
   // The Android activities report the keyboard where the viewport cannot.
   window.addEventListener('opendraft:keyboardchange', updateViewportHeight);
   window.addEventListener('scroll', pinDocument, { passive: true });
+  // The app's own frame hides what overflows it, which still lets the browser
+  // scroll it to show a selection (iOS does as the keyboard closes on a found
+  // word). Nobody can scroll it back, and the top bar stays under the clock.
+  window.addEventListener('scroll', (event) => {
+    const frame = event.target;
+    if (frame instanceof HTMLElement && frame.classList.contains('app-container') && frame.scrollTop !== 0) frame.scrollTop = 0;
+  }, { passive: true, capture: true });
   updateViewportHeight();
 
   // The interface language, before anything can show text. English is bundled;

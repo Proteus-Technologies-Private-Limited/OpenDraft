@@ -2,7 +2,7 @@
    (components/MergeConflictDialog.tsx). */
 
 .merge-overlay {
-  position: fixed; inset: 0; z-index: 210;
+  position: fixed; inset: 0; z-index: 3450;
   display: flex; align-items: center; justify-content: center;
   background: rgba(0, 0, 0, 0.45);
   padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px))

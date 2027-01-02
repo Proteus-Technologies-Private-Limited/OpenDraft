@@ -2941,7 +2941,10 @@ const ScreenplayEditor: React.FC = () => {
   useEffect(() => {
     if (!focusActive) return;
     void setAppFullscreen(true);
-    showToast(tg('editor:toast.focusMode', { shortcut: formatShortcut(commandShortcut('focus-mode')) }), 'info');
+    // No Esc on a touch screen: say where the way out is in the menu.
+    showToast(typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches
+      ? tg('editor:toast.focusModeTouch', { path: [tg('menu:view.view'), tg('menu:view.focusMode'), tg('menu:view.leaveFocusMode')].join(' → ') })
+      : tg('editor:toast.focusMode', { shortcut: formatShortcut(commandShortcut('focus-mode')) }), 'info');
     const stopListening = onBrowserFullscreenExit(() => setFocusMode(false));
     return () => {
       stopListening();

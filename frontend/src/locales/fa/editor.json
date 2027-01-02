@@ -243,6 +243,7 @@
     "chooseImage": "لطفاً یک فایل تصویر انتخاب کنید",
     "insertImageFailed": "درج تصویر ناموفق بود: {{error}}",
     "focusMode": "حالت تمرکز — برای خروج Esc یا {{shortcut}} را بزنید",
+    "focusModeTouch": "حالت تمرکز — برای خروج، دکمهٔ منو را لمس کنید و سپس {{path}}",
     "switchWindowFailed": "تغییر پنجره ممکن نشد: {{error}}",
     "unsavedRestored": "تغییرات ذخیره‌نشدهٔ جلسهٔ قبلی شما بازیابی شد.",
     "changedOutsideLoaded": "{{name}} بیرون از OpenDraft تغییر کرد — آن نسخه بارگذاری شد.",

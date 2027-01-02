@@ -247,6 +247,7 @@
     "chooseImage": "يُرجى اختيار ملف صورة",
     "insertImageFailed": "تعذّر إدراج الصورة: {{error}}",
     "focusMode": "وضع التركيز — اضغط Esc أو {{shortcut}} للخروج",
+    "focusModeTouch": "وضع التركيز — للخروج، المس زر القائمة ثم {{path}}",
     "switchWindowFailed": "تعذّر تبديل النوافذ: {{error}}",
     "unsavedRestored": "استُعيدت التغييرات غير المحفوظة من جلستك الأخيرة.",
     "changedOutsideLoaded": "تغيّر {{name}} خارج OpenDraft — حُمّلت تلك النسخة.",

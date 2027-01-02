@@ -111,7 +111,7 @@
 @media (max-width: 480px) {
   /* A phone keeps dialogs to 60% of the screen. A board is a workspace: it
      takes the height there is, less what the keyboard covers. */
-  .dialog-box.visual-boards { height: auto; max-height: calc(var(--vv-height, 100dvh) - 16px); min-height: min(560px, calc(var(--vv-height, 100dvh) - 16px)); }
+  .dialog-box.visual-boards { height: auto; max-height: calc(var(--vv-height, 100dvh) - env(safe-area-inset-top, 0px) - 16px); min-height: min(560px, calc(var(--vv-height, 100dvh) - env(safe-area-inset-top, 0px) - 16px)); }
 }
 @media (prefers-reduced-motion: no-preference) {
   .vb-item { transition: box-shadow .12s; }

@@ -243,6 +243,7 @@
     "chooseImage": "براہِ کرم تصویر کی فائل چنیں",
     "insertImageFailed": "تصویر داخل نہیں ہو سکی: {{error}}",
     "focusMode": "فوکس موڈ — باہر نکلنے کے لیے Esc یا {{shortcut}} دبائیں",
+    "focusModeTouch": "فوکس موڈ — باہر نکلنے کے لیے مینو بٹن پر ٹیپ کریں، پھر {{path}}",
     "switchWindowFailed": "ونڈو تبدیل نہیں ہو سکی: {{error}}",
     "unsavedRestored": "آپ کے پچھلے سیشن کی غیر محفوظ تبدیلیاں بحال کر دی گئیں۔",
     "changedOutsideLoaded": "{{name}} OpenDraft کے باہر تبدیل ہوئی — وہ ورژن لوڈ کر دیا گیا۔",

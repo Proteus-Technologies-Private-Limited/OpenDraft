@@ -243,6 +243,7 @@
     "chooseImage": "దయచేసి ఒక చిత్రం ఫైల్‌ను ఎంచుకోండి",
     "insertImageFailed": "చిత్రాన్ని చొప్పించడం విఫలమైంది: {{error}}",
     "focusMode": "ఫోకస్ మోడ్ — వదలడానికి Esc లేదా {{shortcut}} నొక్కండి",
+    "focusModeTouch": "ఫోకస్ మోడ్ — వదలడానికి మెనూ బటన్ నొక్కి, తర్వాత {{path}}",
     "switchWindowFailed": "విండోలను మార్చలేకపోయాం: {{error}}",
     "unsavedRestored": "మీ గత సెషన్ నుండి సేవ్ చేయని మార్పులు పునరుద్ధరించబడ్డాయి.",
     "changedOutsideLoaded": "{{name}} OpenDraft వెలుపల మారింది — ఆ వెర్షన్ లోడ్ చేయబడింది.",

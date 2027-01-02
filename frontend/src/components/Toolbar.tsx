@@ -49,7 +49,7 @@ import { useEditorStore, useEditorFields } from '../stores/editorStore';
 import { useEditorSelector } from '../hooks/useEditorTransactions';
 import type { ElementType } from '../stores/editorStore';
 import { useFormattingTemplateStore } from '../stores/formattingTemplateStore';
-import { BUILT_IN_ELEMENT_IDS } from '../stores/formattingTypes';
+import { applyElement } from '../editor/applyElement';
 import {
   getCurrentElementRule,
   getLockedFormatting,
@@ -62,7 +62,7 @@ import FontPicker from './FontPicker';
 import ColorPicker from './ColorPicker';
 import LanguageSelector from './LanguageSelector';
 import { findFont, loadFontByName } from '../utils/fonts';
-import { isTitlePageRuleId, AV_BLOCK_RULE_ID } from '../stores/formattingTypes';
+import { isTitlePageRuleId } from '../stores/formattingTypes';
 import { isInAvCell, isInAvRow, avCellSideAt } from '../editor/extensions/AvBlock';
 import { avCellElementRules, scriptBodyElementRules } from '../utils/avCellElements';
 import Select from './Select';
@@ -527,30 +527,7 @@ const ControlBar: React.FC<ControlBarProps> = ({ editor, bar, items, hidden, edi
     const type = e.target.value;
     if (!editor) return;
     setActiveElement(type as ElementType);
-    // Three cases:
-    //   1. Built-in screenplay element (sceneHeading, action, etc.) — direct setNode
-    //   2. Real schema node not in BUILT_IN list (avPara, avShot, avDirection) — also direct setNode
-    //   3. Template-declared custom id (sceneCharacters, soundEffect, etc.) — wrap as customElement
-    // "AV Columns" inserts a two-column body rather than restyling the line.
-    if (type === AV_BLOCK_RULE_ID) {
-      editor.chain().focus().insertAvRow('below').run();
-      return;
-    }
-    if (BUILT_IN_ELEMENT_IDS.includes(type)) {
-      editor.chain().focus().setNode(type).run();
-      return;
-    }
-    if (editor.schema.nodes[type]) {
-      editor.chain().focus().setNode(type).run();
-      return;
-    }
-    const rule = activeTemplate.rules[type];
-    if (rule) {
-      editor.chain().focus().setNode('customElement', {
-        customTypeId: type,
-        customLabel: rule.label,
-      }).run();
-    }
+    applyElement(editor, type, activeTemplate.rules);
   };
 
   /** True when the selection is inside an AV cell — used to scope the element dropdown. */

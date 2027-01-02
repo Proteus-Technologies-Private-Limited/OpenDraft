@@ -243,6 +243,7 @@
     "chooseImage": "Please choose an image file",
     "insertImageFailed": "Failed to insert image: {{error}}",
     "focusMode": "Focus Mode — press Esc or {{shortcut}} to leave",
+    "focusModeTouch": "Focus Mode — to leave, tap the menu button, then {{path}}",
     "switchWindowFailed": "Could not switch windows: {{error}}",
     "unsavedRestored": "Unsaved changes restored from your last session.",
     "changedOutsideLoaded": "{{name}} was changed outside OpenDraft — loaded that version.",

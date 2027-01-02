@@ -765,6 +765,10 @@ label.bars-title-items { gap: 8px; }
 /* The strip under the home indicator is the bar's own colour, not a grey band. */
 html.phone .app-container.has-phone-bars { background: var(--fd-toolbar-bg); }
 html.keyboard-open .phone-tabs { display: none; }
+/* Sideways with the keyboard up, the script gets the top bar's room. */
+html.phone.keyboard-tight .app-container.has-phone-bars .phone-top, html.phone.keyboard-tight .menu-fab--phone { display: none; }
+html.phone.keyboard-tight .phone-elements { height: 42px; }
+html.phone.keyboard-tight .phone-elements .toolbar-btn { height: 38px; }
 .phone-page-pill {
   position: fixed; z-index: 30; inset-inline-end: 10px; top: 45%; height: 36px; padding: 0 14px; border: none; border-radius: 18px;
   background: rgba(40, 40, 42, .88); color: #f2f2f2; font: 600 13px/1 inherit; font-family: inherit; touch-action: none; cursor: ns-resize;

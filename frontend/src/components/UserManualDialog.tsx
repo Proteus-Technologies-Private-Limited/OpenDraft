@@ -433,7 +433,7 @@ const UserManualDialog: React.FC<UserManualDialogProps> = ({ onClose, initialSlu
               </div>
             )}
             <div className="manual-empty-actions">
-              <button className="dialog-primary" onClick={() => void runDownload()} disabled={busy}>
+              <button className="dialog-btn dialog-primary" onClick={() => void runDownload()} disabled={busy}>
                 <FaDownload /> {busy ? t('menu:manual.downloading') : t('menu:manual.download')}
               </button>
               <button className="dialog-btn" onClick={openOnline} disabled={busy}>

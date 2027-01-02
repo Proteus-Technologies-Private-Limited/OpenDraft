@@ -56,8 +56,10 @@ const movedTitle = (block: DiffBlock, t: CollabT): string | undefined => {
 
 const ScriptDiffView: React.FC<Props> = ({ docA, docB, labelA, labelB, onClose }) => {
   const { t } = useTranslation('collab');
-  const [mode, setMode] = useState<ViewMode>('side-by-side');
-  const [showSummary, setShowSummary] = useState(true);
+  // Two pages and the summary do not fit a phone: it starts with the one page.
+  const [narrow] = useState(() => window.innerWidth < 600);
+  const [mode, setMode] = useState<ViewMode>(narrow ? 'unified' : 'side-by-side');
+  const [showSummary, setShowSummary] = useState(!narrow);
 
   const diff = useMemo(() => computeScriptDiff(docA, docB), [docA, docB]);
 

@@ -243,6 +243,7 @@
     "chooseImage": "একটি ছবির ফাইল বেছে নিন",
     "insertImageFailed": "ছবি যোগ করা যায়নি: {{error}}",
     "focusMode": "ফোকাস মোড — বেরোতে Esc বা {{shortcut}} চাপুন",
+    "focusModeTouch": "ফোকাস মোড — বেরোতে মেনু বোতামে ট্যাপ করুন, তারপর {{path}}",
     "switchWindowFailed": "উইন্ডো বদলানো যায়নি: {{error}}",
     "unsavedRestored": "আপনার আগের সেশনের অসংরক্ষিত পরিবর্তন ফিরিয়ে আনা হয়েছে।",
     "changedOutsideLoaded": "{{name}} OpenDraft-এর বাইরে পরিবর্তিত হয়েছে — সেই ভার্সন লোড করা হয়েছে।",

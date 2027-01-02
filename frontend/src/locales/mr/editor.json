@@ -243,6 +243,7 @@
     "chooseImage": "कृपया चित्र फाइल निवडा",
     "insertImageFailed": "चित्र घालता आले नाही: {{error}}",
     "focusMode": "फोकस मोड — बाहेर पडण्यासाठी Esc किंवा {{shortcut}} दाबा",
+    "focusModeTouch": "फोकस मोड — बाहेर पडण्यासाठी मेनू बटणावर टॅप करा, नंतर {{path}}",
     "switchWindowFailed": "विंडो बदलता आल्या नाहीत: {{error}}",
     "unsavedRestored": "आपल्या मागील सत्रातील सेव्ह न केलेले बदल पुनर्संचयित केले.",
     "changedOutsideLoaded": "{{name}} OpenDraft बाहेर बदलली गेली — ती आवृत्ती लोड केली.",

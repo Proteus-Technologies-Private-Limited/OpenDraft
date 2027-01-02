@@ -104,7 +104,7 @@ import ScriptFormatPickerDialog from './ScriptFormatPickerDialog';
 import { useFormattingTemplateStore, ensureTemplatesLoaded, isAudioOnlyTemplate } from '../stores/formattingTemplateStore';
 import { hasNumbering, numberingRulesOf, assignElementNumbers } from '../utils/elementNumbers';
 import { applyScriptFormat } from '../utils/applyScriptFormat';
-import { isTitlePageRuleId, AV_BLOCK_RULE_ID } from '../stores/formattingTypes';
+import { isTitlePageRuleId } from '../stores/formattingTypes';
 import { INDUSTRY_STANDARD_ID } from '../stores/formattingTypes';
 import { getCurrentElementRule, getLockedFormatting } from '../utils/effectiveFormatting';
 import { selectionStartsNewPage } from '../editor/extensions';
@@ -416,6 +416,7 @@ import {
 import type { EditorState, Transaction } from '@tiptap/pm/state';
 import type { Node as PMNode } from '@tiptap/pm/model';
 import { omitSceneTransaction, sceneOmittedAt } from '../editor/omitScene';
+import { applyElement } from '../editor/applyElement';
 import { elementDescription, revisionColorLabel } from '../editor/elementLabels';
 import { templateElementLabel } from '../utils/templateLabels';
 import { useEditorSelector, useEditorTransactions } from '../hooks/useEditorTransactions';
@@ -1915,15 +1916,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   }, [activeMenu]);
 
   const setElement = (type: string) => {
-    if (!editor) return;
-    // "AV Columns" is not a paragraph type — it inserts a two-column body, and
-    // `setNode('avBlock')` would be asked to put `avRow+` content into a line
-    // of text. Every route to it goes through the same command.
-    if (type === AV_BLOCK_RULE_ID) {
-      editor.chain().focus().insertAvRow('below').run();
-      return;
-    }
-    editor.chain().focus().setNode(type).run();
+    if (editor) applyElement(editor, type, activeTemplate.rules);
   };
 
   /**
@@ -3684,7 +3677,9 @@ const MenuBar: React.FC<MenuBarProps> = ({
     el.style.position = 'fixed';
     el.style.left = '0px';
     el.style.top = '0px';
-    el.style.maxHeight = `${Math.max(120, window.innerHeight - 16)}px`;
+    // The on-screen keyboard is not room for it either.
+    const visible = Math.min(window.innerHeight, parseFloat(document.documentElement.style.getPropertyValue('--vv-height')) || Infinity);
+    el.style.maxHeight = `${Math.max(120, visible - 16)}px`;
     const anchor = row.getBoundingClientRect();
     const box = el.getBoundingClientRect();
     // Prefer the reading direction, then flip when the flyout would leave
@@ -3694,7 +3689,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     if (rtl ? left < 8 : left + box.width > window.innerWidth - 8) left = rtl ? anchor.right : anchor.left - box.width;
     // Top-aligned with the row, lifted just enough to stay on screen.
     let top = anchor.top - 4;
-    if (top + box.height > window.innerHeight - 8) top = window.innerHeight - 8 - box.height;
+    if (top + box.height > visible - 8) top = visible - 8 - box.height;
     el.style.left = `${Math.max(8, left)}px`;
     el.style.top = `${Math.max(8, top)}px`;
   }, []);
@@ -5867,8 +5862,12 @@ const MenuBar: React.FC<MenuBarProps> = ({
           role="menu"
           aria-labelledby={`${menuId}-top-${activeMenu}`}
           className="menu-dropdown-list"
-          // Less the frame's 1px border top and bottom.
-          style={{ maxHeight: dropdownPos.maxHeight != null ? dropdownPos.maxHeight - 2 : undefined }}
+          // Less the frame's 1px border top and bottom. A menu hanging down
+          // ends at the on-screen keyboard too, which `--vv-height` follows:
+          // behind it the last items could not be scrolled to.
+          style={{ maxHeight: dropdownPos.maxHeight == null ? undefined
+            : dropdownPos.top == null ? dropdownPos.maxHeight - 2
+              : `min(${dropdownPos.maxHeight - 2}px, max(160px, calc(var(--vv-height, 100dvh) - ${dropdownPos.top + 10}px)))` }}
         >
           {renderMenuNodes(activeMenuData.items, '', activeMenuData.label)}
         </div>
@@ -6078,6 +6077,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 <li><strong>Continue Writing</strong> &mdash; The Projects screen starts with the script you worked on last, and shows the first page of each project&rsquo;s newest script.</li>
                 <li><strong>Formatting Beside Your Selection</strong> &mdash; Select words with the mouse and bold, italic, underline and <em>Add note</em> appear beside them. Turn it off in <em>Settings &rarr; Appearance</em>.</li>
                 <li><strong>Click Outside to Close</strong> &mdash; In a narrow window, where a panel lies over the script, a click on the dimmed page now closes the panel.</li>
+                <li><strong>Nothing Behind the Keyboard</strong> &mdash; On a phone or tablet, windows, menus and the lists that open as you type now stop at the on-screen keyboard, and windows use the whole height of a phone. With a phone on its side, the top bar makes room for the script while you write.</li>
               </ul>
 
               <div className="about-subsection-title">v2.22.0</div>
