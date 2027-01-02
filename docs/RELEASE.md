@@ -207,6 +207,20 @@ drop the `rm -rf "$APP_PATH/Contents/PlugIns"` from `release.yml` and
 
 ---
 
+## Windows in-app updates
+
+After the shared desktop updater is merged, configure its signing secrets and
+`OPENDRAFT_UPDATER_PUBLIC_KEY`, then set the repository variable
+`OPENDRAFT_WINDOWS_UPDATES=true`. Leave it unset to keep normal installer
+downloads. The updater signature is separate from Windows code signing.
+
+Install the first enabled release manually. Test the next stable release from
+both EXE and MSI installations. Confirm that the same installer type runs only
+after **Install and restart**, including any Windows permission prompt. On a
+beta, check that only NSIS is offered an experimental update. CI signs the
+finished installers and verifies the uploaded bytes, signatures and release
+metadata before publishing. A skipped Windows job requires no new metadata.
+
 ## Experimental releases (betas)
 
 A stable release is `X.Y.Z`. An experimental one is `X.Y.Z-beta.N`, a beta

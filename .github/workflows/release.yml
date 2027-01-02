@@ -505,6 +505,13 @@ jobs:
           fs.writeFileSync('tauri.conf.json', JSON.stringify(cfg, null, 2));
           "
 
+      - name: Enable signed Windows updates
+        if: runner.os == 'Windows' && vars.OPENDRAFT_WINDOWS_UPDATES == 'true'
+        shell: bash
+        env:
+          OPENDRAFT_UPDATER_PUBLIC_KEY: ${{ vars.OPENDRAFT_UPDATER_PUBLIC_KEY }}
+        run: bash .github/scripts/desktop-updater.sh configure
+
       # The Finder/Explorer preview is an extra: a failure to build it leaves it
       # out of this release (with a warning) instead of stopping the build.
       - name: Build the script preview
@@ -574,6 +581,24 @@ jobs:
           releaseDraft: true
           prerelease: ${{ needs.plan.outputs.prerelease == 'true' }}
           includeUpdaterJson: false
+
+      - name: Sign the Windows installers
+        if: runner.os == 'Windows' && vars.OPENDRAFT_WINDOWS_UPDATES == 'true'
+        shell: bash
+        env:
+          OPENDRAFT_UPDATER_PUBLIC_KEY: ${{ vars.OPENDRAFT_UPDATER_PUBLIC_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: bash .github/scripts/windows-updates.sh sign
+
+      - name: Upload Windows update metadata
+        if: runner.os == 'Windows' && vars.OPENDRAFT_WINDOWS_UPDATES == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          files: windows-updates/*
+          fail_on_unmatched_files: true
+          draft: true
 
       # tauri-action has already uploaded the AppImage linuxdeploy produced,
       # and that one is broken on any distro newer than this runner: it carries
@@ -2745,6 +2770,18 @@ jobs:
       - name: Get version from tag
         id: version
         run: echo "VERSION=${RELEASE_TAG#v}" >> $GITHUB_OUTPUT
+
+      - name: Verify signed Windows downloads on the draft
+        if: needs.plan.outputs.windows == 'true' && vars.OPENDRAFT_WINDOWS_UPDATES == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OPENDRAFT_UPDATER_PUBLIC_KEY: ${{ vars.OPENDRAFT_UPDATER_PUBLIC_KEY }}
+        run: |
+          if ! command -v minisign >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y minisign
+          fi
+          bash .github/scripts/windows-updates.sh verify-draft
 
       - name: Verify release assets exist
         env:

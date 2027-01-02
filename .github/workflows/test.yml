@@ -65,6 +65,11 @@ jobs:
         working-directory: src-tauri
         run: cargo check --locked
 
+      - name: Test the Windows updater when the shared client is present
+        if: hashFiles('.github/scripts/desktop-updater.sh') != ''
+        working-directory: src-tauri
+        run: cargo test --locked --lib --features desktop-updater desktop_update::tests
+
   frontend:
     name: Frontend (typecheck + unit tests)
     runs-on: ubuntu-latest
