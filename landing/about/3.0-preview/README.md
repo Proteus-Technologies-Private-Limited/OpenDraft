@@ -23,3 +23,7 @@ not in `sitemap.xml`.
 To update a mockup, replace the string in its `assets/.../Name.js` file with
 the new design file's text. Nothing here is built by CI beyond the site copy in
 `.github/workflows/deploy-manual.yml`.
+
+After adding a feature to the app, run `python3 test-script/check_v3_preview_coverage.py`.
+It lists every menu command, project tab and script format that the two clickable
+prototypes do not show yet.
