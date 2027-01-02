@@ -12,7 +12,7 @@ import { useFoldState } from './useFoldState';
 
 export const DOCK_LAYOUT_MAX_COMPACT = '(max-width: 1100px)';
 
-function useMediaQuery(query: string): boolean {
+export function useMediaQuery(query: string): boolean {
   return useSyncExternalStore(
     (notify) => {
       try {

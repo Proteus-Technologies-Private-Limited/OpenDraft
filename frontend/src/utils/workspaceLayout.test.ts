@@ -18,7 +18,10 @@ import {
   renameGroup,
   sameWorkspaceLayout,
   setGroupMode,
+  setSideBar,
   shiftPanelInGroup,
+  shiftSideBarPanel,
+  sideBarPanels,
   ungroup,
   workspacePreset,
 } from './workspaceLayout';
@@ -125,10 +128,34 @@ describe('workspace layout', () => {
     expect(layout.groups.a.panels).toEqual(expect.arrayContaining(['pages', 'locations', 'structure', 'bookmarks']));
   });
 
-  it('falls back to Classic for garbage, and keeps plugin panels', () => {
-    expect(sameWorkspaceLayout(normaliseWorkspaceLayout(null), workspacePreset('classic'))).toBe(true);
+  it('starts on the side bar, and keeps plugin panels', () => {
+    expect(sameWorkspaceLayout(normaliseWorkspaceLayout(null), workspacePreset('sidebar'))).toBe(true);
     const layout = normaliseWorkspaceLayout({ groups: { p: { panels: ['plugin:acme'] } }, docks: { bottom: ['p'] } });
     expect(placeOfPanel(layout, 'plugin:acme')).toBe('bottom');
+  });
+
+  it('leaves a layout arranged in 2.x without a side bar', () => {
+    const saved = JSON.parse(JSON.stringify(workspacePreset('classic')));
+    const layout = normaliseWorkspaceLayout(saved);
+    expect([layout.sideBar, layout.onePanel]).toEqual([undefined, undefined]);
+    expect(sameWorkspaceLayout(layout, workspacePreset('classic'))).toBe(true);
+    expect(sameWorkspaceLayout(layout, workspacePreset('sidebar'))).toBe(false);
+  });
+
+  it('keeps the side bar through an edit and a save', () => {
+    const layout = normaliseWorkspaceLayout(hidePanel(workspacePreset('sidebar'), 'tuner'));
+    expect([layout.sideBar, layout.onePanel]).toEqual([true, true]);
+    expect(sideBarPanels(layout)).toEqual(['notes', 'characters', 'tags', 'location-db', 'scene-details', 'suggestions', 'add-ons']);
+    expect(setSideBar(layout, { onePanel: false })).toMatchObject({ sideBar: true, onePanel: false });
+  });
+
+  it('moves an icon along the side bar, out of its group only at the end', () => {
+    const start = workspacePreset('sidebar');
+    expect(sideBarPanels(shiftSideBarPanel(start, 'characters', -1)).slice(0, 2)).toEqual(['characters', 'notes']);
+    expect(shiftSideBarPanel(start, 'notes', -1)).toBe(start);
+    expect(shiftSideBarPanel(start, 'scenes', 1)).toBe(start);
+    const grouped = movePanelToGroup(start, 'characters', groupOfPanel(start, 'notes')!);
+    expect(sideBarPanels(shiftSideBarPanel(grouped, 'notes', 1)).slice(0, 2)).toEqual(['characters', 'notes']);
   });
 
   it('reads saved layouts and refuses a preset id', () => {

@@ -114,7 +114,8 @@ import FoldablePanelDock, { type FoldablePanel } from './FoldablePanelDock';
 import CompanionPane from './CompanionPane';
 import { companionView, foldCompanionPlacement } from '../utils/foldCompanion';
 import WorkspaceDock, { type DockPanelDef, type NavigatorRender } from './WorkspaceDock';
-import { useCompactViewport } from '../hooks/useWorkspaceDocks';
+import { useCompactViewport, useMediaQuery } from '../hooks/useWorkspaceDocks';
+import { usePhoneScreen } from '../hooks/usePhoneScreen';
 /** Add-on panels come and go at runtime (an add-on switched on, or removed), and
  *  the dock decides from their count whether to show the Add-ons panel. */
 const subscribeAddOnPanels = (listener: () => void) => pluginRegistry.subscribe(listener);
@@ -128,7 +129,7 @@ const addOnPanelCount = () => {
 };
 import LayoutDialog from './LayoutDialog';
 import { panelOpenIn } from '../utils/panelActions';
-import { BUILT_IN_PANELS, isNavigatorPanel, layoutWithStrayPanels, visibleGroups } from '../utils/workspaceLayout';
+import { BUILT_IN_PANELS, isNavigatorPanel, layoutWithStrayPanels, sideBarPanels, visibleGroups } from '../utils/workspaceLayout';
 import { useFoldState } from '../hooks/useFoldState';
 import { useFoldWritingPadDock } from '../hooks/useFoldWritingPadDock';
 import { FOLD_CHANGE_EVENT, FOLD_WILL_CHANGE_EVENT, isFoldableDevice } from '../utils/foldPosture';
@@ -143,6 +144,8 @@ import ScriptNotes from './ScriptNotes';
 import CharacterProfiles from './CharacterProfiles';
 import TagsPanel from './TagsPanel';
 import { PluginPanelTabs, type ActivePluginPanel } from './PluginPanelTabs';
+import SideBar from './SideBar';
+import { useOnePanel } from '../hooks/useOnePanel';
 import { PluginBottomPanels, PluginStatusBarItems } from './PluginBottomPanels';
 import LocationDatabase from './LocationDatabase';
 import SceneDetailsPanel from './SceneDetailsPanel';
@@ -746,6 +749,7 @@ const ScreenplayEditor: React.FC = () => {
   // foldable's postures and phones keep that arrangement, slide included.
   // useWorkspaceDocks.ts holds the breakpoint, shared with the places that offer the layouts.
   const compactViewport = useCompactViewport();
+  const narrowViewport = useMediaQuery('(max-width: 768px)');
   // Re-render when an add-on registers or removes a panel: only the dock knows
   // whether the Add-ons panel is open, and PluginPanelTabs (which listens too)
   // is not mounted until it is.
@@ -753,6 +757,10 @@ const ScreenplayEditor: React.FC = () => {
   const dockLayout = !isHistoryMode && !foldDock && !compactViewport;
   useEffect(() => { useEditorStore.getState().setPanelDocksShown(dockLayout); }, [dockLayout]);
   const workspaceLayout = useEditorStore((s) => s.workspaceLayout);
+  // The strip of panel icons. On a phone the menu sheet has the panels, and a
+  // foldable's wide postures have their own column of tabs.
+  const phoneScreen = usePhoneScreen();
+  const sideBarShown = !!workspaceLayout.sideBar && !isHistoryMode && !foldDock && !phoneScreen && !narrowViewport;
   // The saved drag width must not override the fixed foldable column width,
   // including the min-width and the floating menu's positioning hint.
   useEffect(() => {
@@ -6554,6 +6562,7 @@ const ScreenplayEditor: React.FC = () => {
     navigatorOpen, navigatorClosed, panelDocksShown: dockLayout, scriptNotesOpen, characterProfilesOpen, tagsPanelOpen, locationDatabaseOpen, sceneDetailsOpen,
     dialogueTunerOpen, suggestions: suggestionsPanelOpen, tableRead: tableReadOpen && !statisticsOpen && (!beatBoardOpen || companionDocked),
   };
+  useOnePanel(!!workspaceLayout.onePanel && (dockLayout || sideBarShown), sideBarPanels(workspaceLayout), (panel) => panelOpenIn(panel, openFlags), foldPlugin?.id ?? null);
   const closeStoryTimeline = () => useEditorStore.getState().setStoryTimelineOpen(false);
   const closeVisualBoards = () => useEditorStore.getState().setVisualBoardsOpen(false);
   const dockPanels: Record<string, DockPanelDef> = {};
@@ -6569,7 +6578,7 @@ const ScreenplayEditor: React.FC = () => {
     dockPanels['add-ons'] = {
       // The strip collapses to its tabs on its own; it shows when an add-on has a panel.
       open: addOnPanels > 0,
-      render: (w) => <PluginPanelTabs editor={editor} width={w ?? rightPanelWidth} onResizeKeyboard={setRightPanelWidth}
+      render: (w) => <PluginPanelTabs editor={editor} strip={!sideBarShown} width={w ?? rightPanelWidth} onResizeKeyboard={setRightPanelWidth}
         onActiveChange={setFoldPlugin} onResizePointerDown={(e) => handleResizePointerDown('right', e)} />,
     };
     dockPanels['table-read'].render = () => (editor ? <TableReadPanel editor={editor} /> : null);
@@ -7184,7 +7193,7 @@ const ScreenplayEditor: React.FC = () => {
               { id: 'tuner', label: tg('menu:view.dialogueTuner'), open: dialogueTunerOpen, content: <DialogueTuner editor={editor} style={{ width: rightPanelWidth, minWidth: rightPanelWidth }} /> },
               { id: 'suggestions', label: tg('menu:view.suggestions'), open: suggestionsPanelOpen, content: <SuggestionsPanel editor={editor} style={{ width: rightPanelWidth, minWidth: rightPanelWidth }} /> },
               { id: 'plugin', label: foldPlugin?.label ?? tg('menu:pluginPanels.tabs'), open: !!foldPlugin, activationKey: foldPlugin?.activation, keepHomeWhenClosed: true,
-                content: <PluginPanelTabs editor={editor} width={rightPanelWidth} onResizeKeyboard={setRightPanelWidth} onActiveChange={setFoldPlugin} onResizePointerDown={(e) => handleResizePointerDown('right', e)} /> },
+                content: <PluginPanelTabs editor={editor} strip={!sideBarShown} width={rightPanelWidth} onResizeKeyboard={setRightPanelWidth} onActiveChange={setFoldPlugin} onResizePointerDown={(e) => handleResizePointerDown('right', e)} /> },
               { id: 'table-read', label: tg('menu:tools.tableRead'), open: tableReadOpen && !statisticsOpen && (!beatBoardOpen || companionDocked), home: tableReadHome,
                 content: tableReadOpen && editor && !statisticsOpen && (!beatBoardOpen || companionDocked) ? <TableReadPanel editor={editor} /> : null },
             ] : []),
@@ -7194,7 +7203,7 @@ const ScreenplayEditor: React.FC = () => {
           ]} />
           </>
         )}
-
+        {sideBarShown && <SideBar openAddOn={foldPlugin?.id ?? null} customisable={dockLayout} />}
       </div>
       {!isHistoryMode && <PluginBottomPanels editor={editor} />}
       {!isHistoryMode && (

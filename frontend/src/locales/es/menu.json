@@ -461,7 +461,8 @@
     "midnightTip": "Páginas oscuras en un gris más suave, para una habitación con poca luz",
     "typewriterMarkOff": "Sin marca en la línea de escritura",
     "typewriterMarkUnderline": "Subrayar la línea de escritura",
-    "typewriterMarkFrame": "Enmarcar la línea de escritura"
+    "typewriterMarkFrame": "Enmarcar la línea de escritura",
+    "sidePanel": "Panel lateral"
   },
   "tools": {
     "tools": "Herramientas",
@@ -555,7 +556,10 @@
     "selfCheckTip": "Responde a las preguntas que probablemente se hará un lector antes de enviar el guion y compara tus respuestas borrador a borrador"
   },
   "palette": {
-    "nothing": "Ningún comando coincide con «{{query}}»"
+    "nothing": "Ningún comando coincide con «{{query}}»",
+    "commands": "Comandos",
+    "commandsOnly": "Busca comandos, no en tu guion",
+    "findInScript": "Buscar en el guion"
   },
   "help": {
     "help": "Ayuda",
@@ -667,5 +671,17 @@
   },
   "project": {
     "menu": "Proyecto"
+  },
+  "story": {
+    "story": "Historia"
+  },
+  "production": {
+    "elementNumbers": "Números de elemento",
+    "checkAndReport": "Revisar e informar"
+  },
+  "titleBar": {
+    "share": "Compartir",
+    "shareTip": "Escribir juntos o enviar una copia para leer",
+    "commandTip": "Todos los comandos de los menús, por nombre. Para buscar palabras en el guion, usa Buscar."
   }
 }

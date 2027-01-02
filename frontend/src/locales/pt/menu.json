@@ -461,7 +461,8 @@
     "midnightTip": "Páginas escuras num cinzento mais suave, para uma sala com pouca luz",
     "typewriterMarkOff": "Sem marca na linha de escrita",
     "typewriterMarkUnderline": "Sublinhar a linha de escrita",
-    "typewriterMarkFrame": "Enquadrar a linha de escrita"
+    "typewriterMarkFrame": "Enquadrar a linha de escrita",
+    "sidePanel": "Painel lateral"
   },
   "tools": {
     "tools": "Ferramentas",
@@ -555,7 +556,10 @@
     "selfCheckTip": "Responda às perguntas que um leitor provavelmente fará antes de enviar o roteiro e compare suas respostas de um tratamento para outro"
   },
   "palette": {
-    "nothing": "Nenhum comando corresponde a “{{query}}”"
+    "nothing": "Nenhum comando corresponde a “{{query}}”",
+    "commands": "Comandos",
+    "commandsOnly": "Busca comandos, não no seu roteiro",
+    "findInScript": "Localizar no roteiro"
   },
   "help": {
     "help": "Ajuda",
@@ -667,5 +671,17 @@
   },
   "project": {
     "menu": "Projeto"
+  },
+  "story": {
+    "story": "História"
+  },
+  "production": {
+    "elementNumbers": "Números de elementos",
+    "checkAndReport": "Verificar e relatar"
+  },
+  "titleBar": {
+    "share": "Compartilhar",
+    "shareTip": "Escrever em conjunto ou enviar uma cópia para leitura",
+    "commandTip": "Todos os comandos dos menus, pelo nome. Para achar palavras no roteiro, use Localizar."
   }
 }

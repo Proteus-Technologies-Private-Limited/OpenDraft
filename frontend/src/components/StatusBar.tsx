@@ -23,7 +23,7 @@ import { useEditorStore } from '../stores/editorStore';
 import { useSuggestModeStore } from '../stores/suggestModeStore';
 import { useEditorSelector } from '../hooks/useEditorTransactions';
 import { setWordsLocked, useWordsLocked, useWordsLockStore } from '../utils/wordsLock';
-import { isStatusItem, splitBySide, type ToolbarSide } from '../utils/toolbarLayout';
+import { isStatusItem, splitBySide, STATUS_ITEM_IDS, type ToolbarSide } from '../utils/toolbarLayout';
 import { FOLD_CHANGE_EVENT } from '../utils/foldPosture';
 import { FooterControls } from './Toolbar';
 import { StatusItem } from './StatusItems';
@@ -243,9 +243,11 @@ const StatusBar: React.FC<StatusBarProps> = ({ editor, editorMain = null }) => {
   // in the writer's order, what did not fit.
   const { strip, row } = useMemo(() => {
     const sides = splitBySide(layout.bars.bottom, layout.options);
+    // The lines left off the strip, when the writer wants them a click away.
+    const rest = layout.statusRest ? STATUS_ITEM_IDS.filter((id) => !layout.bars.bottom.includes(id)) : [];
     return {
       strip: sides,
-      row: [...sides.start, ...sides.center, ...sides.end].filter((id) => overflow.has(id)),
+      row: [...[...sides.start, ...sides.center, ...sides.end].filter((id) => overflow.has(id)), ...rest],
     };
   }, [layout, overflow]);
   const hasRow = row.length > 0;
@@ -328,7 +330,7 @@ const StatusBar: React.FC<StatusBarProps> = ({ editor, editorMain = null }) => {
             ...(withArrow ? [arrowWidth] : []),
           ],
         });
-        let out = stripOverflow(units, room(false), narrow);
+        let out = stripOverflow(units, room(!!layout.statusRest), narrow);
         // Something going up to the row brings the arrow, which needs room too.
         if (out.length > 0) out = stripOverflow(units, room(true), narrow);
         const key = out.join(' ');

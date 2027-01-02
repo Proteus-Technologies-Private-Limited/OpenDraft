@@ -74,7 +74,11 @@ const WorkspaceDock: React.FC<Props> = ({ dock, layout: workspaceLayout, panels,
     const gone = Object.keys(previous.showing).filter((id) => !showingNow[id]);
     const added = Object.keys(showingNow).filter((id) => !previous.showing[id]);
     setPrevious({ key: snapshot, showing: showingNow });
-    if (!reduceMotion) {
+    // One panel at a time: the new one takes the old one's place, and only the
+    // first to open and the last to close move the script.
+    const inUse = (showing: Record<string, string[]>) => Object.values(showing).some((list) => list.some((p) => p !== 'add-ons'));
+    const swap = dock === 'end' && !!workspaceLayout.onePanel && inUse(previous.showing) && inUse(showingNow);
+    if (!reduceMotion && !swap) {
       if (gone.length > 0 || added.length > 0) {
         setExiting((current) => {
           const next = { ...current };

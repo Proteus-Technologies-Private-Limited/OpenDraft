@@ -79,7 +79,7 @@ import { downloadOdraft } from '../utils/odraftFormat';
 import { exportedContent } from '../utils/exportPrivacy';
 import { packScratchAssets } from '../services/snapshotAssets';
 import { pasteAsFountain } from '../utils/pasteFountain';
-import { copySelection, cutSelection, pasteIntoEditor } from '../utils/clipboardCommands';
+import { copySelection, cutSelection, pasteIntoEditor, pasteWithoutFormatting } from '../utils/clipboardCommands';
 import {
   parseScreenplayImport,
   isImportCancelled,
@@ -109,11 +109,16 @@ import { INDUSTRY_STANDARD_ID } from '../stores/formattingTypes';
 import { getCurrentElementRule, getLockedFormatting } from '../utils/effectiveFormatting';
 import { selectionStartsNewPage } from '../editor/extensions';
 import { exporterNeedsDialog, pluginRegistry, resolvePluginText } from '../plugins/registry';
-import { toggleWholeNavigator, useNavigatorShown } from '../utils/panelActions';
+import { setMainView, toggleWholeNavigator, useNavigatorShown } from '../utils/panelActions';
+import { arrangeMenus, type PlanLabel } from '../utils/menuPlan';
 import { useTableReadStore } from '../stores/tableReadStore';
 import { isAiProviderConfigured, useVoiceSettingsStore } from '../stores/voiceSettingsStore';
 import { activeEngineKind } from '../services/tts/engines';
 import AuthIndicator from './AuthIndicator';
+import { TitleControls, TitleDocument } from './TitleBar';
+import { usePhoneScreen } from '../hooks/usePhoneScreen';
+import { useMediaQuery } from '../hooks/useWorkspaceDocks';
+import { showsTitleItem } from '../utils/toolbarLayout';
 import logoUrl from '../assets/opendraft-icon.svg';
 import { useNavigate } from 'react-router-dom';
 import { flushPendingSave, setLeaveGuard, leaveEditor as leaveEditorScreen } from '../services/pendingSave';
@@ -196,7 +201,6 @@ import {
   FaPencilAlt,
   FaPalette,
   FaEye,
-  FaWrench,
   FaQuestionCircle,
   FaFileImport,
   FaFolderOpen,
@@ -468,6 +472,10 @@ interface MenuBarProps {
 }
 
 export interface MenuItem {
+  /** Stable name of a built-in command, which the 3.0 arrangement places it by (utils/menuPlan.ts). */
+  id?: string;
+  /** A small title above the rows that follow, up to the next separator. */
+  heading?: boolean;
   label: string;
   checked?: boolean;
   radio?: boolean;
@@ -1955,6 +1963,11 @@ const MenuBar: React.FC<MenuBarProps> = ({
     if (!result.ok && result.error) showToast(result.error, 'error');
   }, [editor]);
 
+  const handlePasteWithoutFormatting = useCallback(async () => {
+    const result = await pasteWithoutFormatting(editor);
+    if (!result.ok && result.error) showToast(result.error, 'error');
+  }, [editor]);
+
   const handlePasteAsFountain = useCallback(async () => {
     if (!editor) return;
     const result = await pasteAsFountain(editor);
@@ -2087,7 +2100,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const branchItems = (): MenuItem[] => {
     if (!editor || !interactive) return [];
     return [{
-      icon: <FaCodeBranch />, label: t('menu:edit.choiceSettings'),
+      id: 'edit.choiceSettings', icon: <FaCodeBranch />, label: t('menu:edit.choiceSettings'),
       action: () => {
         // The menu is built once, not on every cursor move, so it says why it does nothing.
         const pos = branchLineAt(editor.state.doc, editor.state.selection.from);
@@ -2109,7 +2122,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
       editor.commands.focus();
     };
     return [{
-      icon: <FaBolt />, label: t('story:episodeMarkers.menu'),
+      id: 'edit.episodeMarkers', icon: <FaBolt />, label: t('story:episodeMarkers.menu'),
       children: [
         {
           label: hook?.marked ? t('story:episodeMarkers.removeHook') : t('story:episodeMarkers.markHook'),
@@ -3686,6 +3699,12 @@ const MenuBar: React.FC<MenuBarProps> = ({
         />
       );
     }
+    if (item.heading) {
+      return (
+        <div key={`heading-${index}`} role="presentation" className="menu-heading"
+          onPointerEnter={(e) => handleItemPointerEnter(parentPath, e)}>{item.label}</div>
+      );
+    }
     if (item.children && item.children.length > 0) {
       const path = submenuPath(parentPath, item.label);
       const open = isSubmenuOpen(path);
@@ -3823,14 +3842,14 @@ const MenuBar: React.FC<MenuBarProps> = ({
       // formats. Only one of the six is a screenplay. "Script" is already
       // the app's word for the general thing — Script Notes, Script
       // Statistics, Script Format Preferences.
-      label: t('menu:file.newScript'),
+      id: 'file.newScript', label: t('menu:file.newScript'),
       shortcut: inEditor ? keyFor('new-script') : undefined,
       disabled: isCollabGuest,
       action: fileCommand('new-script'),
     },
     ...(canOpenWindow ? [{
       icon: <FaFile />,
-      label: t('menu:file.newWindow'),
+      id: 'file.newWindow', label: t('menu:file.newWindow'),
       action: async () => {
         try {
           const { invoke } = await import('@tauri-apps/api/core');
@@ -3842,23 +3861,23 @@ const MenuBar: React.FC<MenuBarProps> = ({
     }] : []),
     { separator: true, label: '' },
     {
-      icon: <FaFileImport />, label: t('menu:file.import'),
+      icon: <FaFileImport />, id: 'file.import', label: t('menu:file.import'),
       children: [
         // Every format the picker takes, so Highland, WriterDuet, Celtx and
         // StudioBinder are found here rather than guessed at.
-        { icon: <FaFileCode />, label: t('menu:file.scriptFile'), action: fileCommand('import-script'), disabled: isCollabGuest },
+        { icon: <FaFileCode />, id: 'file.scriptFile', label: t('menu:file.scriptFile'), action: fileCommand('import-script'), disabled: isCollabGuest },
         { icon: <FaFileWord />, label: 'Microsoft Word (.docx)…', action: fileCommand('import-docx'), disabled: isCollabGuest }, // i18n-ignore: format / brand name
         { separator: true, label: '' },
-        { icon: <FaFileExcel />, label: t('menu:file.avDocument'), action: fileCommand('import-av'), disabled: isCollabGuest },
+        { icon: <FaFileExcel />, id: 'file.avDocument', label: t('menu:file.avDocument'), action: fileCommand('import-av'), disabled: isCollabGuest },
         // Into the open script, not a new one: a reader's marks on a PDF of it.
         ...(inEditor ? [{
           icon: <FaStickyNote />,
-          label: t('menu:file.notesFromPdf'),
+          id: 'file.notesFromPdf', label: t('menu:file.notesFromPdf'),
           action: () => setPdfNotesOpen(true),
           disabled: !editor?.isEditable,
         }, {
           icon: <FaStickyNote />,
-          label: t('menu:file.notesFromLetter'),
+          id: 'file.notesFromLetter', label: t('menu:file.notesFromLetter'),
           action: () => useEditorStore.getState().setNotesRoundsView('letter'),
           disabled: !editor?.isEditable,
         }] : []),
@@ -3870,7 +3889,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     // directly above "Open from Files…" and claim the very thing that item
     // does. Naming the object rather than the source keeps the common action
     // short and lets the qualified one below carry the explanation.
-    { icon: <FaFolderOpen />, label: t('menu:file.openScript'), action: fileCommand('open-script'), disabled: isCollabGuest },
+    { icon: <FaFolderOpen />, id: 'file.openScript', label: t('menu:file.openScript'), action: fileCommand('open-script'), disabled: isCollabGuest },
     // Mobile only: edit a screenplay where it lives — Files/iCloud/Dropbox
     // on iOS, the Storage Access Framework on Android — instead of
     // importing a copy and exporting it back afterwards.
@@ -3878,6 +3897,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
       icon: <FaFolderOpen />,
       // "Files" is the app on iOS and Android; on desktop the same action
       // is just opening a file from disk.
+      id: 'file.openFile',
       label: isDesktopTauri() ? t('menu:file.openFileFromDisk') : t('menu:file.openFromFiles'),
       action: fileCommand('open-file'),
       disabled: isCollabGuest,
@@ -3886,7 +3906,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     // saving to them (issue #135).
     ...(isDesktopTauri() ? [{
       icon: <FaFolderOpen />,
-      label: t('menu:file.openFolderAsProject'),
+      id: 'file.openFolderAsProject', label: t('menu:file.openFolderAsProject'),
       action: () => { void handleOpenFolderAsProject(); },
       disabled: isCollabGuest,
     }] : []),
@@ -3899,7 +3919,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
       ...openingItems,
       // Also under Tools, where it has always been — but File is where people
       // look for their files, and a reviewer could not find delete at all.
-      { icon: <FaProjectDiagram />, label: t('menu:file.manageProjects'), action: goToProjects, disabled: isCollabGuest },
+      { icon: <FaProjectDiagram />, id: 'file.manageProjects', label: t('menu:file.manageProjects'), action: goToProjects, disabled: isCollabGuest },
       {
         // "Close Script", not "Close": the menu bar lives inside the window on
         // touch platforms, with no window chrome around it to make plain
@@ -3908,7 +3928,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
         // every platform — one label set is easier to document and support
         // than one that changes per device.
         icon: <FaTimes />,
-        label: t('menu:file.closeScript'),
+        id: 'file.closeScript', label: t('menu:file.closeScript'),
         action: handleCloseDocument,
         disabled: isCollabGuest,
       },
@@ -3919,6 +3939,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
       // origin both go to the library, so the qualifier would be noise.
       {
         icon: <FaSave />,
+        id: 'file.save',
         label: hasFileOrigin ? t('menu:file.saveToFile') : t('menu:file.saveScript'),
         shortcut: keyFor('save'),
         action: handleSave,
@@ -3926,6 +3947,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
       },
       {
         icon: <FaSave />,
+        id: 'file.saveAs',
         label: hasFileOrigin ? t('menu:file.saveToLibraryAs') : t('menu:file.saveScriptAs'),
         shortcut: keyFor('save-as'),
         action: handleSaveAs,
@@ -3935,7 +3957,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
       // RAID, a network share, a project's own folder (issue #135).
       ...(isDesktopTauri() ? [{
         icon: <FaSave />,
-        label: t('menu:file.saveToFileAs'),
+        id: 'file.saveToFileAs', label: t('menu:file.saveToFileAs'),
         action: () => { void handleSaveToFileAs(); },
         disabled: isCollabGuest,
       }] : []),
@@ -3944,7 +3966,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
       // script's name.
       {
         icon: <FaTrashAlt />,
-        label: t('menu:file.deleteScript'),
+        id: 'file.deleteScript', label: t('menu:file.deleteScript'),
         action: () => { void handleOpenDeleteScript(); },
         disabled: !canDeleteScript,
         title: canDeleteScript ? undefined : hasFileOrigin
@@ -3953,23 +3975,23 @@ const MenuBar: React.FC<MenuBarProps> = ({
       },
       { separator: true, label: '' },
       {
-        icon: <FaFileExport />, label: t('menu:file.export'),
+        icon: <FaFileExport />, id: 'file.export', label: t('menu:file.export'),
         children: [
           {
             icon: <FaFilePdf />, label: 'PDF', // i18n-ignore: format / brand name
             children: [
               { icon: <FaFilePdf />, label: 'PDF…', action: handleExportPDF }, // i18n-ignore: format / brand name
               {
-                icon: <FaFilePdf />, label: t('menu:file.pdfRevisedPagesOnly'), action: handleExportRevisedPDF,
+                icon: <FaFilePdf />, id: 'file.pdfRevisedPagesOnly', label: t('menu:file.pdfRevisedPagesOnly'), action: handleExportRevisedPDF,
                 title: t('menu:file.pdfRevisedPagesOnlyTip'),
               },
               {
-                icon: <FaUserShield />, label: t('menu:file.pdfWithWatermarkOrPassword'), action: () => setPdfSecurityOpen(true),
+                icon: <FaUserShield />, id: 'file.pdfWithWatermarkOrPassword', label: t('menu:file.pdfWithWatermarkOrPassword'), action: () => setPdfSecurityOpen(true),
                 title: t('menu:file.pdfWithWatermarkOrPasswordTip'),
                 disabled: !editor,
               },
               {
-                icon: <FaFileContract />, label: t('menu:file.sidesSelectedPages'),
+                icon: <FaFileContract />, id: 'file.sidesSelectedPages', label: t('menu:file.sidesSelectedPages'),
                 title: t('menu:file.sidesSelectedPagesTip'),
                 action: () => { if (editor) { setSidesIntent('export'); setSidesDoc(exportJSON(editor)); } },
                 disabled: !editor,
@@ -3977,7 +3999,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
             ],
           },
           {
-            icon: <FaFileAlt />, label: t('menu:file.exportScriptFile'),
+            icon: <FaFileAlt />, id: 'file.exportScriptFile', label: t('menu:file.exportScriptFile'),
             children: [
               { icon: <FaFileCode />, label: 'Final Draft (.fdx)', action: handleExportFDX, disabled: isCollabGuest }, // i18n-ignore: format / brand name
               { icon: <FaFileAlt />, label: 'Fountain (.fountain)', action: handleExportFountain, disabled: isCollabGuest }, // i18n-ignore: format / brand name
@@ -3985,40 +4007,40 @@ const MenuBar: React.FC<MenuBarProps> = ({
               { icon: <FaFileWord />, label: 'Microsoft Word (.docx)', action: handleExportDocx }, // i18n-ignore: format / brand name
               { icon: <FaFileAlt />, label: 'OpenDocument Text (.odt)', action: handleExportOdt }, // i18n-ignore: format name
               { icon: <FaFile />, label: 'OpenDraft (.odraft)', action: handleExportOdraft, disabled: isCollabGuest }, // i18n-ignore: format / brand name
-              { icon: <FaFileAlt />, label: t('menu:file.exportPlainText'), action: () => { void handleExportText('txt'); }, disabled: isCollabGuest },
-              { icon: <FaFileCode />, label: t('menu:file.exportWebPage'), action: () => { void handleExportText('html'); }, disabled: isCollabGuest },
+              { icon: <FaFileAlt />, id: 'file.exportPlainText', label: t('menu:file.exportPlainText'), action: () => { void handleExportText('txt'); }, disabled: isCollabGuest },
+              { icon: <FaFileCode />, id: 'file.exportWebPage', label: t('menu:file.exportWebPage'), action: () => { void handleExportText('html'); }, disabled: isCollabGuest },
             ],
           },
           // A novel written in the Manuscript format, published as a book.
           ...(activeTemplate.id === MANUSCRIPT_ID || activeTemplate.scriptTypeGroup === 'Prose' ? [{
-            icon: <FaBook />, label: t('menu:file.exportBookGroup'),
+            icon: <FaBook />, id: 'file.exportBookGroup', label: t('menu:file.exportBookGroup'),
             children: [
               {
-                icon: <FaBook />, label: t('menu:file.exportBook'), title: t('menu:file.exportBookTip'),
+                icon: <FaBook />, id: 'file.exportBook', label: t('menu:file.exportBook'), title: t('menu:file.exportBookTip'),
                 action: () => { if (editor) setBookDoc(exportJSON(editor)); },
                 disabled: !editor || isCollabGuest,
               },
               {
-                icon: <FaRss />, label: t('menu:file.serialChapters'), title: t('menu:file.serialChaptersTip'),
+                icon: <FaRss />, id: 'file.serialChapters', label: t('menu:file.serialChapters'), title: t('menu:file.serialChaptersTip'),
                 action: () => { if (editor) setSerialDoc(exportJSON(editor)); },
                 disabled: !editor || isCollabGuest,
               },
               {
-                icon: <FaMicrophoneAlt />, label: t('menu:file.narrationScript'), title: t('menu:file.narrationScriptTip'),
+                icon: <FaMicrophoneAlt />, id: 'file.narrationScript', label: t('menu:file.narrationScript'), title: t('menu:file.narrationScriptTip'),
                 action: () => { if (editor) setNarrationDoc(exportJSON(editor)); },
                 disabled: !editor || isCollabGuest,
               },
               {
-                icon: <FaBarcode />, label: t('menu:file.bookDetails'), title: t('menu:file.bookDetailsTip'),
+                icon: <FaBarcode />, id: 'file.bookDetails', label: t('menu:file.bookDetails'), title: t('menu:file.bookDetailsTip'),
                 action: () => { if (editor) setBookDetailsDoc(exportJSON(editor)); },
                 disabled: !editor || isCollabGuest,
               },
               {
-                icon: <FaPrint />, label: t('menu:file.printCheck'), title: t('menu:file.printCheckTip'),
+                icon: <FaPrint />, id: 'file.printCheck', label: t('menu:file.printCheck'), title: t('menu:file.printCheckTip'),
                 action: () => setPrintCheckOpen(true),
               },
               {
-                icon: <FaClipboardList />, label: t('menu:file.kdpAi'), title: t('menu:file.kdpAiTip'),
+                icon: <FaClipboardList />, id: 'file.kdpAi', label: t('menu:file.kdpAi'), title: t('menu:file.kdpAiTip'),
                 action: () => setKdpAiOpen(true),
                 disabled: !editor || isCollabGuest,
               },
@@ -4026,46 +4048,46 @@ const MenuBar: React.FC<MenuBarProps> = ({
           }] : []),
           // Podcasts, radio plays and the BBC radio formats.
           ...(isAudioOnlyTemplate(activeTemplate) ? [{
-            icon: <FaPodcast />, label: t('menu:file.podcastExport'), title: t('menu:file.podcastExportTip'),
+            icon: <FaPodcast />, id: 'file.podcastExport', label: t('menu:file.podcastExport'), title: t('menu:file.podcastExportTip'),
             action: () => { if (editor) setPodcastDoc(exportJSON(editor)); },
             disabled: !editor || isCollabGuest,
           }] : []),
           { separator: true, label: '' },
           {
-            icon: <FaListUl />, label: t('menu:file.exportStory'),
+            icon: <FaListUl />, id: 'file.exportStory', label: t('menu:file.exportStory'),
             children: [
               {
-                icon: <FaListUl />, label: t('menu:file.exportOutline'),
+                icon: <FaListUl />, id: 'file.exportOutline', label: t('menu:file.exportOutline'),
                 title: t('menu:file.exportOutlineTip'),
                 action: () => setStoryExport('outline'),
                 disabled: !editor,
               },
               {
-                icon: <FaColumns />, label: t('menu:file.exportBeatBoard'),
+                icon: <FaColumns />, id: 'file.exportBeatBoard', label: t('menu:file.exportBeatBoard'),
                 title: t('menu:file.exportBeatBoardTip'),
                 action: () => setStoryExport('beatBoard'),
                 disabled: !editor,
               },
               {
-                icon: <FaThLarge />, label: t('menu:file.exportIndexCards'),
+                icon: <FaThLarge />, id: 'file.exportIndexCards', label: t('menu:file.exportIndexCards'),
                 title: t('menu:file.exportIndexCardsTip'),
                 action: () => setStoryExport('indexCards'),
                 disabled: !editor,
               },
               {
-                icon: <FaClipboardList />, label: t('menu:file.exportBreakdownSheets'),
+                icon: <FaClipboardList />, id: 'file.exportBreakdownSheets', label: t('menu:file.exportBreakdownSheets'),
                 title: t('menu:file.exportBreakdownSheetsTip'),
                 action: () => { void handleExportBreakdownSheets(); },
                 disabled: !editor,
               },
               {
-                icon: <FaCalendarAlt />, label: t('menu:file.exportScheduling'),
+                icon: <FaCalendarAlt />, id: 'file.exportScheduling', label: t('menu:file.exportScheduling'),
                 title: t('menu:file.exportSchedulingTip'),
                 action: () => { void handleExportScheduling(); },
                 disabled: !editor,
               },
               {
-                icon: <FaUsers />, label: t('menu:file.distributionList'),
+                icon: <FaUsers />, id: 'file.distributionList', label: t('menu:file.distributionList'),
                 title: t('menu:file.distributionListTip'),
                 action: () => setDistributionOpen(true),
                 disabled: !editor,
@@ -4073,10 +4095,10 @@ const MenuBar: React.FC<MenuBarProps> = ({
             ],
           },
           {
-            icon: <FaBullhorn />, label: t('menu:file.exportSubmissions'),
+            icon: <FaBullhorn />, id: 'file.exportSubmissions', label: t('menu:file.exportSubmissions'),
             children: [
               {
-                icon: <FaFileContract />, label: t('menu:file.exportSubmission'),
+                icon: <FaFileContract />, id: 'file.exportSubmission', label: t('menu:file.exportSubmission'),
                 title: t('menu:file.exportSubmissionTip'),
                 action: () => {
                   if (!editor) return;
@@ -4088,7 +4110,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 disabled: !editor,
               },
               {
-                icon: <FaBullhorn />, label: t('menu:file.exportPitch'),
+                icon: <FaBullhorn />, id: 'file.exportPitch', label: t('menu:file.exportPitch'),
                 title: t('menu:file.exportPitchTip'),
                 action: () => {
                   if (!editor) return;
@@ -4098,7 +4120,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 disabled: !editor,
               },
               {
-                icon: <FaMicrophone />, label: t('menu:file.exportPitchScript'),
+                icon: <FaMicrophone />, id: 'file.exportPitchScript', label: t('menu:file.exportPitchScript'),
                 title: t('menu:file.exportPitchScriptTip'),
                 action: () => {
                   if (!editor) return;
@@ -4108,7 +4130,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 disabled: !editor,
               },
               {
-                icon: <FaClipboardCheck />, label: t('menu:file.exportCoverage'),
+                icon: <FaClipboardCheck />, id: 'file.exportCoverage', label: t('menu:file.exportCoverage'),
                 title: t('menu:file.exportCoverageTip'),
                 action: () => {
                   if (!editor) return;
@@ -4118,7 +4140,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 disabled: !editor,
               },
               {
-                icon: <FaCopyright />, label: t('menu:file.exportRights'),
+                icon: <FaCopyright />, id: 'file.exportRights', label: t('menu:file.exportRights'),
                 title: t('menu:file.exportRightsTip'),
                 action: () => { if (editor) setRightsDoc(exportJSON(editor)); },
                 disabled: !editor,
@@ -4126,50 +4148,50 @@ const MenuBar: React.FC<MenuBarProps> = ({
             ],
           },
           {
-            icon: <FaClosedCaptioning />, label: t('menu:file.captionsMenu'),
+            icon: <FaClosedCaptioning />, id: 'file.captionsMenu', label: t('menu:file.captionsMenu'),
             disabled: !editor,
             children: [
               {
-                icon: <FaClosedCaptioning />, label: t('menu:file.subtitlesSrt'),
+                icon: <FaClosedCaptioning />, id: 'file.subtitlesSrt', label: t('menu:file.subtitlesSrt'),
                 title: t('menu:file.subtitlesTip'),
                 action: () => { void handleExportSubtitles('srt'); },
                 disabled: !editor,
               },
               {
-                icon: <FaClosedCaptioning />, label: t('menu:file.subtitlesVtt'),
+                icon: <FaClosedCaptioning />, id: 'file.subtitlesVtt', label: t('menu:file.subtitlesVtt'),
                 title: t('menu:file.subtitlesTip'),
                 action: () => { void handleExportSubtitles('vtt'); },
                 disabled: !editor,
               },
               { separator: true, label: '' },
               {
-                icon: <FaClosedCaptioning />, label: t('menu:file.sdhSrt'),
+                icon: <FaClosedCaptioning />, id: 'file.sdhSrt', label: t('menu:file.sdhSrt'),
                 title: t('menu:file.sdhTip'),
                 action: () => { void handleExportSubtitles('srt', true); },
                 disabled: !editor,
               },
               {
-                icon: <FaClosedCaptioning />, label: t('menu:file.sdhVtt'),
+                icon: <FaClosedCaptioning />, id: 'file.sdhVtt', label: t('menu:file.sdhVtt'),
                 title: t('menu:file.sdhTip'),
                 action: () => { void handleExportSubtitles('vtt', true); },
                 disabled: !editor,
               },
               { separator: true, label: '' },
               {
-                icon: <FaAudioDescription />, label: t('menu:file.audioDescription'),
+                icon: <FaAudioDescription />, id: 'file.audioDescription', label: t('menu:file.audioDescription'),
                 title: t('menu:file.audioDescriptionTip'),
                 action: () => { void handleExportAudioDescription(); },
                 disabled: !editor || hasAv || isAudioOnlyTemplate(activeTemplate),
               },
               { separator: true, label: '' },
               {
-                icon: <FaLanguage />, label: t('menu:file.exportDubbing'),
+                icon: <FaLanguage />, id: 'file.exportDubbing', label: t('menu:file.exportDubbing'),
                 title: t('menu:file.exportDubbingTip'),
                 action: () => { if (editor) setDubbing(exportJSON(editor)); },
                 disabled: !editor,
               },
               {
-                icon: <FaFileWord />, label: t('menu:file.exportPostScript'),
+                icon: <FaFileWord />, id: 'file.exportPostScript', label: t('menu:file.exportPostScript'),
                 title: t('menu:file.exportPostScriptTip'),
                 action: () => { if (editor) setPostScript(exportJSON(editor)); },
                 disabled: !editor,
@@ -4179,17 +4201,17 @@ const MenuBar: React.FC<MenuBarProps> = ({
           // AV formats are offered only for documents that have an AV body —
           // a spreadsheet of a screenplay would be meaningless.
           ...(hasAv ? [{
-            icon: <FaFileExcel />, label: t('menu:format.avScript'),
+            icon: <FaFileExcel />, id: 'file.exportAv', label: t('menu:format.avScript'),
             children: [
               { icon: <FaFileCode />, label: 'AV YAML (.yaml)', action: () => handleExportAv('yaml') }, // i18n-ignore: format / brand name
-              { icon: <FaFileExcel />, label: t('menu:file.avSpreadsheetXlsx'), action: () => handleExportAv('xlsx') },
-              { icon: <FaFileCsv />, label: t('menu:file.avSpreadsheetCsv'), action: () => handleExportAv('csv') },
-              { icon: <FaFileAlt />, label: t('menu:file.avPlainText'), action: () => handleExportAv('txt') },
+              { icon: <FaFileExcel />, id: 'file.avSpreadsheetXlsx', label: t('menu:file.avSpreadsheetXlsx'), action: () => handleExportAv('xlsx') },
+              { icon: <FaFileCsv />, id: 'file.avSpreadsheetCsv', label: t('menu:file.avSpreadsheetCsv'), action: () => handleExportAv('csv') },
+              { icon: <FaFileAlt />, id: 'file.avPlainText', label: t('menu:file.avPlainText'), action: () => handleExportAv('txt') },
             ],
           }] : []),
           // Formats plugins add, after the built-in ones.
           ...(pluginRegistry.getExporters().length > 0 ? [{
-            icon: <FaPuzzlePiece />, label: t('settings:addOns.title'),
+            icon: <FaPuzzlePiece />, id: 'settings.addOns.title', label: t('settings:addOns.title'),
             children: pluginRegistry.getExporters().map((exporter) => ({
               icon: <FaPuzzlePiece />,
               label: resolvePluginText(exporter.labelKey, exporter.label),
@@ -4201,13 +4223,13 @@ const MenuBar: React.FC<MenuBarProps> = ({
       },
       { separator: true, label: '' },
       {
-        icon: <FaCodeBranch />, label: t('menu:file.versions'),
+        icon: <FaCodeBranch />, id: 'file.versions', label: t('menu:file.versions'),
         disabled: isCollabGuest,
         children: [
-          { icon: <FaUpload />, label: t('menu:file.checkIn'), action: handleCheckinOpen, disabled: isCollabGuest },
-          { icon: <FaHistory />, label: t('menu:file.versionHistory'), action: () => setVersionHistoryOpen(true), disabled: isCollabGuest },
-          { icon: <FaCodeBranch />, label: t('menu:file.drafts'), action: () => setDraftsOpen(true), disabled: !editor || isCollabGuest },
-          { icon: <FaShareAlt />, label: t('menu:file.readerCopies'), action: () => setReaderCopiesOpen(true), disabled: !editor || isCollabGuest },
+          { icon: <FaUpload />, id: 'file.checkIn', label: t('menu:file.checkIn'), action: handleCheckinOpen, disabled: isCollabGuest },
+          { icon: <FaHistory />, id: 'file.versionHistory', label: t('menu:file.versionHistory'), action: () => setVersionHistoryOpen(true), disabled: isCollabGuest },
+          { icon: <FaCodeBranch />, id: 'file.drafts', label: t('menu:file.drafts'), action: () => setDraftsOpen(true), disabled: !editor || isCollabGuest },
+          { icon: <FaShareAlt />, id: 'file.readerCopies', label: t('menu:file.readerCopies'), action: () => setReaderCopiesOpen(true), disabled: !editor || isCollabGuest },
           { separator: true, label: '' },
           {
             icon: <FaExchangeAlt />,
@@ -4217,41 +4239,41 @@ const MenuBar: React.FC<MenuBarProps> = ({
               : t('menu:file.trackChangesSinceCheckIn'),
             action: handleTrackChangesToggle,
           },
-          { icon: <FaFileSignature />, label: t('menu:file.compareWithVersion'), action: () => setCompareVersionOpen(true) },
-          { icon: <FaClone />, label: t('menu:file.compareWithFile'), action: () => { void handleCompareWithFile(); }, disabled: !editor },
+          { icon: <FaFileSignature />, id: 'file.compareWithVersion', label: t('menu:file.compareWithVersion'), action: () => setCompareVersionOpen(true) },
+          { icon: <FaClone />, id: 'file.compareWithFile', label: t('menu:file.compareWithFile'), action: () => { void handleCompareWithFile(); }, disabled: !editor },
         ],
       },
       // App builds only: a browser tab has nothing that can hold on to a
       // folder across a reload. Omitted rather than disabled — a permanently
       // greyed submenu just invites bug reports.
-      ...(isNativeApp() && ['macos', 'ios', 'android'].includes(nativeOS()) ? [{ icon: <FaHistory />, label: t('menu:file.recoverOriginalFile'), action: () => setSourceBackupOpen(true) }] : []),
+      ...(isNativeApp() && ['macos', 'ios', 'android'].includes(nativeOS()) ? [{ icon: <FaHistory />, id: 'file.recoverOriginalFile', label: t('menu:file.recoverOriginalFile'), action: () => setSourceBackupOpen(true) }] : []),
       ...(backupsSupported() ? [
         { separator: true, label: '' },
         {
-          icon: <FaArchive />, label: t('menu:file.backups'),
+          icon: <FaArchive />, id: 'file.backups', label: t('menu:file.backups'),
           disabled: isCollabGuest,
           children: [
-            { icon: <FaArchive />, label: t('menu:file.backUpNow'), action: handleBackupNow, disabled: isCollabGuest },
-            { icon: <FaHistory />, label: t('menu:file.recoverBackup'), action: () => setRecoverBackupOpen(true) },
+            { icon: <FaArchive />, id: 'file.backUpNow', label: t('menu:file.backUpNow'), action: handleBackupNow, disabled: isCollabGuest },
+            { icon: <FaHistory />, id: 'file.recoverBackup', label: t('menu:file.recoverBackup'), action: () => setRecoverBackupOpen(true) },
             { separator: true, label: '' },
             // No mobile equivalent: neither platform lets an app open the
             // Files browser at a particular folder.
             ...(supportsRevealBackup() ? [
-              { icon: <FaFolderOpen />, label: t('menu:file.openBackupFolder'), action: handleOpenBackupFolder },
+              { icon: <FaFolderOpen />, id: 'file.openBackupFolder', label: t('menu:file.openBackupFolder'), action: handleOpenBackupFolder },
             ] : []),
-            { icon: <FaCog />, label: t('menu:file.backupSettings'), action: goToBackupSettings },
+            { icon: <FaCog />, id: 'file.backupSettings', label: t('menu:file.backupSettings'), action: goToBackupSettings },
           ],
         },
       ] : []),
       { separator: true, label: '' },
-      { icon: <FaCog />, label: t('menu:file.pageSetup'), action: () => setPageSetupOpen(true), disabled: !canEditDocumentFormat },
+      { icon: <FaCog />, id: 'file.pageSetup', label: t('menu:file.pageSetup'), action: () => setPageSetupOpen(true), disabled: !canEditDocumentFormat },
       // "Include Title Page" used to sit here. It moved to the Title Page
       // dialog (Format ▸ Title Page): a bare entry in a long File menu is not
       // where anyone looks for it — the writer who wants the title page kept
       // out of a PDF is the writer already looking at their title page.
-      { icon: <FaPrint />, label: t('menu:file.print'), shortcut: keyFor('print'), action: () => { void handlePrint(); } },
+      { icon: <FaPrint />, id: 'file.print', label: t('menu:file.print'), shortcut: keyFor('print'), action: () => { void handlePrint(); } },
       {
-        icon: <FaPrint />, label: t('menu:file.printSelectedPages'),
+        icon: <FaPrint />, id: 'file.printSelectedPages', label: t('menu:file.printSelectedPages'),
         title: t('menu:file.printSelectedPagesTip'),
         action: () => { if (editor) { setSidesIntent('print'); setSidesDoc(exportJSON(editor)); } },
         disabled: !editor,
@@ -4262,40 +4284,43 @@ const MenuBar: React.FC<MenuBarProps> = ({
     ],
   };
 
-  const menus: MenuSection[] = inEditor ? [
+  // Each command is defined in the menu 2.x had it in; arrangeMenus
+  // (utils/menuPlan.ts) puts them in the menus the writer sees.
+  const definedMenus: MenuSection[] = [
     fileMenu,
     {
       id: 'Edit',
       label: t('menu:edit.edit'),
       items: [
-        { icon: <FaUndo />, label: t('menu:edit.undo'), shortcut: `${mod}Z`, action: () => { try { editor?.chain().focus().undo().run(); } catch {} } },
-        { icon: <FaRedo />, label: t('menu:edit.redo'), shortcut: `⇧${mod}Z`, action: () => { try { editor?.chain().focus().redo().run(); } catch {} } },
+        { icon: <FaUndo />, id: 'edit.undo', label: t('menu:edit.undo'), shortcut: `${mod}Z`, action: () => { try { editor?.chain().focus().undo().run(); } catch {} } },
+        { icon: <FaRedo />, id: 'edit.redo', label: t('menu:edit.redo'), shortcut: `⇧${mod}Z`, action: () => { try { editor?.chain().focus().redo().run(); } catch {} } },
         { separator: true, label: '' },
-        { icon: <FaCut />, label: t('menu:edit.cut'), shortcut: `${mod}X`, action: handleCut, disabled: !editor },
-        { icon: <FaCopy />, label: t('menu:edit.copy'), shortcut: `${mod}C`, action: handleCopy, disabled: !editor },
-        { icon: <FaPaste />, label: t('menu:edit.paste'), shortcut: `${mod}V`, action: handlePaste, disabled: !editor },
-        { icon: <FaPaste />, label: t('menu:edit.pasteAsFountain'), shortcut: keyFor('paste-fountain'), action: handlePasteAsFountain, disabled: !editor },
-        { icon: <FaMousePointer />, label: t('menu:edit.selectAll'), shortcut: `${mod}A`, action: () => editor?.chain().focus().selectAll().run() },
+        { icon: <FaCut />, id: 'edit.cut', label: t('menu:edit.cut'), shortcut: `${mod}X`, action: handleCut, disabled: !editor },
+        { icon: <FaCopy />, id: 'edit.copy', label: t('menu:edit.copy'), shortcut: `${mod}C`, action: handleCopy, disabled: !editor },
+        { icon: <FaPaste />, id: 'edit.paste', label: t('menu:edit.paste'), shortcut: `${mod}V`, action: handlePaste, disabled: !editor },
+        { icon: <FaPaste />, id: 'edit.pasteWithoutFormatting', label: t('editor:contextMenu.pasteWithoutFormatting'), action: handlePasteWithoutFormatting, disabled: !editor },
+        { icon: <FaPaste />, id: 'edit.pasteAsFountain', label: t('menu:edit.pasteAsFountain'), shortcut: keyFor('paste-fountain'), action: handlePasteAsFountain, disabled: !editor },
+        { icon: <FaMousePointer />, id: 'edit.selectAll', label: t('menu:edit.selectAll'), shortcut: `${mod}A`, action: () => editor?.chain().focus().selectAll().run() },
         { separator: true, label: '' },
         ...(supportsApplePencil()
           ? [{
             icon: <FaPencilAlt />,
-            label: t('menu:edit.handwriting'),
+            id: 'edit.handwriting', label: t('menu:edit.handwriting'),
             action: requestHandwriting,
             disabled: !editor,
           }]
           : []),
-        { icon: <FaSearch />, label: t('menu:edit.findReplace'), shortcut: keyFor('find'), action: () => setSearchOpen(true) },
+        { icon: <FaSearch />, id: 'edit.findReplace', label: t('menu:edit.findReplace'), shortcut: keyFor('find'), action: () => setSearchOpen(true) },
         ...(currentProject && currentScriptId && !isCollabGuest ? [{
-          icon: <FaSearch />, label: t('menu:edit.findInEveryScript'),
+          icon: <FaSearch />, id: 'edit.findInEveryScript', label: t('menu:edit.findInEveryScript'),
           action: () => useProjectFindStore.getState().setOpen(true), disabled: !editor,
         }] : []),
-        { icon: <FaHashtag />, label: t('menu:edit.goToPage'), shortcut: keyFor('go-to-page'), action: () => setGoToPageOpen(true) },
-        { icon: <FaBookmark />, label: t('menu:edit.addBookmark'), action: () => { if (editor) editBookmarkAtSelection(editor); }, disabled: !editor },
+        { icon: <FaHashtag />, id: 'edit.goToPage', label: t('menu:edit.goToPage'), shortcut: keyFor('go-to-page'), action: () => setGoToPageOpen(true) },
+        { icon: <FaBookmark />, id: 'edit.addBookmark', label: t('menu:edit.addBookmark'), action: () => { if (editor) editBookmarkAtSelection(editor); }, disabled: !editor },
         ...episodeMarkerItems(),
         ...branchItems(),
         {
-          icon: <FaHistory />, label: t('menu:edit.paragraphHistory'),
+          icon: <FaHistory />, id: 'edit.paragraphHistory', label: t('menu:edit.paragraphHistory'),
           action: () => useProjectStore.getState().setParagraphHistoryOpen(true),
           disabled: !editor || isCollabGuest,
         },
@@ -4303,25 +4328,25 @@ const MenuBar: React.FC<MenuBarProps> = ({
           // The same actions as the right-click menu's Alternates, which a
           // touch screen only opens with a three-finger tap — so this is how a
           // phone or tablet reaches them.
-          icon: <FaLayerGroup />, label: t('menu:edit.alternates'),
+          icon: <FaLayerGroup />, id: 'edit.alternates', label: t('menu:edit.alternates'),
           children: [
-            { label: t('menu:edit.addAlternate'), action: () => runAlternateAtCursor(addAlternateTransaction, 'line'), disabled: !editor },
-            { label: t('menu:edit.nextAlternate'), action: () => runAlternateAtCursor((st, p) => cycleAlternateTransaction(st, p, 1), 'line'), disabled: !editor },
-            { label: t('menu:edit.previousAlternate'), action: () => runAlternateAtCursor((st, p) => cycleAlternateTransaction(st, p, -1), 'line'), disabled: !editor },
-            { label: t('menu:edit.deleteThisVersion'), action: () => runAlternateAtCursor(deleteShownAlternateTransaction, 'line'), disabled: !editor },
-            { label: t('menu:edit.keepOnlyThisVersion'), action: () => runAlternateAtCursor(keepOnlyShownTransaction, 'line'), disabled: !editor },
+            { id: 'edit.addAlternate', label: t('menu:edit.addAlternate'), action: () => runAlternateAtCursor(addAlternateTransaction, 'line'), disabled: !editor },
+            { id: 'edit.nextAlternate', label: t('menu:edit.nextAlternate'), action: () => runAlternateAtCursor((st, p) => cycleAlternateTransaction(st, p, 1), 'line'), disabled: !editor },
+            { id: 'edit.previousAlternate', label: t('menu:edit.previousAlternate'), action: () => runAlternateAtCursor((st, p) => cycleAlternateTransaction(st, p, -1), 'line'), disabled: !editor },
+            { id: 'edit.deleteThisVersion', label: t('menu:edit.deleteThisVersion'), action: () => runAlternateAtCursor(deleteShownAlternateTransaction, 'line'), disabled: !editor },
+            { id: 'edit.keepOnlyThisVersion', label: t('menu:edit.keepOnlyThisVersion'), action: () => runAlternateAtCursor(keepOnlyShownTransaction, 'line'), disabled: !editor },
             { separator: true, label: '' },
-            { label: t('menu:edit.addSceneAlternate'), action: () => runAlternateAtCursor(addSceneAlternateTransaction, 'scene'), disabled: !editor },
-            { label: t('menu:edit.nextSceneAlternate'), action: () => runAlternateAtCursor((st, p) => cycleSceneAlternateTransaction(st, p, 1), 'scene'), disabled: !editor },
-            { label: t('menu:edit.previousSceneAlternate'), action: () => runAlternateAtCursor((st, p) => cycleSceneAlternateTransaction(st, p, -1), 'scene'), disabled: !editor },
-            { label: t('menu:edit.deleteThisSceneVersion'), action: () => runAlternateAtCursor(deleteShownSceneAlternateTransaction, 'scene'), disabled: !editor },
-            { label: t('menu:edit.keepOnlyThisSceneVersion'), action: () => runAlternateAtCursor(keepOnlyShownSceneTransaction, 'scene'), disabled: !editor },
+            { id: 'edit.addSceneAlternate', label: t('menu:edit.addSceneAlternate'), action: () => runAlternateAtCursor(addSceneAlternateTransaction, 'scene'), disabled: !editor },
+            { id: 'edit.nextSceneAlternate', label: t('menu:edit.nextSceneAlternate'), action: () => runAlternateAtCursor((st, p) => cycleSceneAlternateTransaction(st, p, 1), 'scene'), disabled: !editor },
+            { id: 'edit.previousSceneAlternate', label: t('menu:edit.previousSceneAlternate'), action: () => runAlternateAtCursor((st, p) => cycleSceneAlternateTransaction(st, p, -1), 'scene'), disabled: !editor },
+            { id: 'edit.deleteThisSceneVersion', label: t('menu:edit.deleteThisSceneVersion'), action: () => runAlternateAtCursor(deleteShownSceneAlternateTransaction, 'scene'), disabled: !editor },
+            { id: 'edit.keepOnlyThisSceneVersion', label: t('menu:edit.keepOnlyThisSceneVersion'), action: () => runAlternateAtCursor(keepOnlyShownSceneTransaction, 'scene'), disabled: !editor },
             { separator: true, label: '' },
-            { label: t('menu:edit.sceneVersions'), title: t('menu:edit.sceneVersionsTip'), action: () => setSceneVersionsOpen(true), disabled: !editor },
+            { id: 'edit.sceneVersions', label: t('menu:edit.sceneVersions'), title: t('menu:edit.sceneVersionsTip'), action: () => setSceneVersionsOpen(true), disabled: !editor },
           ],
         },
         {
-          icon: <FaKeyboard />, label: t('menu:edit.insertMacro'),
+          icon: <FaKeyboard />, id: 'edit.insertMacro', label: t('menu:edit.insertMacro'),
           children: [
             ...macros.map((m) => ({
               label: macroLabel(m),
@@ -4330,19 +4355,19 @@ const MenuBar: React.FC<MenuBarProps> = ({
               disabled: !editor || !m.text,
             })),
             ...(macros.length ? [{ separator: true, label: '' }] : []),
-            { label: t('menu:edit.manageMacros'), action: goToMacroSettings },
+            { id: 'edit.manageMacros', label: t('menu:edit.manageMacros'), action: goToMacroSettings },
           ],
         },
         {
-          icon: <FaSpellCheck />, label: t('menu:edit.spellingGrammar'),
+          icon: <FaSpellCheck />, id: 'edit.spellingGrammar', label: t('menu:edit.spellingGrammar'),
           children: [
-            { icon: <FaSpellCheck />, ...check(spellCheckEnabled, t('menu:edit.autoSpellCheck')), action: toggleSpellCheck },
-            { icon: <FaSpellCheck />, label: t('menu:edit.spellcheckLanguages'), children: spellcheckLanguages },
-            { icon: <FaSpellCheck />, label: t('menu:edit.spellCheck'), shortcut: 'F7', action: () => setSpellModalOpen(true) },
+            { icon: <FaSpellCheck />, id: 'edit.autoSpellCheck', ...check(spellCheckEnabled, t('menu:edit.autoSpellCheck')), action: toggleSpellCheck },
+            { icon: <FaSpellCheck />, id: 'edit.spellcheckLanguages', label: t('menu:edit.spellcheckLanguages'), children: spellcheckLanguages },
+            { icon: <FaSpellCheck />, id: 'edit.spellCheck', label: t('menu:edit.spellCheck'), shortcut: 'F7', action: () => setSpellModalOpen(true) },
             { separator: true, label: '' },
-            { icon: <FaSpellCheck />, ...check(grammarCheckEnabled, t('menu:edit.autoWritingSuggestions')), action: toggleGrammarCheck },
-            { icon: <FaSpellCheck />, label: t('menu:edit.writingSuggestions'), shortcut: '\u21e7F7', action: () => setGrammarModalOpen(true) },
-            { icon: <FaSpellCheck />, label: t('menu:edit.grammarSpellingSettings'), action: () => setGrammarRulesPanelOpen(true) },
+            { icon: <FaSpellCheck />, id: 'edit.autoWritingSuggestions', ...check(grammarCheckEnabled, t('menu:edit.autoWritingSuggestions')), action: toggleGrammarCheck },
+            { icon: <FaSpellCheck />, id: 'edit.writingSuggestions', label: t('menu:edit.writingSuggestions'), shortcut: '\u21e7F7', action: () => setGrammarModalOpen(true) },
+            { icon: <FaSpellCheck />, id: 'edit.grammarSpellingSettings', label: t('menu:edit.grammarSpellingSettings'), action: () => setGrammarRulesPanelOpen(true) },
           ],
         },
       ],
@@ -4352,10 +4377,10 @@ const MenuBar: React.FC<MenuBarProps> = ({
       label: t('menu:format.format'),
       items: [
         {
-          icon: <FaListOl />, label: t('menu:format.element'),
+          icon: <FaListOl />, id: 'format.element', label: t('menu:format.element'),
           children: [
             {
-              label: t('menu:format.showElementMenu'),
+              id: 'format.showElementMenu', label: t('menu:format.showElementMenu'),
               shortcut: formatShortcut(elementMenuShortcut),
               title: t('menu:format.showElementMenuTip'),
               action: requestElementMenu,
@@ -4377,43 +4402,43 @@ const MenuBar: React.FC<MenuBarProps> = ({
         },
         { separator: true, label: '' },
         {
-          icon: <FaLanguage />, label: t('a11y:menu.textLanguage'), title: t('a11y:menu.textLanguageTip'),
+          icon: <FaLanguage />, id: 'a11y.menu.textLanguage', label: t('a11y:menu.textLanguage'), title: t('a11y:menu.textLanguageTip'),
           action: () => setTextLanguageOpen(true), disabled: !editor || !editor.isEditable,
         },
         {
-          icon: <FaBold />, label: t('menu:format.style'),
+          icon: <FaBold />, id: 'format.style', label: t('menu:format.style'),
           children: [
-            { icon: <FaBold />, label: t('menu:format.bold'), shortcut: `${mod}B`, action: () => editor?.chain().focus(undefined, { scrollIntoView: false }).toggleBold().run(), disabled: locked.bold },
-            { icon: <FaItalic />, label: t('menu:format.italic'), shortcut: `${mod}I`, action: () => editor?.chain().focus(undefined, { scrollIntoView: false }).toggleItalic().run(), disabled: locked.italic },
-            { icon: <FaUnderline />, label: t('menu:format.underline'), shortcut: `${mod}U`, action: () => editor?.chain().focus(undefined, { scrollIntoView: false }).toggleUnderline().run(), disabled: locked.underline },
-            { icon: <FaStrikethrough />, label: t('menu:format.strikethrough'), action: () => editor?.chain().focus(undefined, { scrollIntoView: false }).toggleStrike().run(), disabled: locked.strikethrough },
-            { icon: <FaHighlighter />, label: t('toolbar:layout.labels.highlight'), shortcut: formatShortcut(HIGHLIGHT_SHORTCUT), action: () => toggleHighlight(editor), disabled: locked.backgroundColor },
+            { icon: <FaBold />, id: 'format.bold', label: t('menu:format.bold'), shortcut: `${mod}B`, action: () => editor?.chain().focus(undefined, { scrollIntoView: false }).toggleBold().run(), disabled: locked.bold },
+            { icon: <FaItalic />, id: 'format.italic', label: t('menu:format.italic'), shortcut: `${mod}I`, action: () => editor?.chain().focus(undefined, { scrollIntoView: false }).toggleItalic().run(), disabled: locked.italic },
+            { icon: <FaUnderline />, id: 'format.underline', label: t('menu:format.underline'), shortcut: `${mod}U`, action: () => editor?.chain().focus(undefined, { scrollIntoView: false }).toggleUnderline().run(), disabled: locked.underline },
+            { icon: <FaStrikethrough />, id: 'format.strikethrough', label: t('menu:format.strikethrough'), action: () => editor?.chain().focus(undefined, { scrollIntoView: false }).toggleStrike().run(), disabled: locked.strikethrough },
+            { icon: <FaHighlighter />, id: 'toolbar.layout.labels.highlight', label: t('toolbar:layout.labels.highlight'), shortcut: formatShortcut(HIGHLIGHT_SHORTCUT), action: () => toggleHighlight(editor), disabled: locked.backgroundColor },
             { separator: true, label: '' },
-            { icon: <FaSubscript />, label: t('menu:format.subscript'), action: () => editor?.chain().focus(undefined, { scrollIntoView: false }).toggleSubscript().run(), disabled: locked.subscript },
-            { icon: <FaSuperscript />, label: t('menu:format.superscript'), action: () => editor?.chain().focus(undefined, { scrollIntoView: false }).toggleSuperscript().run(), disabled: locked.superscript },
+            { icon: <FaSubscript />, id: 'format.subscript', label: t('menu:format.subscript'), action: () => editor?.chain().focus(undefined, { scrollIntoView: false }).toggleSubscript().run(), disabled: locked.subscript },
+            { icon: <FaSuperscript />, id: 'format.superscript', label: t('menu:format.superscript'), action: () => editor?.chain().focus(undefined, { scrollIntoView: false }).toggleSuperscript().run(), disabled: locked.superscript },
             { separator: true, label: '' },
             // i18n-ignore-start
-            { icon: <span aria-hidden="true" style={{ fontSize: 10, fontWeight: 700 }}>AA</span>, label: t('menu:format.allCaps'), action: () => handleCase('toggle'), disabled: caseDisabled },
-            { icon: <span aria-hidden="true" style={{ fontSize: 10, fontWeight: 700 }}>aa</span>, label: t('menu:format.lowercase'), action: () => handleCase('lower'), disabled: caseDisabled },
-            { icon: <span aria-hidden="true" style={{ fontSize: 10, fontWeight: 700 }}>Aa</span>, label: t('menu:format.capitalizeWords'), action: () => handleCase('capitalize'), disabled: caseDisabled },
+            { icon: <span aria-hidden="true" style={{ fontSize: 10, fontWeight: 700 }}>AA</span>, id: 'format.allCaps', label: t('menu:format.allCaps'), action: () => handleCase('toggle'), disabled: caseDisabled },
+            { icon: <span aria-hidden="true" style={{ fontSize: 10, fontWeight: 700 }}>aa</span>, id: 'format.lowercase', label: t('menu:format.lowercase'), action: () => handleCase('lower'), disabled: caseDisabled },
+            { icon: <span aria-hidden="true" style={{ fontSize: 10, fontWeight: 700 }}>Aa</span>, id: 'format.capitalizeWords', label: t('menu:format.capitalizeWords'), action: () => handleCase('capitalize'), disabled: caseDisabled },
             // i18n-ignore-end
           ],
         },
         {
-          icon: <FaEraser />, label: t('menu:format.removeFormattingMenu'), title: t('menu:format.removeFormattingTip'),
+          icon: <FaEraser />, id: 'format.removeFormattingMenu', label: t('menu:format.removeFormattingMenu'), title: t('menu:format.removeFormattingTip'),
           action: handleRemoveFormatting, disabled: !editor || !editor.isEditable,
         },
         {
-          icon: <FaAlignLeft />, label: t('menu:format.alignment'),
+          icon: <FaAlignLeft />, id: 'format.alignment', label: t('menu:format.alignment'),
           children: [
-            { icon: <FaAlignLeft />, label: t('menu:format.alignLeft'), action: () => editor?.chain().focus(undefined, { scrollIntoView: false }).setTextAlign('left').run(), disabled: locked.textAlign },
-            { icon: <FaAlignCenter />, label: t('menu:format.alignCenter'), action: () => editor?.chain().focus(undefined, { scrollIntoView: false }).setTextAlign('center').run(), disabled: locked.textAlign },
-            { icon: <FaAlignRight />, label: t('menu:format.alignRight'), action: () => editor?.chain().focus(undefined, { scrollIntoView: false }).setTextAlign('right').run(), disabled: locked.textAlign },
-            { icon: <FaAlignJustify />, label: t('menu:format.justify'), action: () => editor?.chain().focus(undefined, { scrollIntoView: false }).setTextAlign('justify').run(), disabled: locked.textAlign },
+            { icon: <FaAlignLeft />, id: 'format.alignLeft', label: t('menu:format.alignLeft'), action: () => editor?.chain().focus(undefined, { scrollIntoView: false }).setTextAlign('left').run(), disabled: locked.textAlign },
+            { icon: <FaAlignCenter />, id: 'format.alignCenter', label: t('menu:format.alignCenter'), action: () => editor?.chain().focus(undefined, { scrollIntoView: false }).setTextAlign('center').run(), disabled: locked.textAlign },
+            { icon: <FaAlignRight />, id: 'format.alignRight', label: t('menu:format.alignRight'), action: () => editor?.chain().focus(undefined, { scrollIntoView: false }).setTextAlign('right').run(), disabled: locked.textAlign },
+            { icon: <FaAlignJustify />, id: 'format.justify', label: t('menu:format.justify'), action: () => editor?.chain().focus(undefined, { scrollIntoView: false }).setTextAlign('justify').run(), disabled: locked.textAlign },
           ],
         },
         { separator: true, label: '' },
-        { icon: <FaColumns />, label: t('menu:format.dualDialogue'), shortcut: keyFor('dual-dialogue'), action: () => editor?.commands.toggleDualDialogue() },
+        { icon: <FaColumns />, id: 'format.dualDialogue', label: t('menu:format.dualDialogue'), shortcut: keyFor('dual-dialogue'), action: () => editor?.commands.toggleDualDialogue() },
         {
           // Every AV control under one roof. Three sibling entries (Row,
           // Columns, Storyboard) pushed the Format menu past the bottom of the
@@ -4423,7 +4448,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
           // honours `disabled` on a leaf but opens a submenu regardless, so a
           // screenplay still shows what AV can do rather than hiding it —
           // issue #116 was in the end about discoverability.
-          icon: <FaColumns />, label: t('menu:format.avScript'),
+          icon: <FaColumns />, id: 'format.avScript', label: t('menu:format.avScript'),
           children: [
             {
               // The way INTO the AV format, and the reason everything below it
@@ -4431,6 +4456,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
               // only route to toggleAvBlock was ⌘⇧A, which an iPad does not
               // have. Deliberately the first item, and never disabled.
               icon: <FaColumns />,
+              id: 'format.avColumnsToggle',
               label: inAvRow ? t('menu:format.removeAvColumns') : t('menu:format.insertAvColumns'),
               shortcut: `${mod}\u21e7A`,
               title: inAvRow
@@ -4450,7 +4476,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
               // a line anywhere but inside it. Tapping the page below does
               // not help either: that area is `.page`, not `.ProseMirror`.
               icon: <FaSignInAlt />,
-              label: t('menu:format.lineAfterTable'),
+              id: 'format.lineAfterTable', label: t('menu:format.lineAfterTable'),
               disabled: !inAvRow,
               title: inAvRow
                 ? t('menu:format.lineAfterTableTip')
@@ -4459,7 +4485,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
             },
             {
               icon: <FaSignInAlt />,
-              label: t('menu:format.lineBeforeTable'),
+              id: 'format.lineBeforeTable', label: t('menu:format.lineBeforeTable'),
               disabled: !inAvRow,
               title: inAvRow
                 ? t('menu:format.lineBeforeTableTip')
@@ -4468,12 +4494,12 @@ const MenuBar: React.FC<MenuBarProps> = ({
             },
             { separator: true, label: '' },
             {
-              icon: <FaColumns />, label: t('menu:format.row'),
+              icon: <FaColumns />, id: 'format.row', label: t('menu:format.row'),
               children: [
-                { icon: <FaPlus />, label: t('menu:format.insertRowBelow'), shortcut: `${mod}\u21b5`, disabled: !inAvRow, title: avRowHint, action: () => editor?.chain().focus().insertAvRow('below').run() },
-                { icon: <FaPlus />, label: t('menu:format.insertRowAbove'), disabled: !inAvRow, title: avRowHint, action: () => editor?.chain().focus().insertAvRow('above').run() },
+                { icon: <FaPlus />, id: 'format.insertRowBelow', label: t('menu:format.insertRowBelow'), shortcut: `${mod}\u21b5`, disabled: !inAvRow, title: avRowHint, action: () => editor?.chain().focus().insertAvRow('below').run() },
+                { icon: <FaPlus />, id: 'format.insertRowAbove', label: t('menu:format.insertRowAbove'), disabled: !inAvRow, title: avRowHint, action: () => editor?.chain().focus().insertAvRow('above').run() },
                 { separator: true, label: '' },
-                { icon: <FaTimes />, label: t('menu:format.deleteRow'), disabled: !inAvRow, title: avRowHint, action: () => editor?.chain().focus().deleteAvRow().run() },
+                { icon: <FaTimes />, id: 'format.deleteRow', label: t('menu:format.deleteRow'), disabled: !inAvRow, title: avRowHint, action: () => editor?.chain().focus().deleteAvRow().run() },
               ],
             },
             {
@@ -4481,50 +4507,50 @@ const MenuBar: React.FC<MenuBarProps> = ({
               // controls: every one of these has to be reachable without a
               // hardware keyboard, so the menu is the primary route, not a
               // shortcut.
-              icon: <FaColumns />, label: t('menu:format.columns'),
+              icon: <FaColumns />, id: 'format.columns', label: t('menu:format.columns'),
               children: [
                 {
                   icon: <FaClock />,
-                  ...check(avColumns.cue, t('menu:format.cueTimingColumn')),
+                  id: 'format.cueTimingColumn', ...check(avColumns.cue, t('menu:format.cueTimingColumn')),
                   disabled: !inAvRow, title: avRowHint,
                   action: () => toggleAvColumnChecked('cue'),
                 },
                 {
                   icon: <FaImage />,
-                  ...check(avColumns.image, t('menu:format.storyboardColumn')),
+                  id: 'format.storyboardColumn', ...check(avColumns.image, t('menu:format.storyboardColumn')),
                   disabled: !inAvRow, title: avRowHint,
                   action: () => toggleAvColumnChecked('image'),
                 },
                 { separator: true, label: '' },
                 {
                   icon: <FaFileAlt />,
-                  ...check(avRepeatHeaders, t('menu:format.repeatHeadersOnEachPage')),
+                  id: 'format.repeatHeadersOnEachPage', ...check(avRepeatHeaders, t('menu:format.repeatHeadersOnEachPage')),
                   disabled: !inAvRow, title: avRowHint,
                   action: () => toggleAvRepeatHeaders(),
                 },
                 { separator: true, label: '' },
                 {
-                  icon: <FaColumns />, label: t('menu:format.columnWidth'),
+                  icon: <FaColumns />, id: 'format.columnWidth', label: t('menu:format.columnWidth'),
                   children: (['video', 'audio', 'cue', 'image'] as const).map((which) => ({
                     icon: <FaColumns />,
                     label: which === 'cue' ? t('menu:format.cue') : which === 'image' ? t('menu:format.storyboard') : which === 'video' ? t('menu:format.video') : t('menu:format.audio'),
                     children: [
-                      { icon: <FaColumns />, label: t('menu:format.narrower'), disabled: !inAvRow, title: avRowHint, action: () => nudgeAvWidth(which, -0.25) },
-                      { icon: <FaColumns />, label: t('menu:format.wider'), disabled: !inAvRow, title: avRowHint, action: () => nudgeAvWidth(which, 0.25) },
-                      { icon: <FaColumns />, label: t('menu:format.reset'), disabled: !inAvRow, title: avRowHint, action: () => resetAvWidth(which) },
+                      { icon: <FaColumns />, id: 'format.narrower', label: t('menu:format.narrower'), disabled: !inAvRow, title: avRowHint, action: () => nudgeAvWidth(which, -0.25) },
+                      { icon: <FaColumns />, id: 'format.wider', label: t('menu:format.wider'), disabled: !inAvRow, title: avRowHint, action: () => nudgeAvWidth(which, 0.25) },
+                      { icon: <FaColumns />, id: 'format.reset', label: t('menu:format.reset'), disabled: !inAvRow, title: avRowHint, action: () => resetAvWidth(which) },
                     ],
                   })),
                 },
               ],
             },
             {
-              icon: <FaImage />, label: t('menu:format.storyboard'),
+              icon: <FaImage />, id: 'format.storyboard', label: t('menu:format.storyboard'),
               children: [
-                { icon: <FaImage />, label: t('menu:format.addReplaceFrame'), disabled: !inAvRow, title: avRowHint, action: () => pickAvFrame() },
-                { icon: <FaPlus />, label: t('menu:format.addBlankFrame'), disabled: !inAvRow, title: avRowHint, action: () => editor?.chain().focus().setAvRowImage(AV_BLANK_FRAME).run() },
+                { icon: <FaImage />, id: 'format.addReplaceFrame', label: t('menu:format.addReplaceFrame'), disabled: !inAvRow, title: avRowHint, action: () => pickAvFrame() },
+                { icon: <FaPlus />, id: 'format.addBlankFrame', label: t('menu:format.addBlankFrame'), disabled: !inAvRow, title: avRowHint, action: () => editor?.chain().focus().setAvRowImage(AV_BLANK_FRAME).run() },
                 { separator: true, label: '' },
                 {
-                  icon: <FaImage />, label: t('menu:format.frameAspectRatio'),
+                  icon: <FaImage />, id: 'format.frameAspectRatio', label: t('menu:format.frameAspectRatio'),
                   children: AV_ASPECT_RATIOS.map((ratio) => ({
                     icon: <FaImage />,
                     ...check(avFrameAspect === ratio, ratio, true),
@@ -4536,14 +4562,14 @@ const MenuBar: React.FC<MenuBarProps> = ({
                   })),
                 },
                 { separator: true, label: '' },
-                { icon: <FaTimes />, label: t('menu:format.removeFrame'), disabled: !inAvRow, title: avRowHint, action: () => editor?.chain().focus().clearAvRowImage().run() },
+                { icon: <FaTimes />, id: 'format.removeFrame', label: t('menu:format.removeFrame'), disabled: !inAvRow, title: avRowHint, action: () => editor?.chain().focus().clearAvRowImage().run() },
               ],
             },
           ],
         },
         {
           icon: <FaFileAlt />,
-          ...check(selectionOnNewPage, t('menu:format.startOnNewPage')),
+          id: 'format.startOnNewPage', ...check(selectionOnNewPage, t('menu:format.startOnNewPage')),
           action: () => {
             if (!editor) return;
             editor.chain().focus(undefined, { scrollIntoView: false }).toggleStartsNewPage().run();
@@ -4551,18 +4577,18 @@ const MenuBar: React.FC<MenuBarProps> = ({
           disabled: !editor,
         },
         { separator: true, label: '' },
-        { icon: <FaFont />, label: t('menu:format.fonts'), action: () => useEditorStore.getState().setFontsDialogOpen(true) },
-        { icon: <FaCommentDots />, label: t('menu:format.moresContinueds'), action: () => useEditorStore.getState().setMoresContdsOpen(true) },
-        { icon: <FaHeading />, label: t('menu:format.headerFooter'), action: () => useEditorStore.getState().setHeaderFooterOpen(true) },
-        { icon: <FaStickyNote />, label: t('menu:format.footnotesEndnotes'), action: () => useEditorStore.getState().setFootnoteDialogOpen(true) },
-        { icon: <FaImage />, label: t('menu:format.insertImage'), action: () => useEditorStore.getState().imageInsertHandler?.() },
+        { icon: <FaFont />, id: 'format.fonts', label: t('menu:format.fonts'), action: () => useEditorStore.getState().setFontsDialogOpen(true) },
+        { icon: <FaCommentDots />, id: 'format.moresContinueds', label: t('menu:format.moresContinueds'), action: () => useEditorStore.getState().setMoresContdsOpen(true) },
+        { icon: <FaHeading />, id: 'format.headerFooter', label: t('menu:format.headerFooter'), action: () => useEditorStore.getState().setHeaderFooterOpen(true) },
+        { icon: <FaStickyNote />, id: 'format.footnotesEndnotes', label: t('menu:format.footnotesEndnotes'), action: () => useEditorStore.getState().setFootnoteDialogOpen(true) },
+        { icon: <FaImage />, id: 'format.insertImage', label: t('menu:format.insertImage'), action: () => useEditorStore.getState().imageInsertHandler?.() },
         { separator: true, label: '' },
-        { icon: <FaFileAlt />, label: t('menu:format.titlePage'), action: () => useEditorStore.getState().setTitlePageEditorOpen(true) },
-        { icon: <FaStream />, label: t('menu:format.genrePacing'), title: t('menu:format.genresForThisScriptAndThe'), action: () => useEditorStore.getState().setScriptProfileOpen(true) },
-        { icon: <FaFileAlt />, label: t('menu:format.formattingTemplate', { name: activeTemplate.name }), action: () => setTemplateSelectOpen(true), disabled: !canEditDocumentFormat },
-        { icon: <FaTextHeight />, label: t('menu:format.lineSpacing'), title: t('menu:format.lineSpacingTip'), action: () => setLineSpacingOpen(true), disabled: !canEditDocumentFormat },
-        ...(draftStyleApplies(activeTemplate) ? [{ icon: <FaFileAlt />, label: t('menu:format.draftStyle'), title: t('menu:format.draftStyleTip'), action: () => setDraftStyleOpen(true), disabled: !canEditDocumentFormat }] : []),
-        { icon: <FaFileAlt />, label: t('menu:format.scriptFormatPreferences'), action: () => setFormatPrefsOpen({ firstRun: false, afterSave: null }) },
+        { icon: <FaFileAlt />, id: 'format.titlePage', label: t('menu:format.titlePage'), action: () => useEditorStore.getState().setTitlePageEditorOpen(true) },
+        { icon: <FaStream />, id: 'format.genrePacing', label: t('menu:format.genrePacing'), title: t('menu:format.genresForThisScriptAndThe'), action: () => useEditorStore.getState().setScriptProfileOpen(true) },
+        { icon: <FaFileAlt />, id: 'format.formattingTemplate', label: t('menu:format.formattingTemplate', { name: activeTemplate.name }), action: () => setTemplateSelectOpen(true), disabled: !canEditDocumentFormat },
+        { icon: <FaTextHeight />, id: 'format.lineSpacing', label: t('menu:format.lineSpacing'), title: t('menu:format.lineSpacingTip'), action: () => setLineSpacingOpen(true), disabled: !canEditDocumentFormat },
+        ...(draftStyleApplies(activeTemplate) ? [{ icon: <FaFileAlt />, id: 'format.draftStyle', label: t('menu:format.draftStyle'), title: t('menu:format.draftStyleTip'), action: () => setDraftStyleOpen(true), disabled: !canEditDocumentFormat }] : []),
+        { icon: <FaFileAlt />, id: 'format.scriptFormatPreferences', label: t('menu:format.scriptFormatPreferences'), action: () => setFormatPrefsOpen({ firstRun: false, afterSave: null }) },
       ],
     },
     {
@@ -4570,35 +4596,37 @@ const MenuBar: React.FC<MenuBarProps> = ({
       label: t('menu:view.view'),
       items: [
         {
-          icon: <FaColumns />, label: t('menu:view.panels'),
+          icon: <FaColumns />, id: 'view.panels', label: t('menu:view.panels'),
           children: [
-            { icon: <FaCompass />, ...check(navigatorShown, t('menu:view.navigator')), action: toggleWholeNavigator },
-            { icon: <FaTh />, ...check(indexCardsOpen, t('menu:view.indexCards')), action: toggleIndexCards },
-            { icon: <FaStream />, ...check(beatBoardOpen, t('menu:view.beatBoard')), action: toggleBeatBoard },
-            { icon: <FaListUl />, ...check(outlineOpen, t('menu:view.outline')), action: toggleOutline },
-            ...(workspaceDocksAvailable && viewLayout !== 'phone' ? [{ icon: <FaIndent />, ...check(parallelOutlineOpen, t('menu:view.parallelOutline')), title: t('menu:view.parallelOutlineTip'), action: toggleParallelOutline }] : []),
-            { icon: <FaMap />, ...check(storyMapOpen, t('menu:view.storyMap')), title: t('menu:view.storyMapTip'), action: toggleStoryMap },
+            { icon: <FaCompass />, id: 'view.navigator', ...check(navigatorShown, t('menu:view.navigator')), action: toggleWholeNavigator },
+            // The page on its own: 2.x got here by switching the open view off again.
+            { icon: <FaRegFileAlt />, id: 'view.script', ...check(!indexCardsOpen && !beatBoardOpen && !outlineOpen, t('toolbar:layout.views.script')), action: () => setMainView('script') },
+            { icon: <FaTh />, id: 'view.indexCards', ...check(indexCardsOpen, t('menu:view.indexCards')), action: toggleIndexCards },
+            { icon: <FaStream />, id: 'view.beatBoard', ...check(beatBoardOpen, t('menu:view.beatBoard')), action: toggleBeatBoard },
+            { icon: <FaListUl />, id: 'view.outline', ...check(outlineOpen, t('menu:view.outline')), action: toggleOutline },
+            ...(workspaceDocksAvailable && viewLayout !== 'phone' ? [{ icon: <FaIndent />, id: 'view.parallelOutline', ...check(parallelOutlineOpen, t('menu:view.parallelOutline')), title: t('menu:view.parallelOutlineTip'), action: toggleParallelOutline }] : []),
+            { icon: <FaMap />, id: 'view.storyMap', ...check(storyMapOpen, t('menu:view.storyMap')), title: t('menu:view.storyMapTip'), action: toggleStoryMap },
             {
-              icon: <FaClone />, ...check(splitShown, t('menu:view.splitScreen')), children: [
+              icon: <FaClone />, id: 'view.splitScreen', ...check(splitShown, t('menu:view.splitScreen')), children: [
                 ...(!automaticCompanion ? [
-                  { ...check(splitScreenMode === 'side-by-side' && splitScreenOpen, t('menu:view.sideBySide'), true), action: () => setSplitScreenMode('side-by-side') },
-                  { ...check(splitScreenMode === 'stacked' && splitScreenOpen, t('menu:view.stacked'), true), action: () => setSplitScreenMode('stacked') },
+                  { id: 'view.sideBySide', ...check(splitScreenMode === 'side-by-side' && splitScreenOpen, t('menu:view.sideBySide'), true), action: () => setSplitScreenMode('side-by-side') },
+                  { id: 'view.stacked', ...check(splitScreenMode === 'stacked' && splitScreenOpen, t('menu:view.stacked'), true), action: () => setSplitScreenMode('stacked') },
                   { separator: true, label: '' },
                 ] : []),
-                { ...check(!splitShown, t('menu:view.onePane'), true), action: closeSplit },
+                { id: 'view.onePane', ...check(!splitShown, t('menu:view.onePane'), true), action: closeSplit },
                 { separator: true, label: '' },
                 {
-                  label: t('menu:view.secondPane'), children: [
-                    { icon: <FaFileAlt />, ...check(shownPane === 'page-view' && splitShown, t('menu:view.pageView'), true), action: () => setSplitScreenPane('page-view') },
-                    { icon: <FaTh />, ...check(shownPane === 'index-cards' && splitShown, t('menu:view.indexCards'), true), action: () => setSplitScreenPane('index-cards') },
-                    { icon: <FaListUl />, ...check(shownPane === 'outline' && splitShown, t('menu:view.outline'), true), action: () => setSplitScreenPane('outline') },
-                    { icon: <FaStream />, ...check(shownPane === 'beat-board' && splitShown, t('menu:view.beatBoard'), true), action: () => setSplitScreenPane('beat-board') },
-                    { icon: <FaPaperclip />, ...check(shownPane === 'research' && splitShown, t('menu:view.research'), true), title: t('menu:view.researchTip'), action: () => setSplitScreenPane('research') },
+                  id: 'view.secondPane', label: t('menu:view.secondPane'), children: [
+                    { icon: <FaFileAlt />, id: 'view.pageView', ...check(shownPane === 'page-view' && splitShown, t('menu:view.pageView'), true), action: () => setSplitScreenPane('page-view') },
+                    { icon: <FaTh />, id: 'pane.indexCards', ...check(shownPane === 'index-cards' && splitShown, t('menu:view.indexCards'), true), action: () => setSplitScreenPane('index-cards') },
+                    { icon: <FaListUl />, id: 'pane.outline', ...check(shownPane === 'outline' && splitShown, t('menu:view.outline'), true), action: () => setSplitScreenPane('outline') },
+                    { icon: <FaStream />, id: 'pane.beatBoard', ...check(shownPane === 'beat-board' && splitShown, t('menu:view.beatBoard'), true), action: () => setSplitScreenPane('beat-board') },
+                    { icon: <FaPaperclip />, id: 'view.research', ...check(shownPane === 'research' && splitShown, t('menu:view.research'), true), title: t('menu:view.researchTip'), action: () => setSplitScreenPane('research') },
                   ],
                 },
               ],
             },
-            { icon: <FaProjectDiagram />, label: t('menu:view.storyTimeline'), title: t('menu:view.plotlinesAcrossTheScenesByScreen'), action: () => {
+            { icon: <FaProjectDiagram />, id: 'view.storyTimeline', label: t('menu:view.storyTimeline'), title: t('menu:view.plotlinesAcrossTheScenesByScreen'), action: () => {
               // The timeline edits scene headings, so the script has to be on
               // screen under it, not the Beat Board or Statistics.
               const s = useEditorStore.getState();
@@ -4606,33 +4634,33 @@ const MenuBar: React.FC<MenuBarProps> = ({
               if (s.statisticsOpen) s.setStatisticsOpen(false);
               s.setStoryTimelineOpen(true);
             } },
-            { icon: <FaImages />, label: t('menu:view.visualBoards'), title: t('menu:view.visualBoardsTip'), action: () => useEditorStore.getState().setVisualBoardsOpen(true) },
-            { icon: <FaStickyNote />, ...check(scriptNotesOpen, t('menu:view.notesPanel')), action: toggleScriptNotes },
-            { icon: <FaUsers />, ...check(characterProfilesOpen, t('menu:view.characters')), action: toggleCharacterProfiles },
-            { icon: <FaTags />, ...check(tagsPanelOpen, t('menu:view.tags')), action: toggleTagsPanel },
-            { icon: <FaCompass />, ...check(locationDatabaseOpen, t('menu:view.locations')), action: toggleLocationDatabase },
-            { icon: <FaClipboardList />, ...check(sceneDetailsOpen, t('menu:view.sceneDetails')), title: t('menu:view.sceneDetailsTip'), action: toggleSceneDetails },
-            { icon: <FaComments />, ...check(dialogueTunerOpen, t('menu:view.dialogueTuner')), action: () => (dialogueTunerOpen ? closeDialogueTuner() : openDialogueTuner()) },
-            { icon: <FaUserEdit />, ...check(suggestionsPanelOpen, t('menu:view.suggestions')), action: () => useSuggestModeStore.getState().setPanelOpen(!suggestionsPanelOpen) },
+            { icon: <FaImages />, id: 'view.visualBoards', label: t('menu:view.visualBoards'), title: t('menu:view.visualBoardsTip'), action: () => useEditorStore.getState().setVisualBoardsOpen(true) },
+            { icon: <FaStickyNote />, id: 'view.notesPanel', ...check(scriptNotesOpen, t('menu:view.notesPanel')), action: toggleScriptNotes },
+            { icon: <FaUsers />, id: 'view.characters', ...check(characterProfilesOpen, t('menu:view.characters')), action: toggleCharacterProfiles },
+            { icon: <FaTags />, id: 'view.tags', ...check(tagsPanelOpen, t('menu:view.tags')), action: toggleTagsPanel },
+            { icon: <FaCompass />, id: 'view.locations', ...check(locationDatabaseOpen, t('menu:view.locations')), action: toggleLocationDatabase },
+            { icon: <FaClipboardList />, id: 'view.sceneDetails', ...check(sceneDetailsOpen, t('menu:view.sceneDetails')), title: t('menu:view.sceneDetailsTip'), action: toggleSceneDetails },
+            { icon: <FaComments />, id: 'view.dialogueTuner', ...check(dialogueTunerOpen, t('menu:view.dialogueTuner')), action: () => (dialogueTunerOpen ? closeDialogueTuner() : openDialogueTuner()) },
+            { icon: <FaUserEdit />, id: 'view.suggestions', ...check(suggestionsPanelOpen, t('menu:view.suggestions')), action: () => useSuggestModeStore.getState().setPanelOpen(!suggestionsPanelOpen) },
           ],
         },
         {
-          icon: <FaHighlighter />, label: t('menu:view.highlights'),
+          icon: <FaHighlighter />, id: 'view.highlights', label: t('menu:view.highlights'),
           children: [
-            { icon: <FaHighlighter />, ...check(notesVisible, t('menu:view.noteHighlights')), action: () => setNotesVisible(!notesVisible) },
-            { icon: <FaHighlighter />, ...check(tagsVisible, t('menu:view.tagHighlights')), action: () => setTagsVisible(!tagsVisible) },
-            { icon: <FaHighlighter />, ...check(authorsVisible, t('menu:view.whoWroteWhat')), title: t('menu:view.whoWroteWhatTip'), action: () => setAuthorsVisible(!authorsVisible) },
-            { icon: <FaHighlighter />, ...check(structureBandsVisible, t('menu:view.structureColors')), title: t('menu:view.structureColorsTip'), action: () => setStructureBandsVisible(!structureBandsVisible) },
-            { icon: <FaHighlighter />, ...check(storyLinksVisible, t('menu:view.storyLinks')), title: t('menu:view.storyLinksTip'), action: () => setStoryLinksVisible(!storyLinksVisible) },
-            { icon: <FaHighlighter />, ...check(characterNameColorsVisible, t('menu:view.characterNameColors')), title: t('menu:view.characterNameColorsTip'), action: () => setCharacterNameColorsVisible(!characterNameColorsVisible) },
+            { icon: <FaHighlighter />, id: 'view.noteHighlights', ...check(notesVisible, t('menu:view.noteHighlights')), action: () => setNotesVisible(!notesVisible) },
+            { icon: <FaHighlighter />, id: 'view.tagHighlights', ...check(tagsVisible, t('menu:view.tagHighlights')), action: () => setTagsVisible(!tagsVisible) },
+            { icon: <FaHighlighter />, id: 'view.whoWroteWhat', ...check(authorsVisible, t('menu:view.whoWroteWhat')), title: t('menu:view.whoWroteWhatTip'), action: () => setAuthorsVisible(!authorsVisible) },
+            { icon: <FaHighlighter />, id: 'view.structureColors', ...check(structureBandsVisible, t('menu:view.structureColors')), title: t('menu:view.structureColorsTip'), action: () => setStructureBandsVisible(!structureBandsVisible) },
+            { icon: <FaHighlighter />, id: 'view.storyLinks', ...check(storyLinksVisible, t('menu:view.storyLinks')), title: t('menu:view.storyLinksTip'), action: () => setStoryLinksVisible(!storyLinksVisible) },
+            { icon: <FaHighlighter />, id: 'view.characterNameColors', ...check(characterNameColorsVisible, t('menu:view.characterNameColors')), title: t('menu:view.characterNameColorsTip'), action: () => setCharacterNameColorsVisible(!characterNameColorsVisible) },
           ],
         },
         {
-          icon: <FaMobileAlt />, label: t('menu:view.layout'),
+          icon: <FaMobileAlt />, id: 'view.layout', label: t('menu:view.layout'),
           children: [
-            { icon: <FaRegFileAlt />, ...check(viewLayout === 'page', t('menu:view.page'), true), action: () => setViewLayout('page') },
-            { icon: <FaMobileAlt />, ...check(viewLayout === 'phone', t('menu:view.phone'), true), action: () => setViewLayout('phone') },
-            { icon: <FaBolt />, ...check(viewLayout === 'speed', t('menu:view.speed'), true), action: () => setViewLayout('speed') },
+            { icon: <FaRegFileAlt />, id: 'view.page', ...check(viewLayout === 'page', t('menu:view.page'), true), action: () => setViewLayout('page') },
+            { icon: <FaMobileAlt />, id: 'view.phone', ...check(viewLayout === 'phone', t('menu:view.phone'), true), action: () => setViewLayout('phone') },
+            { icon: <FaBolt />, id: 'view.speed', ...check(viewLayout === 'speed', t('menu:view.speed'), true), action: () => setViewLayout('speed') },
             // Where the panels go (Layout › Panels): the built-in layouts and the writer's own.
             // Only where the docks exist; on a phone or narrow window they change nothing.
             ...(workspaceDocksAvailable ? [
@@ -4646,83 +4674,83 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 action: () => applyWorkspacePreset(saved.id),
               })),
               { separator: true, label: '' },
-              { icon: <FaThLarge />, label: t('toolbar:layout.editLayouts'), action: () => setLayoutDialog('panels') },
+              { icon: <FaThLarge />, id: 'toolbar.layout.editLayouts', label: t('toolbar:layout.editLayouts'), action: () => setLayoutDialog('panels') },
             ] : []),
           ],
         },
         {
-          icon: <FaCompressAlt />, label: t('menu:view.collapseScenes'),
+          icon: <FaCompressAlt />, id: 'view.collapseScenes', label: t('menu:view.collapseScenes'),
           children: [
-            { label: t('menu:view.toggleSceneFold'), action: () => editor?.chain().focus().toggleSceneFold().run(), disabled: !editor },
+            { id: 'view.toggleSceneFold', label: t('menu:view.toggleSceneFold'), action: () => editor?.chain().focus().toggleSceneFold().run(), disabled: !editor },
             { separator: true, label: '' },
-            { label: t('menu:view.collapseAllScenes'), action: () => editor?.chain().focus().foldAllScenes(true).run(), disabled: !editor },
-            { label: t('menu:view.expandAllScenes'), action: () => editor?.chain().focus().foldAllScenes(false).run(), disabled: !editor },
+            { id: 'view.collapseAllScenes', label: t('menu:view.collapseAllScenes'), action: () => editor?.chain().focus().foldAllScenes(true).run(), disabled: !editor },
+            { id: 'view.expandAllScenes', label: t('menu:view.expandAllScenes'), action: () => editor?.chain().focus().foldAllScenes(false).run(), disabled: !editor },
           ],
         },
         { separator: true, label: '' },
         {
-          icon: <FaAdjust />, label: t('menu:view.theme'),
+          icon: <FaAdjust />, id: 'view.theme', label: t('menu:view.theme'),
           children: [
-            { icon: <FaSun />, ...check(!colorThemes.active && appearance === 'light', t('menu:view.light'), true), action: () => setAppearance('light') },
-            { icon: <FaMoon />, ...check(!colorThemes.active && appearance === 'dark', t('menu:view.dark'), true), action: () => setAppearance('dark') },
-            { icon: <FaRegFileAlt />, ...check(!colorThemes.active && appearance === 'dark-pages', t('menu:view.darkPages'), true), action: () => setAppearance('dark-pages') },
-            { icon: <FaCloudMoon />, ...check(!colorThemes.active && appearance === 'midnight', t('menu:view.midnight'), true), title: t('menu:view.midnightTip'), action: () => setAppearance('midnight') },
+            { icon: <FaSun />, id: 'view.light', ...check(!colorThemes.active && appearance === 'light', t('menu:view.light'), true), action: () => setAppearance('light') },
+            { icon: <FaMoon />, id: 'view.dark', ...check(!colorThemes.active && appearance === 'dark', t('menu:view.dark'), true), action: () => setAppearance('dark') },
+            { icon: <FaRegFileAlt />, id: 'view.darkPages', ...check(!colorThemes.active && appearance === 'dark-pages', t('menu:view.darkPages'), true), action: () => setAppearance('dark-pages') },
+            { icon: <FaCloudMoon />, id: 'view.midnight', ...check(!colorThemes.active && appearance === 'midnight', t('menu:view.midnight'), true), title: t('menu:view.midnightTip'), action: () => setAppearance('midnight') },
             { separator: true, label: '' },
             // Theme names are the palettes' own names, and the writer's own themes keep theirs.
             ...[...PRESET_THEMES, ...colorThemes.custom].map((th) => ({
               ...check(colorThemes.active === th.id, th.name, true), action: () => setColorTheme(th.id),
             })),
             { separator: true, label: '' },
-            { icon: <FaPalette />, label: t('menu:view.customizeThemes'), action: goToThemeSettings },
+            { icon: <FaPalette />, id: 'view.customizeThemes', label: t('menu:view.customizeThemes'), action: goToThemeSettings },
           ],
         },
         // The settings themselves are in Settings › Accessibility.
         {
-          icon: <FaMapMarkerAlt />, label: t('a11y:menu.whereAmI'), shortcut: formatShortcut(WHERE_AM_I_SHORTCUT),
+          icon: <FaMapMarkerAlt />, id: 'a11y.menu.whereAmI', label: t('a11y:menu.whereAmI'), shortcut: formatShortcut(WHERE_AM_I_SHORTCUT),
           title: t('a11y:menu.whereAmITip'),
           action: () => { editor?.commands.focus(); window.dispatchEvent(new Event(WHERE_AM_I_EVENT)); },
           disabled: !editor,
         },
         { separator: true, label: '' },
         {
-          icon: <FaBullseye />, label: t('menu:view.focusMode'),
+          icon: <FaBullseye />, id: 'view.focusMode', label: t('menu:view.focusMode'),
           children: [
-            { icon: <FaBullseye />, label: focusMode ? t('menu:view.leaveFocusMode') : t('menu:view.enterFocusMode'), shortcut: keyFor('focus-mode'), action: () => setFocusMode(!focusMode) },
+            { icon: <FaBullseye />, id: 'view.focusToggle', label: focusMode ? t('menu:view.leaveFocusMode') : t('menu:view.enterFocusMode'), shortcut: keyFor('focus-mode'), action: () => setFocusMode(!focusMode) },
             { separator: true, label: '' },
-            { ...check(focusTypewriter, t('menu:view.typewriterScrolling')), action: () => setFocusTypewriter(!focusTypewriter) },
-            { ...check(focusStrip, t('menu:view.focusStrip')), action: () => setFocusStrip(!focusStrip) },
-            { ...check(focusPlain, t('menu:view.focusPlain')), action: () => setFocusPlain(!focusPlain) },
-            { ...check(focusSound, t('menu:view.focusSound')), action: () => setFocusSound(!focusSound) },
+            { id: 'view.typewriterScrolling', ...check(focusTypewriter, t('menu:view.typewriterScrolling')), action: () => setFocusTypewriter(!focusTypewriter) },
+            { id: 'view.focusStrip', ...check(focusStrip, t('menu:view.focusStrip')), action: () => setFocusStrip(!focusStrip) },
+            { id: 'view.focusPlain', ...check(focusPlain, t('menu:view.focusPlain')), action: () => setFocusPlain(!focusPlain) },
+            { id: 'view.focusSound', ...check(focusSound, t('menu:view.focusSound')), action: () => setFocusSound(!focusSound) },
             { separator: true, label: '' },
-            { ...check(focusDim === 'off', t('menu:view.noDimming'), true), action: () => setFocusDim('off') },
-            { ...check(focusDim === 'element', t('menu:view.dimAllButCurrentElement'), true), action: () => setFocusDim('element') },
-            { ...check(focusDim === 'scene', t('menu:view.dimAllButCurrentScene'), true), action: () => setFocusDim('scene') },
+            { id: 'view.noDimming', ...check(focusDim === 'off', t('menu:view.noDimming'), true), action: () => setFocusDim('off') },
+            { id: 'view.dimAllButCurrentElement', ...check(focusDim === 'element', t('menu:view.dimAllButCurrentElement'), true), action: () => setFocusDim('element') },
+            { id: 'view.dimAllButCurrentScene', ...check(focusDim === 'scene', t('menu:view.dimAllButCurrentScene'), true), action: () => setFocusDim('scene') },
             { separator: true, label: '' },
-            { ...check(focusTypewriterMark === 'off', t('menu:view.typewriterMarkOff'), true), disabled: !focusTypewriter, action: () => setFocusTypewriterMark('off') },
-            { ...check(focusTypewriterMark === 'underline', t('menu:view.typewriterMarkUnderline'), true), disabled: !focusTypewriter, action: () => setFocusTypewriterMark('underline') },
-            { ...check(focusTypewriterMark === 'frame', t('menu:view.typewriterMarkFrame'), true), disabled: !focusTypewriter, action: () => setFocusTypewriterMark('frame') },
+            { id: 'view.typewriterMarkOff', ...check(focusTypewriterMark === 'off', t('menu:view.typewriterMarkOff'), true), disabled: !focusTypewriter, action: () => setFocusTypewriterMark('off') },
+            { id: 'view.typewriterMarkUnderline', ...check(focusTypewriterMark === 'underline', t('menu:view.typewriterMarkUnderline'), true), disabled: !focusTypewriter, action: () => setFocusTypewriterMark('underline') },
+            { id: 'view.typewriterMarkFrame', ...check(focusTypewriterMark === 'frame', t('menu:view.typewriterMarkFrame'), true), disabled: !focusTypewriter, action: () => setFocusTypewriterMark('frame') },
           ],
         },
         {
-          icon: <FaToolbox />, label: t('menu:view.menuToolbar'),
+          icon: <FaToolbox />, id: 'view.menuToolbar', label: t('menu:view.menuToolbar'),
           children: [
-            { icon: <FaCompressArrowsAlt />, ...check(savedToolbarMode === 'compact', t('menu:view.compact'), true), action: () => setToolbarMode('compact') },
-            { icon: <FaExpandArrowsAlt />, ...check(savedToolbarMode === 'comfortable', t('menu:view.comfortable'), true), action: () => setToolbarMode('comfortable') },
-            { icon: <FaEyeSlash />, ...check(savedToolbarMode === 'hidden', t('menu:view.hidden'), true), action: () => {
+            { icon: <FaCompressArrowsAlt />, id: 'view.compact', ...check(savedToolbarMode === 'compact', t('menu:view.compact'), true), action: () => setToolbarMode('compact') },
+            { icon: <FaExpandArrowsAlt />, id: 'view.comfortable', ...check(savedToolbarMode === 'comfortable', t('menu:view.comfortable'), true), action: () => setToolbarMode('comfortable') },
+            { icon: <FaEyeSlash />, id: 'view.hidden', ...check(savedToolbarMode === 'hidden', t('menu:view.hidden'), true), action: () => {
               setToolbarMode('hidden');
               if (localStorage.getItem('opendraft:hiddenModeIntroShown') !== '1') {
                 setShowHiddenModeIntro(true);
               }
             }},
             { separator: true, label: '' },
-            { icon: <FaSlidersH />, label: t('toolbar:layout.customiseBars'), action: () => setLayoutDialog('toolbar') },
+            { icon: <FaSlidersH />, id: 'toolbar.layout.customiseBars', label: t('toolbar:layout.customiseBars'), action: () => setLayoutDialog('toolbar') },
           ],
         },
         {
-          icon: <FaSearchPlus />, label: t('menu:view.zoom', { level: zoomLevel }),
+          icon: <FaSearchPlus />, id: 'view.zoom', label: t('menu:view.zoom', { level: zoomLevel }),
           children: [
-            { icon: <FaSearchPlus />, label: t('menu:view.zoomIn'), shortcut: keyFor('zoom-in'), action: () => setZoomLevel(Math.min(300, zoomLevel + 10)) },
-            { icon: <FaSearchMinus />, label: t('menu:view.zoomOut'), shortcut: keyFor('zoom-out'), action: () => setZoomLevel(Math.max(50, zoomLevel - 10)) },
+            { icon: <FaSearchPlus />, id: 'view.zoomIn', label: t('menu:view.zoomIn'), shortcut: keyFor('zoom-in'), action: () => setZoomLevel(Math.min(300, zoomLevel + 10)) },
+            { icon: <FaSearchMinus />, id: 'view.zoomOut', label: t('menu:view.zoomOut'), shortcut: keyFor('zoom-out'), action: () => setZoomLevel(Math.max(50, zoomLevel - 10)) },
             { separator: true, label: '' },
             { ...check(zoomLevel === 50, '50%', true), action: () => setZoomLevel(50) },
             { ...check(zoomLevel === 75, '75%', true), action: () => setZoomLevel(75) },
@@ -4740,17 +4768,17 @@ const MenuBar: React.FC<MenuBarProps> = ({
       label: t('menu:tools.tools'),
       items: [
         {
-          icon: <FaUserFriends />, label: t('menu:tools.collaboration'),
+          icon: <FaUserFriends />, id: 'tools.collaboration', label: t('menu:tools.collaboration'),
           children: [
-            { icon: <FaUserFriends />, ...check(!!isCollabActive, t('menu:tools.collaborate')), action: onCollaborate, disabled: isCollabGuest },
-            { icon: <FaSignInAlt />, label: t('menu:tools.joinCollaboration'), action: onJoinCollab, disabled: isCollabGuest },
+            { icon: <FaUserFriends />, id: 'tools.collaborate', ...check(!!isCollabActive, t('menu:tools.collaborate')), action: onCollaborate, disabled: isCollabGuest },
+            { icon: <FaSignInAlt />, id: 'tools.joinCollaboration', label: t('menu:tools.joinCollaboration'), action: onJoinCollab, disabled: isCollabGuest },
           ],
         },
         {
           // Edits become suggestions for the writer to accept (editor/suggestions).
           // A collaborator invited to suggest cannot turn it off.
           icon: <FaUserEdit />,
-          ...check(suggesting, t('menu:tools.suggestChanges')),
+          id: 'tools.suggestChanges', ...check(suggesting, t('menu:tools.suggestChanges')),
           title: suggestLocked ? t('menu:tools.suggestChangesTip') : t('menu:tools.suggestChangesTip2'),
           action: () => {
             const st = useSuggestModeStore.getState();
@@ -4759,14 +4787,14 @@ const MenuBar: React.FC<MenuBarProps> = ({
           },
           disabled: suggestLocked,
         },
-        { icon: <FaUserEdit />, label: t('menu:tools.reviewSuggestions'), action: () => useSuggestModeStore.getState().setPanelOpen(true) },
+        { icon: <FaUserEdit />, id: 'tools.reviewSuggestions', label: t('menu:tools.reviewSuggestions'), action: () => useSuggestModeStore.getState().setPanelOpen(true) },
         { separator: true, label: '' },
-        { icon: <FaProjectDiagram />, label: t('menu:tools.manageProjects'), action: goToProjects, disabled: isCollabGuest },
-        { icon: <FaBoxes />, label: t('menu:tools.assetManager'), action: () => useAssetStore.getState().toggleAssetManager() },
+        { icon: <FaProjectDiagram />, id: 'tools.manageProjects', label: t('menu:tools.manageProjects'), action: goToProjects, disabled: isCollabGuest },
+        { icon: <FaBoxes />, id: 'tools.assetManager', label: t('menu:tools.assetManager'), action: () => useAssetStore.getState().toggleAssetManager() },
         { separator: true, label: '' },
         {
           icon: <FaMicrophoneAlt />,
-          ...check(tableReadOpen, t('menu:tools.tableRead')),
+          id: 'tools.tableRead', ...check(tableReadOpen, t('menu:tools.tableRead')),
           title: t('menu:tools.tableReadTip'),
           action: () => {
             const tr = useTableReadStore.getState();
@@ -4782,9 +4810,9 @@ const MenuBar: React.FC<MenuBarProps> = ({
           },
           disabled: !editor,
         },
-        { icon: <FaTv />, label: t('menu:tools.teleprompter'), title: t('menu:tools.teleprompterTip'), action: () => setTeleprompterOpen(true), disabled: !editor },
+        { icon: <FaTv />, id: 'tools.teleprompter', label: t('menu:tools.teleprompter'), title: t('menu:tools.teleprompterTip'), action: () => setTeleprompterOpen(true), disabled: !editor },
         {
-          icon: <FaTheaterMasks />, label: t('menu:tools.runLines'), title: t('menu:tools.runLinesTip'),
+          icon: <FaTheaterMasks />, id: 'tools.runLines', label: t('menu:tools.runLines'), title: t('menu:tools.runLinesTip'),
           action: () => {
             const tr = useTableReadStore.getState();
             if (!tr.open) tr.openTableRead();
@@ -4795,41 +4823,41 @@ const MenuBar: React.FC<MenuBarProps> = ({
           disabled: !editor,
         },
         {
-          icon: <FaBullseye />, label: t('menu:tools.writingGoalsSprints'),
+          icon: <FaBullseye />, id: 'tools.writingGoalsSprints', label: t('menu:tools.writingGoalsSprints'),
           action: () => useWritingGoalsStore.getState().setDialogOpen(true),
         },
         {
-          icon: <FaInbox />, label: t('menu:tools.ideaInbox'), title: t('menu:tools.ideaInboxTip'), action: () => setIdeaInboxOpen(true),
+          icon: <FaInbox />, id: 'tools.ideaInbox', label: t('menu:tools.ideaInbox'), title: t('menu:tools.ideaInboxTip'), action: () => setIdeaInboxOpen(true),
           // The inbox belongs to the project, and to its owner.
           disabled: !editor || !currentProject || !!currentProject.shared || isCollabGuest,
         },
-        { icon: <FaUserTag />, label: t('menu:tools.nameIdeas'), action: () => setNameIdeasOpen(true), disabled: !editor },
-        { icon: <FaChartLine />, label: t('menu:tools.characterArcs'), title: t('menu:tools.characterArcsTip'), action: () => setArcsOpen(true), disabled: !editor },
+        { icon: <FaUserTag />, id: 'tools.nameIdeas', label: t('menu:tools.nameIdeas'), action: () => setNameIdeasOpen(true), disabled: !editor },
+        { icon: <FaChartLine />, id: 'tools.characterArcs', label: t('menu:tools.characterArcs'), title: t('menu:tools.characterArcsTip'), action: () => setArcsOpen(true), disabled: !editor },
         ...(interactive ? [{
-          icon: <FaCodeBranch />, label: t('menu:tools.branchMap'), title: t('menu:tools.branchMapTip'), action: () => useBranchesStore.getState().setMapOpen(true),
+          icon: <FaCodeBranch />, id: 'tools.branchMap', label: t('menu:tools.branchMap'), title: t('menu:tools.branchMapTip'), action: () => useBranchesStore.getState().setMapOpen(true),
         }] : []),
         {
-          icon: <FaGraduationCap />, label: t('menu:tools.studyPractice'),
+          icon: <FaGraduationCap />, id: 'tools.studyPractice', label: t('menu:tools.studyPractice'),
           children: [
-            { icon: <FaGlasses />, label: t('menu:tools.scriptStudy'), title: t('menu:tools.scriptStudyTip'), action: () => setStudyOpen(true), disabled: !editor },
+            { icon: <FaGlasses />, id: 'tools.scriptStudy', label: t('menu:tools.scriptStudy'), title: t('menu:tools.scriptStudyTip'), action: () => setStudyOpen(true), disabled: !editor },
             {
-              icon: <FaPenFancy />, label: t('menu:tools.rewritePractice'), title: t('menu:tools.rewritePracticeTip'), action: () => setPracticeOpen(true),
+              icon: <FaPenFancy />, id: 'tools.rewritePractice', label: t('menu:tools.rewritePractice'), title: t('menu:tools.rewritePracticeTip'), action: () => setPracticeOpen(true),
               disabled: !editor?.isEditable || suggesting,
             },
           ],
         },
-        { icon: <FaBook />, label: t('menu:tools.storyBible'), title: t('menu:tools.storyBibleTip'), action: () => setBibleOpen(true), disabled: !editor },
-        { icon: <FaImages />, label: t('menu:tools.storyboard'), title: t('menu:tools.storyboardTip'), action: () => setStoryboardOpen(true), disabled: !editor },
-        { icon: <FaFilter />, label: t('menu:tools.removeElements'), title: t('menu:tools.removeElementsTip'), action: () => setRemoveElementsOpen(true), disabled: !editor },
-        { icon: <FaBookOpen />, label: t('menu:tools.thesaurus'), action: () => useThesaurusStore.getState().setOpen(true), disabled: !editor },
-        { icon: <FaCompressAlt />, label: t('menu:tools.shortenScript'), title: t('menu:tools.shortenScriptTip'), action: () => setShortenOpen(true), disabled: !editor },
-        { icon: <FaCheckDouble />, label: t('menu:tools.houseStyle'), title: t('menu:tools.houseStyleTip'), action: () => setHouseStyleOpen(true), disabled: !editor },
+        { icon: <FaBook />, id: 'tools.storyBible', label: t('menu:tools.storyBible'), title: t('menu:tools.storyBibleTip'), action: () => setBibleOpen(true), disabled: !editor },
+        { icon: <FaImages />, id: 'tools.storyboard', label: t('menu:tools.storyboard'), title: t('menu:tools.storyboardTip'), action: () => setStoryboardOpen(true), disabled: !editor },
+        { icon: <FaFilter />, id: 'tools.removeElements', label: t('menu:tools.removeElements'), title: t('menu:tools.removeElementsTip'), action: () => setRemoveElementsOpen(true), disabled: !editor },
+        { icon: <FaBookOpen />, id: 'tools.thesaurus', label: t('menu:tools.thesaurus'), action: () => useThesaurusStore.getState().setOpen(true), disabled: !editor },
+        { icon: <FaCompressAlt />, id: 'tools.shortenScript', label: t('menu:tools.shortenScript'), title: t('menu:tools.shortenScriptTip'), action: () => setShortenOpen(true), disabled: !editor },
+        { icon: <FaCheckDouble />, id: 'tools.houseStyle', label: t('menu:tools.houseStyle'), title: t('menu:tools.houseStyleTip'), action: () => setHouseStyleOpen(true), disabled: !editor },
         {
-          icon: <FaStream />, label: t('menu:tools.analytics'),
+          icon: <FaStream />, id: 'tools.analytics', label: t('menu:tools.analytics'),
           children: [
-            { icon: <FaClipboardCheck />, label: t('tools:scriptHealth.title'), action: () => setScriptHealthOpen(true), disabled: !editor },
+            { icon: <FaClipboardCheck />, id: 'scriptHealth.title', label: t('tools:scriptHealth.title'), action: () => setScriptHealthOpen(true), disabled: !editor },
             {
-              icon: <FaCheckDouble />, label: t('menu:tools.uploadCheck'),
+              icon: <FaCheckDouble />, id: 'tools.uploadCheck', label: t('menu:tools.uploadCheck'),
               title: t(activeTemplate.scriptTypeGroup === 'Stage' ? 'menu:tools.playCheckTip' : 'menu:tools.uploadCheckTip'),
               action: () => {
                 if (!editor) return;
@@ -4849,39 +4877,39 @@ const MenuBar: React.FC<MenuBarProps> = ({
               },
               disabled: !editor,
             },
-            { icon: <FaQuestionCircle />, label: t('menu:tools.selfCheck'), title: t('menu:tools.selfCheckTip'), action: () => setSelfCheckOpen(true), disabled: !editor },
-            { icon: <FaStream />, label: t('menu:tools.scriptStatistics'), action: () => {
+            { icon: <FaQuestionCircle />, id: 'tools.selfCheck', label: t('menu:tools.selfCheck'), title: t('menu:tools.selfCheckTip'), action: () => setSelfCheckOpen(true), disabled: !editor },
+            { icon: <FaStream />, id: 'tools.scriptStatistics', label: t('menu:tools.scriptStatistics'), action: () => {
               const s = useEditorStore.getState();
               s.setStatisticsScrollTo(null);
               s.setStatisticsOpen(true);
             } },
-            { icon: <FaHistory />, label: t('menu:tools.timingReport'), action: () => {
+            { icon: <FaHistory />, id: 'tools.timingReport', label: t('menu:tools.timingReport'), action: () => {
               const s = useEditorStore.getState();
               s.setStatisticsScrollTo('stats-timing-report');
               s.setStatisticsOpen(true);
             } },
             {
-              icon: <FaTable />, label: t('menu:tools.reports'), action: () => setReportsOpen(true),
+              icon: <FaTable />, id: 'tools.reports', label: t('menu:tools.reports'), action: () => setReportsOpen(true),
               title: t('menu:tools.reportsTip'),
               disabled: !editor,
             },
             {
-              icon: <FaCalendarAlt />, label: t('menu:tools.shootingSchedule'), action: () => setScheduleOpen(true),
+              icon: <FaCalendarAlt />, id: 'tools.shootingSchedule', label: t('menu:tools.shootingSchedule'), action: () => setScheduleOpen(true),
               title: t('menu:tools.shootingScheduleTip'),
               disabled: !editor || isCollabGuest,
             },
             ...(isStageFormat(activeTemplate) || hasPromptBook ? [{
-              icon: <FaTheaterMasks />, label: t('menu:tools.promptBook'), action: () => setPromptBookOpen(true),
+              icon: <FaTheaterMasks />, id: 'tools.promptBook', label: t('menu:tools.promptBook'), action: () => setPromptBookOpen(true),
               title: t('menu:tools.promptBookTip'),
               disabled: !editor || isCollabGuest,
             }] : []),
             {
-              icon: <FaCoins />, label: t('menu:tools.budget'), action: () => setBudgetOpen(true),
+              icon: <FaCoins />, id: 'tools.budget', label: t('menu:tools.budget'), action: () => setBudgetOpen(true),
               title: t('menu:tools.budgetTip'),
               disabled: !editor || isCollabGuest,
             },
             ...(hasMusicCues(activeTemplate) || hasMusicCueSheet ? [{
-              icon: <FaMusic />, label: t('menu:tools.musicCueSheet'),
+              icon: <FaMusic />, id: 'tools.musicCueSheet', label: t('menu:tools.musicCueSheet'),
               action: () => { if (editor) setMusicCuesDoc(exportJSON(editor)); },
               title: t('menu:tools.musicCueSheetTip'),
               disabled: !editor || isCollabGuest,
@@ -4889,21 +4917,21 @@ const MenuBar: React.FC<MenuBarProps> = ({
           ],
         },
         { separator: true, label: '' },
-        { icon: <FaCog />, label: t('menu:tools.systemSettings'), action: goToSettings },
+        { icon: <FaCog />, id: 'tools.systemSettings', label: t('menu:tools.systemSettings'), action: goToSettings },
         { separator: true, label: '' },
         {
-          icon: <FaFilm />, label: t('menu:tools.production'),
+          icon: <FaFilm />, id: 'tools.production', label: t('menu:tools.production'),
           children: [
-            { icon: <FaToggleOn />, ...check(revisionMode, t('menu:tools.revisionMode')), action: () => setRevisionMode(!revisionMode) },
+            { icon: <FaToggleOn />, id: 'tools.revisionMode', ...check(revisionMode, t('menu:tools.revisionMode')), action: () => setRevisionMode(!revisionMode) },
             {
-              icon: <FaHighlighter />, label: t('menu:tools.revisionColor', { color: revisionColorLabel(revisionColor) }),
+              icon: <FaHighlighter />, id: 'tools.revisionColor', label: t('menu:tools.revisionColor', { color: revisionColorLabel(revisionColor) }),
               children: pickerColors(revisionSequence, [revisionColor, ...revisionHistory.map((h) => h.color)]).map((c) => ({
                 ...check(c.name === revisionColor, revisionColorLabel(c.name), true),
                 action: () => setRevisionColor(c.name),
               })),
             },
             {
-              icon: <FaStepForward />, label: t('menu:tools.nextRevisionColor'),
+              icon: <FaStepForward />, id: 'tools.nextRevisionColor', label: t('menu:tools.nextRevisionColor'),
               title: t('menu:tools.nextRevisionColorTip', { color: revisionColorLabel(nextRevisionColor(revisionColor, revisionSequence)) }),
               action: () => {
                 advanceRevisionColor();
@@ -4912,17 +4940,17 @@ const MenuBar: React.FC<MenuBarProps> = ({
             },
             {
               icon: <FaEye />,
-              ...check(showRevisionColors, t('menu:tools.showRevisionColors')),
+              id: 'tools.showRevisionColors', ...check(showRevisionColors, t('menu:tools.showRevisionColors')),
               action: () => setShowRevisionColors(!showRevisionColors),
             },
-            { icon: <FaEraser />, label: t('menu:tools.clearRevisionMarks'), action: () => setClearRevisionsOpen(true), disabled: !editor },
+            { icon: <FaEraser />, id: 'tools.clearRevisionMarks', label: t('menu:tools.clearRevisionMarks'), action: () => setClearRevisionsOpen(true), disabled: !editor },
             {
-              icon: <FaSlidersH />, label: t('menu:tools.revisionSettings'),
+              icon: <FaSlidersH />, id: 'tools.revisionSettings', label: t('menu:tools.revisionSettings'),
               title: t('menu:tools.revisionSettingsTip'),
               action: () => setRevisionSettingsOpen(true),
             },
             {
-              icon: <FaFilePdf />, label: t('menu:tools.revisionCoverSheet'),
+              icon: <FaFilePdf />, id: 'tools.revisionCoverSheet', label: t('menu:tools.revisionCoverSheet'),
               title: t('menu:tools.revisionCoverSheetTip'),
               action: () => setCoverSheetOpen(true),
               disabled: !editor,
@@ -4930,24 +4958,24 @@ const MenuBar: React.FC<MenuBarProps> = ({
             { separator: true, label: '' },
             {
               icon: <FaListUl />,
-              ...check(sceneNumbersVisible, t('menu:tools.showSceneNumbers')),
+              id: 'tools.showSceneNumbers', ...check(sceneNumbersVisible, t('menu:tools.showSceneNumbers')),
               action: () => setSceneNumbersVisible(!sceneNumbersVisible),
             },
             {
               icon: <FaLock />,
-              ...check(sceneNumbersLocked, t('menu:tools.lockSceneNumbers')),
+              id: 'tools.lockSceneNumbers', ...check(sceneNumbersLocked, t('menu:tools.lockSceneNumbers')),
               action: () => setSceneNumbersLocked(!sceneNumbersLocked),
               // Unlocking is always allowed; locking needs numbers to lock.
               disabled: !sceneNumbersVisible && !sceneNumbersLocked,
             },
             {
               icon: <FaListUl />,
-              ...check(sceneLetters, t('menu:tools.letterScenes')),
+              id: 'tools.letterScenes', ...check(sceneLetters, t('menu:tools.letterScenes')),
               title: t('menu:tools.letterScenesTip'),
               action: () => setSceneLetters(!sceneLetters),
             },
             {
-              icon: <FaBan />, label: t('menu:tools.omitScene'),
+              icon: <FaBan />, id: 'tools.omitScene', label: t('menu:tools.omitScene'),
               title: sceneNumbersLocked
                 ? t('menu:tools.omitSceneTipLocked')
                 : t('menu:tools.omitSceneTipUnlocked'),
@@ -4957,6 +4985,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
             { separator: true, label: '' },
             {
               icon: <FaListOl />,
+              id: 'tools.showElementNumbers',
               ...check(elementNumbersVisible && formatNumbersElements, t('menu:tools.showElementNumbers')),
               title: formatNumbersElements
                 ? t('menu:tools.showElementNumbersTip')
@@ -4968,7 +4997,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
               ? [
                   {
                     icon: <FaLock />,
-                    ...check(elementReferencesLocked, t('menu:tools.lockElementNumbers')),
+                    id: 'tools.lockElementNumbers', ...check(elementReferencesLocked, t('menu:tools.lockElementNumbers')),
                     disabled: !editor || !formatNumbersElements || isCollabGuest,
                     action: () => {
                       if (!editor) return;
@@ -4988,7 +5017,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
                     numberingRules[f.item.elementId] && f.item.number && !f.item.numberAutomatic)
                     ? [{
                         icon: <FaUnlock />,
-                        label: t('menu:tools.useAutomaticElementNumbers'),
+                        id: 'tools.useAutomaticElementNumbers', label: t('menu:tools.useAutomaticElementNumbers'),
                         disabled: !editor || isCollabGuest,
                         action: () => {
                           if (editor?.commands.unlockElementNumbers()) {
@@ -4999,14 +5028,14 @@ const MenuBar: React.FC<MenuBarProps> = ({
                     : []),
                   {
                     icon: <FaPencilAlt />,
-                    label: t('menu:tools.editElementNumber'),
+                    id: 'tools.editElementNumber', label: t('menu:tools.editElementNumber'),
                     action: editElementNumber,
                     disabled: !editor || !selectedNumberTarget || isCollabGuest,
                   },
                 ]
               : []),
             {
-              icon: <FaSlidersH />, label: t('menu:tools.elementNumbering'),
+              icon: <FaSlidersH />, id: 'tools.elementNumbering', label: t('menu:tools.elementNumbering'),
               title: t('menu:tools.elementNumberingTip'),
               action: () => setTemplateSelectOpen(true),
               disabled: !canEditDocumentFormat,
@@ -5014,6 +5043,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
             { separator: true, label: '' },
             {
               icon: pageLabels ? <FaUnlock /> : <FaLock />,
+              id: 'tools.lockPages',
               label: pageLabels ? t('menu:tools.unlockPages') : t('menu:tools.lockPages'),
               title: pageLabels
                 ? t('menu:tools.unlockPagesTip')
@@ -5025,7 +5055,21 @@ const MenuBar: React.FC<MenuBarProps> = ({
         },
       ],
     },
-  ] : [fileMenu, ...(extraMenus ?? [])];
+  ];
+
+  const planLabel = (key: PlanLabel): string => {
+    switch (key) {
+      case 'sidePanel': return t('menu:view.sidePanel');
+      case 'elementNumbers': return t('menu:production.elementNumbers');
+      case 'checkAndReport': return t('menu:production.checkAndReport');
+    }
+  };
+  const menus: MenuSection[] = inEditor
+    ? arrangeMenus(definedMenus, {
+      File: t('menu:file.file'), Edit: t('menu:edit.edit'), Format: t('menu:format.format'), View: t('menu:view.view'),
+      Story: t('menu:story.story'), Production: t('menu:tools.production'),
+    }, planLabel, { 'view.sidePanel': <FaColumns />, 'tools.elementNumbers': <FaListOl /> })
+    : [fileMenu, ...(extraMenus ?? [])];
 
   // Help sits at the right-hand end of the bar, after the spacer.
   /**
@@ -5091,7 +5135,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     items: [
       {
         icon: <FaTerminal />,
-        label: t('menu:help.commandPalette'),
+        id: 'help.commandPalette', label: t('menu:help.commandPalette'),
         shortcut: keyFor('command-palette'),
         title: t('menu:help.commandPaletteTip'),
         action: openPalette,
@@ -5099,20 +5143,20 @@ const MenuBar: React.FC<MenuBarProps> = ({
       },
       {
         icon: <FaBook />,
-        label: t('menu:help.userManual'),
+        id: 'help.userManual', label: t('menu:help.userManual'),
         action: () => setManualOpen(true),
       },
       // The website shares open-draft.com with the web app, which keeps the
       // root, so this is how someone who arrived at the editor finds it.
       {
         icon: <FaGlobe />,
-        label: t('menu:help.website'),
+        id: 'help.website', label: t('menu:help.website'),
         action: () => { void openSite(WEBSITE_URL); },
       },
       // Someone with an app installed already has one.
       ...(isWeb() ? [{
         icon: <FaDownload />,
-        label: t('menu:help.getApps'),
+        id: 'help.getApps', label: t('menu:help.getApps'),
         action: () => { void openSite(DOWNLOAD_APPS_URL); },
       }] : []),
       { separator: true, label: '' },
@@ -5120,24 +5164,25 @@ const MenuBar: React.FC<MenuBarProps> = ({
       // build, so it is not offered there.
       ...(isWeb() ? [] : [{
         icon: <FaCloudDownloadAlt />,
+        id: 'help.checkForUpdates',
         label: checkingUpdate ? t('menu:help.checking') : t('menu:help.checkForUpdates'),
         disabled: checkingUpdate,
         action: () => { void handleCheckForUpdates(); },
       }]),
       ...(!isWeb() && betaUpdatesAvailableHere() ? [{
-        label: t('menu:help.experimentalUpdates'),
+        id: 'help.experimentalUpdates', label: t('menu:help.experimentalUpdates'),
         title: t('menu:help.experimentalUpdatesTip'),
         checked: betaUpdates,
         action: toggleBetaUpdates,
       }] : []),
       {
         icon: <FaInfoCircle />,
-        label: t('menu:help.aboutOpenDraft'),
+        id: 'help.aboutOpenDraft', label: t('menu:help.aboutOpenDraft'),
         action: () => setAboutOpen(true),
       },
       {
         icon: <FaStethoscope />,
-        label: t('menu:help.diagnostics'),
+        id: 'help.diagnostics', label: t('menu:help.diagnostics'),
         action: () => { void handleOpenDiagnostics(); },
       },
       // The phone apps' own way to leave a rating, whenever the writer likes —
@@ -5145,7 +5190,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
       // There is no store page to open from the browser or a desktop build.
       ...(canRequestReview() ? [{
         icon: <FaStar />,
-        label: t('menu:help.rateOpenDraft'),
+        id: 'help.rateOpenDraft', label: t('menu:help.rateOpenDraft'),
         action: () => { void openStoreReviewPage(); },
       }] : []),
     ],
@@ -5167,7 +5212,11 @@ const MenuBar: React.FC<MenuBarProps> = ({
     }));
   // Plugin items are written for the editor; the project screens have none open.
   for (const menu of inEditor ? menus : []) {
-    const pluginItems = pluginRegistry.getMenuItems(menu.id as PluginMenuSection);
+    // An add-on asks for the menus it was written against: Tools is now Story.
+    const pluginItems = [
+      ...pluginRegistry.getMenuItems(menu.id as PluginMenuSection),
+      ...(menu.id === 'Story' ? pluginRegistry.getMenuItems('Tools') : []),
+    ];
     if (pluginItems.length > 0) {
       menu.items.push({ separator: true, label: '' });
       for (const p of pluginItems) {
@@ -5464,7 +5513,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
     Edit: <FaPencilAlt />,
     Format: <FaPalette />,
     View: <FaEye />,
-    Tools: <FaWrench />,
+    Story: <FaBook />,
+    Production: <FaFilm />,
   };
 
   // Find the active menu's items (search both main menus and help)
@@ -5588,7 +5638,12 @@ const MenuBar: React.FC<MenuBarProps> = ({
     return () => observer.disconnect();
   }, [toolbarMode, menuI18n.language, menus.length, foldState.fold]);
 
-  const menuBarClass = `${toolbarMode === 'comfortable' ? 'menu-bar chrome-comfortable' : 'menu-bar'}${menuIconsOnly ? ' menu-bar--icons' : ''}`;
+  // A phone, a narrow window and half a foldable have room for the menus alone.
+  const phoneScreen = usePhoneScreen();
+  const narrowBar = useMediaQuery('(max-width: 768px)');
+  const titleExtras = toolbarMode !== 'hidden' && !phoneScreen && !narrowBar && foldState.fold !== 'book';
+  const toolbarLayout = useEditorStore((s) => s.toolbarLayout);
+  const menuBarClass = `${toolbarMode === 'comfortable' ? 'menu-bar chrome-comfortable' : 'menu-bar'}${titleExtras ? ' menu-bar--title' : ''}${menuIconsOnly ? ' menu-bar--icons' : ''}`;
 
   const menuId = useId();
   const keyboard = useMenuKeyboard({ activeMenu, hidden: toolbarMode === 'hidden', menuRef, dropdownRef,
@@ -5645,8 +5700,11 @@ const MenuBar: React.FC<MenuBarProps> = ({
           <span className="menu-label">{t('menu:help.help')}</span>
         </div>
       </div>
-      <div className="menu-spacer" />
-      <AuthIndicator />
+      {titleExtras && inEditor ? <TitleDocument /> : <div className="menu-spacer" />}
+      {titleExtras && (
+        <TitleControls menus={[...menus, helpMenu]} inEditor={inEditor} commandKeys={keyFor('command-palette')} onCommand={openPalette} />
+      )}
+      {(!titleExtras || showsTitleItem(toolbarLayout, 'account')) && <AuthIndicator />}
     </>
   );
 
@@ -5738,6 +5796,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
         commands={collectCommands([...menus, helpMenu])}
         onRun={runPaletteCommand}
         onClose={() => setPaletteOpen(false)}
+        onFindInScript={inEditor && editor ? () => { setPaletteOpen(false); setSearchOpen(true); } : undefined}
       />
     )}
     {showHiddenModeIntro && createPortal(

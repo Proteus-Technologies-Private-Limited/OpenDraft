@@ -456,7 +456,8 @@
     "midnightTip": "Loş bir oda için daha yumuşak griyle koyu sayfalar",
     "typewriterMarkOff": "Yazılan Satır İşaretlenmesin",
     "typewriterMarkUnderline": "Yazılan Satırın Altını Çiz",
-    "typewriterMarkFrame": "Yazılan Satırı Çerçevele"
+    "typewriterMarkFrame": "Yazılan Satırı Çerçevele",
+    "sidePanel": "Yan panel"
   },
   "tools": {
     "tools": "Araçlar",
@@ -550,7 +551,10 @@
     "selfCheckTip": "Senaryoyu göndermeden önce bir okurun sorması olası soruları yanıtlayın ve yanıtlarınızı taslak taslak karşılaştırın"
   },
   "palette": {
-    "nothing": "“{{query}}” ile eşleşen komut yok"
+    "nothing": "“{{query}}” ile eşleşen komut yok",
+    "commands": "Komutlar",
+    "commandsOnly": "Komutları arar, senaryonuzu değil",
+    "findInScript": "Bunun yerine senaryoda bul"
   },
   "help": {
     "help": "Yardım",
@@ -660,5 +664,17 @@
   },
   "project": {
     "menu": "Proje"
+  },
+  "story": {
+    "story": "Hikâye"
+  },
+  "production": {
+    "elementNumbers": "Öğe numaraları",
+    "checkAndReport": "Denetle ve raporla"
+  },
+  "titleBar": {
+    "share": "Paylaş",
+    "shareTip": "Birlikte yazın veya okunacak bir kopya gönderin",
+    "commandTip": "Adıyla her menü komutu. Senaryoda sözcük bulmak için Bul’u kullanın."
   }
 }

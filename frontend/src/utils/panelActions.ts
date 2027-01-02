@@ -84,7 +84,7 @@ export function isPanelOpen(panel: string): boolean {
   return panelOpenIn(panel, currentFlags());
 }
 
-function setPanelOpen(panel: string, open: boolean): void {
+export function setPanelOpen(panel: string, open: boolean): void {
   if (isPanelOpen(panel) === open) return;
   const s = useEditorStore.getState();
   if (isNavigatorPanel(panel)) {

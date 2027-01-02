@@ -18,6 +18,7 @@ import {
   FaSearchPlus,
   FaSearch,
   FaStickyNote,
+  FaCommentMedical,
   FaTags,
   FaPaintBrush,
   FaHighlighter,
@@ -90,6 +91,10 @@ import { panelIcon, usePanelLabel } from './toolbar/toolbarMeta';
 import ZoomControl from './toolbar/ZoomControl';
 import LayoutSwitcher from './toolbar/LayoutSwitcher';
 import ViewsMenu from './toolbar/ViewsMenu';
+import ViewSwitch from './toolbar/ViewSwitch';
+import FocusControl from './toolbar/FocusControl';
+import BarPopover from './toolbar/BarPopover';
+import { addScriptNoteAtSelection } from '../utils/addScriptNote';
 import { laptopToolbarPlacement } from '../utils/foldToolbar';
 import { useWritingViewport } from '../utils/writingViewport';
 import { toolbarChoiceLine, useChoiceLineLifecycle, useChoiceLinePosition, moveChoiceFocus } from './toolbar/choiceLine';
@@ -182,8 +187,9 @@ function BarContextMenu({ at, onClose, onChoose }: {
   onClose: () => void;
   onChoose: (tab: 'panels' | 'toolbar') => void;
 }) {
-  const { t } = useTranslation('toolbar');
+  const { t } = useTranslation(['toolbar', 'menu']);
   const docksAvailable = useWorkspaceDocksAvailable();
+  const toolbarMode = useEditorStore((s) => s.toolbarMode);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const onDown = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) onClose(); };
@@ -205,6 +211,13 @@ function BarContextMenu({ at, onClose, onChoose }: {
           <FaCompass /> {t('layout.editLayouts')}
         </button>
       )}
+      <div className="toolbar-views-sep" role="separator" />
+      {(['compact', 'comfortable', 'hidden'] as const).map((mode) => (
+        <button key={mode} type="button" className="toolbar-context-item" role="menuitemradio" aria-checked={toolbarMode === mode}
+          onClick={() => { useEditorStore.getState().setToolbarMode(mode); onClose(); }}>
+          <span className="toolbar-context-check" aria-hidden="true">{toolbarMode === mode ? '✓' : ''}</span>{t(`menu:view.${mode}`)}
+        </button>
+      ))}
     </div>
   );
 }
@@ -223,7 +236,7 @@ function useBarContextMenu(editor: Editor | null) {
     const active = document.activeElement;
     opener.current = active instanceof HTMLElement && active !== document.body
       ? active : editor?.view.dom ?? null;
-    setMenu({ x: Math.min(e.clientX, window.innerWidth - 240), y: Math.min(e.clientY, window.innerHeight - 100) });
+    setMenu({ x: Math.min(e.clientX, window.innerWidth - 240), y: Math.min(e.clientY, window.innerHeight - 200) });
   }, [editor]);
   const close = useCallback(() => setMenu(null), []);
   const choose = useCallback((tab: 'panels' | 'toolbar') => {
@@ -354,7 +367,7 @@ const ControlBar: React.FC<ControlBarProps> = ({ editor, bar, items, hidden, edi
     return splitBySide(toolbarLayout.bars[bar], toolbarLayout.options);
   }, [toolbarLayout, bar, items]);
   const allItems = useMemo(() => [...startItems, ...centerItems, ...endItems], [startItems, centerItems, endItems]);
-  const needsFormatting = allItems.some((id) => id === 'font' || id === 'font-size' || id === 'format' || id === 'align');
+  const needsFormatting = allItems.some((id) => id === 'font' || id === 'font-size' || id === 'format' || id === 'basics' || id === 'align');
 
   const detectFormatting = useCallback(() => {
     if (!editor) return;
@@ -591,6 +604,8 @@ const ControlBar: React.FC<ControlBarProps> = ({ editor, bar, items, hidden, edi
   const overflowKeyboard = useRef(false);
   const closeTextColor = useCallback(() => setTextColorOpen(false), []);
   const closeBgColor = useCallback(() => setBgColorOpen(false), []);
+  // The colour pickers' state is the bar's; while ▾ is open they are its.
+  const [basicsOpen, setBasicsOpen] = useState(false);
   const [overflowOpen, setOverflowOpen] = useState(false);
   const overflowRef = useRef<HTMLDivElement>(null);
   const overflowPopup = useRef<HTMLDivElement>(null);
@@ -972,9 +987,8 @@ const ControlBar: React.FC<ControlBarProps> = ({ editor, bar, items, hidden, edi
 
   // showPopups: when false, only render buttons (no ColorPicker popups), so a
   // folded-away inline copy cannot steal the overflow copy's popup state.
-  const renderFormat = (mode: ToolbarLabelMode, inOverflow: boolean, showPopups: boolean) => (
-    <React.Fragment key="format">
-      <div className="toolbar-group">
+  const basicMarks = (mode: ToolbarLabelMode) => (
+      <>
         {markButton(mode, 'bold', <FaBold />, t('toolbar.bold', { shortcut: '⌘B' }), t('layout.labels.bold'), locked.bold, () => {
           if (isOverrideMode) toggleBoldOverride(editor!, getCurrentElementRule(editor!, activeTemplate));
           else editor!.chain().focus(undefined, { scrollIntoView: false }).toggleBold().run();
@@ -987,16 +1001,21 @@ const ControlBar: React.FC<ControlBarProps> = ({ editor, bar, items, hidden, edi
           if (isOverrideMode) toggleUnderlineOverride(editor!, getCurrentElementRule(editor!, activeTemplate));
           else editor!.chain().focus(undefined, { scrollIntoView: false }).toggleUnderline().run();
         })}
+      </>
+  );
+
+  const extraMarks = (mode: ToolbarLabelMode) => (
+      <>
         {markButton(mode, 'strike', <FaStrikethrough />, t('toolbar.strikethrough'), t('layout.labels.strikethrough'), locked.strikethrough,
           () => { editor!.chain().focus(undefined, { scrollIntoView: false }).toggleStrike().run(); })}
         {markButton(mode, 'subscript', <FaSubscript />, t('toolbar.subscript'), t('layout.labels.subscript'), locked.subscript,
           () => { editor!.chain().focus(undefined, { scrollIntoView: false }).toggleSubscript().run(); })}
         {markButton(mode, 'superscript', <FaSuperscript />, t('toolbar.superscript'), t('layout.labels.superscript'), locked.superscript,
           () => { editor!.chain().focus(undefined, { scrollIntoView: false }).toggleSuperscript().run(); })}
-      </div>
+      </>
+  );
 
-      <div className={inOverflow ? 'toolbar-overflow-sep' : 'toolbar-separator'} />
-
+  const colourControls = (mode: ToolbarLabelMode, showPopups: boolean) => (
       <div className="toolbar-group" style={{ position: 'relative' }}>
         <button
           className="toolbar-btn"
@@ -1065,7 +1084,16 @@ const ControlBar: React.FC<ControlBarProps> = ({ editor, bar, items, hidden, edi
           />
         )}
       </div>
+  );
 
+  const renderFormat = (mode: ToolbarLabelMode, inOverflow: boolean, showPopups: boolean) => (
+    <React.Fragment key="format">
+      <div className="toolbar-group">
+        {basicMarks(mode)}
+        {extraMarks(mode)}
+      </div>
+      <div className={inOverflow ? 'toolbar-overflow-sep' : 'toolbar-separator'} />
+      {colourControls(mode, showPopups)}
       <div className={inOverflow ? 'toolbar-overflow-sep' : 'toolbar-separator'} />
 
       <LanguageSelector editor={editor} activeElement={activeElement} />
@@ -1091,6 +1119,28 @@ const ControlBar: React.FC<ControlBarProps> = ({ editor, bar, items, hidden, edi
       {alignButton(mode, 'center', <FaAlignCenter />, t('toolbar.alignCenter'), t('layout.labels.alignCenter'))}
       {alignButton(mode, 'right', <FaAlignRight />, t('toolbar.alignRight'), t('layout.labels.alignRight'))}
       {alignButton(mode, 'justify', <FaAlignJustify />, t('toolbar.justify'), t('layout.labels.justify'))}
+    </div>
+  );
+
+  /** Bold, italic and underline, and every other formatting control behind ▾. */
+  const renderBasics = (mode: ToolbarLabelMode, inOverflow: boolean) => (
+    <div className="toolbar-group" key="basics">
+      {basicMarks(mode)}
+      {inOverflow ? <>{extraMarks(mode)}{colourControls(mode, true)}</> : (
+        <BarPopover label={t('layout.labels.moreFormatting')} popupClassName="bar-popover-formatting"
+          onOpenChange={(open) => { setBasicsOpen(open); closeTextColor(); closeBgColor(); }}>
+          {() => (
+            <>
+              <div className="bar-popover-row">{renderFont('none', false)}{renderFontSize('none', false)}</div>
+              <div className="bar-popover-row">
+                <div className="toolbar-group">{extraMarks('icon')}</div>
+                {colourControls('icon', true)}
+              </div>
+              <div className="bar-popover-row">{renderAlignment('icon')}<LanguageSelector editor={editor} activeElement={activeElement} /></div>
+            </>
+          )}
+        </BarPopover>
+      )}
     </div>
   );
 
@@ -1169,10 +1219,18 @@ const ControlBar: React.FC<ControlBarProps> = ({ editor, bar, items, hidden, edi
       case 'font-size': return renderFontSize(mode, inOverflow);
       // When the inline copy is folded away its colour popups must not stay
       // mounted, or a hidden button would own the open picker.
-      case 'format': return renderFormat(mode, inOverflow, inOverflow || !hiddenItems.has('format'));
+      case 'format': return renderFormat(mode, inOverflow, !basicsOpen && (inOverflow || !hiddenItems.has('format')));
+      case 'basics': return renderBasics(mode, inOverflow);
       case 'align': return renderAlignment(mode);
       case 'search': return renderSearch(mode, inOverflow);
       case 'notes': return renderNotes(mode, inOverflow);
+      case 'add-note':
+        return <div className="toolbar-group" key="add-note" onMouseDown={(e) => e.preventDefault()}>
+          {plainButton('add-note', mode, <FaCommentMedical />, t('layout.labels.addNote'), t('layout.items.addNote.description'),
+            () => { if (editor) addScriptNoteAtSelection(editor); closeOverflow(inOverflow); }, { disabled: !editor?.isEditable })}
+        </div>;
+      case 'view-switch': return <ViewSwitch key="view-switch" label={mode} onDone={() => closeOverflow(inOverflow)} />;
+      case 'focus': return <FocusControl key="focus" label={mode} />;
       case 'document': return renderDocument(mode, inOverflow);
       case 'title-page':
         return <div className="toolbar-group" key="title-page">

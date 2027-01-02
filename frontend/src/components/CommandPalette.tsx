@@ -9,12 +9,14 @@ interface CommandPaletteProps {
   commands: PaletteCommand[];
   onRun: (command: PaletteCommand) => void;
   onClose: () => void;
+  /** Opens Find for the script itself, which this box does not search. */
+  onFindInScript?: () => void;
 }
 
 const PAGE = 8;
 
 /** A search box over every menu command (issue #634). The keyboard stays in the box; the arrows move the choice. */
-const CommandPalette: React.FC<CommandPaletteProps> = ({ commands, onRun, onClose }) => {
+const CommandPalette: React.FC<CommandPaletteProps> = ({ commands, onRun, onClose, onFindInScript }) => {
   const { t } = useTranslation('menu');
   const id = useId();
   const [query, setQuery] = useState('');
@@ -57,6 +59,8 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({ commands, onRun, onClos
   return createPortal(
     <ModalOverlay className="dialog-overlay command-palette-overlay" dialogLabel={title} onClick={onClose}>
       <div className="dialog-box command-palette" onClick={(e) => e.stopPropagation()}>
+        <div className="command-palette-box">
+        <span className="command-palette-chip" aria-hidden="true">{t('palette.commands')}</span>
         <input
           type="text"
           role="combobox"
@@ -77,6 +81,7 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({ commands, onRun, onClos
           onChange={(e) => { setQuery(e.target.value); setSelected(0); }}
           onKeyDown={onKeyDown}
         />
+        </div>
         <ul id={`${id}-list`} ref={listRef} role="listbox" aria-label={title} className="command-palette-list">
           {results.map(({ id: key, label, path, item }, index) => (
             <li
@@ -100,6 +105,12 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({ commands, onRun, onClos
             </li>
           ))}
         </ul>
+        {onFindInScript && (
+          <div className="command-palette-foot">
+            <span>{t('palette.commandsOnly')}</span>
+            <button type="button" onClick={onFindInScript}>{t('palette.findInScript')}</button>
+          </div>
+        )}
         <div role="status" className={results.length ? undefined : 'command-palette-empty'}>
           {results.length ? '' : t('palette.nothing', { query: query.trim() })}
         </div>

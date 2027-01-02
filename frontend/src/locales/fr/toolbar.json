@@ -142,8 +142,8 @@
   "layout": {
     "title": "Disposition",
     "tabs": {
-      "panels": "Panneaux",
-      "toolbar": "Barre d’outils et barre d’état"
+      "panels": "Panneaux latéraux",
+      "toolbar": "Barre d’outils"
     },
     "quickSwitch": "Changement rapide de disposition",
     "close": "Fermer",
@@ -155,14 +155,16 @@
       "nav-end": "Navigateur à droite",
       "nav-bottom": "Navigateur en bas",
       "split": "Navigateur réparti",
-      "custom": "Personnalisée"
+      "custom": "Personnalisée",
+      "sidebar": "Barre latérale"
     },
     "presetHints": {
-      "classic": "La disposition habituelle",
+      "classic": "La disposition de la version 2",
       "nav-end": "Tout le navigateur à droite",
       "nav-bottom": "Le navigateur sous la page",
       "split": "Ses panneaux répartis",
-      "saved": "Enregistrée sur cet appareil"
+      "saved": "Enregistrée sur cet appareil",
+      "sidebar": "Des icônes à droite, un panneau à la fois"
     },
     "docks": {
       "left": "Gauche",
@@ -214,7 +216,7 @@
       "toolbarButtonHint": "Ouvre {{name}}, où qu’il soit placé.",
       "navigatorTag": "Navigateur",
       "addOnTag": "Module",
-      "reset": "Revenir à Classique",
+      "reset": "Rétablir Barre latérale",
       "dragGroup": "Déplacer le groupe {{name}}",
       "dragPanel": "Déplacer {{name}}",
       "moveGroupTo": "Où s’ouvre le groupe {{name}}",
@@ -296,7 +298,9 @@
       "center": "Milieu",
       "footerOnly": "Les lignes d’état vont uniquement dans la barre d’état.",
       "narrowFooterNote": "Sur un téléphone ou une fenêtre étroite, la barre d’état garde sa ligne d’état. Ses commandes, son centre et la couleur de révision s’ouvrent dans une rangée au-dessus, avec la flèche à son extrémité.",
-      "phoneIconsNote": "Sur un téléphone, la barre d’outils n’affiche que des icônes : une seule rangée n’a pas la place pour les noms."
+      "phoneIconsNote": "Sur un téléphone, la barre d’outils n’affiche que des icônes : une seule rangée n’a pas la place pour les noms.",
+      "zoomMenu": "Menu déroulant",
+      "statusRest": "Ouvrir les lignes non affichées avec la flèche du bout"
     },
     "modes": {
       "icon": "Icône",
@@ -308,13 +312,15 @@
       "default": "Par défaut",
       "writing": "Écriture",
       "review": "Relecture",
-      "everything": "Tout"
+      "everything": "Tout",
+      "classic": "Classique"
     },
     "toolbarPresetHints": {
-      "default": "Les deux barres exactement comme elles l’ont toujours été.",
+      "default": "Ce dont la plupart se servent, le reste à un clic.",
       "writing": "Seulement les commandes utiles pendant l’écriture, avec le zoom dans la barre d’état.",
       "review": "Fichiers, vues, notes et sélecteur de disposition.",
-      "everything": "Toutes les commandes intégrées."
+      "everything": "Toutes les commandes intégrées.",
+      "classic": "Les deux barres telles qu’elles étaient dans la version 2."
     },
     "items": {
       "undoRedo": {
@@ -422,6 +428,22 @@
       "statusPage": {
         "label": "Page",
         "description": "La page où se trouve le curseur, et leur nombre."
+      },
+      "basics": {
+        "label": "Gras, italique, souligné",
+        "description": "Les trois styles les plus courants ; polices, tailles, couleurs et alignement derrière ▾."
+      },
+      "addNote": {
+        "label": "Ajouter une note",
+        "description": "Placer une note sur les mots sélectionnés ou la ligne en cours."
+      },
+      "viewSwitch": {
+        "label": "Scénario, fiches, tableau, plan",
+        "description": "Passer du scénario aux fiches, au tableau des temps forts et au plan."
+      },
+      "focus": {
+        "label": "Mode concentration",
+        "description": "Rien que la page, en plein écran ; les options derrière ▾."
       }
     },
     "labels": {
@@ -459,7 +481,10 @@
       "switchToDark": "Passer au thème sombre",
       "navigator": "Navigateur",
       "zoomOut": "Zoom arrière",
-      "zoomIn": "Zoom avant"
+      "zoomIn": "Zoom avant",
+      "focusOptions": "Options du mode concentration",
+      "moreFormatting": "Plus de mise en forme",
+      "addNote": "Ajouter une note"
     },
     "views": {
       "script": "Scénario",
@@ -473,6 +498,21 @@
       "over": "{{name}} est au-dessus de {{target}}.",
       "dropped": "{{name}} déposé sur {{target}}.",
       "cancelled": "Le déplacement de {{name}} a été annulé."
+    },
+    "sideBar": {
+      "title": "Barre latérale",
+      "customise": "Personnaliser la barre latérale",
+      "onePanel": "Ouvrir un seul panneau à la fois",
+      "show": "Afficher la barre latérale des icônes de panneaux"
+    },
+    "titleBar": {
+      "heading": "La barre du haut affiche",
+      "document": "Nom du scénario",
+      "save": "Voyant d’enregistrement",
+      "command": "Trouver une commande",
+      "share": "Partager",
+      "settings": "Réglages",
+      "account": "Compte"
     }
   }
 }

@@ -47,6 +47,7 @@ import { normalizeNoteThread, type NoteThread } from '../utils/noteThreads';
 import type { StoryRole } from '../utils/setupPayoff';
 import type { ContentMark } from '../utils/contentNotes';
 import {
+  classicToolbarLayout,
   defaultToolbarLayout,
   findToolbarPreset,
   normaliseSavedToolbarLayouts,
@@ -55,6 +56,7 @@ import {
   type ToolbarLayoutState,
 } from '../utils/toolbarLayout';
 import {
+  DEFAULT_WORKSPACE_PRESET,
   isWorkspacePreset,
   NAVIGATOR_PANELS,
   normaliseSavedWorkspaceLayouts,
@@ -174,6 +176,9 @@ function saveViewState(patch: Partial<ViewState>) {
   } catch { /* localStorage unavailable */ }
 }
 const _vs = loadViewState();
+
+/** A toolbar layout saved by 2.x, whose default preset is now called Classic. */
+const savedByTwo = (layout: unknown) => !!layout && ((layout as { version?: number }).version ?? 1) < 3;
 
 /** A deep copy of plain saved data, so a stored layout never shares arrays with the live one. */
 function structuredCloneSafe<T>(value: T): T {
@@ -1451,8 +1456,8 @@ interface EditorState {
   dockActive: Record<string, string>;
   setDockActive: (groupId: string, panel: string) => void;
   /** View → Layout…: which tab of the Layout dialog is open, if it is. */
-  layoutDialog: null | 'panels' | 'toolbar';
-  setLayoutDialog: (tab: null | 'panels' | 'toolbar') => void;
+  layoutDialog: null | 'panels' | 'toolbar' | 'status';
+  setLayoutDialog: (tab: null | 'panels' | 'toolbar' | 'status') => void;
   /**
    * View → Focus Mode: full screen, menus and panels out of the way. Not
    * saved — every launch starts with the normal window. Its two options are.
@@ -2475,15 +2480,20 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
   applyToolbarPreset: (preset) => {
     const found = findToolbarPreset(preset);
     if (!found) return;
-    // The default preset is today's bars exactly, labels and sides included.
-    const layout: ToolbarLayoutState = found.id === 'default'
-      ? defaultToolbarLayout()
-      : { ...get().toolbarLayout, bars: { top: [...found.bars.top], bottom: [...found.bars.bottom] } };
+    // Default and Classic are the app's own bars exactly, labels and sides
+    // included. What the writer took off the title bar stays off.
+    const current = get().toolbarLayout;
+    const bars = { top: [...found.bars.top], bottom: [...found.bars.bottom] };
+    const own = found.id === 'default' ? defaultToolbarLayout() : found.id === 'classic' ? classicToolbarLayout() : null;
+    const layout: ToolbarLayoutState = own
+      ? { ...own, ...(current.titleHidden ? { titleHidden: current.titleHidden } : {}) }
+      : { ...current, bars };
     set({ toolbarLayout: layout, toolbarPreset: found.id });
     saveViewState({ toolbarLayout: layout, toolbarPreset: found.id });
   },
-  // An unset preset means the writer has never arranged the bars.
-  toolbarPreset: _vs.toolbarPreset ?? 'default',
+  // An unset preset means the writer has never arranged the bars. A layout
+  // saved as 2.x's default keeps its bars, under the name they have now.
+  toolbarPreset: _vs.toolbarPreset === 'default' && savedByTwo(_vs.toolbarLayout) ? 'classic' : _vs.toolbarPreset ?? 'default',
   savedToolbarLayouts: normaliseSavedToolbarLayouts(_vs.toolbarLayouts),
   saveToolbarLayout: (label) => {
     const clean = label.trim().slice(0, 40);
@@ -2498,7 +2508,7 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
   applySavedToolbarLayout: (id) => {
     const saved = get().savedToolbarLayouts.find((entry) => entry.id === id);
     if (!saved) return;
-    const layout: ToolbarLayoutState = structuredCloneSafe({ version: saved.version, bars: saved.bars, options: saved.options, labels: saved.labels });
+    const layout: ToolbarLayoutState = structuredCloneSafe({ version: saved.version, bars: saved.bars, options: saved.options, labels: saved.labels, ...(saved.titleHidden ? { titleHidden: saved.titleHidden } : {}), ...(saved.statusRest ? { statusRest: true } : {}) });
     set({ toolbarLayout: layout, toolbarPreset: id });
     saveViewState({ toolbarLayout: layout, toolbarPreset: id });
   },
@@ -2513,7 +2523,7 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
     set({ workspaceLayout: layout, workspacePreset: 'custom', navigatorClosed: [] });
     saveViewState({ workspaceLayout: layout, workspacePreset: 'custom', navigatorClosed: [] });
   },
-  workspacePreset: _vs.workspacePreset ?? 'classic',
+  workspacePreset: _vs.workspacePreset ?? DEFAULT_WORKSPACE_PRESET,
   applyWorkspacePreset: (id) => {
     const saved = get().savedWorkspaceLayouts.find((entry) => entry.id === id);
     const layout = isWorkspacePreset(id) ? workspacePreset(id) : saved ? structuredCloneSafe(saved.layout) : null;

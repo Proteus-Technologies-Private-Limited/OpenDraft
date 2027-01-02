@@ -456,7 +456,8 @@
     "midnightTip": "Dark pages in a softer gray, for a dim room",
     "typewriterMarkOff": "No Writing-Line Mark",
     "typewriterMarkUnderline": "Underline the Writing Line",
-    "typewriterMarkFrame": "Frame the Writing Line"
+    "typewriterMarkFrame": "Frame the Writing Line",
+    "sidePanel": "Side Panel"
   },
   "tools": {
     "tools": "Tools",
@@ -550,7 +551,10 @@
     "selfCheckTip": "Answer the questions a reader is likely to ask before you send the script out, and compare your answers draft by draft"
   },
   "palette": {
-    "nothing": "No command matches “{{query}}”"
+    "nothing": "No command matches “{{query}}”",
+    "commands": "Commands",
+    "commandsOnly": "Searches commands, not your script",
+    "findInScript": "Find in the script instead"
   },
   "help": {
     "help": "Help",
@@ -660,5 +664,17 @@
   },
   "project": {
     "menu": "Project"
+  },
+  "story": {
+    "story": "Story"
+  },
+  "production": {
+    "elementNumbers": "Element Numbers",
+    "checkAndReport": "Check and Report"
+  },
+  "titleBar": {
+    "share": "Share",
+    "shareTip": "Write together or send a copy to read",
+    "commandTip": "Every menu command, by name. To find words in the script, use Find."
   }
 }

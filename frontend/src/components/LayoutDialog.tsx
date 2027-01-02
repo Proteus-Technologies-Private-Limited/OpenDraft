@@ -15,6 +15,7 @@ import { useLayoutFocus } from './layout/useLayoutFocus';
 import { focusableElements } from '../utils/modalAccessibility';
 import BarsTab from './layout/BarsTab';
 import { useWorkspaceLayoutChoices } from './toolbar/toolbarMeta';
+import { DEFAULT_WORKSPACE_PRESET } from '../utils/workspaceLayout';
 import { useWorkspaceDocksAvailable } from '../hooks/useWorkspaceDocks';
 import '../styles/workspaceLayout.css';
 
@@ -48,10 +49,11 @@ const LayoutDialog: React.FC = () => {
   }, [layoutDialog, setLayoutDialog]);
 
   if (!layoutDialog) return null;
-  const activeTab = docksAvailable ? layoutDialog : 'toolbar';
+  const activeTab = docksAvailable || layoutDialog !== 'panels' ? layoutDialog : 'toolbar';
   const tabs = [
-    ...(docksAvailable ? [{ id: 'panels' as const, label: t('layout.tabs.panels') }] : []),
     { id: 'toolbar' as const, label: t('layout.tabs.toolbar') },
+    ...(docksAvailable ? [{ id: 'panels' as const, label: t('layout.tabs.panels') }] : []),
+    { id: 'status' as const, label: t('layout.toolbarTab.onFooter') },
   ];
   const known = layouts.some((choice) => choice.id === workspacePreset);
 
@@ -122,13 +124,13 @@ const LayoutDialog: React.FC = () => {
             }}>
             {tab.id === activeTab && (tab.id === 'panels'
               ? <PanelsTab layout={workspaceLayout} setLayout={setWorkspaceLayout} />
-              : <BarsTab state={toolbarLayout} setState={setToolbarLayout} />)}
+              : <BarsTab bar={tab.id === 'status' ? 'bottom' : 'top'} state={toolbarLayout} setState={setToolbarLayout} />)}
           </div>
         ))}
 
         <div className="layout-dialog-footer">
           {activeTab === 'panels' ? (
-            <button type="button" className="layout-link" onClick={() => applyWorkspacePreset('classic')}>{t('layout.panelsTab.reset')}</button>
+            <button type="button" className="layout-link" onClick={() => applyWorkspacePreset(DEFAULT_WORKSPACE_PRESET)}>{t('layout.panelsTab.reset')}</button>
           ) : (
             <button type="button" className="layout-link" onClick={() => applyToolbarPreset('default')}>{t('layout.toolbarTab.reset')}</button>
           )}

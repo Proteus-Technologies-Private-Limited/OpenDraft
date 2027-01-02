@@ -461,7 +461,8 @@
     "midnightTip": "Pages sombres dans un gris plus doux, pour une pièce peu éclairée",
     "typewriterMarkOff": "Pas de repère sur la ligne d’écriture",
     "typewriterMarkUnderline": "Souligner la ligne d’écriture",
-    "typewriterMarkFrame": "Encadrer la ligne d’écriture"
+    "typewriterMarkFrame": "Encadrer la ligne d’écriture",
+    "sidePanel": "Panneau latéral"
   },
   "tools": {
     "tools": "Outils",
@@ -555,7 +556,10 @@
     "selfCheckTip": "Répondre aux questions qu’un lecteur se posera sans doute avant d’envoyer le scénario, et comparer vos réponses d’une version à l’autre"
   },
   "palette": {
-    "nothing": "Aucune commande ne correspond à « {{query}} »"
+    "nothing": "Aucune commande ne correspond à « {{query}} »",
+    "commands": "Commandes",
+    "commandsOnly": "Cherche les commandes, pas dans votre scénario",
+    "findInScript": "Chercher plutôt dans le scénario"
   },
   "help": {
     "help": "Aide",
@@ -667,5 +671,17 @@
   },
   "project": {
     "menu": "Projet"
+  },
+  "story": {
+    "story": "Histoire"
+  },
+  "production": {
+    "elementNumbers": "Numéros d’éléments",
+    "checkAndReport": "Vérifier et analyser"
+  },
+  "titleBar": {
+    "share": "Partager",
+    "shareTip": "Écrire à plusieurs ou envoyer un exemplaire à lire",
+    "commandTip": "Toutes les commandes des menus, par leur nom. Pour chercher des mots dans le scénario, utilisez Rechercher."
   }
 }

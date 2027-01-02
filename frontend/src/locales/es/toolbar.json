@@ -142,8 +142,8 @@
   "layout": {
     "title": "Disposición",
     "tabs": {
-      "panels": "Paneles",
-      "toolbar": "Barras de herramientas y de estado"
+      "panels": "Paneles laterales",
+      "toolbar": "Barra de herramientas"
     },
     "quickSwitch": "Cambio rápido de disposición",
     "close": "Cerrar",
@@ -155,14 +155,16 @@
       "nav-end": "Navegador a la derecha",
       "nav-bottom": "Navegador abajo",
       "split": "Navegador dividido",
-      "custom": "Personalizada"
+      "custom": "Personalizada",
+      "sidebar": "Barra lateral"
     },
     "presetHints": {
-      "classic": "La disposición de siempre",
+      "classic": "La disposición de la versión 2",
       "nav-end": "Todo el Navegador a la derecha",
       "nav-bottom": "El Navegador debajo de la página",
       "split": "Sus paneles repartidos",
-      "saved": "Guardada en este dispositivo"
+      "saved": "Guardada en este dispositivo",
+      "sidebar": "Iconos a la derecha, un panel a la vez"
     },
     "docks": {
       "left": "Izquierda",
@@ -214,7 +216,7 @@
       "toolbarButtonHint": "Abre {{name}} esté donde esté.",
       "navigatorTag": "Navegador",
       "addOnTag": "Complemento",
-      "reset": "Restablecer a Clásica",
+      "reset": "Restablecer a Barra lateral",
       "dragGroup": "Mover el grupo {{name}}",
       "dragPanel": "Mover {{name}}",
       "moveGroupTo": "Dónde se abre el grupo {{name}}",
@@ -296,7 +298,9 @@
       "center": "Centro",
       "footerOnly": "Las líneas de estado solo van en la barra de estado.",
       "narrowFooterNote": "En un teléfono o una ventana estrecha, la barra de estado conserva su línea de estado. Sus controles, su centro y el color de revisión se abren en una fila encima con la flecha del extremo.",
-      "phoneIconsNote": "En un teléfono la barra de herramientas solo muestra iconos: en una fila no caben los nombres."
+      "phoneIconsNote": "En un teléfono la barra de herramientas solo muestra iconos: en una fila no caben los nombres.",
+      "zoomMenu": "Menú",
+      "statusRest": "Abrir las líneas que no se muestran desde la flecha del final"
     },
     "modes": {
       "icon": "Icono",
@@ -308,13 +312,15 @@
       "default": "Predeterminada",
       "writing": "Escritura",
       "review": "Revisión",
-      "everything": "Todo"
+      "everything": "Todo",
+      "classic": "Clásica"
     },
     "toolbarPresetHints": {
-      "default": "Las dos barras exactamente como siempre.",
+      "default": "Lo que usa la mayoría, con el resto a un clic.",
       "writing": "Solo los controles que se usan al escribir, con el zoom en la barra de estado.",
       "review": "Archivos, vistas, notas y el selector de disposición.",
-      "everything": "Todos los controles integrados."
+      "everything": "Todos los controles integrados.",
+      "classic": "Ambas barras como estaban en la versión 2."
     },
     "items": {
       "undoRedo": {
@@ -422,6 +428,22 @@
       "statusPage": {
         "label": "Página",
         "description": "La página en la que está el cursor y cuántas hay."
+      },
+      "basics": {
+        "label": "Negrita, cursiva, subrayado",
+        "description": "Los tres estilos más usados, con fuentes, tamaños, colores y alineación tras ▾."
+      },
+      "addNote": {
+        "label": "Añadir nota",
+        "description": "Pon una nota en las palabras seleccionadas o en la línea actual."
+      },
+      "viewSwitch": {
+        "label": "Guion, fichas, tablero, esquema",
+        "description": "Cambia entre el guion, las fichas, el tablero de beats y el esquema."
+      },
+      "focus": {
+        "label": "Modo de concentración",
+        "description": "Solo la página, a pantalla completa, con sus opciones tras ▾."
       }
     },
     "labels": {
@@ -459,7 +481,10 @@
       "switchToDark": "Cambiar al tema oscuro",
       "navigator": "Navegador",
       "zoomOut": "Reducir",
-      "zoomIn": "Ampliar"
+      "zoomIn": "Ampliar",
+      "focusOptions": "Opciones del modo de concentración",
+      "moreFormatting": "Más formato",
+      "addNote": "Añadir nota"
     },
     "views": {
       "script": "Guion",
@@ -473,6 +498,21 @@
       "over": "{{name}} está sobre {{target}}.",
       "dropped": "{{name}} se soltó en {{target}}.",
       "cancelled": "Se canceló el movimiento de {{name}}."
+    },
+    "sideBar": {
+      "title": "Barra lateral",
+      "customise": "Personalizar la barra lateral",
+      "onePanel": "Abrir un panel a la vez",
+      "show": "Mostrar la barra lateral de iconos de paneles"
+    },
+    "titleBar": {
+      "heading": "La barra superior muestra",
+      "document": "Nombre del guion",
+      "save": "Luz de guardado",
+      "command": "Buscar un comando",
+      "share": "Compartir",
+      "settings": "Ajustes",
+      "account": "Cuenta"
     }
   }
 }

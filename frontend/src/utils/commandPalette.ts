@@ -27,6 +27,19 @@ export function collectCommands(sections: Pick<MenuSection, 'id' | 'label' | 'it
   return out;
 }
 
+/** The menu item with this id, wherever the menus keep it. */
+export function findMenuItem(sections: Pick<MenuSection, 'items'>[], id: string): MenuItem | undefined {
+  const look = (items: MenuItem[]): MenuItem | undefined => {
+    for (const item of items) {
+      if (item.id === id) return item;
+      const inside = item.children && look(item.children);
+      if (inside) return inside;
+    }
+    return undefined;
+  };
+  return look(sections.flatMap((section) => section.items));
+}
+
 const startsWord = (text: string, part: string): boolean => {
   for (let at = text.indexOf(part); at >= 0; at = text.indexOf(part, at + 1)) {
     if (at === 0 || !/[\p{L}\p{M}\p{N}]$/u.test(text.slice(0, at))) return true;

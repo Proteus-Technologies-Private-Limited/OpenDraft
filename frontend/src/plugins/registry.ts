@@ -38,7 +38,11 @@ export function resolvePluginText(key: string | undefined, fallback: string): st
 
 // ── Plugin types ──
 
-export type MenuSection = 'File' | 'Edit' | 'Format' | 'View' | 'Production' | 'Tools' | 'Help';
+/**
+ * Where an add-on's commands go. `Tools` was split into Story and Production
+ * in 3.0; it still works, and puts them in Story.
+ */
+export type MenuSection = 'File' | 'Edit' | 'Format' | 'View' | 'Story' | 'Production' | 'Tools' | 'Help';
 
 export interface PluginContext {
   /**

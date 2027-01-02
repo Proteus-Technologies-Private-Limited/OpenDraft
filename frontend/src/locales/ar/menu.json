@@ -476,7 +476,8 @@
     "midnightTip": "صفحات داكنة بلون رمادي أنعم، لغرفة خافتة الإضاءة",
     "typewriterMarkOff": "بلا علامة لسطر الكتابة",
     "typewriterMarkUnderline": "تسطير سطر الكتابة",
-    "typewriterMarkFrame": "تأطير سطر الكتابة"
+    "typewriterMarkFrame": "تأطير سطر الكتابة",
+    "sidePanel": "اللوحة الجانبية"
   },
   "tools": {
     "tools": "أدوات",
@@ -570,7 +571,10 @@
     "selfCheckTip": "أجب عن الأسئلة التي يُرجَّح أن يطرحها القارئ قبل إرسال النص، وقارن إجاباتك بين المسودات"
   },
   "palette": {
-    "nothing": "لا يوجد أمر يطابق “{{query}}”"
+    "nothing": "لا يوجد أمر يطابق “{{query}}”",
+    "commands": "الأوامر",
+    "commandsOnly": "يبحث في الأوامر، لا في نصك",
+    "findInScript": "البحث في النص بدلًا من ذلك"
   },
   "help": {
     "help": "مساعدة",
@@ -688,5 +692,17 @@
   },
   "project": {
     "menu": "المشروع"
+  },
+  "story": {
+    "story": "القصة"
+  },
+  "production": {
+    "elementNumbers": "أرقام العناصر",
+    "checkAndReport": "الفحص والتقارير"
+  },
+  "titleBar": {
+    "share": "مشاركة",
+    "shareTip": "اكتبوا معًا أو أرسل نسخة للقراءة",
+    "commandTip": "كل أوامر القوائم بالاسم. للبحث عن كلمات في النص استخدم «بحث»."
   }
 }
