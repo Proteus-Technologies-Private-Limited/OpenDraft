@@ -206,4 +206,105 @@ describe('Table Read navigation through document edits', () => {
     await vi.waitFor(() => expect(store.getState()).toMatchObject({ status: 'idle', lines: [] }));
     expect(starts()).toHaveLength(1);
   });
+
+  /** What a co-writer's edit looks like here: y-prosemirror replaces the whole document. */
+  const fromCoWriter = (texts: string[]) => dispatch(state.tr
+    .replaceWith(0, state.doc.content.size, texts.map(action)).setMeta('y-sync$', { isChangeOrigin: true }));
+  const settle = () => vi.advanceTimersByTimeAsync(1000);
+  const shown = () => store.getState().lines.map((l) => l.text);
+
+  it('keeps its place when a co-writer changes another line', async () => {
+    fixture.kind = 'ai';
+    player.play(editor, 1);
+    await vi.waitFor(() => expect(fixture.speak).toHaveBeenCalledTimes(1));
+    fromCoWriter(['Inserted before.', ...original]);
+    player.pause();
+    player.resume();
+    await vi.waitFor(() => expect(fixture.speak).toHaveBeenCalledTimes(2));
+    expect(fixture.speak.mock.calls[1][0]).toBe(original[1]);
+    expect(store.getState().current).toBe(2);
+  });
+
+  it('shows what is written while the panel is open, and stays on its line', async () => {
+    player.jumpTo(1);
+    prepend('Typed above.', false);
+    await settle();
+    expect(shown()).toEqual(['Typed above.', ...original]);
+    expect(store.getState()).toMatchObject({ status: 'idle', current: 2 });
+    fromCoWriter(['Typed above.', 'By a co-writer.', ...original]);
+    await settle();
+    expect(shown()).toEqual(['Typed above.', 'By a co-writer.', ...original]);
+    expect(store.getState().current).toBe(3);
+  });
+
+  it('fills a panel opened on a blank script, ready to read from the top', async () => {
+    player.teardown();
+    state = EditorState.create({ schema, doc: schema.nodes.doc.create(null, [schema.nodes.action.create()]) });
+    player.prepare(editor);
+    expect(shown()).toEqual([]);
+    dispatch(state.tr.replaceWith(0, state.doc.content.size, original.map(action)));
+    await settle();
+    expect(shown()).toEqual(original);
+    expect(store.getState().current).toBe(0);
+  });
+
+  it('starts from the top of a script that replaced the one it had', async () => {
+    player.jumpTo(2);
+    dispatch(state.tr.replaceWith(0, state.doc.content.size, ['New one.', 'New two.'].map(action)));
+    await settle();
+    expect(shown()).toEqual(['New one.', 'New two.']);
+    expect(store.getState().current).toBe(0);
+  });
+
+  it('empties when the script is cleared while paused', async () => {
+    fixture.kind = 'ai';
+    player.play(editor, 1);
+    await vi.waitFor(() => expect(fixture.speak).toHaveBeenCalledTimes(1));
+    player.pause();
+    dispatch(state.tr.replaceWith(0, state.doc.content.size, schema.nodes.action.create()));
+    await settle();
+    expect(store.getState()).toMatchObject({ status: 'idle', lines: [], current: 0 });
+  });
+
+  it('does not interrupt a read: the edit waits for a pause, then Resume starts the line again', async () => {
+    fixture.kind = 'ai';
+    player.play(editor, 1);
+    await vi.waitFor(() => expect(fixture.speak).toHaveBeenCalledTimes(1));
+    prepend('Typed above.', false);
+    await settle();
+    expect(fixture.speak).toHaveBeenCalledTimes(1);
+    expect(store.getState().status).toBe('playing');
+    expect(shown()).toEqual(original);
+    player.pause();
+    await settle();
+    expect(shown()).toEqual(['Typed above.', ...original]);
+    expect(store.getState()).toMatchObject({ status: 'paused', current: 2 });
+    player.resume();
+    await vi.waitFor(() => expect(fixture.speak).toHaveBeenCalledTimes(2));
+    expect(fixture.speak.mock.calls[1][0]).toBe(original[1]);
+  });
+
+  it('leaves a paused background read alone when a co-writer edits', async () => {
+    player.play(editor, 1);
+    await vi.waitFor(() => expect(starts()).toHaveLength(1));
+    player.pause();
+    await vi.waitFor(() => expect(native.status).toBe('paused'));
+    prepend('Inserted before.');
+    fixture.invoke.mockClear();
+    await settle();
+    expect(fixture.invoke.mock.calls.map(([, args]) => args.request.action).filter((a) => a !== 'snapshot')).toEqual([]);
+    expect(store.getState().status).toBe('paused');
+  });
+
+  it('never changes the script or its marks, and stops when the panel closes', async () => {
+    const sent = vi.spyOn(editor.view, 'dispatch');
+    prepend('Typed above.', false);
+    await settle();
+    expect(sent).not.toHaveBeenCalled();
+    prepend('Typed again.', false);
+    player.teardown();
+    const last = shown();
+    await settle();
+    expect(shown()).toEqual(last);
+  });
 });
