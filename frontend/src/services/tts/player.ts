@@ -11,7 +11,7 @@
 import type { Editor } from '@tiptap/react';
 import type { Transaction } from '@tiptap/pm/state';
 import type { Node as PMNode } from '@tiptap/pm/model';
-import { Mapping } from '@tiptap/pm/transform';
+import { Mapping, StepMap } from '@tiptap/pm/transform';
 import { useEditorStore } from '../../stores/editorStore';
 import { useTableReadStore, NARRATOR_KEY } from '../../stores/tableReadStore';
 import { useVoiceSettingsStore } from '../../stores/voiceSettingsStore';
@@ -44,6 +44,8 @@ function pauseAfter(line: ReadLine): number {
 }
 /** How many lines ahead to fetch for engines that synthesise remotely. */
 const PREFETCH_AHEAD = 2;
+/** How long the writer has to stop typing before the panel takes up what they wrote. */
+const FOLLOW_EDITS_MS = 400;
 
 let editorRef: Editor | null = null;
 let engine: TtsEngine | null = null;
@@ -56,6 +58,7 @@ let reached = 0;
 let anchor: number | null = null;
 let stale = false;
 let detachEditor: (() => void) | null = null;
+let followTimer: ReturnType<typeof setTimeout> | null = null;
 let nativeRead: AndroidBackgroundRead | null = null;
 /** Maps the displayed line snapshot through edits until it is rebuilt. Keep
  * it across pause/disposal so an explicit jump can resolve its own target. */
@@ -189,6 +192,69 @@ function follow(line: ReadLine) {
   }
 }
 
+/**
+ * Where a transaction moved things. Live co-writing replaces the whole document
+ * with each edit, which would send every position to the end of the script, so
+ * there it is the part that really differs.
+ */
+function movedBy(transaction: Transaction): Mapping {
+  const sync = transaction.getMeta('y-sync$') as { isChangeOrigin?: boolean } | undefined;
+  if (!sync?.isChangeOrigin) return transaction.mapping;
+  const before = transaction.before.content;
+  const after = transaction.doc.content;
+  const start = before.findDiffStart(after);
+  const end = before.findDiffEnd(after);
+  if (start === null || !end) return new Mapping();
+  // Repeated text can make the two ends overlap; push them back past the start.
+  const overlap = Math.max(0, start - Math.min(end.a, end.b));
+  return new Mapping([new StepMap([start, end.a + overlap - start, end.b + overlap - start])]);
+}
+
+/** Take up edits in the panel once the writer stops typing. */
+function followEdits() {
+  if (followTimer) clearTimeout(followTimer);
+  followTimer = setTimeout(() => {
+    followTimer = null;
+    try {
+      takeUpEdits();
+    } catch (err) {
+      console.warn('[tableRead] could not take up the edits to the script:', err);
+    }
+  }, FOLLOW_EDITS_MS);
+}
+
+/**
+ * Show the script as it is now, on the same line as before. A read under way
+ * takes up edits itself, at its next line; a background read keeps the script
+ * it was given until Resume. The editor is left alone: marking it here could
+ * blur a rehearsed speech as it is being typed.
+ */
+function takeUpEdits() {
+  const ed = editorRef;
+  const s = store();
+  if (!ed || ed.isDestroyed || !stale || nativeRead || s.status === 'playing' || s.status === 'loading') return;
+  const deleted = (l: ReadLine) => lineMapping.mapResult(l.from).deletedAcross;
+  const lines = buildReadLines(ed.state.doc, readOptions());
+  const lost = !!s.rehearsing && !lines.some((l) => l.speaker === s.rehearsing);
+  // The cue may only be half retyped: wait, rather than end the rehearsal.
+  if (lost && s.lines.some((l) => l.speaker === s.rehearsing && !deleted(l))) return;
+  const line = s.lines[s.current];
+  // A blank script, or another one in its place, has no line to stay on.
+  const current = !line || s.lines.every(deleted) ? startLine(lines, ed) : lineIndexAt(lines, lineMapping.map(line.from));
+  lineMapping = new Mapping();
+  stale = false;
+  reached = 0;
+  if (anchor !== null) anchor = lines[current]?.from ?? null;
+  store().patch({
+    lines, current, word: null,
+    ...(lost ? { rehearsing: null } : {}),
+    ...(!lines.length && s.status === 'paused' ? { status: 'idle' as const } : {}),
+  });
+  if (lost) applyHidden();
+  // New characters need a voice. Before the voices have loaded, prepare() casts them.
+  if (engine) cast(lines);
+}
+
 function attach(editor: Editor) {
   if (editorRef === editor) return;
   detachEditor?.();
@@ -196,8 +262,10 @@ function attach(editor: Editor) {
   const onTransaction = ({ transaction }: { transaction: Transaction }) => {
     if (!transaction.docChanged) return;
     stale = true;
-    if (anchor !== null) anchor = transaction.mapping.map(anchor);
-    lineMapping.appendMapping(transaction.mapping);
+    followEdits();
+    const moved = movedBy(transaction);
+    if (anchor !== null) anchor = moved.map(anchor);
+    lineMapping.appendMapping(moved);
     // Sync and its appended housekeeping keep the native snapshot playing.
     // Still map the anchor and suppress obsolete highlights until a rebuild.
     const origin = transaction.getMeta('appendedTransaction') as Transaction | undefined;
@@ -223,8 +291,15 @@ function attach(editor: Editor) {
     }
   };
   editor.on('transaction', onTransaction);
+  // Edits made during a read are still to be taken up when it pauses or ends.
+  const unsubscribe = useTableReadStore.subscribe((state, previous) => {
+    if (stale && state.status !== previous.status) followEdits();
+  });
   detachEditor = () => {
     editor.off('transaction', onTransaction);
+    unsubscribe();
+    if (followTimer) clearTimeout(followTimer);
+    followTimer = null;
     detachEditor = null;
   };
 }
@@ -410,6 +485,8 @@ async function run(startIndex: number, startOffset: number, targetPosition?: num
   // An explicit jump chooses a different anchor from ordinary Resume. Set it
   // before awaiting voices so any intervening edits map that target too.
   if (targetPosition !== undefined) anchor = targetPosition;
+  // Speeches written since the script was last marked are hidden from here on.
+  if (store().rehearsing) applyHidden();
   const myRun = runId;
   const ac = new AbortController();
   controller = ac;
@@ -663,6 +740,7 @@ export function jumpTo(index: number) {
   anchor = line.from;
   store().patch({ current, word: null, status: s.status === 'error' ? 'idle' : s.status });
   highlight({ block: { from: line.from, to: line.to }, word: null });
+  if (store().rehearsing) applyHidden();
   follow(line);
 }
 
