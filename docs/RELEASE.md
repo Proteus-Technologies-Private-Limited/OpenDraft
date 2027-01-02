@@ -340,6 +340,21 @@ App Store review or Play production by mistake.
 
 ---
 
+## Linux AppImage updates
+
+After the shared desktop updater is merged, configure its signing secrets and
+`OPENDRAFT_UPDATER_PUBLIC_KEY`, then set the repository variable
+`OPENDRAFT_LINUX_UPDATES=true`. Leave it unset for external downloads.
+Only the final AppImage, after the Wayland repair, gets a signature and JSON.
+CI verifies both against the attached AppImage before publishing the draft.
+
+Start with a manually installed, executable AppImage in a writable directory.
+Try the next stable and beta builds. Confirm that installation waits for
+**Install and restart**, preserves the file location and launches on Wayland.
+Test a read-only directory and an extracted image for graceful failure.
+For DEB and RPM, check that updates stay with the system package installer.
+The beta job omits DEB, so a DEB installation should stay on stable releases.
+
 ## Android: the Play bundle and the GitHub APKs
 
 `build-android` builds the app twice from one Gradle project, and the two

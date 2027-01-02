@@ -221,6 +221,11 @@ jobs:
         working-directory: src-tauri
         run: cargo test --locked --lib desktop_windows::tests
 
+      - name: Test the Linux updater when the shared client is present
+        if: hashFiles('.github/scripts/desktop-updater.sh') != ''
+        working-directory: src-tauri
+        run: cargo test --locked --lib --features desktop-updater desktop_update::tests
+
       - name: Type-check the Android build
         run: |
           set -euo pipefail
