@@ -14,7 +14,7 @@
   "channels": {
     "dmg": {
       "version": "2.22.0",
-      "url": "https://github.com/Proteus-Technologies-Private-Limited/OpenDraft/releases/latest/download/OpenDraft_2.22.0_aarch64.dmg"
+      "url": "https://github.com/Proteus-Technologies-Private-Limited/OpenDraft/releases/tag/v2.22.0"
     },
     "win": {
       "version": "2.22.0",

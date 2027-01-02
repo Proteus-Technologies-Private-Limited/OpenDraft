@@ -346,6 +346,20 @@ export function dismissUpdate(version: string): void {
   write(KEY_DISMISSED, version);
 }
 
+// WebKit can report an Intel user agent on Apple Silicon. The release job
+// knows which app it built, including the two different x86_64 targets.
+// Resolve on click because another build can have populated the shared cache.
+export function updatePageUrl(update: AvailableUpdate, channel: UpdateChannel, target?: string): string {
+  if (channel !== 'dmg') return update.url;
+  const base = 'https://github.com/Proteus-Technologies-Private-Limited/OpenDraft/releases';
+  const v = update.version;
+  if (!/^\d+\.\d+\.\d+(-beta\.\d+)?$/.test(v)) return base;
+  if (target !== 'aarch64' && target !== 'x64' && target !== 'x86_64-legacy') {
+    return `${base}/tag/v${v}`;
+  }
+  return `${base}/download/v${v}/OpenDraft_${v}_${target}.dmg`;
+}
+
 /**
  * Update: open the page, then snooze rather than dismiss. They may not go
  * through with it, and the store cannot tell us whether they did.
@@ -353,7 +367,7 @@ export function dismissUpdate(version: string): void {
 export async function openUpdatePage(update: AvailableUpdate): Promise<void> {
   snoozeUpdate();
   try {
-    await openExternal(update.url);
+    await openExternal(updatePageUrl(update, resolveChannel(), import.meta.env.VITE_OPENDRAFT_MAC_TARGET));
   } catch (err) {
     console.warn('[updateCheck] could not open the update page:', err);
   }

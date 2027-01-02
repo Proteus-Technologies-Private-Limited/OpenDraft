@@ -50,6 +50,7 @@ jobs:
       - name: Build frontend (targeting Safari 13 for Catalina compatibility)
         run: cd frontend && npm run build
         env:
+          VITE_OPENDRAFT_MAC_TARGET: x86_64-legacy
           BUILD_TARGET: es2019
 
       - name: Import Apple Developer certificate

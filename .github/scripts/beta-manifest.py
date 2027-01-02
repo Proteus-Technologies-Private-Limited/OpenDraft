@@ -27,7 +27,7 @@ import re
 import sys
 from pathlib import Path
 
-# channel → the asset the stable entry also points at.
+# Asset whose presence confirms a build for the channel.
 CHANNEL_ASSETS = {
     "dmg": r"_aarch64\.dmg$",
     "win": r"_x64-setup\.exe$",
@@ -79,7 +79,9 @@ def apply(manifest: dict, tag: str, assets: list[str], repo: str) -> list[str]:
             continue
         entry["beta"] = {
             "version": version,
-            "url": f"https://github.com/{repo}/releases/download/{tag}/{asset}",
+            # Older Mac clients have no architecture selector.
+            "url": (f"https://github.com/{repo}/releases/tag/{tag}" if name == "dmg"
+                    else f"https://github.com/{repo}/releases/download/{tag}/{asset}"),
         }
         log.append(f"{name}: beta {version}")
     return log

@@ -44,6 +44,10 @@ def bump_url(url: str, old: str, new: str) -> str:
     elsewhere in the URL is left alone — the filenames are of the shape
     OpenDraft_0.26.3_aarch64.dmg, so the number always sits between _ or -.
     """
+    # Older Mac clients share a single URL. Give them the download table
+    # for this release, where they can choose the right architecture.
+    if url.endswith('/releases/tag/v' + old):
+        return url[:-len(old)] + new
     return re.sub(
         r'(?<=[_-])' + re.escape(old) + r'(?=[_-])',
         new,

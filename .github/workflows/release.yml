@@ -419,6 +419,7 @@ jobs:
       - name: Build frontend
         shell: bash
         env:
+          VITE_OPENDRAFT_MAC_TARGET: ${{ runner.os == 'macOS' && 'aarch64' || '' }}
           OPENDRAFT_PLUGINS: ${{ runner.os == 'Windows' && env.OPENDRAFT_PLUGINS_WINDOWS || env.OPENDRAFT_PLUGINS }}
         run: |
           cd frontend
@@ -1388,6 +1389,8 @@ jobs:
         run: cd frontend && npm ci
 
       - name: Build frontend
+        env:
+          VITE_OPENDRAFT_MAC_TARGET: x64
         run: cd frontend && npm run build
 
       - name: Import Apple Developer certificate
@@ -1556,6 +1559,7 @@ jobs:
       - name: Build frontend (targeting Safari 13 for Catalina compatibility)
         run: cd frontend && npm run build
         env:
+          VITE_OPENDRAFT_MAC_TARGET: x86_64-legacy
           BUILD_TARGET: es2019
 
       - name: Import Apple Developer certificate

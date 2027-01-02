@@ -6,6 +6,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import {
   compareVersions,
+  updatePageUrl,
   isPrerelease,
   pickManifestEntry,
   getBetaUpdatesEnabled,
@@ -264,5 +265,24 @@ describe('checkForUpdate (forced)', () => {
     // isWeb() is true under test, so the unforced path returns without asking.
     await expect(checkForUpdate()).resolves.toMatchObject({ status: 'up-to-date' });
     expect(calls.n).toBe(0);
+  });
+});
+
+describe('Mac update downloads', () => {
+  const base = 'https://github.com/Proteus-Technologies-Private-Limited/OpenDraft/releases';
+  const url = `${base}/latest/download/OpenDraft_2.22.0_aarch64.dmg`;
+
+  it.each(['aarch64', 'x64', 'x86_64-legacy'])('selects the %s build even with an old cached URL', (target) => {
+    for (const version of ['2.22.0', '2.23.0-beta.1']) {
+      expect(updatePageUrl({ version, url }, 'dmg', target))
+        .toBe(`${base}/download/v${version}/OpenDraft_${version}_${target}.dmg`);
+    }
+  });
+
+  it('falls back to the release table and leaves store links alone', () => {
+    const update = { version: '2.22.0', url };
+    expect(updatePageUrl(update, 'dmg')).toBe(`${base}/tag/v2.22.0`);
+    const store = { ...update, url: 'https://apps.apple.com/example' };
+    expect(updatePageUrl(store, 'mas', 'x64')).toBe(store.url);
   });
 });

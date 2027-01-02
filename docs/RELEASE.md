@@ -411,6 +411,12 @@ each run, not appended to — it is derived, not authored.
 downloadable the instant CI publishes the release. Store Watch copies them onto
 the `manifest` branch on its next run after the release PR merges.
 
+Mac releases set `VITE_OPENDRAFT_MAC_TARGET` to the DMG filename suffix
+(`aarch64`, `x64` or `x86_64-legacy`) when building the frontend. Keep it
+in sync with the staging step in both release and rebuild jobs. The notice
+uses the offered tag for direct links, including betas. The shared `dmg` URL
+opens that tag’s download table for older clients that cannot select a build.
+
 **Store channels** (`ios`, `mas`, `play`) are left alone at release time,
 because Apple and Google are still reviewing. Naming the new version there would
 send people to a listing still offering the build they already have. They are

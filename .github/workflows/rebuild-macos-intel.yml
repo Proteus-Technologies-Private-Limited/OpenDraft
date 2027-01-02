@@ -73,6 +73,8 @@ jobs:
         run: cd frontend && npm ci
 
       - name: Build frontend
+        env:
+          VITE_OPENDRAFT_MAC_TARGET: x64
         run: cd frontend && npm run build
 
       - name: Import Apple Developer certificate
@@ -181,6 +183,8 @@ jobs:
         run: cd frontend && npm ci
 
       - name: Build frontend
+        env:
+          VITE_OPENDRAFT_MAC_TARGET: x86_64-legacy
         run: cd frontend && npm run build
 
       - name: Import Apple Developer certificate
