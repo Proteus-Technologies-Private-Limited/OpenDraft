@@ -471,3 +471,9 @@ export function sameWorkspaceLayout(a: WorkspaceLayout, b: WorkspaceLayout): boo
   });
   return shape(a) === shape(b);
 }
+
+/** The built-in preset or saved layout that places every panel as `layout` does. */
+export function namedLayout(layout: WorkspaceLayout, saved: SavedWorkspaceLayout[]): string | null {
+  return WORKSPACE_PRESET_IDS.find((id) => sameWorkspaceLayout(layout, workspacePreset(id)))
+    ?? saved.find((entry) => sameWorkspaceLayout(layout, entry.layout))?.id ?? null;
+}

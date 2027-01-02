@@ -700,6 +700,13 @@ html.phone .status-row-toggle { height: 22px; width: 40px; }
 @media (max-width: 1180px) { .title-command { flex-basis: 32px; } .title-command :is(.title-command-text, kbd) { display: none; } .title-document-save { font-size: 0; flex-shrink: 0; } .title-document-save .status-item { font-size: 0; } }
 @media (pointer: coarse) { .menu-bar--title :is(.title-command, .title-settings, .bar-popover-btn.title-share.has-face) { height: 44px; min-width: 44px; justify-content: center; } .menu-bar.menu-bar--title { height: 48px; } }
 .menu-bar--icons .title-share span { display: none; }
+.menu-bar--measuring, .menu-bar--measuring * { transition: none !important; }
+/* Half a foldable, by touch: a little narrower each, so Help is not pushed out of sight. */
+@media (pointer: coarse) {
+  .menu-bar--title.menu-bar--icons { gap: 2px; }
+  .menu-bar--title.menu-bar--icons :is(.title-command, .title-settings, .bar-popover-btn.title-share.has-face) { flex: none; width: 36px; min-width: 36px; padding: 0; }
+  .menu-bar--title.menu-bar--icons .menu-item { padding-inline: 9px; }
+}
 /* Less room: the menus' names stay, their icons and the buttons' words go (MenuBar measures this). */
 .menu-bar.menu-bar--title { overflow: visible; }
 .menu-bar--tight:not(.menu-bar--icons) .menu-triggers .menu-icon { display: none; }
@@ -789,6 +796,8 @@ html.keyboard-open .phone-tabs { display: none; }
 .phone-sheet-body h3 { margin: 12px 6px 6px; font-size: 12px; font-weight: 600; color: var(--fd-text-muted); }
 .phone-sheet-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(82px, 1fr)); gap: 6px; }
 .phone-sheet-grid .phone-tab { min-height: 62px; border-radius: 10px; background: var(--fd-input-bg); color: var(--fd-text); }
+/* Two lines rather than a name cut short. */
+.phone-sheet-grid .phone-tab > span:last-child { white-space: normal; text-align: center; line-height: 1.2; }
 .phone-sheet-grid .phone-tab.active { color: color-mix(in srgb, var(--fd-accent) 65%, var(--fd-text)); }
 .phone-sheet-controls .footer-controls { display: flex; flex-wrap: wrap; gap: 8px 10px; }
 .phone-sheet-controls .toolbar-separator, .phone-format-popup .toolbar-separator { display: none; }

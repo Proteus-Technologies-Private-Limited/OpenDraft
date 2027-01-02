@@ -66,6 +66,7 @@ import {
   type NavigatorPanelId,
   type SavedWorkspaceLayout,
   type WorkspaceLayout,
+  namedLayout,
 } from '../utils/workspaceLayout';
 import { formatActScenePage, type ActScene } from '../utils/actScenePages';
 import { useSettingsStore } from './settingsStore';
@@ -2528,8 +2529,10 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
   },
   workspaceLayout: normaliseWorkspaceLayout(_vs.workspaceLayout),
   setWorkspaceLayout: (layout) => {
-    set({ workspaceLayout: layout, workspacePreset: 'custom', navigatorClosed: [] });
-    saveViewState({ workspaceLayout: layout, workspacePreset: 'custom', navigatorClosed: [] });
+    // A change that is undone gives the layout its name back.
+    const workspacePreset = namedLayout(layout, get().savedWorkspaceLayouts) ?? 'custom';
+    set({ workspaceLayout: layout, workspacePreset, navigatorClosed: [] });
+    saveViewState({ workspaceLayout: layout, workspacePreset, navigatorClosed: [] });
   },
   workspacePreset: _vs.workspacePreset ?? DEFAULT_WORKSPACE_PRESET,
   applyWorkspacePreset: (id) => {

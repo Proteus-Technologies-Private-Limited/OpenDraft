@@ -5648,6 +5648,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
   const phoneScreen = usePhoneScreen();
   const narrowBar = useMediaQuery('(max-width: 768px)');
   const toolbarLayout = useEditorStore((s) => s.toolbarLayout);
+  // The title bar gains a button while the side bar is away.
+  const typingSideBar = useEditorStore((s) => s.typingSideBar);
   // Bars with none of these buttons, such as Classic, keep 2.x's narrow bar.
   const titleButtons = showsTitleItem(toolbarLayout, 'command') || showsTitleItem(toolbarLayout, 'share') || showsTitleItem(toolbarLayout, 'settings');
   const titleExtras = toolbarMode !== 'hidden' && !phoneScreen && (titleButtons || (!narrowBar && foldState.fold !== 'book'));
@@ -5664,12 +5666,15 @@ const MenuBar: React.FC<MenuBarProps> = ({
     const fitTitle = () => {
       const over = () => bar.scrollWidth > bar.clientWidth + 1;
       bar.classList.remove('menu-bar--icons', 'menu-bar--tight', 'menu-bar--scroll');
+      // Reduced motion gives every property a tiny transition, and a width read during one is the old width.
+      bar.classList.add('menu-bar--measuring');
       let next: typeof titleFit = 'full';
       // Half a foldable held like a book fits every menu only as icons.
       const book = over() && document.documentElement.classList.contains('fold-book');
       if (over()) { next = 'tight'; bar.classList.add('menu-bar--tight'); }
       if (book) bar.classList.add('menu-bar--icons');
       if (next === 'tight' && over()) { next = 'scroll'; bar.classList.add('menu-bar--scroll'); }
+      bar.classList.remove('menu-bar--measuring');
       setTitleFit(next);
       setMenuIconsOnly(book);
     };
@@ -5703,7 +5708,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     const observer = new ResizeObserver(fit);
     observer.observe(bar);
     return () => observer.disconnect();
-  }, [toolbarMode, menuI18n.language, menus.length, foldState.fold, titleExtras, toolbarLayout]);
+  }, [toolbarMode, menuI18n.language, menus.length, foldState.fold, titleExtras, toolbarLayout, typingSideBar]);
 
   const menuBarClass = `${toolbarMode === 'comfortable' ? 'menu-bar chrome-comfortable' : 'menu-bar'}${titleExtras ? ' menu-bar--title' : ''}${titleExtras && titleFit !== 'full' ? ' menu-bar--tight' : ''}${titleExtras && titleFit === 'scroll' ? ' menu-bar--scroll' : ''}${menuIconsOnly ? ' menu-bar--icons' : ''}`;
 

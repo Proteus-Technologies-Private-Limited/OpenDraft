@@ -16,6 +16,7 @@ import {
   normaliseWorkspaceLayout,
   placeOfPanel,
   renameGroup,
+  namedLayout,
   sameWorkspaceLayout,
   setGroupMode,
   setSideBar,
@@ -181,5 +182,14 @@ describe('workspace layout', () => {
     expect(placeOfPanel(layoutWithStrayPanels(layout, () => false), 'notes')).toBe('hidden');
     const classic = workspacePreset('classic');
     expect(layoutWithStrayPanels(classic, () => true)).toBe(classic);
+  });
+});
+
+describe('namedLayout', () => {
+  it('knows a built-in or saved layout again once a change is undone', () => {
+    const pinned = setSideBar(workspacePreset('sidebar'), { onePanel: false });
+    expect(namedLayout(pinned, [])).toBeNull();
+    expect(namedLayout(setSideBar(pinned, { onePanel: true }), [])).toBe('sidebar');
+    expect(namedLayout(pinned, [{ id: 'layout-1', label: 'Mine', layout: pinned }])).toBe('layout-1');
   });
 });

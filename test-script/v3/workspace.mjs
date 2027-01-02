@@ -77,12 +77,14 @@ const CHECKS = {
     await page.keyboard.press('Escape'); await settle(page);
     assert.equal(await page.locator('.scene-details-panel.sp-wide-overlay').count(), 0);
   }],
-  'typing on a tablet: elements above the keyboard, the side bar aside': [{ storage: NEW, viewport: { width: 951, height: 669 }, hasTouch: true, isMobile: true }, async (page) => {
+  'typing on a tablet: elements above the keyboard, the side bar aside': [{ storage: NEW, viewport: { width: 842, height: 701 }, hasTouch: true, isMobile: true }, async (page) => {
     await sample(page);
     await page.locator('.ProseMirror').getByText('NIGHTFALL').first().click();
     await page.evaluate(() => document.documentElement.classList.add('keyboard-open')); await settle(page);
     assert.equal(await page.locator('.phone-elements').isVisible(), true);
     assert.equal(await page.locator('.side-bar').count(), 0);
+    const spill = await page.locator('.menu-bar').evaluate((bar) => bar.scrollWidth - bar.clientWidth);
+    assert.ok(spill <= 1, `the bar makes room for the button: ${spill}px over`);
     await page.getByLabel('Show the side bar of panel icons').click(); await settle(page);
     assert.equal(await page.locator('.side-bar').isVisible(), true);
     await page.evaluate(() => document.documentElement.classList.remove('keyboard-open')); await settle(page);
@@ -162,6 +164,18 @@ const CHECKS = {
     await posture('vertical', 'folded');
     assert.equal(await page.locator('html.fold-book').count(), 1);
     assert.equal(await page.locator('.side-bar').count(), 0, 'not across the hinge');
+    // Pixel Fold: 421px a side, touch-sized buttons. Reduced motion once made the bar read its old widths.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await cdp.send('Emulation.setDeviceMetricsOverride', { width: 842, height: 701, deviceScaleFactor: 1, mobile: true, screenWidth: 842, screenHeight: 701,
+      displayFeature: { orientation: 'vertical', offset: 420, maskLength: 2 } });
+    await cdp.send('Emulation.setDevicePostureOverride', { posture: { type: 'folded' } });
+    await settle(page, 900);
+    const menus = await page.locator('.menu-bar').evaluate((bar) => ({ scrolls: bar.classList.contains('menu-bar--scroll'),
+      help: bar.querySelector('[data-menu-top="Help"]').getBoundingClientRect().right, buttons: bar.querySelector('.title-command').getBoundingClientRect().left,
+      end: bar.querySelector('.auth-indicator').getBoundingClientRect().right }));
+    assert.ok(!menus.scrolls && menus.help <= menus.buttons && menus.end <= 420, `every menu beside the buttons: ${JSON.stringify(menus)}`);
+    await page.emulateMedia({ reducedMotion: null });
+    await posture('vertical', 'folded');
     const tags = page.getByRole('button', { name: 'Tags', exact: true });
     if (!await tags.first().isVisible().catch(() => false)) { await page.locator('.toolbar-overflow-btn').tap(); await settle(page); }
     assert.ok(await page.locator('.toolbar, .toolbar-overflow-menu').getByText('Tags').or(tags).count() > 0, 'a way to Tags');
