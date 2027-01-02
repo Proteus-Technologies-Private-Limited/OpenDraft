@@ -17,6 +17,10 @@
   "update": {
     "available": "<strong>OpenDraft {{version}} kullanıma hazır.</strong> Şu an {{current}} sürümündesiniz.",
     "update": "Güncelle",
+    "restart": "Yükle ve yeniden başlat",
+    "blocked": "Önce çalışmanızı kaydedin, etkin oturumları sonlandırın ve diğer OpenDraft pencerelerini kapatın.",
+    "failed": "Güncelleme başarısız oldu. Tekrar deneyin veya {{format}} dosyasını indirin.",
+    "move": "Güncellemek için OpenDraft’ı Uygulamalar klasörüne taşıyıp yeniden açın.",
     "remindLater": "Daha sonra hatırlat"
   },
   "openElsewhere": {

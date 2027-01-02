@@ -17,6 +17,10 @@
   "update": {
     "available": "<strong>OpenDraft {{version}} ઉપલબ્ધ છે.</strong> આપ {{current}} પર છો.",
     "update": "અપડેટ કરો",
+    "restart": "ઇન્સ્ટૉલ કરો અને ફરી શરૂ કરો",
+    "blocked": "પહેલાં કામ સાચવો, સક્રિય સત્રો સમાપ્ત કરો અને OpenDraftની અન્ય વિન્ડો બંધ કરો.",
+    "failed": "અપડેટ નિષ્ફળ ગયું. ફરી પ્રયાસ કરો અથવા {{format}} ડાઉનલોડ કરો.",
+    "move": "અપડેટ કરવા OpenDraftને Applications ફોલ્ડરમાં ખસેડો અને ફરી ખોલો.",
     "remindLater": "પછી યાદ અપાવો"
   },
   "openElsewhere": {

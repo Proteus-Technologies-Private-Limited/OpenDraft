@@ -308,6 +308,7 @@ import {
   importFilters,
   binaryImportExtensions,
 } from '../utils/importScreenplay';
+import { setUpdateGuard } from '../services/desktopUpdate';
 import { stashSessionDoc, takeSessionDoc, clearSessionDoc } from '../utils/sessionDoc';
 import ProjectFindDialog from './ProjectFindDialog';
 import { useProjectFindStore, type FindLanding } from '../stores/projectFindStore';
@@ -6030,6 +6031,12 @@ const ScreenplayEditor: React.FC = () => {
     const json = JSON.stringify(content);
     return json !== lastSavedJsonRef.current && lastSavedJsonRef.current !== '';
   }, [editor, currentProject, currentScriptId, buildSaveContent]);
+
+  useEffect(() => setUpdateGuard(() => {
+    if (!editor || editor.isDestroyed || collabMode || isHistoryMode || hasUnsavedChanges()) return false;
+    return Boolean(currentProject && currentScriptId) || Boolean(useEditorStore.getState().documentOrigin)
+      || !editor.state.doc.textContent.trim();
+  }), [editor, collabMode, isHistoryMode, hasUnsavedChanges, currentProject, currentScriptId]);
 
   const importDroppedFile = useCallback(async (file: File) => {
     if (!editor) return;

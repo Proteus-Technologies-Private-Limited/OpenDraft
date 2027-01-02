@@ -1,5 +1,14 @@
 mod safe_file;
-#[cfg(desktop)]
+#[cfg(all(desktop, feature = "desktop-updater"))]
+mod desktop_update;
+
+// A normal build keeps the existing external update action.
+#[cfg(not(all(desktop, feature = "desktop-updater")))]
+#[tauri::command]
+fn stage_desktop_update() -> bool {
+    false
+}
+
 #[cfg(desktop)]
 mod desktop_windows;
 #[cfg(desktop)]
@@ -3466,6 +3475,12 @@ pub fn run() {
             }
         })
         .invoke_handler(tauri::generate_handler![
+            #[cfg(all(desktop, feature = "desktop-updater"))]
+            desktop_update::stage_desktop_update,
+            #[cfg(all(desktop, feature = "desktop-updater"))]
+            desktop_update::install_desktop_update,
+            #[cfg(not(all(desktop, feature = "desktop-updater")))]
+            stage_desktop_update,
             request_store_review,
             same_file_path,
             save_text_to_path,
@@ -3573,6 +3588,11 @@ pub fn run() {
             .with_filter(|label| label == "main")
             .build(),
     );
+
+    #[cfg(all(desktop, feature = "desktop-updater"))]
+    let builder = builder
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .manage(desktop_update::Pending::default());
 
     let builder = builder.setup(|app| {
             #[cfg(desktop)]

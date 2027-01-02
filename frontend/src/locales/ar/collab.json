@@ -17,6 +17,10 @@
   "update": {
     "available": "<strong>OpenDraft {{version}} متاح.</strong> أنت على {{current}}.",
     "update": "تحديث",
+    "restart": "تثبيت وإعادة تشغيل",
+    "blocked": "احفظ عملك وأنهِ الجلسات النشطة وأغلق نوافذ OpenDraft الأخرى أولاً.",
+    "failed": "تعذّر التحديث. أعد المحاولة أو نزّل ملف {{format}}.",
+    "move": "انقل OpenDraft إلى مجلد التطبيقات ثم افتحه مجددًا للتحديث.",
     "remindLater": "ذكّرني لاحقًا"
   },
   "openElsewhere": {

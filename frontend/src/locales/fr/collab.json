@@ -17,6 +17,10 @@
   "update": {
     "available": "<strong>OpenDraft {{version}} est disponible.</strong> Vous utilisez la version {{current}}.",
     "update": "Mettre à jour",
+    "restart": "Installer et redémarrer",
+    "blocked": "Enregistrez votre travail, terminez les sessions actives et fermez les autres fenêtres OpenDraft.",
+    "failed": "Échec de la mise à jour. Réessayez ou téléchargez le {{format}}.",
+    "move": "Déplacez OpenDraft dans Applications et rouvrez-le pour le mettre à jour.",
     "remindLater": "Me le rappeler plus tard"
   },
   "openElsewhere": {

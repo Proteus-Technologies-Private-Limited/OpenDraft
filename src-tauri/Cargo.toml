@@ -9,9 +9,12 @@ edition = "2021"
 name = "opendraft_lib"
 crate-type = ["lib", "cdylib", "staticlib"]
 
+[features]
+desktop-updater = ["dep:tauri-plugin-updater"]
+
 [build-dependencies]
 # See the note on `tauri` below for the history behind these versions.
-tauri-build = { version = "=2.6.3", features = [] }
+tauri-build = { version = "=2.7.6", features = [] }
 cc = "1"
 
 [dependencies]
@@ -39,10 +42,11 @@ cc = "1"
 # live configuration. If a later tao fixes this, the workaround can go — but
 # until then it is load-bearing: without it, iOS multi-window cannot launch.
 #
+# 2.12 supports the updater's signed-version checks and macOS rollback.
 # Still exact-pinned so a transitive bump cannot silently reintroduce this on
 # users' phones. Before shipping: cold-start a MINIFIED RELEASE Android APK on a
 # physical Android 15 device. A debug build will not reproduce a ProGuard bug.
-tauri = { version = "=2.11.5", features = [] }
+tauri = { version = "=2.12.7", features = [] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 # http_fetch carries binary request and response bodies (pictures) across the
@@ -78,6 +82,7 @@ tauri-runtime-wry = { version = "2.11", default-features = false }
 # re-export.
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
 # Native persistence only; the webview does not invoke plugin commands.
+tauri-plugin-updater = { version = "=2.14.1", optional = true }
 tauri-plugin-window-state = "=2.4.1"
 fontdb = { version = "0.23", default-features = false, features = ["std", "fs", "memmap", "fontconfig"] }
 ttf-parser = { version = "0.25", default-features = false, features = ["std"] }
@@ -103,7 +108,7 @@ block2 = "=0.6.2"
 objc2-web-kit = { version = "=0.3.2", default-features = false, features = ["std", "objc2-app-kit", "WKWebView", "WKUIDelegate"] }
 
 [target.'cfg(target_os = "windows")'.dependencies]
-windows = { version = "=0.61.3", features = ["Win32_Graphics_Dwm", "Win32_UI_WindowsAndMessaging"] }
+windows = { version = "=0.62.2", features = ["Win32_Graphics_Dwm", "Win32_UI_WindowsAndMessaging"] }
 
 [profile.release]
 panic = "abort"
