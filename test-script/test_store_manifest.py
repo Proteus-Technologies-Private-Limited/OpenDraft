@@ -12,6 +12,7 @@ Run from project root:
 from __future__ import annotations
 
 import json
+import runpy
 import shutil
 import sys
 import tempfile
@@ -47,7 +48,11 @@ def test_the_other_platforms_record_is_not_an_answer():
 def _run_against(tmp, ios_results, mac_results, published=None):
     """main() over a copy of the manifest, with both stores stubbed out."""
     manifest = tmp / "updates.json"
-    shutil.copyfile(ROOT / "landing" / "updates.json", manifest)
+    data = json.loads((ROOT / "landing" / "updates.json").read_text())
+    # Keep this historical store scenario independent of today's shipped versions.
+    for channel in ("mas", "ios"):
+        data["channels"][channel]["version"] = "2.0.0"
+    manifest.write_text(json.dumps(data))
 
     def fake_get_json(url, headers=None, data=None, method=None):
         return {"results": mac_results if "macSoftware" in url else ios_results}
@@ -80,9 +85,8 @@ def test_mac_channel_follows_the_mac_store(tmp):
 
 
 def test_an_unreadable_mac_record_leaves_the_channel_alone(tmp):
-    before = json.loads((ROOT / "landing" / "updates.json").read_text())["channels"]
     channels = _run_against(tmp, [IOS_RECORD], [IOS_RECORD])
-    assert channels["mas"]["version"] == before["mas"]["version"], channels["mas"]
+    assert channels["mas"]["version"] == "2.0.0", channels["mas"]
     print("  ok: mas is left where it was rather than taking the iOS version")
 
 
@@ -117,6 +121,24 @@ def test_a_skipped_platform_waits_for_its_own_release():
     print("  ok: a channel left out of a release is timed against the release that shipped it")
 
 
+def test_mac_download_table(tmp):
+    import update_download_manifest as downloads
+    path = tmp / "downloads.json"
+    shutil.copyfile(ROOT / "landing" / "updates.json", path)
+    original = downloads.MANIFEST
+    try:
+        downloads.MANIFEST = str(path)
+        assert downloads.main(["test", "99.0.0", "--only", "dmg"]) == 0
+    finally:
+        downloads.MANIFEST = original
+    data = json.loads(path.read_text())
+    entry = data["channels"]["dmg"]
+    assert entry["url"].endswith("/releases/tag/v99.0.0")
+    beta = runpy.run_path(str(ROOT / ".github/scripts/beta-manifest.py"))
+    beta["apply"](data, "v99.1.0-beta.1", ["OpenDraft_99.1.0-beta.1_aarch64.dmg"], "org/repo")
+    assert entry["beta"]["url"].endswith("/releases/tag/v99.1.0-beta.1")
+
+
 def test_a_bad_channel_target_is_refused():
     for bad in ("ios", "nope=2.5.1", "ios=", "ios=two"):
         try:
@@ -134,6 +156,7 @@ if __name__ == "__main__":
     try:
         test_picks_the_record_for_the_platform_asked_about()
         test_the_other_platforms_record_is_not_an_answer()
+        test_mac_download_table(_tmp)
         test_mac_channel_follows_the_mac_store(_tmp)
         test_an_unreadable_mac_record_leaves_the_channel_alone(_tmp)
         test_a_failed_lookup_keeps_what_was_published(_tmp)
