@@ -22,10 +22,13 @@ const FormattingBubble: React.FC<{ editor: Editor | null }> = ({ editor }) => {
   useEffect(() => {
     if (!editor || !on) return;
     const hide = () => setRange(null);
+    let fromScript = false;
+    let settle: ReturnType<typeof setTimeout> | undefined;
     const onUp = (e: PointerEvent) => {
-      if (e.pointerType !== 'mouse' || e.button !== 0 || !(e.target instanceof Node) || box.current?.contains(e.target)) return;
-      // The selection settles after the release.
-      requestAnimationFrame(() => {
+      if (!fromScript || e.pointerType !== 'mouse' || e.button !== 0 || !(e.target instanceof Node) || box.current?.contains(e.target)) return;
+      // The selection settles after the release; a double-click's word a little later.
+      clearTimeout(settle);
+      settle = setTimeout(() => {
         if (editor.isDestroyed || !editor.isEditable || !editor.isFocused) return;
         const { selection } = editor.state;
         if (!(selection instanceof TextSelection) || selection.empty) { hide(); return; }
@@ -34,11 +37,13 @@ const FormattingBubble: React.FC<{ editor: Editor | null }> = ({ editor }) => {
           const end = editor.view.coordsAtPos(selection.to);
           setRange({ top: start.top, bottom: end.bottom, left: Math.min(start.left, end.left) });
         } catch (err) { console.warn('[bubble] could not place the formatting beside the selection', err); }
-      });
+      }, 60);
     };
     const onSelection = () => { if (editor.state.selection.empty) hide(); };
     const onKey = (e: KeyboardEvent) => { if (!box.current?.contains(e.target as Node)) hide(); };
     const onDown = (e: PointerEvent) => {
+      clearTimeout(settle);
+      fromScript = !editor.isDestroyed && editor.view.dom.contains(e.target as Node);
       if (!(e.target as Element).closest?.('.format-bubble, .bar-popover, .od-select-popup, .font-picker-popup, .color-picker-popup')) hide();
     };
     const onScroll = (e: Event) => { if ((e.target as Element).classList?.contains('editor-main')) hide(); };
@@ -48,6 +53,7 @@ const FormattingBubble: React.FC<{ editor: Editor | null }> = ({ editor }) => {
     document.addEventListener('scroll', onScroll, true);
     editor.on('selectionUpdate', onSelection);
     return () => {
+      clearTimeout(settle);
       hide();
       document.removeEventListener('pointerup', onUp);
       document.removeEventListener('pointerdown', onDown, true);

@@ -1146,7 +1146,7 @@ const ControlBar: React.FC<ControlBarProps> = ({ editor, bar, items, hidden, edi
     <div className="toolbar-group" key="basics">
       {basicMarks(mode)}
       {inOverflow ? <>{extraMarks(mode)}{colourControls(mode, true)}</> : (
-        <BarPopover label={t('layout.labels.moreFormatting')} popupClassName="bar-popover-formatting"
+        <BarPopover label={t('layout.labels.moreFormatting')} popupClassName="bar-popover-formatting" clearOfSelection
           onOpenChange={(open) => { setBasicsOpen(open); closeTextColor(); closeBgColor(); }}>
           {() => (
             <>

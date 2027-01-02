@@ -1457,6 +1457,9 @@ interface EditorState {
   dockActive: Record<string, string>;
   setDockActive: (groupId: string, panel: string) => void;
   /** View → Layout…: which tab of the Layout dialog is open, if it is. */
+  /** The side bar while the writer types on a touch screen: out of the way, or brought back. Null when not typing. */
+  typingSideBar: null | 'away' | 'shown';
+  setTypingSideBar: (state: null | 'away' | 'shown') => void;
   layoutDialog: null | 'panels' | 'toolbar' | 'status' | 'phone';
   setLayoutDialog: (tab: null | 'panels' | 'toolbar' | 'status' | 'phone') => void;
   /**
@@ -2554,6 +2557,8 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
   },
   dockActive: {},
   setDockActive: (groupId, panel) => set((s) => (s.dockActive[groupId] === panel ? {} : { dockActive: { ...s.dockActive, [groupId]: panel } })),
+  typingSideBar: null,
+  setTypingSideBar: (typingSideBar) => set({ typingSideBar }),
   layoutDialog: null,
   setLayoutDialog: (tab) => set({ layoutDialog: tab }),
   focusMode: false,

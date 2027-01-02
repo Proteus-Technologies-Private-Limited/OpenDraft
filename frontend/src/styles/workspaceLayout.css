@@ -697,12 +697,34 @@ html.phone .status-row-toggle { height: 22px; width: 40px; }
 .title-settings:hover { background: var(--fd-overlay-light); color: var(--fd-text); }
 .chrome-comfortable :is(.title-command, .title-settings, .bar-popover-btn.title-share.has-face) { height: 36px; }
 .chrome-comfortable .title-settings { width: 38px; }
-@media (max-width: 1180px) { .title-command { flex-basis: 32px; } .title-command :is(.title-command-text, kbd) { display: none; } .title-document-save { display: none; } }
+@media (max-width: 1180px) { .title-command { flex-basis: 32px; } .title-command :is(.title-command-text, kbd) { display: none; } .title-document-save { font-size: 0; flex-shrink: 0; } .title-document-save .status-item { font-size: 0; } }
 @media (pointer: coarse) { .menu-bar--title :is(.title-command, .title-settings, .bar-popover-btn.title-share.has-face) { height: 44px; min-width: 44px; justify-content: center; } .menu-bar.menu-bar--title { height: 48px; } }
 .menu-bar--icons .title-share span { display: none; }
+/* Less room: the menus' names stay, their icons and the buttons' words go (MenuBar measures this). */
+.menu-bar.menu-bar--title { overflow: visible; }
+.menu-bar--tight .menu-triggers .menu-icon { display: none; }
+.menu-bar--tight .title-share.has-face > span { display: none; }
+.menu-bar--tight .bar-popover-btn.title-share.has-face { padding: 0 9px; }
+.menu-bar--tight .title-command { flex-basis: 32px; }
+.menu-bar--tight :is(.title-command-text, .title-command kbd) { display: none; }
+.menu-bar--tight :is(.title-document-save, .title-document-save .status-item) { font-size: 0; }
+.menu-bar--tight :is(.auth-indicator__label, .auth-indicator__name) {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+/* Less still: the menus scroll, and the buttons stay where they are. */
+.menu-bar--scroll .menu-triggers { flex: 1 1 0; min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.menu-bar--scroll .menu-triggers::-webkit-scrollbar { display: none; }
+.menu-bar--scroll .menu-item { flex-shrink: 0; white-space: nowrap; }
+.menu-bar--scroll :is(.title-document, .menu-spacer) { display: none; }
 .bars-title-items { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; font-size: 12px; }
 .bars-title-items > legend { float: inline-start; padding: 0; margin-inline-end: 8px; color: var(--fd-text-muted); }
 label.bars-title-items { gap: 8px; }
+
+/* ── Writing on a tablet or an open foldable, with the keyboard up ── */
+/* The scene list keeps one slim row: its title, count and filters, which open right under it. */
+.is-tablet-writing .scene-navigator.on-scenes .navigator-tabs { display: none; }
+.is-tablet-writing .scene-navigator.on-scenes .navigator-header { padding-top: 4px; padding-bottom: 4px; }
+.is-tablet-writing .scene-navigator .scene-filters { max-height: 50%; overflow-y: auto; }
 
 /* ── Phones: one bar above the script, one below it (PhoneBars.tsx) ── */
 .phone-top { display: flex; align-items: center; flex-shrink: 0; height: 52px; padding-inline: 4px 52px; background: var(--fd-toolbar-bg); }
@@ -734,7 +756,7 @@ label.bars-title-items { gap: 8px; }
 .phone-tab > span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .phone-tab.active { color: color-mix(in srgb, var(--fd-accent) 65%, var(--fd-text)); }
 /* The strip under the home indicator is the bar's own colour, not a grey band. */
-html.phone .app-container:has(> .phone-tabs, > .phone-elements) { background: var(--fd-toolbar-bg); }
+html.phone .app-container.has-phone-bars { background: var(--fd-toolbar-bg); }
 html.keyboard-open .phone-tabs { display: none; }
 .phone-page-pill {
   position: fixed; z-index: 30; inset-inline-end: 10px; top: 45%; height: 36px; padding: 0 14px; border: none; border-radius: 18px;
@@ -758,7 +780,7 @@ html.keyboard-open .phone-tabs { display: none; }
 .phone-format-popup .toolbar-btn { width: 44px; height: 44px; }
 .phone-sheet-overlay { align-items: flex-end !important; padding: 0 !important; }
 .phone-sheet {
-  display: flex; flex-direction: column; width: 100%; max-height: 85dvh; border-radius: 16px 16px 0 0; background: var(--fd-navigator-bg); color: var(--fd-text);
+  display: flex; flex-direction: column; width: 100%; max-height: calc(var(--vv-height, 100vh) * .85); border-radius: 16px 16px 0 0; background: var(--fd-navigator-bg); color: var(--fd-text);
   padding-bottom: max(env(safe-area-inset-bottom, 0px), 12px);
 }
 .phone-sheet-head { display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 0 18px; }
@@ -773,11 +795,17 @@ html.keyboard-open .phone-tabs { display: none; }
 .phone-sheet-controls .toolbar-group, .phone-format-popup .toolbar-group { flex-wrap: wrap; }
 .phone-sheet-controls .toolbar-priority-block { max-width: 100%; }
 .phone-sheet-controls .toolbar-btn { min-width: 44px; height: 44px; }
+.phone-sheet-actions { margin-top: 10px; grid-template-columns: repeat(3, 1fr); }
+.phone-sheet-choice {
+  display: flex; align-items: center; gap: 14px; width: 100%; min-height: 48px; padding: 0 8px; border: 0; border-radius: 10px;
+  background: none; color: var(--fd-text); font: inherit; font-size: 15px; text-align: start; cursor: pointer;
+}
+.phone-sheet-choice:disabled { opacity: .45; }
 .phone-sheet-customise { margin: 12px 12px 0; height: 44px; border: 1px solid var(--fd-border); border-radius: 10px; background: none; color: var(--fd-text); font: inherit; }
 .layout-phone { padding: 14px 18px; overflow-y: auto; }
 .layout-phone .side-bar-choice { min-height: 44px; }
 /* The Navigator fills a phone's screen; choosing a scene closes it. */
-html.phone .app-container:has(> .phone-tabs, > .phone-elements) .scene-navigator { width: 100% !important; max-width: none; }
+html.phone .app-container.has-phone-bars .scene-navigator { width: 100% !important; max-width: none; }
 
 /* ── Formatting beside a selection, and the card that says what moved in 3.0 ── */
 .format-bubble {
@@ -794,3 +822,13 @@ html.phone .app-container:has(> .phone-tabs, > .phone-elements) .scene-navigator
 .what-moved-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 14px; }
 html.phone .what-moved { inset-inline-end: 16px; bottom: calc(env(safe-area-inset-bottom, 0px) + 96px); }
 html.keyboard-open .what-moved { display: none; }
+
+/* iOS 15 and macOS 12 have no color-mix(), and a declaration that also holds a
+   var() is not skipped there but reset, so each needs a whole rule of its own. */
+@supports not (color: color-mix(in srgb, red, red)) {
+  .phone-tab.active, .phone-sheet-grid .phone-tab.active { color: var(--fd-accent); }
+  .title-command { color: var(--fd-text); }
+  .side-bar-btn.active, .side-bar .bar-popover-btn.side-bar-btn.active,
+  .bar-popover-btn.title-share.has-face, .command-palette-chip { background: var(--fd-overlay-medium); }
+  .phone-view .phone-page-break-label { color: var(--page-ink); }
+}

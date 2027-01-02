@@ -32,7 +32,7 @@ import { avCellElementRules, scriptBodyElementRules } from '../utils/avCellEleme
 import { chooseAvFrameImage } from '../utils/avFrame';
 import { formatShortcut, shortcutFromEvent } from '../utils/shortcuts';
 import { commandForSpec, elementShortcutSpec, resolvedShortcuts, type ShortcutCommandId } from '../utils/keyboardShortcuts';
-import { collectCommands, findMenuItem, type PaletteCommand } from '../utils/commandPalette';
+import { collectCommands, findMenuItem, withFormerPaths, type PaletteCommand } from '../utils/commandPalette';
 import { modalPortalContainer } from '../utils/modalAccessibility';
 import { isForwardedShortcut } from '../utils/panelPopoutDom';
 import CommandPalette from './CommandPalette';
@@ -115,7 +115,7 @@ import { useTableReadStore } from '../stores/tableReadStore';
 import { isAiProviderConfigured, useVoiceSettingsStore } from '../stores/voiceSettingsStore';
 import { activeEngineKind } from '../services/tts/engines';
 import AuthIndicator from './AuthIndicator';
-import { TitleControls, TitleDocument } from './TitleBar';
+import { PhoneShareSheet, TitleControls, TitleDocument } from './TitleBar';
 import { usePhoneBars } from '../hooks/usePhoneBars';
 import { PhoneTopBar } from './PhoneBars';
 import { usePhoneScreen } from '../hooks/usePhoneScreen';
@@ -3344,12 +3344,18 @@ const MenuBar: React.FC<MenuBarProps> = ({
     setPaletteOpen(true);
   }, [editor]);
 
-  // The phone's Commands button.
+  // The phone's Commands button, and Share and Settings in its More list.
+  const [phoneShareOpen, setPhoneShareOpen] = useState(false);
   useEffect(() => {
-    const onCommand = (e: Event) => { if ((e as CustomEvent<AppCommand>).detail === 'command-palette') openPalette(); };
+    const onCommand = (e: Event) => {
+      const command = (e as CustomEvent<AppCommand>).detail;
+      if (command === 'command-palette') openPalette();
+      else if (command === 'share') setPhoneShareOpen(true);
+      else if (command === 'settings') goToSettings();
+    };
     window.addEventListener(APP_COMMAND_EVENT, onCommand);
     return () => window.removeEventListener(APP_COMMAND_EVENT, onCommand);
-  }, [openPalette]);
+  }, [openPalette, goToSettings]);
 
   // On the window, so everything nearer the script has had the key first: a
   // macro, the element menu or an add-on using the same keys keeps them.
@@ -3375,6 +3381,19 @@ const MenuBar: React.FC<MenuBarProps> = ({
     flushSync(() => setPaletteOpen(false));
     if (paletteFromScript.current && editor && !editor.isDestroyed) editor.view.focus();
     item.action?.();
+  };
+
+  /** Every menu command, and the pages of Settings, which no menu lists. */
+  const paletteCommands = (): PaletteCommand[] => {
+    const settings = t('menu:tools.systemSettings').replace(/(…|\.\.\.)$/, '');
+    const pages = ([
+      ['appearance', t('settings:nav.appearance')], ['shortcuts', t('settings:shortcuts.title')],
+      ['accessibility', t('a11y:settings.title')], ['saving', t('settings:nav.saving')],
+    ] as const).map(([page, label]): PaletteCommand => ({
+      id: `settings-${page}`, label, path: [settings],
+      item: { label, icon: <FaCog />, action: () => { void leaveEditor(() => navigate(`/settings#${page}`, { state: { fromScript: inEditor } })); } },
+    }));
+    return [...withFormerPaths(collectCommands([...menus, helpMenu]), inEditor ? collectCommands(definedMenus) : []), ...pages];
   };
 
   const handleExportDocx = useCallback(async () => {
@@ -5610,8 +5629,13 @@ const MenuBar: React.FC<MenuBarProps> = ({
     return () => window.removeEventListener('resize', measure);
   }, [toolbarMode, floatingMenuOpen]);
 
-  // The docked bar drops its menu labels, keeping the icons, when they do not
-  // fit — the left half of a foldable held like a book is about 420px, which
+  // A bar with Share, Settings and Find a command beside the menus keeps them
+  // at every width. As room runs out the small icons beside the menus' names
+  // go and the buttons lose their words ('tight'), then the menus scroll
+  // sideways with the buttons staying put ('scroll').
+  //
+  // A bar of menus alone drops its menu labels, keeping the icons, when they do
+  // not fit — the left half of a foldable held like a book is about 420px, which
   // the labelled menus overrun, so Help and the sign-in badge ended up under
   // the controls on the other half. Measured rather than set at a breakpoint:
   // the room depends on the device, and the labels' width on the language.
@@ -5620,6 +5644,13 @@ const MenuBar: React.FC<MenuBarProps> = ({
   // sideways with its labels showing; overflow there is by design, so the
   // labels stay. Only book posture, where scrolling is a last resort beside
   // the hinge, drops them.
+  const phoneScreen = usePhoneScreen();
+  const narrowBar = useMediaQuery('(max-width: 768px)');
+  const toolbarLayout = useEditorStore((s) => s.toolbarLayout);
+  // Bars with none of these buttons, such as Classic, keep 2.x's narrow bar.
+  const titleButtons = showsTitleItem(toolbarLayout, 'command') || showsTitleItem(toolbarLayout, 'share') || showsTitleItem(toolbarLayout, 'settings');
+  const titleExtras = toolbarMode !== 'hidden' && !phoneScreen && (titleButtons || (!narrowBar && foldState.fold !== 'book'));
+  const [titleFit, setTitleFit] = useState<'full' | 'tight' | 'scroll'>('full');
   const [menuIconsOnly, setMenuIconsOnly] = useState(false);
   const labelledMenuWidth = useRef(0);
   useLayoutEffect(() => {
@@ -5629,12 +5660,22 @@ const MenuBar: React.FC<MenuBarProps> = ({
     // The class is set here as well as through state: React leaves the DOM
     // alone when the state does not change, and the first measurement below
     // takes the class off to see the labels' width.
+    const fitTitle = () => {
+      const over = () => bar.scrollWidth > bar.clientWidth + 1;
+      bar.classList.remove('menu-bar--icons', 'menu-bar--tight', 'menu-bar--scroll');
+      let next: typeof titleFit = 'full';
+      if (over()) { next = 'tight'; bar.classList.add('menu-bar--tight'); }
+      if (next === 'tight' && over()) { next = 'scroll'; bar.classList.add('menu-bar--scroll'); }
+      setTitleFit(next);
+      setMenuIconsOnly(false);
+    };
     const apply = (iconsOnly: boolean) => {
       bar.classList.toggle('menu-bar--icons', iconsOnly);
       setMenuIconsOnly(iconsOnly);
     };
     const fit = () => {
       try {
+        if (titleExtras) { fitTitle(); return; }
         const overflowX = getComputedStyle(bar).overflowX;
         const scrollsByDesign = (overflowX === 'auto' || overflowX === 'scroll')
           && !document.documentElement.classList.contains('fold-book');
@@ -5658,14 +5699,9 @@ const MenuBar: React.FC<MenuBarProps> = ({
     const observer = new ResizeObserver(fit);
     observer.observe(bar);
     return () => observer.disconnect();
-  }, [toolbarMode, menuI18n.language, menus.length, foldState.fold]);
+  }, [toolbarMode, menuI18n.language, menus.length, foldState.fold, titleExtras, toolbarLayout]);
 
-  // A phone, a narrow window and half a foldable have room for the menus alone.
-  const phoneScreen = usePhoneScreen();
-  const narrowBar = useMediaQuery('(max-width: 768px)');
-  const titleExtras = toolbarMode !== 'hidden' && !phoneScreen && !narrowBar && foldState.fold !== 'book';
-  const toolbarLayout = useEditorStore((s) => s.toolbarLayout);
-  const menuBarClass = `${toolbarMode === 'comfortable' ? 'menu-bar chrome-comfortable' : 'menu-bar'}${titleExtras ? ' menu-bar--title' : ''}${menuIconsOnly ? ' menu-bar--icons' : ''}`;
+  const menuBarClass = `${toolbarMode === 'comfortable' ? 'menu-bar chrome-comfortable' : 'menu-bar'}${titleExtras ? ' menu-bar--title' : ''}${titleExtras && titleFit !== 'full' ? ' menu-bar--tight' : ''}${titleExtras && titleFit === 'scroll' ? ' menu-bar--scroll' : ''}${menuIconsOnly ? ' menu-bar--icons' : ''}`;
 
   // A script setting chosen on the Settings page opens here, back in the script.
   const openScriptSetting = useEffectEvent((command: string) => {
@@ -5748,6 +5784,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   return (
     <>
     {phoneBars && <PhoneTopBar editor={editor} />}
+    {phoneShareOpen && <PhoneShareSheet menus={[...menus, helpMenu]} onClose={() => setPhoneShareOpen(false)} />}
     {toolbarMode === 'hidden' ? (
       createPortal(
         <>
@@ -5831,7 +5868,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     )}
     {paletteOpen && (
       <CommandPalette
-        commands={collectCommands([...menus, helpMenu])}
+        commands={paletteCommands()}
         onRun={runPaletteCommand}
         onClose={() => setPaletteOpen(false)}
         onFindInScript={inEditor && editor ? () => { setPaletteOpen(false); setSearchOpen(true); } : undefined}
@@ -6022,9 +6059,11 @@ const MenuBar: React.FC<MenuBarProps> = ({
               <div className="about-subsection-title">v3.0.0</div>
               <ul className="about-list">
                 <li><strong>A Simpler Layout</strong> &mdash; The bars show what most writers press, and everything else is one click away. Nothing has been taken out. The <em>Tools</em> menu is now two: <em>Story</em>, for planning and working on the script, and <em>Production</em>, for revisions, numbering, schedules and reports. Collaboration is under <em>File</em>, and <em>Suggest Changes</em> under <em>Edit</em>. If you had arranged your toolbar or panels, they stay as you left them.</li>
-                <li><strong>Side Bar</strong> &mdash; A strip of icons at the edge of the window opens your panels and add-ons beside the script, one at a time so the script keeps its room. The button at its foot chooses which icons it shows and in what order.</li>
+                <li><strong>Side Bar</strong> &mdash; A strip of icons at the edge of the window opens your panels and add-ons beside the script, one at a time so the script keeps its room. The button at its foot chooses which icons it shows and in what order, and the pin above it keeps several panels open together.</li>
                 <li><strong>The Top Bar</strong> &mdash; Your script&rsquo;s name, whether it is saved, <em>Find a command</em>, <em>Share</em> and <em>Settings</em> now sit beside the menus.</li>
                 <li><strong>Customise Every Bar</strong> &mdash; <em>View &rarr; Menu &amp; Toolbar &rarr; Customise toolbar&hellip;</em> sets what the top bar, the toolbar, the side panels and the footer show. Prefer the old look? Choose <em>Classic</em> there and under <em>View &rarr; Layout</em>.</li>
+                <li><strong>Everything About a Scene</strong> &mdash; Point at a scene in the Navigator and click its clipboard icon, or open the scene and choose <em>Scene Details</em>. Scene Details now has a wide view that fills the window, as Character Profiles does.</li>
+                <li><strong>Room to Type on a Tablet</strong> &mdash; While you type with the on-screen keyboard, the elements sit above it and the side bar steps aside. A button in the top bar brings the side bar back.</li>
                 <li><strong>Made for Phones</strong> &mdash; One bar above the script and one below it, which holds the four buttons you choose; press and hold it to change them. <em>More</em> has every other panel and control, and the round button every menu. While you write, the elements sit above the keyboard, one tap each. Scenes fill the screen, and choosing one takes you to it.</li>
                 <li><strong>One Settings Page</strong> &mdash; Settings opened from a script lists that script&rsquo;s own settings first, such as its template, fonts and revisions, and then the app&rsquo;s. Language, Appearance and Keyboard Shortcuts have pages of their own.</li>
                 <li><strong>Continue Writing</strong> &mdash; The Projects screen starts with the script you worked on last, and shows the first page of each project&rsquo;s newest script.</li>

@@ -4,7 +4,7 @@
  * (components/PhoneBars.tsx). Classic bars, Hidden, Focus Mode and a foldable
  * held half open keep the arrangement they have always had.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import type { Editor } from '@tiptap/react';
 import { useEditorFields } from '../stores/editorStore';
 import { useFoldState } from './useFoldState';
@@ -15,6 +15,30 @@ export function usePhoneBars(): boolean {
   const fold = useFoldState();
   const { toolbarLayout, toolbarMode, focusMode } = useEditorFields('toolbarLayout', 'toolbarMode', 'focusMode');
   return phone && !!toolbarLayout.phoneBar && toolbarMode !== 'hidden' && !focusMode && fold.fold === 'flat';
+}
+
+function watchKeyboard(notify: () => void): () => void {
+  const observer = new MutationObserver(notify);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  return () => observer.disconnect();
+}
+
+/** Whether the on-screen keyboard is up (html.keyboard-open, set in main.tsx). */
+export function useKeyboardOpen(): boolean {
+  return useSyncExternalStore(watchKeyboard, () => document.documentElement.classList.contains('keyboard-open'), () => false);
+}
+
+/**
+ * Writing with the on-screen keyboard on a tablet or an open foldable, with
+ * 3.0's bars: the elements sit above the keyboard as on a phone, and the side
+ * bar steps aside.
+ */
+export function useWritingOnTablet(editor: Editor | null): boolean {
+  const phone = usePhoneScreen();
+  const fold = useFoldState();
+  const keyboard = useKeyboardOpen();
+  const { toolbarLayout, toolbarMode, focusMode } = useEditorFields('toolbarLayout', 'toolbarMode', 'focusMode');
+  return useWritingOnPhone(editor, keyboard && !phone && !!toolbarLayout.phoneBar && toolbarMode !== 'hidden' && !focusMode && fold.fold === 'flat');
 }
 
 /** What may take the keyboard from the script without ending the writing. */

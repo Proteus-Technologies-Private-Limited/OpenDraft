@@ -1684,6 +1684,14 @@ body {
   color: var(--fd-accent); cursor: pointer;
 }
 .scene-synopsis-edit-btn:hover { background: var(--fd-overlay-subtle); }
+.scene-details-btn { margin-inline-start: 6px; }
+/* Opens Scene Details from a scene's row; shown while the mouse is on it. */
+.scene-details-open {
+  display: none; flex: none; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0;
+  border: none; border-radius: 4px; background: none; color: var(--fd-text-muted); font-size: 13px; cursor: pointer;
+}
+.scene-details-open:hover { background: var(--fd-overlay-light); color: var(--fd-text); }
+@media (hover: hover) { .navigator-scene:hover .scene-details-open { display: inline-flex; } }
 /* Color filter dots */
 .scene-filter-colors { display: flex; gap: 4px; align-items: center; }
 .scene-filter-color-dot {
@@ -12023,6 +12031,11 @@ body.selection-bands-active .page .ProseMirror::selection { background: transpar
   html.ios.phone.keyboard-open .app-container {
     padding-bottom: 0;
   }
+  /* The same on an iPad or an open foldable while writing, whose elements sit above the keyboard. */
+  html.ios.keyboard-open .app-container.is-tablet-writing {
+    height: var(--vv-height, 100dvh);
+    padding-bottom: 0;
+  }
   /* Android: the same, for the keyboard that covers the WebView without
      resizing it (main.tsx sets --vv-height from the activity's inset report
      and undoes the page pan that carried the menu bar off the screen). The
@@ -17886,6 +17899,10 @@ input.sp-costume-when { border: 0; border-inline-start: 1px solid var(--fd-borde
   padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
            env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
 }
+/* On a small screen a panel waits off the right edge until it is opened, which
+   left the wide view there too, and it lies above the bars. */
+.sp-wide-overlay { transform: none !important; }
+@media (max-width: 900px) { .sp-wide-overlay { z-index: 3400; } }
 html.android .sp-wide-overlay {
   padding-top: max(env(safe-area-inset-top, 0px), 28px);
   padding-bottom: max(env(safe-area-inset-bottom, 0px), 24px);

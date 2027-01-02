@@ -49,21 +49,21 @@ function serve(root) {
 // review and backup recovery need a document or a native app to open, so a
 // plain dialog that is removed without close(), as those are, stands in.
 const DIALOGS = [
-  ['House Style', ['Tools', 'House Style']], ['Shorten Script', ['Tools', 'Shorten Script']],
-  ['Storyboard', ['Tools', 'Storyboard']], ['Remove Elements', ['Tools', 'Remove Elements']],
-  ['Script Health', ['Tools', 'Analytics', 'Script Health']], ['removed without close()', null],
+  ['House Style', ['Story', 'House Style']], ['Shorten Script', ['Story', 'Shorten Script']],
+  ['Storyboard', ['Production', 'Storyboard']], ['Remove Elements', ['Story', 'Remove Elements']],
+  ['Script Health', ['Production', 'Script Health']], ['removed without close()', null],
 ];
 
 async function checkDialogs(page) {
   const failed = [];
   // The browser's own dialog moves Tab on to its own controls, so only the fallback's is followed.
   const native = await page.evaluate(() => typeof HTMLDialogElement !== 'undefined');
-  // A real click on the menu bar's last menu, which no window covers: does the app get it?
+  // A real click on the menu bar's last menu, or a phone's menu button: does the app get it?
   const appTakesClick = async () => {
     const at = await page.evaluate(() => {
       window.__reached = 0;
       if (!window.__counting) { window.__counting = true; document.addEventListener('click', (e) => { if (!e.target.closest('dialog')) window.__reached++; }, true); }
-      const e = [...document.querySelectorAll('.menu-bar *')].find((x) => !x.children.length && x.textContent.trim() === 'Help');
+      const e = document.querySelector('.menu-fab') || [...document.querySelectorAll('.menu-bar *')].find((x) => !x.children.length && x.textContent.trim() === 'Help');
       const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2];
     });
     await page.mouse.click(at[0], at[1]); await page.waitForTimeout(300);
@@ -77,6 +77,7 @@ async function checkDialogs(page) {
     const problems = []; let box = ''; const must = (ok, what) => { if (!ok) problems.push(what); };
     try {
       if (route) {
+        await page.evaluate(() => { const fab = document.querySelector('.menu-fab'); if (fab && !document.querySelector('.menu-bar--floating')) fab.click(); });
         for (const [depth, label] of route.entries()) {
           await page.waitForFunction(([d, l]) => {
             const from = document.querySelectorAll(d ? '.menu-dropdown [role^=menuitem]' : '.menu-bar *');

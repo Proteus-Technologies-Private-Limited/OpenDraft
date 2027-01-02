@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { MenuItem } from '../components/MenuBar';
-import { collectCommands, searchCommands } from './commandPalette';
+import { collectCommands, searchCommands, withFormerPaths } from './commandPalette';
 
 const run = () => {};
 const align: MenuItem = {
@@ -40,6 +40,23 @@ describe('collectCommands', () => {
     const action = vi.fn();
     collectCommands([{ id: 'Tools', label: 'Tools', items: [{ label: 'Go', action }] }])[0].item.action?.();
     expect(action).toHaveBeenCalledOnce();
+  });
+});
+
+describe('withFormerPaths', () => {
+  const moved: MenuItem = { label: 'Reports…', action: run };
+  const now = collectCommands([{ id: 'Production', label: 'Production', items: [moved, { label: 'Toolset', action: run }] }]);
+  const before = collectCommands([{ id: 'Tools', label: 'Tools', items: [{ label: 'Analytics', children: [moved] }] }]);
+  const all = withFormerPaths(now, before);
+
+  it('finds a command by the menu it used to be in, after those named so', () => {
+    expect(searchCommands(all, 'tool').map((c) => c.label)).toEqual(['Toolset', 'Reports…']);
+    expect(searchCommands(all, 'analytics reports').map((c) => c.label)).toEqual(['Reports…']);
+  });
+
+  it('still shows where it is now', () => {
+    expect(searchCommands(all, 'analytics')[0].path).toEqual(['Production']);
+    expect(searchCommands(now, 'analytics')).toEqual([]);
   });
 });
 

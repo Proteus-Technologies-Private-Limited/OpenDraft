@@ -11,6 +11,8 @@ export interface PaletteCommand {
   label: string;
   /** The menus that lead to it, outermost first. */
   path: string[];
+  /** The menus it was under before 3.0, which a search finds it by as well. */
+  formerPath?: string[];
   item: MenuItem;
 }
 
@@ -25,6 +27,12 @@ export function collectCommands(sections: Pick<MenuSection, 'id' | 'label' | 'it
   });
   for (const section of sections) walk(section.items, [section.label], section.id);
   return out;
+}
+
+/** `commands`, each knowing where `before`, the menus as they were, had it. */
+export function withFormerPaths(commands: PaletteCommand[], before: PaletteCommand[]): PaletteCommand[] {
+  const paths = new Map(before.map((command) => [command.item, command.path]));
+  return commands.map((command) => ({ ...command, formerPath: paths.get(command.item) }));
 }
 
 /** The menu item with this id, wherever the menus keep it. */
@@ -51,7 +59,10 @@ const startsWord = (text: string, part: string): boolean => {
 function rank(command: PaletteCommand, query: string, words: string[]): number | null {
   const label = menuSearchText(command.label);
   const path = menuSearchText(command.path.join(' '));
-  if (!words.every((w) => label.includes(w) || path.includes(w))) return null;
+  if (!words.every((w) => label.includes(w) || path.includes(w))) {
+    const former = menuSearchText(command.formerPath?.join(' ') ?? '');
+    return former && words.every((w) => label.includes(w) || path.includes(w) || former.includes(w)) ? 5 : null;
+  }
   if (label.startsWith(query)) return 0;
   if (startsWord(label, query)) return 1;
   if (words.every((w) => startsWord(label, w))) return 2;
@@ -61,7 +72,8 @@ function rank(command: PaletteCommand, query: string, words: string[]): number |
 
 /**
  * The commands every word of `query` is found in, best first. Words may also
- * come from the menu's name, so "align right" and "column narrower" both work.
+ * come from the menu's name, so "align right" and "column narrower" both work,
+ * and from the menu that had the command before 3.0, so "tools" still does.
  * Commands that cannot run now come last rather than going missing. With no
  * query, everything in menu order.
  */

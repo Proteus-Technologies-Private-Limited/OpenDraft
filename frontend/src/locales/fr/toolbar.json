@@ -503,6 +503,7 @@
       "title": "Barre latérale",
       "customise": "Personnaliser la barre latérale",
       "onePanel": "Ouvrir un seul panneau à la fois",
+      "keepOpen": "Garder plusieurs panneaux ouverts",
       "show": "Afficher la barre latérale des icônes de panneaux"
     },
     "titleBar": {

@@ -116,7 +116,9 @@ import { companionView, foldCompanionPlacement } from '../utils/foldCompanion';
 import WorkspaceDock, { type DockPanelDef, type NavigatorRender } from './WorkspaceDock';
 import { useCompactViewport, useMediaQuery } from '../hooks/useWorkspaceDocks';
 import { usePhoneScreen } from '../hooks/usePhoneScreen';
-import { usePhoneBars, useWritingOnPhone } from '../hooks/usePhoneBars';
+import { usePhoneBars, useWritingOnPhone, useWritingOnTablet } from '../hooks/usePhoneBars';
+import { useWritingViewport } from '../utils/writingViewport';
+import { usePanelsAside } from '../hooks/usePanelsAside';
 import { PhoneTabBar } from './PhoneBars';
 import FormattingBubble from './FormattingBubble';
 import WhatMovedCard from './WhatMovedCard';
@@ -761,6 +763,7 @@ const ScreenplayEditor: React.FC = () => {
   const dockLayout = !isHistoryMode && !foldDock && !compactViewport;
   useEffect(() => { useEditorStore.getState().setPanelDocksShown(dockLayout); }, [dockLayout]);
   const workspaceLayout = useEditorStore((s) => s.workspaceLayout);
+  usePanelsAside(!!workspaceLayout.sideBar && !isHistoryMode, !dockLayout && !foldDock);
   // The strip of panel icons. On a phone the More sheet has the panels, and on
   // a foldable half folded the toolbar does.
   const phoneScreen = usePhoneScreen();
@@ -2797,6 +2800,15 @@ const ScreenplayEditor: React.FC = () => {
     },
   }, [editorKey]);
   const phoneWriting = useWritingOnPhone(editor, phoneBars);
+  const tabletWriting = useWritingOnTablet(editor) && !isHistoryMode;
+  // The footer gives its line to the script when the keyboard leaves little of it, as on a foldable held sideways.
+  const shortWhileWriting = (useWritingViewport(tabletWriting)?.height ?? Infinity) < 520;
+  const typingSideBar = useEditorStore((s) => s.typingSideBar);
+  useLayoutEffect(() => {
+    const { setTypingSideBar } = useEditorStore.getState();
+    setTypingSideBar(tabletWriting && sideBarShown ? 'away' : null);
+    return () => setTypingSideBar(null);
+  }, [tabletWriting, sideBarShown]);
   // A panel over the script on a narrow window closes with a click on the page it dims.
   useEffect(() => {
     document.addEventListener('click', closePanelDimming);
@@ -6675,7 +6687,7 @@ const ScreenplayEditor: React.FC = () => {
   };
 
   return (
-    <div className={`app-container${isHistoryMode ? ' history-mode' : ''}${focusActive ? ` focus-mode${focusTypewriter ? ' focus-typewriter' : ''}${focusDim !== 'off' ? ' focus-dim' : ''}${focusPlainActive ? ' focus-plain' : ''}` : ''}`}>
+    <div className={`app-container${isHistoryMode ? ' history-mode' : ''}${phoneBars ? ' has-phone-bars' : ''}${tabletWriting ? ' is-tablet-writing' : ''}${focusActive ? ` focus-mode${focusTypewriter ? ' focus-typewriter' : ''}${focusDim !== 'off' ? ' focus-dim' : ''}${focusPlainActive ? ' focus-plain' : ''}` : ''}`}>
       {panelWindows}
       {visualBoardsOpen && !isHistoryMode && !(dockLayout && poppedOut[VISUAL_BOARDS_PANEL]) && (
         <VisualBoardsDialog canPopOut={dockLayout} onClose={closeVisualBoards} />
@@ -7214,16 +7226,17 @@ const ScreenplayEditor: React.FC = () => {
           ]} />
           </>
         )}
-        {sideBarShown && <SideBar openAddOn={foldPlugin?.id ?? null} customisable={dockLayout} />}
+        {sideBarShown && typingSideBar !== 'away' && <SideBar openAddOn={foldPlugin?.id ?? null} customisable={dockLayout} />}
       </div>
       {!isHistoryMode && <PluginBottomPanels editor={editor} />}
-      {!isHistoryMode && !phoneWriting && (
+      {!isHistoryMode && !phoneWriting && !(tabletWriting && shortWhileWriting) && (
         <div className="status-bar-row" style={{ display: 'flex', alignItems: 'center', width: '100%' }}>
           <StatusBar editor={editor} editorMain={editorMainEl} />
           <PluginStatusBarItems editor={editor} />
         </div>
       )}
       {!isHistoryMode && phoneBars && (phoneWriting ? <PhoneElements editor={editor} /> : <PhoneTabBar editor={editor} editorMain={editorMainEl} />)}
+      {tabletWriting && <PhoneElements editor={editor} />}
       {focusActive && focusStrip && (
         <div className="focus-strip">
           {FOCUS_STRIP_ITEMS.map((id) => <StatusItem key={id} id={id} editor={editor} lead={false} />)}

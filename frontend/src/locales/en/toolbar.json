@@ -498,6 +498,7 @@
       "title": "Side bar",
       "customise": "Customise side bar",
       "onePanel": "Open one panel at a time",
+      "keepOpen": "Keep several panels open",
       "show": "Show the side bar of panel icons"
     },
     "titleBar": {

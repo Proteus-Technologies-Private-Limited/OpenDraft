@@ -43,7 +43,7 @@ class IOSBackend:
     def __init__(self, udid: str):
         from sim_webinspector import find_socket
         from sim import run_inspector
-        self.udid, self.socket, self._run = udid, find_socket(), run_inspector
+        self.udid, self.socket, self._run = udid, find_socket(udid), run_inspector
 
     def evaluate(self, expression: str) -> str:
         return self._run(self.socket, expression)

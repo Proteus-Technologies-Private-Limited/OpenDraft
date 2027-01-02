@@ -176,13 +176,15 @@ async function init() {
   const root = document.documentElement;
   const isIosPhone = () => root.classList.contains('ios') && root.classList.contains('phone');
   const isAndroid = () => root.classList.contains('android');
+  // An iPad or an open foldable while the script is being typed in: its bars end at the keyboard too.
+  const isIosTabletWriting = () => root.classList.contains('ios') && !!document.querySelector('.app-container.is-tablet-writing');
   // The apps lock page zoom (index.html), but a mobile browser may zoom the
   // page anyway (iOS Safari ignores user-scalable=no). A reader who has done
   // so is panning on purpose: undoing that pan would snap the view back.
   const isPinchZoomed = () => (window.visualViewport?.scale ?? 1) > 1.01;
   const pinDocument = () => {
     if (isPinchZoomed()) return;
-    if (isIosPhone()) {
+    if (isIosPhone() || isIosTabletWriting()) {
       if (window.scrollY !== 0 || (window.visualViewport?.offsetTop ?? 0) !== 0) window.scrollTo(0, 0);
     } else if (isAndroid() && (window.visualViewport?.offsetTop ?? 0) > 0) {
       // window.scrollTo moves only the layout viewport, which is already at
@@ -254,6 +256,14 @@ async function init() {
         clearTimeout(revealTimer);
         revealTimer = setTimeout(revealCaret, 120);
       }
+    } else if (root.classList.contains('ios')) {
+      // A tablet or an open foldable: the bars make room while the keyboard is
+      // up. The strip a hardware keyboard leaves on screen is shorter than this.
+      const open = !!vv && !isPinchZoomed() && window.innerHeight - h > 120;
+      root.classList.toggle('keyboard-open', open);
+      // The bars for writing are drawn once the class is seen, so look after that.
+      clearTimeout(revealTimer);
+      if (open) revealTimer = setTimeout(() => { if (isIosTabletWriting()) { pinDocument(); revealCaret(); } }, 120);
     }
     lastHeight = h;
   };

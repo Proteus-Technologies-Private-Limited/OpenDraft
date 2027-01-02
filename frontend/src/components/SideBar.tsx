@@ -6,7 +6,7 @@
  */
 import React, { useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FaArrowDown, FaArrowUp, FaPuzzlePiece, FaSlidersH } from 'react-icons/fa';
+import { FaArrowDown, FaArrowUp, FaPuzzlePiece, FaSlidersH, FaThumbtack } from 'react-icons/fa';
 import { pluginRegistry, resolvePluginText } from '../plugins/registry';
 import { useEditorFields } from '../stores/editorStore';
 import { togglePanel, usePanelOpen } from '../utils/panelActions';
@@ -73,6 +73,8 @@ const SideBar: React.FC<{ openAddOn: string | null; customisable: boolean }> = (
           onClick={() => document.dispatchEvent(new CustomEvent(open ? PLUGIN_PANEL_CLOSE_EVENT : PLUGIN_PANEL_OPEN_EVENT, { detail: { panelId: entry.id } }))} />;
       })}
       <div className="side-bar-space" />
+      <RailButton name={t('toolbar:layout.sideBar.keepOpen')} open={!layout.onePanel} icon={<FaThumbtack aria-hidden="true" />}
+        onClick={() => setWorkspaceLayout(setSideBar(layout, { onePanel: !layout.onePanel }))} />
       {customisable && (
         <BarPopover label={t('toolbar:layout.sideBar.customise')} className="side-bar-btn" face={<FaSlidersH aria-hidden="true" />} popupClassName="bar-popover-side-bar">
           {(close) => (

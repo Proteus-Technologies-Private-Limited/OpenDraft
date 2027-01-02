@@ -503,6 +503,7 @@
       "title": "Barra lateral",
       "customise": "Personalizar a barra lateral",
       "onePanel": "Abrir um painel por vez",
+      "keepOpen": "Manter vários painéis abertos",
       "show": "Mostrar a barra lateral de ícones de painéis"
     },
     "titleBar": {

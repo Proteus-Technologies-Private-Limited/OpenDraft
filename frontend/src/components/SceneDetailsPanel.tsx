@@ -194,8 +194,9 @@ const SceneDetailsPanel: React.FC<Props> = ({ editor, projectId, isCollabGuest =
   const createLocation = useLocationStore((s) => s.create);
 
   const { shouldRender, animationState } = useDelayedUnmount(sceneDetailsOpen, 250);
+  const [isWide, setIsWide] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
-  useSwipeDismiss(panelRef, { direction: 'right', onDismiss: toggleSceneDetails, enabled: shouldRender });
+  useSwipeDismiss(panelRef, { direction: 'right', onDismiss: toggleSceneDetails, enabled: shouldRender && !isWide });
   const narrow = useNarrowPanel(panelRef, shouldRender, 640);
 
   const doc = useEditorDoc(editor, shouldRender);
@@ -316,15 +317,26 @@ const SceneDetailsPanel: React.FC<Props> = ({ editor, projectId, isCollabGuest =
     writeDetails(brief.pos, (d) => addSceneCostume(d, character, costume.id));
   }, [upsertCharacterProfile, profileOf, writeDetails]);
 
+  // The wide view covers the script and the other panels, so what is asked for
+  // would open unseen behind it.
+  const leaveFor = useCallback((panel: string) => {
+    setIsWide(false);
+    jumpToPanel(panel, 'scene-details');
+  }, []);
+  const showInScript = (pos: number) => {
+    setIsWide(false);
+    goToPosition(editor, pos + 1);
+  };
+
   const openCharacter = useCallback((name: string) => {
     setProfileFocus({ panel: 'characters', name, tab: 'scenes' });
-    jumpToPanel('characters', 'scene-details');
-  }, [setProfileFocus]);
+    leaveFor('characters');
+  }, [setProfileFocus, leaveFor]);
 
   const openLocation = useCallback((name: string) => {
     setProfileFocus({ panel: 'locations', name, tab: 'scenes' });
-    jumpToPanel('location-db', 'scene-details');
-  }, [setProfileFocus]);
+    leaveFor('location-db');
+  }, [setProfileFocus, leaveFor]);
 
   const addLocationRecord = useCallback(async (brief: SceneBrief) => {
     if (!projectId || !brief.location) return;
@@ -363,14 +375,16 @@ const SceneDetailsPanel: React.FC<Props> = ({ editor, projectId, isCollabGuest =
   }, [doc, scene, briefs, tags]);
 
   if (!shouldRender) return null;
-  const panelClass = animationState === 'entered' ? 'panel-open' : animationState === 'exiting' ? 'panel-closing' : '';
+  const panelClass = isWide ? 'sp-wide-overlay' : animationState === 'entered' ? 'panel-open' : animationState === 'exiting' ? 'panel-closing' : '';
 
-  const close = () => toggleSceneDetails();
+  const close = () => { setIsWide(false); toggleSceneDetails(); };
   const header = (
     <StoryPanelHeader
       title={t('sceneDetails.title')}
       count={scene ? t('sceneDetails.countOf', { n: scene.index + 1, total: briefs.length }) : undefined}
       extra={<span className="sp-note sp-follows">{t('sceneDetails.followsCursor')}</span>}
+      wide={isWide}
+      onToggleWide={() => setIsWide((w) => !w)}
       onClose={close}
       panel="scene-details"
     />
@@ -378,7 +392,7 @@ const SceneDetailsPanel: React.FC<Props> = ({ editor, projectId, isCollabGuest =
 
   if (!scene) {
     return (
-      <div ref={panelRef} className={`scene-details-panel sp-panel ${panelClass}`} style={style}>
+      <div ref={panelRef} className={`scene-details-panel sp-panel ${panelClass}`} style={isWide ? undefined : style}>
         {header}
         <div className="sp-body"><div className="sp-empty">{t('sceneDetails.noScenes')}</div></div>
       </div>
@@ -549,21 +563,21 @@ const SceneDetailsPanel: React.FC<Props> = ({ editor, projectId, isCollabGuest =
           type="button"
           className="sp-icon-btn"
           disabled={!prev}
-          onClick={() => prev && goToPosition(editor, prev.pos + 1)}
+          onClick={() => prev && goToPosition(editor, prev.pos + 1, !isWide)}
           title={t('sceneDetails.previousScene')}
           aria-label={t('sceneDetails.previousScene')}
         >
           &#8249;
         </button>
         <span className="sp-scene-num" style={scene.color ? { background: scene.color } : undefined}>{scene.number ?? scene.index + 1}</span>
-        <button type="button" className="sp-scene-heading" onClick={() => goToPosition(editor, scene.pos + 1)} title={t('sceneDetails.goToScene')}>
+        <button type="button" className="sp-scene-heading" onClick={() => showInScript(scene.pos)} title={t('sceneDetails.goToScene')}>
           {scene.heading || t('sceneDetails.untitled')}
         </button>
         <button
           type="button"
           className="sp-icon-btn"
           disabled={!next}
-          onClick={() => next && goToPosition(editor, next.pos + 1)}
+          onClick={() => next && goToPosition(editor, next.pos + 1, !isWide)}
           title={t('sceneDetails.nextScene')}
           aria-label={t('sceneDetails.nextScene')}
         >
@@ -685,7 +699,7 @@ const SceneDetailsPanel: React.FC<Props> = ({ editor, projectId, isCollabGuest =
               {t('sceneDetails.noLooks')}{' '}
               <button type="button" className="sp-link" onClick={() => {
                 setProfileFocus({ panel: 'locations', name: record.name, tab: 'details' });
-                jumpToPanel('location-db', 'scene-details');
+                leaveFor('location-db');
               }}>{t('sceneDetails.addLooks')}</button>
             </div>
           )}
@@ -724,7 +738,7 @@ const SceneDetailsPanel: React.FC<Props> = ({ editor, projectId, isCollabGuest =
       <div className="sp-sec">
         {t('sceneDetails.tagged')}
         <small>
-          <button type="button" className="sp-link" onClick={() => jumpToPanel('tags', 'scene-details')}>{t('tags.title')}</button>
+          <button type="button" className="sp-link" onClick={() => leaveFor('tags')}>{t('tags.title')}</button>
         </small>
       </div>
       {sceneTags.size ? (
@@ -767,7 +781,7 @@ const SceneDetailsPanel: React.FC<Props> = ({ editor, projectId, isCollabGuest =
                   onAdd={() => { void addShotFrame(shot.pos); }}
                 />
                 <div className="sp-shot-body">
-                  <button type="button" className="sp-shot-text" onClick={() => goToPosition(editor, shot.pos + 1)}>
+                  <button type="button" className="sp-shot-text" onClick={() => showInScript(shot.pos)}>
                     {i + 1} · {shot.text || t('sceneDetails.emptyShot')}
                   </button>
                   <div className="sp-chips">
@@ -850,7 +864,7 @@ const SceneDetailsPanel: React.FC<Props> = ({ editor, projectId, isCollabGuest =
   );
 
   return (
-    <div ref={panelRef} className={`scene-details-panel sp-panel ${panelClass}`} style={style}>
+    <div ref={panelRef} className={`scene-details-panel sp-panel ${panelClass}`} style={isWide ? undefined : style}>
       {header}
       <div className="sp-body">
         <div className={narrow ? 'sp-stack' : 'sp-two'}>

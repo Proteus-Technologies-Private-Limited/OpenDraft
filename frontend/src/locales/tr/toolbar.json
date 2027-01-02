@@ -498,6 +498,7 @@
       "title": "Yan çubuk",
       "customise": "Yan çubuğu özelleştir",
       "onePanel": "Her seferinde bir panel aç",
+      "keepOpen": "Birden çok paneli açık tut",
       "show": "Panel simgelerinin yan çubuğunu göster"
     },
     "titleBar": {

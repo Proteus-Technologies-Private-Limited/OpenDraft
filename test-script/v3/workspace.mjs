@@ -53,6 +53,40 @@ const CHECKS = {
     assert.equal(await page.locator('.script-notes-panel').count(), 0, 'one side panel at a time');
     await icons.nth(1).click(); await settle(page);
     assert.equal(await page.locator('.char-profiles-panel').count(), 0);
+    await page.getByRole('button', { name: 'Keep several panels open' }).click();
+    await icons.nth(0).click(); await icons.nth(1).click(); await settle(page);
+    assert.equal(await page.locator('.script-notes-panel, .char-profiles-panel').count(), 2, 'two panels when the writer asks');
+  }],
+  'Share, Settings and Find a command stay as the window narrows': [{}, async (page) => {
+    for (const width of [1100, 900, 768, 600, 420]) {
+      await page.setViewportSize({ width, height: 800 }); await settle(page, 250);
+      for (const control of ['.title-command', '.title-share', '.title-settings']) {
+        // A trial click fails when something lies over the button.
+        await page.locator(control).click({ trial: true, timeout: 2000 });
+      }
+      assert.ok(await page.locator('.menu-label').first().isVisible(), `menu names at ${width}`);
+    }
+  }],
+  'a scene opens in Scene Details, and its wide view closes with Escape': [{ storage: NEW }, async (page) => {
+    await sample(page);
+    await page.locator('.navigator-scene').nth(2).hover();
+    await page.locator('.navigator-scene').nth(2).locator('.scene-details-open').click(); await settle(page);
+    assert.match(await page.locator('.sp-scene-heading').textContent(), /MARCUS/);
+    await page.locator('.scene-details-panel .sp-wide-btn').click(); await settle(page);
+    assert.equal((await page.locator('.scene-details-panel').boundingBox()).x, 0);
+    await page.keyboard.press('Escape'); await settle(page);
+    assert.equal(await page.locator('.scene-details-panel.sp-wide-overlay').count(), 0);
+  }],
+  'typing on a tablet: elements above the keyboard, the side bar aside': [{ storage: NEW, viewport: { width: 951, height: 669 }, hasTouch: true, isMobile: true }, async (page) => {
+    await sample(page);
+    await page.locator('.ProseMirror').getByText('NIGHTFALL').first().click();
+    await page.evaluate(() => document.documentElement.classList.add('keyboard-open')); await settle(page);
+    assert.equal(await page.locator('.phone-elements').isVisible(), true);
+    assert.equal(await page.locator('.side-bar').count(), 0);
+    await page.getByLabel('Show the side bar of panel icons').click(); await settle(page);
+    assert.equal(await page.locator('.side-bar').isVisible(), true);
+    await page.evaluate(() => document.documentElement.classList.remove('keyboard-open')); await settle(page);
+    assert.equal(await page.locator('.phone-elements').count(), 0);
   }],
   'customising the toolbar, panels and footer': [{}, async (page) => {
     await customise(page);

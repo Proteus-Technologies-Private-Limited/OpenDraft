@@ -22,7 +22,9 @@ export type AppCommand =
   | 'export-pdf'
   | 'reports'
   | 'title-page'
-  | 'command-palette';
+  | 'command-palette'
+  | 'share'
+  | 'settings';
 
 export function requestAppCommand(command: AppCommand): void {
   window.dispatchEvent(new CustomEvent<AppCommand>(APP_COMMAND_EVENT, { detail: command }));

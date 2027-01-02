@@ -7,6 +7,7 @@
 import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { FaCaretDown } from 'react-icons/fa';
+import { placeClearOf } from '../../utils/placeClearOf';
 import { modalPortalContainer } from '../../utils/modalAccessibility';
 
 interface Props {
@@ -18,11 +19,23 @@ interface Props {
   popupClassName?: string;
   children: (close: () => void) => React.ReactNode;
   onOpenChange?: (open: boolean) => void;
+  /** Keep what it opens off the words selected in the script, so a change to them can be seen. */
+  clearOfSelection?: boolean;
 }
 
 const EDGE = 8;
 
-const BarPopover: React.FC<Props> = ({ label, face, className = '', popupClassName = '', children, onOpenChange }) => {
+/** Where the words selected in the script are on screen. */
+function selectedWords(): DOMRect | null {
+  const selection = window.getSelection();
+  if (!selection || selection.isCollapsed || !selection.rangeCount) return null;
+  const range = selection.getRangeAt(0);
+  const at = range.commonAncestorContainer;
+  const element = at instanceof Element ? at : at.parentElement;
+  return element?.closest('.ProseMirror') ? range.getBoundingClientRect() : null;
+}
+
+const BarPopover: React.FC<Props> = ({ label, face, className = '', popupClassName = '', children, onOpenChange, clearOfSelection }) => {
   const [open, setOpen] = useState(false);
   const [at, setAt] = useState<React.CSSProperties>({ visibility: 'hidden' });
   const trigger = useRef<HTMLButtonElement>(null);
@@ -41,6 +54,13 @@ const BarPopover: React.FC<Props> = ({ label, face, className = '', popupClassNa
       const wanted = rtl ? button.right - box.offsetWidth : button.left;
       const left = Math.max(EDGE, Math.min(wanted, window.innerWidth - box.offsetWidth - EDGE));
       const up = button.top > window.innerHeight / 2;
+      const words = clearOfSelection ? selectedWords() : null;
+      if (words) {
+        const spot = { left, top: up ? button.top - 4 - box.offsetHeight : button.bottom + 4, width: box.offsetWidth, height: box.offsetHeight };
+        const free = placeClearOf(words, spot, { width: window.innerWidth, height: window.innerHeight });
+        setAt({ ...free, maxHeight: window.innerHeight - free.top - EDGE });
+        return;
+      }
       setAt(up
         ? { left, bottom: window.innerHeight - button.top + 4, maxHeight: button.top - EDGE * 2 }
         : { left, top: button.bottom + 4, maxHeight: window.innerHeight - button.bottom - EDGE * 2 });
@@ -48,7 +68,7 @@ const BarPopover: React.FC<Props> = ({ label, face, className = '', popupClassNa
     place();
     window.addEventListener('resize', place);
     return () => window.removeEventListener('resize', place);
-  }, [open]);
+  }, [open, clearOfSelection]);
 
   useEffect(() => {
     if (!open) return;

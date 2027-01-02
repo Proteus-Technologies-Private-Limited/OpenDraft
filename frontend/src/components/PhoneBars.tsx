@@ -10,13 +10,13 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { FaChevronLeft, FaEllipsisH, FaPuzzlePiece, FaSlidersH, FaTerminal, FaRedo, FaTimes, FaUndo } from 'react-icons/fa';
+import { FaChevronLeft, FaEllipsisH, FaPuzzlePiece, FaSlidersH, FaCog, FaShareAlt, FaTerminal, FaRedo, FaTimes, FaUndo } from 'react-icons/fa';
 import { useEditorFields } from '../stores/editorStore';
 import { useProjectStore } from '../stores/projectStore';
 import { useEditorSelector } from '../hooks/useEditorTransactions';
 import { leaveEditor } from '../services/pendingSave';
 import { pluginRegistry, resolvePluginText } from '../plugins/registry';
-import { requestAppCommand } from '../utils/appCommands';
+import { requestAppCommand, type AppCommand } from '../utils/appCommands';
 import { togglePanel, usePanelOpen } from '../utils/panelActions';
 import { BUILT_IN_PANELS } from '../utils/workspaceLayout';
 import { PHONE_MORE_CONTROLS, STATUS_ITEM_IDS, TOOLBAR_PANEL_PREFIX } from '../utils/toolbarLayout';
@@ -67,7 +67,13 @@ function PanelTab({ panel }: { panel: string }) {
 
 /** Everything that is not on the bottom bar: the panels, the add-ons and the toolbar's controls. */
 function MoreSheet({ editor, onClose, onCustomise }: { editor: Editor | null; onClose: () => void; onCustomise: () => void }) {
-  const { t } = useTranslation('toolbar');
+  const { t } = useTranslation(['toolbar', 'menu']);
+  // What the top bar holds on a larger screen.
+  const actions: [AppCommand, React.ReactNode, string][] = [
+    ['command-palette', <FaTerminal />, t('layout.phone.commands')],
+    ['share', <FaShareAlt />, t('menu:titleBar.share')],
+    ['settings', <FaCog />, t('menu:tools.systemSettings').replace(/(…|\.\.\.)$/, '')],
+  ];
   const addOns = pluginRegistry.getPanels('right-sidebar');
   return createPortal(
     <ModalOverlay className="dialog-overlay phone-sheet-overlay" dialogLabel={t('layout.phone.more')} onClick={onClose}
@@ -78,6 +84,13 @@ function MoreSheet({ editor, onClose, onCustomise }: { editor: Editor | null; on
           <button type="button" className="phone-btn" aria-label={t('layout.close')} onClick={onClose}><FaTimes aria-hidden="true" /></button>
         </div>
         <div className="phone-sheet-body">
+          <div className="phone-sheet-grid phone-sheet-actions">
+            {actions.map(([command, icon, label]) => (
+              <button key={command} type="button" className="phone-tab" onClick={() => { onClose(); requestAppCommand(command); }}>
+                {icon}<span>{label}</span>
+              </button>
+            ))}
+          </div>
           <h3>{t('layout.toolbarTab.groups.panels')}</h3>
           <div className="phone-sheet-grid" onClick={(e) => { if ((e.target as Element).closest('button')) onClose(); }}>
             {BUILT_IN_PANELS.filter((panel) => panel !== 'add-ons').map((panel) => <PanelTab key={panel} panel={panel} />)}

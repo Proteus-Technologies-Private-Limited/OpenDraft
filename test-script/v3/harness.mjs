@@ -10,7 +10,7 @@ import path from 'path';
 
 const require = createRequire(path.resolve(import.meta.dirname, '../node_modules/x.js'));
 export function playwright() {
-  for (const from of [import.meta.dirname + '/../node_modules/x.js', process.env.PLAYWRIGHT_FROM && path.join(process.env.PLAYWRIGHT_FROM, 'x.js')]) {
+  for (const from of [process.env.PLAYWRIGHT_FROM && path.join(process.env.PLAYWRIGHT_FROM, 'x.js'), import.meta.dirname + '/../node_modules/x.js']) {
     try { if (from) return createRequire(from)('playwright'); } catch { /* try the next place */ }
   }
   try { return require('playwright'); } catch {
