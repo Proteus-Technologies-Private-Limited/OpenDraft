@@ -513,6 +513,17 @@
       "share": "Compartir",
       "settings": "Ajustes",
       "account": "Cuenta"
+    },
+    "phone": {
+      "bar": "Barra del teléfono",
+      "more": "Más",
+      "commands": "Comandos",
+      "scriptDetails": "Detalles del guion",
+      "elements": "Elementos",
+      "foldElements": "Plegar la barra de elementos",
+      "hideKeyboard": "Ocultar el teclado",
+      "scrub": "Arrastra para recorrer el guion",
+      "hint": "Elige hasta {{count}} botones para la barra bajo el guion. Los demás están en Más. Mantén pulsada la barra para volver aquí."
     }
   }
 }

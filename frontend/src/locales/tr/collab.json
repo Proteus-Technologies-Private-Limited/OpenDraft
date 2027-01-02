@@ -452,7 +452,7 @@
   "cowrite": {
     "useCode": "Davet kodu kullan",
     "useCodeNoAccount": "Davet kodu kullan, hesap gerekmez",
-    "intro": "Hesap açmadan birlikte yazın. Herkese bir kod verin; kod Araçlar > İşbirliğine katıl menüsünden girilir. Senaryo cihazınızda şifrelenir, sunucu onu okuyamadan iletir.",
+    "intro": "Hesap açmadan birlikte yazın. Herkese bir kod verin; kod Dosya > İşbirliği > İşbirliğine katıl menüsünden girilir. Senaryo cihazınızda şifrelenir, sunucu onu okuyamadan iletir.",
     "yourName": "Adınız",
     "create": "Kod oluştur",
     "copyCode": "Kodu kopyala",

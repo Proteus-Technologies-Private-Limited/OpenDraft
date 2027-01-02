@@ -21,7 +21,8 @@ export type AppCommand =
   | 'save-script'
   | 'export-pdf'
   | 'reports'
-  | 'title-page';
+  | 'title-page'
+  | 'command-palette';
 
 export function requestAppCommand(command: AppCommand): void {
   window.dispatchEvent(new CustomEvent<AppCommand>(APP_COMMAND_EVENT, { detail: command }));

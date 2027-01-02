@@ -7,6 +7,8 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { formatNumber } from '../i18n/format';
 import { useDelayedUnmount, useSwipeDismiss } from '../hooks/useTouch';
+import { usePhoneBars } from '../hooks/usePhoneBars';
+import { hidePanel } from '../utils/panelActions';
 import { useEditorStore, useEditorFields } from '../stores/editorStore';
 import {
   computeSceneLengths, computePageBlocks, activeTemplateHints, paginationPluginKey, sceneStartPages,
@@ -862,6 +864,15 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
     }, [] as number[]);
   }, [scenes, sceneDetails, searchQuery, filter, fieldSetup, taggedScenes, hasActiveFilter]);
 
+  // On a phone the list fills the screen: choosing a place closes it, and
+  // shows the script to read rather than bringing the keyboard up over it.
+  const phoneBars = usePhoneBars();
+  const placeCaret = useCallback((target: Editor, pos: number) => {
+    if (!phoneBars) { target.chain().focus().setTextSelection(pos).run(); return; }
+    target.commands.setTextSelection(pos);
+    hidePanel('scenes');
+  }, [phoneBars]);
+
   // ── Navigate to a scene by index ──
 
   const goToScene = useCallback(
@@ -873,7 +884,7 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
         return;
       }
       const targetPos = found;
-      editor.chain().focus().setTextSelection(targetPos + 1).run();
+      placeCaret(editor, targetPos + 1);
       requestAnimationFrame(() => {
         const coords = editor.view.coordsAtPos(targetPos + 1);
         if (scrollContainer) {
@@ -883,7 +894,7 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
         }
       });
     },
-    [editor, scrollContainer],
+    [editor, scrollContainer, placeCaret],
   );
 
   /**
@@ -907,7 +918,7 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
         return true;
       });
       if (targetPos < 0) return;
-      editor.chain().focus().setTextSelection(targetPos + 1).run();
+      placeCaret(editor, targetPos + 1);
       requestAnimationFrame(() => {
         const coords = editor.view.coordsAtPos(targetPos + 1);
         if (scrollContainer) {
@@ -917,7 +928,7 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
         }
       });
     },
-    [editor, scrollContainer],
+    [editor, scrollContainer, placeCaret],
   );
 
   // ── Bookmarks ──
@@ -932,7 +943,7 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
   const goToPosition = useCallback(
     (pos: number) => {
       if (!editor) return;
-      editor.chain().focus().setTextSelection(pos + 1).run();
+      placeCaret(editor, pos + 1);
       requestAnimationFrame(() => {
         const coords = editor.view.coordsAtPos(pos + 1);
         if (scrollContainer) {
@@ -942,7 +953,7 @@ const SceneNavigator: React.FC<SceneNavigatorProps> = ({ editor, scrollContainer
         }
       });
     },
-    [editor, scrollContainer],
+    [editor, scrollContainer, placeCaret],
   );
 
   // ── Handle page thumbnail click ──

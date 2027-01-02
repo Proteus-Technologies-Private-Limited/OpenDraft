@@ -469,8 +469,8 @@
   },
   "tableRead": {
     "title": "Masa okuması sesleri",
-    "descriptionDevice": "Araçlar → Masa okuması'nın senaryoyu sesli okumak için kullandığı sesler: bu cihazda yüklü olanlar ya da bir yapay zekâ ses sağlayıcısı. Her karakterin sesi, Karakterler panelindeki profilinden seçilir.",
-    "descriptionComputer": "Araçlar → Masa okuması'nın senaryoyu sesli okumak için kullandığı sesler: bu bilgisayarda yüklü olanlar ya da bir yapay zekâ ses sağlayıcısı. Her karakterin sesi, Karakterler panelindeki profilinden seçilir."
+    "descriptionDevice": "Hikâye → Masa okuması'nın senaryoyu sesli okumak için kullandığı sesler: bu cihazda yüklü olanlar ya da bir yapay zekâ ses sağlayıcısı. Her karakterin sesi, Karakterler panelindeki profilinden seçilir.",
+    "descriptionComputer": "Hikâye → Masa okuması'nın senaryoyu sesli okumak için kullandığı sesler: bu bilgisayarda yüklü olanlar ya da bir yapay zekâ ses sağlayıcısı. Her karakterin sesi, Karakterler panelindeki profilinden seçilir."
   },
   "editing": {
     "title": "Düzenleme",
@@ -593,5 +593,8 @@
   },
   "script": {
     "template": "Biçimlendirme şablonu"
+  },
+  "bubble": {
+    "label": "Fareyle seçilen sözcüklerin yanında biçimlendirmeyi göster"
   }
 }

@@ -23,6 +23,7 @@ import KeyboardShortcutsSection from './KeyboardShortcutsSection';
 import SmartTypeSettingsSection from './SmartTypeSettingsSection';
 import AccessibilitySettingsSection from './AccessibilitySettingsSection';
 import ThemeSettingsSection from './ThemeSettingsSection';
+import { useEditorFields } from '../stores/editorStore';
 import UserManualDialog from './UserManualDialog';
 import { printRoute, isTauri as isTauriApp } from '../services/platform';
 import Select from './Select';
@@ -91,6 +92,7 @@ const PANE_ICONS: Record<Pane, string> = {
 const SettingsPage: React.FC = () => {
   const { t } = useTranslation(['settings', 'common', 'menu']);
   const [manualPage, setManualPage] = useState<string | null>(null);
+  const { selectionBubble, setSelectionBubble } = useEditorFields('selectionBubble', 'setSelectionBubble');
   const { preference: languagePreference, setLanguage } = useLanguage();
   const languageOptions = buildLanguageOptions((language) => t('language.system', { language }));
   const expiryLabel = (o: (typeof EXPIRY_OPTIONS)[number]): string =>
@@ -928,6 +930,16 @@ const SettingsPage: React.FC = () => {
           )}
 
           {current === 'appearance' && <ThemeSettingsSection />}
+          {current === 'appearance' && (
+            <section className="settings-section">
+              <div className="settings-row">
+                <label>
+                  <input type="checkbox" checked={selectionBubble} onChange={(e) => setSelectionBubble(e.target.checked)} />{' '}
+                  {t('bubble.label')}
+                </label>
+              </div>
+            </section>
+          )}
           {current === 'shortcuts' && <KeyboardShortcutsSection />}
 
           {current === 'general' && showStoreReview && (

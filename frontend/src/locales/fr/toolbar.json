@@ -513,6 +513,17 @@
       "share": "Partager",
       "settings": "Réglages",
       "account": "Compte"
+    },
+    "phone": {
+      "bar": "Barre du téléphone",
+      "more": "Plus",
+      "commands": "Commandes",
+      "scriptDetails": "Détails du scénario",
+      "elements": "Éléments",
+      "foldElements": "Replier la barre des éléments",
+      "hideKeyboard": "Masquer le clavier",
+      "scrub": "Faites glisser pour parcourir le scénario",
+      "hint": "Choisissez jusqu’à {{count}} boutons pour la barre sous le scénario. Tous les autres sont dans Plus. Maintenez la barre enfoncée pour revenir ici."
     }
   }
 }

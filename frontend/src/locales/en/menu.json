@@ -133,7 +133,7 @@
     "revisingIn": "Revising in {{color}}",
     "elementNumbersAutomatic": "Element numbers flow automatically again",
     "elementReferencesLocked": "Element references locked; inserted lines get suffixes",
-    "suggestingOn": "Suggesting: your edits are now suggestions. Tools → Review Suggestions… to see them.",
+    "suggestingOn": "Suggesting: your edits are now suggestions. Edit → Review Suggestions… to see them.",
     "upToDate": "OpenDraft {{version}} is the latest version.",
     "updateUnreachable": "Could not check for updates. Check your connection.",
     "updateFailed": "Could not check for updates.",
@@ -677,5 +677,12 @@
     "share": "Share",
     "shareTip": "Write together or send a copy to read",
     "commandTip": "Every menu command, by name. To find words in the script, use Find."
+  },
+  "whatMoved": {
+    "title": "OpenDraft 3.0 has a simpler layout",
+    "menus": "Everything you had is still here. The Tools menu is now two: {{story}} and {{production}}.",
+    "bars": "The icons at the side open your panels, and “{{command}}” finds anything by name. You can change every bar in View › Menu & Toolbar.",
+    "phone": "The round button at the top holds every menu. Press and hold the bar below the script to choose its buttons.",
+    "classic": "Use the classic layout"
   }
 }

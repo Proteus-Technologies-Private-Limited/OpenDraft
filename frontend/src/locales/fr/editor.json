@@ -203,7 +203,7 @@
   "blocked": {
     "formatCompatibility": "Les suggestions de mise en forme nécessitent un serveur et des clients de collaboration compatibles. Les suggestions de texte restent disponibles.",
     "lineBreak": "Un saut de ligne à l’intérieur d’un élément ne peut pas être suggéré : appuyez plutôt sur Entrée pour une nouvelle ligne.",
-    "alternates": "Les versions d’une ligne ou d’une scène ne peuvent pas être ajoutées ou changées pendant les suggestions. Désactivez Outils → Suggérer des modifications pour le faire.",
+    "alternates": "Les versions d’une ligne ou d’une scène ne peuvent pas être ajoutées ou changées pendant les suggestions. Désactivez Édition → Suggérer des modifications pour le faire.",
     "formatConflict": "Cette sélection a déjà une suggestion de mise en forme de quelqu’un d’autre. Examinez-la avant de modifier le même style.",
     "formatting": "Cette mise en forme ne peut pas encore être suggérée. Le gras, l’italique, le souligné, le barré, l’indice et l’exposant sont pris en charge."
   },

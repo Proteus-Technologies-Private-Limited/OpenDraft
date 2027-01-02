@@ -21,10 +21,11 @@ export function migratePosturePreferences(saved: PosturePreferences): PosturePre
   const choices = { toolbarMode: saved.toolbarMode, viewLayout: saved.viewLayout };
   return { folded: { ...choices }, open: { ...choices } };
 }
-export function postureChoices(saved: PosturePreferences, key: PostureKey): Required<PostureChoices> {
+/** `foldedBar` is what a folded screen starts with: its menu button alone, or the phone's own bars. */
+export function postureChoices(saved: PosturePreferences, key: PostureKey, foldedBar: 'hidden' | 'comfortable' = 'hidden'): Required<PostureChoices> {
   const choice = migratePosturePreferences(saved)?.[key];
   return {
-    toolbarMode: choice?.toolbarMode ?? (key === 'folded' ? 'hidden' : 'compact'),
+    toolbarMode: choice?.toolbarMode ?? (key === 'folded' ? foldedBar : 'compact'),
     viewLayout: choice?.viewLayout ?? (key === 'folded' ? 'phone' : 'page'),
   };
 }

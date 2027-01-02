@@ -513,6 +513,17 @@
       "share": "Compartilhar",
       "settings": "Configurações",
       "account": "Conta"
+    },
+    "phone": {
+      "bar": "Barra do telefone",
+      "more": "Mais",
+      "commands": "Comandos",
+      "scriptDetails": "Detalhes do roteiro",
+      "elements": "Elementos",
+      "foldElements": "Recolher a barra de elementos",
+      "hideKeyboard": "Ocultar o teclado",
+      "scrub": "Arraste para percorrer o roteiro",
+      "hint": "Escolha até {{count}} botões para a barra abaixo do roteiro. Os outros ficam em Mais. Mantenha a barra pressionada para voltar aqui."
     }
   }
 }

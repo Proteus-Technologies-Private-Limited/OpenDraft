@@ -100,6 +100,8 @@ export interface ToolbarLayoutState {
   titleHidden?: TitleItemId[];
   /** Whether the status bar's arrow also opens the status lines that are not on it. */
   statusRest?: boolean;
+  /** The bar at the foot of a phone, in order. Absent: a phone has the menus and the toolbar at the top, as in 2.x. */
+  phoneBar?: string[];
 }
 
 export interface ToolbarPreset {
@@ -212,6 +214,38 @@ const DEFAULT_OPTIONS: Record<string, ToolbarItemOptions> = { zoom: { zoomStyle:
 const CLASSIC_TOP = ['undo-redo', 'element', 'font', 'font-size', 'format', 'align', 'search', 'notes'];
 const CLASSIC_BOTTOM: string[] = [...STATUS_ITEM_IDS, 'zoom'];
 
+/** Tools the phone's bar can hold beside the panels. */
+export const PHONE_BAR_TOOLS = ['search', 'command', 'zoom'];
+/** With More after them, as many as a small phone has room for at a finger's size. */
+export const PHONE_BAR_MAX = 4;
+const DEFAULT_PHONE_BAR = ['panel:scenes', 'search', 'panel:notes', 'panel:table-read'];
+/** The toolbar's controls, as the phone's More sheet lists them. */
+export const PHONE_MORE_CONTROLS = [
+  'undo-redo', 'element', 'font', 'font-size', 'format', 'align', 'search', 'add-note', 'document', 'title-page', 'production', 'views', 'focus', 'theme', 'zoom',
+];
+
+function cleanPhoneBar(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  const known = (id: unknown): id is string => typeof id === 'string'
+    && (PHONE_BAR_TOOLS.includes(id) || (id.startsWith(TOOLBAR_PANEL_PREFIX) && isKnownItem(id)));
+  return [...new Set(raw.filter(known))].slice(0, PHONE_BAR_MAX);
+}
+
+/** Put a button on the phone's bar or take it off. The bar keeps at least one. */
+export function togglePhoneItem(state: ToolbarLayoutState, id: string): ToolbarLayoutState {
+  const bar = state.phoneBar ?? [];
+  const next = bar.includes(id) ? bar.filter((x) => x !== id) : cleanPhoneBar([...bar, id]);
+  return next.length ? { ...state, phoneBar: next } : state;
+}
+
+export function shiftPhoneItem(state: ToolbarLayoutState, id: string, delta: -1 | 1): ToolbarLayoutState {
+  const bar = [...(state.phoneBar ?? [])];
+  const at = bar.indexOf(id);
+  if (at < 0 || !bar[at + delta]) return state;
+  [bar[at], bar[at + delta]] = [bar[at + delta], bar[at]];
+  return { ...state, phoneBar: bar };
+}
+
 /** The footer's own zoom from #273, now the one `zoom` control. */
 const LEGACY_FOOTER_ZOOM = 'status-zoom';
 
@@ -247,6 +281,7 @@ export function defaultToolbarLayout(): ToolbarLayoutState {
     options: { zoom: { ...DEFAULT_OPTIONS.zoom } },
     labels: { ...DEFAULT_BAR_LABELS },
     statusRest: true,
+    phoneBar: [...DEFAULT_PHONE_BAR],
   };
 }
 
@@ -371,10 +406,12 @@ export function normaliseToolbarLayout(raw: unknown, legacyItems?: unknown): Too
   const version = typeof value?.version === 'number' ? value.version : 1;
   if (version < 2) bottom = withStatusLines(bottom, options);
   const titleHidden = cleanTitleHidden(value?.titleHidden);
+  const phoneBar = cleanPhoneBar(value?.phoneBar);
   return {
     version: TOOLBAR_LAYOUT_VERSION, bars: { top, bottom }, options, labels: cleanLabels(value?.labels),
     ...(titleHidden.length ? { titleHidden } : {}),
     ...(value?.statusRest === true ? { statusRest: true } : {}),
+    ...(phoneBar.length ? { phoneBar } : {}),
   };
 }
 

@@ -52,7 +52,7 @@ export const MENU_PLAN: Record<MenuId, PlanEntry[]> = {
   View: [
     'view.script', 'view.indexCards', 'view.beatBoard', 'view.outline', 'view.parallelOutline', 'view.storyMap', 'view.splitScreen', LINE,
     'view.navigator',
-    { menu: 'view.sidePanel', label: 'sidePanel', items: [
+    { menu: 'view.sidePanel', label: 'sidePanel', items: [ // i18n-ignore
       'view.notesPanel', 'view.characters', 'view.locations', 'view.sceneDetails', 'view.tags', 'view.dialogueTuner', 'view.suggestions',
     ] },
     'view.layout', LINE,
@@ -69,11 +69,11 @@ export const MENU_PLAN: Record<MenuId, PlanEntry[]> = {
     'tools.revisionMode', 'tools.revisionColor', 'tools.nextRevisionColor', 'tools.showRevisionColors', 'tools.clearRevisionMarks',
     'tools.revisionSettings', 'tools.revisionCoverSheet', LINE,
     'tools.showSceneNumbers', 'tools.lockSceneNumbers', 'tools.letterScenes', 'tools.omitScene', 'tools.lockPages',
-    { menu: 'tools.elementNumbers', label: 'elementNumbers', items: [
+    { menu: 'tools.elementNumbers', label: 'elementNumbers', items: [ // i18n-ignore
       'tools.showElementNumbers', 'tools.lockElementNumbers', 'tools.useAutomaticElementNumbers', 'tools.editElementNumber', 'tools.elementNumbering',
     ] }, LINE,
     'tools.shootingSchedule', 'tools.budget', 'tools.storyboard', 'tools.promptBook', 'tools.musicCueSheet', LINE,
-    { heading: 'checkAndReport' },
+    { heading: 'checkAndReport' }, // i18n-ignore
     'scriptHealth.title', 'tools.uploadCheck', 'tools.selfCheck', 'tools.scriptStatistics', 'tools.timingReport', 'tools.reports',
   ],
 };

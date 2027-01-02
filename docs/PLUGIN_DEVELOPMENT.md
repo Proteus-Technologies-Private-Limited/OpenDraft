@@ -52,13 +52,13 @@ Every field except `id`, `name` and `version` is optional.
 
 | Field | What it adds | Key type |
 |---|---|---|
-| `menuItems` | Items (and submenus) in File, Edit, Format, View, Production, Tools, Help | `PluginMenuEntry`, `PluginMenuChildEntry` |
+| `menuItems` | Items (and submenus) in File, Edit, Format, View, Story, Production, Help. `Tools`, the name from before 3.0, still works: its items go to the end of Story | `PluginMenuEntry`, `PluginMenuChildEntry` |
 | `panels` | A component in a UI slot (see section 2) | `PluginPanelEntry` |
 | `routes` | A new page, or a replacement for a built-in page (`override: true`) | `PluginRouteEntry` |
 | `editorExtensions` | TipTap extensions added to the screenplay editor | TipTap `Extension` / `Node` / `Mark` |
 | `importers` | A file format in every import path; a built-in format always wins | `PluginImporter` → `PluginImportResult` |
 | `exporters` | A format under File → Export → Add-ons | `PluginExporter` |
-| `reports` | A table in Tools → Analytics → Reports, with CSV/PDF export | `PluginReport` → `ReportTable` |
+| `reports` | A table in Production → Reports, with CSV/PDF export | `PluginReport` → `ReportTable` |
 | `sceneActions` | Buttons in Scene Details, per scene or per shot, with an optional preview | `PluginSceneAction`, `PluginSceneBrief` |
 | `grammarProviders` | Extra writing suggestions next to the built-in rules | `GrammarProvider` → `GrammarIssue[]` |
 | `init`, `destroy` | Start-up work once a script is open; `destroy` undoes it (plugin removed or replaced, add-on turned off) | `PluginContext` |

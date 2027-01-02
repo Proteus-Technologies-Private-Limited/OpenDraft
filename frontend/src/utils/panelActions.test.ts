@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { useEditorStore } from '../stores/editorStore';
 import { usePanelPopoutStore } from '../stores/panelPopoutStore';
-import { isPanelOpen, showPanel, togglePanel, toggleWholeNavigator } from './panelActions';
+import { closePanelDimming, isPanelOpen, showPanel, togglePanel, toggleWholeNavigator } from './panelActions';
 import { NAVIGATOR_PANELS, hidePanel, setGroupMode, ungroup } from './workspaceLayout';
 
 const store = () => useEditorStore.getState();
@@ -71,5 +71,30 @@ describe('closing Navigator panels one by one', () => {
     toggleWholeNavigator();
     expect(open()).toEqual([...NAVIGATOR_PANELS]);
     usePanelPopoutStore.setState({ placed: {} });
+  });
+});
+
+describe('a click on the page a panel dims', () => {
+  const panel = (name: string) => {
+    const classes = [...name.split(' '), 'panel-open'];
+    return {
+      classList: { contains: (c: string) => classes.includes(c) },
+      getBoundingClientRect: () => ({ left: 0, right: 300, top: 0, bottom: 800 }),
+    } as unknown as HTMLElement;
+  };
+  beforeEach(() => useEditorStore.setState({ navigatorOpen: true, scriptNotesOpen: true, dialogueTunerOpen: true, tagsPanelOpen: true }));
+
+  it('closes that panel, and a click inside it does not', () => {
+    const target = panel('scene-navigator');
+    expect(closePanelDimming({ target, clientX: 120, clientY: 90 })).toBe(false);
+    expect(store().navigatorOpen).toBe(true);
+    expect(closePanelDimming({ target, clientX: 600, clientY: 90 })).toBe(true);
+    expect(store().navigatorOpen).toBe(false);
+    expect(store().scriptNotesOpen).toBe(true);
+  });
+
+  it('tells apart the panels that share a style', () => {
+    expect(closePanelDimming({ target: panel('tags-panel dialogue-tuner'), clientX: 600, clientY: 90 })).toBe(true);
+    expect([store().dialogueTunerOpen, store().tagsPanelOpen]).toEqual([false, true]);
   });
 });

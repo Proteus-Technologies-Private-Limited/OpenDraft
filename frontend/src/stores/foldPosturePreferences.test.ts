@@ -11,7 +11,11 @@ describe('editor store posture memory', () => {
   it('restores choices independently, including a choice that equals the current default', async () => {
     const { useEditorStore: store } = await import('./editorStore');
     posture.key = 'folded'; store.getState().followFoldPosture();
-    expect(store.getState()).toMatchObject({ toolbarMode: 'hidden', viewLayout: 'phone' });
+    // The phone's two bars; Classic folds to the floating menu button, as 2.x did.
+    expect(store.getState()).toMatchObject({ toolbarMode: 'comfortable', viewLayout: 'phone' });
+    store.getState().applyToolbarPreset('classic');
+    expect(store.getState().toolbarMode).toBe('hidden');
+    store.getState().applyToolbarPreset('default');
     store.getState().setToolbarMode('comfortable');
     posture.key = 'open'; store.getState().followFoldPosture();
     expect(store.getState()).toMatchObject({ toolbarMode: 'compact', viewLayout: 'page' });

@@ -508,6 +508,17 @@
       "share": "Share",
       "settings": "Settings",
       "account": "Account"
+    },
+    "phone": {
+      "bar": "Phone bar",
+      "more": "More",
+      "commands": "Commands",
+      "scriptDetails": "Script details",
+      "elements": "Elements",
+      "foldElements": "Fold the element bar",
+      "hideKeyboard": "Hide the keyboard",
+      "scrub": "Drag to move through the script",
+      "hint": "Choose up to {{count}} buttons for the bar below the script. More holds all the others. Press and hold the bar to come back here."
     }
   }
 }

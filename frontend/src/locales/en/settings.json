@@ -469,8 +469,8 @@
   },
   "tableRead": {
     "title": "Table Read Voices",
-    "descriptionDevice": "The voices Tools → Table Read uses to read the script aloud: the ones installed on this device, or an AI voice provider. Each character’s voice is chosen on their profile in the Characters panel.",
-    "descriptionComputer": "The voices Tools → Table Read uses to read the script aloud: the ones installed on this computer, or an AI voice provider. Each character’s voice is chosen on their profile in the Characters panel."
+    "descriptionDevice": "The voices Story → Table Read uses to read the script aloud: the ones installed on this device, or an AI voice provider. Each character’s voice is chosen on their profile in the Characters panel.",
+    "descriptionComputer": "The voices Story → Table Read uses to read the script aloud: the ones installed on this computer, or an AI voice provider. Each character’s voice is chosen on their profile in the Characters panel."
   },
   "editing": {
     "title": "Editing",
@@ -593,5 +593,8 @@
   },
   "script": {
     "template": "Formatting Template"
+  },
+  "bubble": {
+    "label": "Show formatting beside words selected with the mouse"
   }
 }

@@ -101,7 +101,7 @@ import HeaderFooterDialog from './HeaderFooterDialog';
 import type { BandKind } from './HeaderFooterBand';
 import type { ActScene } from '../utils/actScenePages';
 import MenuBar from './MenuBar';
-import Toolbar from './Toolbar';
+import Toolbar, { PhoneElements } from './Toolbar';
 import SceneNavigator from './SceneNavigator';
 import { PanelWindows } from './PanelPopout';
 import { onPanelWindowClosed, usePanelPopoutStore } from '../stores/panelPopoutStore';
@@ -116,6 +116,10 @@ import { companionView, foldCompanionPlacement } from '../utils/foldCompanion';
 import WorkspaceDock, { type DockPanelDef, type NavigatorRender } from './WorkspaceDock';
 import { useCompactViewport, useMediaQuery } from '../hooks/useWorkspaceDocks';
 import { usePhoneScreen } from '../hooks/usePhoneScreen';
+import { usePhoneBars, useWritingOnPhone } from '../hooks/usePhoneBars';
+import { PhoneTabBar } from './PhoneBars';
+import FormattingBubble from './FormattingBubble';
+import WhatMovedCard from './WhatMovedCard';
 /** Add-on panels come and go at runtime (an add-on switched on, or removed), and
  *  the dock decides from their count whether to show the Add-ons panel. */
 const subscribeAddOnPanels = (listener: () => void) => pluginRegistry.subscribe(listener);
@@ -128,7 +132,7 @@ const addOnPanelCount = () => {
   }
 };
 import LayoutDialog from './LayoutDialog';
-import { panelOpenIn } from '../utils/panelActions';
+import { closePanelDimming, panelOpenIn } from '../utils/panelActions';
 import { BUILT_IN_PANELS, isNavigatorPanel, layoutWithStrayPanels, sideBarPanels, visibleGroups } from '../utils/workspaceLayout';
 import { useFoldState } from '../hooks/useFoldState';
 import { useFoldWritingPadDock } from '../hooks/useFoldWritingPadDock';
@@ -760,6 +764,7 @@ const ScreenplayEditor: React.FC = () => {
   // The strip of panel icons. On a phone the menu sheet has the panels, and a
   // foldable's wide postures have their own column of tabs.
   const phoneScreen = usePhoneScreen();
+  const phoneBars = usePhoneBars() && !isHistoryMode;
   const sideBarShown = !!workspaceLayout.sideBar && !isHistoryMode && !foldDock && !phoneScreen && !narrowViewport;
   // The saved drag width must not override the fixed foldable column width,
   // including the min-width and the floating menu's positioning hint.
@@ -2791,6 +2796,12 @@ const ScreenplayEditor: React.FC = () => {
       if (type && type !== useEditorStore.getState().activeElement) setActiveElement(type);
     },
   }, [editorKey]);
+  const phoneWriting = useWritingOnPhone(editor, phoneBars);
+  // A panel over the script on a narrow window closes with a click on the page it dims.
+  useEffect(() => {
+    document.addEventListener('click', closePanelDimming);
+    return () => document.removeEventListener('click', closePanelDimming);
+  }, []);
 
   useEffect(() => {
     if (!editor) return;
@@ -6847,7 +6858,7 @@ const ScreenplayEditor: React.FC = () => {
       {/* Attach the floating home before PanelSlot mounts, outside Focus Mode hiding. */}
       <div className="fold-panel-home" ref={scribbleHome} />
       {!isHistoryMode && <MenuBar editor={editor} onDocumentSaved={handleDocumentSaved} captureWritingSave={captureWritingSave} onCollaborate={handleCollaborate} onJoinCollab={openJoinCollab} isCollabActive={collabMode} isCollabGuest={collabMode && !isCollabHost} canEditDocumentFormat={!collabMode || collabRole === 'editor'} />}
-      {!isHistoryMode && <Toolbar editor={editor} />}
+      {!isHistoryMode && !phoneBars && <Toolbar editor={editor} />}
       {!isHistoryMode && <LayoutDialog />}
       <div className={`editor-layout${foldDock ? ' fold-layout' : ''}${foldNavigationClass}${companionDocked && foldState.fold === 'flat' ? ` fold-companion-${companionPlacement}` : ''}`} style={{ '--fold-nav-width': `${FOLD_NAV_WIDTH}px` } as React.CSSProperties}>
         {dockLayout ? (
@@ -7206,12 +7217,13 @@ const ScreenplayEditor: React.FC = () => {
         {sideBarShown && <SideBar openAddOn={foldPlugin?.id ?? null} customisable={dockLayout} />}
       </div>
       {!isHistoryMode && <PluginBottomPanels editor={editor} />}
-      {!isHistoryMode && (
+      {!isHistoryMode && !phoneWriting && (
         <div className="status-bar-row" style={{ display: 'flex', alignItems: 'center', width: '100%' }}>
           <StatusBar editor={editor} editorMain={editorMainEl} />
           <PluginStatusBarItems editor={editor} />
         </div>
       )}
+      {!isHistoryMode && phoneBars && (phoneWriting ? <PhoneElements editor={editor} /> : <PhoneTabBar editor={editor} editorMain={editorMainEl} />)}
       {focusActive && focusStrip && (
         <div className="focus-strip">
           {FOCUS_STRIP_ITEMS.map((id) => <StatusItem key={id} id={id} editor={editor} lead={false} />)}
@@ -7238,6 +7250,8 @@ const ScreenplayEditor: React.FC = () => {
           onClose={() => useProjectFindStore.getState().setOpen(false)}
         />
       )}
+      {!isHistoryMode && <FormattingBubble editor={editor} />}
+      {!isHistoryMode && <WhatMovedCard />}
       {!isHistoryMode && <GoToPage editor={editor} onGoToPage={handleGoToPage} />}
       <ZoomPanel />
       {!isHistoryMode && pickerState.visible && (

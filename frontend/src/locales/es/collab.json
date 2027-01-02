@@ -461,7 +461,7 @@
   "cowrite": {
     "useCode": "Usar un código de invitación",
     "useCodeNoAccount": "Usar un código de invitación, sin cuenta",
-    "intro": "Escriban juntos sin cuentas. Da un código a cada persona; lo introduce en Herramientas > Unirse a una colaboración. El guion se cifra en tu dispositivo y el servidor lo transmite sin poder leerlo.",
+    "intro": "Escriban juntos sin cuentas. Da un código a cada persona; lo introduce en Archivo > Colaboración > Unirse a una colaboración. El guion se cifra en tu dispositivo y el servidor lo transmite sin poder leerlo.",
     "yourName": "Tu nombre",
     "create": "Crear código",
     "copyCode": "Copiar código",

@@ -13,6 +13,25 @@ The `release.sh` script handles the entire process — version bumps, commit, an
 ./release.sh 0.5.0-beta.1   # an experimental release — see "Experimental releases" below
 ```
 
+### The 2.x and 3.0 lines
+
+`main` is 2.x until 3.0 is finished, and every 2.x release is cut from it as
+usual. The 3.0 work is on the `3.0` branch. Nothing on it reaches a 2.x release.
+
+- A fix for both goes to `main` first, in its own PR. Then merge `main` into
+  `3.0`, so 3.0 never lacks a 2.x fix.
+- A command added to a menu on `main` needs a place in
+  `frontend/src/utils/menuPlan.ts` after that merge. One without a place still
+  shows, at the end of its menu, and `menuPlan.test.ts` names it.
+- Before merging, compare the two builds command by command:
+  `node test-script/v3/command-parity.mjs <2.x build> <3.0 build>`. It opens
+  every script format on a computer, a tablet and a phone, and fails if a 2.x
+  command is missing.
+- When 3.0 is ready, branch `2.x` off `main`, then merge `3.0` into `main` by
+  PR. Later 2.x fixes are made on `2.x`.
+- `release.sh` cuts from `main` only. It has to learn to cut from another
+  branch before a 3.0 beta, or a 2.x release after the merge.
+
 ### Releasing only some platforms
 
 ```bash

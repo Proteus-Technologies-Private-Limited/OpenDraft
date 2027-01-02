@@ -8,14 +8,19 @@ import {
   effectiveZoomStyle,
   normaliseSavedToolbarLayouts,
   normaliseToolbarLayout,
+  PHONE_BAR_MAX,
+  PHONE_MORE_CONTROLS,
   placeToolbarItem,
   removeToolbarItem,
   setToolbarItemOptions,
+  shiftPhoneItem,
   shiftToolbarItem,
   splitBySide,
   showsTitleItem,
   STATUS_ITEM_IDS,
+  togglePhoneItem,
   toggleTitleItem,
+  TOOLBAR_ITEMS,
   TOOLBAR_LAYOUT_VERSION,
   TOOLBAR_PRESETS,
   toolbarItemDefinition,
@@ -237,5 +242,40 @@ describe('toolbar layout', () => {
   it('accepts panel buttons only for panels the workspace knows', () => {
     const layout = normaliseToolbarLayout({ bars: { top: ['panel:scenes', 'panel:nope'] } });
     expect(layout.bars.top).toEqual(['panel:scenes']);
+  });
+});
+
+describe('the phone’s bar', () => {
+  const start = defaultToolbarLayout().phoneBar!;
+
+  it('comes with the 3.0 default, not with Classic or a layout saved before it', () => {
+    expect(start).toHaveLength(PHONE_BAR_MAX);
+    expect(classicToolbarLayout().phoneBar).toBeUndefined();
+    const { phoneBar: _dropped, ...older } = defaultToolbarLayout();
+    void _dropped;
+    expect(normaliseToolbarLayout(older).phoneBar).toBeUndefined();
+  });
+
+  it('keeps what was saved, without unknown, repeated or too many buttons', () => {
+    const saved = { ...defaultToolbarLayout(), phoneBar: ['zoom', 'nonsense', 'zoom', 'panel:nope', 'panel:tags', 'search', 'command', 'panel:notes'] };
+    expect(normaliseToolbarLayout(saved).phoneBar).toEqual(['zoom', 'panel:tags', 'search', 'command']);
+  });
+
+  it('adds, removes and moves buttons, and keeps at least one', () => {
+    let layout = togglePhoneItem(defaultToolbarLayout(), 'search');
+    expect(layout.phoneBar).toEqual(start.filter((id) => id !== 'search'));
+    layout = togglePhoneItem(layout, 'command');
+    expect(layout.phoneBar!.at(-1)).toBe('command');
+    expect(togglePhoneItem(layout, 'zoom').phoneBar).toEqual(layout.phoneBar); // full
+    expect(shiftPhoneItem(layout, 'command', -1).phoneBar!.indexOf('command')).toBe(2);
+    expect(shiftPhoneItem(layout, 'command', 1)).toBe(layout);
+    for (const id of [...layout.phoneBar!]) layout = togglePhoneItem(layout, id);
+    expect(layout.phoneBar).toHaveLength(1);
+  });
+
+  it('has every toolbar control in More, or on a panel button, or only where there are docks', () => {
+    const elsewhere = ['basics', 'notes', 'navigator', 'view-switch', 'layout'];
+    const controls = TOOLBAR_ITEMS.filter((item) => item.kind !== 'status').map((item) => item.id);
+    expect(controls.filter((id) => !PHONE_MORE_CONTROLS.includes(id) && !elsewhere.includes(id))).toEqual([]);
   });
 });

@@ -84,6 +84,7 @@ const ZoomControl: React.FC<Props> = ({ zoomStyle, label, className, editorMain 
           {(close) => (
             <>
               <div className="bar-popover-row">
+                {/* i18n-ignore: how it is labelled, not the label */}
                 <ZoomControl zoomStyle="both" label="icon" editorMain={editorMain} />
               </div>
               <div className="toolbar-views-sep" />

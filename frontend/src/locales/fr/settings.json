@@ -480,8 +480,8 @@
   },
   "tableRead": {
     "title": "Voix de la lecture à la table",
-    "descriptionDevice": "Les voix qu’Outils → Lecture à la table utilise pour lire le scénario à voix haute : celles installées sur cet appareil, ou un fournisseur de voix IA. La voix de chaque personnage se choisit dans sa fiche, dans le panneau Personnages.",
-    "descriptionComputer": "Les voix qu’Outils → Lecture à la table utilise pour lire le scénario à voix haute : celles installées sur cet ordinateur, ou un fournisseur de voix IA. La voix de chaque personnage se choisit dans sa fiche, dans le panneau Personnages."
+    "descriptionDevice": "Les voix qu’Histoire → Lecture à la table utilise pour lire le scénario à voix haute : celles installées sur cet appareil, ou un fournisseur de voix IA. La voix de chaque personnage se choisit dans sa fiche, dans le panneau Personnages.",
+    "descriptionComputer": "Les voix qu’Histoire → Lecture à la table utilise pour lire le scénario à voix haute : celles installées sur cet ordinateur, ou un fournisseur de voix IA. La voix de chaque personnage se choisit dans sa fiche, dans le panneau Personnages."
   },
   "editing": {
     "title": "Édition",
@@ -606,5 +606,8 @@
   },
   "script": {
     "template": "Modèle de mise en forme"
+  },
+  "bubble": {
+    "label": "Afficher la mise en forme à côté des mots sélectionnés à la souris"
   }
 }

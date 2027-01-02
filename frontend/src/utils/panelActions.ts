@@ -187,3 +187,31 @@ export function currentMainView(s: { indexCardsOpen: boolean; beatBoardOpen: boo
   if (s.outlineOpen) return 'outline';
   return 'script';
 }
+
+/** What a panel's own element is called, for a click on the page it has dimmed. */
+const OVERLAY_PANELS: readonly (readonly [string, string])[] = [
+  ['script-notes-panel', 'notes'], ['char-profiles-panel', 'characters'], ['location-database', 'location-db'],
+  ['scene-details-panel', 'scene-details'], ['dialogue-tuner', 'tuner'], ['suggestions-panel', 'suggestions'], ['tags-panel', 'tags'],
+];
+
+/**
+ * Close the panel whose dimmed page was clicked.
+ *
+ * On a narrow window a panel lies over the script and dims the rest. That
+ * shade is drawn by the panel itself, so a click on it is a click on the
+ * panel's element, outside the panel's edges. Returns whether one closed.
+ */
+export function closePanelDimming(event: Pick<MouseEvent, 'target' | 'clientX' | 'clientY'>): boolean {
+  const el = event.target as Partial<HTMLElement> | null;
+  if (!el?.classList?.contains('panel-open') || !el.getBoundingClientRect) return false;
+  const r = el.getBoundingClientRect();
+  if (event.clientX >= r.left && event.clientX <= r.right && event.clientY >= r.top && event.clientY <= r.bottom) return false;
+  if (el.classList.contains('scene-navigator')) {
+    if (useEditorStore.getState().navigatorOpen) useEditorStore.getState().toggleNavigator();
+    return true;
+  }
+  const panel = OVERLAY_PANELS.find(([name]) => el.classList!.contains(name))?.[1];
+  if (!panel || !isPanelOpen(panel)) return false;
+  setPanelOpen(panel, false);
+  return true;
+}

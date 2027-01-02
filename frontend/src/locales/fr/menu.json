@@ -138,7 +138,7 @@
     "revisingIn": "Révision en {{color}}",
     "elementNumbersAutomatic": "La numérotation des éléments est de nouveau automatique",
     "elementReferencesLocked": "Références des éléments verrouillées ; les lignes insérées reçoivent des suffixes",
-    "suggestingOn": "Suggestions : vos modifications sont désormais des suggestions. Outils → Examiner les suggestions… pour les voir.",
+    "suggestingOn": "Suggestions : vos modifications sont désormais des suggestions. Édition → Examiner les suggestions… pour les voir.",
     "upToDate": "OpenDraft {{version}} est la dernière version.",
     "updateUnreachable": "Impossible de rechercher les mises à jour. Vérifiez votre connexion.",
     "updateFailed": "Impossible de rechercher les mises à jour.",
@@ -684,5 +684,12 @@
     "share": "Partager",
     "shareTip": "Écrire à plusieurs ou envoyer un exemplaire à lire",
     "commandTip": "Toutes les commandes des menus, par leur nom. Pour chercher des mots dans le scénario, utilisez Rechercher."
+  },
+  "whatMoved": {
+    "title": "OpenDraft 3.0 a une présentation plus simple",
+    "menus": "Tout ce que vous aviez est toujours là. Le menu Outils est maintenant divisé en deux : {{story}} et {{production}}.",
+    "bars": "Les icônes sur le côté ouvrent vos panneaux, et « {{command}} » trouve tout par son nom. Vous pouvez modifier chaque barre depuis le menu Affichage.",
+    "phone": "Le bouton rond en haut contient tous les menus. Maintenez la barre sous le scénario enfoncée pour choisir ses boutons.",
+    "classic": "Utiliser la présentation classique"
   }
 }

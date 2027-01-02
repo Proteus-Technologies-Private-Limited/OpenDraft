@@ -202,7 +202,7 @@
   "blocked": {
     "formatCompatibility": "Formatting suggestions need a compatible collaboration server and clients. Text suggestions are still available.",
     "lineBreak": "A line break inside an element can’t be suggested — press Enter for a new line instead.",
-    "alternates": "Versions of a line or scene can’t be added or switched while suggesting. Turn off Tools → Suggest Changes to do that.",
+    "alternates": "Versions of a line or scene can’t be added or switched while suggesting. Turn off Edit → Suggest Changes to do that.",
     "formatConflict": "This selection already has a formatting suggestion from someone else. Review it before changing the same style.",
     "formatting": "This formatting cannot be suggested yet. Bold, italic, underline, strikethrough, subscript and superscript are supported."
   },

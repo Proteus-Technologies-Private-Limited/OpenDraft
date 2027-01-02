@@ -480,8 +480,8 @@
   },
   "tableRead": {
     "title": "Vozes da leitura de mesa",
-    "descriptionDevice": "As vozes que Ferramentas → Leitura de mesa usa para ler o roteiro em voz alta: as instaladas neste dispositivo ou um provedor de voz com IA. A voz de cada personagem é escolhida na ficha dele, no painel Personagens.",
-    "descriptionComputer": "As vozes que Ferramentas → Leitura de mesa usa para ler o roteiro em voz alta: as instaladas neste computador ou um provedor de voz com IA. A voz de cada personagem é escolhida na ficha dele, no painel Personagens."
+    "descriptionDevice": "As vozes que História → Leitura de mesa usa para ler o roteiro em voz alta: as instaladas neste dispositivo ou um provedor de voz com IA. A voz de cada personagem é escolhida na ficha dele, no painel Personagens.",
+    "descriptionComputer": "As vozes que História → Leitura de mesa usa para ler o roteiro em voz alta: as instaladas neste computador ou um provedor de voz com IA. A voz de cada personagem é escolhida na ficha dele, no painel Personagens."
   },
   "editing": {
     "title": "Edição",
@@ -606,5 +606,8 @@
   },
   "script": {
     "template": "Modelo de formatação"
+  },
+  "bubble": {
+    "label": "Mostrar a formatação ao lado das palavras selecionadas com o mouse"
   }
 }

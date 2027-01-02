@@ -64,8 +64,8 @@ export async function openEditor(browser, base, { storage = {}, script, format =
     return route.fulfill({ status: body === undefined ? 404 : 200, json: body ?? {} });
   });
   await page.addInitScript((entries) => {
-    for (const [key, value] of Object.entries(entries)) if (localStorage.getItem(key) === null) localStorage.setItem(key, value);
-  }, { 'opendraft:language': 'en', 'opendraft:welcomed': 'true', 'opendraft:formatPreferencesInitialized': '1', ...storage });
+    for (const [key, value] of Object.entries(entries)) if (value !== null && localStorage.getItem(key) === null) localStorage.setItem(key, value);
+  }, { 'opendraft:language': 'en', 'opendraft:welcomed': 'true', 'opendraft:formatPreferencesInitialized': '1', 'opendraft:whatMoved3Shown': '1', ...storage });
   await page.goto(base + '/');
   await page.locator('.ProseMirror').first().waitFor();
   const welcome = page.locator('.welcome-dialog, .welcome-overlay').first();

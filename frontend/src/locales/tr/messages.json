@@ -684,7 +684,7 @@
       "label": "Olay örgüsü dengesi",
       "description": "Her A, B ve C hikâyesinin sayfaları ve sahneleri, nerede başlayıp bittiği ve en uzun arası",
       "summary": "Olay örgüsü: {{plotlines}} · Sahne: {{scenes}} · Olay örgüsü olmayan sahne: {{without}}",
-      "empty": "Bu senaryoda henüz olay örgüsü yok. Görünüm → Paneller → Hikâye zaman çizelgesi içinde ekleyin, sonra her birinin geçtiği sahnelere tıklayın.",
+      "empty": "Bu senaryoda henüz olay örgüsü yok. Hikâye → Hikâye zaman çizelgesi içinde ekleyin, sonra her birinin geçtiği sahnelere tıklayın.",
       "note": "Birden çok olay örgüsünde yer alan sahne her biri için sayılır; bu yüzden payların toplamı %100’ü aşabilir. Süreler, olay örgüsünün senaryonun hangi anında başlayıp bittiğini gösterir.",
       "columns": {
         "share": "Senaryodaki payı",
@@ -712,7 +712,7 @@
     },
     "characterArcs": {
       "label": "Karakter yayları",
-      "description": "Her karakterin her sahnedeki durumu, Araçlar → Karakter yayları'ndan",
+      "description": "Her karakterin her sahnedeki durumu, Hikâye → Karakter yayları'ndan",
       "summary": "Karakterler: {{characters}} · Sahneler: {{scenes}}"
     },
     "wantAndNeed": {

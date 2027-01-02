@@ -684,7 +684,7 @@
       "label": "Plotline Balance",
       "description": "Pages and scenes for each A, B and C story, where each starts and ends, and its longest gap",
       "summary": "Plotlines: {{plotlines}} · Scenes: {{scenes}} · Scenes in no plotline: {{without}}",
-      "empty": "This script has no plotlines yet. Add them in View → Panels → Story Timeline, then click the scenes each one is in.",
+      "empty": "This script has no plotlines yet. Add them in Story → Story Timeline, then click the scenes each one is in.",
       "note": "A scene in several plotlines counts for each of them, so the shares can add up to more than 100%. The times are how far into the script the plotline starts and ends.",
       "columns": {
         "share": "Share of Script",
@@ -712,7 +712,7 @@
     },
     "characterArcs": {
       "label": "Character Arcs",
-      "description": "Where each character stands in each scene, from Tools → Character Arcs",
+      "description": "Where each character stands in each scene, from Story → Character Arcs",
       "summary": "Characters: {{characters}} · Scenes: {{scenes}}"
     },
     "wantAndNeed": {

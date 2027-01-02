@@ -116,6 +116,8 @@ import { isAiProviderConfigured, useVoiceSettingsStore } from '../stores/voiceSe
 import { activeEngineKind } from '../services/tts/engines';
 import AuthIndicator from './AuthIndicator';
 import { TitleControls, TitleDocument } from './TitleBar';
+import { usePhoneBars } from '../hooks/usePhoneBars';
+import { PhoneTopBar } from './PhoneBars';
 import { usePhoneScreen } from '../hooks/usePhoneScreen';
 import { useMediaQuery } from '../hooks/useWorkspaceDocks';
 import { showsTitleItem } from '../utils/toolbarLayout';
@@ -786,11 +788,13 @@ const MenuBar: React.FC<MenuBarProps> = ({
     'setElementNumbersVisible',
     'pageLabels',
   );
+  // A phone's top bar has one menu button at its end: Hidden's, kept in place.
+  const phoneBars = usePhoneBars() && inEditor;
   // Focus Mode puts the menus away the way Hidden does, without changing the saved choice.
   // Hidden is a way of writing; the project screens keep a bar, at touch size.
   const toolbarMode = !inEditor
     ? (savedToolbarMode === 'hidden' ? 'comfortable' : savedToolbarMode)
-    : focusMode ? 'hidden' : savedToolbarMode;
+    : focusMode || phoneBars ? 'hidden' : savedToolbarMode;
 
   const {
     currentProject,
@@ -3046,6 +3050,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
         case 'export-pdf': handleExportPDF(); break;
         case 'reports': setReportsOpen(true); break;
         case 'title-page': useEditorStore.getState().setTitlePageEditorOpen(true); break;
+        case 'command-palette': break; // openPalette, below, listens for it
         default: console.warn('[MenuBar] unknown app command', command);
       }
     } catch (err) {
@@ -3338,6 +3343,13 @@ const MenuBar: React.FC<MenuBarProps> = ({
     paletteFromScript.current = !!editor?.isFocused;
     setPaletteOpen(true);
   }, [editor]);
+
+  // The phone's Commands button.
+  useEffect(() => {
+    const onCommand = (e: Event) => { if ((e as CustomEvent<AppCommand>).detail === 'command-palette') openPalette(); };
+    window.addEventListener(APP_COMMAND_EVENT, onCommand);
+    return () => window.removeEventListener(APP_COMMAND_EVENT, onCommand);
+  }, [openPalette]);
 
   // On the window, so everything nearer the script has had the key first: a
   // macro, the element menu or an add-on using the same keys keeps them.
@@ -5297,7 +5309,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
   // How far down the window the iPadOS window control reaches, plus room for
   // the FAB itself — below this the corner is the app's own again.
   const FAB_PILL_BAND_PX = 56;
-  const [fabPos, setFabPos] = useState<{ x: number; y: number } | null>(() => {
+  const [savedFabPos, setFabPos] = useState<{ x: number; y: number } | null>(() => {
     try {
       const s = localStorage.getItem('opendraft:fabPosition');
       if (s) {
@@ -5310,6 +5322,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
     } catch {}
     return null;
   });
+  const fabPos = phoneBars ? null : savedFabPos;
   const fabDragRef = useRef<{ startX: number; startY: number; originX: number; originY: number; isDrag: boolean } | null>(null);
   const fabWasDragRef = useRef(false);
   const [laptopScriptBottom, setLaptopScriptBottom] = useState<number | null>(null);
@@ -5329,7 +5342,10 @@ const MenuBar: React.FC<MenuBarProps> = ({
     return () => observer.disconnect();
   }, [foldState.foldable]);
   const menuViewport = useWritingViewport(foldState.foldable && laptopScriptBottom !== null);
-  const defaultFab = useFoldedMenuPosition(foldState.foldable && foldState.size === 'phone' && laptopScriptBottom === null, navPanelWidth);
+  const foldedFab = useFoldedMenuPosition(foldState.foldable && foldState.size === 'phone' && laptopScriptBottom === null, navPanelWidth);
+  // At the end of the phone's top bar, unless a cover screen keeps a column for it.
+  const defaultFab = phoneBars && !foldedFab.inStatusBar
+    ? { ...foldedFab, x: document.documentElement.dir === 'rtl' ? 8 : window.innerWidth - FAB_SIZE - 8, y: 0 } : foldedFab;
   const defaultFabRef = useRef(defaultFab);
   defaultFabRef.current = defaultFab;
   // A drag that ends over the folded cover's status column drops the button
@@ -5382,7 +5398,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
 
   // Desktop: pointer events with capture for mouse drag
   const handleFabPointerDown = useCallback((e: React.PointerEvent) => {
-    if (e.pointerType === 'touch') return; // Touch handled separately below
+    if (phoneBars || e.pointerType === 'touch') return; // Touch handled separately below
     try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch {}
     fabDragRef.current = {
       startX: e.clientX, startY: e.clientY,
@@ -5390,7 +5406,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
       originY: fabY,
       isDrag: false,
     };
-  }, [fabX, fabY]);
+  }, [fabX, fabY, phoneBars]);
 
   const handleFabPointerMove = useCallback((e: React.PointerEvent) => {
     if (e.pointerType === 'touch') return;
@@ -5439,7 +5455,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
 
   useEffect(() => {
     const el = fabElRef.current;
-    if (!el) return;
+    if (!el || phoneBars) return;
 
     const onTouchStart = (e: TouchEvent) => {
       e.stopPropagation(); // Prevent swipe handlers on parent elements
@@ -5500,7 +5516,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
       document.removeEventListener('touchmove', onTouchMove);
       document.removeEventListener('touchend', onTouchEnd);
     };
-  }, [FAB_POS_KEY, FAB_SIZE, toolbarMode, settleFabPos]);
+  }, [FAB_POS_KEY, FAB_SIZE, toolbarMode, settleFabPos, phoneBars]);
 
   // Click: fallback for tap (works everywhere)
   const handleFabClick = useCallback(() => {
@@ -5731,6 +5747,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
 
   return (
     <>
+    {phoneBars && <PhoneTopBar editor={editor} />}
     {toolbarMode === 'hidden' ? (
       createPortal(
         <>
@@ -5742,8 +5759,8 @@ const MenuBar: React.FC<MenuBarProps> = ({
             aria-expanded={floatingMenuOpen}
             aria-controls={floatingMenuOpen ? `${menuId}-bar` : undefined}
             onKeyDown={keyboard.onFabKeyDown}
-            className={`menu-fab ${floatingMenuOpen ? 'menu-fab--open' : ''}`}
-            style={{ left: fabLeftStyle, top: fabTopStyle }}
+            className={`menu-fab ${floatingMenuOpen ? 'menu-fab--open' : ''}${phoneBars ? ' menu-fab--phone' : ''}`}
+            style={phoneBars && !fabInStatusBar ? { top: fabTopStyle } : { left: fabLeftStyle, top: fabTopStyle }}
             onPointerDown={handleFabPointerDown}
             onPointerMove={handleFabPointerMove}
             onPointerUp={handleFabPointerUp}
@@ -5752,7 +5769,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
               keepEditorSelection(e);
               e.nativeEvent.stopImmediatePropagation();
             }}
-            title={t('menu:fab.title')}
+            title={phoneBars ? t('menu:applicationMenu') : t('menu:fab.title')}
           >
             <FaBars />
           </div>
@@ -6002,40 +6019,53 @@ const MenuBar: React.FC<MenuBarProps> = ({
               <div className="about-section-title">What's New in 2.21.0</div>
               <div className="about-changelog">
               {/* i18n-ignore-start: release notes stay English in phase 1 */}
+              <div className="about-subsection-title">v3.0.0</div>
+              <ul className="about-list">
+                <li><strong>A Simpler Layout</strong> &mdash; The bars show what most writers press, and everything else is one click away. Nothing has been taken out. The <em>Tools</em> menu is now two: <em>Story</em>, for planning and working on the script, and <em>Production</em>, for revisions, numbering, schedules and reports. Collaboration is under <em>File</em>, and <em>Suggest Changes</em> under <em>Edit</em>. If you had arranged your toolbar or panels, they stay as you left them.</li>
+                <li><strong>Side Bar</strong> &mdash; A strip of icons at the edge of the window opens your panels and add-ons beside the script, one at a time so the script keeps its room. The button at its foot chooses which icons it shows and in what order.</li>
+                <li><strong>The Top Bar</strong> &mdash; Your script&rsquo;s name, whether it is saved, <em>Find a command</em>, <em>Share</em> and <em>Settings</em> now sit beside the menus.</li>
+                <li><strong>Customise Every Bar</strong> &mdash; <em>View &rarr; Menu &amp; Toolbar &rarr; Customise toolbar&hellip;</em> sets what the top bar, the toolbar, the side panels and the footer show. Prefer the old look? Choose <em>Classic</em> there and under <em>View &rarr; Layout</em>.</li>
+                <li><strong>Made for Phones</strong> &mdash; One bar above the script and one below it, which holds the four buttons you choose; press and hold it to change them. <em>More</em> has every other panel and control, and the round button every menu. While you write, the elements sit above the keyboard, one tap each. Scenes fill the screen, and choosing one takes you to it.</li>
+                <li><strong>One Settings Page</strong> &mdash; Settings opened from a script lists that script&rsquo;s own settings first, such as its template, fonts and revisions, and then the app&rsquo;s. Language, Appearance and Keyboard Shortcuts have pages of their own.</li>
+                <li><strong>Continue Writing</strong> &mdash; The Projects screen starts with the script you worked on last, and shows the first page of each project&rsquo;s newest script.</li>
+                <li><strong>Formatting Beside Your Selection</strong> &mdash; Select words with the mouse and bold, italic, underline and <em>Add note</em> appear beside them. Turn it off in <em>Settings &rarr; Appearance</em>.</li>
+                <li><strong>Click Outside to Close</strong> &mdash; In a narrow window, where a panel lies over the script, a click on the dimmed page now closes the panel.</li>
+              </ul>
+
               <div className="about-subsection-title">v2.22.0</div>
               <ul className="about-list">
                 <li><strong>Find in Every Script</strong> &mdash; Search the words of every script in a project at once. <em>Edit &rarr; Find in Every Script&hellip;</em> lists each match with its episode, scene and speaker; click one and its script opens there. It is in the <em>Project</em> menu inside a project too. <em>Whole Word</em> in Find &amp; Replace now also works in languages with accents or their own alphabet.</li>
-                <li><strong>Branching Scripts for Games</strong> &mdash; Write games and interactive film with the new <em>Interactive Script</em> format. Link each choice to the scene it leads to, and say what the story should remember, such as <em>has the key</em>. <em>Tools &rarr; Branch Map&hellip;</em> draws the whole story, finds choices that lead nowhere and scenes nobody can reach, and lets you play it through as a player would.</li>
-                <li><strong>Line Notes for Actors</strong> &mdash; When actors are off book, open <em>Tools &rarr; Run Lines</em> and choose <em>Line notes</em>. Follow the script as they speak and mark each line they call for, drop, add to, change or jump ahead from, down to the word. Then give each actor only their own notes, as a PDF, as text to paste into a message, or as one PDF for each actor in a .zip. A line noted at an earlier rehearsal says so.</li>
+                <li><strong>Branching Scripts for Games</strong> &mdash; Write games and interactive film with the new <em>Interactive Script</em> format. Link each choice to the scene it leads to, and say what the story should remember, such as <em>has the key</em>. <em>Story &rarr; Branch Map&hellip;</em> draws the whole story, finds choices that lead nowhere and scenes nobody can reach, and lets you play it through as a player would.</li>
+                <li><strong>Line Notes for Actors</strong> &mdash; When actors are off book, open <em>Story &rarr; Run Lines</em> and choose <em>Line notes</em>. Follow the script as they speak and mark each line they call for, drop, add to, change or jump ahead from, down to the word. Then give each actor only their own notes, as a PDF, as text to paste into a message, or as one PDF for each actor in a .zip. A line noted at an earlier rehearsal says so.</li>
                 <li><strong>Table Read Keeps Up With Your Script</strong> &mdash; Lines you write while <em>Table Read</em> or <em>Run Lines</em> is open now appear there when you stop typing, with a voice for each new character. Before, you had to close the panel and open it again. It also keeps its place when somebody else edits the script in a live session.</li>
-                <li><strong>Study a Finished Script</strong> &mdash; Learn from a finished script. Open it, choose <em>Tools &rarr; Study &amp; Practice &rarr; Script Study&hellip;</em> and lock its words so nothing changes by accident. Then go scene by scene: what happens, which sequence and plotline it belongs to, where the story turns, how the characters change and what it says about the theme. Save the study as PDF or Word.</li>
-                <li><strong>Network Standards</strong> &mdash; Say where your TV script is meant to air, on <em>Broadcast</em>, <em>Basic cable</em> or <em>Premium cable and streaming</em>, and <em>Script Health</em> points out the language, nudity and graphic violence that such a network usually cuts. Choose it under <em>Network standards</em> in <em>Tools &rarr; Analytics &rarr; Script Health</em>. It is for scripts in English and runs on your device.</li>
+                <li><strong>Study a Finished Script</strong> &mdash; Learn from a finished script. Open it, choose <em>Story &rarr; Study &amp; Practice &rarr; Script Study&hellip;</em> and lock its words so nothing changes by accident. Then go scene by scene: what happens, which sequence and plotline it belongs to, where the story turns, how the characters change and what it says about the theme. Save the study as PDF or Word.</li>
+                <li><strong>Network Standards</strong> &mdash; Say where your TV script is meant to air, on <em>Broadcast</em>, <em>Basic cable</em> or <em>Premium cable and streaming</em>, and <em>Script Health</em> points out the language, nudity and graphic violence that such a network usually cuts. Choose it under <em>Network standards</em> in <em>Production &rarr; Script Health</em>. It is for scripts in English and runs on your device.</li>
                 <li><strong>Setups That Pay Off in Another Episode</strong> &mdash; Plant something in one episode and pay it off in another. When a note is a payoff, its menu now also lists the setups in the project&rsquo;s other scripts. Script Health and the Story Timeline count the link from both sides, and <em>Setups and Payoffs</em> in <em>Series Reports</em> lists every setup in the series, where it pays off, and the ones that never do.</li>
-                <li><strong>Close One Panel, Keep the Rest</strong> &mdash; When the Navigator&rsquo;s panels are spread out, side by side or on both sides, the close button closes only the panel it is on. Turning <em>View &rarr; Panels &rarr; Navigator</em> off and on brings them all back.</li>
+                <li><strong>Close One Panel, Keep the Rest</strong> &mdash; When the Navigator&rsquo;s panels are spread out, side by side or on both sides, the close button closes only the panel it is on. Turning <em>View &rarr; Navigator</em> off and on brings them all back.</li>
                 <li><strong>Visual Boards in Their Own Window</strong> &mdash; On a computer, the button at the top of <em>Visual Boards</em> opens them in a window you can put on another screen and leave open while you write.</li>
                 <li><strong>Panels Are Easier to Resize</strong> &mdash; The edge of Notes and the other side panels has a grip and is easier to take hold of, and it stays under the pointer when two panels are side by side. Panels keep the size you gave them the next time you open OpenDraft. A panel in its own window reopens at the size you left it instead of a little taller each time.</li>
                 <li><strong>See Which Scene You Are In</strong> &mdash; The Navigator highlights the scene the cursor is in, in the Scenes and Structure tabs, and scrolls to keep it in view as you move through the script.</li>
                 <li><strong>AI Assistant Connects to LM Studio</strong> &mdash; In the app, the AI Assistant no longer fails with <em>Failed to fetch</em> when LM Studio or Ollama has its default settings, and it can use a server on another computer on your network. If it cannot connect, <em>Test connection</em> says why.</li>
-                <li><strong>Check Your Action Lines</strong> &mdash; <em>Script Health</em> can point out action that slows a reader down: &ldquo;begins to&rdquo;, &ldquo;we see&rdquo;, a <em>(beat)</em> with nothing in it, paragraphs that show many things at once, and action in the past tense. Tick <em>Check how action lines are written</em> in <em>Tools &rarr; Analytics &rarr; Script Health</em> to turn it on. It is for scripts in English and runs on your device.</li>
-                <li><strong>Long Speeches and Talking Scenes</strong> &mdash; <em>Script Health</em> can list speeches that run long, and pages of dialogue with no action in between. Tick <em>Check for long speeches and long stretches of dialogue with no action</em> in <em>Tools &rarr; Analytics &rarr; Script Health</em>, and set how long is too long for you. It is for film and TV formats, in any language, and runs on your device.</li>
-                <li><strong>Clearance List</strong> &mdash; Before a script is shot, somebody has to check its names. The new <em>Clearance List</em> in <em>Tools &rarr; Analytics &rarr; Reports&hellip;</em> gathers what a clearance researcher looks at: the characters, the people, businesses, brands and phone numbers in the dialogue and the description, the locations and the music, each with its scenes, its pages and the line it comes from. It is a list of what to check, made on your device; it never says that a name is clear.</li>
-                <li><strong>Plotline Balance</strong> &mdash; In <em>Tools &rarr; Analytics &rarr; Reports&hellip;</em>, see how many scenes and pages each A, B and C story has, where it starts and ends, and the longest stretch it disappears for.</li>
-                <li><strong>Costly Scenes</strong> &mdash; See which scenes make a script look expensive to shoot. <em>Costly Scenes</em> in <em>Tools &rarr; Analytics &rarr; Reports&hellip;</em> lists them by page with the reasons: crowds, stunts, effects, vehicles, night exteriors and locations used only once. It goes by your tags, and also marks what is in the description but not tagged yet.</li>
-                <li><strong>Environmental Impact</strong> &mdash; Find the scenes likely to weigh most on the environment while there is still time to rewrite them. <em>Environmental Impact</em> in <em>Tools &rarr; Analytics &rarr; Reports&hellip;</em> lists them by page with the reasons: travel, night exteriors, rain and snow, fire, crowds and locations used only once, each with a way to cut its impact. It follows Ecoprod&rsquo;s guide for screenwriters and is there for scripts that are filmed.</li>
-                <li><strong>Your First Ten Pages</strong> &mdash; Readers judge a script by its opening. The new <em>First Ten Pages</em> report in <em>Tools &rarr; Analytics &rarr; Reports&hellip;</em> lists who those pages introduce and the words that do it, anyone who speaks before being described, the first sign of conflict, and how much is dialogue.</li>
+                <li><strong>Check Your Action Lines</strong> &mdash; <em>Script Health</em> can point out action that slows a reader down: &ldquo;begins to&rdquo;, &ldquo;we see&rdquo;, a <em>(beat)</em> with nothing in it, paragraphs that show many things at once, and action in the past tense. Tick <em>Check how action lines are written</em> in <em>Production &rarr; Script Health</em> to turn it on. It is for scripts in English and runs on your device.</li>
+                <li><strong>Long Speeches and Talking Scenes</strong> &mdash; <em>Script Health</em> can list speeches that run long, and pages of dialogue with no action in between. Tick <em>Check for long speeches and long stretches of dialogue with no action</em> in <em>Production &rarr; Script Health</em>, and set how long is too long for you. It is for film and TV formats, in any language, and runs on your device.</li>
+                <li><strong>Clearance List</strong> &mdash; Before a script is shot, somebody has to check its names. The new <em>Clearance List</em> in <em>Production &rarr; Reports&hellip;</em> gathers what a clearance researcher looks at: the characters, the people, businesses, brands and phone numbers in the dialogue and the description, the locations and the music, each with its scenes, its pages and the line it comes from. It is a list of what to check, made on your device; it never says that a name is clear.</li>
+                <li><strong>Plotline Balance</strong> &mdash; In <em>Production &rarr; Reports&hellip;</em>, see how many scenes and pages each A, B and C story has, where it starts and ends, and the longest stretch it disappears for.</li>
+                <li><strong>Costly Scenes</strong> &mdash; See which scenes make a script look expensive to shoot. <em>Costly Scenes</em> in <em>Production &rarr; Reports&hellip;</em> lists them by page with the reasons: crowds, stunts, effects, vehicles, night exteriors and locations used only once. It goes by your tags, and also marks what is in the description but not tagged yet.</li>
+                <li><strong>Environmental Impact</strong> &mdash; Find the scenes likely to weigh most on the environment while there is still time to rewrite them. <em>Environmental Impact</em> in <em>Production &rarr; Reports&hellip;</em> lists them by page with the reasons: travel, night exteriors, rain and snow, fire, crowds and locations used only once, each with a way to cut its impact. It follows Ecoprod&rsquo;s guide for screenwriters and is there for scripts that are filmed.</li>
+                <li><strong>Your First Ten Pages</strong> &mdash; Readers judge a script by its opening. The new <em>First Ten Pages</em> report in <em>Production &rarr; Reports&hellip;</em> lists who those pages introduce and the words that do it, anyone who speaks before being described, the first sign of conflict, and how much is dialogue.</li>
                 <li><strong>Song List and Vocal Ranges for Musicals</strong> &mdash; Open a musical&rsquo;s script the way theatres expect. Tick <em>Musical numbers</em> in <em>File &rarr; Export &rarr; PDF</em> for a front page of songs by act, with who sings each one and the page it starts on. <em>Vocal ranges</em> adds a page with each singer&rsquo;s range, which you fill in on their character profile.</li>
-                <li><strong>Actor and Scene Chart</strong> &mdash; For stage plays and musicals, the new <em>Actor and Scene Chart</em> in <em>Tools &rarr; Analytics &rarr; Reports&hellip;</em> shows who is on stage on each page, which parts one actor can double, how many actors the play needs, and where there is too little time to change.</li>
+                <li><strong>Actor and Scene Chart</strong> &mdash; For stage plays and musicals, the new <em>Actor and Scene Chart</em> in <em>Production &rarr; Reports&hellip;</em> shows who is on stage on each page, which parts one actor can double, how many actors the play needs, and where there is too little time to change.</li>
                 <li><strong>Tell Readers What Notes You Want</strong> &mdash; A reader copy can open with how far along the draft is and your own questions, such as &ldquo;big picture only, please&rdquo;. Fill them in under <em>File &rarr; Versions &rarr; Share a Reader Copy&hellip;</em> before you make the link, or change them later with <em>Stage and questions&hellip;</em>.</li>
-                <li><strong>What a Character Wants and Needs</strong> &mdash; The Story tab of a character&rsquo;s profile has room for a <em>Want</em>, a <em>Need</em> and the <em>Contradiction</em> between them. Mark the scenes that test each one in <em>Tools &rarr; Character Arcs&hellip;</em>, in Scene Details or on the character&rsquo;s Scenes tab, and the profile and the new <em>Want and Need</em> report show which are never tested.</li>
-                <li><strong>Track Your Story&rsquo;s Questions</strong> &mdash; <em>Story Questions</em> are a new kind of entry in <em>Tools &rarr; Story Bible&hellip;</em>, for what the audience is left wondering. Give each one a working answer, lock the answer when it is settled, and list the scenes that raise it, give a clue or answer it, in one script or across a series. Reports and Series Reports have a new <em>Story Questions</em> report.</li>
+                <li><strong>What a Character Wants and Needs</strong> &mdash; The Story tab of a character&rsquo;s profile has room for a <em>Want</em>, a <em>Need</em> and the <em>Contradiction</em> between them. Mark the scenes that test each one in <em>Story &rarr; Character Arcs&hellip;</em>, in Scene Details or on the character&rsquo;s Scenes tab, and the profile and the new <em>Want and Need</em> report show which are never tested.</li>
+                <li><strong>Track Your Story&rsquo;s Questions</strong> &mdash; <em>Story Questions</em> are a new kind of entry in <em>Story &rarr; Story Bible&hellip;</em>, for what the audience is left wondering. Give each one a working answer, lock the answer when it is settled, and list the scenes that raise it, give a clue or answer it, in one script or across a series. Reports and Series Reports have a new <em>Story Questions</em> report.</li>
                 <li><strong>Pitch a Whole Series</strong> &mdash; <em>File &rarr; Export &rarr; Submissions and Pitch &rarr; Pitch Document&hellip;</em> can now add pages for the world, the tone, season one and later seasons. Every script in the project shares them. <em>Think of them as</em> on a character&rsquo;s profile adds a line on who to picture in the part.</li>
                 <li><strong>A Pitch to Read Aloud</strong> &mdash; <em>File &rarr; Export &rarr; Submissions and Pitch &rarr; Pitch to Read Aloud&hellip;</em> sets out what to say over the pitch&rsquo;s slides, starting from the pitch&rsquo;s own text: who says what, when the slide changes and how long it takes. Two or more people can share it. Save it in large type as PDF or Word.</li>
                 <li><strong>Season Board</strong> &mdash; Plan a season before you write it. A project&rsquo;s new <em>Season</em> tab lays out its episodes against its storylines, with a box for what happens to each storyline in each episode, and shows whether an episode is at story, outline, script, prep, shooting or editing, or finished. Link each episode to its script when there is one, and export the board as PDF or CSV from <em>Series Reports</em>.</li>
                 <li><strong>Contest Deadlines and Fees</strong> &mdash; A project&rsquo;s <em>Submissions</em> tab can now hold the contests you plan to enter. Click <em>+ Add Contest</em>, then type in each closing date and what it costs to enter by then. The next one to close is at the top with its fee, and it is marked when the date is near.</li>
                 <li><strong>Writers&rsquo; Guide</strong> &mdash; Give a writer new to the show what they need to know. <em>Writers&rsquo; Guide&hellip;</em> in the <em>Project</em> menu of a project with a TV script puts the premise, format, world, tone, episode formula, dos and don&rsquo;ts, the characters and their voices, the Series Bible and a story listing from the Season Board in one PDF or Word document.</li>
                 <li><strong>Reps, Buyers and Deals on Submissions</strong> &mdash; A project&rsquo;s <em>Submissions</em> tab can now record the agency and management company behind each submission, the buyer, and whether it led to an option or a purchase. Click the arrow at the end of a row to fill them in.</li>
-                <li><strong>Watermarked Budgets</strong> &mdash; <em>Tools &rarr; Analytics &rarr; Budget Top Sheet&hellip;</em> can now put a watermark on the PDF: CONFIDENTIAL, or the name of the person it is for, with one copy per recipient saved together in a <code>.zip</code>. It can also need a password to open.</li>
-                <li><strong>Budget Caps and Spending Limits</strong> &mdash; Cap what a line can cost, such as a kit rental at 50 a day but never more than 500. Give an account or the whole budget a spending limit, and it says how much is left or how far over you are. Both are in <em>Tools &rarr; Analytics &rarr; Budget Top Sheet&hellip;</em></li>
+                <li><strong>Watermarked Budgets</strong> &mdash; <em>Production &rarr; Budget Top Sheet&hellip;</em> can now put a watermark on the PDF: CONFIDENTIAL, or the name of the person it is for, with one copy per recipient saved together in a <code>.zip</code>. It can also need a password to open.</li>
+                <li><strong>Budget Caps and Spending Limits</strong> &mdash; Cap what a line can cost, such as a kit rental at 50 a day but never more than 500. Give an account or the whole budget a spending limit, and it says how much is left or how far over you are. Both are in <em>Production &rarr; Budget Top Sheet&hellip;</em></li>
                 <li><strong>Template from a Sample Script</strong> &mdash; Writing a spec episode? In <em>Format &rarr; Formatting Template&hellip;</em>, choose <em>Template from a Sample Script&hellip;</em> and open a script of the show. OpenDraft reads its teaser, acts and tag, page breaks, scene numbering, header and footer into a template of your own, for you to check first. Your own templates also keep their starting outline and page settings after a restart now.</li>
                 <li><strong>Character Name Colors</strong> &mdash; <em>View &rarr; Highlights &rarr; Character Name Colors</em> gives each character&rsquo;s name its own color on the page, so you can see at a glance who is speaking. To choose a character&rsquo;s color yourself, pick it on their profile and turn <em>Highlight</em> on. Only the screen changes: printed pages and exports stay as they were.</li>
                 <li><strong>Alternates: Arrows That Are Easier to Click</strong> &mdash; The arrows for switching between versions of a line or a scene are larger, and the page no longer jumps to the cursor when you click them. The line stays where it is on screen, so you can keep clicking.</li>
@@ -6045,33 +6075,33 @@ const MenuBar: React.FC<MenuBarProps> = ({
                 <li><strong>Find a command</strong> &mdash; Press <kbd>&#8984;K</kbd> (<kbd>Ctrl+K</kbd> on Windows and Linux) and type part of a name to run anything in the menus, from <em>Dual Dialogue</em> to <em>Export</em>, without reaching for the mouse. It works in <em>Focus Mode</em> too, and is also under <em>Help &rarr; Find a command&hellip;</em> (#634).</li>
                 <li><strong>Cast List and Set List Pages</strong> &mdash; Tick <em>Cast list</em>, <em>Set list</em> or <em>Revision history</em> in <em>File &rarr; Export &rarr; PDF</em> to add the front pages of a production draft: each part with its actor, the sets split into interiors and exteriors, and every revision with its date and pages. OpenDraft fills them in from the script and <em>Cast &amp; Crew</em>. They go before page 1, so the script&rsquo;s page numbers stay the same.</li>
                 <li><strong>Blind Copies for Contests</strong> &mdash; For contests and fellowships that read without names. Tick <em>Blind copy</em> in <em>File &rarr; Export &rarr; PDF</em> to leave your name and contact details out of the title page, header, footer, file name and file properties. If the script itself still names you, the dialog shows you where.</li>
-                <li><strong>Script Supervisor Tools</strong> &mdash; Log a shoot day as you shoot it. The new camera button on each day of <em>Tools &rarr; Analytics &rarr; Shooting Schedule&hellip;</em> keeps every setup and take, with circled takes, times, rolls and notes, and lines the scene with each setup: straight on camera, wavy off camera. Save the lined script and a daily report of scenes, pages and setups as PDF. The take log is also in <em>Reports</em>.</li>
-                <li><strong>Action Sequences on a Floor Plan</strong> &mdash; Work out a fight, a chase or an escape on the map of the place it happens in. In <em>View &rarr; Panels &rarr; Location Profiles</em>, open a location&rsquo;s <em>Map</em> tab and choose <em>New action sequence&hellip;</em> Each event is numbered in the order it happens and tied to its scene.</li>
-                <li><strong>Room Notes</strong> &mdash; Keep notes of each writers&rsquo; room session in the project&rsquo;s new <em>Room Notes</em> tab: the date, who was there, the episodes it was about, what was said, and who does what next. Whatever is still to do from any session is listed at the top, person by person. <em>Tools &rarr; Idea Inbox&hellip;</em> opens the notes over the script, and <em>Project &rarr; Series Reports&hellip;</em> exports one session&rsquo;s notes, or one person&rsquo;s next steps, to send round.</li>
+                <li><strong>Script Supervisor Tools</strong> &mdash; Log a shoot day as you shoot it. The new camera button on each day of <em>Production &rarr; Shooting Schedule&hellip;</em> keeps every setup and take, with circled takes, times, rolls and notes, and lines the scene with each setup: straight on camera, wavy off camera. Save the lined script and a daily report of scenes, pages and setups as PDF. The take log is also in <em>Reports</em>.</li>
+                <li><strong>Action Sequences on a Floor Plan</strong> &mdash; Work out a fight, a chase or an escape on the map of the place it happens in. In <em>View &rarr; Side Panel &rarr; Location Profiles</em>, open a location&rsquo;s <em>Map</em> tab and choose <em>New action sequence&hellip;</em> Each event is numbered in the order it happens and tied to its scene.</li>
+                <li><strong>Room Notes</strong> &mdash; Keep notes of each writers&rsquo; room session in the project&rsquo;s new <em>Room Notes</em> tab: the date, who was there, the episodes it was about, what was said, and who does what next. Whatever is still to do from any session is listed at the top, person by person. <em>Story &rarr; Idea Inbox&hellip;</em> opens the notes over the script, and <em>Project &rarr; Series Reports&hellip;</em> exports one session&rsquo;s notes, or one person&rsquo;s next steps, to send round.</li>
                 <li><strong>Distribution List</strong> &mdash; Keep track of who was sent which draft, and who is missing one. <em>File &rarr; Export &rarr; Story and Production &rarr; Distribution List&hellip;</em> can also make a watermarked PDF for each person you choose. The list is left out of the files you export unless you say otherwise.</li>
-                <li><strong>Split a Script Between Writers</strong> &mdash; When several of you write one script, say who has which scenes. In Scene Details, choose <em>Split between writers</em>, add the writers, then tick scenes, or a whole act at once, and give them to one of them. A scene counts as finished once its status is <em>First Draft</em>, or the status you choose. <em>Split Between Writers</em> in <em>Tools &rarr; Analytics &rarr; Reports&hellip;</em> shows how far each writer is and what is still to finish.</li>
-                <li><strong>Notes for the Tone Meeting</strong> &mdash; In <em>Scene Details</em>, write what matters in a scene, its tone and what not to lose. The <em>Tone Meeting</em> report in <em>Tools &rarr; Analytics &rarr; Reports&hellip;</em> puts every scene&rsquo;s notes in one PDF to go through with the director.</li>
+                <li><strong>Split a Script Between Writers</strong> &mdash; When several of you write one script, say who has which scenes. In Scene Details, choose <em>Split between writers</em>, add the writers, then tick scenes, or a whole act at once, and give them to one of them. A scene counts as finished once its status is <em>First Draft</em>, or the status you choose. <em>Split Between Writers</em> in <em>Production &rarr; Reports&hellip;</em> shows how far each writer is and what is still to finish.</li>
+                <li><strong>Notes for the Tone Meeting</strong> &mdash; In <em>Scene Details</em>, write what matters in a scene, its tone and what not to lose. The <em>Tone Meeting</em> report in <em>Production &rarr; Reports&hellip;</em> puts every scene&rsquo;s notes in one PDF to go through with the director.</li>
                 <DesktopDownloadsOnly><li><strong>Pictures Show on Linux</strong> &mdash; Pictures in a script no longer show as a broken icon in the Linux app.</li></DesktopDownloadsOnly>
                 <li><strong>More Accurate Offline Dictation</strong> &mdash; Dictation that runs on your own device can now use a better speech model. In <em>Settings &rarr; Add-ons</em>, open <em>Dictation</em> and choose a <em>Speech model</em>: <em>Balanced</em> mishears far less than before, and <em>Most accurate</em> less still, but it is slower. Each one downloads once and then works offline.</li>
                 <li><strong>Voice Presets for Your Own Speech Server</strong> &mdash; Tune a voice on your own speech server and save it under a name, with its address, model, speed and any settings the server takes. Then give it to a character in the Table Read cast. Each preset can be on a different server, and Kokoro, ElevenLabs or another provider can read everyone else. They are in <em>Settings &rarr; Table Read Voices</em>, under <em>Voice presets</em>.</li>
-                <li><strong>Check Before You Upload</strong> &mdash; <em>Tools &rarr; Analytics &rarr; Check Before Upload&hellip;</em> compares your script with the rules of The Black List, the Nicholl Fellowship, the PAGE Awards or the Austin Film Festival. It checks the page limits, Courier 12, margins and page numbers, and looks for your name where a contest judges scripts without it. It lists what to fix and what to check yourself.</li>
+                <li><strong>Check Before You Upload</strong> &mdash; <em>Production &rarr; Check Before Upload&hellip;</em> compares your script with the rules of The Black List, the Nicholl Fellowship, the PAGE Awards or the Austin Film Festival. It checks the page limits, Courier 12, margins and page numbers, and looks for your name where a contest judges scripts without it. It lists what to fix and what to check yourself.</li>
                 <li><strong>Notes on Budget Lines</strong> &mdash; Click the note icon at the end of any line of the <em>Budget Top Sheet</em> to say whose quote it is, what the rate includes or what is still to be agreed. Notes stay out of what you export until you tick <em>Include the notes</em>, beside <em>Every line</em>.</li>
                 <li><strong>Rights and Source Material</strong> &mdash; Keep a record of what your script is based on and who gave permission, whether it is about real people, and the editions, translations and adaptations you have sold, with their territories and dates. <em>File &rarr; Export &rarr; Submissions and Pitch &rarr; Rights and Source Material&hellip;</em> points out an agreement that has ended or is about to, and saves the record as a PDF.</li>
-                <li><strong>What a New Draft Changes for the Shoot</strong> &mdash; When the script is revised after you scheduled it, <em>Tools &rarr; Analytics &rarr; Shooting Schedule&hellip;</em> says so, and <em>What Changed&hellip;</em> lists the scenes, cast, tagged items and shoot days affected. You can also open a new draft as a file and see what it would change before you use it.</li>
-                <li><strong>Music Cue Sheet</strong> &mdash; When the film or episode is finished, list its music for the broadcaster and the collecting societies, so that composers get paid. <em>Tools &rarr; Analytics &rarr; Music Cue Sheet&hellip;</em> starts from the songs your script names. Add the writers, publishers, use and length of each piece; it points out what is still missing, and saves the sheet as a PDF or CSV.</li>
+                <li><strong>What a New Draft Changes for the Shoot</strong> &mdash; When the script is revised after you scheduled it, <em>Production &rarr; Shooting Schedule&hellip;</em> says so, and <em>What Changed&hellip;</em> lists the scenes, cast, tagged items and shoot days affected. You can also open a new draft as a file and see what it would change before you use it.</li>
+                <li><strong>Music Cue Sheet</strong> &mdash; When the film or episode is finished, list its music for the broadcaster and the collecting societies, so that composers get paid. <em>Production &rarr; Music Cue Sheet&hellip;</em> starts from the songs your script names. Add the writers, publishers, use and length of each piece; it points out what is still missing, and saves the sheet as a PDF or CSV.</li>
                 <li><strong>Hide Budget Amounts</strong> &mdash; <em>Hide amounts</em> in the Budget Top Sheet covers every rate, total and line note on your screen, for when someone is beside you or you are sharing it. You can still work on accounts, lines and days. It covers the budget reports too, and lasts until you choose <em>Show amounts</em>. Exported files still have the amounts.</li>
-                <li><strong>Reports for Novels</strong> &mdash; With a manuscript open, <em>Tools &rarr; Analytics &rarr; Reports&hellip;</em> has three new reports. <em>Chapter Lengths</em> sets your chapters side by side, <em>Same-Length Sentences</em> finds stretches where the sentences are all about as long as each other, and <em>Dialogue Tags</em> counts every <em>said</em>, <em>whispered</em> and <em>hissed</em>, with the adverbs used beside them, in manuscripts written in English.</li>
-                <li><strong>Compare Two Characters&rsquo; Voices</strong> &mdash; Do your characters sound alike? The <em>Character Voices</em> report in <em>Tools &rarr; Analytics &rarr; Reports&hellip;</em> puts any two side by side: how long their sentences are, the words only one of them uses, and all their lines scene by scene.</li>
+                <li><strong>Reports for Novels</strong> &mdash; With a manuscript open, <em>Production &rarr; Reports&hellip;</em> has three new reports. <em>Chapter Lengths</em> sets your chapters side by side, <em>Same-Length Sentences</em> finds stretches where the sentences are all about as long as each other, and <em>Dialogue Tags</em> counts every <em>said</em>, <em>whispered</em> and <em>hissed</em>, with the adverbs used beside them, in manuscripts written in English.</li>
+                <li><strong>Compare Two Characters&rsquo; Voices</strong> &mdash; Do your characters sound alike? The <em>Character Voices</em> report in <em>Production &rarr; Reports&hellip;</em> puts any two side by side: how long their sentences are, the words only one of them uses, and all their lines scene by scene.</li>
                 <li><strong>Plan the Inner and Outer Journey</strong> &mdash; In the Beat Board&rsquo;s <em>Templates&hellip;</em>, <em>Inner and Outer Journey</em> lays out eight sequences, with the hook and the lock, and puts how your hero changes inside at the top of each act. A last column asks what each character is for.</li>
                 <li><strong>Page Limits for Self-Tape Sides</strong> &mdash; When you make sides for a self-taped audition, <em>Sides &amp; Selected Pages</em> can now tell you if they run over SAG-AFTRA&rsquo;s page limit. Choose the first self-tape, a low budget one or a later one under <em>Self-tape page limit</em>.</li>
-                <li><strong>Check a Play Against a Call for Plays</strong> &mdash; With a play open, <em>Tools &rarr; Analytics &rarr; Check Before Upload&hellip;</em> compares it with what a theatre or contest asks for. Type in the limits its call gives for running time, pages, actors and the length of the synopsis, and say whether it wants a character page or a script without your name.</li>
+                <li><strong>Check a Play Against a Call for Plays</strong> &mdash; With a play open, <em>Production &rarr; Check Before Upload&hellip;</em> compares it with what a theatre or contest asks for. Type in the limits its call gives for running time, pages, actors and the length of the synopsis, and say whether it wants a character page or a script without your name.</li>
                 <li><strong>Scriptment: a Prose Outline With Dialogue</strong> &mdash; Tell the story in prose under scene headings and put in the dialogue you already have, on a line such as <em>MAYA: Where were you?</em> or under a character name. When you are ready for pages, choose a script format in <em>Format &rarr; Formatting Template&hellip;</em>: those lines become dialogue, and the prose becomes action or notes that do not print. Turn the format on in <em>Format &rarr; Script Format Preferences&hellip;</em>.</li>
                 <li><strong>Notes That Do Not Print, in Final Draft Files</strong> &mdash; Lines in the <em>Note</em> element never print, and a Final Draft file leaves them out. It can now carry them as script notes: tick <em>Include notes that do not print in Final Draft files</em> in <em>Format &rarr; Footnotes &amp; Endnotes&hellip;</em></li>
-                <li><strong>Rewrite Practice</strong> &mdash; Learn how a scene works by rebuilding it. <em>Tools &rarr; Study &amp; Practice &rarr; Rewrite Practice&hellip;</em> shows you a scene while you note a short hint for each thing that happens, hides it while you rewrite it from the hints, then compares the two. Shuffle the hints to practice structure. You work on a copy, so the scene in your script never changes.</li>
-                <li><strong>Check Your Script Before You Send It</strong> &mdash; Before you send a script out, answer the questions a reader is likely to ask about its concept, plot, characters, voice and craft. <em>Tools &rarr; Analytics &rarr; Self-Check&hellip;</em> asks 25 of them. Answer <em>Yes</em>, <em>Not yet</em> or <em>Doesn&rsquo;t apply</em>, add a note, link the scenes that show it, and compare your answers with the last draft&rsquo;s. There is no score, and only you see your answers.</li>
+                <li><strong>Rewrite Practice</strong> &mdash; Learn how a scene works by rebuilding it. <em>Story &rarr; Study &amp; Practice &rarr; Rewrite Practice&hellip;</em> shows you a scene while you note a short hint for each thing that happens, hides it while you rewrite it from the hints, then compares the two. Shuffle the hints to practice structure. You work on a copy, so the scene in your script never changes.</li>
+                <li><strong>Check Your Script Before You Send It</strong> &mdash; Before you send a script out, answer the questions a reader is likely to ask about its concept, plot, characters, voice and craft. <em>Production &rarr; Self-Check&hellip;</em> asks 25 of them. Answer <em>Yes</em>, <em>Not yet</em> or <em>Doesn&rsquo;t apply</em>, add a note, link the scenes that show it, and compare your answers with the last draft&rsquo;s. There is no score, and only you see your answers.</li>
                 <li><strong>Fuller Script Coverage</strong> &mdash; <em>File &rarr; Export &rarr; Submissions and Pitch &rarr; Script Coverage&hellip;</em> now has Weak Consider and Strong Consider, a score from 1 to 10, the budget level and comparable titles. Choose <em>Edit Areas</em> to rename, add or remove what you rate, and keep your own set for every new report. Reports you already wrote open as they were.</li>
                 <li><strong>Writing Group</strong> &mdash; In a writing group? The new <em>Writing Group</em> tab in <em>File &rarr; Versions &rarr; Share a Reader Copy&hellip;</em> plans the meetings, and shows whose pages are due, who is over the page cap and who still owes notes. Members who leave notes on your reader copy are ticked off for you.</li>
-                <li><strong>Prompt Book</strong> &mdash; Run the show from your script. In a stage play or musical, <em>Tools &rarr; Analytics &rarr; Prompt Book&hellip;</em> puts numbered light, sound and scenery cues on the words they are called on, with their standbys and the actors&rsquo; moves. They follow the words when the script is revised. Print a cue sheet for the whole show, or a prompt copy with everything in the margin.</li>
+                <li><strong>Prompt Book</strong> &mdash; Run the show from your script. In a stage play or musical, <em>Production &rarr; Prompt Book&hellip;</em> puts numbered light, sound and scenery cues on the words they are called on, with their standbys and the actors&rsquo; moves. They follow the words when the script is revised. Print a cue sheet for the whole show, or a prompt copy with everything in the margin.</li>
                 <li><strong>Import From StudioBinder</strong> &mdash; Open a script exported from StudioBinder as a <code>.sbx</code> file, with its elements, scene numbers and dual dialogue. Choose it in <em>File &rarr; Import &rarr; Script File</em>.</li>
                 <li><strong>Post-Production Script</strong> &mdash; Broadcasters ask for one with a finished episode. <em>File &rarr; Export &rarr; Subtitles, Captions and Dubbing &rarr; Post-Production Script&hellip;</em> puts every line in a Word grid with its time and speaker, the sounds in brackets and the text on screen, with the production ID on every page. Type the finished running time, and where scenes really start, and the times are fitted to them.</li>
                 <li><strong>For Self-Hosted Collaboration Servers</strong> &mdash; Behind a proxy, each writer&rsquo;s address now has its own connection limit, instead of everybody sharing one. <code>WS_MAX_CONNECTIONS_TOTAL</code> sets a limit for the whole server, 500 by default. The charts at <code>/admin</code> reach back 60 hours instead of one.</li>

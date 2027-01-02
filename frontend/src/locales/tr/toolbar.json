@@ -508,6 +508,17 @@
       "share": "Paylaş",
       "settings": "Ayarlar",
       "account": "Hesap"
+    },
+    "phone": {
+      "bar": "Telefon çubuğu",
+      "more": "Daha fazla",
+      "commands": "Komutlar",
+      "scriptDetails": "Senaryo ayrıntıları",
+      "elements": "Öğeler",
+      "foldElements": "Öğe çubuğunu katla",
+      "hideKeyboard": "Klavyeyi gizle",
+      "scrub": "Senaryoda gezinmek için sürükleyin",
+      "hint": "Senaryonun altındaki çubuk için en fazla {{count}} düğme seçin. Diğerlerinin tümü Daha fazla içindedir. Buraya dönmek için çubuğu basılı tutun."
     }
   }
 }

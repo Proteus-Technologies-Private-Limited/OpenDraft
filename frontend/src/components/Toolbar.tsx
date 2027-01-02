@@ -41,6 +41,9 @@ import {
   FaParagraph,
   FaFont,
   FaTextHeight,
+  FaChevronDown,
+  FaChevronUp,
+  FaKeyboard,
 } from 'react-icons/fa';
 import { useEditorStore, useEditorFields } from '../stores/editorStore';
 import { useEditorSelector } from '../hooks/useEditorTransactions';
@@ -249,6 +252,9 @@ function useBarContextMenu(editor: Editor | null) {
   return { onContextMenu, element };
 }
 
+/** Whether the writer folded the phone's element bar. */
+const ELEMENTS_FOLDED_KEY = 'opendraft:phoneElementsFolded';
+
 interface ControlBarProps {
   editor: Editor | null;
   bar: ToolbarBar;
@@ -264,6 +270,8 @@ interface ControlBarProps {
   hidden?: ReadonlySet<string>;
   /** The script pane, for the zoom's Fit width. */
   editorMain?: HTMLElement | null;
+  /** Draw the elements above a phone's keyboard, or the formatting beside a selection, instead of the toolbar. */
+  variant?: 'elements' | 'bubble';
 }
 
 /**
@@ -271,7 +279,7 @@ interface ControlBarProps {
  * toolbar folds what does not fit into its "…" menu; the footer shows what it
  * has been given.
  */
-const ControlBar: React.FC<ControlBarProps> = ({ editor, bar, items, hidden, editorMain = null }) => {
+const ControlBar: React.FC<ControlBarProps> = ({ editor, bar, items, hidden, editorMain = null, variant }) => {
   const foldState = useFoldState();
   const docksAvailable = useWorkspaceDocksAvailable();
   const shortcutOverrides = useSettingsStore((s) => s.shortcutOverrides);
@@ -1308,6 +1316,11 @@ const ControlBar: React.FC<ControlBarProps> = ({ editor, bar, items, hidden, edi
   const hasOverflow = overflowContent !== null;
 
   const contextMenu = useBarContextMenu(editor);
+  const [elementsFolded, setElementsFolded] = useState(() => localStorage.getItem(ELEMENTS_FOLDED_KEY) === '1');
+  const foldElements = (folded: boolean) => {
+    setElementsFolded(folded);
+    try { localStorage.setItem(ELEMENTS_FOLDED_KEY, folded ? '1' : '0'); } catch (err) { console.warn('[toolbar] could not keep the element bar folded', err); }
+  };
 
   const avRowControls = (
     <>
@@ -1372,6 +1385,50 @@ const ControlBar: React.FC<ControlBarProps> = ({ editor, bar, items, hidden, edi
       <div className={`footer-controls${allOff ? ' is-all-overflow' : ''}`} onContextMenu={contextMenu.onContextMenu}>
         {allItems.map((id, index, list) => block(id, index, list))}
         {contextMenu.element}
+      </div>
+    );
+  }
+
+  if (variant === 'bubble') {
+    return (
+      <div className="toolbar-group" role="toolbar" aria-label={t('common:accessibility.formattingControls')}>
+        {renderBasics('icon', false)}
+        {plainButton('add-note', 'icon', <FaCommentMedical />, t('layout.labels.addNote'), t('layout.items.addNote.description'), () => { if (editor) addScriptNoteAtSelection(editor); })}
+      </div>
+    );
+  }
+
+  if (variant === 'elements') {
+    const rules = isInsideAvCell
+      ? avCellElementRules(activeTemplate, avCellSide, String(activeElement))
+      : scriptBodyElementRules(activeTemplate, isTitlePageRuleId);
+    const keep = (e: React.MouseEvent) => e.preventDefault();
+    return (
+      <div className={`phone-elements${elementsFolded ? ' is-folded' : ''}`} role="toolbar" aria-label={t('layout.phone.elements')}>
+        {elementsFolded ? (
+          <button type="button" className="phone-element active" aria-expanded={false} onMouseDown={keep} onClick={() => foldElements(false)}>
+            {templateElementLabel(activeTemplate, String(activeElement))} <FaChevronUp aria-hidden="true" />
+          </button>
+        ) : (
+          <div className="phone-elements-scroll">
+            {!isInTitlePage && rules.map((rule) => {
+              const on = rule.id === activeElement;
+              return <button key={rule.id} type="button" className={`phone-element${on ? ' active' : ''}`} aria-pressed={on}
+                ref={on ? (el) => el?.scrollIntoView({ block: 'nearest', inline: 'nearest' }) : undefined}
+                onMouseDown={keep} onClick={() => handleElementChange({ target: { value: rule.id } })}>{templateElementLabel(activeTemplate, rule.id)}</button>;
+            })}
+          </div>
+        )}
+        {isInsideAvRow && avRowControls}
+        <BarPopover label={t('layout.labels.moreFormatting')} className="phone-format" popupClassName="phone-format-popup" face={<FaFont aria-hidden="true" />}>
+          {() => <>{renderFont('none', true)}{renderFontSize('none', true)}{renderFormat('icon', true, true)}{renderAlignment('icon')}</>}
+        </BarPopover>
+        {!elementsFolded && (
+          <button type="button" className="phone-btn" aria-label={t('layout.phone.foldElements')} title={t('layout.phone.foldElements')} onMouseDown={keep}
+            onClick={() => foldElements(true)}><FaChevronDown aria-hidden="true" /></button>
+        )}
+        <button type="button" className="phone-btn" aria-label={t('layout.phone.hideKeyboard')} title={t('layout.phone.hideKeyboard')}
+          onMouseDown={keep} onClick={() => editor?.commands.blur()}><FaKeyboard aria-hidden="true" /></button>
       </div>
     );
   }
@@ -1457,6 +1514,12 @@ const MemoControlBar = React.memo(ControlBar);
 
 /** The toolbar under the menu bar. */
 const Toolbar: React.FC<ToolbarProps> = ({ editor }) => <MemoControlBar editor={editor} bar="top" />;
+
+/** The elements above a phone's keyboard, with undo, formatting and a key that puts the keyboard away. */
+export const PhoneElements: React.FC<ToolbarProps> = ({ editor }) => <MemoControlBar editor={editor} bar="top" variant="elements" />;
+
+/** The formatting beside words selected with the mouse (FormattingBubble.tsx). */
+export const BubbleControls: React.FC<ToolbarProps> = ({ editor }) => <MemoControlBar editor={editor} bar="top" variant="bubble" />;
 
 /**
  * A run of controls the writer placed on the footer, between its status lines

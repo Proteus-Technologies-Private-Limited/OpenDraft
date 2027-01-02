@@ -699,7 +699,7 @@
       "label": "Equilibrio de líneas argumentales",
       "description": "Páginas y escenas de cada historia A, B y C, dónde empieza y termina cada una y su ausencia más larga",
       "summary": "Líneas argumentales: {{plotlines}} · Escenas: {{scenes}} · Escenas sin línea argumental: {{without}}",
-      "empty": "Este guion aún no tiene líneas argumentales. Añádelas en Ver → Paneles → Línea de tiempo de la historia y haz clic en las escenas de cada una.",
+      "empty": "Este guion aún no tiene líneas argumentales. Añádelas en Historia → Línea de tiempo de la historia y haz clic en las escenas de cada una.",
       "note": "Una escena que está en varias líneas argumentales cuenta para cada una, así que los porcentajes pueden sumar más del 100 %. Los tiempos indican en qué momento del guion empieza y termina la línea argumental.",
       "columns": {
         "share": "Parte del guion",
@@ -727,7 +727,7 @@
     },
     "characterArcs": {
       "label": "Arcos de personajes",
-      "description": "Dónde está cada personaje en cada escena, desde Herramientas → Arcos de personajes",
+      "description": "Dónde está cada personaje en cada escena, desde Historia → Arcos de personajes",
       "summary": "Personajes: {{characters}} · Escenas: {{scenes}}"
     },
     "wantAndNeed": {

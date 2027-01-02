@@ -127,6 +127,7 @@ interface ViewState extends PosturePreferences {
   focusTypewriter?: boolean;
   focusDim?: 'off' | 'element' | 'scene';
   focusTypewriterMark?: 'off' | 'underline' | 'frame';
+  selectionBubble?: boolean;
   focusStrip?: boolean;
   focusPlain?: boolean;
   focusSound?: boolean;
@@ -1456,8 +1457,8 @@ interface EditorState {
   dockActive: Record<string, string>;
   setDockActive: (groupId: string, panel: string) => void;
   /** View → Layout…: which tab of the Layout dialog is open, if it is. */
-  layoutDialog: null | 'panels' | 'toolbar' | 'status';
-  setLayoutDialog: (tab: null | 'panels' | 'toolbar' | 'status') => void;
+  layoutDialog: null | 'panels' | 'toolbar' | 'status' | 'phone';
+  setLayoutDialog: (tab: null | 'panels' | 'toolbar' | 'status' | 'phone') => void;
   /**
    * View → Focus Mode: full screen, menus and panels out of the way. Not
    * saved — every launch starts with the normal window. Its two options are.
@@ -1472,6 +1473,9 @@ interface EditorState {
   setFocusDim: (dim: 'off' | 'element' | 'scene') => void;
   /** Underline or frame the element typewriter scrolling holds in place. */
   focusTypewriterMark: 'off' | 'underline' | 'frame';
+  /** Formatting beside words selected with the mouse. */
+  selectionBubble: boolean;
+  setSelectionBubble: (on: boolean) => void;
   setFocusTypewriterMark: (mark: 'off' | 'underline' | 'frame') => void;
   /** In Focus Mode, show the word count, goal and page along the bottom. */
   focusStrip: boolean;
@@ -2385,7 +2389,7 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
     if (!key) return;
     const saved = loadViewState();
     if (!saved.byPosture) saveViewState({ byPosture: migratePosturePreferences(saved) });
-    const choices = postureChoices(saved, key);
+    const choices = postureChoices(saved, key, get().toolbarLayout.phoneBar ? 'comfortable' : 'hidden');
     const zoomLayout = currentZoomLayout(choices.viewLayout);
     const zoom = savedZoom(saved, zoomLayout);
     set({ ...choices, zoomLayout, ...(zoomLayout !== get().zoomLayout ? { zoomLevel: zoom } : {}) });
@@ -2490,6 +2494,7 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
       : { ...current, bars };
     set({ toolbarLayout: layout, toolbarPreset: found.id });
     saveViewState({ toolbarLayout: layout, toolbarPreset: found.id });
+    get().followFoldPosture(); // a folded screen's bars come with the layout
   },
   // An unset preset means the writer has never arranged the bars. A layout
   // saved as 2.x's default keeps its bars, under the name they have now.
@@ -2558,6 +2563,8 @@ export const useEditorStore = create<EditorState>()(skipUnchanged((set, get) => 
   focusDim: _vs.focusDim === 'element' || _vs.focusDim === 'scene' ? _vs.focusDim : 'off',
   setFocusDim: (dim) => { set({ focusDim: dim }); saveViewState({ focusDim: dim }); },
   focusTypewriterMark: _vs.focusTypewriterMark === 'underline' || _vs.focusTypewriterMark === 'frame' ? _vs.focusTypewriterMark : 'off',
+  selectionBubble: _vs.selectionBubble ?? true,
+  setSelectionBubble: (on) => { set({ selectionBubble: on }); saveViewState({ selectionBubble: on }); },
   setFocusTypewriterMark: (mark) => { set({ focusTypewriterMark: mark }); saveViewState({ focusTypewriterMark: mark }); },
   focusStrip: _vs.focusStrip ?? false,
   setFocusStrip: (on) => { set({ focusStrip: on }); saveViewState({ focusStrip: on }); },

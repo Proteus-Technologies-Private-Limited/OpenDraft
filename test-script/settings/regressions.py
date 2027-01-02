@@ -28,14 +28,20 @@ fixture = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(fixture)
 
 # Add-ons shows because the core ships opt-in add-ons (Dictation, AI Assistant).
-PANES = ["general", "saving", "writing", "export", "account", "addons", "advanced"]
+PANES = [
+    "language", "general", "appearance", "accessibility", "shortcuts", "saving", "writing",
+    "export", "account", "addons", "advanced",
+]
 
 # Every label the tests look for, read from the app's own English strings so a
 # copy change does not break the suite. [key, options] pairs.
 LABELS = {
     "title": ["settings:page.title"],
     "search": ["settings:nav.search"],
-    **{p: [f"settings:nav.{p}"] for p in PANES if p != "addons"},
+    **{p: [f"settings:nav.{p}"] for p in PANES if p not in ("addons", "language", "accessibility", "shortcuts")},
+    "language": ["settings:language.title"],
+    "accessibility": ["a11y:settings.title"],
+    "shortcuts": ["settings:shortcuts.title"],
     "addons": ["settings:addOns.title"],  # the pane reuses the section's own title
     "menuOnEnter": ["settings:editing.menuOnEnter"],
     "library": ["settings:saving.library"],

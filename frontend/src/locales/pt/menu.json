@@ -138,7 +138,7 @@
     "revisingIn": "Revisando em {{color}}",
     "elementNumbersAutomatic": "Os números dos elementos voltam a fluir automaticamente",
     "elementReferencesLocked": "Referências de elementos travadas; as linhas inseridas recebem sufixos",
-    "suggestingOn": "Sugerindo: suas edições agora são sugestões. Ferramentas → Revisar sugestões… para vê-las.",
+    "suggestingOn": "Sugerindo: suas edições agora são sugestões. Editar → Revisar sugestões… para vê-las.",
     "upToDate": "O OpenDraft {{version}} é a versão mais recente.",
     "updateUnreachable": "Não foi possível verificar atualizações. Verifique sua conexão.",
     "updateFailed": "Não foi possível verificar atualizações.",
@@ -684,5 +684,12 @@
     "share": "Compartilhar",
     "shareTip": "Escrever em conjunto ou enviar uma cópia para leitura",
     "commandTip": "Todos os comandos dos menus, pelo nome. Para achar palavras no roteiro, use Localizar."
+  },
+  "whatMoved": {
+    "title": "O OpenDraft 3.0 tem um layout mais simples",
+    "menus": "Tudo o que você tinha continua aqui. O menu Ferramentas agora são dois: {{story}} e {{production}}.",
+    "bars": "Os ícones na lateral abrem seus painéis, e “{{command}}” encontra qualquer coisa pelo nome. Você pode mudar cada barra no menu Exibir.",
+    "phone": "O botão redondo no topo contém todos os menus. Mantenha a barra abaixo do roteiro pressionada para escolher os botões.",
+    "classic": "Usar o layout clássico"
   }
 }
