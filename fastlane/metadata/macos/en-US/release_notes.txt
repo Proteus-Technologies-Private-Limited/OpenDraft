@@ -1,10 +1,13 @@
-• Write in new formats for vertical series, animation, musicals, half-hour comedy, UK stage plays and BBC radio.
-• Keep every draft inside the script, go back to any of them, and compare up to three side by side.
-• Plan the shoot with a budget, second units, cast availability and location maps.
-• Save a Table Read as an audio file or a talking book. Turn it on under Add-ons in Settings.
-• Collect ideas in the Idea Inbox, and add voice notes to your scenes.
-• Turn a notes letter into a checklist, and bring readers' comments into your script.
-• See how scenes lead to one another on the Story Timeline, and share one Story Bible across a series.
-• Highlight with one click, and choose which formatting to remove.
-• Read more easily with two new fonts, larger toolbar icons and a softer dark theme.
-• Also fixed: a script no longer takes on scene numbers or filters from the one you had open before, and long scripts scroll without stalling.
+• Search every script in a project at once.
+• Write branching stories for games and interactive film.
+• Study a finished script, or practise by rewriting a scene.
+• Run Lines now takes line notes for actors, and Table Read keeps up as you write.
+• Track what each character wants, and the questions your story asks.
+• Plan a whole season on one board, and pitch a whole series.
+• Prepare for contests with blind copies, deadlines and a check of your first ten pages.
+• On set: script supervisor tools, a prompt book, a music cue sheet and floor plans for action scenes.
+• Budgets can have spending limits, watermarks and hidden amounts.
+• Find any command by typing its name.
+• Close one panel and keep the rest, and resize panels more easily.
+• Import from StudioBinder.
+• Also fixed: changes made on another device are no longer undone when you click in and out of a field.
