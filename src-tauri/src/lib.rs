@@ -1,4 +1,13 @@
 mod safe_file;
+#[cfg(all(target_os = "macos", feature = "mac-updater"))]
+mod mac_update;
+
+// A normal build keeps the existing external update action.
+#[cfg(not(all(target_os = "macos", feature = "mac-updater")))]
+#[tauri::command]
+fn stage_mac_update() -> bool {
+    false
+}
 #[cfg(desktop)]
 #[cfg(desktop)]
 mod desktop_windows;
@@ -3466,6 +3475,12 @@ pub fn run() {
             }
         })
         .invoke_handler(tauri::generate_handler![
+            #[cfg(all(target_os = "macos", feature = "mac-updater"))]
+            mac_update::stage_mac_update,
+            #[cfg(all(target_os = "macos", feature = "mac-updater"))]
+            mac_update::install_mac_update,
+            #[cfg(not(all(target_os = "macos", feature = "mac-updater")))]
+            stage_mac_update,
             request_store_review,
             same_file_path,
             save_text_to_path,
@@ -3573,6 +3588,11 @@ pub fn run() {
             .with_filter(|label| label == "main")
             .build(),
     );
+
+    #[cfg(all(target_os = "macos", feature = "mac-updater"))]
+    let builder = builder
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .manage(mac_update::Pending::default());
 
     let builder = builder.setup(|app| {
             #[cfg(desktop)]

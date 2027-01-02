@@ -17,6 +17,10 @@
   "update": {
     "available": "<strong>OpenDraft {{version}} ಲಭ್ಯವಿದೆ.</strong> ನೀವು {{current}} ನಲ್ಲಿದ್ದೀರಿ.",
     "update": "ನವೀಕರಿಸಿ",
+    "restart": "ಸ್ಥಾಪಿಸಿ ಮತ್ತು ಮರುಪ್ರಾರಂಭಿಸಿ",
+    "blocked": "ಮೊದಲು ನಿಮ್ಮ ಕೆಲಸ ಉಳಿಸಿ, ಸಕ್ರಿಯ ಸೆಷನ್‌ಗಳನ್ನು ಮುಗಿಸಿ ಮತ್ತು ಇತರ OpenDraft ವಿಂಡೋಗಳನ್ನು ಮುಚ್ಚಿ.",
+    "failed": "ನವೀಕರಣ ವಿಫಲವಾಗಿದೆ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ ಅಥವಾ DMG ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ.",
+    "move": "ನವೀಕರಿಸಲು OpenDraft ಅನ್ನು Applications ಫೋಲ್ಡರ್‌ಗೆ ಸರಿಸಿ ಮತ್ತೆ ತೆರೆಯಿರಿ.",
     "remindLater": "ನಂತರ ನೆನಪಿಸಿ"
   },
   "openElsewhere": {

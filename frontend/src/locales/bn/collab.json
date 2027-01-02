@@ -17,6 +17,10 @@
   "update": {
     "available": "<strong>OpenDraft {{version}} পাওয়া যাচ্ছে।</strong> আপনি {{current}} ব্যবহার করছেন।",
     "update": "আপডেট",
+    "restart": "ইনস্টল করে আবার চালু করুন",
+    "blocked": "আগে কাজ সংরক্ষণ করুন, সক্রিয় সেশন শেষ করুন এবং OpenDraft-এর অন্য উইন্ডোগুলি বন্ধ করুন।",
+    "failed": "আপডেট হয়নি। আবার চেষ্টা করুন বা DMG ডাউনলোড করুন।",
+    "move": "আপডেট করতে OpenDraft-কে Applications ফোল্ডারে সরিয়ে আবার খুলুন।",
     "remindLater": "পরে মনে করান"
   },
   "openElsewhere": {

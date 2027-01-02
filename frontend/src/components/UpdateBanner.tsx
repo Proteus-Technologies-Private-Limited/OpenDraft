@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import {
+  resolveChannel,
   scheduleUpdateCheck,
   onUpdateAvailable,
   openUpdatePage,
@@ -8,6 +9,7 @@ import {
   dismissUpdate,
   type AvailableUpdate,
 } from '../services/updateCheck';
+import { stageMacUpdate, installMacUpdate } from '../services/macUpdate';
 import { getAppVersion } from '../services/diagnostics';
 
 /**
@@ -23,8 +25,13 @@ import { getAppVersion } from '../services/diagnostics';
  * pressed.
  */
 const UpdateBanner: React.FC = () => {
-  const { t } = useTranslation(['collab', 'common']);
+  const { t } = useTranslation(['collab', 'common', 'menu']);
   const [update, setUpdate] = useState<AvailableUpdate | null>(null);
+  const [phase, setPhase] = useState<
+    'offer' | 'downloading' | 'ready' | 'installing' | 'blocked' | 'failed' | 'move'
+  >('offer');
+  const [percent, setPercent] = useState(0);
+  const active = useRef(false);
   const [isMobile, setIsMobile] = useState(
     typeof window !== 'undefined' && window.innerWidth < 600,
   );
@@ -38,7 +45,11 @@ const UpdateBanner: React.FC = () => {
   useEffect(() => {
     // Subscribe before scheduling, so a manual Help → Check for Updates and
     // the launch check both land here.
-    const unsubscribe = onUpdateAvailable(setUpdate);
+    const unsubscribe = onUpdateAvailable((next) => {
+      if (active.current) return;
+      setPhase('offer');
+      setUpdate(next);
+    });
     scheduleUpdateCheck();
     return unsubscribe;
   }, []);
@@ -55,9 +66,38 @@ const UpdateBanner: React.FC = () => {
     setUpdate(null);
   };
 
-  const update_ = () => {
+  const busy = phase === 'downloading' || phase === 'installing';
+  const ready = phase === 'ready' || phase === 'blocked';
+
+  const external = () => {
     void openUpdatePage(update);
     setUpdate(null);
+  };
+
+  const run = async () => {
+    if (active.current) return;
+    if (resolveChannel() !== 'dmg') return external();
+    active.current = true;
+    try {
+      if (ready) {
+        setPhase('installing');
+        await installMacUpdate(update.version);
+      } else {
+        setPercent(0);
+        setPhase('downloading');
+        if (await stageMacUpdate(update.version, setPercent)) setPhase('ready');
+        else external(); // No native updater in this build.
+      }
+    } catch (err) {
+      if (err === 'busy' && ready) setPhase('blocked');
+      else if (err === 'move') setPhase('move');
+      else {
+        console.warn('[update] Could not update OpenDraft:', err);
+        setPhase('failed');
+      }
+    } finally {
+      active.current = false;
+    }
   };
 
   const button = (primary: boolean): React.CSSProperties => ({
@@ -68,7 +108,7 @@ const UpdateBanner: React.FC = () => {
     padding: '8px 16px',
     fontSize: 13,
     fontWeight: primary ? 600 : 400,
-    cursor: 'pointer',
+    cursor: busy ? 'wait' : 'pointer',
     whiteSpace: 'nowrap',
     flex: isMobile ? 1 : 'none',
   });
@@ -94,17 +134,28 @@ const UpdateBanner: React.FC = () => {
       }}
     >
       <div style={{ flex: 1, color: '#fff', fontSize: 13, lineHeight: 1.5 }}>
-        <Trans
-          ns="collab"
-          i18nKey="update.available"
-          values={{ version: update.version, current: getAppVersion() }}
-          components={{ strong: <strong style={{ fontWeight: 600 }} /> }}
-        />
+        {phase === 'downloading' ? <>{t('menu:manual.downloading')} {percent > 0 && `${percent}%`}</>
+          : phase === 'installing' ? t('menu:manual.updating')
+          : phase === 'blocked' ? t('update.blocked')
+          : phase === 'failed' ? t('update.failed')
+          : phase === 'move' ? t('update.move')
+          : phase === 'ready' ? <strong>OpenDraft {update.version}</strong>
+          : <Trans
+              ns="collab"
+              i18nKey="update.available"
+              values={{ version: update.version, current: getAppVersion() }}
+              components={{ strong: <strong style={{ fontWeight: 600 }} /> }}
+            />}
       </div>
-      <div style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
-        <button onClick={update_} style={button(true)}>{t('update.update')}</button>
-        <button onClick={later} style={button(false)}>{t('update.remindLater')}</button>
-        <button onClick={never} style={button(false)}>{t('common:dismiss')}</button>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+        {!busy && phase !== 'move' && (
+          <button onClick={run} style={button(true)}>
+            {ready ? t('update.restart') : phase === 'failed' ? t('common:retry') : t('update.update')}
+          </button>
+        )}
+        {phase === 'failed' && <button onClick={external} style={button(false)}>DMG ↗</button>}
+        {!busy && <button onClick={later} style={button(false)}>{t('update.remindLater')}</button>}
+        {phase === 'offer' && <button onClick={never} style={button(false)}>{t('common:dismiss')}</button>}
       </div>
     </div>
   );

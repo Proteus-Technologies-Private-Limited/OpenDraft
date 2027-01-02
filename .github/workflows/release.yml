@@ -609,6 +609,12 @@ jobs:
       # action was the only difference. The runner had to kill the orphaned
       # codesign processes at job cleanup, which is also why the retry never
       # helped — the orphan still held the keychain.
+      - name: Enable signed Mac updates
+        if: runner.os == 'macOS' && vars.OPENDRAFT_UPDATER_PUBLIC_KEY != ''
+        env:
+          OPENDRAFT_UPDATER_PUBLIC_KEY: ${{ vars.OPENDRAFT_UPDATER_PUBLIC_KEY }}
+        run: bash .github/scripts/mac-updater.sh configure
+
       - name: Build Tauri app (macOS)
         if: runner.os == 'macOS'
         timeout-minutes: 90
@@ -631,6 +637,14 @@ jobs:
           mkdir -p mac-artifacts
           cp "$DMG" "mac-artifacts/OpenDraft_${VERSION}_aarch64.dmg"
           ls -la mac-artifacts/
+
+      - name: Sign and verify the Mac update
+        if: runner.os == 'macOS' && vars.OPENDRAFT_UPDATER_PUBLIC_KEY != ''
+        env:
+          OPENDRAFT_UPDATER_PUBLIC_KEY: ${{ vars.OPENDRAFT_UPDATER_PUBLIC_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: bash .github/scripts/mac-updater.sh aarch64 mac-artifacts
 
       - name: Upload macOS DMG to release
         if: runner.os == 'macOS'
@@ -1446,6 +1460,12 @@ jobs:
         run: .github/scripts/check-notarization-access.sh
 
       # Direct CLI call, not tauri-action — see the matrix job for why.
+      - name: Enable signed Mac updates
+        if: vars.OPENDRAFT_UPDATER_PUBLIC_KEY != ''
+        env:
+          OPENDRAFT_UPDATER_PUBLIC_KEY: ${{ vars.OPENDRAFT_UPDATER_PUBLIC_KEY }}
+        run: bash .github/scripts/mac-updater.sh configure
+
       - name: Build Tauri app
         timeout-minutes: 90
         env:
@@ -1466,6 +1486,14 @@ jobs:
           mkdir -p intel-artifacts
           cp "$DMG" "intel-artifacts/OpenDraft_${VERSION}_x64.dmg"
           ls -la intel-artifacts/
+
+      - name: Sign and verify the Mac update
+        if: vars.OPENDRAFT_UPDATER_PUBLIC_KEY != ''
+        env:
+          OPENDRAFT_UPDATER_PUBLIC_KEY: ${{ vars.OPENDRAFT_UPDATER_PUBLIC_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: bash .github/scripts/mac-updater.sh x64 intel-artifacts
 
       - name: Upload Intel DMG to release
         uses: softprops/action-gh-release@v2
@@ -2759,6 +2787,12 @@ jobs:
           EXPECTED_ASSETS=()
           if [ "${{ needs.plan.outputs.macos }}" = "true" ]; then
             EXPECTED_ASSETS+=("OpenDraft_${VERSION}_aarch64.dmg" "OpenDraft_${VERSION}_x64.dmg" "OpenDraft_${VERSION}_x86_64-legacy.dmg")
+            if [ "${{ vars.OPENDRAFT_UPDATER_PUBLIC_KEY != '' }}" = "true" ]; then
+              for target in aarch64 x64; do
+                name="OpenDraft_${VERSION}_${target}"
+                EXPECTED_ASSETS+=("$name.app.tar.gz" "$name.app.tar.gz.sig" "$name.json")
+              done
+            fi
           fi
           # An experimental release builds no .msi or .deb (build-desktop).
           PRERELEASE="${{ needs.plan.outputs.prerelease }}"
