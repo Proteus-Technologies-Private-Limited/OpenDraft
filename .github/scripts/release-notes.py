@@ -208,9 +208,19 @@ class _ToMarkdown(html.parser.HTMLParser):
 
 
 def whats_new(version: str, source: str | None = None, desktop: bool = True) -> list[str]:
-    if source is None:
-        source = MENUBAR.read_text(encoding="utf-8")
-    fragment = unjsx(version_list(changelog_block(source), version))
+    if source is not None:
+        entry = version_list(changelog_block(source), version)
+    else:
+        try:
+            entry = version_list(changelog_block(MENUBAR.read_text(encoding="utf-8")), version)
+        except NotesError:
+            # CI writes the page from main, and a release cut from another
+            # branch (2.x) may not be merged there yet: its own tag has it.
+            tagged = source_at(f"v{version}")
+            if tagged is None:
+                raise
+            entry = version_list(changelog_block(tagged), version)
+    fragment = unjsx(entry)
     parser = _ToMarkdown(desktop)
     parser.feed(fragment)
     parser.close()

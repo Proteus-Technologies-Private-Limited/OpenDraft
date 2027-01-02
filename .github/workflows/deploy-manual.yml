@@ -6,6 +6,7 @@ on:
     paths:
       - 'landing/**'
       - 'user-manual/**'
+      - 'user-manual-3/**'
       - 'images/**'
       - '.github/workflows/deploy-manual.yml'
   workflow_dispatch:
@@ -31,10 +32,34 @@ jobs:
 
       - name: Build site
         run: |
+          set -euo pipefail
           mkdir -p _site
           cp -r landing/* _site/
-          cp -r user-manual _site/user-manual
           cp -r images _site/images
+
+          # Two manuals once 3.0 is on main (docs/RELEASE.md, "The 2.x and 3.0
+          # lines"). /user-manual/ is the manual of the latest stable release:
+          # 2.x until main's version, which only a stable release moves, is
+          # 3.0.0. Each is also always at its own number, /user-manual/2/ and
+          # /user-manual/3/, which is where the 3.x app links to. Those copies
+          # sit one folder deeper, so their links out of the manual gain a
+          # "../"; their canonical URLs stay on /user-manual/.
+          current=user-manual
+          if [ -d user-manual-3 ]; then
+            major="$(python3 -c 'import json; print(json.load(open("src-tauri/tauri.conf.json"))["version"].split(".")[0])')"
+            if [ "$major" -ge 3 ]; then current=user-manual-3; fi
+          fi
+          cp -r "$current" _site/user-manual
+          if [ -d user-manual-3 ]; then
+            for n in 2 3; do
+              src=user-manual
+              if [ "$n" = 3 ]; then src=user-manual-3; fi
+              cp -r "$src" "_site/user-manual/$n"
+              find "_site/user-manual/$n" -maxdepth 1 -name '*.html' -print0 | xargs -0 perl -pi -e 's#((?:href|src)=")\.\./#$1../../#g'
+            done
+          fi
+          echo "CURRENT_MANUAL=$current" >> "$GITHUB_ENV"
+          echo "/user-manual/ is $current"
 
       # The pages name https://open-draft.com as the site's address. The web
       # server there serves this Pages output under /about/, /blog/,
@@ -89,8 +114,9 @@ jobs:
           {
             echo '<?xml version="1.0" encoding="UTF-8"?>'
             echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-            for src in landing/about/index.html landing/about/plugins/index.html landing/faq.html landing/report-issue.html landing/blog/*.html user-manual/*.html; do
+            for src in landing/about/index.html landing/about/plugins/index.html landing/faq.html landing/report-issue.html landing/blog/*.html "$CURRENT_MANUAL"/*.html; do
               path="${src#landing/}"
+              path="${path/#user-manual-3\//user-manual/}"
               path="${path%index.html}"
               lastmod="$(git log -1 --format=%cs -- "$src")"
               if [ -z "$lastmod" ]; then
